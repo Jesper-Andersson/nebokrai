@@ -783,6 +783,13 @@ deleted wrote 34 million rows, half that month's bill. So:
 
    If it is the `export_hash` the export printed, the live data is already
    this data: leave it. This is what usually happens to VESUM.
+
+   Ask the same of the newest database of that kind too, even when the site
+   is not pointed at it yet (`npx wrangler d1 list` shows them, newest
+   first). If it has the hash, this dump is already loaded there: point the
+   site at that database instead of loading it again. On 16 and 17 November
+   2026 two dumps went into new databases five times between them, and the
+   three repeats cost about 21 million rows.
 2. **Rehearse locally first.** Load the same file with `--local` (the data
    goes into `.wrangler/` in the repo) and check that it finishes without an
    error. A remote load that stops halfway has been billed for its rows.

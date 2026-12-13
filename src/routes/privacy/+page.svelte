@@ -68,6 +68,12 @@
 			прийшли, — лише його назва, наприклад google.com, без адреси сторінки. Це окремі лічильники:
 			вони не пов’язані ні між собою, ні з вашими запитами чи сторінками.
 		</p>
+		<p>
+			Щоб відрізнити людей від програм, які відкривають сторінки тисячами, сторінка надсилає ще
+			один лічильник, щойно на ній хтось є: після першого клацання, дотику, натискання клавіші чи
+			гортання або після десяти секунд на екрані. Він каже лише, що це сталося на цій сторінці, а не
+			що саме і що ви робили.
+		</p>
 
 		<h2>Інші сайти</h2>
 		<p>
@@ -160,6 +166,11 @@
 			the country Cloudflare names for the request, whether it came from a phone or a desktop, and
 			the site that sent you here, by its name only (google.com, say), never the address of the
 			page. They are separate tallies, tied neither to each other nor to your searches or pages.
+		</p>
+		<p>
+			To tell people from programs that open pages by the thousand, a page also sends one more
+			count once someone is there: at the first click, tap, key or scroll, or after ten seconds in
+			view. It says only that this happened on that page, not which it was or what you did.
 		</p>
 
 		<h2>Other sites</h2>

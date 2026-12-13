@@ -103,8 +103,46 @@ export const STATS_SCHEMA = [
 		key TEXT NOT NULL,
 		count INTEGER NOT NULL,
 		PRIMARY KEY (day, kind, key)
+	) WITHOUT ROWID`,
+	// The day's totals again, counting only visits on which a person showed
+	// themselves (a click, a key, a scroll, or ten seconds on screen: hit.ts).
+	// Kept for good like `daily`. A day before 2026-12 has no row: counting
+	// began then, and the page falls back on `daily` for the days before.
+	`CREATE TABLE IF NOT EXISTS engaged (
+		day TEXT PRIMARY KEY,
+		views INTEGER NOT NULL DEFAULT 0,
+		visitors INTEGER NOT NULL DEFAULT 0,
+		searches INTEGER NOT NULL DEFAULT 0
+	)`,
+	// Today's engaged visitors, only to count each once. Deleted with the salt.
+	`CREATE TABLE IF NOT EXISTS engaged_visitors (
+		day TEXT NOT NULL,
+		hash TEXT NOT NULL,
+		PRIMARY KEY (day, hash)
 	) WITHOUT ROWID`
 ];
+
+/**
+ * Days whose counts were swamped by programs and are left out of /stats:
+ * its averages, calendar and lists. Their rows stay in the database as they
+ * were counted. A day is added here by hand, after reading what came in.
+ */
+export const BOT_SURGES: { from: string; to: string; reason: string }[] = [
+	{
+		// About 98,000 one-page visits through residential addresses in many
+		// countries (PK, AR, BD, BR, IN, ZA…), all desktop, none from another
+		// site, walking /word pages and searching words in order. They ran the
+		// page's script with navigator.webdriver hidden, so they were counted.
+		from: '2026-11-26',
+		to: '2026-11-28',
+		reason: 'scraper'
+	}
+];
+
+/** Whether `day` ("2026-11-27") is in one of BOT_SURGES. */
+export function isSurge(day: string): boolean {
+	return BOT_SURGES.some((surge) => day >= surge.from && day <= surge.to);
+}
 
 /** Longest search text kept (after normalising); longer ones are only counted. */
 export const MAX_QUERY_KEPT = 40;
@@ -236,6 +274,7 @@ export function ownerIds(secret: string | undefined): string[] {
 async function clearOld(db: StatsDb, now: number): Promise<void> {
 	const today = statsDay(now);
 	await db.run('DELETE FROM visitors WHERE day < ?', [today]);
+	await db.run('DELETE FROM engaged_visitors WHERE day < ?', [today]);
 	await db.run('DELETE FROM search_visitors WHERE day < ?', [today]);
 	await db.run('DELETE FROM salts WHERE day < ?', [today]);
 	await db.run('DELETE FROM searches WHERE day < ?', [statsDay(now - SEARCH_DAYS * DAY_MS)]);
@@ -320,13 +359,36 @@ export async function recordView(db: StatsDb, path: string, visit: Visit, referr
 }
 
 /**
+ * Count that a person showed themselves on a page they were counted on
+ * (hit.ts): an engaged view, and the visitor's first of the day an engaged
+ * visitor. The visitor is counted too if the view was not (a page opened
+ * before midnight and used after).
+ */
+export async function recordEngaged(db: StatsDb, visit: Visit): Promise<void> {
+	const day = statsDay(visit.now);
+	const { hash, totals } = await countVisitor(db, day, visit);
+	const [, added] = await runTogether(db, [
+		['INSERT OR IGNORE INTO engaged (day) VALUES (?)', [day]],
+		['INSERT OR IGNORE INTO engaged_visitors (day, hash) VALUES (?, ?) RETURNING 1 AS added', [day, hash]]
+	]);
+	await runTogether(db, [
+		...totals,
+		['UPDATE engaged SET views = views + 1, visitors = visitors + ? WHERE day = ?', [added.length ? 1 : 0, day]]
+	]);
+}
+
+/**
  * Count one search, and what it found. A search with no results but with
  * `suggested` guesses ("did you mean") did not find nothing: the visitor was
  * shown a word, most often the one they meant. It is counted as 'guessed'
  * and stays out of the searches that found nothing.
+ *
+ * Only an `engaged` search (made on a page a person had used) keeps its
+ * words: a scraper opening /?q=… for every word would fill the list of
+ * searches, and of words the dictionary lacks, with its own.
  */
 export async function recordSearch(
-	db: StatsDb, query: string, results: number, visit: Visit, suggested = 0
+	db: StatsDb, query: string, results: number, visit: Visit, suggested = 0, engaged = true
 ): Promise<void> {
 	const text = countedQuery(query);
 	if (!text) return;
@@ -338,8 +400,14 @@ export async function recordSearch(
 		...totals,
 		['UPDATE daily SET searches = searches + 1, empty_searches = empty_searches + ? WHERE day = ?', [empty, day]]
 	];
+	if (engaged) {
+		writes.push(
+			['INSERT OR IGNORE INTO engaged (day) VALUES (?)', [day]],
+			['UPDATE engaged SET searches = searches + 1 WHERE day = ?', [day]]
+		);
+	}
 	if (guessed) writes.push(countKey(day, 'search', 'guessed'));
-	if (text.length <= MAX_QUERY_KEPT) {
+	if (engaged && text.length <= MAX_QUERY_KEPT) {
 		writes.push(
 			['INSERT OR IGNORE INTO search_visitors (day, query, hash) VALUES (?, ?, ?)', [day, text, hash]],
 			// visitors: counted from the rows above, which now include this one
@@ -362,7 +430,19 @@ export interface DayRow {
 	signed_in_visitors: number;
 	searches: number;
 	empty_searches: number;
+	/** The engaged counts (`engaged` table); null on a day before they were kept. */
+	engaged_views: number | null;
+	engaged_visitors: number | null;
+	engaged_searches: number | null;
+	/** A day in BOT_SURGES, left out of the averages, calendar and lists. */
+	surge: boolean;
 }
+
+/** The visitors of a day as /stats shows them: the engaged ones once they were counted, else all. */
+export function people(day: DayRow): number {
+	return day.surge ? 0 : (day.engaged_visitors ?? day.visitors);
+}
+
 export interface Ranked {
 	key: string;
 	count: number;
@@ -386,13 +466,14 @@ export interface StatsReport {
 	/** The last `days` days, oldest first, a day without visits as zeros. */
 	days: DayRow[];
 	/**
-	 * Visitors a day on average, over the whole days of the period on which
-	 * anything was counted at all: not the days before counting began, and not
-	 * today, which is not over (unless today is all there is).
+	 * Visitors a day on average (people(), so engaged ones where counted), over
+	 * the whole days of the period on which anything was counted at all: not the
+	 * days before counting began, not surge days, and not today, which is not
+	 * over (unless today is all there is).
 	 */
 	visitorsADay: number;
-	/** Visitors a day for the calendar: whole weeks from a Monday, the last one up to today. */
-	calendar: { day: string; visitors: number }[];
+	/** people() a day for the calendar: whole weeks from a Monday, the last one up to today. */
+	calendar: { day: string; visitors: number; surge: boolean }[];
 	sections: Record<Section, number>;
 	pages: Ranked[];
 	searches: Ranked[];
@@ -426,45 +507,55 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 	const calendarFrom = addDays(today, -weekday - 7 * (CALENDAR_WEEKS - 1));
 	const first = since < calendarFrom ? since : calendarFrom;
 
-	const rows = await db.all<DayRow>('SELECT * FROM daily WHERE day >= ? ORDER BY day', [first]);
-	const byDay = new Map(rows.map((row) => [row.day, row]));
-	const zero = (day: string): DayRow => ({ day, views: 0, visitors: 0, signed_in_visitors: 0, searches: 0, empty_searches: 0 });
+	const rows = await db.all<Omit<DayRow, 'surge'>>(
+		`SELECT d.*, e.views AS engaged_views, e.visitors AS engaged_visitors, e.searches AS engaged_searches
+		 FROM daily d LEFT JOIN engaged e ON e.day = d.day WHERE d.day >= ? ORDER BY d.day`,
+		[first]
+	);
+	const byDay = new Map(rows.map((row) => [row.day, { ...row, surge: isSurge(row.day) }]));
+	const zero = (day: string): DayRow => ({
+		day, views: 0, visitors: 0, signed_in_visitors: 0, searches: 0, empty_searches: 0,
+		engaged_views: null, engaged_visitors: null, engaged_searches: null, surge: isSurge(day)
+	});
 	const range = (from: string) => {
 		const out: string[] = [];
 		for (let day = from; day <= today; day = addDays(day, 1)) out.push(day);
 		return out;
 	};
+	// The lists below leave out surge days: one JSON parameter, read with json_each
+	const surgeDays = JSON.stringify(range(since).filter(isSurge));
+	const notSurge = 'AND day NOT IN (SELECT value FROM json_each(?))';
 
 	// Word pages are thousands of paths: summed as one in the database.
 	const grouped = await db.all<{ path: string; views: number }>(
 		`SELECT CASE WHEN path LIKE '/word/%' THEN '/word' ELSE path END AS path, sum(views) AS views
-		 FROM page_views WHERE day >= ? GROUP BY 1`,
-		[since]
+		 FROM page_views WHERE day >= ? ${notSurge} GROUP BY 1`,
+		[since, surgeDays]
 	);
 	const sections = Object.fromEntries(SECTION_NAMES.map((name) => [name, 0])) as Record<Section, number>;
 	for (const { path, views } of grouped) sections[sectionOf(path)] += views;
 
 	const pages = await db.all<Ranked>(
-		`SELECT path AS key, sum(views) AS count FROM page_views WHERE day >= ?
+		`SELECT path AS key, sum(views) AS count FROM page_views WHERE day >= ? ${notSurge}
 		 GROUP BY path ORDER BY count DESC, path LIMIT ?`,
-		[since, top]
+		[since, surgeDays, top]
 	);
-	const shown = 'FROM searches WHERE day >= ? AND visitors >= 2';
+	const shown = `FROM searches WHERE day >= ? ${notSurge} AND visitors >= 2`;
 	const searches = await db.all<Ranked>(
 		`SELECT query AS key, sum(count) AS count, sum(visitors) AS visitors ${shown}
 		 GROUP BY query ORDER BY count DESC, query LIMIT ?`,
-		[since, top]
+		[since, surgeDays, top]
 	);
 	const missing = await db.all<Ranked>(
 		`SELECT query AS key, sum(empty) AS count, sum(visitors) AS visitors ${shown} AND empty > 0
 		 GROUP BY query ORDER BY count DESC, query LIMIT ?`,
-		[since, top]
+		[since, surgeDays, top]
 	);
 	// Every key of the period, the largest first; a day holds MAX_KEYS_A_DAY of a kind at most
 	const keys = await db.all<{ kind: string; key: string; count: number }>(
-		`SELECT kind, key, sum(count) AS count FROM breakdowns WHERE day >= ?
+		`SELECT kind, key, sum(count) AS count FROM breakdowns WHERE day >= ? ${notSurge}
 		 GROUP BY kind, key ORDER BY count DESC, key`,
-		[since]
+		[since, surgeDays]
 	);
 	const breakdowns = Object.fromEntries(BREAKDOWN_KINDS.map((kind) => [
 		kind,
@@ -473,11 +564,14 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 	const [{ began }] = await db.all<{ began: string | null }>('SELECT min(day) AS began FROM daily');
 	const period = range(since).map((day) => byDay.get(day) ?? zero(day));
 	const counted = began ? period.filter((d) => d.day >= began) : [];
-	const whole = counted.length > 1 ? counted.slice(0, -1) : counted;
+	const whole = (counted.length > 1 ? counted.slice(0, -1) : counted).filter((d) => !d.surge);
 	return {
 		days: period,
-		visitorsADay: whole.length ? Math.round(whole.reduce((sum, d) => sum + d.visitors, 0) / whole.length) : 0,
-		calendar: range(calendarFrom).map((day) => ({ day, visitors: byDay.get(day)?.visitors ?? 0 })),
+		visitorsADay: whole.length ? Math.round(whole.reduce((sum, d) => sum + people(d), 0) / whole.length) : 0,
+		calendar: range(calendarFrom).map((day) => {
+			const row = byDay.get(day) ?? zero(day);
+			return { day, visitors: people(row), surge: row.surge };
+		}),
 		sections,
 		pages,
 		searches,

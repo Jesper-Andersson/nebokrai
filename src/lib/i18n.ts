@@ -1163,6 +1163,13 @@ const en = {
 		fewer: 'Fewer',
 		more: 'More visitors',
 		dayVisitors: (day: string, n: string) => `${day}: ${n} visitors`,
+		dayShown: (day: string, shown: string, all: string) => `${day}: ${shown}, ${all} counted in all`,
+		surgeDay: (day: string, all: string) => `${day}: left out, a bot surge (${all} counted)`,
+		surgeCell: (day: string) => `${day}: left out, a bot surge`,
+		surgeNote: (from: string, to: string) =>
+			`${from} to ${to} is left out of every figure here: programs posing as visitors swamped the counts.`,
+		peopleSince: (day: string) =>
+			`From ${day} the chart and the averages count only visits in which someone clicked, typed, scrolled or stayed ten seconds.`,
 		accounts: 'Accounts',
 		signedIn: 'of visitors are signed in',
 		funnel: {
@@ -2709,6 +2716,13 @@ const uk: Messages = {
 		fewer: 'Менше',
 		more: 'Більше відвідувачів',
 		dayVisitors: (day: string, n: string) => `${day}: відвідувачів — ${n}`,
+		dayShown: (day: string, shown: string, all: string) => `${day}: ${shown}, усього зафіксовано ${all}`,
+		surgeDay: (day: string, all: string) => `${day}: не враховано, наплив ботів (зафіксовано ${all})`,
+		surgeCell: (day: string) => `${day}: не враховано, наплив ботів`,
+		surgeNote: (from: string, to: string) =>
+			`${from} – ${to} не входить до жодного показника тут: програми, що вдавали відвідувачів, заполонили підрахунок.`,
+		peopleSince: (day: string) =>
+			`З ${day} графік і середні враховують лише відвідини, під час яких хтось клацнув, друкував, гортав сторінку або пробув на ній десять секунд.`,
 		accounts: 'Облікові записи',
 		signedIn: 'відвідувачів увійшли в обліковий запис',
 		funnel: {

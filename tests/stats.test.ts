@@ -5,7 +5,8 @@ import { test } from 'node:test';
 
 import {
 	DIRECT, MAX_KEYS_A_DAY, OTHER, PAGE_DAYS, addDays, countedPath, countedQuery, countedReferrer, deviceOf, ownerIds,
-	recordSearch, recordView, sectionOf, skipCounting, statsDay, statsReport, type Statement, type StatsDb, type Visit
+	isSurge, recordEngaged, recordSearch, recordView, sectionOf, skipCounting, statsDay, statsReport, type Statement,
+	type StatsDb, type Visit
 } from '../src/lib/server/stats.ts';
 import { NOT_FOUND, readablePath } from '../src/lib/stats-sections.ts';
 import { openMemoryStats } from './local-db.ts';
@@ -357,4 +358,67 @@ test('breakdowns are kept as long as page counts', async () => {
 	const later = T0 + (2 * PAGE_DAYS + 2) * DAY;
 	await recordView(db, '/', firefox('1.1.1.1', later));
 	assert.deepEqual(await db.all('SELECT DISTINCT day FROM breakdowns'), [{ day: statsDay(later) }]);
+});
+
+test('an engaged page counts its visitor once a day, and a day without any has no engaged counts', async () => {
+	const db = openMemoryStats();
+	await recordView(db, '/', firefox('1.1.1.1', T0 - DAY));
+	await recordView(db, '/', firefox('1.1.1.1'));
+	await recordEngaged(db, firefox('1.1.1.1'));
+	await recordView(db, '/word/voda', firefox('1.1.1.1'));
+	await recordEngaged(db, firefox('1.1.1.1'));
+	await recordView(db, '/', firefox('2.2.2.2')); // opened and left
+	const [yesterday, today] = (await statsReport(db, T0, 2)).days;
+	assert.equal(yesterday.engaged_visitors, null);
+	assert.equal(today.visitors, 2);
+	assert.equal(today.views, 3);
+	assert.equal(today.engaged_visitors, 1);
+	assert.equal(today.engaged_views, 2);
+	assert.equal(today.engaged_searches, 0);
+});
+
+test('the engaged visitors are cleared with the day’s salt', async () => {
+	const db = openMemoryStats();
+	await recordEngaged(db, firefox('1.1.1.1'));
+	await recordEngaged(db, firefox('1.1.1.1', T0 + DAY));
+	assert.deepEqual(await db.all('SELECT day FROM engaged_visitors'), [{ day: statsDay(T0 + DAY) }]);
+	const [, day] = (await statsReport(db, T0 + DAY, 2)).days;
+	assert.equal(day.engaged_visitors, 1);
+});
+
+test('a search made where no person showed themselves is counted, but its words are not kept', async () => {
+	const db = openMemoryStats();
+	for (const ip of ['1.1.1.1', '2.2.2.2']) await recordSearch(db, 'вода', 5, firefox(ip), 0, false);
+	for (const ip of ['1.1.1.1', '2.2.2.2']) await recordSearch(db, 'кава', 5, firefox(ip), 0, true);
+	const report = await statsReport(db, T0);
+	assert.deepEqual(report.searches.map((row) => row.key), ['кава']);
+	const today = report.days.at(-1)!;
+	assert.equal(today.searches, 4);
+	assert.equal(today.engaged_searches, 2);
+});
+
+test('bot surge days are left out of the averages, the calendar and the lists, and keep their counts', async () => {
+	const db = openMemoryStats();
+	assert.ok(isSurge('2026-11-27'));
+	assert.ok(!isSurge('2026-11-29'));
+	const surge = Date.UTC(2026, 10, 27, 10);
+	const after = surge + 3 * DAY;
+	await recordView(db, '/', firefox('1.1.1.1', surge - 2 * DAY));
+	for (let i = 0; i < 20; i++) {
+		await recordView(db, '/word/x', firefox(`9.9.9.${i}`, surge), 'bot.example');
+		await recordSearch(db, 'бот', 1, firefox(`9.9.9.${i}`, surge));
+	}
+	await recordView(db, '/', firefox('1.1.1.1', after - DAY));
+	await recordEngaged(db, firefox('1.1.1.1', after - DAY));
+	await recordView(db, '/', firefox('1.1.1.1', after));
+	const report = await statsReport(db, after, 7);
+	const day = report.days.find((d) => d.day === '2026-11-27')!;
+	assert.equal(day.surge, true);
+	assert.equal(day.visitors, 20);
+	// The 25th (1 visitor, before engaged counts) and the 29th (1 engaged); not the surge, nor today
+	assert.equal(report.visitorsADay, 1);
+	assert.equal(report.calendar.find((d) => d.day === '2026-11-27')!.visitors, 0);
+	assert.deepEqual(report.pages.map((row) => row.key), ['/']);
+	assert.deepEqual(report.searches, []);
+	assert.deepEqual(report.breakdowns.referrer, []);
 });

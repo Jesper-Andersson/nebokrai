@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-13-vesum-6-8-6',
+		date: '2026-12-13',
+		kind: 'changed',
+		title: { en: 'Find the forms of about 30,000 more words', uk: 'Форми ще приблизно 30 000 слів' },
+		body: {
+			en: 'Word forms now come from VESUM 6.8.6 instead of a 2022 copy, so search knows words such as гітхаб and левофлоксацин, with their tables.',
+			uk: 'Форми слів тепер беруться з ВЕСУМ 6.8.6, а не з копії 2022 року, тож пошук знає такі слова, як гітхаб і левофлоксацин, разом із їхніми таблицями.'
+		}
+	},
+	{
 		id: '2026-11-18-learn-redesign',
 		date: '2026-11-18',
 		kind: 'changed',

@@ -15,11 +15,19 @@ The output differs from an ordinary dump where D1 requires it:
   the row it refers to (D1 checks REFERENCES, local SQLite does not), and
   indexes come last, which loads faster.
 
+It also keeps the load cheap, since D1 bills each row and index entry written:
+
+- indexes only the build scripts use (LOCAL_ONLY) are left out;
+- it prints how many rows the load will write;
+- it adds an `export_hash` row to `meta`, a fingerprint of the data, so a
+  database that already holds the same data need not be loaded again.
+
 Each database gets a file of its own. vesum.db must also get a D1 database of
 its own: see "VESUM form lookup" in data/README.md.
 
 "Publishing to D1" in data/README.md has the commands that use the output.
 """
+import hashlib
 import re
 import sqlite3
 import sys
@@ -28,6 +36,13 @@ import sys
 # about half that, which keeps the file small and the load quick.
 STATEMENT_LIMIT = 100_000
 BATCH_BYTES = 50_000
+
+# Indexes that only the build scripts use, so they stay in the .db file and are
+# left out of D1. D1 bills every index entry as a row written, so an index on
+# a big table is paid for again with every load.
+# - forms_plain (573,000 entries): import_wiktionary.py and import_stories.py
+#   look up forms by plain spelling; the site looks them up by entry_id.
+LOCAL_ONLY = {"forms_plain"}
 
 
 def one_line(sql):
@@ -94,15 +109,23 @@ def export(source, target):
     if other:
         sys.exit(f"{source} has a {other[0]}; this script only knows tables and indexes.")
 
+    unknown = LOCAL_ONLY - {name for kind, name, _ in schema if kind == "index"}
+    if unknown and source.endswith("nebokrai.db"):
+        sys.exit(f"LOCAL_ONLY names indexes {source} does not have: {sorted(unknown)}")
+
     statements = rows = longest = 0
+    counts = {}
+    fingerprint = hashlib.sha256()
 
     with open(target, "w", encoding="utf-8", newline="\n") as out:
         def write(statement):
             nonlocal statements, longest
-            size = len(statement.encode("utf-8"))
+            data = statement.encode("utf-8")
+            size = len(data)
             if size > STATEMENT_LIMIT:
                 sys.exit(f"A statement of {size:,} bytes is over D1's limit: {statement[:80]}...")
             out.write(statement + ";\n")
+            fingerprint.update(data + b";\n")
             statements += 1
             longest = max(longest, size)
 
@@ -124,13 +147,37 @@ def export(source, target):
             if batch:
                 write(head + ",".join(batch))
             rows += count
+            counts[name] = count
             print(f"  {name}: {count:,} rows")
 
         for kind, name, sql in schema:
-            if kind == "index":
+            if kind == "index" and name not in LOCAL_ONLY:
                 write(one_line(sql))
 
+        # The fingerprint of everything above, so a load can be skipped when
+        # the live database already holds the same data ("Publishing to D1" in
+        # data/README.md). Written last and not part of its own fingerprint.
+        digest = fingerprint.hexdigest()[:16]
+        if "meta" in counts:
+            out.write(f"INSERT OR REPLACE INTO meta (key, value) VALUES ('export_hash', '{digest}');\n")
+            counts["meta"] += 1
+            rows += 1
+
+    # D1 bills each table row and each index entry as a row written. Indexes
+    # SQLite makes itself (for UNIQUE and for PRIMARY KEY on a rowid table)
+    # are in sqlite_master too, and are counted the same way.
+    indexed = sum(
+        counts.get(table, 0)
+        for name, table in db.execute("SELECT name, tbl_name FROM sqlite_master WHERE type = 'index'")
+        if name not in LOCAL_ONLY)
+    written = rows + indexed
     print(f"{target}: {rows:,} rows in {statements:,} statements, longest {longest:,} bytes")
+    print(f"Loading it writes about {written:,} rows (${written / 1e6:,.2f} at $1 a million once past the"
+          f" 50 million included each month)")
+    if "meta" in counts:
+        print(f"export_hash {digest}: skip the load if the live database's meta already has it")
+    else:
+        print(f"{source} has no meta table, so the dump has no export_hash")
 
 
 if __name__ == "__main__":

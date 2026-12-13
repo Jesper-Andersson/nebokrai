@@ -772,8 +772,48 @@ their adverb rather than words of their own, and some words were re-analysed
 The live site reads the dictionary from Cloudflare D1, which loads SQL text,
 not a `.db` file. `export_sql.py` writes that text:
 
-    python3 data/export_sql.py nebokrai.db data/raw/nebokrai.sql   # 125 MB, 2.1 million rows
-    python3 data/export_sql.py vesum.db data/raw/vesum.sql         # 555 MB, 11.5 million rows
+    python3 data/export_sql.py nebokrai.db data/raw/nebokrai.sql   # 125 MB, 2.6 million rows
+    python3 data/export_sql.py vesum.db data/raw/vesum.sql
+
+Each run ends by printing how many rows loading the dump writes, and an
+`export_hash`: a fingerprint of the data, which the dump also puts in `meta`.
+
+### Every load costs money
+
+D1 bills each row and each index entry a load writes. The Workers Paid plan
+includes 50 million a month, then charges $1 a million; the free plan's
+100,000 a day cannot load either database. One dictionary load writes about
+7 million rows and one VESUM load about 12 million, so five loads use up the
+month. Rows written by a load that fails or is thrown away are billed all the
+same: from 11 to 17 November 2026, five loads into databases that were later
+deleted wrote 34 million rows, half that month's bill. So:
+
+1. **Skip a load that would change nothing.** Ask the live database for its
+   fingerprint (a read, free):
+
+       npx wrangler d1 execute <live database> --remote --command "SELECT value FROM meta WHERE key='export_hash'"
+
+   If it is the `export_hash` the export printed, the live data is already
+   this data: leave it. This is what usually happens to VESUM.
+
+   Ask the same of the newest database of that kind too, even when the site
+   is not pointed at it yet (`npx wrangler d1 list` shows them, newest
+   first). If it has the hash, this dump is already loaded there: point the
+   site at that database instead of loading it again. On 16 and 17 November
+   2026 two dumps went into new databases five times between them, and the
+   three repeats cost about 21 million rows.
+2. **Rehearse locally first.** Load the same file with `--local` (the data
+   goes into `.wrangler/` in the repo) and check that it finishes without an
+   error. A remote load that stops halfway has been billed for its rows.
+3. **Load remotely once.** If the remote load fails, find out why before
+   running it again; each attempt is billed again in full.
+
+`LOCAL_ONLY` in `export_sql.py` names indexes that only the build scripts use.
+They stay in the `.db` file and are left out of D1. Before adding a new index,
+check whether the site's queries use it (`EXPLAIN QUERY PLAN`); if only a build
+script does, add it there.
+
+### Loading a new database
 
 A rebuilt dictionary goes into a **new** database, and the site is then
 pointed at it. The old one stays until the new one is seen to work, so going
@@ -795,15 +835,12 @@ back is one deploy.
 
 `vesum.db` is published the same way, into its own database (binding
 `VESUM`), never into the dictionary's: see the licence note above. It only
-needs publishing again when `import_vesum.py` has been run again.
+needs publishing again when `import_vesum.py` has been run again, and even
+then only when its `export_hash` differs from the live one.
 
-Loading counts as rows written, index entries included: about 4.8 million for
-the dictionary and about 12 million for VESUM (4.0 million forms for search,
-7.0 million for the tables, and the 442,458 words with their index). The Workers Paid plan includes 50
-million a month; the free plan's 100,000 a day cannot load either.
-
-To try a dump without touching the account, use `--local` in place of
-`--remote`; the data then goes into `.wrangler/` in the repo.
+In rows written, a dictionary load is about 7 million (2.6 million rows, the
+rest index entries) and a VESUM load about 12 million (4.0 million forms for
+search, 7.0 million for the tables, and the 442,458 words with their index).
 
 A change to one `meta` row needs no new database. The placement test's
 made-up words, for instance, are one statement, with the list as

@@ -389,9 +389,10 @@
 			/>
 		{/key}
 	{:else}
-		<section class="ui-card end" role="status">
-			<h2>{m.alphabet.done}</h2>
-			<p>{m.alphabet.score(round.right, round.asked)} {m.alphabet.best(round.best)}</p>
+		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
+		<section class="ui-card end">
+			<h2 tabindex="-1" aria-describedby="alphabet-score" {@attach (heading) => heading.focus()}>{m.alphabet.done}</h2>
+			<p id="alphabet-score">{m.alphabet.score(round.right, round.asked)} {m.alphabet.best(round.best)}</p>
 			{#if canNow.length}
 				<h3 class="ui-label">{m.alphabet.canRead}</h3>
 				<ul class="read">
@@ -655,6 +656,11 @@
 	.score dd {
 		font-size: var(--text-lg);
 		font-weight: 700;
+	}
+
+	/* Focused by the page, not by the reader's Tab: no ring around a title */
+	.end h2:focus {
+		outline: none;
 	}
 
 	.end h2 {

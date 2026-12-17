@@ -1,4 +1,4 @@
-// The tips over a new rule's first question (src/lib/practice/tips.ts). The last two tests need nebokrai.db.
+// The tips over a new rule's first question (src/lib/practice/tips.ts). The tests that draw sentences need nebokrai.db.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
@@ -9,6 +9,7 @@ import { markedParts, parts, seededRandom } from '../src/lib/practice/intros.ts'
 import { LESSONS } from '../src/lib/practice/lessons.ts';
 import { pointOf } from '../src/lib/practice/points.ts';
 import { EASY_MARK, TIPS, TIP_LESSONS, askEasy, spoken, tipFor } from '../src/lib/practice/tips.ts';
+import { WHERE } from '../src/lib/practice/where.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import { openLocal } from './local-db.ts';
 
@@ -74,4 +75,16 @@ test('points not marked easy are drawn as before, in the order asked', { skip: !
 	assert.deepEqual(now, before);
 	const mixed = await drawRound(db, ['z-ins', 'u-loc:easy', 'z-ins'], seededRandom('y'));
 	assert.deepEqual(mixed.map((gap) => gap.point), ['z-ins', 'u-loc', 'z-ins']);
+});
+
+test('a rule of where something is begins with sentences about places', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
+	const db = openLocal('nebokrai.db');
+	for (const point of ['u-loc', 'na-loc']) {
+		const gaps = await drawRound(db, Array<string>(5).fill(point + EASY_MARK), seededRandom(point));
+		assert.equal(gaps.length, 5);
+		for (const gap of gaps) {
+			assert.ok(WHERE[point].includes(gap.tatoeba_id), gap.uk);
+			assert.equal(gap.kind, undefined);
+		}
+	}
 });

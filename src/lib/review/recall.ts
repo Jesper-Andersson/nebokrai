@@ -5,6 +5,7 @@
 // note behind this is in the plan for the feature. Also what /practice uses to
 // mark a typed answer, so the two pages mark alike. No Svelte and no browser,
 // so `npm test` runs this file.
+import { cyrillicTwins } from '../import/clean.ts';
 import { isCyrillic, looseLatin, nationalTranslit, plain } from '../search/normalize.ts';
 import { tokens } from '../sentence.ts';
 import { REVIEW, type ReviewCard } from './fsrs.ts';
@@ -39,6 +40,33 @@ function bareLatin(text: string): string {
 }
 
 /**
+ * Letters a learner takes for one another, by their look (и and н, б and в)
+ * or their sound (и and і, г and ґ): one such slip in a word of three letters
+ * or more is near it, бін and вин for він.
+ */
+const MIXED = ['иі', 'ії', 'ие', 'ин', 'нп', 'бв', 'шщ', 'еє', 'гґ', 'гх', 'ву', 'ао', 'зс', 'цч', 'йі'];
+const mixedUp = (a: string, b: string) => MIXED.some((pair) => pair.includes(a) && pair.includes(b));
+
+/**
+ * Whether a Cyrillic try is a slip away from `form`: one letter taken for
+ * another like it, or, in a word of five letters or more, where that cannot
+ * well be another word, any one letter wrong, missing, added or swapped with
+ * the next.
+ */
+function slipOf(typed: string, form: string): boolean {
+	const [a, b] = [[...typed], [...form]];
+	if (Math.min(a.length, b.length) < 3 || Math.abs(a.length - b.length) > 1) return false;
+	let start = 0;
+	while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
+	let end = 0;
+	while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end += 1;
+	const [x, y] = [a.slice(start, a.length - end), b.slice(start, b.length - end)];
+	if (x.length === 1 && y.length === 1 && mixedUp(x[0], y[0])) return true;
+	if (b.length < 5) return false;
+	return (x.length <= 1 && y.length <= 1) || (x.length === 2 && y.length === 2 && x[0] === y[1] && x[1] === y[0]);
+}
+
+/**
  * Marks `given` against `answer`, its other right spellings `also` (as
  * `plain()` writes them: столу beside столі) and every form of the word.
  * Stress marks, capitals and the kind of apostrophe do not count.
@@ -48,14 +76,18 @@ function bareLatin(text: string): string {
  * the alphabet. The match is exact, not loose: loosely y and i are one letter,
  * and stoly (столи) would then pass for stoli (столі), another case. Latin
  * that is near a form, spelled another way (cukru) or cut short (tsukr), is
- * "close", and the page lets it be tried again.
+ * "close", and the page lets it be tried again. So is Cyrillic a slip away
+ * from a form (slipOf). Latin letters drawn like Cyrillic ones in a Cyrillic
+ * word (він with a Latin i) are read as what they look like: the learner
+ * could not see what was wrong.
  */
 export function checkTyped(answer: string, also: readonly string[], forms: readonly string[], given: string): Typed {
-	const typed = plain(given.trim());
+	const typed = plain(cyrillicTwins(given.trim()));
 	if (!typed) return 'wrong';
 	if (isCyrillic(typed)) {
 		if (typed === plain(answer) || also.includes(typed)) return 'right';
-		return forms.includes(typed) ? 'form' : 'wrong';
+		if (forms.includes(typed)) return 'form';
+		return [answer, ...also, ...forms].some((form) => slipOf(typed, plain(form))) ? 'close' : 'wrong';
 	}
 	const roman = bareLatin(typed);
 	if (!roman) return 'wrong';
@@ -109,14 +141,32 @@ export interface Recall {
 
 const key = (tags: readonly string[]) => [...tags].sort().join(' ');
 
+/** The case names among a form's tags, taken away to leave which pronoun's row it is in. */
+const CASES = new Set(['nominative', 'genitive', 'dative', 'accusative', 'instrumental', 'locative', 'vocative']);
+
+/**
+ * A personal pronoun's own forms. Its entry holds the table of them all (ви
+ * and йому are under я too), so only the rows of the word itself are its
+ * forms: я, мене, мені, мною. Any other word's rows as they are.
+ */
+export function ownForms(word: string, rows: readonly FormRow[]): readonly FormRow[] {
+	const row = (tags: readonly string[]) => key(tags.filter((tag) => !CASES.has(tag)));
+	const own = new Set(
+		rows.filter((form) => form.plain === plain(word) && form.tags.includes('personal') && form.tags.includes('pronoun'))
+			.map((form) => row(form.tags))
+	);
+	return own.size ? rows.filter((form) => own.has(row(form.tags))) : rows;
+}
+
 /**
  * The recall for a word: `word` and `headword` are the entry's, `sentence` is
  * its card's Tatoeba sentence and `rows` the entry's forms. The first word of
  * the sentence that is a form of the entry is the gap: the importer attached
  * the sentence to the entry by that word (data/import_wiktionary.py).
  */
-export function recallOf(word: string, headword: string, sentence: string | null, rows: readonly FormRow[]): Recall {
+export function recallOf(word: string, headword: string, sentence: string | null, table: readonly FormRow[]): Recall {
 	const own = plain(word);
+	const rows = ownForms(word, table);
 	const forms = [...new Set([own, ...rows.map((row) => row.plain)])];
 	if (!sentence) return { forms, gap: null };
 

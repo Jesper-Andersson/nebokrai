@@ -65,14 +65,14 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Це для мам[и].', 'This is for Mum.', 'мама'),
 			example('Подарунок для брат[а].', 'A present for my brother.', 'брат')
 		],
-		rule: 'After {для} (for), {-а} becomes {[-и]} and {-я} becomes {[-і]}. Most others take {[-а]}, {[-я]}, {[-у]} or {[-ю]}.'
+		rule: 'After {для} (for), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
 	},
 	'bez-gen': {
 		examples: [
 			example('Чай без лимон[у].', 'Tea without lemon.', 'лимон'),
 			example('Кава без молок[а].', 'Coffee without milk.', 'молоко')
 		],
-		rule: 'After {без} (without), {-а} becomes {[-и]} and {-я} becomes {[-і]}. Most others take {[-а]}, {[-я]}, {[-у]} or {[-ю]}.'
+		rule: 'After {без} (without), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
 	},
 	'pro-acc': {
 		examples: [

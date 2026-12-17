@@ -92,8 +92,12 @@
 		}
 	}
 
-	// A letter answered rightly needs no reading: the next one comes by itself.
-	const MOVE_ON_MS = 800;
+	// A letter answered rightly goes on by itself, once there was time to read
+	// its sound and the recording has ended. Next, or Enter, goes on at once.
+	const MOVE_ON_MS = 2500;
+	const AFTER_SOUND_MS = 700;
+	/** The recording was played again: it waits for Next. */
+	let held = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function ask() {
@@ -101,6 +105,7 @@
 		prompt = next(round, pool, alphabet.progress, Math.random);
 		offered = byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random) : [];
 		result = null;
+		held = false;
 		shown += 1;
 		if (prompt.kind === 'word') void fetchCard(prompt.item);
 	}
@@ -126,9 +131,13 @@
 
 	// The radio (RadioPlayer.svelte) may be playing: it is turned down while the recording sounds.
 	// Nothing is played while muted, so the radio is left as it is too.
-	function play(url: string) {
-		if (options.muted) return;
-		const done = radio.duck();
+	function play(url: string, ended?: () => void) {
+		if (options.muted) return ended?.();
+		const unduck = radio.duck();
+		const done = () => {
+			unduck();
+			ended?.();
+		};
 		const audio = new Audio(url);
 		audio.volume = options.volume;
 		audio.addEventListener('ended', done);
@@ -144,8 +153,18 @@
 		alphabet.remember(after.progress);
 		result = { correct, given };
 		const url = soundOf(prompt);
-		if (options.sound && url) play(url);
-		if (correct && prompt.kind === 'letter') timer = setTimeout(goOn, MOVE_ON_MS);
+		const moveOn = correct && prompt.kind === 'letter';
+		if (!options.sound || !url) {
+			if (moveOn) timer = setTimeout(goOn, MOVE_ON_MS);
+			return;
+		}
+		const asked = shown;
+		const from = Date.now();
+		play(url, () => {
+			if (!moveOn || held || shown !== asked || !result) return;
+			clearTimeout(timer);
+			timer = setTimeout(goOn, Math.max(MOVE_ON_MS - (Date.now() - from), AFTER_SOUND_MS));
+		});
 	}
 
 	function goOn() {
@@ -339,7 +358,11 @@
 				check={(typed) => prompt !== null && isRight(prompt, options, typed)}
 				onanswer={answer}
 				onnext={goOn}
-				onplay={play}
+				onplay={(url) => {
+					held = true;
+					clearTimeout(timer);
+					play(url);
+				}}
 			/>
 		{/key}
 	{:else}

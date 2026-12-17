@@ -69,6 +69,16 @@
 	const label = (option: string) =>
 		prompt.kind === 'word' ? option : write ? pair(option) : letterInfo(option)?.latin || m.alphabet.sign[option];
 
+	// A second tap on the answer just given lands on the next prompt's choices,
+	// in the same place: a tap this soon was not meant for them.
+	const TOO_SOON_MS = 400;
+	const shownAt = performance.now();
+	function tapped(event: MouseEvent, option: string) {
+		// `detail` is 0 where a key pressed the button
+		if (event.detail && performance.now() - shownAt < TOO_SOON_MS) return;
+		onanswer(option);
+	}
+
 	let typed = $state('');
 	let field: HTMLInputElement | undefined = $state();
 
@@ -147,7 +157,7 @@
 					class="ui-btn option"
 					data-is={result ? (option === right ? 'right' : option === result.given ? 'wrong' : undefined) : undefined}
 					disabled={result !== null}
-					onclick={() => onanswer(option)}
+					onclick={(event) => tapped(event, option)}
 				>
 					<kbd class="ui-kbd">{i + 1}</kbd>
 					<span lang={write ? 'uk' : undefined}>{label(option)}</span>

@@ -11,7 +11,7 @@ import { getStatsDb } from '#lib/server/stats-db.ts';
 import { getSuggestionDb } from '#lib/server/suggestion-db.ts';
 import { countSuggestions } from '#lib/server/suggestions.ts';
 import { getUserDb } from '#lib/server/user-db.ts';
-import { accountStats } from '#lib/server/users.ts';
+import { accountStats, learnerActivity } from '#lib/server/users.ts';
 import type { PageServerLoad } from './$types';
 
 const RANGES = [7, 30, 90];
@@ -36,6 +36,9 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, depends })
 		ranges: RANGES,
 		waiting,
 		report: stats ? await statsReport(stats, now, days, LISTED) : null,
-		accounts: users ? await accountStats(users, now) : null
+		accounts: users ? await accountStats(users, now) : null,
+		// Signed-in learners active in the last 1, 7 and 30 days, the owner's
+		// accounts left out. Not shown yet: the page's look for it comes first.
+		learners: users ? await learnerActivity(users, now, ownerIds(STATS_USER_IDS)) : null
 	};
 };

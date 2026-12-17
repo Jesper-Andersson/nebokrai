@@ -9,7 +9,7 @@ import { MAX_LISTS, MAX_SAVED } from '../src/lib/saved.ts';
 import {
 	SESSION_MS, accountStats, addToLists, createSession, deleteList, deleteSession, deleteUser, findOrCreateUser, getProgress,
 	getReviewSettings,
-	hasList, listExported, listLists, listReviewCards, listReviewDays, listSaved, markExported, mergeLists, mergeSaved,
+	hasList, learnerActivity, listExported, listLists, listReviewCards, listReviewDays, listSaved, markExported, mergeLists, mergeSaved,
 	parseExportedMarks, parseExportedWords, parseSavedWords, parseWords, putList, removeFromList, removeWord,
 	saveProgress, saveReviewCards, saveReviewDays, saveReviewSettings, saveWord, validateSession
 } from '../src/lib/server/users.ts';
@@ -396,4 +396,33 @@ test('account numbers count accounts, never name them', async () => {
 	await saveReviewDays(db, b, 'device-bbbb', { [new Date(now - 20 * DAY).toISOString().slice(0, 10)]: 1 });
 	const stats = await accountStats(db, now, 4);
 	assert.deepEqual(stats, { users: 2, withSavedWords: 1, reviewed7: 1, reviewed30: 2, signUps: [0, 0, 1, 1] });
+});
+
+test('learners active: each counted once, by what they did and not by syncing', async () => {
+	const db = openMemoryUsers();
+	const now = T0 + 60 * DAY;
+	const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+	const [reviewer, saver, placed, synced, owner] = await Promise.all(
+		['1', '2', '3', '4', '5'].map((id) => findOrCreateUser(db, 'github', id, null, T0)));
+	// Reviews on two days of the week, from two browsers: one learner
+	await saveReviewDays(db, reviewer, 'phone-0001', { [date(now)]: 4, [date(now - 3 * DAY)]: 2 });
+	await saveReviewDays(db, reviewer, 'laptop-0001', { [date(now - 3 * DAY)]: 5 });
+	await saveReviewCards(db, reviewer, [answer(newCard('вода', now - DAY), GOOD, now - 2 * 60 * 1000)], now);
+	// A word saved twenty days ago
+	await saveWord(db, saver, 'кава', now - 20 * DAY);
+	// A placement test taken five days ago, stored today
+	await saveProgress(db, placed, {
+		placement: { results: [{ at: now - 5 * DAY, size: 900, start: 300, reliable: true, placed: [] }], updated_at: now - 5 * DAY }
+	}, now);
+	// Cards answered months ago, sent today by a browser just signed in: not active
+	await saveReviewCards(db, synced, [answer(newCard('хліб', T0), GOOD, T0 + DAY)], now);
+	// A day with no reviews (0) is nothing
+	await saveReviewDays(db, synced, 'phone-0002', { [date(now)]: 0 });
+	// The owner, active today, is left out
+	await saveWord(db, owner, 'чай', now);
+	await saveReviewDays(db, owner, 'phone-0003', { [date(now)]: 9 });
+
+	assert.deepEqual(await learnerActivity(db, now, [owner]), { day: 1, week: 2, month: 3 });
+	assert.deepEqual(await learnerActivity(db, now), { day: 2, week: 3, month: 4 });
+	assert.deepEqual(await learnerActivity(db, now + 31 * DAY, [owner]), { day: 0, week: 0, month: 0 });
 });

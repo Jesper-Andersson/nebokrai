@@ -626,6 +626,67 @@ export async function accountStats(db: UserDb, now: number, weeks = 12): Promise
 	};
 }
 
+/** Signed-in learners who did something in the last 1, 7 and 30 days (learnerActivity). */
+export interface LearnerActivity {
+	day: number;
+	week: number;
+	month: number;
+}
+
+/**
+ * How many accounts did some learning in the last 1, 7 and 30 days, each
+ * counted once however often and in however many ways, for /stats. No
+ * account is named, and the ids in `excludeIds` (the site's owner) are left
+ * out. Only times that mean the learner did something count:
+ *
+ * - review_days: a day with reviews, by the browser's own date (a day either
+ *   way does not matter here, as in accountStats);
+ * - review_cards.last_review: when a card was last answered. Not updated_at,
+ *   which is this server's clock when a browser sent the card: signing in
+ *   on a new browser sends every card again and would make an old learner
+ *   look active;
+ * - saved_words.saved_at: when the word was saved, which a browser's list
+ *   keeps when it is merged into the account;
+ * - the `updated_at` inside each user_progress record (a placement test
+ *   taken or undone, letters learnt, a text read), not the row's own, which
+ *   is set whenever a browser sends its records.
+ *
+ * Times from a browser were capped at this server's clock when they came in.
+ */
+export async function learnerActivity(db: UserDb, now: number, excludeIds: string[] = []): Promise<LearnerActivity> {
+	const DAY = 24 * 60 * 60 * 1000;
+	const MONTH = 30;
+	const since = now - MONTH * DAY;
+	const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+	// Each row: a learner, and whether what they did falls in the last day and the last week
+	const [row] = await db.all<LearnerActivity>(
+		`WITH done (user_id, day, week) AS (
+			SELECT user_id, day > ?, day > ? FROM review_days WHERE count > 0 AND day > ?
+			UNION ALL
+			SELECT user_id, last_review > ?, last_review > ? FROM review_cards WHERE last_review > ?
+			UNION ALL
+			SELECT user_id, saved_at > ?, saved_at > ? FROM saved_words WHERE saved_at > ?
+			UNION ALL
+			SELECT user_id, at > ?, at > ? FROM (
+				SELECT user_id, CASE WHEN json_valid(value) THEN json_extract(value, '$.updated_at') END AS at
+				FROM user_progress
+			) WHERE typeof(at) = 'integer' AND at > ?
+		)
+		SELECT count(DISTINCT CASE WHEN day THEN user_id END) AS day,
+			count(DISTINCT CASE WHEN week THEN user_id END) AS week,
+			count(DISTINCT user_id) AS month
+		FROM done WHERE user_id NOT IN (SELECT value FROM json_each(?))`,
+		[
+			date(now - DAY), date(now - 7 * DAY), date(since),
+			...[now - DAY, now - 7 * DAY, since],
+			...[now - DAY, now - 7 * DAY, since],
+			...[now - DAY, now - 7 * DAY, since],
+			JSON.stringify(excludeIds)
+		]
+	);
+	return { day: row?.day ?? 0, week: row?.week ?? 0, month: row?.month ?? 0 };
+}
+
 /**
  * A page's comments, newest first. The site's keeper (`withHidden`) also gets
  * the hidden ones, marked, so a comment hidden by mistake can be shown again,

@@ -468,7 +468,10 @@
 			// The play button and the fields to type in keep their own touches. A
 			// link does not: a swipe may start on one (a form in the grammar line,
 			// "Open the word"), and a tap still opens it, since only a swipe moves.
-			if (event.target instanceof Element && event.target.closest('button, input, textarea, select, label')) return;
+			// Nor does a button that opens a little card, as every word of the
+			// example is (GlossWord.svelte): it opens on the click a tap ends in.
+			const keeps = 'button:not([data-popover-trigger]), input, textarea, select, label';
+			if (event.target instanceof Element && event.target.closest(keeps)) return;
 			pointer = event.pointerId;
 			startX = event.clientX;
 			startY = event.clientY;
@@ -1789,7 +1792,9 @@
 		touch-action: pan-y;
 	}
 
-	.card[data-touching] {
+	/* Its children too: the example's words ask for `user-select: text` themselves */
+	.card[data-touching],
+	.card[data-touching] :global(*) {
 		-webkit-user-select: none;
 		user-select: none;
 		-webkit-touch-callout: none;

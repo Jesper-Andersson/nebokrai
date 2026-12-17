@@ -11,7 +11,9 @@ import {
 	answerOf, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, parseOptions, parseProgress, poolFor,
 	readable, stateOf
 } from '../src/lib/alphabet/drill.ts';
-import { APOSTROPHE, GROUP_IDS, LETTERS, isSign, letterInfo, lettersOf, pair } from '../src/lib/alphabet/letters.ts';
+import {
+	ALPHABET_LETTERS, APOSTROPHE, GROUP_IDS, LETTERS, countLetters, isSign, letterInfo, lettersOf, pair
+} from '../src/lib/alphabet/letters.ts';
 import { RECORDINGS } from '../src/lib/alphabet/recordings.ts';
 import { ALPHABET } from '../src/lib/browse.ts';
 import { nationalTranslit } from '../src/lib/search/normalize.ts';
@@ -40,6 +42,14 @@ test('the letters are the alphabet in its order, then the apostrophe', () => {
 	assert.equal(LETTERS[33].letter, APOSTROPHE);
 	assert.equal(pair('ж'), 'Ж ж');
 	assert.equal(pair(APOSTROPHE), "'");
+});
+
+test('33 letters are counted, the apostrophe still drilled but not counted as one', () => {
+	assert.equal(ALPHABET_LETTERS.length, 33);
+	assert.deepEqual(ALPHABET_LETTERS.map((l) => l.letter), ALPHABET);
+	assert.ok(lettersOf([...GROUP_IDS]).includes(APOSTROPHE), 'the apostrophe is still asked');
+	assert.equal(countLetters(lettersOf([...GROUP_IDS])), 33);
+	assert.equal(countLetters(lettersOf(['signs'])), 1);
 });
 
 test('every letter is in one group, and the groups come to all of them', () => {

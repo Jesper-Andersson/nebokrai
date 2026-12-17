@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-	addDays, dayKey, dayOfKey, keyOfDay, parseDays, reviewStats, weekProgress, weekStart
+	DAYS_MAX, addDay, addDays, dayKey, dayOfKey, keyOfDay, parseDayList, parseDays, reviewStats, weekProgress, weekStart
 } from '../src/lib/review/days.ts';
 import { dayNumber } from '../src/lib/review/fsrs.ts';
 
@@ -71,4 +71,50 @@ test('days practised this week and this month, where a missed day takes nothing 
 	// A day in the future, from a clock set wrong, is not counted.
 	assert.deepEqual(weekProgress({ [keyOfDay(TODAY + 1)]: 4 }, TODAY), { week: 0, month: 0, bestMonth: 0 });
 	assert.deepEqual(weekProgress({}, TODAY), { week: 0, month: 0, bestMonth: 0 });
+});
+
+// --- Rounds of the letters (owner's decision D4, 2026-12-17) ---
+
+test('a finished round of the letters adds a day practised to the week and the month', () => {
+	const reviews = ago({ 1: 5 });
+	const before = weekProgress(reviews, TODAY);
+	const after = weekProgress(reviews, TODAY, addDay([], keyOfDay(TODAY)));
+	assert.equal(after.week, before.week + 1);
+	assert.equal(after.month, before.month + 1);
+});
+
+test('no round finished, no day: the day list is empty until one is added', () => {
+	assert.deepEqual(parseDayList(null), []);
+	assert.deepEqual(weekProgress({}, TODAY, parseDayList(null)), { week: 0, month: 0, bestMonth: 0 });
+});
+
+test('two rounds on one day are one day, and a day with a review and a round is one day', () => {
+	const once = addDay([], keyOfDay(TODAY));
+	const twice = addDay(once, keyOfDay(TODAY));
+	assert.equal(twice, once, 'the same list back: nothing to store');
+	assert.deepEqual(twice, [keyOfDay(TODAY)]);
+	assert.equal(weekProgress(ago({ 0: 4 }), TODAY, twice).week, 1);
+});
+
+test('a round of the letters is no review: the review figures do not move', () => {
+	const reviews = ago({ 0: 4, 2: 6 });
+	const letters = addDay(addDay([], keyOfDay(TODAY)), keyOfDay(TODAY - 1));
+	// The counts are untouched by a round, so the heatmap's total and average are the reviews alone
+	assert.deepEqual(reviews, ago({ 0: 4, 2: 6 }));
+	assert.deepEqual(reviewStats(reviews, TODAY), { daysLearned: 2, total: 10, average: 5, share: 2 / 3 });
+	assert.equal(weekProgress(reviews, TODAY, letters).week, 3);
+});
+
+test('a day list read from storage keeps days alone, once each, oldest first, the newest DAYS_MAX', () => {
+	assert.deepEqual(parseDayList(['2026-11-12', 'today', '2026-13-40', 3, '2026-11-10', '2026-11-12']),
+		['2026-11-10', '2026-11-12']);
+	assert.deepEqual(parseDayList({ '2026-11-12': 1 }), []);
+	const many = Array.from({ length: DAYS_MAX + 5 }, (_, i) => keyOfDay(TODAY - i));
+	const kept = parseDayList(many);
+	assert.equal(kept.length, DAYS_MAX);
+	assert.equal(kept.at(-1), keyOfDay(TODAY));
+});
+
+test('a round on a day still to come is not counted', () => {
+	assert.equal(weekProgress({}, TODAY, [keyOfDay(TODAY + 1)]).week, 0);
 });

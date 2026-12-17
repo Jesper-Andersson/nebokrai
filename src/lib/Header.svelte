@@ -82,7 +82,7 @@
 	let goal = $derived.by(() => {
 		const days = review.settings.goal_days;
 		if (!days) return null;
-		const done = weekProgress(review.days, dayNumber(Date.now())).week;
+		const done = weekProgress(review.days, dayNumber(Date.now()), review.letterDays).week;
 		return { days, done, met: done >= days };
 	});
 	// The small ring: r = 7.5 in a 20-unit box

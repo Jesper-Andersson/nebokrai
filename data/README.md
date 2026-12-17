@@ -667,17 +667,30 @@ are under each story's licence; Global Storybooks is to be asked first.
    too (`read` finds чита́ти, "to read"), but where some meaning is the query
    itself, or starts its list, and that word is at most twice as rare as the
    commonest such verb (`VERB_GAP`), the verbs come after the step: `train`
-   gives по́їзд before готува́ти, but `see` gives ба́чити before ич, "see!". A meaning is exact as a whole or as one item of a
-   list of short ones; a sentence with commas is no list (`Ukraine` is not
-   what "landowner in Poland, Ukraine, Belarus" means, so пан is a mention)
-4. Inflected form in Latin letters: `knyhy`
-5. Latin letters, loosely spelled: `kalina`
+   gives по́їзд before готува́ти, but `see` gives ба́чити before ич, "see!".
+   A meaning is exact as a whole or as one item of a list of short ones,
+   brackets (and brackets inside them) left out; a sentence with commas is no
+   list (`Ukraine` is not what "landowner in Poland, Ukraine, Belarus" means,
+   so пан is a mention). A match that is not the first part of the first
+   meaning counts as rarer (`LATER_SENSE`, `LATER_ITEM`): `very` gives ду́же
+   before же, "the same, very". A one-word query that is no meaning of its
+   own but a past or `-ing` form is its verb (`went`, `walked`: йти;
+   `IRREGULAR_VERBS`, `verb_bases`), and `I` is я
+4. Inflected form in Latin letters (`knyhy`) and Latin letters loosely spelled
+   (`kalina`), as one step, with a form counting as `FORM_COST` and a loose
+   spelling as `LOOSE_COST` times rarer: `dyakuyu` gives дя́кую before
+   дя́кувати. An exact spelling from step 3 that is `EXACT_GAP` times rarer
+   than the best of them joins this step: `vino` gives вино́ before ві́но
+5. An adjective found only as "Minsk (attributive)": after Мінськ
 6. English meaning that mentions the query: `good` also finds `добро`
 7. Prefix match, for search-as-you-type; entries from translation tables only
    when the others leave room. A word whose first meaning is tagged vulgar,
    offensive, slang or slur, one marked offensive (`marked-offensive.tsv`),
    or one of the few unlabelled ones in `NOT_OFFERED` (лоліко́н), is never offered
    as a prefix or a "did you mean" guess; typed in full it is found
+8. A word found only through a vulgar, offensive, derogatory or slur meaning
+   (`RUDE`), or marked offensive, after everything else: `Ukraine` gives
+   Украї́на and its mentions before Уркаї́на, `guy` хло́пець before хуй
 
 Within each step, more common words come first. The commonness count is of
 spellings, so homographs share it, and these come first among equals:
@@ -694,6 +707,10 @@ spellings, so homographs share it, and these come first among equals:
 - a meaning that is not marked slang, derogatory and the like: `Russia` gives
   Росі́я before Мо́рдор
 - a headword in Ukrainian letters before one in Latin letters (`my name is`)
+- a whole word before a bare suffix: `ja` gives я before -ей
+
+`lookup()` adds "did you mean" guesses when no result is sure; a word only
+VESUM knows is not sure (`імя` gets ім'я).
 
 A result found through an inflected form also says which form the query is
 (`matched_forms`): `руки` is both руки́, the genitive singular of рука, and

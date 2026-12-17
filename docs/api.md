@@ -80,7 +80,20 @@ word first (`yes` gives так, `english`, before ЄС, `latin`; `dim` gives д�
 verb's "to" (`train` → готува́ти, "to train") comes after them when another
 meaning is the query itself (по́їзд, "train") and that word is at most twice as
 rare as the commonest such verb; otherwise commonness decides (`see` gives
-ба́чити before ич, "see!").
+ба́чити before ич, "see!"). In that commonness, a match that is not the first
+part of an entry's first meaning counts as rarer (`very` gives ду́же before
+же, whose second meaning is "the same, very"), and a Latin match that is only
+a form or a loose spelling more so; `latin_form` and `latin_loose` results are
+sorted together, and an exact `latin` spelling much rarer than the best of
+them joins them (`vino` gives вино́ before the rare ві́но, `dyakuyu` дя́кую
+before дя́кувати). An adjective whose meaning is only "Minsk (attributive)"
+comes after them, after the place. A result found only through a vulgar,
+offensive, derogatory or slur meaning comes after every other result (`guy`
+gives хло́пець before хуй); typed in full, such a word is found first.
+
+A one-word English query that is no meaning of its own but a past or `-ing`
+form is looked up as its verb: `went` and `walked` give йти, while `thought`
+stays ду́мка. `I` gives я.
 
 Among results of equal standing a result with `old` comes last (`україна`
 gives the country Украї́на before the dated укра́їна), and one whose `match` is
@@ -90,7 +103,10 @@ in Ukrainian letters, the words spelled with its capitals come first (`Наді�
 gives the name, `надія` the noun "hope"); then a word found only in a meaning
 marked slang, derogatory and the like goes after the others (`Russia` gives
 Росі́я before Мо́рдор), and a headword in Latin letters after the Ukrainian
-ones.
+ones, and a suffix such as `-ей` after whole words (`ja` gives я first).
+
+`suggestions` are offered too when every result is a word only VESUM knows
+(`vesum_only`): `імя` gets the guess ім'я.
 
 ### `match`
 

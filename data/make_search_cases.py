@@ -43,6 +43,11 @@ QUERIES = [
     # vulgar or sexual words and slurs are not offered as a prefix or a guess, but are found typed in
     # full; a derogatory word that is no slur is (дармої́д)
     "лол", "сук", "сука", "лолікон", "сукаа", "дармо", "моска",
+    # a later meaning counts as rarer (ду́же before же for "very"); vulgar and derogatory meanings
+    # after the plain results; brackets in brackets; a loose spelling before a rare form or spelling;
+    # the place before its adjective; past and -ing forms; I; a word only VESUM knows is no sure match
+    "very", "husband", "guy", "Belarus", "Croatia", "France", "dyakuyu", "chay", "vino", "skilki", "ja",
+    "Minsk", "Odessa", "went", "walked", "running", "thought", "I", "імя", "пятниця",
     # search-as-you-type prefixes
     "кал", "неб", "чит", "kal", "neb", "pry",
     # only VESUM knows these

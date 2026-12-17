@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import {
 	deletes, editsApart, fromRussianLetters, fromWrongLayout, looseLatin, nationalTranslit, plain, soundKey
 } from '../src/lib/search/normalize.ts';
-import { search, singulars } from '../src/lib/search/search.ts';
+import { IRREGULAR_VERBS, search, singulars, verbBases } from '../src/lib/search/search.ts';
 import { lookup } from '../src/lib/search/suggest.ts';
 import { FROM_TRANSLATIONS, FROM_UK_WIKTIONARY, isThin, wordCards, wordDetails, wordSummaries } from '../src/lib/search/word.ts';
 import { openLocal } from './local-db.ts';
@@ -41,6 +41,22 @@ test('English plurals', () => {
 	for (const word of ['bus', 'dress', 'virus', 'analysis', 'news', 'species', 'dog']) {
 		assert.deepEqual(singulars(word), [], word);
 	}
+});
+
+test('English past and -ing forms', () => {
+	// The irregular verbs are listed twice, in search.py and in search.ts: the same list
+	const python = readFileSync(new URL('../data/search.py', import.meta.url), 'utf8');
+	const table = python.match(/IRREGULAR_VERBS = \{([^}]*)\}/)![1];
+	const pairs = Object.fromEntries([...table.matchAll(/"(\w+)": "(\w+)"/g)].map((m) => [m[1], m[2]]));
+	assert.deepEqual(IRREGULAR_VERBS, pairs);
+	assert.deepEqual(verbBases('went'), ['go']);
+	assert.ok(verbBases('walked').includes('walk'));
+	assert.ok(verbBases('loved').includes('love'));
+	assert.ok(verbBases('studied').includes('study'));
+	assert.ok(verbBases('running').includes('run'));
+	assert.ok(verbBases('making').includes('make'));
+	assert.ok(!verbBases('called').includes('cal'));
+	assert.deepEqual(verbBases('house'), []);
 });
 
 test('lenient keys', () => {
@@ -131,9 +147,36 @@ test('the order of an ambiguous query', { skip }, async () => {
 	assert.ok(!(await lookup(db, 'сук', { vesum })).results.some((r) => r.word === 'сука' && r.match === 'prefix'));
 	assert.ok(!(await lookup(db, 'сукаа', { vesum })).suggestions.some((r) => r.word === 'сука'));
 	assert.deepEqual(await first('лолікон'), ['лолікон']);
+	// A later meaning counts as rarer, but not so much that чоловік loses "husband"
+	assert.deepEqual(await first('very'), ['дуже']);
+	assert.deepEqual(await first('husband'), ['чоловік']);
+	// Found only through a vulgar or derogatory meaning: after every plain result
+	const guy = (await search(db, 'guy', { vesum })).map((r) => r.word);
+	assert.ok(guy.indexOf('хуй') === -1 || guy.indexOf('хуй') > guy.indexOf('хлопець'));
+	const ukraine = (await search(db, 'Ukraine', { vesum })).map((r) => r.word);
+	assert.ok(!ukraine.slice(0, 5).includes('Уркаїна'));
+	// Brackets inside brackets
+	assert.deepEqual(await first('Croatia'), ['Хорватія']);
+	assert.deepEqual(await first('France'), ['Франція']);
+	// A loose spelling before a rarer form or exact spelling; a whole word before a suffix
+	assert.deepEqual(await first('dyakuyu'), ['дякую']);
+	assert.deepEqual(await first('vino'), ['вино']);
+	assert.deepEqual(await first('chay'), ['чай']);
+	assert.deepEqual(await first('ja'), ['я']);
+	// The place before its adjective
+	assert.deepEqual(await first('Minsk'), ['Мінськ']);
+	assert.deepEqual(await first('Odessa'), ['Одеса']);
+	// A past or -ing form with no meaning of its own is its verb; I is я
+	assert.deepEqual(await first('went'), ['йти']);
+	assert.deepEqual(await first('walked'), ['йти']);
+	assert.deepEqual(await first('I'), ['я']);
+	// A word only VESUM knows still gets guesses
+	assert.ok((await lookup(db, 'імя', { vesum })).suggestions.some((r) => r.word === "ім'я"));
 	// A derogatory word that is no slur is offered; a slur is not
 	assert.ok((await lookup(db, 'дармо', { vesum })).results.some((r) => r.word === 'дармоїд'));
-	assert.ok(!(await lookup(db, 'моска', { vesum })).results.some((r) => r.word === 'москаль' && r.match === 'prefix'));
+	for (const word of ['москаль', 'москалота', 'москалька']) {
+		assert.ok(!(await lookup(db, 'моска', { vesum })).results.some((r) => r.word === word && r.match === 'prefix'));
+	}
 });
 
 test('words that are not standard Ukrainian point to Ukrainian ones', { skip }, async () => {

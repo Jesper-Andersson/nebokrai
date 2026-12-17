@@ -136,7 +136,9 @@ export async function lookup(
 	db: Db, query: string, options: SearchOptions & { suggestions?: number } = {}
 ): Promise<LookupResult> {
 	const results = await search(db, query, options);
-	const kinds = new Set<string>(results.map((r) => r.match));
+	// A word only VESUM knows is no sure match: імя is a VESUM spelling, and ім'я
+	// the guess the reader wants
+	const kinds = new Set<string>(results.filter((r) => !r.vesum_only).map((r) => r.match));
 	let suggestions: Suggestion[] = [];
 	if (![...kinds].some((k) => SURE.has(k))) {
 		// Nothing, or only loose matches ("kiev" is mentioned in a few meanings but

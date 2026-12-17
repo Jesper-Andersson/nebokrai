@@ -19,8 +19,13 @@
 // slang or derogatory meaning and headwords in Latin letters go last. An old word stays in steps 1
 // to 3; an old exact English meaning goes after the English mentions. Verbs
 // found as "to train" come after step 3 when another meaning is "train"
-// itself and that word is not much rarer (VERB_GAP). Vulgar and similar words are never offered as a prefix. The
-// docstring of data/search.py says why. A result found through a
+// itself and that word is not much rarer (VERB_GAP). A later meaning counts as
+// rarer (LATER_SENSE, LATER_ITEM); steps 4 and 5 are one, weighed by
+// FORM_COST and LOOSE_COST, and a rare exact spelling joins them (EXACT_GAP).
+// "Minsk (attributive)" goes after them, and words found only through a vulgar
+// or derogatory meaning after everything. A past or -ing form with no meaning
+// of its own is its verb (went -> go). Vulgar and similar words are never
+// offered as a prefix. The docstring of data/search.py says why. A result found through a
 // form (steps 2 and 4) says which form in `matched_forms`; one found through
 // a head-line word says how in `through`.
 
@@ -58,7 +63,10 @@ const MARKED = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory',
 // Words offered as a prefix or a guess only when typed in full: UNFIT and
 // NOT_OFFERED in search.py, which says why. Read from the first meaning.
 const UNFIT = new Set(['vulgar', 'offensive', 'highly-offensive', 'slang', 'slur']);
-const NOT_OFFERED = new Set(['лолікон', 'сьотакон', 'хентай', 'блять']);
+const NOT_OFFERED = new Set(['лолікон', 'сьотакон', 'хентай', 'блять', 'москалота', 'москалька']);
+// An entry found only through a meaning tagged like this, or marked offensive,
+// goes after every plain result: RUDE in search.py.
+const RUDE = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory', 'slur']);
 
 /**
  * True when a word is not to be offered unasked: its main meaning is tagged
@@ -74,6 +82,26 @@ export function unfit(word: string, senses: { tags: string[] }[], offensive: num
 // commonest of them: VERB_GAP in search.py, which says how it was chosen.
 const VERB_GAP = 2;
 
+// How much rarer a match counts when it is not the first part of the first
+// meaning, or is only a Latin form or loose spelling: search.py says how each
+// was chosen.
+const LATER_SENSE = 4;
+const LATER_ITEM = 2;
+const FORM_COST = 8;
+const LOOSE_COST = 1.5;
+const EXACT_GAP = 8;
+
+/** How many times rarer a match counts: later() in search.py. */
+function later(parts: string[][], sought: Set<string>): number {
+	let best: number | null = null;
+	parts.forEach((ps, i) => ps.forEach((p, j) => {
+		if (!sought.has(p)) return;
+		const cost = (i ? LATER_SENSE : 1) * (j ? LATER_ITEM : 1);
+		best = best === null ? cost : Math.min(best, cost);
+	}));
+	return best || 1;
+}
+
 // "of Kyiv", "in Poland": a meaning that says where something is
 const PLACING = /\b(?:of|in|from|near|on)\s+[A-Z]/;
 
@@ -83,7 +111,9 @@ const PLACING = /\b(?:of|in|from|near|on)\s+[A-Z]/;
  */
 function exactParts(gloss: string): [string, boolean][] {
 	const found: [string, boolean][] = [];
-	for (const segment of gloss.replace(/\(.*?\)/g, '').split(';')) {
+	// "Croatia (a country in Europe (capital Zagreb))": brackets inside brackets
+	for (let bare = ''; bare !== gloss;) [bare, gloss] = [gloss, gloss.replace(/\([^()]*\)/g, '')];
+	for (const segment of gloss.split(';')) {
 		const items = segment.split(',').map((p) => p.trim());
 		const listed = !PLACING.test(segment) &&
 			items.every((p) => (p.startsWith('to ') ? p.slice(3) : p).split(/\s+/).filter(Boolean).length <= 4);
@@ -320,6 +350,52 @@ export async function vesumNote(
 }
 const ENGLISH_FILLER = new Set(['to', 'a', 'an', 'the']);
 
+// IRREGULAR_VERBS in search.py; a test checks the two are the same.
+export const IRREGULAR_VERBS: Record<string, string> = {
+	was: 'be', were: 'be', been: 'be', had: 'have', did: 'do', done: 'do', went: 'go', gone: 'go', said: 'say',
+	made: 'make', knew: 'know', known: 'know', thought: 'think', took: 'take', taken: 'take', saw: 'see',
+	seen: 'see', came: 'come', gave: 'give', given: 'give', told: 'tell', felt: 'feel', ate: 'eat', eaten: 'eat',
+	drank: 'drink', drunk: 'drink', slept: 'sleep', bought: 'buy', wrote: 'write', written: 'write',
+	spoke: 'speak', spoken: 'speak', ran: 'run', swam: 'swim', flew: 'fly', flown: 'fly', sang: 'sing',
+	sung: 'sing', taught: 'teach', brought: 'bring', began: 'begin', begun: 'begin', forgot: 'forget',
+	forgotten: 'forget', understood: 'understand', sat: 'sit', stood: 'stand', paid: 'pay', heard: 'hear',
+	got: 'get', gotten: 'get', found: 'find', left: 'leave', met: 'meet', lost: 'lose', sent: 'send',
+	built: 'build', spent: 'spend', kept: 'keep', held: 'hold', broke: 'break', broken: 'break', chose: 'choose',
+	chosen: 'choose', drove: 'drive', driven: 'drive', fell: 'fall', fallen: 'fall', wore: 'wear', worn: 'wear',
+	won: 'win', threw: 'throw', thrown: 'throw', grew: 'grow', grown: 'grow', drew: 'draw', drawn: 'draw',
+	caught: 'catch', fought: 'fight', sold: 'sell', hid: 'hide', hidden: 'hide', rode: 'ride', ridden: 'ride',
+	rose: 'rise', risen: 'rise', shook: 'shake', stole: 'steal', stolen: 'steal', woke: 'wake', woken: 'wake',
+	led: 'lead', fed: 'feed', dying: 'die', lying: 'lie', tying: 'tie', became: 'become', bit: 'bite',
+	bitten: 'bite', blew: 'blow', blown: 'blow', dug: 'dig', forgave: 'forgive', froze: 'freeze',
+	frozen: 'freeze', hung: 'hang', laid: 'lay', lent: 'lend', meant: 'mean', sank: 'sink', shot: 'shoot',
+	shut: 'shut', slid: 'slide', smelt: 'smell', spun: 'spin', struck: 'strike', swore: 'swear', swept: 'sweep',
+	tore: 'tear', torn: 'tear', wept: 'weep'
+};
+
+/** The verbs an English past or -ing form may be: verb_bases() in search.py. */
+export function verbBases(word: string): string[] {
+	if (Object.hasOwn(IRREGULAR_VERBS, word)) return [IRREGULAR_VERBS[word]];
+	let stem: string;
+	let found: string[];
+	if (word.endsWith('ing') && word.length >= 5) {
+		stem = word.slice(0, -3);
+		found = [stem, stem + 'e'];
+	} else if (word.endsWith('ed') && word.length >= 4) {
+		stem = word.slice(0, -2);
+		found = [stem, word.slice(0, -1)];
+		if (word.endsWith('ied')) found.push(word.slice(0, -3) + 'y');
+	} else {
+		return [];
+	}
+	if (stem.length >= 3 && stem.at(-1) === stem.at(-2) && !'aeiouyls'.includes(stem.at(-1)!)) {
+		found.push(stem.slice(0, -1)); // running -> run, stopped -> stop; not called -> cal
+	}
+	return found;
+}
+
+// "I" is я: PRONOUNS in search.py
+const PRONOUNS: Record<string, string> = { I: 'я' };
+
 // Meanings are written in the singular ("sibling"), so an English query in the
 // plural ("siblings") also looks for the words it may be the plural of.
 // IRREGULAR_PLURALS and NOT_PLURALS in search.py.
@@ -392,6 +468,8 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 
 	const stubs: SearchResult[] = []; // words only VESUM knows
 	const english = new Set<number>(); // entries whose meanings have every word of the query
+	let bases: string[] = []; // the verbs a past or -ing form may be
+	let byBase = new Set<number>(); // the entries only they find
 	// entry id -> the word that led to it; kind 'head' until the entry's head line says what it is
 	const through = new Map<number, { word: string; kind: Through['kind'] | 'head' }>();
 	// entry id -> the Ukrainian words offered, when it answers a non-standard word
@@ -473,19 +551,25 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// as typed or, for a plural, in the singular (siblings, sibling).
 		const meaningful = words.filter((w) => !ENGLISH_FILLER.has(w));
 		const content = meaningful.length ? meaningful : words;
+		const keys = content.map((w) => [w, ...singulars(w)]);
+		if (content.length === 1) bases = verbBases(content[0]);
+		if (Object.hasOwn(PRONOUNS, q) && keys.length) keys[0].push(PRONOUNS[q]);
+		// One query for every key: the words, their singulars and their verbs
+		const pronouns = new Set(Object.values(PRONOUNS));
+		const rows = content.length === 0 ? [] : (await db.all<{ entry_id: number; key: string; kind: string }>(
+			"SELECT entry_id, key, kind FROM search_keys WHERE key IN (SELECT value FROM json_each(?))" +
+			" AND kind IN ('english', 'word')", [JSON.stringify([...keys.flat(), ...bases])]))
+			.filter((r) => r.kind === 'english' || pronouns.has(r.key));
 		let common: number[] | null = null; // entries whose meanings have every word of the query
-		for (const w of content) {
-			const ids = new Set<number>();
-			for (const k of [w, ...singulars(w)]) {
-				const rows = await db.all<{ entry_id: number }>(
-					"SELECT entry_id FROM search_keys WHERE key=? AND kind='english'", [k]);
-				for (const r of rows) ids.add(r.entry_id);
-			}
+		for (const ks of keys) {
+			const ids = new Set(rows.filter((r) => ks.includes(r.key)).map((r) => r.entry_id));
 			common = common === null ? [...ids] : common.filter((id: number) => ids.has(id));
 		}
 		if (common) {
 			for (const id of common) english.add(id);
 			add(common.map((entry_id: number) => ({ entry_id, kind: 'english' as const })));
+			byBase = new Set(rows.filter((r) => bases.includes(r.key) && !hits.has(r.entry_id)).map((r) => r.entry_id));
+			add([...byBase].map((entry_id) => ({ entry_id, kind: 'english' as const })));
 		}
 		if (hits.size < limit && key && oneWord && key.length >= 3) {
 			add(await prefixed(db, 'latin', key, key + '{', limit, hits), RANK.prefix);
@@ -517,12 +601,28 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const last = parts.pop()!;
 	const wanted = new Set([lower, ...singulars(last).map((s) => [...parts, s].join(' '))]);
 	const asVerb = new Set([...wanted].filter((w) => !w.startsWith('to ')).map((w) => 'to ' + w));
+	// "went" means nothing of its own, so it is "go"; "thought" is ду́мка
+	if (byBase.size) {
+		const own = [...english].some((id) => (sensesOf.get(id) ?? [])
+			.some((s) => exactParts(s.gloss).some(([p]) => wanted.has(p) || asVerb.has(p))));
+		if (own) byBase = new Set();
+		else {
+			for (const b of bases) {
+				wanted.add(b);
+				asVerb.add('to ' + b);
+			}
+			for (const id of byBase) english.add(id);
+		}
+	}
 	let defining = UNRANKED; // the commonest ranked word whose meaning is the query itself, or starts its list
 	// Ukrainian letters ask for the words spelled with their capitals, or without
 	const typed = q.normalize('NFC').replaceAll('\u0301', '');
 	const ranked = entries.flatMap((e) => {
 		let rank = hits.get(e.id)!;
+		if (!english.has(e.id) && rank === RANK.english) return []; // found only by a verb the query is not
 		const senses = sensesOf.get(e.id) ?? [];
+		const common = e.freq_rank ?? UNRANKED;
+		let score = common; // commonness, weighed by how the word was found
 		if (rank === RANK.prefix && unfit(e.word, senses, e.offensive)) return []; // лол is not to offer лоліко́н
 		const glosses = senses.map((s) => s.gloss);
 		let matched = senses;
@@ -544,9 +644,14 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			if (e.freq_rank !== null && split.some(({ parts }) => parts.some(([p, first]) => first && wanted.has(p)))) {
 				defining = Math.min(defining, e.freq_rank);
 			}
+			if (!matched.length && byBase.has(e.id)) return []; // "went" asks for "to go" only
 			if (!matched.length) {
 				matched = senses;
 				rank = loose ? RANK.latin_loose : RANK.english_mention;
+			} else {
+				// A later meaning, or a later item of a list, counts as rarer
+				const sought = new Set([...wanted, ...asVerb]);
+				score = common * later(split.map(({ parts }) => parts.map(([p]) => p)), sought);
 			}
 		}
 		const result: SearchResult = {
@@ -571,13 +676,28 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		const old = label !== undefined && rank > RANK.latin;
 		let place = rank;
 		// An exact English meaning and an exact Latin spelling are one step
-		if (rank === RANK.english) place = old ? RANK.english_mention : RANK.latin;
+		if (rank === RANK.english) {
+			place = old ? RANK.english_mention : RANK.latin;
+			// "Minsk (attributive)" is мі́нський: the place comes first
+			if (matched.every((s) => s.gloss.includes('attributive'))) place = RANK.latin_loose;
+		} else if (rank === RANK.latin_form || rank === RANK.latin_loose) {
+			// A form and a loose spelling are one step, the commoner first
+			place = RANK.latin_form;
+			score = common * (rank === RANK.latin_form ? FORM_COST : LOOSE_COST);
+		}
 		// A meaning marked slang, derogatory and so on goes after the plain
 		// ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
 		const marked = matched.length > 0 && matched.every((s) => s.tags.some((t) => MARKED.has(t)));
-		const tie = [label !== undefined, cyrillic && e.word !== typed, marked, !isCyrillic(e.word)]
+		// Found only through a vulgar or derogatory meaning: after every plain result
+		if (rank >= RANK.english && rank !== RANK.latin_form && (e.offensive ||
+			(matched.length > 0 && matched.every((s) => s.tags.some((t) => RUDE.has(t)))))) {
+			place = RANK.prefix + 1;
+		}
+		// ja is я before the suffixes -ей, -ь and -ій, whose forms it spells
+		const affix = e.word.startsWith('-') || e.word.endsWith('-');
+		const tie = [label !== undefined, cyrillic && e.word !== typed, affix, marked, !isCyrillic(e.word)]
 			.map((b) => (b ? 1 : 0));
-		return [{ rank, place, verb, tie, common: e.freq_rank ?? UNRANKED, result }];
+		return [{ rank, place, verb, tie, common, score, result }];
 	});
 	// "train" is по́їзд before it is готува́ти, "to train (somebody)", but "see"
 	// is ба́чити before ич, "see!" (VERB_GAP; search.py says why)
@@ -585,9 +705,18 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	if (verbs.length && defining <= VERB_GAP * Math.min(...verbs)) {
 		for (const r of ranked) if (r.verb && r.place === RANK.latin) r.place = RANK.english;
 	}
+	// vino is вино́, loosely spelled, before the rare ві́но spelled exactly (EXACT_GAP)
+	const other = ranked.filter((r) => r.rank === RANK.latin_form || r.result.match === 'latin_loose')
+		.map((r) => r.score);
+	if (other.length) {
+		const best = Math.min(...other);
+		for (const r of ranked) {
+			if (r.place === RANK.latin && r.result.match === 'latin' && r.score > EXACT_GAP * best) r.place = RANK.latin_form;
+		}
+	}
 	const ties = (a: number[], b: number[]) => a.reduce((d, x, i) => d || x - b[i], 0);
 	ranked.sort((a, b) =>
-		a.place - b.place || ties(a.tie, b.tie) || a.common - b.common ||
+		a.place - b.place || ties(a.tie, b.tie) || a.score - b.score ||
 		compareCodePoints(a.result.word, b.result.word) || a.result.id! - b.result.id!);
 
 	// Which form of the word the query is, for results found through a form.

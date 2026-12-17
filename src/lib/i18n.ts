@@ -869,6 +869,8 @@ const en = {
 			cards: (n: number) => (n === 1 ? '1 card' : `${n} cards`),
 			reviewed: (n: number, when: string) => (n === 1 ? `1 review on ${when}` : `${n} reviews on ${when}`),
 			none: (when: string) => `No reviews on ${when}`,
+			/** A day with a round of the letters and no review (GoalCard's dot). */
+			letters: (when: string) => `Letters practised on ${when}`,
 			due: (n: number, when: string) => (n === 1 ? `1 card due on ${when}` : `${n} cards due on ${when}`),
 			noneDue: (when: string) => `Nothing due on ${when}`,
 			less: 'Less',
@@ -2473,6 +2475,7 @@ const uk: Messages = {
 			cards: (n) => (Number.isInteger(n) ? counted(n, 'картка', 'картки', 'карток') : `${n} картки`),
 			reviewed: (n, when) => `${counted(n, 'повторення', 'повторення', 'повторень')}: ${when}`,
 			none: (when) => `Без повторень: ${when}`,
+			letters: (when) => `Вправа з літерами: ${when}`,
 			due: (n, when) => `${counted(n, 'картка', 'картки', 'карток')} на повторення: ${when}`,
 			noneDue: (when) => `Нічого на повторення: ${when}`,
 			less: 'Менше',

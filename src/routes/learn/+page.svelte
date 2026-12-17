@@ -10,8 +10,10 @@
      and the last fortnight's reviews), and a wide column for what to do.
      Vocabulary opens with the cards due; Grammar points open with the lesson
      to practise next, then the points themselves, each a link to its page.
-     The levelled path is there only for a learner who asks for it (a choice
-     kept in this browser): some learn in their own order.
+     The levelled path is there for a learner who asks for it, by choosing a
+     first step or "Follow the path", and for one at the first two stages who
+     has not hidden it (a choice kept in this browser): some learn in their
+     own order.
 
      Nothing new is stored but that choice: words and rules are flashcards
      (review.svelte.ts), the letters are the alphabet drill's boxes
@@ -24,7 +26,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { stateOf as letterState } from '#lib/alphabet/drill.ts';
-	import { APOSTROPHE, LETTERS } from '#lib/alphabet/letters.ts';
+	import { ALPHABET_LETTERS as ALPHABET } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import ActivityCard from '#lib/learn/ActivityCard.svelte';
 	import GoalCard from '#lib/learn/GoalCard.svelte';
@@ -32,6 +34,8 @@
 	import PathCard from '#lib/learn/PathCard.svelte';
 	import ReferenceTiles from '#lib/learn/ReferenceTiles.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
+	import { isNewcomer, parseChoice, showsPath, type PathChoice } from '#lib/learn/start.ts';
+	import { atStart, learnerInput, pathOf } from '#lib/path.ts';
 	import { POINTS, cardKey, isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
 	import { COMMON_DECKS, newWords, reviewWords } from '#lib/review/decks.ts';
@@ -50,9 +54,9 @@
 
 	let now = $state(Date.now());
 
-	/** Whether the learner asked for the levelled path: kept in this browser alone. */
+	/** Whether the learner asked for the levelled path, or to hide it: kept in this browser alone. */
 	const FOLLOW_KEY = 'path-follow';
-	let following = $state(false);
+	let pathChoice = $state<PathChoice>(null);
 
 	onMount(() => {
 		void review.load();
@@ -60,7 +64,7 @@
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
 		alphabet.load();
 		try {
-			following = localStorage.getItem(FOLLOW_KEY) === 'on';
+			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 		} catch {
 			// Storage blocked: the path stays away, and can be shown for this visit
 		}
@@ -68,11 +72,12 @@
 		return () => clearInterval(tick);
 	});
 
+	// Hiding is kept as 'off', not as nothing: a learner at the first stages is
+	// shown the path unasked, and must not have it come back after hiding it
 	function follow(on: boolean) {
-		following = on;
+		pathChoice = on ? 'on' : 'off';
 		try {
-			if (on) localStorage.setItem(FOLLOW_KEY, 'on');
-			else localStorage.removeItem(FOLLOW_KEY);
+			localStorage.setItem(FOLLOW_KEY, pathChoice);
 		} catch {
 			// Kept for this visit only
 		}
@@ -98,10 +103,6 @@
 
 	// --- The letters ---
 
-	// The 33 a learner has heard of: the drill also asks the apostrophe, which
-	// is a sign and no letter, and "34 letters" sent a newcomer to check.
-	const ALPHABET = LETTERS.filter(({ letter }) => letter !== APOSTROPHE);
-
 	let letters = $derived.by(() => {
 		const counts = { new: 0, learning: 0, known: 0 };
 		for (const { letter } of ALPHABET) counts[letterState(alphabet.progress[letter])] += 1;
@@ -110,10 +111,29 @@
 
 	// A newcomer has reviewed nothing: no card, no rule, no day, no placement
 	// test. The test counts (2026-11-18): the third answer below leads to it,
-	// and a learner it has placed has somewhere to start. The letters do not
-	// count, being where a newcomer starts.
+	// and a learner it has placed has somewhere to start. The letters did not
+	// count, being where a newcomer starts; a finished round of them does since
+	// 2026-12-17 (owner's decision D4), or "I'm new" led back to this question.
 	let placed = $derived((review.progress.placement?.results.length ?? 0) > 0);
-	let started = $derived(wordsBegun || rulesBegun || placed || Object.keys(review.days).length > 0);
+	let started = $derived(!isNewcomer({
+		words: wordsBegun, rules: rulesBegun, placed, reviewDays: review.days, letterDays: review.letterDays
+	}));
+
+	// --- The path ---
+
+	let pathLetters = $derived({ known: letters.known, total: ALPHABET.length, skipped: alphabet.skipped });
+	let decksHere = $derived(COMMON_DECKS.every((deck) => review.common.has(deck.id)));
+	// At the letters or the first words the path leads, unless the learner hid it.
+	// Past the letters it waits for the decks: without them every word looks unknown.
+	let early = $derived.by(() => {
+		if (!ready) return false;
+		const path = pathOf(learnerInput({
+			cards: review.cards, common: review.common, frequency: review.frequency, letters: pathLetters,
+			start: review.start, offered, placed: review.placedLessons, now
+		}));
+		return atStart(path) && (path.current === null || decksHere);
+	});
+	let following = $derived(showsPath(pathChoice, early));
 
 	const FIRST_DECK = COMMON_DECKS[0].id;
 
@@ -136,6 +156,7 @@
 	/** The second answer: the letters are read already, so straight to the first words. */
 	function readsCyrillic() {
 		alphabet.skip(true);
+		follow(true);
 		firstWords();
 	}
 </script>
@@ -182,9 +203,11 @@
 				<p class="lead">{m.learn.start.lead}</p>
 			</div>
 			<ul class="choices">
-				{@render choice('/alphabet', m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters')}
+				<!-- Each answer turns the path on before the link is followed: the learner said where they start -->
+				{@render choice(
+					'/alphabet', m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
 				{@render choice('/review?start', m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
-				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list')}
+				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list', () => follow(true))}
 			</ul>
 			<p class="browse">
 				{m.learn.start.browse}
@@ -211,7 +234,7 @@
 		<div class="main">
 			{#if following}
 				<div class="path-slot">
-					<PathCard {now} {ready} {offered} letters={{ known: letters.known, total: ALPHABET.length, skipped: alphabet.skipped }}
+					<PathCard {now} {ready} {offered} letters={pathLetters}
 						onskipletters={() => alphabet.skip(true)} onhide={() => follow(false)} />
 				</div>
 			{:else}

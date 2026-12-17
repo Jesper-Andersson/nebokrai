@@ -19,6 +19,12 @@
 // The progress outside the cards (review/progress.ts: the placement test, the
 // letters, the texts read) travels with the same exchange, a record at a time,
 // each joined with the account's copy rather than replaced by it.
+// The days a round of the letters was finished on are kept beside the
+// counts, never in them (review/days.ts DayList): they add a day practised
+// to the weekly goal, not a review. Like the letters themselves
+// (alphabet.svelte.ts) they stay in this browser: they are never sent, so the
+// account cannot lose or double them, and another browser does not see them.
+//
 // Reviews brought in from Anki (the Import page) are counted the same way,
 // under a name of their own instead of this browser's, so importing a deck
 // twice does not count its history twice.
@@ -29,7 +35,7 @@ import { getContext, setContext } from 'svelte';
 import type { CoverageTable } from './coverage.ts';
 import { SYNC_MAX, mergeCards, parseCards } from './review/cards.ts';
 import { COMMON_DECKS, DEFAULT_SETTINGS, parseSettings, type ReviewSettings } from './review/decks.ts';
-import { DAYS_MAX, addDays, dayKey, parseDays, type DayCounts } from './review/days.ts';
+import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
 import { DAY, type ReviewCard } from './review/fsrs.ts';
 import {
 	mergeRecords, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
@@ -53,6 +59,8 @@ const UNSENT_DAYS_KEY = 'review-days-unsent';
 const PROGRESS_KEY = 'review-progress';
 /** `true` while the account has not been sent the latest progress records. */
 const UNSENT_PROGRESS_KEY = 'review-progress-unsent';
+/** Days a round of the letters was finished on in this browser: `["2026-12-17"]`. Never sent, never dropped. */
+const LETTER_DAYS_KEY = 'alphabet-days';
 /** A random name for this browser, under which the account keeps its day counts. */
 const DEVICE_KEY = 'review-device';
 /** Reviews by day brought in from another app, not yet sent to the account (or kept here while signed out). */
@@ -112,6 +120,8 @@ export class Review {
 	#importedDays = $state.raw<DayCounts>({});
 	/** Reviews by day, in every browser of the account, and those imported. */
 	days = $derived(addDays(addDays(this.#ownDays, this.#otherDays), this.#importedDays));
+	/** Days a round of the letters was finished on, in this browser: days practised, not reviews. */
+	letterDays = $state.raw<DayList>([]);
 
 	#unsent = $state.raw<ReadonlySet<string>>(new Set());
 	#unsentDays = new Set<string>();
@@ -240,6 +250,7 @@ export class Review {
 			if (event.key === CARDS_KEY) this.cards = readCards();
 			if (event.key === SETTINGS_KEY) this.settings = parseSettings(read(SETTINGS_KEY)) ?? DEFAULT_SETTINGS;
 			if (event.key === DAYS_KEY) this.#ownDays = parseDays(read(DAYS_KEY));
+			if (event.key === LETTER_DAYS_KEY) this.letterDays = parseDayList(read(LETTER_DAYS_KEY));
 			if (event.key === PROGRESS_KEY) this.progress = parseRecords(read(PROGRESS_KEY), Date.now() + DAY);
 		});
 		// Leaving the page: send what was answered, while there is still time to.
@@ -253,6 +264,8 @@ export class Review {
 		const local = readCards();
 		this.#ownDays = parseDays(read(DAYS_KEY));
 		this.#importedDays = parseDays(read(IMPORTED_DAYS_KEY));
+		// Before the account is looked at: the letters' days stay with this browser whoever signs in or out
+		this.letterDays = parseDayList(read(LETTER_DAYS_KEY));
 
 		if (!this.#userId) {
 			// Just signed out: the cards were a copy of the account, and the next
@@ -310,6 +323,18 @@ export class Review {
 		this.#setCards(new Map(this.cards).set(card.word, card));
 		if (this.#userId) this.#setUnsent(new Set(this.#unsent).add(card.word));
 		this.#count(card.last_review, 1);
+	}
+
+	/**
+	 * A round of the letters was finished at `ms` (/alphabet): the day counts
+	 * as practised. A second round that day changes nothing.
+	 */
+	finishLetterRound(ms: number): void {
+		this.peek();
+		const days = addDay(this.letterDays, dayKey(ms));
+		if (days === this.letterDays) return;
+		this.letterDays = days;
+		store(LETTER_DAYS_KEY, days);
 	}
 
 	/** Take back the last answer for a word: `before` is its card as it was, or null if it had none. */

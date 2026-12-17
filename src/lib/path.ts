@@ -293,6 +293,16 @@ export function workingStage(path: Path): Stage {
 	return path.stages[Math.min(at, path.stages.length - 1)];
 }
 
+/**
+ * Whether the learner is working towards one of the first two stages, the
+ * letters or the first words: where /learn leads with the path rather than
+ * with the next grammar lesson (learn/start.ts showsPath).
+ */
+export const atStart = (path: Path): boolean => {
+	const id = workingStage(path).id;
+	return id === 'letters' || id === 'first-words';
+};
+
 /** What the pages hold, as `learnerInput` needs it. */
 export interface LearnerState {
 	cards: ReadonlyMap<string, ReviewCard>;

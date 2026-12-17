@@ -54,6 +54,17 @@ export const UPDATES: Update[] = [
 		href: '/review'
 	},
 	{
+		id: '2026-12-17-letters-count',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'A round of the letters counts as a day practised', uk: 'Вправа з літерами зараховується як день занять' },
+		body: {
+			en: 'Finish a round on the alphabet page and Learn counts the day towards your weekly goal and shows your next step on the path.',
+			uk: 'Завершіть вправу на сторінці абетки, і «Навчання» зарахує цей день до вашої тижневої мети та покаже наступний крок на шляху.'
+		},
+		href: '/learn'
+	},
+	{
 		id: '2026-12-13-vesum-6-8-6',
 		date: '2026-12-13',
 		kind: 'changed',

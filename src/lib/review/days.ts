@@ -28,6 +28,30 @@ export function parseDays(value: unknown, max = Infinity): DayCounts {
 	return days;
 }
 
+/**
+ * The days a round of the letters was finished on (/alphabet), oldest first:
+ * `["2026-12-17"]`. Kept apart from the counts above, which are reviews and
+ * are shown as reviews (the heatmap, its total, the activity columns): a
+ * round of twenty letters is no review of a card, so it adds a day
+ * practised to the weekly goal (weekProgress `also`) and nothing to a count
+ * (owner's decision D4, 2026-12-17). A day, not a number of rounds: two rounds
+ * on one day are one day, and a list of days kept twice is the same list.
+ */
+export type DayList = readonly string[];
+
+/** Read a list of days from storage, dropping what is not a day; the newest DAYS_MAX are kept. */
+export function parseDayList(value: unknown): string[] {
+	if (!Array.isArray(value)) return [];
+	const days = value.filter((key): key is string =>
+		typeof key === 'string' && KEY.test(key) && !Number.isNaN(Date.parse(key)));
+	return [...new Set(days)].sort().slice(-DAYS_MAX);
+}
+
+/** The list with the day `key` in it: unchanged (the same list) when it was there already. */
+export function addDay(days: DayList, key: string): DayList {
+	return days.includes(key) ? days : parseDayList([...days, key]);
+}
+
 /** Two sets of counts added together, day by day. */
 export function addDays(a: DayCounts, b: DayCounts): DayCounts {
 	const sum: DayCounts = { ...a };
@@ -45,7 +69,7 @@ export const weekStart = (n: number): number => n - ((n + 3) % 7); // day 0, 1 J
  * while one missed day barely slows a habit forming.
  */
 export interface WeekProgress {
-	/** Days with a review this week, Monday to today. */
+	/** Days with a review (or a day in `also`) this week, Monday to today. */
 	week: number;
 	/** Days with a review this calendar month, up to today. */
 	month: number;
@@ -53,14 +77,16 @@ export interface WeekProgress {
 	bestMonth: number;
 }
 
-export function weekProgress(days: DayCounts, today: number): WeekProgress {
+/** `also`: days practised without a review, such as a round of the letters (DayList). */
+export function weekProgress(days: DayCounts, today: number, also: DayList = []): WeekProgress {
 	const monday = weekStart(today);
 	const thisMonth = keyOfDay(today).slice(0, 7);
 	const byMonth = new Map<string, number>();
+	const practised = new Set([...Object.keys(days).filter((key) => days[key] > 0), ...also]);
 	let week = 0;
-	for (const [key, count] of Object.entries(days)) {
+	for (const key of practised) {
 		const n = dayOfKey(key);
-		if (count <= 0 || n > today) continue;
+		if (n > today) continue;
 		if (n >= monday) week += 1;
 		const month = key.slice(0, 7);
 		byMonth.set(month, (byMonth.get(month) ?? 0) + 1);

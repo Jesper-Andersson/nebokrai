@@ -121,6 +121,8 @@ test('paths are counted by the site’s own sections only', () => {
 	assert.equal(countedPath('/word/<script>'), OTHER);
 	assert.equal(countedPath('http://x.example/'), OTHER);
 	assert.equal(countedPath('/import'), '/import');
+	assert.equal(countedPath('/placement'), '/placement');
+	assert.equal(countedPath('/read/kazka'), '/read/kazka');
 });
 
 test('a page of a list is counted as its list', () => {
@@ -492,7 +494,24 @@ test('a surge after engaged counting began is not left out by date: it shows by 
 	const day = report.days.find((d) => d.day === '2026-11-27')!;
 	assert.deepEqual([day.surge, day.visitors, day.engaged_visitors], [false, 21, 1]);
 	assert.equal(people(day), 1);
-	assert.deepEqual(report.pages.map((row) => row.key), ['/word/x']);
+	// Nor do the surge's pages fill the list of pages, or the parts of the site
+	assert.deepEqual(report.pages.map(({ key, count }) => [key, count]), [['/', 1]]);
+	assert.deepEqual(report.sections, { words: 0, search: 1, learn: 0, saved: 0, other: 0 });
+});
+
+test('pages are listed by every view up to the day engaged counting began, and by engaged views after it', async () => {
+	const db = openMemoryStats();
+	for (const n of [0, 1, 2]) {
+		const now = T0 + n * DAY;
+		await recordView(db, '/word/voda', firefox('9.9.9.9', now)); // opened and left
+		await recordView(db, '/read/kazka', firefox('1.1.1.1', now), {}); // a later page of a visit
+		await recordEngaged(db, '/', firefox('1.1.1.1', now));
+	}
+	await engagedFrom(db, T0 + DAY); // day 0 is from before, counting began on day 1
+	const report = await statsReport(db, T0 + 2 * DAY, 3);
+	// Days 0 and 1: both plain views. Day 2: the engaged ones only
+	assert.deepEqual(report.pages.map(({ key, count }) => [key, count]), [['/read/kazka', 3], ['/word/voda', 2], ['/', 1]]);
+	assert.deepEqual(report.sections, { words: 2, search: 1, learn: 3, saved: 0, other: 0 });
 });
 
 test('a browser’s first language is kept only when it is Polish or Swedish', () => {

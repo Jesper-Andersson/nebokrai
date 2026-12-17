@@ -562,7 +562,7 @@ says who:
   guessed, per day, for good. An engaged visitor is one with at least one
   engaged hit that day. /stats shows these from the day after the first day
   that has them, and the plain counts before.
-- Views per page, for 400 days.
+- Views per page, all of them and the engaged ones, for 400 days.
 - Search words of up to 40 characters, from engaged searches only, with how
   often each was searched, by how many visitors and how often it found
   nothing, for 90 days.

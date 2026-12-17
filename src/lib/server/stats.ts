@@ -138,6 +138,14 @@ export const STATS_SCHEMA = [
 		hash TEXT NOT NULL,
 		signed_in INTEGER NOT NULL,
 		PRIMARY KEY (day, hash)
+	) WITHOUT ROWID`,
+	// page_views again, for engaged views only: /stats lists these from the day
+	// after engaged counting began, so a surge cannot fill the list of pages.
+	`CREATE TABLE IF NOT EXISTS engaged_page_views (
+		day TEXT NOT NULL,
+		path TEXT NOT NULL,
+		views INTEGER NOT NULL,
+		PRIMARY KEY (day, path)
 	) WITHOUT ROWID`
 ];
 
@@ -186,8 +194,8 @@ export function statsDay(now: number): string {
 // The site's own sections. Anything else (a mistyped address, a scanner
 // trying /wp-admin) is counted as OTHER, so the table cannot fill with junk.
 const SECTIONS = new Set([
-	'', 'about', 'alphabet', 'common-words', 'grammar', 'import', 'learn', 'practice', 'privacy', 'report',
-	'resources', 'review', 'saved', 'sources', 'support', 'words'
+	'', 'about', 'alphabet', 'common-words', 'grammar', 'import', 'learn', 'placement', 'practice', 'privacy',
+	'read', 'report', 'resources', 'review', 'saved', 'sources', 'support', 'words'
 ]);
 
 /** Whether a part of an address can be read back: /word/%zz cannot, and would break the page that lists it. */
@@ -326,6 +334,7 @@ async function clearOld(db: StatsDb, now: number): Promise<void> {
 	await db.run('DELETE FROM salts WHERE day < ?', [today]);
 	await db.run('DELETE FROM searches WHERE day < ?', [statsDay(now - SEARCH_DAYS * DAY_MS)]);
 	await db.run('DELETE FROM page_views WHERE day < ?', [statsDay(now - PAGE_DAYS * DAY_MS)]);
+	await db.run('DELETE FROM engaged_page_views WHERE day < ?', [statsDay(now - PAGE_DAYS * DAY_MS)]);
 	await db.run('DELETE FROM breakdowns WHERE day < ?', [statsDay(now - PAGE_DAYS * DAY_MS)]);
 }
 
@@ -423,9 +432,16 @@ async function countVisitor(
 
 /** The statements that count an engaged view of `path`, beside what countVisitor() gives. */
 function engagedView(day: string, path: string, engaged: Engagement): Statement[] {
-	const out: Statement[] = [['UPDATE engaged_daily SET views = views + 1 WHERE day = ?', [day]]];
-	// Which words people open and find no meaning for: the ones worth writing one for first
 	const counted = countedPath(path);
+	const out: Statement[] = [
+		['UPDATE engaged_daily SET views = views + 1 WHERE day = ?', [day]],
+		[
+			`INSERT INTO engaged_page_views (day, path, views) VALUES (?, ?, 1)
+			 ON CONFLICT (day, path) DO UPDATE SET views = views + 1`,
+			[day, counted]
+		]
+	];
+	// Which words people open and find no meaning for: the ones worth writing one for first
 	if (engaged.noMeaning && counted.startsWith('/word/')) out.push(countKey(day, 'no-meaning', counted));
 	return out;
 }
@@ -545,7 +561,7 @@ export interface Ranked {
 	visitors?: number;
 }
 
-const LEARN = new Set(['learn', 'practice', 'review', 'grammar', 'alphabet', 'common-words']);
+const LEARN = new Set(['learn', 'placement', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words']);
 
 /** Which part of the site a counted path is in: /word/voda and /words/a are words, / is search. */
 export function sectionOf(path: string): Section {
@@ -655,19 +671,26 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 	const surgeDays = JSON.stringify(range(since).filter(surgeOn));
 	const notSurge = 'AND day NOT IN (SELECT value FROM json_each(?))';
 
+	// Page views as the other figures count them: every view up to the day
+	// engaged counting began, only engaged ones after it
+	const plainUntil = began ?? today;
+	const viewed = `(SELECT path, views FROM page_views WHERE day >= ? AND day <= ? ${notSurge}
+		UNION ALL SELECT path, views FROM engaged_page_views WHERE day >= ? AND day > ?)`;
+	const viewedParams = [since, plainUntil, surgeDays, since, plainUntil];
+
 	// Word pages are thousands of paths: summed as one in the database.
 	const grouped = await db.all<{ path: string; views: number }>(
 		`SELECT CASE WHEN path LIKE '/word/%' THEN '/word' ELSE path END AS path, sum(views) AS views
-		 FROM page_views WHERE day >= ? ${notSurge} GROUP BY 1`,
-		[since, surgeDays]
+		 FROM ${viewed} GROUP BY 1`,
+		viewedParams
 	);
 	const sections = Object.fromEntries(SECTION_NAMES.map((name) => [name, 0])) as Record<Section, number>;
 	for (const { path, views } of grouped) sections[sectionOf(path)] += views;
 
 	const pages = await db.all<Ranked>(
-		`SELECT path AS key, sum(views) AS count FROM page_views WHERE day >= ? ${notSurge}
+		`SELECT path AS key, sum(views) AS count FROM ${viewed}
 		 GROUP BY path ORDER BY count DESC, path LIMIT ?`,
-		[since, surgeDays, top]
+		[...viewedParams, top]
 	);
 	const shown = `FROM searches WHERE day >= ? ${notSurge} AND visitors >= 2`;
 	const searches = await db.all<Ranked>(

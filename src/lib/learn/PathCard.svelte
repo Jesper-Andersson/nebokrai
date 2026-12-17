@@ -38,7 +38,7 @@
 		letters: PathInput['letters'];
 		/** The learner reads the letters already (Alphabet.skip). */
 		onskipletters?: () => void;
-		/** Puts the path away: on /learn it is shown only to a learner who asked for it (2026-11-18). */
+		/** Puts the path away for good: /learn shows it when asked for, and at the first two stages until hidden. */
 		onhide?: () => void;
 	} = $props();
 

@@ -24,7 +24,7 @@
 		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, poolFor, readable,
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
-	import { LETTERS, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
+	import { ALPHABET_LETTERS, countLetters, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
@@ -151,6 +151,8 @@
 		clearTimeout(timer);
 		if (stage !== 'drill' || !result) return;
 		if (finished(round)) {
+			// The day counts as practised (/learn's weekly goal); a round stopped part way does not
+			review.finishLetterRound(Date.now());
 			stage = 'summary';
 			prompt = null;
 			result = null;
@@ -167,7 +169,8 @@
 		if (confirm(m.alphabet.forgetConfirm)) alphabet.forget();
 	}
 
-	const ALL = LETTERS.map((letter) => letter.letter);
+	// The 33 letters, as /learn counts them: the apostrophe is drilled but is no letter
+	const ALL = ALPHABET_LETTERS.map((letter) => letter.letter);
 	// A segment's value is one of the choices' own; alphabet.change reads it as it reads storage.
 	const set = (name: 'answer' | 'direction' | 'content') => (value: string) =>
 		alphabet.change({ [name]: value } as Partial<Options>);
@@ -289,7 +292,7 @@
 				</label>
 				{@render volume()}
 				<span class="muted count">
-					{m.alphabet.chosen(letters.length)}{#if alphabet.ready}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
+					{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
 				</span>
 				<button type="button" class="ui-btn ui-btn-primary" disabled={!alphabet.ready} onclick={start}>
 					{m.alphabet.start}

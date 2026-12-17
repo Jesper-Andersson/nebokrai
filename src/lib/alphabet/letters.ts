@@ -108,6 +108,17 @@ export const LETTERS: readonly Letter[] = ROWS.map(
 		confusable: [...confusable]
 	}));
 
+/**
+ * The 33 a learner has heard of, which /learn and /alphabet count: the drill
+ * also asks the apostrophe, a sign and no letter, and "34 letters" sent a
+ * newcomer to check.
+ */
+export const ALPHABET_LETTERS: readonly Letter[] = LETTERS.filter(({ letter }) => letter !== APOSTROPHE);
+
+/** How many of `letters` are letters, the apostrophe left out: what "N letters chosen" counts. */
+export const countLetters = (letters: readonly string[]): number =>
+	letters.filter((letter) => letter !== APOSTROPHE).length;
+
 const BY_LETTER = new Map(LETTERS.map((letter) => [letter.letter, letter]));
 
 /** The entry of a letter (lower case), or undefined for anything else. */

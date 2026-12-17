@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-second-try',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'Flashcards give you a second try after a slip', uk: 'Описка на картці — ще одна спроба' },
+		body: {
+			en: 'Mix up one letter when you type a word and you can try again. The alphabet now leaves you time to read each answer.',
+			uk: 'Якщо ви переплутали одну літеру в слові, можна спробувати ще раз. А в абетці тепер є час прочитати кожну відповідь.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-17-grammar-tips',
 		date: '2026-12-17',
 		kind: 'new',

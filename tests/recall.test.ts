@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AGAIN, GOOD, REVIEW, answer, newCard } from '../src/lib/review/fsrs.ts';
 import {
-	TYPE_AFTER_DAYS, around, asksForm, checkTyped, choicesFor, firstLetter, recallOf, suggested, typable, type FormRow
+	TYPE_AFTER_DAYS, around, asksForm, checkTyped, choicesFor, firstLetter, ownForms, recallOf, suggested, typable, type FormRow
 } from '../src/lib/review/recall.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import { wordCards } from '../src/lib/search/word.ts';
@@ -167,4 +167,39 @@ test('most review cards with a sentence find the word in it', { skip }, async ()
 	const withSentence = cards.filter((card) => card.example);
 	const found = withSentence.filter((card) => card.recall?.gap);
 	assert.ok(found.length / withSentence.length > 0.95, `${found.length} of ${withSentence.length}`);
+});
+
+test('a pronoun has its own forms, not the table of them all', () => {
+	const of = (person: string, number: string, ...forms: [string, string][]) =>
+		forms.map(([form, kase]) => row(form, kase, 'personal', 'pronoun', person, number));
+	const table = [
+		...of('first-person', 'singular', ['я', 'nominative'], ['мене́', 'genitive'], ['мені́', 'dative']),
+		...of('second-person', 'plural', ['ви', 'nominative'], ['вас', 'genitive'])
+	];
+	assert.deepEqual(ownForms('я', table).map((form) => form.plain), ['я', 'мене', 'мені']);
+	const { forms } = recallOf('я', 'я', null, table);
+	assert.equal(checkTyped('я', [], forms, 'ви'), 'wrong');
+	assert.equal(checkTyped('я', [], forms, 'мені'), 'form');
+	assert.deepEqual(ownForms('вода', WATER), WATER);
+});
+
+test('Latin letters that look Cyrillic are read so, and a slip may be tried again', () => {
+	assert.equal(checkTyped('він', [], ['він'], 'вiн'), 'right');
+	assert.equal(checkTyped('тварина', [], ['тварина'], 'твaринa'), 'right');
+	for (const slip of ['бін', 'вин']) assert.equal(checkTyped('він', [], ['він'], slip), 'close', slip);
+	assert.equal(checkTyped('передати', [], ['передати'], 'перидати'), 'close');
+	assert.equal(checkTyped('передати', [], ['передати'], 'передаити'), 'close');
+	assert.equal(checkTyped('передати', [], ['передати'], 'передаю'), 'wrong');
+	// Another word, not a slip: too short to tell, or a letter nobody confuses
+	assert.equal(checkTyped('ти', [], ['ти'], 'ви'), 'wrong');
+	assert.equal(checkTyped('він', [], ['він'], 'від'), 'wrong');
+	assert.equal(checkTyped('кіт', [], ['кіт'], 'рот'), 'wrong');
+});
+
+test('a pronoun’s card has a sentence with that pronoun', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
+	const cards = await wordCards(openLocal('nebokrai.db'), ['ти', 'я', 'він', 'себе'], { recall: true });
+	const [ty, ya, vin] = cards;
+	assert.deepEqual([...ty.recall!.forms].sort(), ['ти', 'тебе', 'тобі', 'тобою'].sort());
+	assert.ok(!ya.recall!.forms.includes('ви') && !vin.recall!.forms.includes('вона'));
+	for (const card of cards) if (card.example) assert.ok(card.recall!.gap, `${card.word}: ${card.example.uk}`);
 });

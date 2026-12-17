@@ -151,9 +151,12 @@ function drawWhere(point: string, random: Random, taken: Set<string>): WhereDraw
  * `kind: 'where'`. A point with no such sentences is drawn as if unmarked.
  *
  * A sentence is found by its number within the point, drawn here, so a round
- * reads ten rows of `cloze` and not the thousand a point may have.
+ * reads ten rows of `cloze` and not the thousand a point may have. `only`
+ * gives the numbers to draw from for a point, where not all will do.
  */
-export async function drawGaps(db: Db, points: readonly string[], random: Random): Promise<Gap[]> {
+export async function drawGaps(
+	db: Db, points: readonly string[], random: Random, only?: ReadonlyMap<string, readonly number[]>
+): Promise<Gap[]> {
 	const asked = points.slice(0, MAX_GAPS);
 	// The meta row is read only where a preposition is asked for: a round of numbers needs no sentences
 	const made = (point: string) => isNumberPoint(point) || isRolesPoint(point);
@@ -179,13 +182,14 @@ export async function drawGaps(db: Db, points: readonly string[], random: Random
 			if (draw) drawn.push(draw);
 			continue;
 		}
-		const count = counts[point];
+		const from = only?.get(point);
+		const count = from?.length || counts[point];
 		if (!count) continue;
 		let n = Math.floor(random() * count);
 		// Taken already in this round: the next free one, round the end if need be
 		for (let tries = 0; tries < count && taken.has(`${point} ${n}`); tries++) n = (n + 1) % count;
 		taken.add(`${point} ${n}`);
-		drawn.push([point, n]);
+		drawn.push([point, from?.length ? from[n] : n]);
 	}
 	if (!drawn.length) return [];
 
@@ -404,6 +408,23 @@ export async function drawRound(db: Db, points: readonly string[], random: Rando
 	return out;
 }
 
+/** Not for the first sentences of a rule: Він винен у вбивстві (he is guilty of murder). */
+const GRIM = /вби[втйл]|убив|смерт|помер|труп|кров|війн|зброї|зґвалт|самогуб|тюрм|в'язниц|наркот/i;
+
+/**
+ * The numbers of the sentences picked by hand for де? (where.ts), for a rule
+ * of where something is: short sentences are often idioms (Мері в темі, "in
+ * the know"), and no count of words tells them from Кіт на даху.
+ */
+async function placesOf(db: Db, point: string): Promise<ReadonlyMap<string, readonly number[]>> {
+	if (!point.endsWith('-loc') || !isWherePoint(point)) return new Map();
+	const rows = await db.all<{ n: number }>(
+		'SELECT n FROM cloze WHERE point = ? AND tatoeba_id IN (SELECT value FROM json_each(?)) ORDER BY n',
+		[point, JSON.stringify(WHERE[point])]
+	);
+	return new Map([[point, rows.map((row) => row.n)]]);
+}
+
 /**
  * A point's sentences of EASY_DRAWN drawn, the easiest first: those about
  * nouns in the singular whose ending changes, each about another noun, then
@@ -411,8 +432,11 @@ export async function drawRound(db: Db, points: readonly string[], random: Rando
  */
 async function easiest(db: Db, point: string, random: Random): Promise<Gap[]> {
 	const drawn = new Map<string, Gap>();
+	const only = await placesOf(db, point);
 	for (let n = 0; n < EASY_DRAWN; n += MAX_GAPS) {
-		for (const gap of await drawGaps(db, Array<string>(MAX_GAPS).fill(point), random)) drawn.set(gap.uk, gap);
+		for (const gap of await drawGaps(db, Array<string>(MAX_GAPS).fill(point), random, only)) {
+			if (!GRIM.test(gap.uk)) drawn.set(gap.uk, gap);
+		}
 	}
 	const ease = await easeOf(db, [...drawn.values()]);
 	const sorted = [...drawn.values()]

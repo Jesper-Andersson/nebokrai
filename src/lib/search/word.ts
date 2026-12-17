@@ -5,7 +5,8 @@ import type { Db } from './db.ts';
 import type { HeadForm } from './search.ts';
 import { looseLatin, plain } from './normalize.ts';
 import { wordSlug } from './slug.ts';
-import { recallOf, type FormRow, type Recall } from '../review/recall.ts';
+import { tokens } from '../sentence.ts';
+import { ownForms, recallOf, type FormRow, type Recall } from '../review/recall.ts';
 
 export interface Sense {
 	n: number;
@@ -276,6 +277,25 @@ export async function wordCards(db: Db, words: string[], options: { recall?: boo
 			const list = forms.get(entry_id) ?? [];
 			list.push({ ...row, tags: JSON.parse(tags) });
 			forms.set(entry_id, list);
+		}
+	}
+	// A pronoun's sentences were found by the table of every pronoun, so its
+	// first may not have it: Ми з вами однієї крові stands under ти.
+	const pronouns = options.recall ? [...best.values()].filter((e) => e.pos === 'pron' && examples.has(e.id)) : [];
+	if (pronouns.length) {
+		const rows = await withExampleColumns((columns) => db.all<TatoebaSentence & { entry_id: number }>(
+			`SELECT entry_id, uk, en, tatoeba_id, ${columns} FROM examples
+			 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY id`,
+			[JSON.stringify(pronouns.map((e) => e.id))]));
+		for (const { id, word } of pronouns) {
+			const own = new Set([plain(word), ...ownForms(word, forms.get(id) ?? []).map((form) => form.plain)]);
+			const has = rows.find((row) => row.entry_id === id && tokens(row.uk).some((t) => t.word && own.has(plain(t.text))));
+			if (!has) {
+				examples.delete(id);
+				continue;
+			}
+			const { entry_id: _, ...example } = has;
+			examples.set(id, { ...example, adapted: Boolean(example.adapted) });
 		}
 	}
 	return words.flatMap((w) => {

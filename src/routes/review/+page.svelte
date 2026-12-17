@@ -116,6 +116,8 @@
 	/** Counts the answers "Good", each of which shows a tick; 0 shows none. */
 	let ticks = $state(0);
 	const LEAVE_MS = 260;
+	/** The most pieces the day's bar is cut into (dayPieces). */
+	const DAY_PIECES = 12;
 
 	// A screen reader is not told that a card has turned or another has come:
 	// the button pressed goes, and the focus with it. So the answers' row keeps
@@ -265,6 +267,31 @@
 	let nextRound = $derived(Math.min(left, ROUND));
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	let ready = $derived(review.ready && saved.ready);
+	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
+	let doneToday = $derived.by(() => {
+		const day = dayNumber(now);
+		let n = 0;
+		for (const word of new Set(words)) {
+			const card = review.cards.get(word);
+			if (card && card.last_review > 0 && dayNumber(card.last_review) === day) n += 1;
+		}
+		return n;
+	});
+	/** Minutes for every card still to come today, at ten seconds an answer. */
+	let dayMinutes = $derived(Math.max(1, Math.round(answersLeft(today) / 6)));
+	/**
+	 * The day in pieces of a round each, how full each is, from 0 to 1: the
+	 * rounds read as a count, and the one under way fills as it goes. Past
+	 * DAY_PIECES rounds a piece stands for more than one, or a long day's
+	 * pieces would be too thin to see on a phone.
+	 */
+	let dayPieces = $derived.by(() => {
+		const total = doneToday + left;
+		if (!total) return [];
+		const n = Math.min(DAY_PIECES, Math.ceil(total / ROUND));
+		const size = total / n;
+		return Array.from({ length: n }, (_, i) => Math.min(1, Math.max(0, (doneToday - i * size) / size)));
+	});
 	let info = $derived(current ? content.get(current.word) : undefined);
 	// An entry can give the same meaning for several senses (вони: "they" three
 	// times over): on a card it is said once.
@@ -831,9 +858,14 @@
 						<div class="next">
 							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
+								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
 								<p class="muted">
-									{m.review.aboutMinutes(nextMinutes)}
-									{#if left > nextRound}· {m.review.inAll(left)}{/if}
+									{#if doneToday}
+										{m.review.doneToday(doneToday, left)} · {m.review.aboutMinutes(dayMinutes)}
+									{:else}
+										{m.review.aboutMinutes(dayMinutes)}
+										{#if left > nextRound}· {m.review.inAll(left)}{/if}
+									{/if}
 									{#if today.fresh.length}· {m.review.newAmong(today.fresh.length)}{/if}
 								</p>
 							{:else if ready && nextDue < Infinity && nextDue > now}
@@ -1107,7 +1139,7 @@
 			{/if}
 		</section>
 	{:else if roundOver}
-		{@render roundEnd(m.review.leftToday(left))}
+		{@render roundEnd(`${m.review.doneToday(doneToday, left)} · ${m.review.aboutMinutes(dayMinutes)}`)}
 	{:else}
 		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.next(label(nextDue - now)) : '')}
 	{/if}
@@ -1126,7 +1158,7 @@
 				>{#if flipped || meeting}{': '}{glosses.join('; ')}{/if}
 			{:else if started && !current}
 				{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}
-				{#if roundOver}{' '}{m.review.leftToday(left)}{/if}
+				{#if roundOver}{' '}{m.review.doneToday(doneToday, left)}.{/if}
 			{/if}
 		{/key}
 	</p>
@@ -1135,6 +1167,15 @@
 <!-- How the round went, then what is left or when the next card comes. The
      missed words open their small card here, so the round is not left for it.
      The page's live region reads out the heading and the line under it. -->
+<!-- The day so far: a piece for each round of ROUND cards, filled as it is
+     done, the one under way partly. The line under it says the same in words,
+     so the bar is not read out. -->
+{#snippet dayBar()}
+	<div class="day" aria-hidden="true">
+		{#each dayPieces as full, i (i)}<span style:--full={full}></span>{/each}
+	</div>
+{/snippet}
+
 {#snippet roundEnd(after: string)}
 	<section class="ui-card end">
 		<h2>{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}</h2>
@@ -1146,6 +1187,7 @@
 				</p>
 			</div>
 		{/if}
+		{#if dayPieces.length > 1}{@render dayBar()}{/if}
 		{#if after}<p class="muted">{after}</p>{/if}
 		<div class="answers">
 			{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
@@ -1398,6 +1440,22 @@
 		font-size: var(--text-xl);
 		line-height: 1.15;
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* The day so far (dayBar): as the bar over a round's card, a piece a round */
+	/* A width of its own: the card at a round's end centres what it holds */
+	.day {
+		display: flex;
+		width: min(100%, 22rem);
+		gap: 4px;
+		margin: 0.6rem 0 0.4rem;
+	}
+
+	.day span {
+		flex: 1;
+		height: 0.4rem;
+		border-radius: 999px;
+		background: linear-gradient(to right, var(--accent) calc(var(--full) * 100%), var(--surface-2) 0);
 	}
 
 	.options ul {

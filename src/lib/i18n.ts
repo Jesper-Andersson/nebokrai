@@ -773,6 +773,8 @@ const en = {
 		aboutMinutes: (n: number) => (n === 1 ? 'about 1 minute' : `about ${n} minutes`),
 		inAll: (n: number) => `${n.toLocaleString('en-GB')} in all`,
 		newAmong: (n: number) => `${n} new`,
+		/** The day so far: cards answered today, and cards still to come */
+		doneToday: (done: number, left: number) => `${done.toLocaleString('en-GB')} done today · ${left.toLocaleString('en-GB')} to go`,
 		start: 'Start',
 		nothingToday: 'Nothing left to review today.',
 		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
@@ -931,7 +933,6 @@ const en = {
 		remembered: (n: number, words: number) =>
 			words === 1 ? (n ? '1 word remembered' : '0 of 1 word remembered') : `${n} of ${words} words remembered`,
 		lookAgain: 'To look at again:',
-		leftToday: (n: number) => `${n.toLocaleString('en-GB')} left today.`,
 		another: (n: number) => `Another ${n}`,
 		keepGoing: 'Keep going',
 		stopHere: 'Stop here',
@@ -2420,6 +2421,7 @@ const uk: Messages = {
 		aboutMinutes: (n) => `приблизно ${counted(n, 'хвилина', 'хвилини', 'хвилин')}`,
 		inAll: (n) => `усього ${n}`,
 		newAmong: (n) => `нових: ${n}`,
+		doneToday: (done, left) => `Сьогодні зроблено ${done} · залишилося ${left}`,
 		start: 'Почати',
 		nothingToday: 'На сьогодні повторювати більше нічого.',
 		held: (n, limit) => `Нові слова (${n}) чекають, доки на повторення не залишиться ${limit} карток або менше.`,
@@ -2556,7 +2558,6 @@ const uk: Messages = {
 		done: 'На зараз усе',
 		remembered: (n, words) => `Ви згадали ${n} з ${counted(words, 'слова', 'слів', 'слів')}`,
 		lookAgain: 'Варто переглянути ще раз:',
-		leftToday: (n) => `На сьогодні залишилося: ${n}.`,
 		another: (n) => `Ще ${n}`,
 		keepGoing: 'Продовжити',
 		stopHere: 'Досить',

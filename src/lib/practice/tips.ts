@@ -3,8 +3,8 @@
 // table of endings is a lot to read before the first thing to do. The card is
 // still behind the "?". The user's pick of 2026-12-17 ("C"), tried first in
 // three lessons (where, for-about, gov-dat) and given to every lesson the same
-// day, before the trial had any figures. A rule with no
-// tip would open its card, as before.
+// day, before the trial had any figures. A rule with no tip would open its
+// card, as before.
 //
 // The sentences are written by hand: present tense or no verb, the commonest
 // words, the ending that changes in [ ], and nouns that change nothing else
@@ -162,7 +162,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Я бачу мам[у].', 'I see Mum.', 'мама'),
 			example('Кіт бачить собак[у].', 'The cat sees the dog.', 'собака')
 		],
-		rule: 'The one the action is done to changes: {-а} becomes {[-у]}, {-я} becomes {[-ю]}, and {кіт} becomes {кот[а]}.'
+		rule: 'The one the action is done to changes: {-а} becomes {[-у]}, {-я} becomes {[-ю]}, and a man or an animal takes {[-а]} or {[-я]}.'
 	},
 	'z-ins': {
 		examples: [
@@ -204,7 +204,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('У групі 12 студент[ів].', 'The group has 12 students.', 'студент'),
 			example('У мене 5 зошит[ів].', 'I have five notebooks.', 'зошит')
 		],
-		rule: 'From 5 to 20, and 25, 26 and so on, most nouns in a consonant take {[-ів]}; those in {-а} drop it: {5 книг}.'
+		rule: 'From 5 to 20, and 25, 26 and so on, most nouns in a consonant take {[-ів]}, and most in {-а} drop it.'
 	},
 	'pislia-gen': {
 		examples: [
@@ -253,7 +253,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Я серед студент[ів].', 'I am among the students.', 'студент'),
 			example('Вона серед лікар[ів].', 'She is among the doctors.', 'лікар')
 		],
-		rule: 'After {серед} (among), the noun is mostly plural: many take {[-ів]}, and those in {-а} drop it: {серед книг}.'
+		rule: 'After {серед} (among), the noun is mostly plural: many take {[-ів]}, and most in {-а} drop it.'
 	},
 	'po-loc': {
 		examples: [
@@ -498,7 +498,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Ми граємо в гр[у].', 'We are playing a game.', 'гра'),
 			example('Я граю в лотере[ю].', 'I play the lottery.', 'лотерея')
 		],
-		rule: 'A game, after {у} (or {в}): {-а} becomes {[-у]}, and most games stay as they are: {у футбол}.'
+		rule: 'A game, after {у} (or {в}): {-а} becomes {[-у]}, and most games stay as they are.'
 	},
 	'hraty-na-loc': {
 		examples: [

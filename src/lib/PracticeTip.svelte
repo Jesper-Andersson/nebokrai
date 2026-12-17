@@ -1,0 +1,93 @@
+<!-- The tip over the first question of a rule never met (practice/tips.ts):
+     an easy sentence with its ending marked, what it means, and the rule in a
+     line. The user's pick of 2026-12-17 ("C").
+
+       New rule
+       Мама в магазин[і].                    (speaker)
+       Mum is in the shop.
+       To say where, most nouns after у (or в) end in -і.
+
+     It stays when the question is answered, so nothing under it moves. -->
+<script lang="ts">
+	import Icon from '#lib/Icon.svelte';
+	import { messagesFor } from '#lib/i18n.ts';
+	import { markedParts, parts, type Part } from '#lib/practice/intros.ts';
+	import { spoken, type TipExample } from '#lib/practice/tips.ts';
+	import { useSettings } from '#lib/settings.ts';
+	import { speak } from '#lib/speak.ts';
+
+	let { example, rule }: { example: TipExample; rule: string } = $props();
+
+	const settings = useSettings();
+	let m = $derived(messagesFor(settings.lang));
+</script>
+
+{#snippet rich(list: Part[])}{#each list as part, i (i)}{#if part.mark}<b lang="uk">{part.text}</b>{:else if part.uk}<span
+				class="uk"
+				lang="uk">{part.text}</span
+			>{:else}{part.text}{/if}{/each}{/snippet}
+
+<aside class="tip" aria-label={m.practice.rule.new}>
+	<p class="label">{m.practice.rule.new}</p>
+	<div class="line">
+		<p class="sentence" lang="uk">{@render rich(markedParts(example.uk))}</p>
+		<button type="button" class="ui-icon-btn" aria-label={m.practice.rule.hear} title={m.practice.rule.hear} onclick={() => speak(spoken(example.uk))}>
+			<Icon name="speaker" size={18} />
+		</button>
+	</div>
+	<p class="en" lang="en">{example.en}</p>
+	<p class="rule" lang="en">{@render rich(parts(rule))}</p>
+</aside>
+
+<style>
+	.tip {
+		display: grid;
+		gap: 0.15rem;
+		/* Clear of the rule's "?" in the card's corner (RuleCard.svelte) */
+		margin-top: 1.5rem;
+		padding: 0.8rem 1rem 0.9rem;
+		border-radius: var(--radius-md);
+		background: var(--surface-2);
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.label {
+		color: var(--muted);
+		font-size: var(--text-xs);
+	}
+
+	.line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.sentence,
+	.uk {
+		font-family: var(--font-reading);
+	}
+
+	.sentence {
+		font-size: var(--text-xl);
+	}
+
+	b {
+		color: var(--accent);
+		font-family: var(--font-reading);
+		font-weight: 700;
+	}
+
+	.en {
+		color: var(--muted);
+		font-size: var(--text-sm);
+	}
+
+	.rule {
+		margin-top: 0.45rem;
+		font-size: var(--text-sm);
+	}
+</style>

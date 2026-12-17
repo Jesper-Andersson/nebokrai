@@ -1138,6 +1138,8 @@ const en = {
 		rule: {
 			/** Above the rule, the first time it is met. */
 			new: 'New rule',
+			/** Reads the tip's sentence aloud (PracticeTip.svelte). */
+			hear: 'Hear the sentence',
 			/** The "?" in the corner of a sentence's card. */
 			open: 'The rule',
 			/** Where an ending would be, for a word that keeps its dictionary form: у місто. */
@@ -2708,6 +2710,7 @@ const uk: Messages = {
 		},
 		rule: {
 			new: 'Нове правило',
+			hear: 'Послухати речення',
 			open: 'Правило',
 			same: 'без змін',
 			endings: 'Закінчення',

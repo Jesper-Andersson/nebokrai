@@ -67,19 +67,19 @@ test('stage boundaries: one word or one lesson short is the stage before', () =>
 	assert.equal(pathOf({ ...first, decks: { 'common-500': deck(99, 500) } }).current, 'letters');
 	assert.equal(pathOf({ ...first, lessons: lessons({ preposition: 1 }) }).current, 'letters');
 
-	// Everyday: 60% of common-500 (300 words) and lessons 1–4
-	const everyday: PathInput = { ...first, decks: { 'common-500': deck(300, 500) }, lessons: lessons({ preposition: 4 }) };
+	// Everyday: 60% of common-500 (300 words) and lessons 1–5
+	const everyday: PathInput = { ...first, decks: { 'common-500': deck(300, 500) }, lessons: lessons({ preposition: 5 }) };
 	assert.equal(pathOf(everyday).current, 'everyday');
 	assert.equal(pathOf({ ...everyday, decks: { 'common-500': deck(299, 500) } }).current, 'first-words');
 
 	// Getting around: the first verb lesson as well, and the coverage when it is given
 	const around: PathInput = {
 		...everyday, decks: { 'common-500': deck(425, 500), 'common-1000': deck(250, 500) },
-		lessons: lessons({ preposition: 6, government: 1 }), coverage: 0.75
+		lessons: lessons({ preposition: 7, government: 1 }), coverage: 0.75
 	};
 	assert.equal(pathOf(around).current, 'getting-around');
 	assert.equal(pathOf({ ...around, coverage: 0.7499 }).current, 'everyday');
-	assert.equal(pathOf({ ...around, lessons: lessons({ preposition: 6 }) }).current, 'everyday');
+	assert.equal(pathOf({ ...around, lessons: lessons({ preposition: 7 }) }).current, 'everyday');
 
 	// The next step names the stage after and its first criterion not done, with where to go
 	const next = pathOf(around).next;

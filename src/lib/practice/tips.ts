@@ -164,6 +164,13 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'The one the action is done to changes: {-а} becomes {[-у]}, {-я} becomes {[-ю]}, and a man or an animal takes {[-а]} or {[-я]}.'
 	},
+	'nemaie-gen': {
+		examples: [
+			example('Тут немає вод[и].', 'There is no water here.', 'вода'),
+			example('У мене немає брат[а].', 'I have no brother.', 'брат')
+		],
+		rule: 'After {немає} (there is no), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
 	'z-ins': {
 		examples: [
 			example('Кава з молок[ом].', 'Coffee with milk.', 'молоко'),

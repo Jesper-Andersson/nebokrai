@@ -229,3 +229,18 @@ export function placeLessons(results: readonly GrammarResult[]): { placed: strin
 	}
 	return { placed, stopped };
 }
+
+/**
+ * Where the learner is in part 2, "Question `number` of `total`": the items
+ * answered and the one on show, then those still to come, `left` being the
+ * lessons of the items after it. A group that stops takes its later items off
+ * the total and nothing off the number, whether or not the item on show is
+ * one of that group's.
+ */
+export function grammarPlace(
+	results: readonly GrammarResult[], answered: boolean, left: readonly string[]
+): { number: number; total: number } {
+	const { stopped } = placeLessons(results);
+	const number = results.reduce((sum, { right }) => sum + right.length, 0) + (answered ? 0 : 1);
+	return { number, total: number + left.filter((lesson) => !stopped.includes(GROUP_OF.get(lesson) ?? 'preposition')).length };
+}

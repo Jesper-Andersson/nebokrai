@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { commonRange } from '../src/lib/browse.ts';
 import {
 	BANDS, GRAMMAR_ITEMS, ITEMS_PER_LESSON, MAX_START, PLACEMENT_LESSONS, PSEUDO_COUNT, TEST_WORDS, WORDS_PER_BAND, WORD_ITEMS,
-	bandOf, drawWords, grammarAsks, placeLessons, scoreWords, sizeRange, type WordAnswer
+	bandOf, drawWords, grammarAsks, grammarPlace, placeLessons, scoreWords, sizeRange, type WordAnswer
 } from '../src/lib/placement.ts';
 import { pointCounts } from '../src/lib/practice/gaps.ts';
 import { drawTest, pseudoWords, scoreTest, unknownToVesum } from '../src/lib/server/placement.ts';
@@ -178,4 +178,16 @@ test('a test drawn from the database, and scored against it', { skip: skipDb }, 
 	assert.deepEqual([(await scoreTest(db, knows(0))).start, (await scoreTest(db, knows(1000))).start], [1, 1001]);
 	const all = await scoreTest(db, knows(5000));
 	assert.deepEqual([all.start, all.reliable, all.pseudo.asked], [MAX_START, true, PSEUDO_COUNT]);
+});
+
+test('the count of part 2 never goes back, and a group that stops shortens what is left', () => {
+	const lessons = PLACEMENT_LESSONS.flatMap((lesson) => Array<string>(ITEMS_PER_LESSON[lesson.group]).fill(lesson.id));
+	const verbs = lessons.filter((id) => PLACEMENT_LESSONS.find((lesson) => lesson.id === id)!.group === 'government').length;
+	assert.deepEqual(grammarPlace([], false, lessons.slice(1)), { number: 1, total: 28 });
+	// Two lessons missed: the third question is the last about prepositions
+	const missed = [{ lesson: lessons[0], right: [false, true] }, { lesson: lessons[2], right: [false] }];
+	assert.deepEqual(grammarPlace(missed, true, lessons.slice(3)), { number: 3, total: 3 + verbs });
+	// The next one shown is the first of the verbs
+	const next = lessons.length - verbs;
+	assert.deepEqual(grammarPlace(missed, false, lessons.slice(next + 1)), { number: 4, total: 3 + verbs });
 });

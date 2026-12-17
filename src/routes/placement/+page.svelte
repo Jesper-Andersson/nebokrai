@@ -25,7 +25,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { STAGE_IDS, learnerInput, pathOf, workingStage } from '#lib/path.ts';
-	import { placeLessons, sizeRange, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
+	import { grammarPlace, placeLessons, sizeRange, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { POINTS, pointOf } from '#lib/practice/points.ts';
 	import type { Gap, Outcome } from '#lib/practice/round.ts';
@@ -138,9 +138,9 @@
 
 	/** The grammar so far: the lessons placed, and the groups stopped after two failed lessons in a row. */
 	let sofar = $derived(placeLessons(results));
-	/** The items still to ask: none of a group that has stopped. */
-	let asked = $derived(items.filter((item) => !sofar.stopped.includes(GROUP.get(item.lesson) ?? 'preposition')));
 	let item = $derived(items[at]);
+	/** "Question 3 of 28", a stopped group's later items left out. */
+	let place = $derived(grammarPlace(results, answered !== null, items.slice(at + 1).map((later) => later.lesson)));
 
 	function answerItem(outcome: Outcome, given: string) {
 		if (!item || answered) return;
@@ -205,7 +205,7 @@
 	/** The thin bar over the words and over the grammar. */
 	let progress = $derived(
 		stage === 'words' ? at / Math.max(words.length, 1)
-		: stage === 'grammar' ? Math.max(asked.indexOf(item), 0) / Math.max(asked.length, 1)
+		: stage === 'grammar' ? (place.number - 1) / place.total
 		: 0);
 </script>
 
@@ -246,10 +246,10 @@
 		<button type="button" class="link stop" onclick={stop}>{m.placement.stop}</button>
 	{:else if stage === 'grammar' && item}
 		{@const point = pointOf(item.gap.point)}
-		<div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={asked.length} aria-valuenow={asked.indexOf(item)} aria-label={m.placement.grammarCount(asked.indexOf(item) + 1, asked.length)}>
+		<div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={place.total} aria-valuenow={place.number - 1} aria-label={m.placement.grammarCount(place.number, place.total)}>
 			<i style:width="{progress * 100}%"></i>
 		</div>
-		<p class="muted count">{m.placement.grammarCount(asked.indexOf(item) + 1, asked.length)}</p>
+		<p class="muted count">{m.placement.grammarCount(place.number, place.total)}</p>
 		{#if at === 0 && !answered}<p class="muted lead-in">{m.placement.grammarLead}</p>{/if}
 		{#if point}
 			{#key at}

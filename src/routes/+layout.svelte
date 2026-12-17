@@ -11,7 +11,7 @@
 	import { Tooltip } from 'bits-ui';
 	import logoIcon from '#lib/assets/logo-icon.svg';
 	import Footer from '#lib/Footer.svelte';
-	import { referringSite, sendHit } from '#lib/hit.ts';
+	import { countPage } from '#lib/hit.ts';
 	import { NOT_FOUND } from '#lib/stats-sections.ts';
 	import Header from '#lib/Header.svelte';
 	import { provideRadio } from '#lib/radio.svelte.ts';
@@ -55,19 +55,19 @@
 	provideToasts();
 
 	// Count each page shown (src/lib/hit.ts): the first one, and each one
-	// reached by a link or Back. Not the search page writing the box's text
-	// into the address, which is a shallow goto and not a new page. Nor the
-	// owner reading the counts on /stats. A page that does not exist is
-	// counted as that and not under its address, which could be anything.
+	// reached by a link or Back, which is a later page of the visit and so a
+	// person's at once. Not the search page writing the box's text into the
+	// address, which is a shallow goto and not a new page. Nor the owner
+	// reading the counts on /stats. A page that does not exist is counted as
+	// that and not under its address, which could be anything. A word's page
+	// with no entries shows a word only VESUM knows, with forms and no meaning
+	// (word/[word]/+page.server.ts): its opens are counted, to know which to write.
 	afterNavigate((navigation) => {
 		if (navigation.type === 'goto' && navigation.shallow) return;
-		if (location.pathname === '/stats') return;
-		const path = page.status === 404 ? NOT_FOUND : location.pathname;
-		// The first page of a visit also says which site sent the visitor, by
-		// its host name only; every later page was reached from this site.
-		if (navigation.type === 'enter') {
-			sendHit({ kind: 'view', path, referrer: referringSite(document.referrer, location.hostname) });
-		} else sendHit({ kind: 'view', path });
+		const entered = navigation.type === 'enter';
+		if (location.pathname === '/stats') return countPage(null, entered);
+		const noMeaning = page.route.id === '/word/[word]' && page.status === 200 && page.data.entries?.length === 0;
+		countPage(page.status === 404 ? NOT_FOUND : location.pathname, entered, noMeaning);
 	});
 
 	// The quick search lives in the header, and a page can open it too.

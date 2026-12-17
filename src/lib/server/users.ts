@@ -593,9 +593,6 @@ export function parseWords(value: unknown): string[] | null {
 export interface AccountStats {
 	users: number;
 	withSavedWords: number;
-	/** Accounts that reviewed at least one card in the last 7 and 30 days. */
-	reviewed7: number;
-	reviewed30: number;
 	/** Sign-ups in each of the last `weeks` weeks of 7 days, oldest first; the last ends at `now`. */
 	signUps: number[];
 }
@@ -605,11 +602,6 @@ export async function accountStats(db: UserDb, now: number, weeks = 12): Promise
 	const WEEK = 7 * 24 * 60 * 60 * 1000;
 	const count = async (sql: string, params: unknown[] = []) =>
 		(await db.all<{ n: number }>(sql, params))[0]?.n ?? 0;
-	// review_days.day is the visitor's own date; a day either way does not matter here.
-	const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-	const reviewed = (days: number) => count(
-		'SELECT count(DISTINCT user_id) AS n FROM review_days WHERE day > ? AND count > 0',
-		[date(now - days * 24 * 60 * 60 * 1000)]);
 	const since = now - weeks * WEEK;
 	const created = await db.all<{ created_at: number }>('SELECT created_at FROM users WHERE created_at > ?', [since]);
 	const signUps = Array<number>(weeks).fill(0);
@@ -620,10 +612,69 @@ export async function accountStats(db: UserDb, now: number, weeks = 12): Promise
 	return {
 		users: await count('SELECT count(*) AS n FROM users'),
 		withSavedWords: await count('SELECT count(DISTINCT user_id) AS n FROM saved_words'),
-		reviewed7: await reviewed(7),
-		reviewed30: await reviewed(30),
 		signUps
 	};
+}
+
+/** Signed-in learners who did something in the last 1, 7 and 30 days (learnerActivity). */
+export interface LearnerActivity {
+	day: number;
+	week: number;
+	month: number;
+}
+
+/**
+ * How many accounts did some learning in the last 1, 7 and 30 days, each
+ * counted once however often and in however many ways, for /stats. No
+ * account is named, and the ids in `excludeIds` (the site's owner) are left
+ * out. Only times that mean the learner did something count:
+ *
+ * - review_days: a day with reviews, by the browser's own date (a day either
+ *   way does not matter here);
+ * - review_cards.last_review: when a card was last answered. Not updated_at,
+ *   which is this server's clock when a browser sent the card: signing in
+ *   on a new browser sends every card again and would make an old learner
+ *   look active;
+ * - saved_words.saved_at: when the word was saved, which a browser's list
+ *   keeps when it is merged into the account;
+ * - the `updated_at` inside each user_progress record (a placement test
+ *   taken or undone, letters learnt, a text read), not the row's own, which
+ *   is set whenever a browser sends its records.
+ *
+ * Times from a browser were capped at this server's clock when they came in.
+ */
+export async function learnerActivity(db: UserDb, now: number, excludeIds: string[] = []): Promise<LearnerActivity> {
+	const DAY = 24 * 60 * 60 * 1000;
+	const MONTH = 30;
+	const since = now - MONTH * DAY;
+	const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+	// Each row: a learner, and whether what they did falls in the last day and the last week
+	const [row] = await db.all<LearnerActivity>(
+		`WITH done (user_id, day, week) AS (
+			SELECT user_id, day > ?, day > ? FROM review_days WHERE count > 0 AND day > ?
+			UNION ALL
+			SELECT user_id, last_review > ?, last_review > ? FROM review_cards WHERE last_review > ?
+			UNION ALL
+			SELECT user_id, saved_at > ?, saved_at > ? FROM saved_words WHERE saved_at > ?
+			UNION ALL
+			SELECT user_id, at > ?, at > ? FROM (
+				SELECT user_id, CASE WHEN json_valid(value) THEN json_extract(value, '$.updated_at') END AS at
+				FROM user_progress
+			) WHERE typeof(at) = 'integer' AND at > ?
+		)
+		SELECT count(DISTINCT CASE WHEN day THEN user_id END) AS day,
+			count(DISTINCT CASE WHEN week THEN user_id END) AS week,
+			count(DISTINCT user_id) AS month
+		FROM done WHERE user_id NOT IN (SELECT value FROM json_each(?))`,
+		[
+			date(now - DAY), date(now - 7 * DAY), date(since),
+			...[now - DAY, now - 7 * DAY, since],
+			...[now - DAY, now - 7 * DAY, since],
+			...[now - DAY, now - 7 * DAY, since],
+			JSON.stringify(excludeIds)
+		]
+	);
+	return { day: row?.day ?? 0, week: row?.week ?? 0, month: row?.month ?? 0 };
 }
 
 /**

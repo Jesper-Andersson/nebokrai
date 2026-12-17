@@ -16,6 +16,7 @@
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
 	import { HINTS } from '#lib/grammar.ts';
+	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { cardKey, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { askWhere, gradePoint, planRound, planWeak, split, type Gap, type Outcome } from '#lib/practice/round.ts';
@@ -115,7 +116,10 @@
 	async function goOn() {
 		if (stage !== 'round' || !result) return;
 		result = null;
-		if (outcomes.length >= gaps.length) stage = 'summary';
+		if (outcomes.length >= gaps.length) {
+			stage = 'summary';
+			sendFinished('practice');
+		}
 		await tick();
 		// On a phone Next may sit below the sentence's first screen: the next
 		// sentence must not start out of sight above it, under the sticky header

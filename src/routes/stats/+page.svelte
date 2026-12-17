@@ -22,7 +22,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { DayRow, Ranked } from '#lib/server/stats.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { DIRECT, OTHER, SECTION_NAMES, readablePath } from '#lib/stats-sections.ts';
+	import { DIRECT, ENGAGED_TWIN, OTHER, SECTION_NAMES, readablePath, shownCount } from '#lib/stats-sections.ts';
 
 	let { data } = $props();
 
@@ -64,14 +64,28 @@
 
 	let report = $derived(data.report);
 	let days = $derived(report?.days ?? []);
-	let highest = $derived(Math.max(1, ...days.map((d) => d[measure])));
-	let views = $derived(days.reduce((sum, d) => sum + d.views, 0));
-	let visitorDays = $derived(days.reduce((sum, d) => sum + d.visitors, 0));
-	let signedIn = $derived(days.reduce((sum, d) => sum + d.signed_in_visitors, 0));
-	let searches = $derived(days.reduce((sum, d) => sum + d.searches, 0));
-	let empty = $derived(days.reduce((sum, d) => sum + d.empty_searches, 0));
+	// What a day counts as on this page, in every figure: only engaged visits
+	// (stats.ts, hit.ts) once they were counted, every visit before that, and
+	// nothing on a bot surge day (shownCount). The plain count is in each
+	// bar's tooltip.
+	const shown = shownCount;
+	const dayTitle = (day: DayRow) => {
+		const all = number.format(day[measure]);
+		if (day.surge) return s.surgeDay(dateOf(day.day), all);
+		if (day[ENGAGED_TWIN[measure]] === null) return `${dateOf(day.day)}: ${all}`;
+		return s.dayShown(dateOf(day.day), number.format(shown(day, measure)), all);
+	};
+	let counted = $derived(days.filter((d) => !d.surge));
+	let surges = $derived(days.filter((d) => d.surge));
+	let engagedFrom = $derived(days.find((d) => d.engaged_visitors !== null)?.day);
+	let highest = $derived(Math.max(1, ...days.map((d) => shown(d, measure))));
+	let views = $derived(counted.reduce((sum, d) => sum + shown(d, 'views'), 0));
+	let visitorDays = $derived(counted.reduce((sum, d) => sum + shown(d, 'visitors'), 0));
+	let signedIn = $derived(counted.reduce((sum, d) => sum + shown(d, 'signed_in_visitors'), 0));
+	let searches = $derived(counted.reduce((sum, d) => sum + shown(d, 'searches'), 0));
+	let empty = $derived(counted.reduce((sum, d) => sum + shown(d, 'empty_searches'), 0));
 	// Searches that found no word but offered a guess: neither found nor nothing
-	let guessed = $derived(report?.breakdowns.search.find((row) => row.key === 'guessed')?.count ?? 0);
+	let guessed = $derived(counted.reduce((sum, d) => sum + shown(d, 'guessed_searches'), 0));
 	let found = $derived(Math.max(0, searches - empty - guessed));
 
 	// Rows a table shows before the rest wait behind "N more"
@@ -100,7 +114,9 @@
 
 	let signUps = $derived(data.accounts?.signUps ?? []);
 	let mostSignUps = $derived(Math.max(1, ...signUps));
-	let best = $derived(days.reduce<DayRow | null>((top, d) => (!top || d.visitors > top.visitors ? d : top), null));
+	let best = $derived(
+		counted.reduce<DayRow | null>((top, d) => (!top || shown(d, 'visitors') > shown(top, 'visitors') ? d : top), null)
+	);
 
 	let sectionTotal = $derived(report ? SECTION_NAMES.reduce((sum, name) => sum + report.sections[name], 0) : 0);
 
@@ -109,12 +125,15 @@
 	let busiest = $derived(Math.max(1, ...(report?.calendar ?? []).map((d) => d.visitors)));
 	const level = (visitors: number) => (visitors ? Math.ceil((4 * visitors) / busiest) : 0);
 
+	// Accounts as narrowing bars, down to those active lately: any learning
+	// counts, not only flashcards, and the owner's own accounts do not
+	// (learnerActivity in users.ts; picked by the owner on 2026-12-17).
 	let funnel = $derived(
-		data.accounts
-			? (['users', 'withSavedWords', 'reviewed30', 'reviewed7'] as const).map((key) => ({
-					key,
-					count: data.accounts![key]
-				}))
+		data.accounts && data.learners
+			? [
+					...(['users', 'withSavedWords'] as const).map((key) => ({ key, count: data.accounts![key] })),
+					...(['month', 'week', 'day'] as const).map((key) => ({ key, count: data.learners![key] }))
+				]
 			: []
 	);
 </script>
@@ -196,8 +215,8 @@
 
 				<div class="chart" role="img" aria-label={s.chart(s[measure], data.days)}>
 					{#each days as day (day.day)}
-						<div class="column" title="{dateOf(day.day)}: {number.format(day[measure])}">
-							<div class="bar" style:height="{(100 * day[measure]) / highest}%"></div>
+						<div class="column" title={dayTitle(day)}>
+							<div class="bar" style:height="{(100 * shown(day, measure)) / highest}%"></div>
 						</div>
 					{/each}
 				</div>
@@ -208,16 +227,22 @@
 						<span>{dateOf(days[days.length - 1].day)}</span>
 					</div>
 				{/if}
-				{#if best?.visitors}
+				{#if best && shown(best, 'visitors')}
 					<p class="summary">
 						{s.summary(
 							data.days,
 							number.format(views),
 							number.format(report.visitorsADay),
 							dateOf(best.day),
-							number.format(best.visitors)
+							number.format(shown(best, 'visitors'))
 						)}
 					</p>
+				{/if}
+				{#if engagedFrom && engagedFrom > days[0].day}
+					<p class="summary">{s.peopleSince(dateOf(engagedFrom))}</p>
+				{/if}
+				{#if surges.length}
+					<p class="summary">{s.surgeNote(dateOf(surges[0].day), dateOf(surges[surges.length - 1].day))}</p>
 				{/if}
 
 				<div class="pair">
@@ -289,7 +314,9 @@
 						{#each report.calendar as day (day.day)}
 							<span
 								class="cell level-{level(day.visitors)}"
-								title={s.dayVisitors(dateOf(day.day), number.format(day.visitors))}
+								title={day.surge
+									? s.surgeCell(dateOf(day.day))
+									: s.dayVisitors(dateOf(day.day), number.format(day.visitors))}
 							></span>
 						{/each}
 					</div>

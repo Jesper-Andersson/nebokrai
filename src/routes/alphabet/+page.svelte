@@ -26,6 +26,7 @@
 	} from '#lib/alphabet/drill.ts';
 	import { LETTERS, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
+	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
@@ -152,6 +153,7 @@
 		if (stage !== 'drill' || !result) return;
 		if (finished(round)) {
 			stage = 'summary';
+			sendFinished('alphabet');
 			prompt = null;
 			result = null;
 		} else ask();

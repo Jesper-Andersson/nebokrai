@@ -48,7 +48,7 @@ export const UPDATES: Update[] = [
 		kind: 'fixes',
 		body: {
 			en: 'Flashcards learnt on the same day are now spread over nearby days, so that they no longer all come back at once.',
-			uk: 'Картки, вивчені того самого дня, тепер розподіляються на сусідні дні, щоб не повертатися всі одразу.'
+			uk: 'Картки, вивчені в один день, тепер розподіляються між сусідніми днями, щоб не повертатися всі одразу.'
 		},
 		href: '/review'
 	},
@@ -59,7 +59,7 @@ export const UPDATES: Update[] = [
 		title: { en: 'Clear a pile of flashcards 20 at a time', uk: 'Повторюйте картки по 20 за раз' },
 		body: {
 			en: 'A long review now comes in rounds of 20, the words you most likely remember first, and ends with the ones to look at again. New words are shown with their meaning before they are asked.',
-			uk: 'Довге повторення тепер іде раундами по 20: спершу слова, які ви, мабуть, пам’ятаєте, а наприкінці ті, що варто переглянути. Нові слова спершу показуються зі значенням.'
+			uk: 'Довге повторення тепер поділено на раунди по 20: спершу слова, які ви найімовірніше пам’ятаєте, а в кінці — перелік тих, що варто переглянути. Нові слова спершу показуються зі значенням.'
 		},
 		href: '/review'
 	},
@@ -70,7 +70,7 @@ export const UPDATES: Update[] = [
 		title: { en: 'A round of the letters counts as a day practised', uk: 'Вправа з літерами зараховується як день занять' },
 		body: {
 			en: 'Finish a round on the alphabet page and Learn counts the day towards your weekly goal and shows your next step on the path.',
-			uk: 'Завершіть вправу на сторінці абетки, і «Навчання» зарахує цей день до вашої тижневої мети та покаже наступний крок на шляху.'
+			uk: 'Завершіть раунд на сторінці абетки, і «Навчання» зарахує цей день до вашої тижневої мети та покаже наступний крок на шляху.'
 		},
 		href: '/learn'
 	},
@@ -194,7 +194,7 @@ export const UPDATES: Update[] = [
 		id: '2026-11-18-forms-of-every-word',
 		date: '2026-11-18',
 		kind: 'new',
-		title: { en: 'See the forms of words with no meaning yet', uk: 'Дивіться форми слів, які ще не мають значення' },
+		title: { en: 'See the forms of words with no meaning yet', uk: 'Дивіться форми слів, для яких ще немає значення' },
 		body: {
 			en: 'A word the dictionary lacks, such as віконечко, now opens a page with its full table of forms from VESUM, where you can also suggest a meaning.',
 			uk: 'Слово, якого бракує у словнику, як-от «віконечко», тепер відкриває сторінку з повною таблицею форм із ВЕСУМ, де можна й запропонувати значення.'

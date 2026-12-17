@@ -60,7 +60,8 @@ Things to know:
   the repo root, and keeps accounts and reports in `users.db` and
   `reports.db`. To run the built site the way Cloudflare does, load the data
   with `--local` instead of `--remote` (see `data/README.md`), then
-  `npm run build && npx wrangler dev .svelte-kit/cloudflare/_worker.js`.
+  `npm run build && npx wrangler dev`. Wrangler finds the built Worker
+  through `.wrangler/deploy/config.json`, which the build writes.
 - **Back up the two private databases**, which cannot be rebuilt:
   `npx wrangler d1 export nebokrai-users --remote --output=users.sql`, and the
   same for `nebokrai-reports`. The database does not answer while an export

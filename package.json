@@ -24,7 +24,7 @@
 		"deploy": "vite build && wrangler deploy"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-cloudflare": "^8.0.2",
+		"@sveltejs/adapter-cloudflare": "^9.1.0",
 		"@sveltejs/kit": "^3.5.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^22.0.0",

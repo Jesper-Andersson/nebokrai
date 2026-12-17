@@ -7,6 +7,9 @@
      left for "Again" and to the right for "Good", and the next one comes up.
      A finger can send it there by swiping; the keys are Anki's. Under the
      decks, a calendar of the reviews done each day, with the streak.
+     A round is 20 answers, then a stop where the visitor goes on or leaves:
+     a long pile is cleared in short sittings. While more than 50 cards are
+     due, new words wait, unless they are asked for (review/cards.ts).
      A tick on a deck says where new words come from; every word started
      comes back for review whichever decks are ticked, unless its deck is
      paused (decks.ts). One list of saved words (saved.ts) can be chosen in
@@ -36,7 +39,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
-	import { nextUp, plan, span } from '#lib/review/cards.ts';
+	import { NEW_HOLD, ROUND, nextUp, plan, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -81,6 +84,12 @@
 	let current = $state.raw<ReviewCard | null>(null);
 	let flipped = $state(false);
 	let reviewed = $state(0);
+	/** This round stops after ROUND answers. With fewer cards than that to begin with, it runs until they are done. */
+	let capped = $state(false);
+	/** The round has had its answers, and there are cards left for another. */
+	let roundOver = $state(false);
+	/** New words were asked for, though there are cards enough due to keep them back. */
+	let newAnyway = $state(false);
 	/** The last answer, for Undo: the word, and its card as it was before. */
 	let last = $state.raw<{ word: string; before: ReviewCard | null } | null>(null);
 	/** The side the answered card is leaving by, while it leaves. */
@@ -180,7 +189,7 @@
 	let newFrom = $derived(
 		(only ? wordsOf(only) : newWords(review.settings, savedWords, saved.lists, review.common, review.start))
 			.filter((word) => !gone.has(word)));
-	let today = $derived(plan(review.cards, words, review.settings.new_per_day, now, newFrom));
+	let today = $derived(plan(review.cards, words, review.settings.new_per_day, now, newFrom, !newAnyway));
 	let estimate = $derived(reviewEstimate(review.settings.new_per_day));
 
 	// Your pace: how often the visitor has practised lately, and where the
@@ -203,6 +212,8 @@
 		requestAnimationFrame(() => document.getElementById('weekly-goal')?.scrollIntoView({ block: 'center' }));
 	});
 	let left = $derived(today.learning.length + today.due.length + today.fresh.length);
+	/** The cards still to come in this round, for the pile under the one on show. */
+	let inRound = $derived(capped ? Math.min(left, ROUND - reviewed) : left);
 	let ready = $derived(review.ready && saved.ready);
 	let info = $derived(current ? content.get(current.word) : undefined);
 	// An entry can give the same meaning for several senses (вони: "they" three
@@ -218,12 +229,13 @@
 
 	// /review?start, where /learn's "first words" lead: the deck was switched
 	// on there, and the first card comes up without a second button to find.
-	// Once only: stopping the round must not start it again.
+	// Once only: stopping the round must not start it again. The button there
+	// says "Learn 5 new words", so they come however many cards are due.
 	let begin = page.url.searchParams.has('start');
 	$effect(() => {
-		if (!begin || !ready || !left || started) return;
+		if (!begin || !ready || !(left || today.held) || started) return;
 		begin = false;
-		untrack(start);
+		untrack(learnNew);
 	});
 
 	/** How many cards fall due on each of the days to come, for the calendar. */
@@ -283,7 +295,8 @@
 
 	function advance() {
 		now = Date.now();
-		current = nextUp(today, now);
+		roundOver = capped && reviewed >= ROUND && left > 0;
+		current = roundOver ? null : nextUp(today, now, newAnyway && today.due.length > NEW_HOLD);
 		flipped = false;
 		recalled = null;
 		recallStep = 'word';
@@ -294,12 +307,20 @@
 	function start() {
 		started = true;
 		reviewed = 0;
+		capped = left >= ROUND;
 		last = null;
 		advance();
 	}
 
+	/** Start with the new words that wait behind a long pile of reviews. */
+	function learnNew() {
+		newAnyway = true;
+		start();
+	}
+
 	function stop() {
 		started = false;
+		newAnyway = false;
 		changing = null;
 		current = null;
 		void review.sync();
@@ -324,7 +345,7 @@
 			// Undone or stopped in the meantime: the card on show is no longer this one.
 			if (current !== card) return;
 			advance();
-			// The day's last answer has no next answer to send it along.
+			// The last answer of a round, or of the day, has no next answer to send it along.
 			if (!current) {
 				void review.sync();
 				sendFinished('review');
@@ -336,6 +357,7 @@
 		if (!last || !review.canUndo(last.word)) return;
 		review.undo(last.word, last.before);
 		reviewed -= 1;
+		roundOver = false;
 		now = Date.now();
 		current = last.before ?? newCard(last.word, now);
 		flipped = false;
@@ -494,6 +516,12 @@
 			event.preventDefault();
 			return undo();
 		}
+		// Between two rounds the key that shows the answer goes on to the next
+		// one, but not while it is still held down from the last card
+		if (roundOver && action === 'show' && !event.repeat) {
+			event.preventDefault();
+			return start();
+		}
 		if (!current || !info) return;
 		event.preventDefault(); // Space would scroll the page, F5 reload it
 		if (action === 'replay') {
@@ -542,7 +570,10 @@
 		<h1 class="ui-title">{m.pageTitle.review}</h1>
 		<ReviewHelp />
 		{#if started && current}
-			<span class="ui-badge">{m.review.left(left)}</span>
+			<!-- How far the round has got; a short one, run until its cards are done, says how many are left -->
+			<span class="ui-badge" title={capped ? m.review.left(left) : undefined}>
+				{capped ? m.review.ofTotal(reviewed, ROUND) : m.review.left(left)}
+			</span>
 			<!-- Always there, so that Stop does not move when it comes and goes -->
 			<span class="session">
 				<button type="button" class="ui-btn" disabled={!canUndo} onclick={undo}>{m.review.undo}</button>
@@ -708,6 +739,12 @@
 						{#if only}
 							<p class="muted">{m.review.onlyList(deckName(only))} <a href="/review">{m.review.allDecks}</a></p>
 						{/if}
+						{#if ready && today.held}
+							<p class="muted">
+								{m.review.held(today.held, NEW_HOLD)}
+								<button type="button" class="resume" onclick={learnNew}>{m.review.learnNow}</button>
+							</p>
+						{/if}
 						{#if ready && !left}
 							<p class="muted">
 								{m.review.nothingToday}
@@ -823,8 +860,8 @@
 		</div>
 	{:else if current && info}
 		<div class="pile">
-			{#if left > 2}<div class="ui-card under two"></div>{/if}
-			{#if left > 1}<div class="ui-card under one"></div>{/if}
+			{#if inRound > 2}<div class="ui-card under two"></div>{/if}
+			{#if inRound > 1}<div class="ui-card under one"></div>{/if}
 			{#key shown}
 				<article
 					class="ui-card card"
@@ -943,6 +980,18 @@
 			{:else}
 				<p class="muted">{m.review.loading}</p>
 			{/if}
+		</section>
+	{:else if roundOver}
+		<section class="ui-card end" role="status">
+			<h2>{m.review.roundDone}</h2>
+			<p>{m.review.reviewed(reviewed)} {m.review.leftToday(left)}</p>
+			<div class="answers">
+				{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
+				<button type="button" class="ui-btn" onclick={stop}>{m.review.stopHere}</button>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={start}>
+					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
+				</button>
+			</div>
 		</section>
 	{:else}
 		<section class="ui-card end" role="status">
@@ -1646,6 +1695,11 @@
 		justify-content: center;
 		max-width: 14rem;
 		min-height: 3rem;
+	}
+
+	/* Short labels stay on one line: the row is only as wide as they need */
+	.end .answers .ui-btn {
+		white-space: nowrap;
 	}
 
 	/* When the card comes back, over what the answer is */

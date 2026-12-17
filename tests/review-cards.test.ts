@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { mergeCards, nextUp, parseCards, plan, span } from '../src/lib/review/cards.ts';
+import { NEW_HOLD, ROUND, mergeCards, nextUp, parseCards, plan, span } from '../src/lib/review/cards.ts';
 import {
 	DEFAULT_SETTINGS, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
 	wordsOfDeck
@@ -84,6 +84,74 @@ test('plan: learning steps, then what is due, then new words up to the limit', (
 	assert.equal(nextUp({ learning: [learning], due: [], fresh: [] }, T0), learning);
 	assert.deepEqual(nextUp({ learning: [], due: [], fresh: ['кіт'] }, T0), newCard('кіт', T0));
 	assert.equal(nextUp({ learning: [], due: [], fresh: [] }, T0), null);
+});
+
+/** A card in review, last answered `ago` days before T0 and left with `stability`, due `due` days before it. */
+const overdue = (word: string, ago: number, stability: number, due: number): ReviewCard => ({
+	...reviewed(word, [GOOD, GOOD]), stability, added_at: T0 - 90 * DAY, last_review: T0 - ago * DAY, due: T0 - due * DAY
+});
+
+test('plan asks the words most likely remembered first, whatever their due date', () => {
+	const faded = overdue('вода', 60, 3, 57); // longest overdue, mostly forgotten
+	const firm = overdue('хліб', 60, 50, 10);
+	const fresh = overdue('сіль', 5, 4, 1);
+	const cards = byWord([faded, firm, fresh]);
+	const { due } = plan(cards, ['вода', 'хліб', 'сіль'], 0, T0);
+	const chances = due.map((card) => retrievability(card, T0));
+	assert.deepEqual(chances, [...chances].sort((a, b) => b - a));
+	assert.equal(due.at(-1), faded);
+	// The same chance: the one due earlier
+	const twins = [overdue('кіт', 10, 8, 1), overdue('пес', 10, 8, 2)];
+	assert.deepEqual(plan(byWord(twins), ['кіт', 'пес'], 0, T0).due.map((card) => card.word), ['пес', 'кіт']);
+	// Only the order is chosen: the cards are the very ones given
+	assert.ok(due.every((card) => cards.get(card.word) === card));
+});
+
+test('new words wait while a long pile is due, unless they are asked for', () => {
+	const pile = (n: number) => Array.from({ length: n }, (_, i) => overdue(`слово${i}`, 10, 8, 2));
+	const planOf = (n: number, holdNew?: boolean) => {
+		const cards = pile(n);
+		return plan(byWord(cards), cards.map((card) => card.word), 2, T0, ['кіт', 'пес', 'дім'], holdNew);
+	};
+	const at = planOf(NEW_HOLD);
+	assert.deepEqual([at.fresh, at.held], [['кіт', 'пес'], 0]);
+	const over = planOf(NEW_HOLD + 1);
+	assert.deepEqual([over.fresh, over.held], [[], 2]); // what the daily limit allows, not all three
+	const asked = planOf(NEW_HOLD + 1, false);
+	assert.deepEqual([asked.fresh, asked.held], [['кіт', 'пес'], 0]);
+	// Asked for, they come before the pile; otherwise after it
+	assert.equal(nextUp(asked, T0, true)?.word, 'кіт');
+	assert.equal(nextUp(asked, T0), asked.due[0]);
+});
+
+test('a pile of 300 is cleared in rounds, and every answer counts', () => {
+	let cards = byWord(Array.from({ length: 300 }, (_, i) => overdue(`слово${i}`, 20 + (i % 30), 5 + (i % 9), 3)));
+	const words = [...cards.keys()];
+	let now = T0;
+	let rounds = 0;
+	let answers = 0;
+	let missed = 0;
+	for (let left = 300; left; rounds++) {
+		assert.ok(rounds < 40, 'the pile does not shrink');
+		for (let i = 0; i < ROUND; i++) {
+			const card = nextUp(plan(cards, words, 10, now), now);
+			if (!card) break;
+			// One answer in ten is "Again"
+			const miss = card.state === REVIEW && i % 10 === 9;
+			cards = new Map(cards).set(card.word, answer(card, miss ? AGAIN : GOOD, now));
+			answers += 1;
+			if (miss) missed += 1;
+			now += 5000;
+		}
+		const today = plan(cards, words, 10, now);
+		const after = today.due.length + today.learning.length;
+		assert.ok(after < left, `round ${rounds + 1} left ${after} of ${left}`);
+		left = after;
+	}
+	// Each card once, and a missed one once more: no round asks for anything extra
+	assert.ok(missed > 0);
+	assert.equal(answers, 300 + missed);
+	assert.equal(rounds, Math.ceil(answers / ROUND));
 });
 
 test('plan counts the new words already met today against the limit', () => {

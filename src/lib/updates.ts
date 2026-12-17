@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-flashcard-rounds',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'Clear a pile of flashcards 20 at a time', uk: 'Повторюйте картки по 20 за раз' },
+		body: {
+			en: 'A long review now stops after 20 answers and asks if you want more, with the words you most likely remember first. New words wait while more than 50 cards are due.',
+			uk: 'Довге повторення тепер зупиняється після 20 відповідей і питає, чи продовжити; спершу йдуть слова, які ви, мабуть, пам’ятаєте. Нові слова чекають, доки карток понад 50.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-13-vesum-6-8-6',
 		date: '2026-12-13',
 		kind: 'changed',

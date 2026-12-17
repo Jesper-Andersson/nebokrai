@@ -718,6 +718,7 @@ const en = {
 			sections: [
 				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back in ten minutes. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
 				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner.'] },
+				{ heading: 'When many are waiting', body: ['They come in rounds of 20, the ones you most likely still remember first. New words wait while more than 50 cards are due. Every answer is kept, so you can stop at any time.'] },
 				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
 				{ heading: 'Decks', body: ['A tick on a deck says where new words come from. Words you have started keep coming back, ticked or not; pause a deck from its menu to stop them.'] },
 				{ heading: 'Where your reviews are kept', body: ['In this browser, and in your account when you are signed in.'] }
@@ -755,6 +756,10 @@ const en = {
 		fresh: 'New',
 		start: 'Start',
 		nothingToday: 'Nothing left to review today.',
+		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
+		held: (n: number, limit: number) =>
+			`${n === 1 ? '1 new word waits' : `${n} new words wait`} until ${limit} cards or fewer are due.`,
+		learnNow: 'Learn new words now',
 		noWords: 'Save some words, or tick a deck of common words, to begin.',
 		/** The decks on /review#decks: ticked, a deck gives new words; started words come back from every deck. */
 		newFrom: 'New words from',
@@ -898,6 +903,12 @@ const en = {
 		loadFailed: 'The cards could not be loaded. Check your connection and try again.',
 		retry: 'Try again',
 		done: 'Done for now',
+		/** After 20 answers, with more cards to go */
+		roundDone: 'Round finished',
+		leftToday: (n: number) => `${n.toLocaleString('en-GB')} left today.`,
+		another: (n: number) => `Another ${n}`,
+		keepGoing: 'Keep going',
+		stopHere: 'Stop here',
 		reviewed: (n: number) => (n === 1 ? '1 card reviewed.' : `${n} cards reviewed.`),
 		next: (when: string) => `The next card is due in ${when}.`,
 		backToDecks: 'Back to the decks',
@@ -2323,6 +2334,7 @@ const uk: Messages = {
 			sections: [
 				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за десять хвилин. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
 				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше.'] },
+				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20, спершу ті, які ви найімовірніше ще пам’ятаєте. Нові слова чекають, доки на повторення більше ніж 50 карток. Кожна відповідь зберігається, тож зупинитися можна будь-коли.'] },
 				{ heading: 'Друкування відповіді', body: ['Добре знане слово питається навпаки: ви бачите значення і друкуєте слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
 				{ heading: 'Колоди', body: ['Позначка біля колоди каже, звідки беруться нові слова. Розпочаті слова повертаються й далі, позначено колоду чи ні; щоб їх зупинити, призупиніть колоду в її меню.'] },
 				{ heading: 'Де зберігаються ваші повторення', body: ['У цьому браузері, а якщо ви ввійшли, то й у вашому обліковому записі.'] }
@@ -2360,6 +2372,8 @@ const uk: Messages = {
 		fresh: 'Нові',
 		start: 'Почати',
 		nothingToday: 'На сьогодні повторювати більше нічого.',
+		held: (n, limit) => `Нові слова (${n}) чекають, доки на повторення не залишиться ${limit} карток або менше.`,
+		learnNow: 'Вивчати нові слова зараз',
 		noWords: 'Щоб почати, збережіть кілька слів або позначте колоду найуживаніших слів.',
 		newFrom: 'Нові слова з',
 		newFromNote: 'Розпочаті слова повертаються, позначено колоду чи ні.',
@@ -2487,6 +2501,11 @@ const uk: Messages = {
 		loadFailed: 'Не вдалося завантажити картки. Перевірте з’єднання і спробуйте ще раз.',
 		retry: 'Спробувати ще раз',
 		done: 'На зараз усе',
+		roundDone: 'Раунд завершено',
+		leftToday: (n) => `На сьогодні залишилося: ${n}.`,
+		another: (n) => `Ще ${n}`,
+		keepGoing: 'Продовжити',
+		stopHere: 'Досить',
 		reviewed: (n) => `Повторено ${counted(n, 'картку', 'картки', 'карток')}.`,
 		next: (when) => `Наступна картка через ${when}.`,
 		backToDecks: 'Назад до колод',

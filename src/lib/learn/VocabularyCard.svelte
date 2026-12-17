@@ -35,7 +35,7 @@
 	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
-	/** The words due, soonest first: those on a learning step come back within minutes. */
+	/** The words due, in the order /review asks them: those on a learning step come back within minutes. */
 	let dueCards = $derived([...today.learning, ...today.due]);
 	const SHOWN_WORDS = 3;
 	let dueLine = $derived(m.learn.vocab.dueWords(

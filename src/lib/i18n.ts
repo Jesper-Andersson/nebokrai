@@ -374,6 +374,23 @@ const en = {
 			about: 'six stages from the letters to reading.',
 			hide: 'Hide the path'
 		},
+		/** The short list shown in place of the dashboard while the letters are being learnt. */
+		today: {
+			title: 'Today',
+			letters: 'Next letters',
+			met: (n: number, total: number) => `${n} of ${total} letters met`,
+			known: (n: number, total: number) => `${n} of ${total} letters known`,
+			firstWords: (n: number) => (n === 1 ? 'Your first word' : `Your first ${n} words`),
+			newWords: (n: number) => (n === 1 ? '1 new word' : `${n} new words`),
+			cards: 'Flashcards',
+			done: 'Done today',
+			go: 'Start',
+			more: 'Do more',
+			grammarNote: 'Easier once you know the letters',
+			grammarGo: 'See it now',
+			everything: 'Show everything on this page',
+			onlyToday: 'Show only today’s steps'
+		},
 		/** The Vocabulary card: the cards due on top, the words known under them. */
 		vocab: {
 			chooseDecks: 'Choose decks',
@@ -983,6 +1000,10 @@ const en = {
 		wordsTooFew: (n: number) =>
 			`${n === 1 ? 'Only 1 common word' : n ? `Only ${n} common words` : 'No common word'} can be read with these letters alone, so letters will be asked. Add a group to practise words.`,
 		count: (n: number, total: number) => `${n} of ${total}`,
+		/** At the end of a round: words spelt with the letters met so far (alphabet/first-words.ts). */
+		canRead: 'You can now read',
+		/** Goes on to the next group of letters, named. */
+		nextLetters: (group: string) => `Next letters: ${group}`,
 		right: 'Right',
 		wrong: 'Wrong',
 		streak: 'In a row',
@@ -2032,6 +2053,22 @@ const uk: Messages = {
 			about: 'шість етапів від літер до читання.',
 			hide: 'Сховати шлях'
 		},
+		today: {
+			title: 'Сьогодні',
+			letters: 'Наступні літери',
+			met: (n, total) => `переглянуто ${n} з ${total} літер`,
+			known: (n, total) => `вивчено ${n} з ${total} літер`,
+			firstWords: (n) => (n === 1 ? 'Ваше перше слово' : `Ваші перші ${counted(n, 'слово', 'слова', 'слів')}`),
+			newWords: (n) => counted(n, 'нове слово', 'нові слова', 'нових слів'),
+			cards: 'Картки',
+			done: 'На сьогодні зроблено',
+			go: 'Почати',
+			more: 'Ще раунд',
+			grammarNote: 'Буде легше, коли знатимете літери',
+			grammarGo: 'Переглянути зараз',
+			everything: 'Показати все на цій сторінці',
+			onlyToday: 'Показати лише кроки на сьогодні'
+		},
 		vocab: {
 			chooseDecks: 'Вибрати колоди',
 			reviewNow: 'Повторити зараз',
@@ -2581,6 +2618,8 @@ const uk: Messages = {
 		wordsTooFew: (n) =>
 			`${n ? `Із самих цих літер можна прочитати лише ${counted(n, 'поширене слово', 'поширені слова', 'поширених слів')}` : 'Із самих цих літер не прочитати жодного поширеного слова'}, тож питатимуть літери. Додайте групу, щоб тренуватися на словах.`,
 		count: (n, total) => `${n} з ${total}`,
+		canRead: 'Тепер ви можете прочитати',
+		nextLetters: (group) => `Далі: ${group}`,
 		right: 'Правильно',
 		wrong: 'Хибно',
 		streak: 'Поспіль',

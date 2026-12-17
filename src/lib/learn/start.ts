@@ -43,3 +43,18 @@ export const parseChoice = (value: string | null): PathChoice => (value === 'on'
  * than the next grammar lesson.
  */
 export const showsPath = (choice: PathChoice, early: boolean): boolean => choice === 'on' || (choice === null && early);
+
+/** From this many word cards on, a learner has more than a first step to look at. */
+const SETTLED_WORDS = 30;
+
+/**
+ * Whether /learn shows today's short list in place of the whole dashboard
+ * (the owner's pick, 2026-12-17): while the letters are the step the learner
+ * is at, with few words and no grammar begun. One round of the letters used
+ * to open every part of the page at once, with nothing in them yet. Not for
+ * one who hid the path, or asked to see everything.
+ */
+export const showsToday = (at: {
+	stage: string; words: number; rules: boolean; placed: boolean; choice: PathChoice; everything: boolean;
+}): boolean =>
+	at.stage === 'letters' && at.words < SETTLED_WORDS && !at.rules && !at.placed && at.choice !== 'off' && !at.everything;

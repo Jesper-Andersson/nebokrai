@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-calmer-start',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'Start with a short list for today', uk: 'Починайте з короткого списку на сьогодні' },
+		body: {
+			en: 'While you learn the letters, Learn shows just today’s steps. Each round of letters ends with real words you can now read.',
+			uk: 'Поки ви вивчаєте літери, «Навчання» показує лише кроки на сьогодні. А після кожного раунду літер ви побачите справжні слова, які вже можете прочитати.'
+		},
+		href: '/learn'
+	},
+	{
 		id: '2026-12-17-second-try',
 		date: '2026-12-17',
 		kind: 'changed',

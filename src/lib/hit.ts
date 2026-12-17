@@ -2,29 +2,44 @@
 // counts (POST /api/hit, src/lib/server/stats.ts). sendBeacon goes out even
 // while the page is being left, sets no cookie of its own and is never waited for.
 
-// `referrer` goes with the first page of a visit only (referringSite below).
-// `suggested` is how many "did you mean" guesses stood under the answer: a
-// search with no results but a guess is not counted as one that found nothing.
-// `engaged` follows a view once a person has shown themselves on that page
-// (watchEngagement below); a search says whether its page had by then.
+// `engaged` (a view) and kind 'engaged' say a person is there (countPage
+// below); they carry `referrer`, the site the visit came from, when this
+// page knows it. `suggested` is how many "did you mean" guesses stood under
+// the answer: a search with no results but a guess is not counted as one
+// that found nothing. A search says whether the visit was engaged by then.
 export type Hit =
-	| { kind: 'view'; path: string; referrer?: string }
-	| { kind: 'engaged'; path: string }
+	| { kind: 'view'; path: string; engaged?: true; referrer?: string }
+	| { kind: 'engaged'; path: string; referrer?: string }
 	| { kind: 'search'; query: string; results: number; suggested: number; engaged: boolean };
 
+/** How the browser says this document was loaded (PerformanceNavigationTiming.type). */
+export type LoadType = 'navigate' | 'reload' | 'back_forward' | 'prerender' | undefined;
+
 /**
- * The site that sent the visitor here, as a host name: `www.google.com`
- * from `https://www.google.com/search?q=…`. The rest of that address never
- * leaves the browser. Empty when there is none, or when it is this site (a
- * reload, a link opened in a new tab).
+ * Where a page loaded in full stands in its visit. `later`: it is a later
+ * page of a visit already under way, opened from another of this site's
+ * pages: a link opened in a new tab, or a link the site does not handle
+ * itself. `referrer`: the site the visit came from, as a host name
+ * (`www.google.com` from `https://www.google.com/search?q=…`; the rest of
+ * that address never leaves the browser), '' for none, and undefined when
+ * this page cannot know it because another of the site's pages opened it.
+ *
+ * A reload is not a later page, even of a page opened from the site: it is
+ * the same page again. A browser that does not say how the page was loaded
+ * is taken to be at the first page, which then has to be used to count.
+ * Nothing is kept in the browser to tell a visit apart: a page reached by
+ * the site's own links runs in the same document (countPage), and one opened
+ * from it says so in document.referrer.
  */
-export function referringSite(referrer: string, here: string): string {
+export function visitStart(referrer: string, here: string, type: LoadType): { later: boolean; referrer?: string } {
+	let host = '';
 	try {
-		const host = new URL(referrer).hostname;
-		return host === here ? '' : host;
+		host = new URL(referrer).hostname;
 	} catch {
-		return ''; // no referrer at all
+		return { later: false, referrer: '' }; // no referrer at all: a typed address, a bookmark
 	}
+	if (host !== here) return { later: false, referrer: host };
+	return { later: type === 'navigate' || type === 'back_forward' };
 }
 
 export function sendHit(hit: Hit): void {
@@ -100,66 +115,200 @@ export function watchEngagement(engaged: () => void, scope?: EngagementScope, ms
 	return stop;
 }
 
-// Whether a person has shown themselves on the page now shown, for the
-// searches made on it. The layout sets it per page (+layout.svelte).
-let pageEngaged = false;
-let stopWatching = () => {};
+/**
+ * Whether a person has shown themselves in this visit, as far as this
+ * document knows, and who waits for that (searches seen before it). Once
+ * engaged, a visit stays so: every later page is a person's at once.
+ */
+export function createVisit() {
+	const waiting = new Set<() => void>();
+	return {
+		engaged: false,
+		markEngaged() {
+			if (this.engaged) return;
+			this.engaged = true;
+			for (const fn of [...waiting]) fn();
+			waiting.clear();
+		},
+		/** Call `fn` once the visit is engaged; returns a function that stops waiting. */
+		whenEngaged(fn: () => void): () => void {
+			waiting.add(fn);
+			return () => waiting.delete(fn);
+		}
+	};
+}
+export type VisitState = ReturnType<typeof createVisit>;
+
+/** This document's visit. */
+export const visit = createVisit();
+
+/** What countPage needs of the browser, so a test can stand in for it. */
+export interface PageCounterScope {
+	send: (hit: Hit) => void;
+	visit: VisitState;
+	/** visitStart() for this document, asked on its first page only. */
+	start: () => { later: boolean; referrer?: string };
+	/** watchEngagement() on the page now shown. */
+	watch: (engaged: () => void) => () => void;
+}
+
+function browserScope(): PageCounterScope {
+	return {
+		send: sendHit,
+		visit,
+		start: () => {
+			const [entry] = performance.getEntriesByType?.('navigation') ?? [];
+			const type = (entry as PerformanceNavigationTiming | undefined)?.type as LoadType;
+			return visitStart(document.referrer, location.hostname, type);
+		},
+		watch: (engaged) => watchEngagement(engaged)
+	};
+}
 
 /**
- * Start watching a newly shown page: report it engaged once it is, and stop
- * watching the last one. `null` only stops (a page that is not counted).
+ * Count the pages of a visit (+layout.svelte calls it after each page shown).
+ *
+ * A page is a person's at once when it is a later page of the visit: reached
+ * by the site's own links in this document (`entered` false), or opened from
+ * another of its pages (visitStart). Google Analytics counts a second page
+ * the same way, so a short visit of two quick lookups is a person's. The
+ * first page is not: a program that opens one page and goes must not count.
+ * It becomes a person's on the first input or after ENGAGED_MS on screen,
+ * and the input that opens a second page (a click, a key) does that first.
+ *
+ * The visit's referring site goes with the engaged hits, not the plain view:
+ * the server counts it at the visitor's first engaged hit of the day.
+ * `path` null stops watching and counts nothing (a page that is not counted).
  */
-export function watchPage(path: string | null): void {
-	stopWatching();
-	stopWatching = () => {};
-	pageEngaged = false;
-	if (path === null) return;
-	stopWatching = watchEngagement(() => {
-		pageEngaged = true;
-		sendHit({ kind: 'engaged', path });
-	});
+export function pageCounter(scope?: PageCounterScope) {
+	let arrival: string | undefined;
+	let stopWatching = () => {};
+	return function countPage(path: string | null, entered: boolean): void {
+		const env = scope ?? browserScope();
+		stopWatching();
+		stopWatching = () => {};
+		let later = !entered;
+		if (entered) {
+			const start = env.start();
+			arrival = start.referrer;
+			later = start.later;
+		}
+		if (path === null) return;
+		const from = arrival === undefined ? {} : { referrer: arrival };
+		if (later) {
+			env.visit.markEngaged();
+			env.send({ kind: 'view', path, engaged: true, ...from });
+			return;
+		}
+		env.send({ kind: 'view', path });
+		stopWatching = env.watch(() => {
+			env.visit.markEngaged();
+			env.send({ kind: 'engaged', path, ...from });
+		});
+	};
 }
+
+/** This document's page counter. */
+export const countPage = pageCounter();
 
 /**
  * Report a search once its answer has been looked at: on screen for
  * SEARCH_SEEN_MS, or a result opened before that. Not per letter typed.
  * Call `shown` with each new answer (null when the box is emptied, which
- * drops one not yet reported) and `leaving` before a result is opened.
- * Closing the tab or leaving the site with an answer on screen reports it
- * too (pagehide): the visitor read it and went. Each search says whether
- * a person had shown themselves on the page by then: a scraper opening
- * /?q=… and leaving is counted, but its words are not kept.
+ * drops one not yet looked at) and `leaving` before a result is opened.
+ *
+ * Each search is sent once, saying whether the visit was engaged. One looked
+ * at before anyone showed themselves (a page opened at /?q=… and left
+ * alone) waits: if the visit becomes engaged, by input, ten seconds or a
+ * second page, it is sent as engaged and its words are kept; if the page is
+ * put away or closed first, it is sent as not engaged, counted without its
+ * words. So a scraper opening /?q=… for every word adds to the count only.
  */
 export const SEARCH_SEEN_MS = 1500;
+/** Most searches waiting for the visit to be engaged; an older one is sent as not engaged. */
+const MAX_WAITING = 20;
 
-export function searchReporter() {
-	let reported = '';
-	let pending: { query: string; results: number; suggested: number } | null = null;
+type Answer = { query: string; results: number; suggested: number };
+
+/** What searchReporter needs of the page, so a test can stand in for it. */
+export interface SearchScope {
+	send: (hit: Hit) => void;
+	visit: VisitState;
+	/** Listen for the page being put away (hidden) or closed; returns a function that stops. */
+	onGone: (gone: () => void) => () => void;
+}
+
+function pageGone(gone: () => void): () => void {
+	if (typeof window === 'undefined') return () => {};
+	const hidden = () => {
+		if (document.visibilityState === 'hidden') gone();
+	};
+	window.addEventListener('pagehide', gone);
+	document.addEventListener('visibilitychange', hidden);
+	return () => {
+		window.removeEventListener('pagehide', gone);
+		document.removeEventListener('visibilitychange', hidden);
+	};
+}
+
+export function searchReporter(scope: SearchScope = { send: sendHit, visit, onGone: pageGone }) {
+	// The last answer looked at, so the same answer shown again is not a second search
+	let last = '';
+	let pending: Answer | null = null;
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	const waiting: Answer[] = [];
 	// Listening only while an answer waits, so a reporter that is done holds nothing
-	const listen = (on: boolean) => {
-		if (typeof window === 'undefined') return;
-		if (on) window.addEventListener('pagehide', flush);
-		else window.removeEventListener('pagehide', flush);
+	let stopListening: (() => void) | null = null;
+	const listen = () => {
+		if (stopListening || (!pending && !waiting.length)) return;
+		const stopGone = scope.onGone(gone);
+		const stopEngaged = scope.visit.whenEngaged(() => release(true));
+		stopListening = () => {
+			stopGone();
+			stopEngaged();
+		};
 	};
-	const flush = () => {
+	const quiet = () => {
+		if (pending || waiting.length) return;
+		stopListening?.();
+		stopListening = null;
+	};
+	const send = (answer: Answer, engaged: boolean) => scope.send({ kind: 'search', ...answer, engaged });
+	const release = (engaged: boolean) => {
+		for (const answer of waiting.splice(0)) send(answer, engaged);
+		quiet();
+	};
+	// The pending answer has been looked at: sent now, or kept waiting for the visit to be engaged
+	const seen = () => {
 		clearTimeout(timer);
-		listen(false);
-		if (pending && pending.query !== reported) {
-			reported = pending.query;
-			sendHit({ kind: 'search', ...pending, engaged: pageEngaged });
-		}
+		const answer = pending;
 		pending = null;
+		if (answer && answer.query !== last) {
+			last = answer.query;
+			if (scope.visit.engaged) send(answer, true);
+			else {
+				if (waiting.length >= MAX_WAITING) send(waiting.shift()!, false);
+				waiting.push(answer);
+			}
+		}
+		quiet();
 	};
+	// Put away or closed: what was on screen was read, and nothing more will come of it
+	function gone() {
+		seen();
+		release(false);
+	}
 	return {
 		shown(answer: { query: string; results: unknown[]; suggestions: unknown[] } | null) {
 			clearTimeout(timer);
 			pending = answer && answer.query.trim()
 				? { query: answer.query.trim(), results: answer.results.length, suggested: answer.suggestions.length }
 				: null;
-			listen(Boolean(pending));
-			if (pending) timer = setTimeout(flush, SEARCH_SEEN_MS);
+			if (pending) {
+				listen();
+				timer = setTimeout(seen, SEARCH_SEEN_MS);
+			} else quiet();
 		},
-		leaving: flush
+		leaving: seen
 	};
 }

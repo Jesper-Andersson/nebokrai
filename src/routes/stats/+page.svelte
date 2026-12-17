@@ -22,7 +22,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { DayRow, Ranked } from '#lib/server/stats.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { DIRECT, OTHER, SECTION_NAMES, readablePath } from '#lib/stats-sections.ts';
+	import { DIRECT, ENGAGED_TWIN, OTHER, SECTION_NAMES, readablePath, shownCount } from '#lib/stats-sections.ts';
 
 	let { data } = $props();
 
@@ -64,15 +64,15 @@
 
 	let report = $derived(data.report);
 	let days = $derived(report?.days ?? []);
-	// What a day counts as on this page: only engaged visits (stats.ts, hit.ts)
-	// from the day they were first counted, every visit before that, and
-	// nothing on a bot surge day. The plain count is in each bar's tooltip.
-	const ENGAGED = { visitors: 'engaged_visitors', views: 'engaged_views', searches: 'engaged_searches' } as const;
-	const shown = (day: DayRow, what: Measure) => (day.surge ? 0 : (day[ENGAGED[what]] ?? day[what]));
+	// What a day counts as on this page, in every figure: only engaged visits
+	// (stats.ts, hit.ts) once they were counted, every visit before that, and
+	// nothing on a bot surge day (shownCount). The plain count is in each
+	// bar's tooltip.
+	const shown = shownCount;
 	const dayTitle = (day: DayRow) => {
 		const all = number.format(day[measure]);
 		if (day.surge) return s.surgeDay(dateOf(day.day), all);
-		if (day[ENGAGED[measure]] === null) return `${dateOf(day.day)}: ${all}`;
+		if (day[ENGAGED_TWIN[measure]] === null) return `${dateOf(day.day)}: ${all}`;
 		return s.dayShown(dateOf(day.day), number.format(shown(day, measure)), all);
 	};
 	let counted = $derived(days.filter((d) => !d.surge));
@@ -80,12 +80,12 @@
 	let engagedFrom = $derived(days.find((d) => d.engaged_visitors !== null)?.day);
 	let highest = $derived(Math.max(1, ...days.map((d) => shown(d, measure))));
 	let views = $derived(counted.reduce((sum, d) => sum + shown(d, 'views'), 0));
-	let visitorDays = $derived(counted.reduce((sum, d) => sum + d.visitors, 0));
-	let signedIn = $derived(counted.reduce((sum, d) => sum + d.signed_in_visitors, 0));
-	let searches = $derived(counted.reduce((sum, d) => sum + d.searches, 0));
-	let empty = $derived(counted.reduce((sum, d) => sum + d.empty_searches, 0));
+	let visitorDays = $derived(counted.reduce((sum, d) => sum + shown(d, 'visitors'), 0));
+	let signedIn = $derived(counted.reduce((sum, d) => sum + shown(d, 'signed_in_visitors'), 0));
+	let searches = $derived(counted.reduce((sum, d) => sum + shown(d, 'searches'), 0));
+	let empty = $derived(counted.reduce((sum, d) => sum + shown(d, 'empty_searches'), 0));
 	// Searches that found no word but offered a guess: neither found nor nothing
-	let guessed = $derived(report?.breakdowns.search.find((row) => row.key === 'guessed')?.count ?? 0);
+	let guessed = $derived(counted.reduce((sum, d) => sum + shown(d, 'guessed_searches'), 0));
 	let found = $derived(Math.max(0, searches - empty - guessed));
 
 	// Rows a table shows before the rest wait behind "N more"

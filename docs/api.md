@@ -519,15 +519,21 @@ A `<station>` that is not in the list gets `404` with
 Counts a page view, an engaged page or a search for the site's own visit numbers. The route is
 `src/routes/api/hit/+server.ts`; the counting is `src/lib/server/stats.ts`.
 Sent by the site's pages with `navigator.sendBeacon` (`src/lib/hit.ts`): after
-each page shown; once on that page someone clicks, taps, presses a key or
-scrolls, or it has been in view for 10 seconds (`engaged`, at most once a
-page); and after a search whose answer was on screen for 1.5 seconds or one
-of whose results was opened.
+each page shown; on the first page of a visit, once someone clicks, taps,
+presses a key or scrolls there, or it has been in view for 10 seconds
+(`engaged`, at most once a page); and after a search whose answer was on
+screen for 1.5 seconds or one of whose results was opened, once it is known
+whether the visit was engaged (below).
+
+A later page of a visit is engaged at once, and says so with its view
+(`"engaged": true`): one reached by the site's own links, or loaded in full
+from another of its pages (`document.referrer` is this site and the browser
+says it was not a reload). The browser keeps nothing to tell a visit by.
 
 ```json
 { "kind": "view", "path": "/word/voda" }
-{ "kind": "view", "path": "/word/voda", "referrer": "google.com" }
-{ "kind": "engaged", "path": "/word/voda" }
+{ "kind": "engaged", "path": "/word/voda", "referrer": "google.com" }
+{ "kind": "view", "path": "/word/kava", "engaged": true, "referrer": "google.com" }
 { "kind": "search", "query": "вода", "results": 5, "suggested": 0, "engaged": true }
 ```
 
@@ -538,27 +544,30 @@ of whose results was opened.
 | `query` | `search`: the text searched, at most 200 characters. Counted after normalising (lower case, no stress marks); its text is kept only up to 40 characters, for 90 days. |
 | `results` | `search`: how many results the answer had; `0` counts as a search that found nothing, unless `suggested` says otherwise. |
 | `suggested` | `search`: how many "did you mean" guesses the answer had. A search with no results but a guess is counted as guessed, not as one that found nothing. Left out, it is `0`. |
-| `engaged` | `search`: `true` when someone had shown themselves on the page by then (as for `kind: "engaged"`). Only such a search keeps its words and adds to the engaged searches; left out, it is `false`. |
-| `referrer` | `view`, on the first page of a visit only: the host name of the site that sent the visitor (`document.referrer`'s host, never the rest of that address), or `""` when there is none or it is this site. A leading `www.` is dropped. Anything that is not a lower-case host name with a dot, of at most 100 characters, is not counted. |
+| `engaged` | `view`: `true` for a later page of a visit, counted as an engaged view as well; left out, a plain view. `search`: `true` when the visit was engaged by the time the search was sent. A search looked at before that waits in the page until the visit is engaged (sent `true`) or the page is hidden or closed (sent `false`), and is sent once either way. Only an engaged search keeps its words and adds to the engaged searches; left out, it is `false`. |
+| `referrer` | `engaged`, and `view` with `engaged`: the host name of the site the visit came from (`document.referrer`'s host on the visit's first page, never the rest of that address), or `""` when there was none. Left out when the page cannot know it: a page loaded in full from another of the site's pages. A leading `www.` is dropped; this site's own name counts as `(direct)`. Anything that is not a lower-case host name with a dot, of at most 100 characters, is not counted. On a plain `view` it is ignored. |
 
 What is kept, all of it as counts per day (Kyiv's date) with nothing that
 says who:
 
 - Views, visitors, signed-in visitors, searches and searches that found
   nothing, per day, for good.
-- Engaged views, engaged visitors and engaged searches, per day, for good.
-  An engaged visitor is one with at least one engaged page that day.
+- The same five for engaged visits only, and engaged searches that were
+  guessed, per day, for good. An engaged visitor is one with at least one
+  engaged hit that day. /stats shows these from the day after the first day
+  that has them, and the plain counts before.
 - Views per page, for 400 days.
 - Search words of up to 40 characters, from engaged searches only, with how
   often each was searched, by how many visitors and how often it found
   nothing, for 90 days.
-- Three counts made once per visitor per day, when the visitor is first
-  counted that day, kept for 400 days: the referring site (`referrer`, or
-  `(direct)`; only when that first count is the first page of a visit), the
-  country (Cloudflare's two-letter code for the request; not counted when
-  Cloudflare gives none, `XX` or `T1`), and `phone` or `desktop` (from the
-  user agent; a tablet counts as a desktop). A day keeps at most 300
-  different referring sites; later ones are counted together as `(other)`.
+- Three counts made once per visitor per day, at the visitor's first engaged
+  hit that day, kept for 400 days: the referring site (`referrer`, or
+  `(direct)`; only when that hit carried one), the country (Cloudflare's
+  two-letter code for the request; not counted when Cloudflare gives none,
+  `XX` or `T1`), and `phone` or `desktop` (from the user agent; a tablet
+  counts as a desktop). A day keeps at most 300 different referring sites;
+  later ones are counted together as `(other)`. Days before engaged counting
+  counted these at the visitor's first view instead.
 - Searches counted as guessed, per day, for 400 days.
 
 The answer is always `204` with no body, whether or not anything was counted:

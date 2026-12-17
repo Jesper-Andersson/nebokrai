@@ -8,11 +8,16 @@
 // database cannot tell whether yesterday's visitor came back today: what is
 // left is counts per day, per page and per search.
 //
-// When a visitor is first counted on a day, three things about the visit are
-// added to that day's counts (the `breakdowns` table): the country Cloudflare
-// names for the request, phone or desktop, and the site that sent them (its
-// host name only, never the address of the page). They are counts beside the
-// others, not columns of the visitor: nothing ties a country to a search.
+// Every count is made twice: once for all that came in (`daily`), and once
+// for visits in which a person showed themselves (`engaged_daily`): a click,
+// a key, a scroll, ten seconds on screen, or a second page (hit.ts). /stats
+// shows the second. When a visitor is first engaged on a day, three things
+// about the visit are added to that day's counts (the `breakdowns` table):
+// the country Cloudflare names for the request, phone or desktop, and the
+// site that sent them (its host name only, never the address of the page).
+// They are counts beside the others, not columns of the visitor: nothing ties
+// a country to a search. Before engaged counting began they were counted at
+// a visitor's first page of the day instead.
 //
 // The words people search for are kept per day for 90 days, and only when
 // they are short (MAX_QUERY_KEPT): a pasted sentence counts as a search but
@@ -21,7 +26,9 @@
 //
 // Nothing here imports from SvelteKit, so `npm test` runs it against an
 // in-memory SQLite database (tests/stats.test.ts).
-import { DIRECT, NOT_FOUND, OTHER, SECTION_NAMES, type Section } from '../stats-sections.ts';
+import {
+	DIRECT, ENGAGED_TWIN, NOT_FOUND, OTHER, SECTION_NAMES, shownCount, type Counted, type Section
+} from '../stats-sections.ts';
 
 export { DIRECT, OTHER };
 
@@ -104,20 +111,27 @@ export const STATS_SCHEMA = [
 		count INTEGER NOT NULL,
 		PRIMARY KEY (day, kind, key)
 	) WITHOUT ROWID`,
-	// The day's totals again, counting only visits on which a person showed
-	// themselves (a click, a key, a scroll, or ten seconds on screen: hit.ts).
-	// Kept for good like `daily`. A day before 2026-12 has no row: counting
-	// began then, and the page falls back on `daily` for the days before.
-	`CREATE TABLE IF NOT EXISTS engaged (
+	// The day's totals again, counting only visits in which a person showed
+	// themselves (engagedSince() below), and the searches that found a guess.
+	// Kept for good like `daily`. Every day counted since this table came has
+	// a row, so a day with none is one from before. Not named `engaged`: an
+	// unfinished version used that name with fewer columns, and a developer's
+	// stats.db may still hold it.
+	`CREATE TABLE IF NOT EXISTS engaged_daily (
 		day TEXT PRIMARY KEY,
 		views INTEGER NOT NULL DEFAULT 0,
 		visitors INTEGER NOT NULL DEFAULT 0,
-		searches INTEGER NOT NULL DEFAULT 0
+		signed_in_visitors INTEGER NOT NULL DEFAULT 0,
+		searches INTEGER NOT NULL DEFAULT 0,
+		empty_searches INTEGER NOT NULL DEFAULT 0,
+		guessed_searches INTEGER NOT NULL DEFAULT 0
 	)`,
-	// Today's engaged visitors, only to count each once. Deleted with the salt.
-	`CREATE TABLE IF NOT EXISTS engaged_visitors (
+	// Today's engaged visitors, only to count each once (and once signed in,
+	// as `visitors`). Deleted with the salt.
+	`CREATE TABLE IF NOT EXISTS engaged_hashes (
 		day TEXT NOT NULL,
 		hash TEXT NOT NULL,
+		signed_in INTEGER NOT NULL,
 		PRIMARY KEY (day, hash)
 	) WITHOUT ROWID`
 ];
@@ -126,6 +140,9 @@ export const STATS_SCHEMA = [
  * Days whose counts were swamped by programs and are left out of /stats:
  * its averages, calendar and lists. Their rows stay in the database as they
  * were counted. A day is added here by hand, after reading what came in.
+ * Only days without engaged counts need it (statsReport): from then on a
+ * surge shows as plain counts far above the engaged ones, and is left out
+ * of the figures by not being engaged.
  */
 export const BOT_SURGES: { from: string; to: string; reason: string }[] = [
 	{
@@ -224,12 +241,19 @@ export interface Visit {
 	country?: string;
 }
 
+/** What a hit says about a person being there (hit.ts): a page they used, or a later page of their visit. */
+export interface Engagement {
+	/** countedReferrer() of the site the visit came from; null or absent when the page did not know it. */
+	referrer?: string | null;
+}
+
 /**
  * The key a referring site is counted under, from the host name the page
- * sent with the first page of a visit (+layout.svelte): `www.reddit.com` is
- * `reddit.com`, nothing or the site itself (`own`) is DIRECT. null when
- * nothing was sent, which is every page after the first, or when it is not a
- * host name: then no referrer is counted.
+ * sends with its engaged hits (hit.ts): `www.reddit.com` is `reddit.com`,
+ * nothing or the site itself (`own`) is DIRECT. null when nothing was sent,
+ * as from a page opened from another of the site's pages, which cannot know
+ * where the visit came from, or when it is not a host name: then no
+ * referrer is counted.
  */
 export function countedReferrer(host: unknown, own: string): string | null {
 	if (typeof host !== 'string') return null;
@@ -274,7 +298,7 @@ export function ownerIds(secret: string | undefined): string[] {
 async function clearOld(db: StatsDb, now: number): Promise<void> {
 	const today = statsDay(now);
 	await db.run('DELETE FROM visitors WHERE day < ?', [today]);
-	await db.run('DELETE FROM engaged_visitors WHERE day < ?', [today]);
+	await db.run('DELETE FROM engaged_hashes WHERE day < ?', [today]);
 	await db.run('DELETE FROM search_visitors WHERE day < ?', [today]);
 	await db.run('DELETE FROM salts WHERE day < ?', [today]);
 	await db.run('DELETE FROM searches WHERE day < ?', [statsDay(now - SEARCH_DAYS * DAY_MS)]);
@@ -283,18 +307,23 @@ async function clearOld(db: StatsDb, now: number): Promise<void> {
 }
 
 /**
- * Count the visitor for today, once. Returns their hash, and the statements
- * that add them to the day's totals, for the caller to send with its own.
- * A visitor new today also adds their device, their country when Cloudflare
- * gave one, and `referrer` when this is the first page of a visit: once per
- * visitor per day, so a reload or a second tab is not a second arrival.
+ * Count the visitor for today, once, and with `engaged` as an engaged visitor
+ * too, once. Returns their hash, and the statements that add them to the
+ * day's totals, for the caller to send with its own.
+ *
+ * A visitor's first engaged hit of the day also adds their device, their
+ * country when Cloudflare gave one, and the referring site when the page
+ * knew it: once per visitor
+ * per day, so a reload or a second tab is not a second arrival. Counted
+ * there and not at the first page, or a surge of programs that open one page
+ * each would fill these lists as it did the visitor count.
  *
  * Three trips to the database for a count: the day's salt, the visitor, and
  * the totals. Old rows are cleared by whichever request makes the day's
  * salt, so once a day and not once per Worker started.
  */
 async function countVisitor(
-	db: StatsDb, day: string, visit: Visit, referrer?: string | null
+	db: StatsDb, day: string, visit: Visit, engaged?: Engagement
 ): Promise<{ hash: string; totals: Statement[] }> {
 	let [row] = await db.all<{ salt: string }>('SELECT salt FROM salts WHERE day = ?', [day]);
 	if (!row) {
@@ -309,22 +338,28 @@ async function countVisitor(
 	const hash = hex(await crypto.subtle.digest('SHA-256', data));
 
 	const signedIn = visit.signedIn ? 1 : 0;
-	const [, added] = await runTogether(db, [
+	const statements: Statement[] = [
 		['INSERT OR IGNORE INTO daily (day) VALUES (?)', [day]],
+		// Made with the day's first count of any kind: a day without it is from before engaged counting
+		['INSERT OR IGNORE INTO engaged_daily (day) VALUES (?)', [day]],
 		['INSERT OR IGNORE INTO visitors (day, hash, signed_in) VALUES (?, ?, ?) RETURNING 1 AS added', [day, hash, signedIn]]
-	]);
+	];
+	if (engaged) {
+		// Signed in if this hit is, or an earlier one today was
+		statements.push([
+			`INSERT OR IGNORE INTO engaged_hashes (day, hash, signed_in)
+			 SELECT ?, ?, max(?, coalesce((SELECT signed_in FROM visitors WHERE day = ? AND hash = ?), 0))
+			 RETURNING signed_in`,
+			[day, hash, signedIn, day, hash]
+		]);
+	}
+	const [, , added, newlyEngaged = []] = await runTogether(db, statements);
 	const totals: Statement[] = [];
 	if (added.length) {
 		totals.push([
 			'UPDATE daily SET visitors = visitors + 1, signed_in_visitors = signed_in_visitors + ? WHERE day = ?',
 			[signedIn, day]
 		]);
-		totals.push(countKey(day, 'device', deviceOf(visit.userAgent)));
-		// Two capital letters; XX is Cloudflare's "unknown" and T1 its code for Tor
-		if (visit.country && /^[A-Z]{2}$/.test(visit.country) && visit.country !== 'XX') {
-			totals.push(countKey(day, 'country', visit.country));
-		}
-		if (referrer) totals.push(countKey(day, 'referrer', referrer));
 	} else if (signedIn) {
 		// Read signed out earlier today, signed in now: one visitor, now a signed-in
 		// one. The total first, while the visitor's row still says signed out.
@@ -337,16 +372,43 @@ async function countVisitor(
 			['UPDATE visitors SET signed_in = 1 WHERE day = ? AND hash = ?', [day, hash]]
 		);
 	}
+	if (engaged && newlyEngaged.length) {
+		totals.push([
+			'UPDATE engaged_daily SET visitors = visitors + 1, signed_in_visitors = signed_in_visitors + ? WHERE day = ?',
+			[Number(newlyEngaged[0].signed_in) ? 1 : 0, day]
+		]);
+		totals.push(countKey(day, 'device', deviceOf(visit.userAgent)));
+		// Two capital letters; XX is Cloudflare's "unknown" and T1 its code for Tor
+		if (visit.country && /^[A-Z]{2}$/.test(visit.country) && visit.country !== 'XX') {
+			totals.push(countKey(day, 'country', visit.country));
+		}
+		if (engaged.referrer) totals.push(countKey(day, 'referrer', engaged.referrer));
+	} else if (signedIn) {
+		// Engaged earlier today while signed out, signed in now: as for `daily` above
+		totals.push(
+			[
+				`UPDATE engaged_daily SET signed_in_visitors = signed_in_visitors + 1 WHERE day = ?
+				 AND EXISTS (SELECT 1 FROM engaged_hashes WHERE day = ? AND hash = ? AND signed_in = 0)`,
+				[day, day, hash]
+			],
+			['UPDATE engaged_hashes SET signed_in = 1 WHERE day = ? AND hash = ?', [day, hash]]
+		);
+	}
 	return { hash, totals };
 }
 
+/** The statements that count an engaged view, beside what countVisitor() gives. */
+function engagedView(day: string): Statement[] {
+	return [['UPDATE engaged_daily SET views = views + 1 WHERE day = ?', [day]]];
+}
+
 /**
- * Count one page view. `referrer` is what countedReferrer() made of the
- * first page's referring site; leave it out for any later page.
+ * Count one page view. With `engaged` the view is a person's from the start:
+ * a later page of a visit (hit.ts), so it is counted as an engaged view too.
  */
-export async function recordView(db: StatsDb, path: string, visit: Visit, referrer?: string | null): Promise<void> {
+export async function recordView(db: StatsDb, path: string, visit: Visit, engaged?: Engagement): Promise<void> {
 	const day = statsDay(visit.now);
-	const { totals } = await countVisitor(db, day, visit, referrer);
+	const { totals } = await countVisitor(db, day, visit, engaged);
 	await runTogether(db, [
 		...totals,
 		['UPDATE daily SET views = views + 1 WHERE day = ?', [day]],
@@ -354,7 +416,8 @@ export async function recordView(db: StatsDb, path: string, visit: Visit, referr
 			`INSERT INTO page_views (day, path, views) VALUES (?, ?, 1)
 			 ON CONFLICT (day, path) DO UPDATE SET views = views + 1`,
 			[day, countedPath(path)]
-		]
+		],
+		...(engaged ? engagedView(day) : [])
 	]);
 }
 
@@ -364,17 +427,10 @@ export async function recordView(db: StatsDb, path: string, visit: Visit, referr
  * visitor. The visitor is counted too if the view was not (a page opened
  * before midnight and used after).
  */
-export async function recordEngaged(db: StatsDb, visit: Visit): Promise<void> {
+export async function recordEngaged(db: StatsDb, path: string, visit: Visit, engaged: Engagement = {}): Promise<void> {
 	const day = statsDay(visit.now);
-	const { hash, totals } = await countVisitor(db, day, visit);
-	const [, added] = await runTogether(db, [
-		['INSERT OR IGNORE INTO engaged (day) VALUES (?)', [day]],
-		['INSERT OR IGNORE INTO engaged_visitors (day, hash) VALUES (?, ?) RETURNING 1 AS added', [day, hash]]
-	]);
-	await runTogether(db, [
-		...totals,
-		['UPDATE engaged SET views = views + 1, visitors = visitors + ? WHERE day = ?', [added.length ? 1 : 0, day]]
-	]);
+	const { totals } = await countVisitor(db, day, visit, engaged);
+	await runTogether(db, [...totals, ...engagedView(day)]);
 }
 
 /**
@@ -383,9 +439,11 @@ export async function recordEngaged(db: StatsDb, visit: Visit): Promise<void> {
  * shown a word, most often the one they meant. It is counted as 'guessed'
  * and stays out of the searches that found nothing.
  *
- * Only an `engaged` search (made on a page a person had used) keeps its
- * words: a scraper opening /?q=… for every word would fill the list of
- * searches, and of words the dictionary lacks, with its own.
+ * Only an `engaged` search (made in a visit in which a person showed
+ * themselves, hit.ts) keeps its words and counts among the engaged
+ * searches: a scraper opening /?q=… for every word would fill the list of
+ * searches, and of words the dictionary lacks, with its own. The page sends
+ * each search once, when it knows which it was.
  */
 export async function recordSearch(
 	db: StatsDb, query: string, results: number, visit: Visit, suggested = 0, engaged = true
@@ -394,17 +452,18 @@ export async function recordSearch(
 	if (!text) return;
 	const day = statsDay(visit.now);
 	const { hash, totals } = await countVisitor(db, day, visit);
-	const guessed = results <= 0 && suggested > 0;
+	const guessed = results <= 0 && suggested > 0 ? 1 : 0;
 	const empty = results > 0 || guessed ? 0 : 1;
 	const writes: Statement[] = [
 		...totals,
 		['UPDATE daily SET searches = searches + 1, empty_searches = empty_searches + ? WHERE day = ?', [empty, day]]
 	];
 	if (engaged) {
-		writes.push(
-			['INSERT OR IGNORE INTO engaged (day) VALUES (?)', [day]],
-			['UPDATE engaged SET searches = searches + 1 WHERE day = ?', [day]]
-		);
+		writes.push([
+			`UPDATE engaged_daily SET searches = searches + 1, empty_searches = empty_searches + ?,
+			 guessed_searches = guessed_searches + ? WHERE day = ?`,
+			[empty, guessed, day]
+		]);
 	}
 	if (guessed) writes.push(countKey(day, 'search', 'guessed'));
 	if (engaged && text.length <= MAX_QUERY_KEPT) {
@@ -430,17 +489,26 @@ export interface DayRow {
 	signed_in_visitors: number;
 	searches: number;
 	empty_searches: number;
-	/** The engaged counts (`engaged` table); null on a day before they were kept. */
+	/** Searches that found no word but offered a guess (the 'guessed' breakdown). */
+	guessed_searches: number;
+	/**
+	 * The same counts for engaged visits only (`engaged_daily`): null on a day
+	 * before engaged counting, and on the day it began, which also holds
+	 * visits from before (engagedSince); 0 on a later day without any.
+	 */
 	engaged_views: number | null;
 	engaged_visitors: number | null;
+	engaged_signed_in_visitors: number | null;
 	engaged_searches: number | null;
-	/** A day in BOT_SURGES, left out of the averages, calendar and lists. */
+	engaged_empty_searches: number | null;
+	engaged_guessed_searches: number | null;
+	/** A day in BOT_SURGES without engaged counts, left out of the averages, calendar and lists. */
 	surge: boolean;
 }
 
 /** The visitors of a day as /stats shows them: the engaged ones once they were counted, else all. */
 export function people(day: DayRow): number {
-	return day.surge ? 0 : (day.engaged_visitors ?? day.visitors);
+	return shownCount(day, 'visitors');
 }
 
 export interface Ranked {
@@ -507,23 +575,41 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 	const calendarFrom = addDays(today, -weekday - 7 * (CALENDAR_WEEKS - 1));
 	const first = since < calendarFrom ? since : calendarFrom;
 
-	const rows = await db.all<Omit<DayRow, 'surge'>>(
-		`SELECT d.*, e.views AS engaged_views, e.visitors AS engaged_visitors, e.searches AS engaged_searches
-		 FROM daily d LEFT JOIN engaged e ON e.day = d.day WHERE d.day >= ? ORDER BY d.day`,
+	const began = await engagedSince(db);
+	// Engaged counts stand for a day from the day after they began: that day also holds visits from before
+	const engagedOn = (day: string) => began !== null && day > began;
+	const surgeOn = (day: string) => isSurge(day) && !engagedOn(day);
+	const rows = await db.all<{ day: string } & Record<string, number | null>>(
+		`SELECT d.*, e.views AS engaged_views, e.visitors AS engaged_visitors,
+		 e.signed_in_visitors AS engaged_signed_in_visitors, e.searches AS engaged_searches,
+		 e.empty_searches AS engaged_empty_searches, e.guessed_searches AS engaged_guessed_searches,
+		 coalesce((SELECT count FROM breakdowns b WHERE b.day = d.day AND b.kind = 'search' AND b.key = 'guessed'), 0)
+		   AS guessed_searches
+		 FROM daily d LEFT JOIN engaged_daily e ON e.day = d.day WHERE d.day >= ? ORDER BY d.day`,
 		[first]
 	);
-	const byDay = new Map(rows.map((row) => [row.day, { ...row, surge: isSurge(row.day) }]));
-	const zero = (day: string): DayRow => ({
-		day, views: 0, visitors: 0, signed_in_visitors: 0, searches: 0, empty_searches: 0,
-		engaged_views: null, engaged_visitors: null, engaged_searches: null, surge: isSurge(day)
-	});
+	const dayRow = (day: string, row?: Record<string, number | null>): DayRow => {
+		const plain = (name: Counted) => Number(row?.[name] ?? 0);
+		const engaged = (name: Counted) => (engagedOn(day) ? Number(row?.[ENGAGED_TWIN[name]] ?? 0) : null);
+		return {
+			day,
+			views: plain('views'), visitors: plain('visitors'), signed_in_visitors: plain('signed_in_visitors'),
+			searches: plain('searches'), empty_searches: plain('empty_searches'), guessed_searches: plain('guessed_searches'),
+			engaged_views: engaged('views'), engaged_visitors: engaged('visitors'),
+			engaged_signed_in_visitors: engaged('signed_in_visitors'), engaged_searches: engaged('searches'),
+			engaged_empty_searches: engaged('empty_searches'), engaged_guessed_searches: engaged('guessed_searches'),
+			surge: surgeOn(day)
+		};
+	};
+	const byDay = new Map(rows.map((row) => [row.day, dayRow(row.day, row)]));
+	const zero = (day: string): DayRow => dayRow(day);
 	const range = (from: string) => {
 		const out: string[] = [];
 		for (let day = from; day <= today; day = addDays(day, 1)) out.push(day);
 		return out;
 	};
 	// The lists below leave out surge days: one JSON parameter, read with json_each
-	const surgeDays = JSON.stringify(range(since).filter(isSurge));
+	const surgeDays = JSON.stringify(range(since).filter(surgeOn));
 	const notSurge = 'AND day NOT IN (SELECT value FROM json_each(?))';
 
 	// Word pages are thousands of paths: summed as one in the database.
@@ -554,16 +640,17 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 	// Every key of the period, the largest first; a day holds MAX_KEYS_A_DAY of a kind at most
 	const keys = await db.all<{ kind: string; key: string; count: number }>(
 		`SELECT kind, key, sum(count) AS count FROM breakdowns WHERE day >= ? ${notSurge}
+		 AND kind IN (SELECT value FROM json_each(?))
 		 GROUP BY kind, key ORDER BY count DESC, key`,
-		[since, surgeDays]
+		[since, surgeDays, JSON.stringify(BREAKDOWN_KINDS)]
 	);
 	const breakdowns = Object.fromEntries(BREAKDOWN_KINDS.map((kind) => [
 		kind,
 		keys.filter((row) => row.kind === kind).slice(0, top).map(({ key, count }) => ({ key, count }))
 	])) as Record<BreakdownKind, Ranked[]>;
-	const [{ began }] = await db.all<{ began: string | null }>('SELECT min(day) AS began FROM daily');
+	const [{ counting }] = await db.all<{ counting: string | null }>('SELECT min(day) AS counting FROM daily');
 	const period = range(since).map((day) => byDay.get(day) ?? zero(day));
-	const counted = began ? period.filter((d) => d.day >= began) : [];
+	const counted = counting ? period.filter((d) => d.day >= counting) : [];
 	const whole = (counted.length > 1 ? counted.slice(0, -1) : counted).filter((d) => !d.surge);
 	return {
 		days: period,
@@ -578,4 +665,16 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 		missing,
 		breakdowns
 	};
+}
+
+/**
+ * The day engaged counting began: the first day with an `engaged_daily` row,
+ * or null before any. Its own counts are left as they were (DayRow): the
+ * site's script that sends engaged hits went out during that day, so the
+ * day's engaged figures miss its first hours, and its breakdowns hold some
+ * visitors counted at their first page and again at their first engaged hit.
+ */
+export async function engagedSince(db: StatsDb): Promise<string | null> {
+	const [{ since }] = await db.all<{ since: string | null }>('SELECT min(day) AS since FROM engaged_daily');
+	return since;
 }

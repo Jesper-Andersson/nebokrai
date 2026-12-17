@@ -1,19 +1,18 @@
 // POST /api/hit: count a page view or a search (see src/lib/server/stats.ts
 // and docs/api.md). The page sends it with navigator.sendBeacon after each
-// page it shows (+layout.svelte), once a person shows themselves on that page
-// (`engaged`, src/lib/hit.ts), and after a search (the search page and
-// QuickSearch). Always answers 204, counted or not: there is nothing for the
-// browser to do with the answer.
+// page it shows (+layout.svelte), once a person shows themselves on the first
+// page of a visit (`engaged`; a later page says so with its view, src/lib/hit.ts),
+// and after a search (the search page and QuickSearch). Always answers 204,
+// counted or not: there is nothing for the browser to do with the answer.
 //
 // The IP address is only an ingredient of the day's visitor hash and is never
 // stored. A program, or a browser sending Do Not Track or Global Privacy
 // Control, is not counted. Nor is the site's owner (the accounts that may
 // read /stats): on a small site their own testing would be a large share.
 //
-// A visitor's first count of a day also adds to that day's counts by country
-// (Cloudflare's code for the request, never the address), by phone or
-// desktop, and by referring site, which the first page of a visit sends as a
-// host name only.
+// A visitor's first engaged count of a day also adds to that day's counts by
+// country (Cloudflare's code for the request, never the address), by phone or
+// desktop, and by referring site, which engaged hits send as a host name only.
 import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import { STATS_USER_IDS } from '$app/env/private';
@@ -81,13 +80,15 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
 	const count = async () => {
 		const db = await getStatsDb();
 		if (!db) return;
+		// Only `engaged: true` makes a view a person's: not a page from before this field
+		const engagement = { referrer: countedReferrer(referrer, url.hostname) };
 		if (kind === 'view' && typeof path === 'string') {
-			await recordView(db, path, visit, countedReferrer(referrer, url.hostname));
+			await recordView(db, path, visit, engaged === true ? engagement : undefined);
 		} else if (kind === 'search' && typeof query === 'string' && query.length <= MAX_QUERY) {
 			// Only `engaged: true` keeps the search's words: not a page from before this field
 			await recordSearch(db, query, number(results), visit, number(suggested), engaged === true);
 		} else if (kind === 'engaged' && typeof path === 'string') {
-			await recordEngaged(db, visit);
+			await recordEngaged(db, path, visit, engagement);
 		}
 	};
 	// A slow or missing database must never hold anything back; a failure is only logged.

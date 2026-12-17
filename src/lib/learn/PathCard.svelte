@@ -14,7 +14,7 @@
      only once the coverage table is here: before it, a stage that asks for
      coverage would look met for a moment and be kept as reached. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
@@ -29,7 +29,9 @@
 		offered,
 		letters,
 		onskipletters,
-		onhide
+		onhide,
+		title,
+		children
 	}: {
 		now: number;
 		ready: boolean;
@@ -40,6 +42,9 @@
 		onskipletters?: () => void;
 		/** Puts the path away for good: /learn shows it when asked for, and at the first two stages until hidden. */
 		onhide?: () => void;
+		/** Another heading, and a card of the page's own in place of the stage: today's list (TodayCard.svelte). */
+		title?: string;
+		children?: Snippet;
 	} = $props();
 
 	const settings = useSettings();
@@ -96,7 +101,7 @@
 
 <section class="part" aria-labelledby="learn-path">
 	<div class="head">
-		<h2 id="learn-path">{m.path.title}</h2>
+		<h2 id="learn-path">{title ?? m.path.title}</h2>
 		<span class="links">
 			<button type="button" class="more" aria-expanded={open} aria-controls="learn-stages" onclick={() => (open = !open)}>
 				{open ? m.path.hideStages : m.path.allStages}
@@ -105,6 +110,9 @@
 			{#if onhide}<button type="button" class="more" onclick={onhide}>{m.learn.plan.hide}</button>{/if}
 		</span>
 	</div>
+	{#if children}
+		{@render children()}
+	{:else}
 	<div class="ui-card card" aria-busy={!ready}>
 		<div class="name">
 			<p class="stage">{m.path.stage[working.id]}</p>
@@ -122,6 +130,7 @@
 		</div>
 		<div class="bar"><StageBar reached={ready ? reachedCount : 0} stages={STAGE_IDS.length} label={barLabel} /></div>
 	</div>
+	{/if}
 
 	{#if open}
 		<div class="ui-card list" id="learn-stages">

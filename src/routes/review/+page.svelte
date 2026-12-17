@@ -208,7 +208,11 @@
 	let newFrom = $derived(
 		(only ? wordsOf(only) : newWords(review.settings, savedWords, saved.lists, review.common, review.start))
 			.filter((word) => !gone.has(word)));
-	let today = $derived(plan(review.cards, words, review.settings.new_per_day, now, newFrom, !newAnyway));
+	// /review?start=5, from today's list on /learn: a first sitting of five new
+	// words, whatever the day's number is. Without it the number stands again.
+	let few = $derived(Number(page.url.searchParams.get('start')) || Infinity);
+	let today = $derived(
+		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway));
 	let estimate = $derived(reviewEstimate(review.settings.new_per_day));
 
 	// Your pace: how often the visitor has practised lately, and where the

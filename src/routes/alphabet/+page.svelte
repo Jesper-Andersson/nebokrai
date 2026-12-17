@@ -13,6 +13,7 @@
 <script lang="ts">
 	import { RadioGroup, Switch } from 'bits-ui';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import AlphabetDrill from '#lib/AlphabetDrill.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -21,9 +22,10 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { reading } from '#lib/alphabet/answers.ts';
 	import {
-		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, poolFor, readable,
+		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, nextGroups, poolFor, readable,
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
+	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
 	import { ALPHABET_LETTERS, countLetters, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
@@ -48,6 +50,8 @@
 	onMount(() => {
 		alphabet.load();
 		review.fetchDecks(WORD_DECKS);
+		// From today's list on /learn: straight to the letters that come next
+		if (page.url.searchParams.has('next')) startNext();
 	});
 
 	/** Commonest first; null until every deck has come. */
@@ -117,6 +121,24 @@
 		ask();
 	}
 
+	/** The group a learner going step by step has not met yet, or null once every letter has been met. */
+	let ahead = $derived.by(() => {
+		const group = nextGroups(alphabet.progress).at(-1);
+		return group && !options.groups.includes(group) ? group : null;
+	});
+
+	/** A round on the letters that come next, with the earlier ones not known yet. */
+	function startNext() {
+		const groups = nextGroups(alphabet.progress);
+		if (groups.length) alphabet.change({ groups });
+		start();
+	}
+
+	let goesOn = $derived(ahead !== null && round.right >= round.asked * 0.7);
+
+	/** Real words the letters met so far spell, shown when a round ends. */
+	let canNow = $state.raw<FirstWord[]>([]);
+
 	function stop() {
 		clearTimeout(timer);
 		stage = 'setup';
@@ -173,6 +195,7 @@
 		if (finished(round)) {
 			// The day counts as practised (/learn's weekly goal); a round stopped part way does not
 			review.finishLetterRound(Date.now());
+			canNow = wordsToRead(alphabet.progress, pool.letters, Math.random);
 			stage = 'summary';
 			sendFinished('alphabet');
 			prompt = null;
@@ -369,6 +392,14 @@
 		<section class="ui-card end" role="status">
 			<h2>{m.alphabet.done}</h2>
 			<p>{m.alphabet.score(round.right, round.asked)} {m.alphabet.best(round.best)}</p>
+			{#if canNow.length}
+				<h3 class="ui-label">{m.alphabet.canRead}</h3>
+				<ul class="read">
+					{#each canNow as { word, meaning } (word)}
+						<li><a href={wordPath(word)} lang="uk">{word}</a><span lang="en">{meaning}</span></li>
+					{/each}
+				</ul>
+			{/if}
 			{#if round.missed.length}
 				<h3 class="ui-label">{m.alphabet.missed}</h3>
 				<ul class="missed">
@@ -390,7 +421,13 @@
 			{/if}
 			<div class="answers">
 				<button type="button" class="ui-btn" onclick={stop}>{m.alphabet.back}</button>
-				<button type="button" class="ui-btn ui-btn-primary" onclick={start}>{m.alphabet.again}</button>
+				<!-- On to new letters once most of these came right; before that another round is the better one -->
+				<button type="button" class={['ui-btn', { 'ui-btn-primary': !goesOn }]} onclick={start}>{m.alphabet.again}</button>
+				{#if ahead}
+					<button type="button" class={['ui-btn', { 'ui-btn-primary': goesOn }]} onclick={startNext}>
+						{m.alphabet.nextLetters(m.alphabet.group[ahead].name)} <Icon name="arrow-right" size={16} />
+					</button>
+				{/if}
 			</div>
 		</section>
 	{/if}
@@ -612,6 +649,38 @@
 
 	.end .ui-label {
 		width: 100%;
+	}
+
+	/* A word over its meaning, five in a line where there is room */
+	.read {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem 1.4rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.read li {
+		display: grid;
+		justify-items: center;
+	}
+
+	.read a {
+		color: var(--ink);
+		font-family: var(--font-headword);
+		font-size: var(--headword-sm);
+		font-weight: 800;
+		text-decoration: none;
+	}
+
+	.read a:hover {
+		text-decoration: underline;
+	}
+
+	.read span {
+		color: var(--muted);
+		font-size: var(--text-sm);
 	}
 
 	.missed {

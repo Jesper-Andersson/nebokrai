@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isNewcomer, parseChoice, showsPath, type Begun } from '../src/lib/learn/start.ts';
+import { isNewcomer, parseChoice, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
 import { atStart, pathOf, type PathInput } from '../src/lib/path.ts';
 
 const NOTHING: Begun = { words: false, rules: false, placed: false, reviewDays: {}, letterDays: [] };
@@ -52,4 +52,13 @@ test('the first two stages are the letters and the first words', () => {
 	// Placed past the first thousand: the first words are had, and the path is past its start
 	assert.equal(atStart(pathOf({ ...reads, start: 1001 })), false);
 	assert.equal(atStart(pathOf(nobody, ['first-words'])), false);
+});
+
+test('today’s list stands while the letters are the step, until everything is asked for', () => {
+	const at = { stage: 'letters', words: 5, rules: false, placed: false, choice: null, everything: false } as const;
+	assert.equal(showsToday(at), true);
+	assert.equal(showsToday({ ...at, choice: 'on' }), true);
+	for (const change of [
+		{ stage: 'first-words' }, { words: 30 }, { rules: true }, { placed: true }, { choice: 'off' as const }, { everything: true }
+	]) assert.equal(showsToday({ ...at, ...change }), false, JSON.stringify(change));
 });

@@ -110,6 +110,23 @@ export function knownAmong(progress: Progress, letters: readonly string[]): numb
 	return letters.filter((letter) => stateOf(progress[letter]) === 'known').length;
 }
 
+/** How many of `letters` have been asked at least once. */
+export function metAmong(progress: Progress, letters: readonly string[]): number {
+	return letters.filter((letter) => stateOf(progress[letter]) !== 'new').length;
+}
+
+/**
+ * The groups a learner who goes on step by step practises next: the first
+ * with a letter never asked, after those before it that are not yet known.
+ * The last is the new one. Once every letter has been met, the groups still
+ * not known; empty when all are.
+ */
+export function nextGroups(progress: Progress): GroupId[] {
+	const open = GROUP_IDS.filter((id) => lettersOf([id]).some((letter) => stateOf(progress[letter]) !== 'known'));
+	const fresh = open.findIndex((id) => lettersOf([id]).some((letter) => stateOf(progress[letter]) === 'new'));
+	return fresh < 0 ? open : open.slice(0, fresh + 1);
+}
+
 // --- What may be asked ---
 
 /** One thing asked: a letter (lower case), or a word in its plain spelling. */

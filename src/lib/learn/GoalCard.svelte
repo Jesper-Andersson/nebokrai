@@ -185,9 +185,12 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* No wider than in the rail: across a wide column the days would drift apart */
 	.week {
 		display: flex;
 		justify-content: space-between;
+		width: 100%;
+		max-width: 16rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;

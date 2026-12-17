@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import {
 	ALPHABET, COMMON_WORDS, OTHER, WORDS_PER_PAGE,
-	commonPath, commonWords, guideWords, letterOf, letterPath, listGloss, sortWords, wordsUnder
+	commonKin, commonPath, commonWords, guideWords, letterOf, letterPath, listGloss, sortWords, wordsUnder
 } from '../src/lib/browse.ts';
 import { openLocal } from './local-db.ts';
 
@@ -128,4 +128,17 @@ test('the commonest words, each spelling once', { skip }, async () => {
 		assert.ok(!w.pos.includes('name') && !w.pos.includes('character'), w.word);
 	}
 	assert.deepEqual(words.find((w) => w.word === 'я')?.pos, ['pron']);
+});
+
+test('the common words that are one word to a learner, or nearly', { skip }, async () => {
+	const { kin, minor } = await commonKin(openLocal('nebokrai.db'), 2000);
+	const linked = (a: string, b: string) => kin.get(a)?.includes(b) && kin.get(b)?.includes(a);
+	// A form of the other's entry, an alternative spelling, a form Wiktionary names
+	assert.ok(linked('люди', 'людина') && linked('її', 'вона') && linked('прошу', 'просити'));
+	assert.ok(linked('вже', 'уже') && linked('б', 'би') && linked('краще', 'добре'));
+	// The rarer of two alternatives is not started as a new word; the commoner is
+	assert.ok(minor.has('уже') && !minor.has('вже'), [...minor].join(' '));
+	assert.ok(minor.has('із') && !minor.has('з'));
+	// Every link points both ways
+	for (const [word, others] of kin) for (const other of others) assert.ok(kin.get(other)?.includes(word), `${word} ${other}`);
 });

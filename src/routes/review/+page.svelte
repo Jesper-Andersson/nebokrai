@@ -234,7 +234,7 @@
 	// words, whatever the day's number is. Without it the number stands again.
 	let few = $derived(Number(page.url.searchParams.get('start')) || Infinity);
 	let today = $derived(
-		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway));
+		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway, review.related));
 	let estimate = $derived(reviewEstimate(review.settings.new_per_day));
 
 	// Your pace: how often the visitor has practised lately, and where the
@@ -351,7 +351,8 @@
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
 		current = roundOver ? null : nextUp(today, now, {
-			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1
+			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1,
+			after: current?.word, kin: review.related.kin
 		});
 		flipped = false;
 		recalled = null;

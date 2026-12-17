@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span } from '../src/lib/review/cards.ts';
+import {
+	ASK_AFTER, KIN_DAYS, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span, type Related
+} from '../src/lib/review/cards.ts';
 import {
 	DEFAULT_SETTINGS, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
 	withStartDeck, wordsOfDeck
@@ -413,4 +415,39 @@ test('"Learn new words" switches on the deck the start is in, so that there are 
 		{ decks: ['common-1000'], paused: ['saved'] });
 	// Past the last deck there is none to switch on
 	assert.equal(withStartDeck(none, 2001), null);
+});
+
+/** люди and людина, вже and уже: kin both ways, and уже the minor spelling. */
+const related: Related = {
+	kin: new Map([['люди', ['людина']], ['людина', ['люди']], ['вже', ['уже']], ['уже', ['вже']]]),
+	minor: new Set(['уже'])
+};
+
+test('a new word waits while its kin settles, and the next word takes its place', () => {
+	const deck = ['людина', 'люди', 'вода', 'уже', 'хліб'];
+	// Not two of one word on one day, and never the minor spelling
+	assert.deepEqual(plan(new Map(), deck, 3, T0, deck, true, related).fresh, ['людина', 'вода', 'хліб']);
+	// Begun yesterday and still being learnt, or answered but begun under KIN_DAYS ago: still waits
+	const learning = { ...newCard('людина', T0 - DAY), state: 1 as const };
+	assert.deepEqual(plan(byWord([learning]), deck, 1, T0, deck, true, related).fresh, ['вода']);
+	const young = reviewed('людина', [GOOD, GOOD], T0 - (KIN_DAYS - 1) * DAY);
+	assert.equal(young.state, REVIEW);
+	assert.deepEqual(plan(byWord([young]), deck, 1, T0, deck, true, related).fresh, ['вода']);
+	// Once it has settled, its kin comes in its deck place
+	const settled = reviewed('людина', [GOOD, GOOD], T0 - KIN_DAYS * DAY);
+	assert.deepEqual(plan(byWord([settled]), deck, 1, T0, deck, true, related).fresh, ['люди']);
+	// Without the links, the deck order alone
+	assert.deepEqual(plan(new Map(), deck, 2, T0).fresh, ['людина', 'люди']);
+	// A card already begun for a minor spelling is still reviewed
+	const old = { ...reviewed('уже', [GOOD, GOOD], T0 - 30 * DAY), due: T0 - DAY };
+	assert.deepEqual(plan(byWord([old]), deck, 0, T0, deck, true, related).due.map((c) => c.word), ['уже']);
+});
+
+test('a review does not follow its kin, when another is there to come between', () => {
+	const due = [reviewed('люди', [GOOD, GOOD]), reviewed('вода', [GOOD, GOOD])].map((c) => ({ ...c, due: T0 - DAY }));
+	const today = { learning: [], due, fresh: [] };
+	assert.equal(nextUp(today, T0, { after: 'людина', kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { after: 'хліб', kin: related.kin })?.word, 'люди');
+	// The only card left comes all the same
+	assert.equal(nextUp({ ...today, due: due.slice(0, 1) }, T0, { after: 'людина', kin: related.kin })?.word, 'люди');
 });

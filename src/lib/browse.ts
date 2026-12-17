@@ -5,6 +5,7 @@
 //
 // No SvelteKit imports, so tests/browse.test.ts runs this on the local database.
 import type { Db } from './search/db.ts';
+import { plain } from './search/normalize.ts';
 
 /** The Ukrainian alphabet in its own order: ґ after г, є after е, і and ї after и. */
 export const ALPHABET = [...'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'];
@@ -163,6 +164,62 @@ async function commonSpellings(db: Db, count: number): Promise<Spelling[]> {
  */
 export async function commonRange(db: Db, from: number, to: number): Promise<string[]> {
 	return (await commonSpellings(db, to)).slice(from - 1).map((spelling) => spelling.word);
+}
+
+/** Words of the common decks that are one word to a learner, or nearly. */
+export interface CommonKin {
+	/**
+	 * Each spelling linked to others in the list: a form of the other's entry
+	 * (люди of людина, її of вона, прошу of просити), a spelling Wiktionary
+	 * calls an alternative or a form of the other (вже of уже, краще of добре),
+	 * or a word the dictionary marks as not standard for the other. Both ends
+	 * are in the list. Flashcards keep such words apart (review/cards.ts).
+	 */
+	kin: Map<string, string[]>;
+	/**
+	 * Spellings not to start as new words, for the other spelling is in the list
+	 * too: the rarer of two alternatives (уже beside вже, із beside з) and an
+	 * abbreviation (р. for рік). A card already begun for one is still reviewed.
+	 */
+	minor: Set<string>;
+}
+
+/** The other word in "alternative form of уже́: already", "comparative degree of до́бре". */
+const FORM_OF = /\bof ([^\s:,;()“"]+)/;
+
+/** The links between the `count` commonest spellings, by the rules of CommonKin. */
+export async function commonKin(db: Db, count: number): Promise<CommonKin> {
+	const words = (await commonSpellings(db, count)).map((spelling) => spelling.word);
+	const rank = new Map(words.map((word, i) => [word, i]));
+	const list = JSON.stringify(words);
+	const kin = new Map<string, string[]>();
+	const minor = new Set<string>();
+	const link = (a: string, b: string) => {
+		if (a === b || !rank.has(a) || !rank.has(b) || kin.get(a)?.includes(b)) return;
+		kin.set(a, [...(kin.get(a) ?? []), b]);
+		kin.set(b, [...(kin.get(b) ?? []), a]);
+	};
+	const forms = await db.all<{ form: string; word: string }>(
+		`SELECT DISTINCT f.plain AS form, e.word FROM forms f JOIN entries e ON e.id = f.entry_id
+		 WHERE f.plain IN (SELECT value FROM json_each(?))`, [list]);
+	for (const { form, word } of forms) link(form, word);
+	const senses = await db.all<{ word: string; gloss: string; tags: string }>(
+		`SELECT e.word, s.gloss, s.tags FROM senses s JOIN entries e ON e.id = s.entry_id
+		 WHERE e.word IN (SELECT value FROM json_each(?))
+		   AND (s.tags LIKE '%"alt-of"%' OR s.tags LIKE '%"form-of"%')`, [list]);
+	for (const { word, gloss, tags } of senses) {
+		const other = FORM_OF.exec(gloss)?.[1];
+		if (!other) continue;
+		const target = plain(other);
+		link(word, target);
+		if (!rank.has(target) || target === word || !tags.includes('"alt-of"')) continue;
+		if (tags.includes('"abbreviation"')) minor.add(word);
+		else minor.add(rank.get(word)! > rank.get(target)! ? word : target);
+	}
+	const nonstandard = await db.all<{ word: string; use: string }>(
+		'SELECT word, use FROM nonstandard WHERE n > 0 AND word IN (SELECT value FROM json_each(?))', [list]);
+	for (const { word, use } of nonstandard) link(word, use);
+	return { kin, minor };
 }
 
 /** A meaning longer than this loses the explanation in brackets at its end. */

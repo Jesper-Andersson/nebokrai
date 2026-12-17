@@ -17,6 +17,7 @@
 //
 // Nothing here imports from Svelte, so `npm test` can run it.
 
+import { byKey, easeKey, textEase, type Ease } from './ease.ts';
 import { LESSONS, type LessonGroup } from './lessons.ts';
 import { POINTS, type PointCase } from './points.ts';
 import type { PointState } from './round.ts';
@@ -627,22 +628,48 @@ export const PER_RULE = 2;
 export const MOST_EXAMPLES = 8;
 
 /**
- * The examples of a page from the sentences drawn for its rules: up to
- * PER_RULE for each, Tatoeba's before the made-up ones, no sentence twice.
+ * How many sentences a page draws for each rule to pick its examples from:
+ * as many as one request asks for (MAX_GAPS, gaps.ts), so a rule's are drawn
+ * together and never repeat one another. Ten left the hardest rules (через,
+ * a third of its sentences short and in the present) with none easy enough.
  */
-export function examplesOf(drawn: readonly Example[]): Example[] {
-	const made = (gap: Example) => (gap.tatoeba_id === 0 ? 1 : 0);
+export const CANDIDATES = 20;
+
+/**
+ * The examples of a page from the sentences drawn for its rules, the
+ * easiest first (ease.ts): short, present tense, real before made, common
+ * words. Every rule gets one before any gets a second, so a lesson of six
+ * rules shows all six within MOST_EXAMPLES; a rule's second is about
+ * another noun where one was drawn, so the page shows more than one ending.
+ * No sentence twice, and the rules stay in the lesson's order. The same
+ * sentences drawn give the same examples, so a page stays as it was.
+ */
+export function examplesOf(drawn: readonly Example[], eases: ReadonlyMap<string, Ease> = new Map()): Example[] {
+	const key = (gap: Example) => easeKey(eases.get(gap.uk) ?? textEase(gap.uk), gap.tatoeba_id === 0);
+	const byPoint = new Map(drawn.map((gap) => [gap.point, [] as Example[]]));
 	const seen = new Set<string>();
-	const counted = new Map<string, number>();
-	const out: Example[] = [];
-	for (const gap of [...drawn].sort((a, b) => made(a) - made(b))) {
-		if (seen.has(gap.uk) || (counted.get(gap.point) ?? 0) >= PER_RULE) continue;
+	// A stable sort: of two as easy, the one drawn first, as the draw is seeded
+	for (const gap of [...drawn].sort((a, b) => byKey(key(a), key(b)))) {
+		if (seen.has(gap.uk)) continue;
 		seen.add(gap.uk);
-		counted.set(gap.point, (counted.get(gap.point) ?? 0) + 1);
-		const { point, uk, en, start, length, word, tatoeba_id, adapted } = gap;
-		out.push({ point, uk, en, start, length, word, tatoeba_id, ...(adapted ? { adapted } : {}) });
+		byPoint.get(gap.point)!.push(gap);
 	}
-	return out.slice(0, MOST_EXAMPLES);
+	const picked = new Map([...byPoint.keys()].map((point) => [point, [] as Example[]]));
+	let count = 0;
+	for (let round = 0; round < PER_RULE; round++) {
+		for (const [point, ranked] of byPoint) {
+			if (count >= MOST_EXAMPLES) break;
+			const mine = picked.get(point)!;
+			const left = ranked.filter((gap) => !mine.includes(gap));
+			const next = left.find((gap) => mine.every((had) => had.word !== gap.word)) ?? left[0];
+			if (!next) continue;
+			mine.push(next);
+			count++;
+		}
+	}
+	return [...picked.values()].flat().map(({ point, uk, en, start, length, word, tatoeba_id, adapted }) => ({
+		point, uk, en, start, length, word, tatoeba_id, ...(adapted ? { adapted } : {})
+	}));
 }
 
 /**

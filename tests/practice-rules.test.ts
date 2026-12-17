@@ -44,7 +44,7 @@ test('every word in the endings tables is that form, stress and all', { skip: ex
 	}
 });
 
-test('the sentences shown leave out the noun being asked for', () => {
+test('the sentences shown leave out the noun being asked for, the shortest first', () => {
 	const gap = (uk: string, word: string) => ({ uk, word });
 	const drawn = [
 		gap('Кава без цукру.', 'цукор'),
@@ -56,11 +56,20 @@ test('the sentences shown leave out the noun being asked for', () => {
 	];
 	const shown = examplesFor(drawn, { word: 'цукор' });
 	assert.equal(shown.length, EXAMPLES);
+	// Ти, без сумніву, найкращий is four words, the two after it six; рука's eight wait
 	assert.deepEqual(
 		shown.map((g) => g.word),
-		['повітря', 'слово', 'рука']
+		['сумнів', 'повітря', 'слово']
 	);
 	assert.deepEqual(examplesFor([], { word: 'цукор' }), []);
+});
+
+test('a short sentence comes before a long one, made or not, and a real one before a made one', () => {
+	const gap = (uk: string, tatoeba_id: number) => ({ uk, word: uk, tatoeba_id });
+	const long = gap('Ти помітила подібність у вимові між польською та португальською мовами?', 1);
+	const made = gap('Я дякую мамі.', 0);
+	const real = gap('Я на канікулах.', 1);
+	assert.deepEqual(examplesFor([long, made, real], { word: 'кава' }), [real, made, long]);
 });
 
 test('the card opens unasked over the first sentence of a rule never met', () => {

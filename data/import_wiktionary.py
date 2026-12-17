@@ -1048,6 +1048,7 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     the entry whose dictionary form it is gets `lemma_weight` shares and the
     others one each: "зараз" counts mostly for the adverb зараз ("now"), not
     for the noun зараза ("infection"), which merely has it as a plural form.
+    A pronoun's own form never counts as another word's inflected form.
 
     The subtitle list is about one third Russian. Most Russian words match no
     Ukrainian form and drop out, but some collide: Russian "мне" (to me) is
@@ -1081,11 +1082,13 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     for key, eid in db.execute("SELECT key, entry_id FROM search_keys WHERE kind='word'"):
         lemmas[key].add(eid)
 
-    names, lemma = set(), {}
+    names, pronouns, lemma = set(), set(), {}
     for eid, word, pos in db.execute("SELECT id, word, pos FROM entries"):
         lemma[eid] = plain(word)
         if pos == "name":
             names.add(eid)
+        elif pos == "pron":
+            pronouns.add(eid)
     totals = collections.Counter()
     matched = capped = moved = 0
     for key, count in lines:
@@ -1097,6 +1100,14 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
             limit = max_ratio * (reference.get(key, 0) + 1) / ref_total * corpus
             if count > limit:
                 count, capped = limit, capped + 1
+        # A pronoun's own spelling is the pronoun, not an inflected form of
+        # another word: він is "he", not the genitive plural of віна (veena),
+        # which had come out 104th on a fifth of він's count, and його is not
+        # the vocative of йога. A word spelled the same in its dictionary form
+        # keeps its share (що the conjunction beside що the pronoun). Pronouns
+        # keep only their own forms (own_rows), so every pronoun owner has it.
+        if owners & pronouns:
+            owners = {e for e in owners if e in pronouns or e in lemmas.get(key, ())}
         weights = {eid: lemma_weight if eid in lemmas.get(key, ()) else 1 for eid in owners}
         # The list is lower case, so a name's inflected form tells nothing
         # when it is also the form of another word: мене is я's, not the

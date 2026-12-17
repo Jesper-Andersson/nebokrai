@@ -308,7 +308,7 @@
     "prefix"
    ],
    [
-    34128,
+    34092,
     "станцювати",
     "verb",
     "prefix"
@@ -320,7 +320,7 @@
     "prefix"
    ],
    [
-    36828,
+    36792,
     "становлення",
     "noun",
     "prefix"
@@ -441,7 +441,7 @@
     "prefix"
    ],
    [
-    34128,
+    34092,
     "станцювати",
     "verb",
     "prefix"
@@ -453,7 +453,7 @@
     "prefix"
    ],
    [
-    36828,
+    36792,
     "становлення",
     "noun",
     "prefix"
@@ -544,20 +544,20 @@
     "prefix"
    ],
    [
-    31641,
+    31605,
     "забажати",
-    "verb",
-    "prefix"
-   ],
-   [
-    11149,
-    "забезпечити",
     "verb",
     "prefix"
    ],
    [
     3285,
     "забити",
+    "verb",
+    "prefix"
+   ],
+   [
+    11149,
+    "забезпечити",
     "verb",
     "prefix"
    ],
@@ -671,20 +671,20 @@
     "prefix"
    ],
    [
-    31641,
+    31605,
     "забажати",
-    "verb",
-    "prefix"
-   ],
-   [
-    11149,
-    "забезпечити",
     "verb",
     "prefix"
    ],
    [
     3285,
     "забити",
+    "verb",
+    "prefix"
+   ],
+   [
+    11149,
+    "забезпечити",
     "verb",
     "prefix"
    ],
@@ -1216,7 +1216,7 @@
     "word"
    ],
    [
-    45115,
+    45080,
     "п’ять тисяч",
     "num",
     "prefix"
@@ -1235,7 +1235,7 @@
     "word"
    ],
    [
-    45115,
+    45080,
     "п’ять тисяч",
     "num",
     "prefix"
@@ -1536,26 +1536,14 @@
     "english_mention"
    ],
    [
-    27450,
-    "Глибоке",
-    "name",
-    "english_mention"
-   ],
-   [
     112,
     "Україна",
     "name",
     "english_mention"
    ],
    [
-    32808,
-    "Піски",
-    "name",
-    "english_mention"
-   ],
-   [
-    32806,
-    "Піски",
+    27450,
+    "Глибоке",
     "name",
     "english_mention"
    ],
@@ -1566,44 +1554,26 @@
     "english_mention"
    ],
    [
-    30088,
+    30054,
     "Перевіз",
     "name",
     "english_mention"
    ],
    [
-    1240,
-    "Русь",
-    "name",
-    "english_mention"
-   ],
-   [
-    30169,
-    "Кухарі",
-    "name",
-    "english_mention"
-   ],
-   [
-    32797,
+    32761,
     "Раска",
     "name",
     "english_mention"
    ],
    [
-    32799,
+    32763,
     "Мигалки",
     "name",
     "english_mention"
    ],
    [
-    28328,
-    "Лісова",
-    "name",
-    "english_mention"
-   ],
-   [
-    16880,
-    "Вишневе",
+    30135,
+    "Кухарі",
     "name",
     "english_mention"
    ],
@@ -1616,6 +1586,36 @@
    [
     16993,
     "Васильків",
+    "name",
+    "english_mention"
+   ],
+   [
+    16880,
+    "Вишневе",
+    "name",
+    "english_mention"
+   ],
+   [
+    23265,
+    "Поділ",
+    "name",
+    "english_mention"
+   ],
+   [
+    32770,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    32772,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    1240,
+    "Русь",
     "name",
     "english_mention"
    ]
@@ -1722,26 +1722,14 @@
     "english_mention"
    ],
    [
-    27450,
-    "Глибоке",
-    "name",
-    "english_mention"
-   ],
-   [
     112,
     "Україна",
     "name",
     "english_mention"
    ],
    [
-    32808,
-    "Піски",
-    "name",
-    "english_mention"
-   ],
-   [
-    32806,
-    "Піски",
+    27450,
+    "Глибоке",
     "name",
     "english_mention"
    ],
@@ -1752,44 +1740,26 @@
     "english_mention"
    ],
    [
-    30088,
+    30054,
     "Перевіз",
     "name",
     "english_mention"
    ],
    [
-    1240,
-    "Русь",
-    "name",
-    "english_mention"
-   ],
-   [
-    30169,
-    "Кухарі",
-    "name",
-    "english_mention"
-   ],
-   [
-    32797,
+    32761,
     "Раска",
     "name",
     "english_mention"
    ],
    [
-    32799,
+    32763,
     "Мигалки",
     "name",
     "english_mention"
    ],
    [
-    28328,
-    "Лісова",
-    "name",
-    "english_mention"
-   ],
-   [
-    16880,
-    "Вишневе",
+    30135,
+    "Кухарі",
     "name",
     "english_mention"
    ],
@@ -1802,6 +1772,36 @@
    [
     16993,
     "Васильків",
+    "name",
+    "english_mention"
+   ],
+   [
+    16880,
+    "Вишневе",
+    "name",
+    "english_mention"
+   ],
+   [
+    23265,
+    "Поділ",
+    "name",
+    "english_mention"
+   ],
+   [
+    32770,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    32772,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    1240,
+    "Русь",
     "name",
     "english_mention"
    ]
@@ -1890,7 +1890,7 @@
     "english"
    ],
    [
-    31542,
+    31506,
     "Пшеничне",
     "name",
     "english_mention"
@@ -1927,7 +1927,7 @@
     "english"
    ],
    [
-    31542,
+    31506,
     "Пшеничне",
     "name",
     "english_mention"
@@ -1970,13 +1970,13 @@
     "prefix"
    ],
    [
-    31262,
+    31226,
     "добряче",
     "adv",
     "prefix"
    ],
    [
-    31261,
+    31225,
     "добрячий",
     "adj",
     "prefix"
@@ -2000,19 +2000,7 @@
     "prefix"
    ],
    [
-    29901,
-    "добри вечур",
-    "intj",
-    "prefix"
-   ],
-   [
-    29900,
-    "добри день",
-    "intj",
-    "prefix"
-   ],
-   [
-    50618,
+    50583,
     "добридосвіток",
     "intj",
     "prefix"
@@ -2100,13 +2088,13 @@
     "prefix"
    ],
    [
-    31262,
+    31226,
     "добряче",
     "adv",
     "prefix"
    ],
    [
-    31261,
+    31225,
     "добрячий",
     "adj",
     "prefix"
@@ -2130,19 +2118,7 @@
     "prefix"
    ],
    [
-    29901,
-    "добри вечур",
-    "intj",
-    "prefix"
-   ],
-   [
-    29900,
-    "добри день",
-    "intj",
-    "prefix"
-   ],
-   [
-    50618,
+    50583,
     "добридосвіток",
     "intj",
     "prefix"
@@ -2218,13 +2194,13 @@
     "latin_form"
    ],
    [
-    49634,
+    49599,
     "читати між рядками",
     "verb",
     "prefix"
    ],
    [
-    49635,
+    49600,
     "читати між рядків",
     "verb",
     "prefix"
@@ -2298,13 +2274,13 @@
     "latin_form"
    ],
    [
-    49634,
+    49599,
     "читати між рядками",
     "verb",
     "prefix"
    ],
    [
-    49635,
+    49600,
     "читати між рядків",
     "verb",
     "prefix"
@@ -2390,7 +2366,7 @@
     "english"
    ],
    [
-    31864,
+    31828,
     "слушний",
     "adj",
     "english"
@@ -2402,7 +2378,7 @@
     "english"
    ],
    [
-    31261,
+    31225,
     "добрячий",
     "adj",
     "english"
@@ -2426,7 +2402,7 @@
     "english"
    ],
    [
-    35811,
+    35775,
     "пуття",
     "noun",
     "english"
@@ -2438,13 +2414,13 @@
     "english"
    ],
    [
-    33990,
+    33954,
     "ладний",
     "adj",
     "english"
    ],
    [
-    37396,
+    37360,
     "добренький",
     "adj",
     "english"
@@ -2531,7 +2507,7 @@
     "english"
    ],
    [
-    31864,
+    31828,
     "слушний",
     "adj",
     "english"
@@ -2543,7 +2519,7 @@
     "english"
    ],
    [
-    31261,
+    31225,
     "добрячий",
     "adj",
     "english"
@@ -2567,7 +2543,7 @@
     "english"
    ],
    [
-    35811,
+    35775,
     "пуття",
     "noun",
     "english"
@@ -2579,13 +2555,13 @@
     "english"
    ],
    [
-    33990,
+    33954,
     "ладний",
     "adj",
     "english"
    ],
    [
-    37396,
+    37360,
     "добренький",
     "adj",
     "english"
@@ -2744,7 +2720,7 @@
     "english_mention"
    ],
    [
-    29903,
+    29900,
     "хорт",
     "noun",
     "english_mention"
@@ -2756,7 +2732,7 @@
     "english_mention"
    ],
    [
-    30481,
+    30445,
     "вівчарка",
     "noun",
     "english_mention"
@@ -2871,7 +2847,7 @@
     "english_mention"
    ],
    [
-    29903,
+    29900,
     "хорт",
     "noun",
     "english_mention"
@@ -2883,7 +2859,7 @@
     "english_mention"
    ],
    [
-    30481,
+    30445,
     "вівчарка",
     "noun",
     "english_mention"
@@ -2914,14 +2890,14 @@
     "english"
    ],
    [
-    4816,
-    "їхати",
+    4963,
+    "іти",
     "verb",
     "english"
    ],
    [
-    4963,
-    "іти",
+    4816,
+    "їхати",
     "verb",
     "english"
    ],
@@ -2986,14 +2962,14 @@
     "english"
    ],
    [
-    21391,
-    "направлятися",
+    2573,
+    "перейти",
     "verb",
     "english"
    ],
    [
-    2573,
-    "перейти",
+    21391,
+    "направлятися",
     "verb",
     "english"
    ],
@@ -3041,14 +3017,14 @@
     "english"
    ],
    [
-    4816,
-    "їхати",
+    4963,
+    "іти",
     "verb",
     "english"
    ],
    [
-    4963,
-    "іти",
+    4816,
+    "їхати",
     "verb",
     "english"
    ],
@@ -3113,14 +3089,14 @@
     "english"
    ],
    [
-    21391,
-    "направлятися",
+    2573,
+    "перейти",
     "verb",
     "english"
    ],
    [
-    2573,
-    "перейти",
+    21391,
+    "направлятися",
     "verb",
     "english"
    ],
@@ -3174,7 +3150,7 @@
     "english"
    ],
    [
-    43323,
+    43287,
     "мамця",
     "noun",
     "english"
@@ -3216,7 +3192,7 @@
     "english_mention"
    ],
    [
-    31485,
+    31449,
     "бабуня",
     "noun",
     "english_mention"
@@ -3301,7 +3277,7 @@
     "english"
    ],
    [
-    43323,
+    43287,
     "мамця",
     "noun",
     "english"
@@ -3343,7 +3319,7 @@
     "english_mention"
    ],
    [
-    31485,
+    31449,
     "бабуня",
     "noun",
     "english_mention"
@@ -3422,7 +3398,7 @@
     "english"
    ],
    [
-    33638,
+    33602,
     "почитати",
     "verb",
     "english"
@@ -3440,7 +3416,7 @@
     "english"
    ],
    [
-    34508,
+    34472,
     "вичитати",
     "verb",
     "english"
@@ -3452,7 +3428,7 @@
     "english"
    ],
    [
-    36786,
+    36750,
     "зачитатися",
     "verb",
     "english"
@@ -3470,7 +3446,7 @@
     "english_mention"
    ],
    [
-    33908,
+    33872,
     "зачитати",
     "verb",
     "english_mention"
@@ -3488,7 +3464,7 @@
     "english_mention"
    ],
    [
-    34043,
+    34007,
     "дочитати",
     "verb",
     "english_mention"
@@ -3506,7 +3482,7 @@
     "english_mention"
    ],
    [
-    37167,
+    37131,
     "зачитувати",
     "verb",
     "english_mention"
@@ -3524,7 +3500,7 @@
     "english_mention"
    ],
    [
-    32507,
+    32471,
     "читабельний",
     "adj",
     "english_mention"
@@ -3549,7 +3525,7 @@
     "english"
    ],
    [
-    33638,
+    33602,
     "почитати",
     "verb",
     "english"
@@ -3567,7 +3543,7 @@
     "english"
    ],
    [
-    34508,
+    34472,
     "вичитати",
     "verb",
     "english"
@@ -3579,7 +3555,7 @@
     "english"
    ],
    [
-    36786,
+    36750,
     "зачитатися",
     "verb",
     "english"
@@ -3597,7 +3573,7 @@
     "english_mention"
    ],
    [
-    33908,
+    33872,
     "зачитати",
     "verb",
     "english_mention"
@@ -3615,7 +3591,7 @@
     "english_mention"
    ],
    [
-    34043,
+    34007,
     "дочитати",
     "verb",
     "english_mention"
@@ -3633,7 +3609,7 @@
     "english_mention"
    ],
    [
-    37167,
+    37131,
     "зачитувати",
     "verb",
     "english_mention"
@@ -3651,7 +3627,7 @@
     "english_mention"
    ],
    [
-    32507,
+    32471,
     "читабельний",
     "adj",
     "english_mention"
@@ -3700,7 +3676,7 @@
     "english_mention"
    ],
    [
-    31858,
+    31822,
     "здійматися",
     "verb",
     "english_mention"
@@ -3712,7 +3688,7 @@
     "english_mention"
    ],
    [
-    32055,
+    32019,
     "далечінь",
     "noun",
     "english_mention"
@@ -3724,7 +3700,7 @@
     "english_mention"
    ],
    [
-    31859,
+    31823,
     "здійнятися",
     "verb",
     "english_mention"
@@ -3760,19 +3736,19 @@
     "english_mention"
    ],
    [
-    39070,
+    39034,
     "видноколо",
     "noun",
     "english_mention"
    ],
    [
-    39071,
+    39035,
     "виднокрай",
     "noun",
     "english_mention"
    ],
    [
-    39072,
+    39036,
     "виднокруг",
     "noun",
     "english_mention"
@@ -3827,7 +3803,7 @@
     "english_mention"
    ],
    [
-    31858,
+    31822,
     "здійматися",
     "verb",
     "english_mention"
@@ -3839,7 +3815,7 @@
     "english_mention"
    ],
    [
-    32055,
+    32019,
     "далечінь",
     "noun",
     "english_mention"
@@ -3851,7 +3827,7 @@
     "english_mention"
    ],
    [
-    31859,
+    31823,
     "здійнятися",
     "verb",
     "english_mention"
@@ -3887,19 +3863,19 @@
     "english_mention"
    ],
    [
-    39070,
+    39034,
     "видноколо",
     "noun",
     "english_mention"
    ],
    [
-    39071,
+    39035,
     "виднокрай",
     "noun",
     "english_mention"
    ],
    [
-    39072,
+    39036,
     "виднокруг",
     "noun",
     "english_mention"
@@ -4000,19 +3976,19 @@
     "english"
    ],
    [
-    39394,
+    39358,
     "ві",
     "prep",
     "english"
    ],
    [
-    48880,
+    48845,
     "ув",
     "prep",
     "english"
    ],
    [
-    31648,
+    31612,
     "присиваський",
     "adj",
     "english"
@@ -4030,7 +4006,7 @@
     "english"
    ],
    [
-    33538,
+    33502,
     "ін.",
     "adj",
     "latin_loose"
@@ -4054,13 +4030,13 @@
     "latin_loose"
    ],
    [
-    29960,
+    29939,
     "-інь",
     "suffix",
     "latin_loose"
    ],
    [
-    29961,
+    29940,
     "-інь",
     "suffix",
     "latin_loose"
@@ -4084,7 +4060,7 @@
     "latin_form"
    ],
    [
-    32998,
+    32962,
     "-ини",
     "suffix",
     "latin_form"
@@ -4136,7 +4112,7 @@
     ]
    ],
    [
-    32998,
+    32962,
     [
      [
       "-и́н",
@@ -4184,19 +4160,19 @@
     "english"
    ],
    [
-    39394,
+    39358,
     "ві",
     "prep",
     "english"
    ],
    [
-    48880,
+    48845,
     "ув",
     "prep",
     "english"
    ],
    [
-    31648,
+    31612,
     "присиваський",
     "adj",
     "english"
@@ -4214,7 +4190,7 @@
     "english"
    ],
    [
-    33538,
+    33502,
     "ін.",
     "adj",
     "latin_loose"
@@ -4238,13 +4214,13 @@
     "latin_loose"
    ],
    [
-    29960,
+    29939,
     "-інь",
     "suffix",
     "latin_loose"
    ],
    [
-    29961,
+    29940,
     "-інь",
     "suffix",
     "latin_loose"
@@ -4268,7 +4244,7 @@
     "latin_form"
    ],
    [
-    32998,
+    32962,
     "-ини",
     "suffix",
     "latin_form"
@@ -4320,7 +4296,7 @@
     ]
    ],
    [
-    32998,
+    32962,
     [
      [
       "-и́н",
@@ -4356,7 +4332,7 @@
     "english"
    ],
    [
-    36585,
+    36549,
     "водонапірний",
     "adj",
     "english"
@@ -4368,13 +4344,13 @@
     "english"
    ],
    [
-    34033,
+    33997,
     "полити",
     "verb",
     "english"
    ],
    [
-    33051,
+    33015,
     "напоїти",
     "verb",
     "english"
@@ -4386,7 +4362,7 @@
     "english"
    ],
    [
-    47760,
+    47725,
     "сльозитися",
     "verb",
     "english"
@@ -4483,7 +4459,7 @@
     "english"
    ],
    [
-    36585,
+    36549,
     "водонапірний",
     "adj",
     "english"
@@ -4495,13 +4471,13 @@
     "english"
    ],
    [
-    34033,
+    33997,
     "полити",
     "verb",
     "english"
    ],
    [
-    33051,
+    33015,
     "напоїти",
     "verb",
     "english"
@@ -4513,7 +4489,7 @@
     "english"
    ],
    [
-    47760,
+    47725,
     "сльозитися",
     "verb",
     "english"
@@ -4592,13 +4568,13 @@
   "vesum": false,
   "expect": [
    [
-    47009,
+    46974,
     "родженство",
     "noun",
     "english"
    ],
    [
-    48221,
+    48186,
     "суродженець",
     "noun",
     "english"
@@ -4616,13 +4592,13 @@
     "english_mention"
    ],
    [
-    32854,
+    32818,
     "троюрідна сестра",
     "noun",
     "english_mention"
    ],
    [
-    32855,
+    32819,
     "троюрідний брат",
     "noun",
     "english_mention"
@@ -4635,13 +4611,13 @@
   "vesum": true,
   "expect": [
    [
-    47009,
+    46974,
     "родженство",
     "noun",
     "english"
    ],
    [
-    48221,
+    48186,
     "суродженець",
     "noun",
     "english"
@@ -4659,13 +4635,13 @@
     "english_mention"
    ],
    [
-    32854,
+    32818,
     "троюрідна сестра",
     "noun",
     "english_mention"
    ],
    [
-    32855,
+    32819,
     "троюрідний брат",
     "noun",
     "english_mention"
@@ -4714,7 +4690,7 @@
     "english"
    ],
    [
-    31202,
+    31166,
     "дітвора",
     "noun",
     "english"
@@ -4732,13 +4708,13 @@
     "english"
    ],
    [
-    40479,
+    40443,
     "дитятко",
     "noun",
     "english"
    ],
    [
-    50498,
+    50463,
     "бахур",
     "noun",
     "english"
@@ -4792,8 +4768,8 @@
     "english_mention"
    ],
    [
-    20382,
-    "дріб",
+    19132,
+    "хробак",
     "noun",
     "english_mention"
    ]
@@ -4841,7 +4817,7 @@
     "english"
    ],
    [
-    31202,
+    31166,
     "дітвора",
     "noun",
     "english"
@@ -4859,13 +4835,13 @@
     "english"
    ],
    [
-    40479,
+    40443,
     "дитятко",
     "noun",
     "english"
    ],
    [
-    50498,
+    50463,
     "бахур",
     "noun",
     "english"
@@ -4919,8 +4895,8 @@
     "english_mention"
    ],
    [
-    20382,
-    "дріб",
+    19132,
+    "хробак",
     "noun",
     "english_mention"
    ]
@@ -4962,24 +4938,6 @@
     "english"
    ],
    [
-    16720,
-    "Мена",
-    "name",
-    "english_mention"
-   ],
-   [
-    25702,
-    "Аба",
-    "name",
-    "english_mention"
-   ],
-   [
-    3825,
-    "Додома",
-    "name",
-    "english_mention"
-   ],
-   [
     470,
     "Нью-Йорк",
     "name",
@@ -5048,6 +5006,24 @@
    [
     2766,
     "Чикаго",
+    "name",
+    "english_mention"
+   ],
+   [
+    16214,
+    "Єрусалим",
+    "name",
+    "english_mention"
+   ],
+   [
+    289,
+    "Бар",
+    "name",
+    "english_mention"
+   ],
+   [
+    18340,
+    "Долина",
     "name",
     "english_mention"
    ]
@@ -5089,24 +5065,6 @@
     "english"
    ],
    [
-    16720,
-    "Мена",
-    "name",
-    "english_mention"
-   ],
-   [
-    25702,
-    "Аба",
-    "name",
-    "english_mention"
-   ],
-   [
-    3825,
-    "Додома",
-    "name",
-    "english_mention"
-   ],
-   [
     470,
     "Нью-Йорк",
     "name",
@@ -5175,6 +5133,24 @@
    [
     2766,
     "Чикаго",
+    "name",
+    "english_mention"
+   ],
+   [
+    16214,
+    "Єрусалим",
+    "name",
+    "english_mention"
+   ],
+   [
+    289,
+    "Бар",
+    "name",
+    "english_mention"
+   ],
+   [
+    18340,
+    "Долина",
     "name",
     "english_mention"
    ]
@@ -5192,7 +5168,7 @@
     "english"
    ],
    [
-    34403,
+    34367,
     "прирізати",
     "verb",
     "english"
@@ -5216,7 +5192,7 @@
     "english_mention"
    ],
    [
-    35397,
+    35361,
     "ножик",
     "noun",
     "english_mention"
@@ -5228,7 +5204,7 @@
     "english_mention"
    ],
    [
-    43415,
+    43379,
     "мастихін",
     "noun",
     "english_mention"
@@ -5271,7 +5247,7 @@
     "english"
    ],
    [
-    34403,
+    34367,
     "прирізати",
     "verb",
     "english"
@@ -5295,7 +5271,7 @@
     "english_mention"
    ],
    [
-    35397,
+    35361,
     "ножик",
     "noun",
     "english_mention"
@@ -5307,7 +5283,7 @@
     "english_mention"
    ],
    [
-    43415,
+    43379,
     "мастихін",
     "noun",
     "english_mention"
@@ -5374,13 +5350,13 @@
     "english"
    ],
    [
-    35429,
+    35393,
     "матусин",
     "adj",
     "english"
    ],
    [
-    43323,
+    43287,
     "мамця",
     "noun",
     "english"
@@ -5422,7 +5398,7 @@
     "english_mention"
    ],
    [
-    31485,
+    31449,
     "бабуня",
     "noun",
     "english_mention"
@@ -5501,13 +5477,13 @@
     "english"
    ],
    [
-    35429,
+    35393,
     "матусин",
     "adj",
     "english"
    ],
    [
-    43323,
+    43287,
     "мамця",
     "noun",
     "english"
@@ -5549,7 +5525,7 @@
     "english_mention"
    ],
    [
-    31485,
+    31449,
     "бабуня",
     "noun",
     "english_mention"
@@ -5628,7 +5604,7 @@
     "english"
    ],
    [
-    36684,
+    36648,
     "новинний",
     "adj",
     "english"
@@ -5670,13 +5646,13 @@
     "english_mention"
    ],
    [
-    33395,
+    33359,
     "хроніка",
     "noun",
     "english_mention"
    ],
    [
-    30458,
+    30422,
     "докотитися",
     "verb",
     "english_mention"
@@ -5755,7 +5731,7 @@
     "english"
    ],
    [
-    36684,
+    36648,
     "новинний",
     "adj",
     "english"
@@ -5797,13 +5773,13 @@
     "english_mention"
    ],
    [
-    33395,
+    33359,
     "хроніка",
     "noun",
     "english_mention"
    ],
    [
-    30458,
+    30422,
     "докотитися",
     "verb",
     "english_mention"
@@ -5858,7 +5834,7 @@
     "english"
    ],
    [
-    34289,
+    34253,
     "по-англійськи",
     "adv",
     "english"
@@ -5894,12 +5870,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     2006,
     "Адам",
     "name",
@@ -5908,6 +5878,12 @@
    [
     7385,
     "Марія",
+    "name",
+    "english_mention"
+   ],
+   [
+    24402,
+    "Боб",
     "name",
     "english_mention"
    ],
@@ -5924,12 +5900,6 @@
     "english_mention"
    ],
    [
-    7366,
-    "Ян",
-    "name",
-    "english_mention"
-   ],
-   [
     1758,
     "Артур",
     "name",
@@ -5938,12 +5908,6 @@
    [
     451,
     "Лондон",
-    "name",
-    "english_mention"
-   ],
-   [
-    2908,
-    "Аня",
     "name",
     "english_mention"
    ],
@@ -5962,6 +5926,18 @@
    [
     19730,
     "Надія",
+    "name",
+    "english_mention"
+   ],
+   [
+    5108,
+    "Віктор",
+    "name",
+    "english_mention"
+   ],
+   [
+    455,
+    "Дон",
     "name",
     "english_mention"
    ],
@@ -5985,7 +5961,7 @@
     "english"
    ],
    [
-    34289,
+    34253,
     "по-англійськи",
     "adv",
     "english"
@@ -6021,12 +5997,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     2006,
     "Адам",
     "name",
@@ -6035,6 +6005,12 @@
    [
     7385,
     "Марія",
+    "name",
+    "english_mention"
+   ],
+   [
+    24402,
+    "Боб",
     "name",
     "english_mention"
    ],
@@ -6051,12 +6027,6 @@
     "english_mention"
    ],
    [
-    7366,
-    "Ян",
-    "name",
-    "english_mention"
-   ],
-   [
     1758,
     "Артур",
     "name",
@@ -6065,12 +6035,6 @@
    [
     451,
     "Лондон",
-    "name",
-    "english_mention"
-   ],
-   [
-    2908,
-    "Аня",
     "name",
     "english_mention"
    ],
@@ -6089,6 +6053,18 @@
    [
     19730,
     "Надія",
+    "name",
+    "english_mention"
+   ],
+   [
+    5108,
+    "Віктор",
+    "name",
+    "english_mention"
+   ],
+   [
+    455,
+    "Дон",
     "name",
     "english_mention"
    ],
@@ -6228,7 +6204,7 @@
     "english"
    ],
    [
-    31941,
+    31905,
     "пишний",
     "adj",
     "english"
@@ -6264,7 +6240,7 @@
     "english"
    ],
    [
-    34633,
+    34597,
     "засвітити",
     "verb",
     "english"
@@ -6282,7 +6258,7 @@
     "english"
    ],
    [
-    36063,
+    36027,
     "розтопити",
     "verb",
     "english"
@@ -6355,7 +6331,7 @@
     "english"
    ],
    [
-    31941,
+    31905,
     "пишний",
     "adj",
     "english"
@@ -6391,7 +6367,7 @@
     "english"
    ],
    [
-    34633,
+    34597,
     "засвітити",
     "verb",
     "english"
@@ -6409,7 +6385,7 @@
     "english"
    ],
    [
-    36063,
+    36027,
     "розтопити",
     "verb",
     "english"
@@ -6464,13 +6440,13 @@
     "english"
    ],
    [
-    47040,
+    47005,
     "розвіддані",
     "noun",
     "english"
    ],
    [
-    47149,
+    47114,
     "розсудок",
     "noun",
     "english"
@@ -6506,7 +6482,7 @@
     "english_mention"
    ],
    [
-    33590,
+    33554,
     "ЦРУ",
     "name",
     "english_mention"
@@ -6530,7 +6506,7 @@
     "english_mention"
    ],
    [
-    36976,
+    36940,
     "агентура",
     "noun",
     "english_mention"
@@ -6548,7 +6524,7 @@
     "english_mention"
    ],
    [
-    33870,
+    33834,
     "спецслужба",
     "noun",
     "english_mention"
@@ -6591,13 +6567,13 @@
     "english"
    ],
    [
-    47040,
+    47005,
     "розвіддані",
     "noun",
     "english"
    ],
    [
-    47149,
+    47114,
     "розсудок",
     "noun",
     "english"
@@ -6633,7 +6609,7 @@
     "english_mention"
    ],
    [
-    33590,
+    33554,
     "ЦРУ",
     "name",
     "english_mention"
@@ -6657,7 +6633,7 @@
     "english_mention"
    ],
    [
-    36976,
+    36940,
     "агентура",
     "noun",
     "english_mention"
@@ -6675,7 +6651,7 @@
     "english_mention"
    ],
    [
-    33870,
+    33834,
     "спецслужба",
     "noun",
     "english_mention"
@@ -6862,13 +6838,13 @@
     "prefix"
    ],
    [
-    50155,
+    50120,
     "ЄСРСР",
     "name",
     "prefix"
    ],
    [
-    50156,
+    50121,
     "Єстрікланд",
     "name",
     "prefix"
@@ -6917,13 +6893,13 @@
     "prefix"
    ],
    [
-    50155,
+    50120,
     "ЄСРСР",
     "name",
     "prefix"
    ],
    [
-    50156,
+    50121,
     "Єстрікланд",
     "name",
     "prefix"
@@ -7026,25 +7002,19 @@
     "english_mention"
    ],
    [
-    27568,
-    "Старе",
-    "name",
-    "english_mention"
-   ],
-   [
     16990,
     "нікуди",
     "adv",
     "english_mention"
    ],
    [
-    30776,
+    30740,
     "ніяк",
     "adv",
     "english_mention"
    ],
    [
-    30027,
+    29993,
     "нізащо",
     "adv",
     "english_mention"
@@ -7053,6 +7023,12 @@
     13115,
     "ніде",
     "adv",
+    "english_mention"
+   ],
+   [
+    11976,
+    "ігнорувати",
+    "verb",
     "english_mention"
    ]
   ],
@@ -7173,25 +7149,19 @@
     "english_mention"
    ],
    [
-    27568,
-    "Старе",
-    "name",
-    "english_mention"
-   ],
-   [
     16990,
     "нікуди",
     "adv",
     "english_mention"
    ],
    [
-    30776,
+    30740,
     "ніяк",
     "adv",
     "english_mention"
    ],
    [
-    30027,
+    29993,
     "нізащо",
     "adv",
     "english_mention"
@@ -7200,6 +7170,12 @@
     13115,
     "ніде",
     "adv",
+    "english_mention"
+   ],
+   [
+    11976,
+    "ігнорувати",
+    "verb",
     "english_mention"
    ]
   ],
@@ -7248,13 +7224,13 @@
     "latin"
    ],
    [
-    31251,
+    31215,
     "скривдити",
     "verb",
     "english"
    ],
    [
-    30440,
+    30404,
     "зашкодити",
     "verb",
     "english"
@@ -7314,7 +7290,7 @@
     "english"
    ],
    [
-    30860,
+    30824,
     "зачіпати",
     "verb",
     "english"
@@ -7332,13 +7308,13 @@
     "english"
    ],
    [
-    37299,
+    37263,
     "задіти",
     "verb",
     "english"
    ],
    [
-    41753,
+    41717,
     "зранити",
     "verb",
     "english"
@@ -7375,13 +7351,13 @@
     "latin"
    ],
    [
-    31251,
+    31215,
     "скривдити",
     "verb",
     "english"
    ],
    [
-    30440,
+    30404,
     "зашкодити",
     "verb",
     "english"
@@ -7441,7 +7417,7 @@
     "english"
    ],
    [
-    30860,
+    30824,
     "зачіпати",
     "verb",
     "english"
@@ -7459,13 +7435,13 @@
     "english"
    ],
    [
-    37299,
+    37263,
     "задіти",
     "verb",
     "english"
    ],
    [
-    41753,
+    41717,
     "зранити",
     "verb",
     "english"
@@ -7496,7 +7472,7 @@
     "english"
    ],
    [
-    35232,
+    35196,
     "тупорилий",
     "adj",
     "english"
@@ -7532,13 +7508,13 @@
     "english"
    ],
    [
-    35175,
+    35139,
     "приглушити",
     "verb",
     "english"
    ],
    [
-    31631,
+    31595,
     "тьмити",
     "verb",
     "english"
@@ -7556,13 +7532,13 @@
     "latin_form"
    ],
    [
-    31276,
+    31240,
     "каламутний",
     "adj",
     "english_mention"
    ],
    [
-    32158,
+    32122,
     "мутний",
     "adj",
     "english_mention"
@@ -7580,7 +7556,7 @@
     "prefix"
    ],
    [
-    40437,
+    40401,
     "Димарка",
     "name",
     "prefix"
@@ -7644,7 +7620,7 @@
     "english"
    ],
    [
-    35232,
+    35196,
     "тупорилий",
     "adj",
     "english"
@@ -7680,13 +7656,13 @@
     "english"
    ],
    [
-    35175,
+    35139,
     "приглушити",
     "verb",
     "english"
    ],
    [
-    31631,
+    31595,
     "тьмити",
     "verb",
     "english"
@@ -7704,13 +7680,13 @@
     "latin_form"
    ],
    [
-    31276,
+    31240,
     "каламутний",
     "adj",
     "english_mention"
    ],
    [
-    32158,
+    32122,
     "мутний",
     "adj",
     "english_mention"
@@ -7728,7 +7704,7 @@
     "prefix"
    ],
    [
-    40437,
+    40401,
     "Димарка",
     "name",
     "prefix"
@@ -7798,54 +7774,6 @@
     "english"
    ],
    [
-    57,
-    "я",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1685,
-    "ти",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1684,
-    "він",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1688,
-    "ви",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1689,
-    "вони",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1627,
-    "вона",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1293,
-    "себе",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1687,
-    "воно",
-    "pron",
-    "latin_form"
-   ],
-   [
     4867,
     "мити",
     "verb",
@@ -7864,25 +7792,7 @@
     "latin_loose"
    ],
    [
-    3963,
-    "його",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3959,
-    "їх",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3962,
-    "її",
-    "pron",
-    "latin_form"
-   ],
-   [
-    30633,
+    30597,
     "-мий",
     "suffix",
     "latin_loose"
@@ -7898,130 +7808,76 @@
     "по-моєму",
     "adv",
     "english_mention"
+   ],
+   [
+    33641,
+    "міледі",
+    "noun",
+    "english_mention"
+   ],
+   [
+    33611,
+    "мілорд",
+    "noun",
+    "english_mention"
+   ],
+   [
+    7168,
+    "милочка",
+    "noun",
+    "english_mention"
+   ],
+   [
+    30260,
+    "відставити",
+    "intj",
+    "english_mention"
+   ],
+   [
+    31107,
+    "плескати",
+    "verb",
+    "english_mention"
+   ],
+   [
+    30795,
+    "милочок",
+    "noun",
+    "english_mention"
+   ],
+   [
+    38483,
+    "боже мій",
+    "intj",
+    "english_mention"
+   ],
+   [
+    39015,
+    "вибачте за мою французьку",
+    "verb",
+    "english_mention"
+   ],
+   [
+    11111,
+    "мене звати",
+    "phrase",
+    "english_mention"
+   ],
+   [
+    18518,
+    "моя хата скраю, я нічого не знаю",
+    "phrase",
+    "english_mention"
+   ],
+   [
+    43798,
+    "мій презерватив порвався",
+    "phrase",
+    "english_mention"
    ]
   ],
   "suggest": [],
   "forms": [
-   [
-    57,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1685,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1684,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1688,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1689,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1627,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1293,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1687,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
    [
     4867,
     [
@@ -8031,51 +7887,6 @@
        "imperative",
        "second-person",
        "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3963,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    3959,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    3962,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
       ]
      ]
     ]
@@ -8105,54 +7916,6 @@
     "english"
    ],
    [
-    57,
-    "я",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1685,
-    "ти",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1684,
-    "він",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1688,
-    "ви",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1689,
-    "вони",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1627,
-    "вона",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1293,
-    "себе",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1687,
-    "воно",
-    "pron",
-    "latin_form"
-   ],
-   [
     4867,
     "мити",
     "verb",
@@ -8171,25 +7934,7 @@
     "latin_loose"
    ],
    [
-    3963,
-    "його",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3959,
-    "їх",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3962,
-    "її",
-    "pron",
-    "latin_form"
-   ],
-   [
-    30633,
+    30597,
     "-мий",
     "suffix",
     "latin_loose"
@@ -8205,130 +7950,76 @@
     "по-моєму",
     "adv",
     "english_mention"
+   ],
+   [
+    33641,
+    "міледі",
+    "noun",
+    "english_mention"
+   ],
+   [
+    33611,
+    "мілорд",
+    "noun",
+    "english_mention"
+   ],
+   [
+    7168,
+    "милочка",
+    "noun",
+    "english_mention"
+   ],
+   [
+    30260,
+    "відставити",
+    "intj",
+    "english_mention"
+   ],
+   [
+    31107,
+    "плескати",
+    "verb",
+    "english_mention"
+   ],
+   [
+    30795,
+    "милочок",
+    "noun",
+    "english_mention"
+   ],
+   [
+    38483,
+    "боже мій",
+    "intj",
+    "english_mention"
+   ],
+   [
+    39015,
+    "вибачте за мою французьку",
+    "verb",
+    "english_mention"
+   ],
+   [
+    11111,
+    "мене звати",
+    "phrase",
+    "english_mention"
+   ],
+   [
+    18518,
+    "моя хата скраю, я нічого не знаю",
+    "phrase",
+    "english_mention"
+   ],
+   [
+    43798,
+    "мій презерватив порвався",
+    "phrase",
+    "english_mention"
    ]
   ],
   "suggest": [],
   "forms": [
-   [
-    57,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1685,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1684,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1688,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1689,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1627,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1293,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    1687,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
    [
     4867,
     [
@@ -8341,51 +8032,6 @@
       ]
      ]
     ]
-   ],
-   [
-    3963,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    3959,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
-   ],
-   [
-    3962,
-    [
-     [
-      "ми",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "plural",
-       "pronoun"
-      ]
-     ]
-    ]
    ]
   ]
  },
@@ -8412,7 +8058,7 @@
     "english"
    ],
    [
-    30770,
+    30734,
     "вві-",
     "prefix",
     "english"
@@ -8430,7 +8076,7 @@
     "latin_loose"
    ],
    [
-    44864,
+    44829,
     "он",
     "adv",
     "latin"
@@ -8539,7 +8185,7 @@
     "english"
    ],
    [
-    30770,
+    30734,
     "вві-",
     "prefix",
     "english"
@@ -8557,7 +8203,7 @@
     "latin_loose"
    ],
    [
-    44864,
+    44829,
     "он",
     "adv",
     "latin"
@@ -8666,12 +8312,6 @@
     "english_mention"
    ],
    [
-    16720,
-    "Мена",
-    "name",
-    "english_mention"
-   ],
-   [
     8086,
     "Рада",
     "name",
@@ -8686,12 +8326,6 @@
    [
     470,
     "Нью-Йорк",
-    "name",
-    "english_mention"
-   ],
-   [
-    27568,
-    "Старе",
     "name",
     "english_mention"
    ],
@@ -8750,7 +8384,7 @@
     "english_mention"
    ],
    [
-    32838,
+    32802,
     "Пісок",
     "name",
     "english_mention"
@@ -8764,6 +8398,18 @@
    [
     233,
     "Марс",
+    "name",
+    "english_mention"
+   ],
+   [
+    27568,
+    "Старе",
+    "name",
+    "english_mention"
+   ],
+   [
+    29835,
+    "Порох",
     "name",
     "english_mention"
    ]
@@ -8793,12 +8439,6 @@
     "english_mention"
    ],
    [
-    16720,
-    "Мена",
-    "name",
-    "english_mention"
-   ],
-   [
     8086,
     "Рада",
     "name",
@@ -8813,12 +8453,6 @@
    [
     470,
     "Нью-Йорк",
-    "name",
-    "english_mention"
-   ],
-   [
-    27568,
-    "Старе",
     "name",
     "english_mention"
    ],
@@ -8877,7 +8511,7 @@
     "english_mention"
    ],
    [
-    32838,
+    32802,
     "Пісок",
     "name",
     "english_mention"
@@ -8893,6 +8527,18 @@
     "Марс",
     "name",
     "english_mention"
+   ],
+   [
+    27568,
+    "Старе",
+    "name",
+    "english_mention"
+   ],
+   [
+    29835,
+    "Порох",
+    "name",
+    "english_mention"
    ]
   ],
   "suggest": []
@@ -8914,7 +8560,7 @@
     "english"
    ],
    [
-    33638,
+    33602,
     "почитати",
     "verb",
     "english"
@@ -8932,7 +8578,7 @@
     "english"
    ],
    [
-    34508,
+    34472,
     "вичитати",
     "verb",
     "english"
@@ -8944,7 +8590,7 @@
     "english"
    ],
    [
-    36786,
+    36750,
     "зачитатися",
     "verb",
     "english"
@@ -8962,7 +8608,7 @@
     "english_mention"
    ],
    [
-    33908,
+    33872,
     "зачитати",
     "verb",
     "english_mention"
@@ -8980,7 +8626,7 @@
     "english_mention"
    ],
    [
-    34043,
+    34007,
     "дочитати",
     "verb",
     "english_mention"
@@ -8998,7 +8644,7 @@
     "english_mention"
    ],
    [
-    37167,
+    37131,
     "зачитувати",
     "verb",
     "english_mention"
@@ -9016,7 +8662,7 @@
     "english_mention"
    ],
    [
-    32507,
+    32471,
     "читабельний",
     "adj",
     "english_mention"
@@ -9041,7 +8687,7 @@
     "english"
    ],
    [
-    33638,
+    33602,
     "почитати",
     "verb",
     "english"
@@ -9059,7 +8705,7 @@
     "english"
    ],
    [
-    34508,
+    34472,
     "вичитати",
     "verb",
     "english"
@@ -9071,7 +8717,7 @@
     "english"
    ],
    [
-    36786,
+    36750,
     "зачитатися",
     "verb",
     "english"
@@ -9089,7 +8735,7 @@
     "english_mention"
    ],
    [
-    33908,
+    33872,
     "зачитати",
     "verb",
     "english_mention"
@@ -9107,7 +8753,7 @@
     "english_mention"
    ],
    [
-    34043,
+    34007,
     "дочитати",
     "verb",
     "english_mention"
@@ -9125,7 +8771,7 @@
     "english_mention"
    ],
    [
-    37167,
+    37131,
     "зачитувати",
     "verb",
     "english_mention"
@@ -9143,7 +8789,7 @@
     "english_mention"
    ],
    [
-    32507,
+    32471,
     "читабельний",
     "adj",
     "english_mention"
@@ -9162,7 +8808,13 @@
     "english"
    ],
    [
-    30691,
+    8627,
+    "з'їсти",
+    "verb",
+    "english"
+   ],
+   [
+    30655,
     "поїсти",
     "verb",
     "english"
@@ -9174,14 +8826,14 @@
     "english"
    ],
    [
-    30692,
-    "поїдати",
+    9987,
+    "з'їдати",
     "verb",
     "english"
    ],
    [
-    8627,
-    "з'їсти",
+    30656,
+    "поїдати",
     "verb",
     "english"
    ],
@@ -9192,19 +8844,13 @@
     "english"
    ],
    [
-    34416,
+    34380,
     "закусити",
     "verb",
     "english"
    ],
    [
-    9987,
-    "з'їдати",
-    "verb",
-    "english"
-   ],
-   [
-    34470,
+    34434,
     "заїсти",
     "verb",
     "english"
@@ -9270,7 +8916,7 @@
     "english_mention"
    ],
    [
-    34015,
+    33979,
     "попоїсти",
     "verb",
     "english_mention"
@@ -9289,7 +8935,13 @@
     "english"
    ],
    [
-    30691,
+    8627,
+    "з'їсти",
+    "verb",
+    "english"
+   ],
+   [
+    30655,
     "поїсти",
     "verb",
     "english"
@@ -9301,14 +8953,14 @@
     "english"
    ],
    [
-    30692,
-    "поїдати",
+    9987,
+    "з'їдати",
     "verb",
     "english"
    ],
    [
-    8627,
-    "з'їсти",
+    30656,
+    "поїдати",
     "verb",
     "english"
    ],
@@ -9319,19 +8971,13 @@
     "english"
    ],
    [
-    34416,
+    34380,
     "закусити",
     "verb",
     "english"
    ],
    [
-    9987,
-    "з'їдати",
-    "verb",
-    "english"
-   ],
-   [
-    34470,
+    34434,
     "заїсти",
     "verb",
     "english"
@@ -9397,7 +9043,7 @@
     "english_mention"
    ],
    [
-    34015,
+    33979,
     "попоїсти",
     "verb",
     "english_mention"
@@ -9446,19 +9092,19 @@
     "english"
    ],
    [
-    48693,
+    48658,
     "трен",
     "noun",
     "english"
    ],
    [
-    49827,
+    49792,
     "шлейф",
     "noun",
     "english"
    ],
    [
-    51086,
+    51051,
     "шляйфа",
     "noun",
     "english"
@@ -9494,19 +9140,19 @@
     "english"
    ],
    [
-    36010,
+    35974,
     "натренувати",
     "verb",
     "english"
    ],
    [
-    33336,
+    33300,
     "вправити",
     "verb",
     "english"
    ],
    [
-    37464,
+    37428,
     "потренувати",
     "verb",
     "english"
@@ -9518,7 +9164,7 @@
     "english"
    ],
    [
-    35132,
+    35096,
     "потренуватися",
     "verb",
     "english"
@@ -9573,19 +9219,19 @@
     "english"
    ],
    [
-    48693,
+    48658,
     "трен",
     "noun",
     "english"
    ],
    [
-    49827,
+    49792,
     "шлейф",
     "noun",
     "english"
    ],
    [
-    51086,
+    51051,
     "шляйфа",
     "noun",
     "english"
@@ -9621,19 +9267,19 @@
     "english"
    ],
    [
-    36010,
+    35974,
     "натренувати",
     "verb",
     "english"
    ],
    [
-    33336,
+    33300,
     "вправити",
     "verb",
     "english"
    ],
    [
-    37464,
+    37428,
     "потренувати",
     "verb",
     "english"
@@ -9645,7 +9291,7 @@
     "english"
    ],
    [
-    35132,
+    35096,
     "потренуватися",
     "verb",
     "english"
@@ -9706,7 +9352,7 @@
     "english"
    ],
    [
-    35422,
+    35386,
     "потішити",
     "verb",
     "english"
@@ -9773,7 +9419,7 @@
     "english"
    ],
    [
-    35422,
+    35386,
     "потішити",
     "verb",
     "english"
@@ -9802,12 +9448,6 @@
     "мене звати",
     "phrase",
     "english"
-   ],
-   [
-    29910,
-    "я називаюсє",
-    "phrase",
-    "english"
    ]
   ],
   "suggest": []
@@ -9819,12 +9459,6 @@
    [
     11111,
     "мене звати",
-    "phrase",
-    "english"
-   ],
-   [
-    29910,
-    "я називаюсє",
     "phrase",
     "english"
    ]
@@ -9860,20 +9494,14 @@
     "english_mention"
    ],
    [
-    27568,
-    "Старе",
-    "name",
-    "english_mention"
-   ],
-   [
     454,
     "Дон",
     "name",
     "english_mention"
    ],
    [
-    7197,
-    "Яна",
+    27568,
+    "Старе",
     "name",
     "english_mention"
    ],
@@ -9908,14 +9536,14 @@
     "english_mention"
    ],
    [
-    4143,
-    "Кремль",
+    7197,
+    "Яна",
     "name",
     "english_mention"
    ],
    [
-    31824,
-    "Сичі",
+    4143,
+    "Кремль",
     "name",
     "english_mention"
    ],
@@ -9938,7 +9566,7 @@
     "english_mention"
    ],
    [
-    31635,
+    31599,
     "губний",
     "adj",
     "english_mention"
@@ -9946,6 +9574,12 @@
    [
     7269,
     "Сибір",
+    "name",
+    "english_mention"
+   ],
+   [
+    31788,
+    "Сичі",
     "name",
     "english_mention"
    ],
@@ -10001,20 +9635,14 @@
     "english_mention"
    ],
    [
-    27568,
-    "Старе",
-    "name",
-    "english_mention"
-   ],
-   [
     454,
     "Дон",
     "name",
     "english_mention"
    ],
    [
-    7197,
-    "Яна",
+    27568,
+    "Старе",
     "name",
     "english_mention"
    ],
@@ -10049,14 +9677,14 @@
     "english_mention"
    ],
    [
-    4143,
-    "Кремль",
+    7197,
+    "Яна",
     "name",
     "english_mention"
    ],
    [
-    31824,
-    "Сичі",
+    4143,
+    "Кремль",
     "name",
     "english_mention"
    ],
@@ -10079,7 +9707,7 @@
     "english_mention"
    ],
    [
-    31635,
+    31599,
     "губний",
     "adj",
     "english_mention"
@@ -10087,6 +9715,12 @@
    [
     7269,
     "Сибір",
+    "name",
+    "english_mention"
+   ],
+   [
+    31788,
+    "Сичі",
     "name",
     "english_mention"
    ],
@@ -10154,13 +9788,13 @@
     "english"
    ],
    [
-    32203,
+    32167,
     "вбачати",
     "verb",
     "english"
    ],
    [
-    33707,
+    33671,
     "потурбуватися",
     "verb",
     "english"
@@ -10172,19 +9806,19 @@
     "english"
    ],
    [
-    51018,
+    50983,
     "увидіти",
     "verb",
     "english"
    ],
    [
-    37135,
+    37099,
     "уздріти",
     "verb",
     "english"
    ],
    [
-    35925,
+    35889,
     "узріти",
     "verb",
     "english"
@@ -10351,13 +9985,13 @@
     "english"
    ],
    [
-    32203,
+    32167,
     "вбачати",
     "verb",
     "english"
    ],
    [
-    33707,
+    33671,
     "потурбуватися",
     "verb",
     "english"
@@ -10369,19 +10003,19 @@
     "english"
    ],
    [
-    51018,
+    50983,
     "увидіти",
     "verb",
     "english"
    ],
    [
-    37135,
+    37099,
     "уздріти",
     "verb",
     "english"
    ],
    [
-    35925,
+    35889,
     "узріти",
     "verb",
     "english"
@@ -10548,12 +10182,6 @@
     "english"
    ],
    [
-    6482,
-    "поперек",
-    "noun",
-    "english"
-   ],
-   [
     24698,
     "підождати",
     "noun",
@@ -10566,7 +10194,7 @@
     "english"
    ],
    [
-    50619,
+    50584,
     "дожидати",
     "verb",
     "english"
@@ -10620,14 +10248,20 @@
     "english_mention"
    ],
    [
-    35362,
+    35326,
     "перечекати",
     "verb",
     "english_mention"
    ],
    [
-    35458,
+    35422,
     "перебути",
+    "verb",
+    "english_mention"
+   ],
+   [
+    36236,
+    "кукувати",
     "verb",
     "english_mention"
    ]
@@ -10675,12 +10309,6 @@
     "english"
    ],
    [
-    6482,
-    "поперек",
-    "noun",
-    "english"
-   ],
-   [
     24698,
     "підождати",
     "noun",
@@ -10693,7 +10321,7 @@
     "english"
    ],
    [
-    50619,
+    50584,
     "дожидати",
     "verb",
     "english"
@@ -10747,16 +10375,22 @@
     "english_mention"
    ],
    [
-    35362,
+    35326,
     "перечекати",
     "verb",
     "english_mention"
    ],
    [
-    35458,
+    35422,
     "перебути",
     "verb",
     "english_mention"
+   ],
+   [
+    36236,
+    "кукувати",
+    "verb",
+    "english_mention"
    ]
   ],
   "suggest": []
@@ -10784,13 +10418,13 @@
     "english"
    ],
    [
-    33615,
+    33579,
     "переспати",
     "verb",
     "english"
    ],
    [
-    36932,
+    36896,
     "люляти",
     "verb",
     "english"
@@ -10880,7 +10514,7 @@
     "english_mention"
    ],
    [
-    34135,
+    34099,
     "приспати",
     "verb",
     "english_mention"
@@ -10911,13 +10545,13 @@
     "english"
    ],
    [
-    33615,
+    33579,
     "переспати",
     "verb",
     "english"
    ],
    [
-    36932,
+    36896,
     "люляти",
     "verb",
     "english"
@@ -11007,7 +10641,7 @@
     "english_mention"
    ],
    [
-    34135,
+    34099,
     "приспати",
     "verb",
     "english_mention"
@@ -11044,7 +10678,7 @@
     "english"
    ],
    [
-    33624,
+    33588,
     "попрацювати",
     "verb",
     "english"
@@ -11056,7 +10690,7 @@
     "english"
    ],
    [
-    33599,
+    33563,
     "спрацювати",
     "verb",
     "english"
@@ -11068,7 +10702,7 @@
     "english"
    ],
    [
-    33022,
+    32986,
     "творіння",
     "noun",
     "english"
@@ -11086,7 +10720,7 @@
     "english"
    ],
    [
-    35246,
+    35210,
     "подіяти",
     "verb",
     "english"
@@ -11110,7 +10744,7 @@
     "english"
    ],
    [
-    35322,
+    35286,
     "пропрацювати",
     "verb",
     "english"
@@ -11171,7 +10805,7 @@
     "english"
    ],
    [
-    33624,
+    33588,
     "попрацювати",
     "verb",
     "english"
@@ -11183,7 +10817,7 @@
     "english"
    ],
    [
-    33599,
+    33563,
     "спрацювати",
     "verb",
     "english"
@@ -11195,7 +10829,7 @@
     "english"
    ],
    [
-    33022,
+    32986,
     "творіння",
     "noun",
     "english"
@@ -11213,7 +10847,7 @@
     "english"
    ],
    [
-    35246,
+    35210,
     "подіяти",
     "verb",
     "english"
@@ -11237,7 +10871,7 @@
     "english"
    ],
    [
-    35322,
+    35286,
     "пропрацювати",
     "verb",
     "english"
@@ -11322,7 +10956,7 @@
     "english"
    ],
    [
-    33975,
+    33939,
     "поручитися",
     "verb",
     "english"
@@ -11352,19 +10986,25 @@
     "english_mention"
    ],
    [
+    10355,
+    "з'ясувати",
+    "verb",
+    "english_mention"
+   ],
+   [
     1954,
     "шарада",
     "noun",
     "english_mention"
    ],
    [
-    31642,
+    31606,
     "огризатися",
     "verb",
     "english_mention"
    ],
    [
-    34389,
+    34353,
     "грубити",
     "verb",
     "english_mention"
@@ -11382,13 +11022,7 @@
     "english_mention"
    ],
    [
-    10355,
-    "з'ясувати",
-    "verb",
-    "english_mention"
-   ],
-   [
-    32416,
+    32380,
     "тягнути руку",
     "verb",
     "english_mention"
@@ -11449,7 +11083,7 @@
     "english"
    ],
    [
-    33975,
+    33939,
     "поручитися",
     "verb",
     "english"
@@ -11479,19 +11113,25 @@
     "english_mention"
    ],
    [
+    10355,
+    "з'ясувати",
+    "verb",
+    "english_mention"
+   ],
+   [
     1954,
     "шарада",
     "noun",
     "english_mention"
    ],
    [
-    31642,
+    31606,
     "огризатися",
     "verb",
     "english_mention"
    ],
    [
-    34389,
+    34353,
     "грубити",
     "verb",
     "english_mention"
@@ -11509,13 +11149,7 @@
     "english_mention"
    ],
    [
-    10355,
-    "з'ясувати",
-    "verb",
-    "english_mention"
-   ],
-   [
-    32416,
+    32380,
     "тягнути руку",
     "verb",
     "english_mention"
@@ -11540,7 +11174,7 @@
     "english"
    ],
    [
-    34766,
+    34730,
     "спочинок",
     "noun",
     "english"
@@ -11564,7 +11198,7 @@
     "english"
    ],
    [
-    31934,
+    31898,
     "опиратися",
     "verb",
     "english"
@@ -11576,13 +11210,13 @@
     "english"
    ],
    [
-    34942,
+    34906,
     "спочити",
     "verb",
     "english"
    ],
    [
-    30525,
+    30489,
     "упертися",
     "verb",
     "english"
@@ -11606,13 +11240,13 @@
     "english"
    ],
    [
-    35330,
+    35294,
     "покоїтися",
     "verb",
     "english"
    ],
    [
-    46277,
+    46242,
     "притулитися",
     "verb",
     "english"
@@ -11624,7 +11258,7 @@
     "english"
    ],
    [
-    46278,
+    46243,
     "притулятися",
     "verb",
     "english"
@@ -11667,7 +11301,7 @@
     "english"
    ],
    [
-    34766,
+    34730,
     "спочинок",
     "noun",
     "english"
@@ -11691,7 +11325,7 @@
     "english"
    ],
    [
-    31934,
+    31898,
     "опиратися",
     "verb",
     "english"
@@ -11703,13 +11337,13 @@
     "english"
    ],
    [
-    34942,
+    34906,
     "спочити",
     "verb",
     "english"
    ],
    [
-    30525,
+    30489,
     "упертися",
     "verb",
     "english"
@@ -11733,13 +11367,13 @@
     "english"
    ],
    [
-    35330,
+    35294,
     "покоїтися",
     "verb",
     "english"
    ],
    [
-    46277,
+    46242,
     "притулитися",
     "verb",
     "english"
@@ -11751,7 +11385,7 @@
     "english"
    ],
    [
-    46278,
+    46243,
     "притулятися",
     "verb",
     "english"
@@ -11812,13 +11446,13 @@
     "english"
    ],
    [
-    34062,
+    34026,
     "зарадити",
     "verb",
     "english"
    ],
    [
-    33815,
+    33779,
     "підмога",
     "noun",
     "english"
@@ -11836,7 +11470,7 @@
     "english"
    ],
    [
-    45896,
+    45861,
     "помогти",
     "verb",
     "english"
@@ -11854,7 +11488,7 @@
     "english_mention"
    ],
    [
-    30210,
+    30174,
     "побігти",
     "verb",
     "english_mention"
@@ -11872,6 +11506,12 @@
     "english_mention"
    ],
    [
+    11464,
+    "люб'язний",
+    "adj",
+    "english_mention"
+   ],
+   [
     11965,
     "безпорадний",
     "adj",
@@ -11884,7 +11524,7 @@
     "english_mention"
    ],
    [
-    31677,
+    31641,
     "запити",
     "verb",
     "english_mention"
@@ -11893,12 +11533,6 @@
     24963,
     "виводити",
     "verb",
-    "english_mention"
-   ],
-   [
-    15236,
-    "апеляція",
-    "noun",
     "english_mention"
    ]
   ],
@@ -11939,13 +11573,13 @@
     "english"
    ],
    [
-    34062,
+    34026,
     "зарадити",
     "verb",
     "english"
    ],
    [
-    33815,
+    33779,
     "підмога",
     "noun",
     "english"
@@ -11963,7 +11597,7 @@
     "english"
    ],
    [
-    45896,
+    45861,
     "помогти",
     "verb",
     "english"
@@ -11981,7 +11615,7 @@
     "english_mention"
    ],
    [
-    30210,
+    30174,
     "побігти",
     "verb",
     "english_mention"
@@ -11999,6 +11633,12 @@
     "english_mention"
    ],
    [
+    11464,
+    "люб'язний",
+    "adj",
+    "english_mention"
+   ],
+   [
     11965,
     "безпорадний",
     "adj",
@@ -12011,7 +11651,7 @@
     "english_mention"
    ],
    [
-    31677,
+    31641,
     "запити",
     "verb",
     "english_mention"
@@ -12020,12 +11660,6 @@
     24963,
     "виводити",
     "verb",
-    "english_mention"
-   ],
-   [
-    15236,
-    "апеляція",
-    "noun",
     "english_mention"
    ]
   ],
@@ -12036,15 +11670,15 @@
   "vesum": false,
   "expect": [
    [
-    3883,
-    "варити",
-    "verb",
-    "english"
-   ],
-   [
     7303,
     "кухар",
     "noun",
+    "english"
+   ],
+   [
+    3883,
+    "варити",
+    "verb",
     "english"
    ],
    [
@@ -12066,13 +11700,13 @@
     "english"
    ],
    [
-    34297,
+    34261,
     "зготувати",
     "verb",
     "english"
    ],
    [
-    36045,
+    36009,
     "наварити",
     "verb",
     "english"
@@ -12084,13 +11718,13 @@
     "english"
    ],
    [
-    42802,
+    42766,
     "куховарити",
     "verb",
     "english"
    ],
    [
-    31322,
+    31286,
     "цок",
     "intj",
     "latin_loose"
@@ -12132,13 +11766,13 @@
     "english_mention"
    ],
    [
-    31321,
+    31285,
     "цокати",
     "verb",
     "prefix"
    ],
    [
-    33337,
+    33301,
     "цокотати",
     "verb",
     "prefix"
@@ -12177,15 +11811,15 @@
   "vesum": true,
   "expect": [
    [
-    3883,
-    "варити",
-    "verb",
-    "english"
-   ],
-   [
     7303,
     "кухар",
     "noun",
+    "english"
+   ],
+   [
+    3883,
+    "варити",
+    "verb",
     "english"
    ],
    [
@@ -12207,13 +11841,13 @@
     "english"
    ],
    [
-    34297,
+    34261,
     "зготувати",
     "verb",
     "english"
    ],
    [
-    36045,
+    36009,
     "наварити",
     "verb",
     "english"
@@ -12225,13 +11859,13 @@
     "english"
    ],
    [
-    42802,
+    42766,
     "куховарити",
     "verb",
     "english"
    ],
    [
-    31322,
+    31286,
     "цок",
     "intj",
     "latin_loose"
@@ -12273,13 +11907,13 @@
     "english_mention"
    ],
    [
-    31321,
+    31285,
     "цокати",
     "verb",
     "prefix"
    ],
    [
-    33337,
+    33301,
     "цокотати",
     "verb",
     "prefix"
@@ -12342,7 +11976,7 @@
     "word"
    ],
    [
-    30013,
+    29979,
     "Україна-Русь",
     "name",
     "prefix"
@@ -12389,7 +12023,7 @@
     "word"
    ],
    [
-    30013,
+    29979,
     "Україна-Русь",
     "name",
     "prefix"
@@ -12436,7 +12070,7 @@
     "word"
    ],
    [
-    30013,
+    29979,
     "Україна-Русь",
     "name",
     "prefix"
@@ -12483,7 +12117,7 @@
     "word"
    ],
    [
-    30013,
+    29979,
     "Україна-Русь",
     "name",
     "prefix"
@@ -12530,7 +12164,7 @@
     "latin"
    ],
    [
-    30013,
+    29979,
     "Україна-Русь",
     "name",
     "prefix"
@@ -12577,7 +12211,7 @@
     "latin"
    ],
    [
-    30013,
+    29979,
     "Україна-Русь",
     "name",
     "prefix"
@@ -12766,7 +12400,7 @@
     "prefix"
    ],
    [
-    36256,
+    36220,
     "левітація",
     "noun",
     "prefix"
@@ -12790,13 +12424,13 @@
     "prefix"
    ],
    [
-    31422,
+    31386,
     "левенець",
     "noun",
     "prefix"
    ],
    [
-    42940,
+    42904,
     "левенятко",
     "noun",
     "prefix"
@@ -12808,7 +12442,7 @@
     "prefix"
    ],
    [
-    42941,
+    42905,
     "левкой",
     "noun",
     "prefix"
@@ -12832,7 +12466,7 @@
     "prefix"
    ],
    [
-    42942,
+    42906,
     "левретка",
     "noun",
     "prefix"
@@ -12893,7 +12527,7 @@
     "prefix"
    ],
    [
-    36256,
+    36220,
     "левітація",
     "noun",
     "prefix"
@@ -12917,13 +12551,13 @@
     "prefix"
    ],
    [
-    31422,
+    31386,
     "левенець",
     "noun",
     "prefix"
    ],
    [
-    42940,
+    42904,
     "левенятко",
     "noun",
     "prefix"
@@ -12935,7 +12569,7 @@
     "prefix"
    ],
    [
-    42941,
+    42905,
     "левкой",
     "noun",
     "prefix"
@@ -12959,7 +12593,7 @@
     "prefix"
    ],
    [
-    42942,
+    42906,
     "левретка",
     "noun",
     "prefix"
@@ -13027,13 +12661,13 @@
     "prefix"
    ],
    [
-    48188,
+    48153,
     "Сукачі",
     "name",
     "prefix"
    ],
    [
-    48189,
+    48154,
     "Суккот",
     "name",
     "prefix"
@@ -13045,7 +12679,7 @@
     "prefix"
    ],
    [
-    36728,
+    36692,
     "сукенка",
     "noun",
     "prefix"
@@ -13057,7 +12691,7 @@
     "prefix"
    ],
    [
-    31015,
+    30979,
     "сукупно",
     "adv",
     "prefix"
@@ -13120,13 +12754,13 @@
     "prefix"
    ],
    [
-    48188,
+    48153,
     "Сукачі",
     "name",
     "prefix"
    ],
    [
-    48189,
+    48154,
     "Суккот",
     "name",
     "prefix"
@@ -13138,7 +12772,7 @@
     "prefix"
    ],
    [
-    36728,
+    36692,
     "сукенка",
     "noun",
     "prefix"
@@ -13150,7 +12784,7 @@
     "prefix"
    ],
    [
-    31015,
+    30979,
     "сукупно",
     "adv",
     "prefix"
@@ -13201,7 +12835,7 @@
     "prefix"
    ],
    [
-    48188,
+    48153,
     "Сукачі",
     "name",
     "prefix"
@@ -13238,7 +12872,7 @@
     "prefix"
    ],
    [
-    48188,
+    48153,
     "Сукачі",
     "name",
     "prefix"
@@ -13369,25 +13003,25 @@
     "head"
    ],
    [
-    40154,
+    40118,
     "дармовий",
     "adj",
     "prefix"
    ],
    [
-    40155,
+    40119,
     "дармовис",
     "noun",
     "prefix"
    ],
    [
-    40156,
+    40120,
     "дармовіс",
     "noun",
     "prefix"
    ],
    [
-    30516,
+    30480,
     "дармоїд",
     "noun",
     "prefix"
@@ -13422,25 +13056,25 @@
     "head"
    ],
    [
-    40154,
+    40118,
     "дармовий",
     "adj",
     "prefix"
    ],
    [
-    40155,
+    40119,
     "дармовис",
     "noun",
     "prefix"
    ],
    [
-    40156,
+    40120,
     "дармовіс",
     "noun",
     "prefix"
    ],
    [
-    30516,
+    30480,
     "дармоїд",
     "noun",
     "prefix"
@@ -13543,7 +13177,7 @@
     "english"
    ],
    [
-    33593,
+    33557,
     "же",
     "particle",
     "english"
@@ -13585,7 +13219,7 @@
     "english"
    ],
    [
-    30601,
+    30565,
     "-елезний",
     "suffix",
     "english"
@@ -13627,19 +13261,19 @@
     "english_mention"
    ],
    [
-    22317,
-    "невеличкий",
-    "adj",
-    "english_mention"
-   ],
-   [
     7422,
     "золотий",
     "adj",
     "english_mention"
    ],
    [
-    31583,
+    22317,
+    "невеличкий",
+    "adj",
+    "english_mention"
+   ],
+   [
+    31547,
     "бігом",
     "adv",
     "english_mention"
@@ -13670,7 +13304,7 @@
     "english"
    ],
    [
-    33593,
+    33557,
     "же",
     "particle",
     "english"
@@ -13712,7 +13346,7 @@
     "english"
    ],
    [
-    30601,
+    30565,
     "-елезний",
     "suffix",
     "english"
@@ -13754,19 +13388,19 @@
     "english_mention"
    ],
    [
-    22317,
-    "невеличкий",
-    "adj",
-    "english_mention"
-   ],
-   [
     7422,
     "золотий",
     "adj",
     "english_mention"
    ],
    [
-    31583,
+    22317,
+    "невеличкий",
+    "adj",
+    "english_mention"
+   ],
+   [
+    31547,
     "бігом",
     "adv",
     "english_mention"
@@ -13815,7 +13449,7 @@
     "english"
    ],
    [
-    36653,
+    36617,
     "благовірний",
     "noun",
     "english"
@@ -13881,7 +13515,7 @@
     "english_mention"
    ],
    [
-    31224,
+    31188,
     "замужжю",
     "adv",
     "english_mention"
@@ -13890,7 +13524,7 @@
   "suggest": [],
   "old": [
    [
-    31224,
+    31188,
     "dated"
    ]
   ]
@@ -13924,7 +13558,7 @@
     "english"
    ],
    [
-    36653,
+    36617,
     "благовірний",
     "noun",
     "english"
@@ -13990,7 +13624,7 @@
     "english_mention"
    ],
    [
-    31224,
+    31188,
     "замужжю",
     "adv",
     "english_mention"
@@ -13999,7 +13633,7 @@
   "suggest": [],
   "old": [
    [
-    31224,
+    31188,
     "dated"
    ]
   ]
@@ -14015,7 +13649,7 @@
     "english"
    ],
    [
-    35961,
+    35925,
     "чувачок",
     "noun",
     "english"
@@ -14039,7 +13673,7 @@
     "english_mention"
    ],
    [
-    33709,
+    33673,
     "молодчина",
     "noun",
     "english_mention"
@@ -14057,13 +13691,13 @@
     "english_mention"
    ],
    [
-    36384,
+    36348,
     "симпатяга",
     "noun",
     "english_mention"
    ],
    [
-    31422,
+    31386,
     "левенець",
     "noun",
     "english_mention"
@@ -14094,7 +13728,7 @@
     "english"
    ],
    [
-    35961,
+    35925,
     "чувачок",
     "noun",
     "english"
@@ -14118,7 +13752,7 @@
     "english_mention"
    ],
    [
-    33709,
+    33673,
     "молодчина",
     "noun",
     "english_mention"
@@ -14136,13 +13770,13 @@
     "english_mention"
    ],
    [
-    36384,
+    36348,
     "симпатяга",
     "noun",
     "english_mention"
    ],
    [
-    31422,
+    31386,
     "левенець",
     "noun",
     "english_mention"
@@ -14173,7 +13807,7 @@
     "english"
    ],
    [
-    38787,
+    38751,
     "Білорусія",
     "name",
     "english"
@@ -14185,14 +13819,14 @@
     "english_mention"
    ],
    [
-    31824,
-    "Сичі",
+    5190,
+    "Вітка",
     "name",
     "english_mention"
    ],
    [
-    5190,
-    "Вітка",
+    31788,
+    "Сичі",
     "name",
     "english_mention"
    ],
@@ -14203,26 +13837,26 @@
     "english_mention"
    ],
    [
-    30088,
+    30054,
     "Перевіз",
-    "name",
-    "english_mention"
-   ],
-   [
-    1240,
-    "Русь",
-    "name",
-    "english_mention"
-   ],
-   [
-    30169,
-    "Кухарі",
     "name",
     "english_mention"
    ],
    [
     2040,
     "Дніпро",
+    "name",
+    "english_mention"
+   ],
+   [
+    30135,
+    "Кухарі",
+    "name",
+    "english_mention"
+   ],
+   [
+    1240,
+    "Русь",
     "name",
     "english_mention"
    ],
@@ -14245,6 +13879,12 @@
     "english_mention"
    ],
    [
+    15145,
+    "Прип'ять",
+    "name",
+    "english_mention"
+   ],
+   [
     4508,
     "Бересть",
     "name",
@@ -14263,7 +13903,7 @@
     "english_mention"
    ],
    [
-    32347,
+    32311,
     "Вокзальна",
     "name",
     "english_mention"
@@ -14277,12 +13917,6 @@
    [
     3178,
     "Гомель",
-    "name",
-    "english_mention"
-   ],
-   [
-    2606,
-    "Гродно",
     "name",
     "english_mention"
    ]
@@ -14300,7 +13934,7 @@
     "english"
    ],
    [
-    38787,
+    38751,
     "Білорусія",
     "name",
     "english"
@@ -14312,14 +13946,14 @@
     "english_mention"
    ],
    [
-    31824,
-    "Сичі",
+    5190,
+    "Вітка",
     "name",
     "english_mention"
    ],
    [
-    5190,
-    "Вітка",
+    31788,
+    "Сичі",
     "name",
     "english_mention"
    ],
@@ -14330,26 +13964,26 @@
     "english_mention"
    ],
    [
-    30088,
+    30054,
     "Перевіз",
-    "name",
-    "english_mention"
-   ],
-   [
-    1240,
-    "Русь",
-    "name",
-    "english_mention"
-   ],
-   [
-    30169,
-    "Кухарі",
     "name",
     "english_mention"
    ],
    [
     2040,
     "Дніпро",
+    "name",
+    "english_mention"
+   ],
+   [
+    30135,
+    "Кухарі",
+    "name",
+    "english_mention"
+   ],
+   [
+    1240,
+    "Русь",
     "name",
     "english_mention"
    ],
@@ -14372,6 +14006,12 @@
     "english_mention"
    ],
    [
+    15145,
+    "Прип'ять",
+    "name",
+    "english_mention"
+   ],
+   [
     4508,
     "Бересть",
     "name",
@@ -14390,7 +14030,7 @@
     "english_mention"
    ],
    [
-    32347,
+    32311,
     "Вокзальна",
     "name",
     "english_mention"
@@ -14406,12 +14046,6 @@
     "Гомель",
     "name",
     "english_mention"
-   ],
-   [
-    2606,
-    "Гродно",
-    "name",
-    "english_mention"
    ]
   ],
   "suggest": []
@@ -14531,12 +14165,6 @@
     "latin_form"
    ],
    [
-    19246,
-    "Мен",
-    "name",
-    "english_mention"
-   ],
-   [
     484,
     "Париж",
     "name",
@@ -14573,7 +14201,13 @@
     "english_mention"
    ],
    [
-    30879,
+    19246,
+    "Мен",
+    "name",
+    "english_mention"
+   ],
+   [
+    30843,
     "Ніцца",
     "name",
     "english_mention"
@@ -14591,14 +14225,14 @@
     "english_mention"
    ],
    [
-    7182,
-    "Юра",
+    3391,
+    "Бретань",
     "name",
     "english_mention"
    ],
    [
-    3391,
-    "Бретань",
+    7182,
+    "Юра",
     "name",
     "english_mention"
    ],
@@ -14672,12 +14306,6 @@
     "latin_form"
    ],
    [
-    19246,
-    "Мен",
-    "name",
-    "english_mention"
-   ],
-   [
     484,
     "Париж",
     "name",
@@ -14714,7 +14342,13 @@
     "english_mention"
    ],
    [
-    30879,
+    19246,
+    "Мен",
+    "name",
+    "english_mention"
+   ],
+   [
+    30843,
     "Ніцца",
     "name",
     "english_mention"
@@ -14732,14 +14366,14 @@
     "english_mention"
    ],
    [
-    7182,
-    "Юра",
+    3391,
+    "Бретань",
     "name",
     "english_mention"
    ],
    [
-    3391,
-    "Бретань",
+    7182,
+    "Юра",
     "name",
     "english_mention"
    ],
@@ -14813,7 +14447,7 @@
     "latin_form"
    ],
    [
-    40709,
+    40673,
     "дякую заздалегідь",
     "intj",
     "prefix"
@@ -14854,7 +14488,7 @@
     "latin_form"
    ],
    [
-    40709,
+    40673,
     "дякую заздалегідь",
     "intj",
     "prefix"
@@ -14931,7 +14565,7 @@
     "prefix"
    ],
    [
-    36157,
+    36121,
     "чаювання",
     "noun",
     "prefix"
@@ -14949,15 +14583,15 @@
     "prefix"
    ],
    [
-    30722,
-    "чаєвий",
-    "adj",
-    "prefix"
-   ],
-   [
     15707,
     "чаєві",
     "noun",
+    "prefix"
+   ],
+   [
+    30686,
+    "чаєвий",
+    "adj",
     "prefix"
    ],
    [
@@ -14991,7 +14625,7 @@
     "prefix"
    ],
    [
-    30721,
+    30685,
     "чаюваті",
     "noun",
     "prefix"
@@ -15092,7 +14726,7 @@
     "prefix"
    ],
    [
-    36157,
+    36121,
     "чаювання",
     "noun",
     "prefix"
@@ -15110,15 +14744,15 @@
     "prefix"
    ],
    [
-    30722,
-    "чаєвий",
-    "adj",
-    "prefix"
-   ],
-   [
     15707,
     "чаєві",
     "noun",
+    "prefix"
+   ],
+   [
+    30686,
+    "чаєвий",
+    "adj",
     "prefix"
    ],
    [
@@ -15152,7 +14786,7 @@
     "prefix"
    ],
    [
-    30721,
+    30685,
     "чаюваті",
     "noun",
     "prefix"
@@ -15211,12 +14845,6 @@
     "latin_loose"
    ],
    [
-    27205,
-    "віна",
-    "noun",
-    "latin_form"
-   ],
-   [
     4156,
     "війна",
     "noun",
@@ -15239,6 +14867,12 @@
     "віно",
     "noun",
     "latin"
+   ],
+   [
+    27205,
+    "віна",
+    "noun",
+    "latin_form"
    ],
    [
     23550,
@@ -15307,7 +14941,7 @@
     "prefix"
    ],
    [
-    36086,
+    36050,
     "виноградний",
     "adj",
     "prefix"
@@ -15327,18 +14961,6 @@
   ],
   "suggest": [],
   "forms": [
-   [
-    27205,
-    [
-     [
-      "ві́но",
-      [
-       "singular",
-       "vocative"
-      ]
-     ]
-    ]
-   ],
    [
     4156,
     [
@@ -15368,6 +14990,18 @@
     [
      [
       "ви́но",
+      [
+       "singular",
+       "vocative"
+      ]
+     ]
+    ]
+   ],
+   [
+    27205,
+    [
+     [
+      "ві́но",
       [
        "singular",
        "vocative"
@@ -15388,12 +15022,6 @@
     "latin_loose"
    ],
    [
-    27205,
-    "віна",
-    "noun",
-    "latin_form"
-   ],
-   [
     4156,
     "війна",
     "noun",
@@ -15416,6 +15044,12 @@
     "віно",
     "noun",
     "latin"
+   ],
+   [
+    27205,
+    "віна",
+    "noun",
+    "latin_form"
    ],
    [
     23550,
@@ -15484,7 +15118,7 @@
     "prefix"
    ],
    [
-    36086,
+    36050,
     "виноградний",
     "adj",
     "prefix"
@@ -15504,18 +15138,6 @@
   ],
   "suggest": [],
   "forms": [
-   [
-    27205,
-    [
-     [
-      "ві́но",
-      [
-       "singular",
-       "vocative"
-      ]
-     ]
-    ]
-   ],
    [
     4156,
     [
@@ -15551,6 +15173,18 @@
       ]
      ]
     ]
+   ],
+   [
+    27205,
+    [
+     [
+      "ві́но",
+      [
+       "singular",
+       "vocative"
+      ]
+     ]
+    ]
    ]
   ]
  },
@@ -15571,25 +15205,25 @@
     "latin_form"
    ],
    [
-    47700,
+    47665,
     "скільки завгодно",
     "adv",
     "prefix"
    ],
    [
-    47701,
+    47666,
     "скільки тобі років",
     "phrase",
     "prefix"
    ],
    [
-    47702,
+    47667,
     "скільки це коштує",
     "det",
     "prefix"
    ],
    [
-    47703,
+    47668,
     "скільки це стоїть",
     "det",
     "prefix"
@@ -15649,25 +15283,25 @@
     "latin_form"
    ],
    [
-    47700,
+    47665,
     "скільки завгодно",
     "adv",
     "prefix"
    ],
    [
-    47701,
+    47666,
     "скільки тобі років",
     "phrase",
     "prefix"
    ],
    [
-    47702,
+    47667,
     "скільки це коштує",
     "det",
     "prefix"
    ],
    [
-    47703,
+    47668,
     "скільки це стоїть",
     "det",
     "prefix"
@@ -15721,54 +15355,6 @@
     "latin_loose"
    ],
    [
-    1685,
-    "ти",
-    "pron",
-    "latin_form"
-   ],
-   [
-    831,
-    "ми",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1684,
-    "він",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1688,
-    "ви",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1689,
-    "вони",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1627,
-    "вона",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1293,
-    "себе",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1687,
-    "воно",
-    "pron",
-    "latin_form"
-   ],
-   [
     46,
     "Я",
     "character",
@@ -15779,24 +15365,6 @@
     "я",
     "character",
     "latin_loose"
-   ],
-   [
-    3963,
-    "його",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3959,
-    "їх",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3962,
-    "її",
-    "pron",
-    "latin_form"
    ],
    [
     29479,
@@ -15833,170 +15401,168 @@
     "-ія",
     "suffix",
     "latin_loose"
+   ],
+   [
+    8144,
+    "-ей",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    7781,
+    "-ь",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    18988,
+    "-ій",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    18990,
+    "-ій",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    7958,
+    "-∅",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    7192,
+    "Надя",
+    "name",
+    "english_mention"
+   ],
+   [
+    9577,
+    "Соня",
+    "name",
+    "english_mention"
+   ],
+   [
+    8014,
+    "Стася",
+    "name",
+    "english_mention"
+   ],
+   [
+    7187,
+    "Настя",
+    "name",
+    "english_mention"
+   ],
+   [
+    21323,
+    "Марічка",
+    "name",
+    "english_mention"
+   ],
+   [
+    29534,
+    "побережжя",
+    "noun",
+    "english_mention"
    ]
   ],
   "suggest": [],
   "forms": [
    [
-    1685,
+    8144,
     [
      [
-      "я",
+      "-'я́",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
+       "singular"
+      ]
+     ],
+     [
+      "-'я́",
+      [
+       "accusative",
        "singular"
       ]
      ]
     ]
    ],
    [
-    831,
+    7781,
     [
      [
-      "я",
+      "-́я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
+       "singular"
+      ]
+     ],
+     [
+      "-́я",
+      [
+       "accusative",
        "singular"
       ]
      ]
     ]
    ],
    [
-    1684,
+    18988,
     [
      [
-      "я",
+      "-і́я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
+       "singular"
+      ]
+     ],
+     [
+      "-і́я",
+      [
+       "accusative",
        "singular"
       ]
      ]
     ]
    ],
    [
-    1688,
+    18990,
     [
      [
-      "я",
+      "-́я",
       [
-       "first-person",
+       "feminine",
        "nominative",
-       "personal",
-       "pronoun",
        "singular"
+      ]
+     ],
+     [
+      "-́я",
+      [
+       "feminine",
+       "singular",
+       "vocative"
       ]
      ]
     ]
    ],
    [
-    1689,
+    7958,
     [
      [
-      "я",
+      "-я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
        "singular"
       ]
-     ]
-    ]
-   ],
-   [
-    1627,
-    [
+     ],
      [
-      "я",
+      "-я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    1293,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    1687,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3963,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3959,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3962,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "accusative",
        "singular"
       ]
      ]
@@ -16015,54 +15581,6 @@
     "latin_loose"
    ],
    [
-    1685,
-    "ти",
-    "pron",
-    "latin_form"
-   ],
-   [
-    831,
-    "ми",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1684,
-    "він",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1688,
-    "ви",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1689,
-    "вони",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1627,
-    "вона",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1293,
-    "себе",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1687,
-    "воно",
-    "pron",
-    "latin_form"
-   ],
-   [
     46,
     "Я",
     "character",
@@ -16073,24 +15591,6 @@
     "я",
     "character",
     "latin_loose"
-   ],
-   [
-    3963,
-    "його",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3959,
-    "їх",
-    "pron",
-    "latin_form"
-   ],
-   [
-    3962,
-    "її",
-    "pron",
-    "latin_form"
    ],
    [
     29479,
@@ -16127,170 +15627,168 @@
     "-ія",
     "suffix",
     "latin_loose"
+   ],
+   [
+    8144,
+    "-ей",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    7781,
+    "-ь",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    18988,
+    "-ій",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    18990,
+    "-ій",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    7958,
+    "-∅",
+    "suffix",
+    "latin_form"
+   ],
+   [
+    7192,
+    "Надя",
+    "name",
+    "english_mention"
+   ],
+   [
+    9577,
+    "Соня",
+    "name",
+    "english_mention"
+   ],
+   [
+    8014,
+    "Стася",
+    "name",
+    "english_mention"
+   ],
+   [
+    7187,
+    "Настя",
+    "name",
+    "english_mention"
+   ],
+   [
+    21323,
+    "Марічка",
+    "name",
+    "english_mention"
+   ],
+   [
+    29534,
+    "побережжя",
+    "noun",
+    "english_mention"
    ]
   ],
   "suggest": [],
   "forms": [
    [
-    1685,
+    8144,
     [
      [
-      "я",
+      "-'я́",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
+       "singular"
+      ]
+     ],
+     [
+      "-'я́",
+      [
+       "accusative",
        "singular"
       ]
      ]
     ]
    ],
    [
-    831,
+    7781,
     [
      [
-      "я",
+      "-́я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
+       "singular"
+      ]
+     ],
+     [
+      "-́я",
+      [
+       "accusative",
        "singular"
       ]
      ]
     ]
    ],
    [
-    1684,
+    18988,
     [
      [
-      "я",
+      "-і́я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
+       "singular"
+      ]
+     ],
+     [
+      "-і́я",
+      [
+       "accusative",
        "singular"
       ]
      ]
     ]
    ],
    [
-    1688,
+    18990,
     [
      [
-      "я",
+      "-́я",
       [
-       "first-person",
+       "feminine",
        "nominative",
-       "personal",
-       "pronoun",
        "singular"
+      ]
+     ],
+     [
+      "-́я",
+      [
+       "feminine",
+       "singular",
+       "vocative"
       ]
      ]
     ]
    ],
    [
-    1689,
+    7958,
     [
      [
-      "я",
+      "-я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "genitive",
        "singular"
       ]
-     ]
-    ]
-   ],
-   [
-    1627,
-    [
+     ],
      [
-      "я",
+      "-я",
       [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    1293,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    1687,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3963,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3959,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
-       "singular"
-      ]
-     ]
-    ]
-   ],
-   [
-    3962,
-    [
-     [
-      "я",
-      [
-       "first-person",
-       "nominative",
-       "personal",
-       "pronoun",
+       "accusative",
        "singular"
       ]
      ]
@@ -16315,19 +15813,19 @@
     "english"
    ],
    [
-    31824,
+    31788,
     "Сичі",
     "name",
     "english_mention"
    ],
    [
-    30169,
+    30135,
     "Кухарі",
     "name",
     "english_mention"
    ],
    [
-    32347,
+    32311,
     "Вокзальна",
     "name",
     "english_mention"
@@ -16382,19 +15880,19 @@
     "english"
    ],
    [
-    31824,
+    31788,
     "Сичі",
     "name",
     "english_mention"
    ],
    [
-    30169,
+    30135,
     "Кухарі",
     "name",
     "english_mention"
    ],
    [
-    32347,
+    32311,
     "Вокзальна",
     "name",
     "english_mention"
@@ -16499,14 +15997,14 @@
     "english"
    ],
    [
-    4816,
-    "їхати",
+    4963,
+    "іти",
     "verb",
     "english"
    ],
    [
-    4963,
-    "іти",
+    4816,
+    "їхати",
     "verb",
     "english"
    ],
@@ -16571,14 +16069,14 @@
     "english"
    ],
    [
-    21391,
-    "направлятися",
+    2573,
+    "перейти",
     "verb",
     "english"
    ],
    [
-    2573,
-    "перейти",
+    21391,
+    "направлятися",
     "verb",
     "english"
    ],
@@ -16626,14 +16124,14 @@
     "english"
    ],
    [
-    4816,
-    "їхати",
+    4963,
+    "іти",
     "verb",
     "english"
    ],
    [
-    4963,
-    "іти",
+    4816,
+    "їхати",
     "verb",
     "english"
    ],
@@ -16698,14 +16196,14 @@
     "english"
    ],
    [
-    21391,
-    "направлятися",
+    2573,
+    "перейти",
     "verb",
     "english"
    ],
    [
-    2573,
-    "перейти",
+    21391,
+    "направлятися",
     "verb",
     "english"
    ],
@@ -16813,7 +16311,7 @@
     "english"
    ],
    [
-    34630,
+    34594,
     "вигулювати",
     "verb",
     "english"
@@ -16825,19 +16323,19 @@
     "english"
    ],
    [
-    46338,
+    46303,
     "прогулька",
     "noun",
     "english"
    ],
    [
-    50366,
+    50331,
     "іти кроком",
     "verb",
     "english"
    ],
    [
-    50368,
+    50333,
     "іти пішки",
     "verb",
     "english"
@@ -16849,7 +16347,7 @@
     "english"
    ],
    [
-    33412,
+    33376,
     "ходовий",
     "adj",
     "english"
@@ -16940,7 +16438,7 @@
     "english"
    ],
    [
-    34630,
+    34594,
     "вигулювати",
     "verb",
     "english"
@@ -16952,19 +16450,19 @@
     "english"
    ],
    [
-    46338,
+    46303,
     "прогулька",
     "noun",
     "english"
    ],
    [
-    50366,
+    50331,
     "іти кроком",
     "verb",
     "english"
    ],
    [
-    50368,
+    50333,
     "іти пішки",
     "verb",
     "english"
@@ -16976,7 +16474,7 @@
     "english"
    ],
    [
-    33412,
+    33376,
     "ходовий",
     "adj",
     "english"
@@ -17031,7 +16529,7 @@
     "english"
    ],
    [
-    38761,
+    38725,
     "бігання",
     "noun",
     "english"
@@ -17043,13 +16541,13 @@
     "english"
    ],
    [
-    33412,
+    33376,
     "ходовий",
     "adj",
     "english"
    ],
    [
-    30210,
+    30174,
     "побігти",
     "verb",
     "english_mention"
@@ -17097,7 +16595,7 @@
     "english_mention"
    ],
    [
-    32320,
+    32284,
     "пробігти",
     "verb",
     "english_mention"
@@ -17109,7 +16607,7 @@
     "english_mention"
    ],
    [
-    32200,
+    32164,
     "шмаркатий",
     "adj",
     "english_mention"
@@ -17158,7 +16656,7 @@
     "english"
    ],
    [
-    38761,
+    38725,
     "бігання",
     "noun",
     "english"
@@ -17170,13 +16668,13 @@
     "english"
    ],
    [
-    33412,
+    33376,
     "ходовий",
     "adj",
     "english"
    ],
    [
-    30210,
+    30174,
     "побігти",
     "verb",
     "english_mention"
@@ -17224,7 +16722,7 @@
     "english_mention"
    ],
    [
-    32320,
+    32284,
     "пробігти",
     "verb",
     "english_mention"
@@ -17236,7 +16734,7 @@
     "english_mention"
    ],
    [
-    32200,
+    32164,
     "шмаркатий",
     "adj",
     "english_mention"
@@ -17285,13 +16783,13 @@
     "english"
    ],
    [
-    43614,
+    43578,
     "мисль",
     "noun",
     "english"
    ],
    [
-    43615,
+    43579,
     "мисля",
     "noun",
     "english"
@@ -17357,7 +16855,7 @@
     "english_mention"
    ],
    [
-    32455,
+    32419,
     "рватися",
     "verb",
     "english_mention"
@@ -17412,13 +16910,13 @@
     "english"
    ],
    [
-    43614,
+    43578,
     "мисль",
     "noun",
     "english"
    ],
    [
-    43615,
+    43579,
     "мисля",
     "noun",
     "english"
@@ -17484,7 +16982,7 @@
     "english_mention"
    ],
    [
-    32455,
+    32419,
     "рватися",
     "verb",
     "english_mention"
@@ -17527,52 +17025,10 @@
     "latin"
    ],
    [
-    1685,
-    "ти",
+    3961,
+    "її",
     "pron",
-    "latin_form"
-   ],
-   [
-    831,
-    "ми",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1684,
-    "він",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1688,
-    "ви",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1689,
-    "вони",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1627,
-    "вона",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1293,
-    "себе",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1687,
-    "воно",
-    "pron",
-    "latin_form"
+    "latin_loose"
    ],
    [
     31,
@@ -17581,10 +17037,10 @@
     "latin_loose"
    ],
    [
-    3961,
-    "її",
+    1627,
+    "вона",
     "pron",
-    "latin_loose"
+    "latin_form"
    ],
    [
     699,
@@ -17621,278 +17077,54 @@
     "и",
     "character",
     "latin_loose"
+   ],
+   [
+    30,
+    "й",
+    "character",
+    "latin_loose"
+   ],
+   [
+    102,
+    "ї",
+    "character",
+    "latin_loose"
+   ],
+   [
+    3962,
+    "її",
+    "pron",
+    "latin_loose"
+   ],
+   [
+    4800,
+    "-и",
+    "suffix",
+    "latin_loose"
+   ],
+   [
+    4801,
+    "-и",
+    "suffix",
+    "latin_loose"
+   ],
+   [
+    8040,
+    "-и-",
+    "interfix",
+    "latin_loose"
+   ],
+   [
+    4935,
+    "-ий",
+    "suffix",
+    "latin_loose"
    ]
   ],
   "suggest": [],
   "forms": [
    [
-    1685,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    831,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1684,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1688,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1689,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
     1627,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1293,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1687,
     [
      [
       "її́",
@@ -17960,52 +17192,10 @@
     "latin"
    ],
    [
-    1685,
-    "ти",
+    3961,
+    "її",
     "pron",
-    "latin_form"
-   ],
-   [
-    831,
-    "ми",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1684,
-    "він",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1688,
-    "ви",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1689,
-    "вони",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1627,
-    "вона",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1293,
-    "себе",
-    "pron",
-    "latin_form"
-   ],
-   [
-    1687,
-    "воно",
-    "pron",
-    "latin_form"
+    "latin_loose"
    ],
    [
     31,
@@ -18014,10 +17204,10 @@
     "latin_loose"
    ],
    [
-    3961,
-    "її",
+    1627,
+    "вона",
     "pron",
-    "latin_loose"
+    "latin_form"
    ],
    [
     699,
@@ -18054,278 +17244,54 @@
     "и",
     "character",
     "latin_loose"
+   ],
+   [
+    30,
+    "й",
+    "character",
+    "latin_loose"
+   ],
+   [
+    102,
+    "ї",
+    "character",
+    "latin_loose"
+   ],
+   [
+    3962,
+    "її",
+    "pron",
+    "latin_loose"
+   ],
+   [
+    4800,
+    "-и",
+    "suffix",
+    "latin_loose"
+   ],
+   [
+    4801,
+    "-и",
+    "suffix",
+    "latin_loose"
+   ],
+   [
+    8040,
+    "-и-",
+    "interfix",
+    "latin_loose"
+   ],
+   [
+    4935,
+    "-ий",
+    "suffix",
+    "latin_loose"
    ]
   ],
   "suggest": [],
   "forms": [
    [
-    1685,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    831,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1684,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1688,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1689,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
     1627,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1293,
-    [
-     [
-      "її́",
-      [
-       "feminine",
-       "genitive",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "їй",
-      [
-       "dative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ],
-     [
-      "її́",
-      [
-       "accusative",
-       "feminine",
-       "personal",
-       "pronoun",
-       "singular",
-       "third-person"
-      ]
-     ]
-    ]
-   ],
-   [
-    1687,
     [
      [
       "її́",
@@ -18382,20 +17348,20 @@
     "typo"
    ],
    [
-    1794,
-    "змія",
-    "noun",
-    "typo"
-   ],
-   [
-    4629,
-    "хімія",
-    "noun",
-    "typo"
-   ],
-   [
     1727,
     "сім'я",
+    "noun",
+    "typo"
+   ],
+   [
+    1726,
+    "сім'я",
+    "noun",
+    "typo"
+   ],
+   [
+    1794,
+    "змія",
     "noun",
     "typo"
    ]
@@ -18426,20 +17392,20 @@
     "typo"
    ],
    [
-    1794,
-    "змія",
-    "noun",
-    "typo"
-   ],
-   [
-    4629,
-    "хімія",
-    "noun",
-    "typo"
-   ],
-   [
     1727,
     "сім'я",
+    "noun",
+    "typo"
+   ],
+   [
+    1726,
+    "сім'я",
+    "noun",
+    "typo"
+   ],
+   [
+    1794,
+    "змія",
     "noun",
     "typo"
    ]
@@ -18475,7 +17441,7 @@
     "typo"
    ],
    [
-    45599,
+    45564,
     "платниця",
     "noun",
     "typo"
@@ -18507,7 +17473,7 @@
     "typo"
    ],
    [
-    45599,
+    45564,
     "платниця",
     "noun",
     "typo"
@@ -18537,6 +17503,12 @@
     "word"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -18545,12 +17517,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -18579,7 +17545,7 @@
     "prefix"
    ],
    [
-    34350,
+    34314,
     "калібрування",
     "noun",
     "prefix"
@@ -18664,6 +17630,12 @@
     "word"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -18672,12 +17644,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -18706,7 +17672,7 @@
     "prefix"
    ],
    [
-    34350,
+    34314,
     "калібрування",
     "noun",
     "prefix"
@@ -19057,31 +18023,31 @@
     "prefix"
    ],
    [
-    31150,
+    31114,
     "читацький",
     "adj",
     "prefix"
    ],
    [
-    49633,
+    49598,
     "Чита",
     "name",
     "prefix"
    ],
    [
-    49636,
+    49601,
     "Читрал",
     "name",
     "prefix"
    ],
    [
-    32507,
+    32471,
     "читабельний",
     "adj",
     "prefix"
    ],
    [
-    33304,
+    33268,
     "читальний",
     "adj",
     "prefix"
@@ -19099,13 +18065,13 @@
     "prefix"
    ],
    [
-    49634,
+    49599,
     "читати між рядками",
     "verb",
     "prefix"
    ],
    [
-    49635,
+    49600,
     "читати між рядків",
     "verb",
     "prefix"
@@ -19149,31 +18115,31 @@
     "prefix"
    ],
    [
-    31150,
+    31114,
     "читацький",
     "adj",
     "prefix"
    ],
    [
-    49633,
+    49598,
     "Чита",
     "name",
     "prefix"
    ],
    [
-    49636,
+    49601,
     "Читрал",
     "name",
     "prefix"
    ],
    [
-    32507,
+    32471,
     "читабельний",
     "adj",
     "prefix"
    ],
    [
-    33304,
+    33268,
     "читальний",
     "adj",
     "prefix"
@@ -19191,13 +18157,13 @@
     "prefix"
    ],
    [
-    49634,
+    49599,
     "читати між рядками",
     "verb",
     "prefix"
    ],
    [
-    49635,
+    49600,
     "читати між рядків",
     "verb",
     "prefix"
@@ -19229,6 +18195,12 @@
     "latin"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -19237,12 +18209,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -19271,7 +18237,7 @@
     "prefix"
    ],
    [
-    34350,
+    34314,
     "калібрування",
     "noun",
     "prefix"
@@ -19356,6 +18322,12 @@
     "latin"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -19364,12 +18336,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -19398,7 +18364,7 @@
     "prefix"
    ],
    [
-    34350,
+    34314,
     "калібрування",
     "noun",
     "prefix"
@@ -19477,7 +18443,7 @@
   "vesum": false,
   "expect": [
    [
-    31183,
+    31147,
     "небожатко",
     "noun",
     "english_mention"
@@ -19604,7 +18570,7 @@
   "vesum": true,
   "expect": [
    [
-    31183,
+    31147,
     "небожатко",
     "noun",
     "english_mention"
@@ -20106,7 +19072,7 @@
   "expect": [],
   "suggest": [
    [
-    42285,
+    42249,
     "книжечка",
     "noun",
     "typo"
@@ -20118,7 +19084,7 @@
   "vesum": true,
   "expect": [
    [
-    42285,
+    42249,
     "книжечка",
     "noun",
     "form"
@@ -20131,7 +19097,7 @@
   "vesum": false,
   "expect": [
    [
-    46059,
+    46024,
     "походити",
     "verb",
     "word"
@@ -20156,7 +19122,7 @@
   "vesum": true,
   "expect": [
    [
-    46059,
+    46024,
     "походити",
     "verb",
     "word"
@@ -20187,7 +19153,7 @@
   "vesum": true,
   "expect": [
    [
-    40592,
+    40556,
     "дорівнювати",
     "verb",
     "form"
@@ -20226,7 +19192,7 @@
   "expect": [],
   "suggest": [
    [
-    49203,
+    49168,
     "Фрідріх",
     "name",
     "typo"
@@ -20238,7 +19204,7 @@
   "vesum": true,
   "expect": [
    [
-    49203,
+    49168,
     "Фрідріх",
     "name",
     "form"
@@ -20307,7 +19273,7 @@
   "vesum": false,
   "expect": [
    [
-    34101,
+    34065,
     "утворюватися",
     "verb",
     "word"
@@ -20320,7 +19286,7 @@
   "vesum": true,
   "expect": [
    [
-    34101,
+    34065,
     "утворюватися",
     "verb",
     "word"
@@ -20334,7 +19300,7 @@
   "expect": [],
   "suggest": [
    [
-    36781,
+    36745,
     "містерія",
     "noun",
     "typo"
@@ -20346,7 +19312,7 @@
     "typo"
    ],
    [
-    43889,
+    43853,
     "містичка",
     "noun",
     "typo"
@@ -20358,7 +19324,7 @@
   "vesum": true,
   "expect": [
    [
-    35216,
+    35180,
     "міститися",
     "verb",
     "form"
@@ -20473,7 +19439,7 @@
   "vesum": false,
   "expect": [
    [
-    35082,
+    35046,
     "мінеральний",
     "adj",
     "word"
@@ -20486,7 +19452,7 @@
   "vesum": true,
   "expect": [
    [
-    35082,
+    35046,
     "мінеральний",
     "adj",
     "word"
@@ -20500,7 +19466,7 @@
   "expect": [],
   "suggest": [
    [
-    35082,
+    35046,
     "мінеральний",
     "adj",
     "typo"
@@ -20512,7 +19478,7 @@
   "vesum": true,
   "expect": [
    [
-    35082,
+    35046,
     "мінеральний",
     "adj",
     "form"
@@ -20525,7 +19491,7 @@
   "vesum": false,
   "expect": [
    [
-    46059,
+    46024,
     "походити",
     "verb",
     "word"
@@ -20550,7 +19516,7 @@
   "vesum": true,
   "expect": [
    [
-    46059,
+    46024,
     "походити",
     "verb",
     "word"
@@ -20625,25 +19591,25 @@
     "head"
    ],
    [
-    40154,
+    40118,
     "дармовий",
     "adj",
     "prefix"
    ],
    [
-    40155,
+    40119,
     "дармовис",
     "noun",
     "prefix"
    ],
    [
-    40156,
+    40120,
     "дармовіс",
     "noun",
     "prefix"
    ],
    [
-    30516,
+    30480,
     "дармоїд",
     "noun",
     "prefix"
@@ -20678,25 +19644,25 @@
     "head"
    ],
    [
-    40154,
+    40118,
     "дармовий",
     "adj",
     "prefix"
    ],
    [
-    40155,
+    40119,
     "дармовис",
     "noun",
     "prefix"
    ],
    [
-    40156,
+    40120,
     "дармовіс",
     "noun",
     "prefix"
    ],
    [
-    30516,
+    30480,
     "дармоїд",
     "noun",
     "prefix"
@@ -20719,7 +19685,7 @@
   "vesum": false,
   "expect": [
    [
-    33538,
+    33502,
     "ін.",
     "adj",
     "word"
@@ -20732,7 +19698,7 @@
   "vesum": true,
   "expect": [
    [
-    33538,
+    33502,
     "ін.",
     "adj",
     "word"
@@ -20745,7 +19711,7 @@
   "vesum": false,
   "expect": [
    [
-    33538,
+    33502,
     "ін.",
     "adj",
     "word"
@@ -20829,7 +19795,13 @@
     "prefix"
    ],
    [
-    35208,
+    12688,
+    "ін'єкція",
+    "noun",
+    "prefix"
+   ],
+   [
+    35172,
     "інгалятор",
     "noun",
     "prefix"
@@ -20856,12 +19828,6 @@
     13828,
     "індик",
     "noun",
-    "prefix"
-   ],
-   [
-    14154,
-    "інде",
-    "adv",
     "prefix"
    ]
   ],
@@ -20872,7 +19838,7 @@
   "vesum": true,
   "expect": [
    [
-    33538,
+    33502,
     "ін.",
     "adj",
     "word"
@@ -20956,7 +19922,13 @@
     "prefix"
    ],
    [
-    35208,
+    12688,
+    "ін'єкція",
+    "noun",
+    "prefix"
+   ],
+   [
+    35172,
     "інгалятор",
     "noun",
     "prefix"
@@ -20984,12 +19956,6 @@
     "індик",
     "noun",
     "prefix"
-   ],
-   [
-    14154,
-    "інде",
-    "adv",
-    "prefix"
    ]
   ],
   "suggest": []
@@ -20999,7 +19965,7 @@
   "vesum": false,
   "expect": [
    [
-    33539,
+    33503,
     "км",
     "noun",
     "word"
@@ -21017,13 +19983,13 @@
     "prefix"
    ],
    [
-    31771,
+    31735,
     "КМУ",
     "name",
     "prefix"
    ],
    [
-    42280,
+    42244,
     "кмин",
     "noun",
     "prefix"
@@ -21036,7 +20002,7 @@
   "vesum": true,
   "expect": [
    [
-    33539,
+    33503,
     "км",
     "noun",
     "word"
@@ -21054,13 +20020,13 @@
     "prefix"
    ],
    [
-    31771,
+    31735,
     "КМУ",
     "name",
     "prefix"
    ],
    [
-    42280,
+    42244,
     "кмин",
     "noun",
     "prefix"
@@ -21327,7 +20293,7 @@
   "vesum": false,
   "expect": [
    [
-    33568,
+    33532,
     "англ.",
     "adj",
     "word"
@@ -21357,7 +20323,7 @@
     "prefix"
    ],
    [
-    30549,
+    30513,
     "англійською",
     "adv",
     "prefix"
@@ -21369,7 +20335,7 @@
     "prefix"
    ],
    [
-    37204,
+    37168,
     "англіканський",
     "adj",
     "prefix"
@@ -21381,7 +20347,7 @@
     "prefix"
    ],
    [
-    37945,
+    37909,
     "англосакс",
     "noun",
     "prefix"
@@ -21393,7 +20359,7 @@
     "prefix"
    ],
    [
-    37946,
+    37910,
     "англоцентризм",
     "noun",
     "prefix"
@@ -21423,7 +20389,7 @@
     "prefix"
    ],
    [
-    37947,
+    37911,
     "англізуватися",
     "verb",
     "prefix"
@@ -21454,7 +20420,7 @@
   "vesum": true,
   "expect": [
    [
-    33568,
+    33532,
     "англ.",
     "adj",
     "word"
@@ -21484,7 +20450,7 @@
     "prefix"
    ],
    [
-    30549,
+    30513,
     "англійською",
     "adv",
     "prefix"
@@ -21496,7 +20462,7 @@
     "prefix"
    ],
    [
-    37204,
+    37168,
     "англіканський",
     "adj",
     "prefix"
@@ -21508,7 +20474,7 @@
     "prefix"
    ],
    [
-    37945,
+    37909,
     "англосакс",
     "noun",
     "prefix"
@@ -21520,7 +20486,7 @@
     "prefix"
    ],
    [
-    37946,
+    37910,
     "англоцентризм",
     "noun",
     "prefix"
@@ -21550,7 +20516,7 @@
     "prefix"
    ],
    [
-    37947,
+    37911,
     "англізуватися",
     "verb",
     "prefix"
@@ -21875,7 +20841,7 @@
     "word"
    ],
    [
-    44304,
+    44268,
     "немає входу",
     "phrase",
     "prefix"
@@ -21887,7 +20853,7 @@
     "prefix"
    ],
    [
-    44305,
+    44269,
     "немає проблем",
     "intj",
     "prefix"
@@ -21906,7 +20872,7 @@
     "word"
    ],
    [
-    44304,
+    44268,
     "немає входу",
     "phrase",
     "prefix"
@@ -21918,7 +20884,7 @@
     "prefix"
    ],
    [
-    44305,
+    44269,
     "немає проблем",
     "intj",
     "prefix"
@@ -22287,7 +21253,7 @@
   "vesum": false,
   "expect": [
    [
-    49785,
+    49750,
     "шериф",
     "noun",
     "word"
@@ -22300,7 +21266,7 @@
   "vesum": true,
   "expect": [
    [
-    49785,
+    49750,
     "шериф",
     "noun",
     "word"
@@ -22313,7 +21279,7 @@
   "vesum": false,
   "expect": [
    [
-    49785,
+    49750,
     "шериф",
     "noun",
     "latin"
@@ -22326,7 +21292,7 @@
   "vesum": true,
   "expect": [
    [
-    49785,
+    49750,
     "шериф",
     "noun",
     "latin"
@@ -22339,7 +21305,7 @@
   "vesum": false,
   "expect": [
    [
-    49785,
+    49750,
     "шериф",
     "noun",
     "english"
@@ -22352,7 +21318,7 @@
   "vesum": true,
   "expect": [
    [
-    49785,
+    49750,
     "шериф",
     "noun",
     "english"
@@ -22365,7 +21331,7 @@
   "vesum": false,
   "expect": [
    [
-    46303,
+    46268,
     "про всяк випадок",
     "adv",
     "word"
@@ -22378,7 +21344,7 @@
   "vesum": true,
   "expect": [
    [
-    46303,
+    46268,
     "про всяк випадок",
     "adv",
     "word"
@@ -22392,7 +21358,7 @@
   "expect": [],
   "suggest": [
    [
-    40069,
+    40033,
     "гімназія",
     "noun",
     "typo"
@@ -22404,7 +21370,7 @@
   "vesum": true,
   "expect": [
    [
-    40069,
+    40033,
     "гімназія",
     "noun",
     "form"
@@ -22453,7 +21419,7 @@
     "english"
    ],
    [
-    30464,
+    30428,
     "колегія",
     "noun",
     "english"
@@ -22580,7 +21546,7 @@
     "english"
    ],
    [
-    30464,
+    30428,
     "колегія",
     "noun",
     "english"
@@ -22671,13 +21637,13 @@
   "vesum": false,
   "expect": [
    [
-    47858,
+    47823,
     "сорокопуд",
     "noun",
     "english"
    ],
    [
-    50646,
+    50611,
     "жулан",
     "noun",
     "english_mention"
@@ -22690,13 +21656,13 @@
   "vesum": true,
   "expect": [
    [
-    47858,
+    47823,
     "сорокопуд",
     "noun",
     "english"
    ],
    [
-    50646,
+    50611,
     "жулан",
     "noun",
     "english_mention"
@@ -22773,7 +21739,7 @@
   "vesum": false,
   "expect": [
    [
-    49019,
+    48984,
     "уступати",
     "verb",
     "word"
@@ -22786,7 +21752,7 @@
   "vesum": true,
   "expect": [
    [
-    49019,
+    48984,
     "уступати",
     "verb",
     "word"
@@ -22799,7 +21765,7 @@
   "vesum": false,
   "expect": [
    [
-    50780,
+    50745,
     "мурал",
     "noun",
     "word"
@@ -22812,7 +21778,7 @@
   "vesum": true,
   "expect": [
    [
-    50780,
+    50745,
     "мурал",
     "noun",
     "word"
@@ -22825,7 +21791,7 @@
   "vesum": false,
   "expect": [
    [
-    50780,
+    50745,
     "мурал",
     "noun",
     "latin"
@@ -22838,7 +21804,7 @@
   "vesum": true,
   "expect": [
    [
-    50780,
+    50745,
     "мурал",
     "noun",
     "latin"
@@ -22851,7 +21817,7 @@
   "vesum": false,
   "expect": [
    [
-    50784,
+    50749,
     "набакир",
     "adv",
     "word"
@@ -22864,7 +21830,7 @@
   "vesum": true,
   "expect": [
    [
-    50784,
+    50749,
     "набакир",
     "adv",
     "word"
@@ -22889,12 +21855,6 @@
     "prefix"
    ],
    [
-    11721,
-    "Мурашко",
-    "name",
-    "prefix"
-   ],
-   [
     1803,
     "мураха",
     "noun",
@@ -22907,13 +21867,19 @@
     "prefix"
    ],
    [
-    43776,
+    11721,
+    "Мурашко",
+    "name",
+    "prefix"
+   ],
+   [
+    43740,
     "мурава",
     "noun",
     "prefix"
    ],
    [
-    50780,
+    50745,
     "мурал",
     "noun",
     "prefix"
@@ -22958,12 +21924,6 @@
     "prefix"
    ],
    [
-    11721,
-    "Мурашко",
-    "name",
-    "prefix"
-   ],
-   [
     1803,
     "мураха",
     "noun",
@@ -22976,13 +21936,19 @@
     "prefix"
    ],
    [
-    43776,
+    11721,
+    "Мурашко",
+    "name",
+    "prefix"
+   ],
+   [
+    43740,
     "мурава",
     "noun",
     "prefix"
    ],
    [
-    50780,
+    50745,
     "мурал",
     "noun",
     "prefix"
@@ -23095,7 +22061,7 @@
   "vesum": true,
   "expect": [
    [
-    46266,
+    46231,
     "присуд",
     "noun",
     "form"
@@ -23165,7 +22131,7 @@
   "vesum": true,
   "expect": [
    [
-    35991,
+    35955,
     "шоковий",
     "adj",
     "form"
@@ -23209,7 +22175,7 @@
     "form"
    ],
    [
-    42669,
+    42633,
     "Кришана",
     "name",
     "prefix"
@@ -23245,7 +22211,7 @@
     "form"
    ],
    [
-    42669,
+    42633,
     "Кришана",
     "name",
     "prefix"
@@ -23599,15 +22565,15 @@
   ],
   "suggest": [
    [
-    835,
-    "Київ",
-    "name",
-    "sound"
-   ],
-   [
     2643,
     "кий",
     "noun",
+    "sound"
+   ],
+   [
+    835,
+    "Київ",
+    "name",
     "sound"
    ],
    [
@@ -23643,15 +22609,15 @@
   ],
   "suggest": [
    [
-    835,
-    "Київ",
-    "name",
-    "sound"
-   ],
-   [
     2643,
     "кий",
     "noun",
+    "sound"
+   ],
+   [
+    835,
+    "Київ",
+    "name",
     "sound"
    ],
    [
@@ -23986,7 +22952,7 @@
     "typo"
    ],
    [
-    45347,
+    45312,
     "первень",
     "noun",
     "typo"
@@ -24017,7 +22983,7 @@
     "typo"
    ],
    [
-    45347,
+    45312,
     "первень",
     "noun",
     "typo"
@@ -24060,7 +23026,7 @@
     "typo"
    ],
    [
-    46298,
+    46263,
     "приют",
     "noun",
     "typo"
@@ -24097,7 +23063,7 @@
     "typo"
    ],
    [
-    46298,
+    46263,
     "приют",
     "noun",
     "typo"
@@ -24921,12 +23887,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     8262,
     "росіянин",
     "noun",
@@ -24939,15 +23899,15 @@
     "english_mention"
    ],
    [
-    2688,
-    "кіт",
-    "noun",
+    24402,
+    "Боб",
+    "name",
     "english_mention"
    ],
    [
-    7366,
-    "Ян",
-    "name",
+    2688,
+    "кіт",
+    "noun",
     "english_mention"
    ],
    [
@@ -24960,6 +23920,12 @@
     728,
     "студент",
     "noun",
+    "english_mention"
+   ],
+   [
+    5108,
+    "Віктор",
+    "name",
     "english_mention"
    ]
   ],
@@ -25079,12 +24045,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     8262,
     "росіянин",
     "noun",
@@ -25097,15 +24057,15 @@
     "english_mention"
    ],
    [
-    2688,
-    "кіт",
-    "noun",
+    24402,
+    "Боб",
+    "name",
     "english_mention"
    ],
    [
-    7366,
-    "Ян",
-    "name",
+    2688,
+    "кіт",
+    "noun",
     "english_mention"
    ],
    [
@@ -25118,6 +24078,12 @@
     728,
     "студент",
     "noun",
+    "english_mention"
+   ],
+   [
+    5108,
+    "Віктор",
+    "name",
     "english_mention"
    ]
   ],
@@ -25177,7 +24143,7 @@
     "latin"
    ],
    [
-    34055,
+    34019,
     "паче",
     "adv",
     "english"
@@ -25186,12 +24152,6 @@
     16620,
     "черговий",
     "adj",
-    "english"
-   ],
-   [
-    30185,
-    "šče",
-    "adv",
     "english"
    ],
    [
@@ -25275,6 +24235,12 @@
    [
     21923,
     "підніматися",
+    "verb",
+    "english_mention"
+   ],
+   [
+    25747,
+    "розійтися",
     "verb",
     "english_mention"
    ]
@@ -25318,7 +24284,7 @@
     "latin"
    ],
    [
-    34055,
+    34019,
     "паче",
     "adv",
     "english"
@@ -25327,12 +24293,6 @@
     16620,
     "черговий",
     "adj",
-    "english"
-   ],
-   [
-    30185,
-    "šče",
-    "adv",
     "english"
    ],
    [
@@ -25418,6 +24378,12 @@
     "підніматися",
     "verb",
     "english_mention"
+   ],
+   [
+    25747,
+    "розійтися",
+    "verb",
+    "english_mention"
    ]
   ],
   "suggest": [],
@@ -25459,12 +24425,6 @@
     "latin"
    ],
    [
-    9577,
-    "Соня",
-    "name",
-    "latin_form"
-   ],
-   [
     4750,
     "соня",
     "noun",
@@ -25474,6 +24434,12 @@
     4751,
     "соня",
     "noun",
+    "latin_form"
+   ],
+   [
+    9577,
+    "Соня",
+    "name",
     "latin_form"
    ],
    [
@@ -25501,7 +24467,7 @@
     "english_mention"
    ],
    [
-    32535,
+    32499,
     "одинак",
     "noun",
     "english_mention"
@@ -25525,7 +24491,7 @@
     "english_mention"
    ],
    [
-    30584,
+    30548,
     "Тимофіїч",
     "name",
     "english_mention"
@@ -25564,25 +24530,6 @@
   "suggest": [],
   "forms": [
    [
-    9577,
-    [
-     [
-      "Сонь",
-      [
-       "genitive",
-       "plural"
-      ]
-     ],
-     [
-      "Сонь",
-      [
-       "accusative",
-       "plural"
-      ]
-     ]
-    ]
-   ],
-   [
     4750,
     [
      [
@@ -25613,6 +24560,25 @@
      ],
      [
       "сонь",
+      [
+       "accusative",
+       "plural"
+      ]
+     ]
+    ]
+   ],
+   [
+    9577,
+    [
+     [
+      "Сонь",
+      [
+       "genitive",
+       "plural"
+      ]
+     ],
+     [
+      "Сонь",
       [
        "accusative",
        "plural"
@@ -25645,12 +24611,6 @@
     "latin"
    ],
    [
-    9577,
-    "Соня",
-    "name",
-    "latin_form"
-   ],
-   [
     4750,
     "соня",
     "noun",
@@ -25660,6 +24620,12 @@
     4751,
     "соня",
     "noun",
+    "latin_form"
+   ],
+   [
+    9577,
+    "Соня",
+    "name",
     "latin_form"
    ],
    [
@@ -25687,7 +24653,7 @@
     "english_mention"
    ],
    [
-    32535,
+    32499,
     "одинак",
     "noun",
     "english_mention"
@@ -25711,7 +24677,7 @@
     "english_mention"
    ],
    [
-    30584,
+    30548,
     "Тимофіїч",
     "name",
     "english_mention"
@@ -25750,25 +24716,6 @@
   "suggest": [],
   "forms": [
    [
-    9577,
-    [
-     [
-      "Сонь",
-      [
-       "genitive",
-       "plural"
-      ]
-     ],
-     [
-      "Сонь",
-      [
-       "accusative",
-       "plural"
-      ]
-     ]
-    ]
-   ],
-   [
     4750,
     [
      [
@@ -25805,6 +24752,25 @@
       ]
      ]
     ]
+   ],
+   [
+    9577,
+    [
+     [
+      "Сонь",
+      [
+       "genitive",
+       "plural"
+      ]
+     ],
+     [
+      "Сонь",
+      [
+       "accusative",
+       "plural"
+      ]
+     ]
+    ]
    ]
   ]
  },
@@ -26083,13 +25049,13 @@
   "vesum": false,
   "expect": [
    [
-    34986,
+    34950,
     "неохота",
     "noun",
     "english_mention"
    ],
    [
-    34557,
+    34521,
     "рипатися",
     "verb",
     "english_mention"
@@ -26101,19 +25067,19 @@
     "english_mention"
    ],
    [
-    40157,
+    40121,
     "дарованому коневі в зуби не дивляться",
     "proverb",
     "english_mention"
    ],
    [
-    43519,
+    43483,
     "мені байдуже",
     "phrase",
     "english_mention"
    ],
    [
-    43522,
+    43486,
     "мені однаково",
     "phrase",
     "english_mention"
@@ -26125,31 +25091,31 @@
     "english_mention"
    ],
    [
-    44173,
+    44137,
     "не зламано - не ладнай",
     "proverb",
     "english_mention"
    ],
    [
-    44174,
+    44138,
     "не змінюйте переможну команду",
     "proverb",
     "english_mention"
    ],
    [
-    44178,
+    44142,
     "не лізь поперед батька в пекло",
     "proverb",
     "english_mention"
    ],
    [
-    44190,
+    44154,
     "не хвали день до вечора",
     "proverb",
     "english_mention"
    ],
    [
-    44191,
+    44155,
     "не хвилюйся",
     "phrase",
     "english_mention"
@@ -26167,37 +25133,37 @@
     "english_mention"
    ],
    [
-    50009,
+    49974,
     "я не розмовляю англійською",
     "phrase",
     "english_mention"
    ],
    [
-    50010,
+    49975,
     "я не розмовляю українською",
     "phrase",
     "english_mention"
    ],
    [
-    50011,
+    49976,
     "я не розумію",
     "phrase",
     "english_mention"
    ],
    [
-    50012,
+    49977,
     "я не хочу про це говорити",
     "phrase",
     "english_mention"
    ],
    [
-    50013,
+    49978,
     "я не їм м'яса",
     "phrase",
     "english_mention"
    ],
    [
-    50014,
+    49979,
     "я не їм свинину",
     "phrase",
     "english_mention"
@@ -26210,13 +25176,13 @@
   "vesum": true,
   "expect": [
    [
-    34986,
+    34950,
     "неохота",
     "noun",
     "english_mention"
    ],
    [
-    34557,
+    34521,
     "рипатися",
     "verb",
     "english_mention"
@@ -26228,19 +25194,19 @@
     "english_mention"
    ],
    [
-    40157,
+    40121,
     "дарованому коневі в зуби не дивляться",
     "proverb",
     "english_mention"
    ],
    [
-    43519,
+    43483,
     "мені байдуже",
     "phrase",
     "english_mention"
    ],
    [
-    43522,
+    43486,
     "мені однаково",
     "phrase",
     "english_mention"
@@ -26252,31 +25218,31 @@
     "english_mention"
    ],
    [
-    44173,
+    44137,
     "не зламано - не ладнай",
     "proverb",
     "english_mention"
    ],
    [
-    44174,
+    44138,
     "не змінюйте переможну команду",
     "proverb",
     "english_mention"
    ],
    [
-    44178,
+    44142,
     "не лізь поперед батька в пекло",
     "proverb",
     "english_mention"
    ],
    [
-    44190,
+    44154,
     "не хвали день до вечора",
     "proverb",
     "english_mention"
    ],
    [
-    44191,
+    44155,
     "не хвилюйся",
     "phrase",
     "english_mention"
@@ -26294,37 +25260,37 @@
     "english_mention"
    ],
    [
-    50009,
+    49974,
     "я не розмовляю англійською",
     "phrase",
     "english_mention"
    ],
    [
-    50010,
+    49975,
     "я не розмовляю українською",
     "phrase",
     "english_mention"
    ],
    [
-    50011,
+    49976,
     "я не розумію",
     "phrase",
     "english_mention"
    ],
    [
-    50012,
+    49977,
     "я не хочу про це говорити",
     "phrase",
     "english_mention"
    ],
    [
-    50013,
+    49978,
     "я не їм м'яса",
     "phrase",
     "english_mention"
    ],
    [
-    50014,
+    49979,
     "я не їм свинину",
     "phrase",
     "english_mention"
@@ -26493,7 +25459,7 @@
     "latin_form"
    ],
    [
-    33204,
+    33168,
     "руків'я",
     "noun",
     "prefix"
@@ -26547,7 +25513,7 @@
     "latin_form"
    ],
    [
-    33204,
+    33168,
     "руків'я",
     "noun",
     "prefix"

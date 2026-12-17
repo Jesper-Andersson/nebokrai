@@ -74,5 +74,6 @@ test('the table from the dictionary', { skip }, async () => {
 	assert.ok(m500 < m1000 && m1000 < m2000 && m2000 < m5000 && m5000 < 1);
 	assert.ok(m1000 > 0.75 && m1000 < 0.9, `1,000 words cover ${m1000}`);
 	const bytes = Buffer.byteLength(JSON.stringify(table));
-	assert.ok(bytes < 300_000, `${bytes} bytes`);
+	// 299 KB before words spelled with an apostrophe were ranked (December 2026), 303 KB after
+	assert.ok(bytes < 320_000, `${bytes} bytes`);
 });

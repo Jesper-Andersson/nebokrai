@@ -1,0 +1,14 @@
+# Corrections to English Wiktionary's meanings, applied whenever nebokrai.db is built
+# (import_wiktionary.py, gloss_corrections()).
+#
+# One line per correction, five columns separated by tabs:
+#   word     the entry's spelling without stress marks
+#   pos      its part of speech as the database has it (noun, verb, adj, ...)
+#   wrong    the text as the extract has it, matched exactly within one meaning
+#   right    what it becomes
+#   source   who found it, and when
+#
+# Keep each one small, so that it still matches when Wiktionary edits the rest of
+# the meaning, and fix the page on Wiktionary too: once the extract has the fix,
+# the row matches nothing and can go. Lines starting with # are comments.
+поперек	noun	wait, loins	waist, loins	Nebokrai review, 2026-12-17

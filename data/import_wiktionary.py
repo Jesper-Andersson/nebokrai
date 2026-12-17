@@ -185,6 +185,32 @@ def plain(text):
     return APOSTROPHES.sub("'", text)
 
 
+def wiktionary_text(text):
+    """A spelling as Wiktionary's extract gives it, with its slips put right.
+
+    When the stress falls on the last letter after an apostrophe or in a phrase,
+    the extract puts a space before the stress mark: "ім'я ́", "все одно ́",
+    "хай живе ́!" for ім'я́, все одно́, хай живе́! The mark belongs to the
+    letter before the space.
+    """
+    return re.sub(r"\s+(?=" + STRESS + ")", "", unicodedata.normalize("NFC", text))
+
+
+CYRILLIC = re.compile("[\u0400-\u04FF]")
+LATIN = re.compile("[A-Za-z\u00C0-\u024F]")
+
+
+def latin_only(text):
+    """True for a spelling in the Latin alphabet alone: voný, dva, Pôlšča.
+
+    English Wiktionary files Podlachian (a West Polesian speech of Poland,
+    written in Latin letters) under Ukrainian, and lists Latin spellings of
+    Ukrainian words among their alternative forms. Neither is a Ukrainian
+    spelling a learner can use.
+    """
+    return bool(LATIN.search(text)) and not CYRILLIC.search(text)
+
+
 def national_translit(word):
     """калина -> kalyna (official Ukrainian romanisation)."""
     out = []
@@ -832,7 +858,7 @@ def related_words(source, sense_n):
         for item in source.get(field) or []:
             # A few come with their romanisation attached, "мольфар (molʹfar)", or
             # with a gender or aspect mark in Latin letters: "не́бо n", "сі́яти impf"
-            word = re.sub(r"\s*\([^)]*\)$", "", unicodedata.normalize("NFC", (item.get("word") or "").strip()))
+            word = re.sub(r"\s*\([^)]*\)$", "", wiktionary_text((item.get("word") or "").strip()))
             word = re.sub(r"(?:\s+[A-Za-z.:-]+)+$", "", word)
             if not TOKEN.search(word):  # a note or a Latin-letter term, not a Ukrainian word
                 continue
@@ -930,6 +956,71 @@ def ukrainian_counts(folder):
     return counts
 
 
+def rejoin_apostrophes(counts, keys, words, reference=None, corpus=None, rounds=60):
+    """Count the words the frequency list split at the apostrophe.
+
+    FrequencyWords cuts a word at every apostrophe and counts the pieces as
+    words: п'ять is in the list as "п" and "ять", пам'ять as "пам" and "ять",
+    сім'я as "сім" and "я". Only a backtick survives (п`ять, 5 times against
+    388 for "ять"'s share). Each spelling with an apostrophe must have been
+    counted once under each of its pieces, so this sets the pieces against
+    each other: a piece that belongs to one word alone, "ясо" of м'ясо, gives
+    that word's count, and a shared one, "п" of п'ять, п'ю and п'ятниця, or
+    "ять" of п'ять and пам'ять, is shared out by how often each word occurs in
+    `reference` (a clean Ukrainian corpus) until every piece adds up
+    (proportional fitting). A piece that is also a word of its own keeps what
+    the apostrophe words leave of it: "сім" (seven) and "я" (I) lose what
+    belonged to сім'я.
+
+    The spelling with the apostrophe left out is no help: "пять", "память" and
+    "мясо" are Russian, while "компютер" (2) and "сімя" (1) show that
+    Ukrainian text seldom drops it.
+
+    counts: spelling -> count in the list; keys: spellings with an apostrophe;
+    words: every spelling that is a word or form in the dictionary.
+    Returns (joined, kept): apostrophe spelling -> estimated count, and piece ->
+    the count it keeps for itself.
+    """
+    ref_total = sum(reference.values()) if reference else 0
+
+    def prior(key, smooth):
+        if not ref_total:
+            return smooth
+        return (reference.get(key, 0) + smooth) / ref_total * corpus
+
+    pieces = {}
+    for key in keys:
+        if " " not in key:
+            found = collections.Counter(p for p in key.split("'") if p)
+            if found:
+                pieces[key] = found
+    claims = collections.defaultdict(list)  # piece -> [(apostrophe spelling, times in it)]
+    for key, found in pieces.items():
+        for piece, times in found.items():
+            claims[piece].append((key, times))
+    joined = {key: prior(key, 0.5) for key in pieces}
+    # A piece that is no word of its own ("ясо", "п") seldom stands alone
+    alone = {piece: prior(piece, 0.5 if piece in words else 0.01) for piece in claims}
+    for _ in range(rounds):
+        scale = {}
+        for piece, owners in claims.items():
+            expected = alone[piece] + sum(joined[k] * t for k, t in owners)
+            scale[piece] = counts.get(piece, 0) / expected if expected else 0.0
+        for key, found in pieces.items():
+            joined[key] *= min(scale[p] for p in found)  # a word needs every one of its pieces
+        for piece in claims:
+            alone[piece] *= scale[piece]
+    for _ in range(5):  # never give out more of a piece than the list holds
+        for piece, owners in claims.items():
+            used, have = sum(joined[k] * t for k, t in owners), counts.get(piece, 0)
+            if used > have:
+                for key, _ in owners:
+                    joined[key] *= have / used
+    kept = {piece: max(0.0, counts.get(piece, 0) - sum(joined[k] * t for k, t in owners))
+            for piece, owners in claims.items()}
+    return joined, kept
+
+
 def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4, unranked: "set | frozenset" = frozenset()):
     """Rank entries by how often any of their forms occurs in the frequency list.
 
@@ -957,6 +1048,15 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
         if len(parts) == 2 and parts[1].isdigit():
             lines.append((plain(parts[0]), int(parts[1])))
     corpus = sum(c for _, c in lines)
+    # Put the words split at the apostrophe back together (rejoin_apostrophes):
+    # each piece keeps its share of what it had, and each spelling with an
+    # apostrophe comes in as a line of its own.
+    counts = collections.Counter()
+    for key, count in lines:
+        counts[key] += count
+    joined, kept = rejoin_apostrophes(counts, [k for k in index if "'" in k], set(index), reference, corpus)
+    lines = [(key, count * kept[key] / counts[key] if counts[key] and key in kept else count) for key, count in lines]
+    lines += [(key, count) for key, count in joined.items() if count >= 0.5]
     ref_total = sum(reference.values()) if reference else 0
     lemmas = collections.defaultdict(set)
     for key, eid in db.execute("SELECT key, entry_id FROM search_keys WHERE kind='word'"):
@@ -983,7 +1083,8 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
                     for rank, (eid, c) in enumerate(ranked, 1)])
     return dict(freq_entries_ranked=len(ranked),
                 freq_corpus_coverage=round(matched / corpus, 3),
-                freq_spellings_capped=capped)
+                freq_spellings_capped=capped,
+                freq_apostrophe_spellings=sum(1 for c in joined.values() if c >= 0.5))
 
 
 # English words that tell nothing about which meaning a translation has: they
@@ -1162,6 +1263,31 @@ CASE_SHORT = {"genitive": "gen", "dative": "dat", "accusative": "acc", "instrume
 CASES = {"nominative", "genitive", "dative", "accusative", "instrumental", "locative", "vocative"}
 # A point with fewer sentences than this is not offered: the same few would come round too soon.
 CLOZE_MIN = 20
+
+
+GLOSS_CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gloss-corrections.tsv")
+
+
+def gloss_corrections(path=GLOSS_CORRECTIONS):
+    """The hand-written corrections to Wiktionary's meanings: (word, pos) -> [(wrong, right)].
+
+    Wiktionary's text is fixed here rather than in the database, which every
+    build makes again: по́перек "wait, loins" becomes "waist, loins". A row
+    whose wrong text the extract no longer has changes nothing, and the build
+    counts how many did (`glosses_corrected` in meta.stats).
+    """
+    fixes = collections.defaultdict(list)
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 5 or not all(cols[:4]):
+                raise ValueError(f"{path}:{n}: want word, pos, wrong, right and source, tab-separated")
+            word, pos, wrong, right, _source = cols
+            fixes[(word, pos)].append((wrong, right))
+    return fixes
 
 
 CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tatoeba-corrections.tsv")
@@ -1977,7 +2103,8 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
                      "DROP TABLE IF EXISTS meta; DROP TABLE IF EXISTS entries;")
     db.executescript(SCHEMA + CLOZE_SCHEMA)
     stats = dict(lines=0, skipped_form_of=0, kept_form_of=0, entries=0, senses=0, forms=0,
-                 with_table=0, with_audio=0, with_examples=0)
+                 with_table=0, with_audio=0, with_examples=0, latin_script_skipped=0, glosses_corrected=0)
+    gloss_fixes = gloss_corrections()
     kept_kinds = collections.Counter()
     kept_links = []  # (entry id, plain spelling of the word its page points at)
 
@@ -1995,18 +2122,27 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
         word = e["word"]
         forms = e.get("forms") or []
         canonical = next((f for f in forms if "canonical" in f.get("tags", [])), None)
-        headword = unicodedata.normalize("NFC", canonical["form"]) if canonical else word
+        headword = wiktionary_text(canonical["form"]) if canonical else word
+        # A gender and animacy can stick to it as well: "голуб'я ́ n animal"
+        bare = re.sub(r"(?:\s+[A-Za-z\[\]]+)+$", "", headword)
+        if bare != headword and plain(bare) == plain(word):
+            headword = bare
+        if latin_only(headword) and e["pos"] not in NOT_VOCABULARY:
+            stats["latin_script_skipped"] += 1  # Podlachian: voný, ja nazyvájusie
+            continue
         tags = [t for t in (canonical or {}).get("tags", []) if t != "canonical"]
         roman = next((f["form"] for f in forms if "romanization" in f.get("tags", [])), None)
 
         # Key forms from the headword line (genitive, aspect partner, ...).
         head_forms = [
-            {"form": unicodedata.normalize("NFC", f["form"]),
+            {"form": wiktionary_text(f["form"]),
              "tags": [t for t in f.get("tags", []) if t not in NOISE_TAGS]}
             for f in forms
             if f.get("source") != "declension" and f.get("source") != "conjugation"
             and f is not canonical
             and not (set(f.get("tags", [])) & SKIP_FORM_TAGS)
+            # "also dva": a Latin spelling, not another Ukrainian one
+            and not ("alternative" in f.get("tags", []) and latin_only(f["form"]))
         ]
 
         # Wiktionary files a participle under its verb's part of speech, but it
@@ -2043,6 +2179,10 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             gloss = "; ".join(s.get("glosses") or [])
             if not gloss:
                 continue
+            for wrong, right in gloss_fixes.get((word, e["pos"]), ()):
+                if wrong in gloss:
+                    gloss = gloss.replace(wrong, right)
+                    stats["glosses_corrected"] += 1
             n += 1
             indexed = gloss
             if names_a_word:

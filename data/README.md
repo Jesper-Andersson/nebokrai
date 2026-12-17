@@ -35,15 +35,15 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 
 ## Tables
 
-| Table | One row per | Rows (Nov 2026) |
+| Table | One row per | Rows (Dec 2026) |
 |---|---|---|
-| `entries` | dictionary word + part of speech | 51,114 |
-| `senses` | English meaning of an entry | 70,828 |
+| `entries` | dictionary word + part of speech | 51,079 |
+| `senses` | English meaning of an entry | 70,789 |
 | `forms` | inflected form (declension / conjugation cell) | 573,324 |
 | `relations` | other word an entry names: synonym, antonym, derived or related | 88,007 |
-| `examples` | Tatoeba sentence with English translation | 26,926 |
+| `examples` | Tatoeba sentence with English translation | 26,920 |
 | `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,549 |
-| `search_keys` | normalised lookup key pointing at an entry | 1,844,061 |
+| `search_keys` | normalised lookup key pointing at an entry | 1,843,621 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 29 |
 | `text_pages` | page of a story: its English and its recording | 368 |
@@ -239,6 +239,29 @@ report draws on VESUM, so it must not be committed or loaded anywhere, and
 A word in the head line of another entry keeps its `head` key beside an entry
 from the tables: `походити` finds both its own entry and ходити, which names it.
 
+## Slips in Wiktionary's text
+
+The importer puts right three kinds of slip in the extract:
+
+- **A space before the stress mark.** Where the stress falls on the last
+  letter after an apostrophe or in a phrase, the extract writes `ім'я ́`,
+  `все одно ́`, `хай живе ́!`. `wiktionary_text` puts the mark back on its
+  letter in headwords, head-line forms and related words (32 headwords in
+  December 2026; the tables of forms never had it). A headword with a gender
+  stuck to it, `голуб'я ́ n animal`, loses the gender too.
+- **The Latin alphabet.** English Wiktionary files Podlachian, a West
+  Polesian speech of Poland written in Latin letters, under Ukrainian
+  (`voný`, `ja nazyvájusie`, `déveť`), and lists Latin spellings among the
+  alternative forms of Ukrainian words ("also dva" under два). An entry
+  whose headword has Latin letters and no Cyrillic one is left out (36 in
+  December 2026), unless it is a letter or a symbol (`Z`), and so is an
+  alternative form written in Latin letters alone.
+- **Typing slips in a meaning.** `data/gloss-corrections.tsv` holds them, one
+  per line: the word, its part of speech, the wrong text and the right one
+  (по́перек "wait, loins" becomes "waist, loins"). Fix the page on
+  Wiktionary as well; once the extract has the fix, the row matches nothing
+  and can go. `glosses_corrected` in `meta.stats` counts the rows that matched.
+
 ## Usage labels in the gloss text, and highly offensive words
 
 wiktextract turns most of Wiktionary's usage labels into sense tags, but leaves
@@ -293,7 +316,8 @@ it draws a page, so the answer cannot go stale.
 
 ## Frequency ranking
 
-`entries.freq_rank` is 1 for the most common word. 21,095 entries are ranked;
+`entries.freq_rank` is 1 for the most common word. 24,372 entries are ranked
+(December 2026);
 the entries from translation tables never are.
 
 The counts come from FrequencyWords, which counts spellings in film subtitles.
@@ -305,6 +329,21 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
 - **Russian in the subtitles.** About a third of the list is Russian. Tatoeba's
   Ukrainian sentences act as a clean reference: a spelling may count for at
   most 20 times its relative frequency there.
+- **Words spelled with an apostrophe.** FrequencyWords cuts a word at the
+  apostrophe and counts the pieces as words: п'ять is in the list as "п" and
+  "ять", сім'я as "сім" and "я"; only a backtick survives (`п`ять`, 5 times).
+  `rejoin_apostrophes` sets the pieces against each other: a piece that
+  belongs to one word alone ("ясо" of м'ясо) gives that word's count, and a
+  shared one ("п" of п'ять, п'ю and п'ятниця) is shared out by the words'
+  Tatoeba counts until every piece adds up. A piece that is a word of its own
+  keeps the rest, so сім (seven) and я no longer carry сім'я. The spelling
+  with the apostrophe dropped is not used: "пять", "память" and "мясо" are
+  Russian. Before this, 728 of the 758 entries spelled with an apostrophe had
+  no rank and п'ять stood at 14,040; it is now 491. Tested by cutting 2,400
+  words without an apostrophe in two the same way and putting them back:
+  half came within 2% of their real count, 84% within a factor of two, and
+  where both pieces were also other words, half within a factor of 1.6.
+  Ranking by the Tatoeba counts alone came within a factor of two for 27%.
 
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities

@@ -1281,7 +1281,7 @@ Response `200`:
   million included, though they are left out of the lists.
 
 Names, capitalised spellings and what is not a word (letters, signs, affixes)
-are left out of both sides. About 11,600 words, 270 KB, 63 KB compressed.
+are left out of both sides. About 13,000 words, 300 KB, 70 KB compressed (December 2026).
 
 ### Placement test
 

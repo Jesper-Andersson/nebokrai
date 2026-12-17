@@ -32,6 +32,16 @@ export interface Tip {
 
 const example = (uk: string, en: string, word: string): TipExample => ({ uk, en, word });
 
+/**
+ * Put after a point's id in what /api/practice is asked for: its easiest
+ * sentences (gaps.ts, `drawRound`), for a rule just met with its tip.
+ */
+export const EASY_MARK = ':easy';
+
+/** The points of a round as they are asked for: those with a tip and no card yet are asked easy. */
+export const askEasy = (points: readonly string[], known: (point: string) => boolean): string[] =>
+	points.map((point) => (TIPS[point] && !known(point) ? point + EASY_MARK : point));
+
 /** The lessons on trial: every rule of theirs has a tip. */
 export const TIP_LESSONS: readonly string[] = ['where', 'for-about', 'gov-dat'];
 

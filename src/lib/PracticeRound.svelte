@@ -22,6 +22,7 @@
 	import { askWhere, gradePoint, planRound, planWeak, split, type Gap, type Outcome } from '#lib/practice/round.ts';
 	import { introPath, lessonName, lessonOfPoint } from '#lib/practice/intros.ts';
 	import { introduces } from '#lib/practice/rules.ts';
+	import { askEasy } from '#lib/practice/tips.ts';
 	import { whereAnswer } from '#lib/practice/where.ts';
 	import type { ReviewCard } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -74,7 +75,9 @@
 		const mine = ++asked;
 		try {
 			// Some sentences of у, на and під rules already met are asked as де? or куди?
-			const res = await fetch(`/api/practice?points=${askWhere(plan, review.cards, Math.random).join(',')}`);
+			// and those of a rule met now with a tip are easy ones
+			const names = askEasy(askWhere(plan, review.cards, Math.random), (point) => review.cards.has(cardKey(point)));
+			const res = await fetch(`/api/practice?points=${names.join(',')}`);
 			if (!res.ok) throw new Error(String(res.status));
 			const found: Gap[] = (await res.json()).gaps;
 			if (mine !== asked) return;

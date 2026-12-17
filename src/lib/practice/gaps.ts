@@ -8,12 +8,13 @@
 import type { Db } from '../search/db.ts';
 import { plain } from '../search/normalize.ts';
 import { withAdapted, withColumn } from '../search/word.ts';
-import { easeOf } from './ease.ts';
-import { CANDIDATES, examplesOf, type Example } from './intros.ts';
+import { byKey, easeKey, easeOf } from './ease.ts';
+import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
 import type { PointCase } from './points.ts';
 import type { Gap, Random } from './round.ts';
 import { ROLES_POINT, drawRoles, isRolesPoint, rolesCount, rolesGap, type RolesDraw } from './roles.ts';
+import { EASY_MARK } from './tips.ts';
 import { WHERE, WHERE_MARK, isWherePoint, partnerOf } from './where.ts';
 
 /** The most sentences one request may ask for: two rounds. */
@@ -363,6 +364,68 @@ function ownRow(forms: FormRow[], own: string, wanted: PointCase): FormRow[] {
 	const row = (tags: string[]) => tags.filter((tag) => !CASE_TAGS.has(tag)).sort().join(' ');
 	const wantedRow = row(answer.tags);
 	return parsed.filter(({ tags }) => row(tags) === wantedRow).map(({ form }) => form);
+}
+
+/** The most rules of one round drawn easy: a lesson's, at most. Each costs EASY_DRAWN sentences read. */
+const MAX_EASY = 6;
+const EASY_DRAWN = 2 * MAX_GAPS;
+
+/**
+ * The sentences of a round, one for each of `points` in their order, as
+ * drawGaps draws them, but for a point named with `:easy` (`u-loc:easy`): a
+ * rule just met with a tip (tips.ts), whose sentences are the easiest of
+ * EASY_DRAWN, the easiest first. After "Мама в магазині" a beginner was asked
+ * of malnutrition in Niger. They are about nouns in the singular whose ending
+ * changes, as the tip says it does: not їм (вони), nor про фільм.
+ */
+export async function drawRound(db: Db, points: readonly string[], random: Random): Promise<Gap[]> {
+	const asked = points.slice(0, MAX_GAPS);
+	const bare = (point: string) => (point.endsWith(EASY_MARK) ? point.slice(0, -EASY_MARK.length) : point);
+	const easy = [...new Set(asked.filter((point) => point !== bare(point)).map(bare))].slice(0, MAX_EASY);
+	const wanted = (point: string) => point !== bare(point) && easy.includes(bare(point));
+	const pools = new Map(await Promise.all(easy.map(async (point): Promise<[string, Gap[]]> => [point, await easiest(db, point, random)])));
+
+	// Should an easy rule run out of sentences, the rest are drawn as any other's
+	const left = new Map([...pools].map(([point, pool]) => [point, pool.length]));
+	const picked = asked.map((point) => {
+		const n = wanted(point) ? (left.get(bare(point)) ?? 0) : 0;
+		if (!n) return null;
+		left.set(bare(point), n - 1);
+		return pools.get(bare(point))!.shift()!;
+	});
+	const others = await drawGaps(db, asked.filter((_, i) => !picked[i]).map(bare), random);
+	const out: Gap[] = [];
+	for (const [i, point] of asked.entries()) {
+		const name = bare(point).replace(WHERE_MARK, '');
+		const at = others.findIndex((gap) => gap.point === name);
+		const gap = picked[i] ?? (at < 0 ? undefined : others.splice(at, 1)[0]);
+		if (gap) out.push(gap);
+	}
+	return out;
+}
+
+/**
+ * A point's sentences of EASY_DRAWN drawn, the easiest first: those about
+ * nouns in the singular whose ending changes, each about another noun, then
+ * whatever else was drawn, for a pattern that has few of them.
+ */
+async function easiest(db: Db, point: string, random: Random): Promise<Gap[]> {
+	const drawn = new Map<string, Gap>();
+	for (let n = 0; n < EASY_DRAWN; n += MAX_GAPS) {
+		for (const gap of await drawGaps(db, Array<string>(MAX_GAPS).fill(point), random)) drawn.set(gap.uk, gap);
+	}
+	const ease = await easeOf(db, [...drawn.values()]);
+	const sorted = [...drawn.values()]
+		.map((gap) => ({ gap, key: easeKey(ease.get(gap.uk)!, gap.tatoeba_id === 0) }))
+		.sort((a, b) => byKey(a.key, b.key))
+		.map(({ gap }) => gap);
+	const nouns = new Set<string>();
+	const first = sorted.filter((gap) => {
+		const cut = endingStart(gap.answer, gap.word);
+		if (gap.number !== 'singular' || cut < 2 || cut >= gap.answer.length || nouns.has(gap.word)) return false;
+		return nouns.add(gap.word);
+	});
+	return [...first, ...sorted.filter((gap) => !first.includes(gap))];
 }
 
 /**

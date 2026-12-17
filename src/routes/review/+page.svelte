@@ -52,12 +52,13 @@
 		newWords, reviewEstimate, reviewWords, wordsOfDeck
 	} from '#lib/review/decks.ts';
 	import {
-		AGAIN, GOOD, NEW, REVIEW, answer, dayNumber, newCard, preview, type Grade, type ReviewCard
+		AGAIN, GOOD, NEW, REVIEW, answer, dayNumber, newCard, type Grade, type ReviewCard
 	} from '#lib/review/fsrs.ts';
 	import {
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
 	} from '#lib/review/keys.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
+	import { dueByDay, spread } from '#lib/review/spread.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { SUMMARY_MAX } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -242,7 +243,11 @@
 	// An entry can give the same meaning for several senses (вони: "they" three
 	// times over): on a card it is said once.
 	let glosses = $derived([...new Set(info?.glosses)]);
-	let ahead = $derived(current ? preview(current, now) : null);
+	/** How many words fall due on each day: an answered card goes to a quiet one (review/spread.ts). */
+	let load = $derived(dueByDay(review.cards.values()));
+	const answered = (card: ReviewCard, grade: Grade, at: number) => spread(card, answer(card, grade, at), at, load);
+	/** When the card would come back after each answer, as it will be stored */
+	let ahead = $derived(current ? { again: answered(current, AGAIN, now).due, good: answered(current, GOOD, now).due } : null);
 	let canUndo = $derived(last !== null && review.canUndo(last.word));
 	let typing = $derived(typingOn && typable(current) && !!info?.recall);
 	/** The words loaded for today, to offer beside a word that is to be picked out from four. */
@@ -369,7 +374,7 @@
 		if (!current || !flipped || leaving) return;
 		const card = current;
 		last = { word: card.word, before: review.cards.get(card.word) ?? null };
-		review.record(answer(card, grade, Date.now()));
+		review.record(answered(card, grade, Date.now()));
 		given = [...given, { word: card.word, good: grade === GOOD }];
 		if (grade === GOOD) ticks += 1;
 		// The card is seen off before the next one is shown, unless the

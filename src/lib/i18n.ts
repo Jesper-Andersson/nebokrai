@@ -717,7 +717,7 @@ const en = {
 			intro: 'Each card shows a Ukrainian word. Recall its meaning, show the answer, then say whether you knew it.',
 			sections: [
 				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back in ten minutes. A new word is shown with its meaning first, and asked a few cards later. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
-				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner.'] },
+				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner. Words learnt together are spread over nearby days, so that they do not all come back at once.'] },
 				{ heading: 'When many are waiting', body: ['They come in rounds of 20, the ones you most likely still remember first. New words wait while more than 50 cards are due. Every answer is kept, so you can stop at any time.'] },
 				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
 				{ heading: 'Decks', body: ['A tick on a deck says where new words come from. Words you have started keep coming back, ticked or not; pause a deck from its menu to stop them.'] },
@@ -2341,7 +2341,7 @@ const uk: Messages = {
 			intro: 'На кожній картці українське слово. Згадайте його значення, покажіть відповідь і скажіть, чи знали ви його.',
 			sections: [
 				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за десять хвилин. Нове слово спершу показується зі значенням, а питається за кілька карток. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
-				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше.'] },
+				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше. Слова, вивчені разом, розподіляються на сусідні дні, щоб не повертатися всі одразу.'] },
 				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20, спершу ті, які ви найімовірніше ще пам’ятаєте. Нові слова чекають, доки на повторення більше ніж 50 карток. Кожна відповідь зберігається, тож зупинитися можна будь-коли.'] },
 				{ heading: 'Друкування відповіді', body: ['Добре знане слово питається навпаки: ви бачите значення і друкуєте слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
 				{ heading: 'Колоди', body: ['Позначка біля колоди каже, звідки беруться нові слова. Розпочаті слова повертаються й далі, позначено колоду чи ні; щоб їх зупинити, призупиніть колоду в її меню.'] },

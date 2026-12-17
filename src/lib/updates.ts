@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-fixes',
+		date: '2026-12-17',
+		kind: 'fixes',
+		body: {
+			en: 'Flashcards learnt on the same day are now spread over nearby days, so that they no longer all come back at once.',
+			uk: 'Картки, вивчені того самого дня, тепер розподіляються на сусідні дні, щоб не повертатися всі одразу.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-17-flashcard-rounds',
 		date: '2026-12-17',
 		kind: 'changed',

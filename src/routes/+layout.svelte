@@ -59,12 +59,15 @@
 	// person's at once. Not the search page writing the box's text into the
 	// address, which is a shallow goto and not a new page. Nor the owner
 	// reading the counts on /stats. A page that does not exist is counted as
-	// that and not under its address, which could be anything.
+	// that and not under its address, which could be anything. A word's page
+	// with no entries shows a word only VESUM knows, with forms and no meaning
+	// (word/[word]/+page.server.ts): its opens are counted, to know which to write.
 	afterNavigate((navigation) => {
 		if (navigation.type === 'goto' && navigation.shallow) return;
 		const entered = navigation.type === 'enter';
 		if (location.pathname === '/stats') return countPage(null, entered);
-		countPage(page.status === 404 ? NOT_FOUND : location.pathname, entered);
+		const noMeaning = page.route.id === '/word/[word]' && page.status === 200 && page.data.entries?.length === 0;
+		countPage(page.status === 404 ? NOT_FOUND : location.pathname, entered, noMeaning);
 	});
 
 	// The quick search lives in the header, and a page can open it too.

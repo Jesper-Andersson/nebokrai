@@ -32,6 +32,7 @@
 	import ReviewHeatmap from '#lib/ReviewHeatmap.svelte';
 	import ReviewHelp from '#lib/ReviewHelp.svelte';
 	import ReviewKeys from '#lib/ReviewKeys.svelte';
+	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
@@ -324,7 +325,10 @@
 			if (current !== card) return;
 			advance();
 			// The day's last answer has no next answer to send it along.
-			if (!current) void review.sync();
+			if (!current) {
+				void review.sync();
+				sendFinished('review');
+			}
 		}, still ? 0 : LEAVE_MS);
 	}
 

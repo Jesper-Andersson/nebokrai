@@ -516,14 +516,16 @@ A `<station>` that is not in the list gets `404` with
 
 ## `POST /api/hit`
 
-Counts a page view, an engaged page or a search for the site's own visit numbers. The route is
+Counts a page view, an engaged page, a search or a finished round for the site's own visit numbers. The route is
 `src/routes/api/hit/+server.ts`; the counting is `src/lib/server/stats.ts`.
 Sent by the site's pages with `navigator.sendBeacon` (`src/lib/hit.ts`): after
 each page shown; on the first page of a visit, once someone clicks, taps,
 presses a key or scrolls there, or it has been in view for 10 seconds
 (`engaged`, at most once a page); and after a search whose answer was on
 screen for 1.5 seconds or one of whose results was opened, once it is known
-whether the visit was engaged (below).
+whether the visit was engaged (below); and when a round of the alphabet
+trainer or of grammar practice ends, or a flashcard session runs out of cards
+(`finished`).
 
 A later page of a visit is engaged at once, and says so with its view
 (`"engaged": true`): one reached by the site's own links, or loaded in full
@@ -535,17 +537,21 @@ says it was not a reload). The browser keeps nothing to tell a visit by.
 { "kind": "engaged", "path": "/word/voda", "referrer": "google.com" }
 { "kind": "view", "path": "/word/kava", "engaged": true, "referrer": "google.com" }
 { "kind": "search", "query": "вода", "results": 5, "suggested": 0, "engaged": true }
+{ "kind": "engaged", "path": "/word/knyzhechka", "noMeaning": true }
+{ "kind": "finished", "what": "alphabet" }
 ```
 
 | Field | |
 |---|---|
-| `kind` | `view`, `engaged` or `search`. |
+| `kind` | `view`, `engaged`, `search` or `finished`. |
 | `path` | `view` and `engaged`: the page's path, or `(not found)` for a page that answered 404. A later page of a list is counted as the list (`/words/a/2` as `/words/a`). Paths outside the site's sections, and ones that cannot be decoded, are counted together as `(other)`. |
 | `query` | `search`: the text searched, at most 200 characters. Counted after normalising (lower case, no stress marks); its text is kept only up to 40 characters, for 90 days. |
 | `results` | `search`: how many results the answer had; `0` counts as a search that found nothing, unless `suggested` says otherwise. |
 | `suggested` | `search`: how many "did you mean" guesses the answer had. A search with no results but a guess is counted as guessed, not as one that found nothing. Left out, it is `0`. |
 | `engaged` | `view`: `true` for a later page of a visit, counted as an engaged view as well; left out, a plain view. `search`: `true` when the visit was engaged by the time the search was sent. A search looked at before that waits in the page until the visit is engaged (sent `true`) or the page is hidden or closed (sent `false`), and is sent once either way. Only an engaged search keeps its words and adds to the engaged searches; left out, it is `false`. |
 | `referrer` | `engaged`, and `view` with `engaged`: the host name of the site the visit came from (`document.referrer`'s host on the visit's first page, never the rest of that address), or `""` when there was none. Left out when the page cannot know it: a page loaded in full from another of the site's pages. A leading `www.` is dropped; this site's own name counts as `(direct)`. Anything that is not a lower-case host name with a dot, of at most 100 characters, is not counted. On a plain `view` it is ignored. |
+| `noMeaning` | `engaged`, and `view` with `engaged`: `true` on a word's page that shows a word with forms and no meaning (one only VESUM knows). Counted per path, so that the words people open most get a meaning first; other paths are ignored. |
+| `what` | `finished`: `alphabet`, `practice` or `review`. Anything else is not counted. |
 
 What is kept, all of it as counts per day (Kyiv's date) with nothing that
 says who:
@@ -569,6 +575,14 @@ says who:
   later ones are counted together as `(other)`. Days before engaged counting
   counted these at the visitor's first view instead.
 - Searches counted as guessed, per day, for 400 days.
+- With those three, at the same first engaged hit: `pl` or `sv` when the
+  first language of the request's `Accept-Language` header is Polish or
+  Swedish. No other language is noted.
+- Rounds finished, by `what`, per day, for 400 days. No visitor is counted
+  with one.
+- Engaged opens of word pages without a meaning (`noMeaning`), per path and
+  day, for 400 days; a day keeps at most 300 paths, later ones counted
+  together as `(other)`.
 
 The answer is always `204` with no body, whether or not anything was counted:
 a body that is not JSON or over 1 KB, a user agent that is a program, a

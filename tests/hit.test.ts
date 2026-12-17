@@ -169,6 +169,18 @@ test('a page that is not counted sends nothing, and stops watching the last one'
 	assert.deepEqual(sent, [{ kind: 'view', path: '/' }]);
 });
 
+test('a word page without a meaning says so with its engaged hit, not its plain view', () => {
+	const { sent, countPage, use } = fakePages({ later: false, referrer: '' });
+	countPage('/word/x', true, true);
+	use();
+	countPage('/word/y', false, true);
+	assert.deepEqual(sent, [
+		{ kind: 'view', path: '/word/x' },
+		{ kind: 'engaged', path: '/word/x', referrer: '', noMeaning: true },
+		{ kind: 'view', path: '/word/y', engaged: true, referrer: '', noMeaning: true }
+	]);
+});
+
 /** A search reporter with a stand-in page: what it sent, the visit, and the page put away. */
 function fakeSearch() {
 	const sent: Hit[] = [];

@@ -12,13 +12,17 @@
 //
 // A visitor's first engaged count of a day also adds to that day's counts by
 // country (Cloudflare's code for the request, never the address), by phone or
-// desktop, and by referring site, which engaged hits send as a host name only.
+// desktop, by referring site, which engaged hits send as a host name only, and
+// by browser language when the first one asked for (Accept-Language) is Polish
+// or Swedish; no other language is noted. A round finished (`finished`) adds
+// one to the day's count of it and counts no visitor.
 import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import { STATS_USER_IDS } from '$app/env/private';
 import { rateKey, readJson } from '#lib/server/request.ts';
 import {
-	countedReferrer, ownerIds, recordEngaged, recordSearch, recordView, skipCounting, type Visit
+	FINISHED, browserLanguage, countedReferrer, ownerIds, recordEngaged, recordFinished, recordSearch, recordView,
+	skipCounting, type Finished, type Visit
 } from '#lib/server/stats.ts';
 import { getStatsDb } from '#lib/server/stats-db.ts';
 import type { RequestHandler } from './$types';
@@ -61,7 +65,7 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
 	if (locals.user && ownerIds(STATS_USER_IDS).includes(locals.user.id)) return done();
 	const body = await readJson(request, MAX_BODY);
 	if (body instanceof Response || typeof body !== 'object' || body === null) return done();
-	const { kind, path, query, results, referrer, suggested, engaged } = body as Record<string, unknown>;
+	const { kind, path, query, results, referrer, suggested, engaged, noMeaning, what } = body as Record<string, unknown>;
 	const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
 	const now = Date.now();
@@ -74,14 +78,15 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
 		userAgent: request.headers.get('user-agent') ?? '',
 		signedIn: Boolean(locals.user),
 		now,
-		country: countryOf(request)
+		country: countryOf(request),
+		language: browserLanguage(request.headers.get('accept-language'))
 	};
 
 	const count = async () => {
 		const db = await getStatsDb();
 		if (!db) return;
 		// Only `engaged: true` makes a view a person's: not a page from before this field
-		const engagement = { referrer: countedReferrer(referrer, url.hostname) };
+		const engagement = { referrer: countedReferrer(referrer, url.hostname), noMeaning: noMeaning === true };
 		if (kind === 'view' && typeof path === 'string') {
 			await recordView(db, path, visit, engaged === true ? engagement : undefined);
 		} else if (kind === 'search' && typeof query === 'string' && query.length <= MAX_QUERY) {
@@ -89,6 +94,8 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
 			await recordSearch(db, query, number(results), visit, number(suggested), engaged === true);
 		} else if (kind === 'engaged' && typeof path === 'string') {
 			await recordEngaged(db, path, visit, engagement);
+		} else if (kind === 'finished' && FINISHED.includes(what as Finished)) {
+			await recordFinished(db, what as Finished, now);
 		}
 	};
 	// A slow or missing database must never hold anything back; a failure is only logged.

@@ -1,16 +1,27 @@
-// Tells the site that a page was shown or a search made, for the visit
-// counts (POST /api/hit, src/lib/server/stats.ts). sendBeacon goes out even
+// Tells the site that a page was shown, a search made or a round finished,
+// for the visit counts (POST /api/hit, src/lib/server/stats.ts). sendBeacon goes out even
 // while the page is being left, sets no cookie of its own and is never waited for.
+import type { Finished } from './stats-sections.ts';
 
 // `engaged` (a view) and kind 'engaged' say a person is there (countPage
 // below); they carry `referrer`, the site the visit came from, when this
-// page knows it. `suggested` is how many "did you mean" guesses stood under
+// page knows it, and `noMeaning` when the page is a word's that has no
+// meaning, only forms (a word only VESUM knows). `suggested` is how many "did you mean" guesses stood under
 // the answer: a search with no results but a guess is not counted as one
 // that found nothing. A search says whether the visit was engaged by then.
 export type Hit =
-	| { kind: 'view'; path: string; engaged?: true; referrer?: string }
-	| { kind: 'engaged'; path: string; referrer?: string }
-	| { kind: 'search'; query: string; results: number; suggested: number; engaged: boolean };
+	| { kind: 'view'; path: string; engaged?: true; referrer?: string; noMeaning?: true }
+	| { kind: 'engaged'; path: string; referrer?: string; noMeaning?: true }
+	| { kind: 'search'; query: string; results: number; suggested: number; engaged: boolean }
+	| { kind: 'finished'; what: Finished };
+
+/**
+ * Count a round finished (FINISHED in stats-sections.ts): a total for the
+ * day, with nothing about who finished it.
+ */
+export function sendFinished(what: Finished): void {
+	sendHit({ kind: 'finished', what });
+}
 
 /** How the browser says this document was loaded (PerformanceNavigationTiming.type). */
 export type LoadType = 'navigate' | 'reload' | 'back_forward' | 'prerender' | undefined;
@@ -177,13 +188,15 @@ function browserScope(): PageCounterScope {
  * and the input that opens a second page (a click, a key) does that first.
  *
  * The visit's referring site goes with the engaged hits, not the plain view:
- * the server counts it at the visitor's first engaged hit of the day.
+ * the server counts it at the visitor's first engaged hit of the day. So
+ * does `noMeaning` (a word page with no meaning), so that only people's
+ * opens of such a word are counted.
  * `path` null stops watching and counts nothing (a page that is not counted).
  */
 export function pageCounter(scope?: PageCounterScope) {
 	let arrival: string | undefined;
 	let stopWatching = () => {};
-	return function countPage(path: string | null, entered: boolean): void {
+	return function countPage(path: string | null, entered: boolean, noMeaning = false): void {
 		const env = scope ?? browserScope();
 		stopWatching();
 		stopWatching = () => {};
@@ -194,7 +207,10 @@ export function pageCounter(scope?: PageCounterScope) {
 			later = start.later;
 		}
 		if (path === null) return;
-		const from = arrival === undefined ? {} : { referrer: arrival };
+		const from = {
+			...(arrival === undefined ? {} : { referrer: arrival }),
+			...(noMeaning ? { noMeaning: true as const } : {})
+		};
 		if (later) {
 			env.visit.markEngaged();
 			env.send({ kind: 'view', path, engaged: true, ...from });

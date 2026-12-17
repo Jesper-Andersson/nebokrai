@@ -11,13 +11,17 @@
 // Every count is made twice: once for all that came in (`daily`), and once
 // for visits in which a person showed themselves (`engaged_daily`): a click,
 // a key, a scroll, ten seconds on screen, or a second page (hit.ts). /stats
-// shows the second. When a visitor is first engaged on a day, three things
+// shows the second. When a visitor is first engaged on a day, four things
 // about the visit are added to that day's counts (the `breakdowns` table):
-// the country Cloudflare names for the request, phone or desktop, and the
-// site that sent them (its host name only, never the address of the page).
+// the country Cloudflare names for the request, phone or desktop, the site
+// that sent them (its host name only, never the address of the page), and
+// whether the browser asks first for Polish or Swedish (no other language).
 // They are counts beside the others, not columns of the visitor: nothing ties
 // a country to a search. Before engaged counting began they were counted at
 // a visitor's first page of the day instead.
+//
+// Also day totals in `breakdowns`, with no visitor kept: rounds finished
+// (FINISHED), and engaged opens of word pages that have no meaning, per word.
 //
 // The words people search for are kept per day for 90 days, and only when
 // they are short (MAX_QUERY_KEPT): a pasted sentence counts as a search but
@@ -27,10 +31,11 @@
 // Nothing here imports from SvelteKit, so `npm test` runs it against an
 // in-memory SQLite database (tests/stats.test.ts).
 import {
-	DIRECT, ENGAGED_TWIN, NOT_FOUND, OTHER, SECTION_NAMES, shownCount, type Counted, type Section
+	DIRECT, ENGAGED_TWIN, FINISHED, NOT_FOUND, OTHER, SECTION_NAMES, shownCount, type Counted, type Finished,
+	type Section
 } from '../stats-sections.ts';
 
-export { DIRECT, OTHER };
+export { DIRECT, FINISHED, OTHER, type Finished };
 
 /** A statement and its parameters. */
 export type Statement = [sql: string, params: unknown[]];
@@ -239,12 +244,30 @@ export interface Visit {
 	now: number;
 	/** Cloudflare's two-letter code for where the request came from; absent on a developer's machine. */
 	country?: string;
+	/** The browser's first language when it is Polish or Swedish (browserLanguage); any other is not kept. */
+	language?: Language;
 }
 
 /** What a hit says about a person being there (hit.ts): a page they used, or a later page of their visit. */
 export interface Engagement {
 	/** countedReferrer() of the site the visit came from; null or absent when the page did not know it. */
 	referrer?: string | null;
+	/** The page is a word's that has no meaning, only forms (a word only VESUM knows). */
+	noMeaning?: boolean;
+}
+
+/** The only browser languages counted: a trial of Polish and Swedish meanings depends on how many ask. */
+export const LANGUAGES = ['pl', 'sv'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/**
+ * The browser's first language from its Accept-Language header, when it is
+ * one of LANGUAGES: `pl-PL,pl;q=0.9,en;q=0.8` is 'pl', and `en-GB,pl` is
+ * undefined, because Polish is not what that browser asks for first.
+ */
+export function browserLanguage(header: string | null | undefined): Language | undefined {
+	const first = (header ?? '').split(',')[0].split(';')[0].trim().toLowerCase().split('-')[0];
+	return (LANGUAGES as readonly string[]).includes(first) ? (first as Language) : undefined;
 }
 
 /**
@@ -312,8 +335,8 @@ async function clearOld(db: StatsDb, now: number): Promise<void> {
  * day's totals, for the caller to send with its own.
  *
  * A visitor's first engaged hit of the day also adds their device, their
- * country when Cloudflare gave one, and the referring site when the page
- * knew it: once per visitor
+ * country when Cloudflare gave one, their language when it is one of
+ * LANGUAGES, and the referring site when the page knew it: once per visitor
  * per day, so a reload or a second tab is not a second arrival. Counted
  * there and not at the first page, or a surge of programs that open one page
  * each would fill these lists as it did the visitor count.
@@ -383,6 +406,7 @@ async function countVisitor(
 			totals.push(countKey(day, 'country', visit.country));
 		}
 		if (engaged.referrer) totals.push(countKey(day, 'referrer', engaged.referrer));
+		if (visit.language) totals.push(countKey(day, 'language', visit.language));
 	} else if (signedIn) {
 		// Engaged earlier today while signed out, signed in now: as for `daily` above
 		totals.push(
@@ -397,9 +421,13 @@ async function countVisitor(
 	return { hash, totals };
 }
 
-/** The statements that count an engaged view, beside what countVisitor() gives. */
-function engagedView(day: string): Statement[] {
-	return [['UPDATE engaged_daily SET views = views + 1 WHERE day = ?', [day]]];
+/** The statements that count an engaged view of `path`, beside what countVisitor() gives. */
+function engagedView(day: string, path: string, engaged: Engagement): Statement[] {
+	const out: Statement[] = [['UPDATE engaged_daily SET views = views + 1 WHERE day = ?', [day]]];
+	// Which words people open and find no meaning for: the ones worth writing one for first
+	const counted = countedPath(path);
+	if (engaged.noMeaning && counted.startsWith('/word/')) out.push(countKey(day, 'no-meaning', counted));
+	return out;
 }
 
 /**
@@ -417,7 +445,7 @@ export async function recordView(db: StatsDb, path: string, visit: Visit, engage
 			 ON CONFLICT (day, path) DO UPDATE SET views = views + 1`,
 			[day, countedPath(path)]
 		],
-		...(engaged ? engagedView(day) : [])
+		...(engaged ? engagedView(day, path, engaged) : [])
 	]);
 }
 
@@ -430,7 +458,7 @@ export async function recordView(db: StatsDb, path: string, visit: Visit, engage
 export async function recordEngaged(db: StatsDb, path: string, visit: Visit, engaged: Engagement = {}): Promise<void> {
 	const day = statsDay(visit.now);
 	const { totals } = await countVisitor(db, day, visit, engaged);
-	await runTogether(db, [...totals, ...engagedView(day)]);
+	await runTogether(db, [...totals, ...engagedView(day, path, engaged)]);
 }
 
 /**
@@ -548,10 +576,25 @@ export interface StatsReport {
 	missing: Ranked[];
 	/** The top keys of each kind in `breakdowns`, summed over the period. */
 	breakdowns: Record<BreakdownKind, Ranked[]>;
+	/** Each day of the period, oldest first: rounds finished, and visitors whose browser asks for Polish or Swedish. */
+	tallies: DayTally[];
+	/** Word pages without a meaning opened in engaged visits over the period, by counted path, the most opened first. */
+	noMeaning: Ranked[];
+}
+
+/** One day's counts of things done, from `breakdowns` (hit.ts sends them; no visitor is kept with one). */
+export interface DayTally {
+	day: string;
+	/** Rounds finished: of the alphabet trainer, of grammar practice, of flashcards (a session that ran out of cards). */
+	finished: Record<Finished, number>;
+	/** Engaged visitors whose browser's first language is this one, once per visitor and day. */
+	languages: Record<Language, number>;
 }
 
 export const BREAKDOWN_KINDS = ['referrer', 'country', 'device', 'search'] as const;
 export type BreakdownKind = (typeof BREAKDOWN_KINDS)[number];
+// Also in `breakdowns`: 'finished' (key: a FINISHED name), 'language' (key: a
+// LANGUAGES code) and 'no-meaning' (key: a /word/ path), read on their own below.
 
 /** The date `n` days after `day` ("2026-11-14"), by the calendar, not by hours. */
 export function addDays(day: string, n: number): string {
@@ -648,6 +691,15 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 		kind,
 		keys.filter((row) => row.kind === kind).slice(0, top).map(({ key, count }) => ({ key, count }))
 	])) as Record<BreakdownKind, Ranked[]>;
+	const tallied = await db.all<{ day: string; kind: string; key: string; count: number }>(
+		`SELECT day, kind, key, count FROM breakdowns WHERE day >= ? AND kind IN ('finished', 'language')`,
+		[since]
+	);
+	const noMeaning = await db.all<Ranked>(
+		`SELECT key, sum(count) AS count FROM breakdowns WHERE day >= ? AND kind = 'no-meaning'
+		 GROUP BY key ORDER BY count DESC, key LIMIT ?`,
+		[since, top]
+	);
 	const [{ counting }] = await db.all<{ counting: string | null }>('SELECT min(day) AS counting FROM daily');
 	const period = range(since).map((day) => byDay.get(day) ?? zero(day));
 	const counted = counting ? period.filter((d) => d.day >= counting) : [];
@@ -663,7 +715,17 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 		pages,
 		searches,
 		missing,
-		breakdowns
+		breakdowns,
+		tallies: range(since).map((day) => {
+			const of = (kind: string, key: string) =>
+				tallied.find((row) => row.day === day && row.kind === kind && row.key === key)?.count ?? 0;
+			return {
+				day,
+				finished: Object.fromEntries(FINISHED.map((name) => [name, of('finished', name)])) as Record<Finished, number>,
+				languages: Object.fromEntries(LANGUAGES.map((code) => [code, of('language', code)])) as Record<Language, number>
+			};
+		}),
+		noMeaning
 	};
 }
 
@@ -677,4 +739,9 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 export async function engagedSince(db: StatsDb): Promise<string | null> {
 	const [{ since }] = await db.all<{ since: string | null }>('SELECT min(day) AS since FROM engaged_daily');
 	return since;
+}
+
+/** A finished round counted: one more in the day's 'finished' breakdown. No visitor is counted with it. */
+export async function recordFinished(db: StatsDb, what: Finished, now: number): Promise<void> {
+	await db.run(...countKey(statsDay(now), 'finished', what));
 }

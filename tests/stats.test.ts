@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-	DIRECT, MAX_KEYS_A_DAY, OTHER, PAGE_DAYS, addDays, countedPath, countedQuery, countedReferrer, deviceOf, ownerIds,
+	DIRECT, MAX_KEYS_A_DAY, browserLanguage, recordFinished, OTHER, PAGE_DAYS, addDays, countedPath, countedQuery, countedReferrer, deviceOf, ownerIds,
 	isSurge, people, recordEngaged, recordSearch, recordView, sectionOf, skipCounting, statsDay, statsReport, type Statement,
 	type StatsDb, type Visit
 } from '../src/lib/server/stats.ts';
@@ -493,4 +493,49 @@ test('a surge after engaged counting began is not left out by date: it shows by 
 	assert.deepEqual([day.surge, day.visitors, day.engaged_visitors], [false, 21, 1]);
 	assert.equal(people(day), 1);
 	assert.deepEqual(report.pages.map((row) => row.key), ['/word/x']);
+});
+
+test('a browser’s first language is kept only when it is Polish or Swedish', () => {
+	assert.equal(browserLanguage('pl-PL,pl;q=0.9,en-US;q=0.8'), 'pl');
+	assert.equal(browserLanguage('sv'), 'sv');
+	assert.equal(browserLanguage('SV-se;q=1'), 'sv');
+	assert.equal(browserLanguage('en-GB,pl;q=0.9'), undefined); // Polish, but not first
+	assert.equal(browserLanguage('uk-UA,uk'), undefined);
+	assert.equal(browserLanguage(''), undefined);
+	assert.equal(browserLanguage(null), undefined);
+});
+
+test('rounds finished and Polish or Swedish visitors are day totals, a language once per engaged visitor', async () => {
+	const db = openMemoryStats();
+	const pole = { ...firefox('1.1.1.1'), language: 'pl' as const };
+	await recordView(db, '/', pole);
+	await recordEngaged(db, '/', pole);
+	await recordView(db, '/alphabet', pole, {});
+	await recordEngaged(db, '/', { ...firefox('2.2.2.2'), language: 'sv' as const });
+	await recordView(db, '/', { ...firefox('3.3.3.3'), language: 'sv' as const }); // never engaged
+	await recordEngaged(db, '/', firefox('4.4.4.4')); // any other language: nothing kept
+	await recordFinished(db, 'alphabet', T0);
+	await recordFinished(db, 'alphabet', T0);
+	await recordFinished(db, 'review', T0 - DAY);
+	const { tallies } = await statsReport(db, T0, 2);
+	assert.deepEqual(tallies, [
+		{ day: '2026-11-13', finished: { alphabet: 0, practice: 0, review: 1 }, languages: { pl: 0, sv: 0 } },
+		{ day: '2026-11-14', finished: { alphabet: 2, practice: 0, review: 0 }, languages: { pl: 1, sv: 1 } }
+	]);
+	// Neither is a breakdown the page lists, nor a visitor
+	const report = await statsReport(db, T0, 2);
+	assert.equal(report.days[1].visitors, 4);
+	assert.deepEqual(report.breakdowns.device, [{ key: 'desktop', count: 3 }]);
+});
+
+test('word pages without a meaning are counted per word, only when a person opened them', async () => {
+	const db = openMemoryStats();
+	const word = '/word/%D0%BA%D0%BD%D0%B8%D0%B6%D0%B5%D1%87%D0%BA%D0%B0';
+	await recordView(db, word, firefox('1.1.1.1')); // opened and left: not counted
+	await recordView(db, word, firefox('2.2.2.2'), { noMeaning: true });
+	await recordView(db, word, firefox('2.2.2.2'), { noMeaning: true });
+	await recordView(db, '/word/x', firefox('3.3.3.3'));
+	await recordEngaged(db, '/word/x', firefox('3.3.3.3'), { noMeaning: true });
+	await recordEngaged(db, '/saved', firefox('3.3.3.3'), { noMeaning: true }); // not a word's page
+	assert.deepEqual((await statsReport(db, T0)).noMeaning, [{ key: word, count: 2 }, { key: '/word/x', count: 1 }]);
 });

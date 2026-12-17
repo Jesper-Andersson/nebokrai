@@ -139,6 +139,30 @@ print(json.dumps([[f["form"] for f in iw.own_rows(w, t)] for w, t in [("я", tab
 	assert.deepEqual(out, [['я', 'мене́'], ['він', 'ньо́го', 'ним'], ['ру́ки', 'ру́ці']]);
 });
 
+test("a table that never names the word is another word's", () => {
+	// домо́влений's Wiktionary page declines спрямо́ваний; тикати's is the bound stem -тика́ти
+	const out = py(`
+other = [dict(form="спрямо́ваний", tags=["masculine", "nominative", "singular"]),
+         dict(form="спрямо́ваного", tags=["masculine", "genitive", "singular"])]
+own = [dict(form="домо́влений", tags=["masculine", "nominative", "singular"])]
+stem = [dict(form="-тика́ти", tags=["infinitive"])]
+apostrophe = [dict(form="розв'яза́ння", tags=["nominative", "singular"])]
+secondary = [dict(form="а̀втостра́да", tags=["nominative", "singular"])]
+print(json.dumps([iw.is_own_table("домовлений", other), iw.is_own_table("домовлений", own),
+                  iw.is_own_table("тикати", stem), iw.is_own_table("розвʼязання", apostrophe),
+                  iw.is_own_table("автострада", secondary)]))
+`);
+	assert.deepEqual(out, [false, true, true, true, true]);
+});
+
+test('домовлений in the dictionary has no other word\'s forms', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const rows = await db.all<{ plain: string }>(
+		"SELECT f.plain FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.word = 'домовлений'"
+	);
+	assert.ok(rows.every((r) => r.plain.startsWith('домовлен')), rows.map((r) => r.plain).join(' '));
+});
+
 test('pronoun tables in the dictionary are their own', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const forms = async (word: string) =>

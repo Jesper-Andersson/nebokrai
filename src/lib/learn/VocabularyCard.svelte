@@ -151,11 +151,13 @@
 		gap: 0.6rem;
 	}
 
+	/* Wraps only when the text is made large (200% in the browser's settings) */
 	.head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0 1rem;
 	}
 
 	h2 {
@@ -174,6 +176,11 @@
 		font-weight: 600;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
+	}
+
+	/* "Browse common words" has a line of its own, and wraps only when the
+	   text is made large: «Переглянути найуживаніші слова» fits a 320px phone */
+	.more {
 		white-space: nowrap;
 	}
 
@@ -202,8 +209,10 @@
 		color: var(--accent);
 	}
 
+	/* «повторення» is broken only when the text is made large and it is wider than the line */
 	.due-text p {
 		margin: 0;
+		overflow-wrap: break-word;
 	}
 
 	.due-count {

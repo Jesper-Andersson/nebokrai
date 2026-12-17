@@ -489,8 +489,11 @@
 		gap: 0.5rem 0.6rem;
 	}
 
+	/* With the text made large, Stop goes under the volume rather than off the edge */
 	.session {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
 		gap: 0.5rem;
 		margin-left: auto;
 	}
@@ -534,9 +537,11 @@
 		text-align: center;
 	}
 
+	/* Wraps only when the text is made large */
 	dl {
 		display: flex;
-		gap: 2rem;
+		flex-wrap: wrap;
+		gap: 0 2rem;
 	}
 
 	dt {
@@ -555,7 +560,8 @@
 	   on a phone each takes a line of its own */
 	.choices {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		/* never wider than the card, though 13rem is when the text is made large */
+		grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
 		gap: 0.75rem 1rem;
 	}
 
@@ -602,10 +608,19 @@
 		color: var(--muted);
 	}
 
+	/* As tall as the mute button beside it, so that a finger finds it; the
+	   track is drawn in the middle as before */
 	.volume input {
 		width: 6.5rem;
+		height: 2.25rem;
 		margin: 0;
 		accent-color: var(--flag);
+	}
+
+	@media (pointer: coarse) {
+		.volume input {
+			height: 2.75rem;
+		}
 	}
 
 	/* Muted: the volume stays where it was, greyed until the sound comes back */

@@ -296,4 +296,19 @@
 			padding-top: 0.45rem;
 		}
 	}
+
+	/* The text made large (about 200% on a phone; never at the usual size,
+	   where 18em is narrower than any phone): the heading and the seven days
+	   no longer fit on one line, so the days go under it, and the month's
+	   line keeps clear of the cog */
+	@media (max-width: 18em) {
+		.week {
+			grid-row: 2;
+			grid-column: 1 / -1;
+		}
+
+		.month {
+			padding-right: 2rem;
+		}
+	}
 </style>

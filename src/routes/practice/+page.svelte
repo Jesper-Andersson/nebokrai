@@ -679,7 +679,9 @@
 			padding: 0.8rem;
 		}
 
+		/* With the text made large, the choice goes under its label */
 		.answer {
+			flex-wrap: wrap;
 			justify-content: space-between;
 		}
 

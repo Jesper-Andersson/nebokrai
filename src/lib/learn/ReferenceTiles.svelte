@@ -112,6 +112,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.85rem;
+		min-width: 0;
 		min-height: 3.75rem;
 		padding: 0.7rem 0;
 		color: var(--ink);
@@ -177,9 +178,11 @@
 		min-width: 0;
 	}
 
+	/* «Найуживаніші» is broken only when the text is made large and it is wider than the line */
 	.text b {
 		font-weight: 700;
 		line-height: 1.3;
+		overflow-wrap: break-word;
 	}
 
 	/* On the page, not on a card: full ink over a background photo */

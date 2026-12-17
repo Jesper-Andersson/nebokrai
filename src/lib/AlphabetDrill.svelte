@@ -70,12 +70,12 @@
 		prompt.kind === 'word' ? option : write ? pair(option) : letterInfo(option)?.latin || m.alphabet.sign[option];
 
 	// A second tap on the answer just given lands on the next prompt's choices,
-	// in the same place: a tap this soon was not meant for them.
+	// in the same place: a tap this soon was not meant for them. So does Enter
+	// held down on Next, now that the first choice takes the focus.
 	const TOO_SOON_MS = 400;
 	const shownAt = performance.now();
-	function tapped(event: MouseEvent, option: string) {
-		// `detail` is 0 where a key pressed the button
-		if (event.detail && performance.now() - shownAt < TOO_SOON_MS) return;
+	function tapped(option: string) {
+		if (performance.now() - shownAt < TOO_SOON_MS) return;
 		onanswer(option);
 	}
 
@@ -105,6 +105,15 @@
 
 	const focus = (node: HTMLElement) => node.focus();
 
+	// The button pressed to get here (Start, Next) is gone, and the focus with
+	// it: the first choice takes it, inside a group named by the question and
+	// what is shown, so a screen reader reads the prompt. Focus that is
+	// elsewhere, as on the volume, is left there.
+	const uid = $props.id();
+	const firstChoice = (node: HTMLElement) => {
+		if (!document.activeElement || document.activeElement === document.body) node.focus();
+	};
+
 	// 1 to 4 choose, Enter goes on. Keys are known by their place
 	// (KeyboardEvent.code), so they work with a Ukrainian layout switched on.
 	function onkeydown(event: KeyboardEvent) {
@@ -131,10 +140,10 @@
 <svelte:window {onkeydown} />
 
 <article class="ui-card card">
-	<p class="ask">{ask}</p>
+	<p class="ask" id="{uid}-ask">{ask}</p>
 
 	{#if prompt.kind === 'letter' && info && write}
-		<p class="shown">
+		<p class="shown" id="{uid}-shown">
 			<span class="glyph latin">{info.latin}</span>
 			<span class="about">
 				{#if info.ipa}<span class="ipa">/{info.ipa}/</span>{/if}
@@ -142,7 +151,7 @@
 			</span>
 		</p>
 	{:else}
-		<p class="shown">
+		<p class="shown" id="{uid}-shown">
 			<span class="glyph" lang="uk">
 				{prompt.kind === 'letter' ? pair(prompt.item) : prompt.item}
 			</span>
@@ -150,14 +159,20 @@
 	{/if}
 
 	{#if choice}
-		<div class="choices" class:wide={prompt.kind === 'word' || (!write && isSign(prompt.item))}>
+		<div
+			class="choices"
+			class:wide={prompt.kind === 'word' || (!write && isSign(prompt.item))}
+			role="group"
+			aria-labelledby="{uid}-ask {uid}-shown"
+		>
 			{#each offered as option, i (option)}
 				<button
 					type="button"
 					class="ui-btn option"
 					data-is={result ? (option === right ? 'right' : option === result.given ? 'wrong' : undefined) : undefined}
 					disabled={result !== null}
-					onclick={(event) => tapped(event, option)}
+					onclick={() => tapped(option)}
+					{@attach i === 0 && firstChoice}
 				>
 					<kbd class="ui-kbd">{i + 1}</kbd>
 					<span lang={write ? 'uk' : undefined}>{label(option)}</span>
@@ -173,6 +188,7 @@
 				type="text"
 				lang={write ? 'uk' : 'en'}
 				aria-label={m.alphabet.yourAnswer}
+				aria-describedby="{uid}-ask {uid}-shown"
 				autocomplete="off"
 				autocapitalize="off"
 				autocorrect="off"
@@ -197,20 +213,25 @@
 	{/if}
 
 	{#if result}
-		<div class="feedback" data-correct={result.correct} role="status">
-			<p class="verdict">
+		<!-- Not a live region: Next takes the focus at once, and a screen reader
+		     reads this as Next's description, once (aria-describedby) -->
+		<div class="feedback" data-correct={result.correct}>
+			<p class="verdict" id="{uid}-verdict">
 				<Icon name={result.correct ? 'check' : 'x'} size={18} />
 				{result.correct ? m.alphabet.correct : m.alphabet.incorrect}
 			</p>
 			<p class="answer">
-				{#if !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
-				{#if info}
-					<span class="letter" lang="uk">{pair(info.letter)}</span>
-					<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
-				{:else}
-					<Headword text={card?.headword ?? prompt.item} size="sm" href={wordPath(prompt.item)} />
-					<span class="reading">{right}</span>
-				{/if}
+				<!-- The answer without the play button's name, for Next's description -->
+				<span class="said" id="{uid}-answer">
+					{#if !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
+					{#if info}
+						<span class="letter" lang="uk">{pair(info.letter)}</span>
+						<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
+					{:else}
+						<Headword text={card?.headword ?? prompt.item} size="sm" href={wordPath(prompt.item)} />
+						<span class="reading">{right}</span>
+					{/if}
+				</span>
 				{#if sound}
 					{@const url = sound}
 					<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => onplay(url)}>
@@ -219,15 +240,21 @@
 				{/if}
 			</p>
 			{#if info}
-				<p class="muted">
+				<p class="muted" id="{uid}-more">
 					<span lang="uk">{info.name}</span>
 					{#if info.ipa}{' · '}<span class="ipa">/{info.ipa}/</span>{/if}
 					{' · '}<span lang="en">{info.hint}</span>
 				</p>
 			{:else if card?.glosses[0]}
-				<p class="muted" lang="en">{card.glosses[0]}</p>
+				<p class="muted" lang="en" id="{uid}-more">{card.glosses[0]}</p>
 			{/if}
-			<button type="button" class="ui-btn ui-btn-primary next" onclick={onnext} {@attach focus}>
+			<button
+				type="button"
+				class="ui-btn ui-btn-primary next"
+				aria-describedby="{uid}-verdict {uid}-answer {uid}-more"
+				onclick={onnext}
+				{@attach focus}
+			>
 				{m.alphabet.next} <kbd class="ui-kbd">Enter</kbd>
 			</button>
 		</div>
@@ -355,14 +382,18 @@
 		text-decoration: line-through;
 	}
 
+	/* The field takes what Check leaves. With the text made large it would
+	   shrink to a sliver: there Check goes under it instead. */
 	.typing {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.5rem;
 		width: min(100%, 24rem);
 	}
 
 	.typing input {
-		flex: 1;
+		flex: 1 1 8rem;
 		min-width: 0;
 		font-size: var(--text-lg);
 		text-align: center;
@@ -376,6 +407,11 @@
 		border-color: var(--stress);
 		color: var(--stress);
 		text-decoration: line-through;
+	}
+
+	/* Only there to be named in Next's description: its parts stand as before */
+	.said {
+		display: contents;
 	}
 
 	.feedback {

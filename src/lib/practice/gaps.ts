@@ -8,6 +8,8 @@
 import type { Db } from '../search/db.ts';
 import { plain } from '../search/normalize.ts';
 import { withAdapted, withColumn } from '../search/word.ts';
+import { easeOf } from './ease.ts';
+import { CANDIDATES, examplesOf, type Example } from './intros.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
 import type { PointCase } from './points.ts';
 import type { Gap, Random } from './round.ts';
@@ -361,4 +363,18 @@ function ownRow(forms: FormRow[], own: string, wanted: PointCase): FormRow[] {
 	const row = (tags: string[]) => tags.filter((tag) => !CASE_TAGS.has(tag)).sort().join(' ');
 	const wantedRow = row(answer.tags);
 	return parsed.filter(({ tags }) => row(tags) === wantedRow).map(({ form }) => form);
+}
+
+/**
+ * The examples of a lesson's page (/grammar/<lesson>): CANDIDATES sentences
+ * drawn for each of its points, of which examplesOf keeps the easiest by
+ * what the dictionary says of their words (ease.ts). Drawn MAX_GAPS at a
+ * time, which a point's CANDIDATES fill. A round of practice draws
+ * its own sentences and never comes here, so what it asks is unchanged.
+ */
+export async function drawExamples(db: Db, points: readonly string[], random: Random): Promise<Example[]> {
+	const asked = points.flatMap((point) => Array<string>(CANDIDATES).fill(point));
+	const drawn: Gap[] = [];
+	for (let at = 0; at < asked.length; at += MAX_GAPS) drawn.push(...(await drawGaps(db, asked.slice(at, at + MAX_GAPS), random)));
+	return examplesOf(drawn, await easeOf(db, drawn));
 }

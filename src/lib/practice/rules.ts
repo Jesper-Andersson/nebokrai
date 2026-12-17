@@ -17,6 +17,7 @@
 //
 // Nothing here imports from Svelte, so `npm test` can run it.
 
+import { byKey, easeKey, textEase } from './ease.ts';
 import type { Point } from './points.ts';
 
 /** The grammar terms (i18n.ts `grammar.terms`) a row of endings is labelled with. */
@@ -113,17 +114,20 @@ export const EXAMPLES = 3;
 /**
  * The sentences a rule's card shows, from those drawn for its rule: none
  * with the noun being asked for, which would give the answer away (Кава без
- * цукру over Кава без [цукор]), and no sentence twice. Tatoeba's sentences
- * come before those made from a frame (a verb's pattern: Я дякую мамі.).
+ * цукру over Кава без [цукор]), and no sentence twice. The short ones come
+ * first, then Tatoeba's before those made from a frame (a verb's pattern:
+ * Я дякую мамі.), then the shorter. The card runs in the browser, which has
+ * no dictionary to tell a past tense or a rare word by (ease.ts), so it goes
+ * by length alone. Practice rounds never come here: their sentences stay as drawn.
  */
 export function examplesFor<T extends { uk: string; word: string; tatoeba_id?: number }>(
 	drawn: readonly T[],
 	asked: { word: string }
 ): T[] {
 	const seen = new Set<string>();
-	const made = (gap: T) => (gap.tatoeba_id === 0 ? 1 : 0);
+	const key = (gap: T) => easeKey(textEase(gap.uk), gap.tatoeba_id === 0);
 	return [...drawn]
-		.sort((a, b) => made(a) - made(b))
+		.sort((a, b) => byKey(key(a), key(b)))
 		.filter((gap) => gap.word !== asked.word && !seen.has(gap.uk) && seen.add(gap.uk))
 		.slice(0, EXAMPLES);
 }

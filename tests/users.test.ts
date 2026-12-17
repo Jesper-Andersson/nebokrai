@@ -395,7 +395,7 @@ test('account numbers count accounts, never name them', async () => {
 	await saveReviewDays(db, a, 'device-aaaa', { [new Date(now - DAY).toISOString().slice(0, 10)]: 3 });
 	await saveReviewDays(db, b, 'device-bbbb', { [new Date(now - 20 * DAY).toISOString().slice(0, 10)]: 1 });
 	const stats = await accountStats(db, now, 4);
-	assert.deepEqual(stats, { users: 2, withSavedWords: 1, reviewed7: 1, reviewed30: 2, signUps: [0, 0, 1, 1] });
+	assert.deepEqual(stats, { users: 2, withSavedWords: 1, signUps: [0, 0, 1, 1] });
 });
 
 test('learners active: each counted once, by what they did and not by syncing', async () => {

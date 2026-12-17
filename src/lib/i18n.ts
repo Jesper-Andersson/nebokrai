@@ -1173,8 +1173,8 @@ const en = {
 		accounts: 'Accounts',
 		signedIn: 'of visitors are signed in',
 		funnel: {
-			users: 'Accounts', withSavedWords: 'With saved words', reviewed30: 'Reviewed in 30 days',
-			reviewed7: 'Reviewed in 7 days'
+			users: 'Accounts', withSavedWords: 'With saved words', month: 'Active in 30 days',
+			week: 'Active in 7 days', day: 'Active in 24 hours'
 		},
 		notFound: 'Not found',
 		notFoundNote: 'Words people looked for that the dictionary lacks.',
@@ -2726,8 +2726,8 @@ const uk: Messages = {
 		accounts: 'Облікові записи',
 		signedIn: 'відвідувачів увійшли в обліковий запис',
 		funnel: {
-			users: 'Облікові записи', withSavedWords: 'Зі збереженими словами', reviewed30: 'Повторювали за 30 днів',
-			reviewed7: 'Повторювали за 7 днів'
+			users: 'Облікові записи', withSavedWords: 'Зі збереженими словами', month: 'Активні за 30 днів',
+			week: 'Активні за 7 днів', day: 'Активні за 24 години'
 		},
 		notFound: 'Не знайдено',
 		notFoundNote: 'Слова, які шукали, але яких у словнику немає.',

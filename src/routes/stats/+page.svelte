@@ -125,12 +125,15 @@
 	let busiest = $derived(Math.max(1, ...(report?.calendar ?? []).map((d) => d.visitors)));
 	const level = (visitors: number) => (visitors ? Math.ceil((4 * visitors) / busiest) : 0);
 
+	// Accounts as narrowing bars, down to those active lately: any learning
+	// counts, not only flashcards, and the owner's own accounts do not
+	// (learnerActivity in users.ts; picked by the owner on 2026-12-17).
 	let funnel = $derived(
-		data.accounts
-			? (['users', 'withSavedWords', 'reviewed30', 'reviewed7'] as const).map((key) => ({
-					key,
-					count: data.accounts![key]
-				}))
+		data.accounts && data.learners
+			? [
+					...(['users', 'withSavedWords'] as const).map((key) => ({ key, count: data.accounts![key] })),
+					...(['month', 'week', 'day'] as const).map((key) => ({ key, count: data.learners![key] }))
+				]
 			: []
 	);
 </script>

@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, depends })
 		report: stats ? await statsReport(stats, now, days, LISTED) : null,
 		accounts: users ? await accountStats(users, now) : null,
 		// Signed-in learners active in the last 1, 7 and 30 days, the owner's
-		// accounts left out. Not shown yet: the page's look for it comes first.
+		// accounts left out: the last three bars under Accounts
 		learners: users ? await learnerActivity(users, now, ownerIds(STATS_USER_IDS)) : null
 	};
 };

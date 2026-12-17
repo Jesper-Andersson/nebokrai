@@ -665,8 +665,9 @@ are under each story's licence; Global Storybooks is to be asked first.
    singular (`siblings`, `children`, `mother's`), since meanings are written in
    the singular; `news` and the like are left as they are. A verb's "to" counts
    too (`read` finds чита́ти, "to read"), but where some meaning is the query
-   itself, or starts its list, such verbs come after the step: `train` gives
-   по́їзд before готува́ти. A meaning is exact as a whole or as one item of a
+   itself, or starts its list, and that word is at most twice as rare as the
+   commonest such verb (`VERB_GAP`), the verbs come after the step: `train`
+   gives по́їзд before готува́ти, but `see` gives ба́чити before ич, "see!". A meaning is exact as a whole or as one item of a
    list of short ones; a sentence with commas is no list (`Ukraine` is not
    what "landowner in Poland, Ukraine, Belarus" means, so пан is a mention)
 4. Inflected form in Latin letters: `knyhy`
@@ -674,8 +675,8 @@ are under each story's licence; Global Storybooks is to be asked first.
 6. English meaning that mentions the query: `good` also finds `добро`
 7. Prefix match, for search-as-you-type; entries from translation tables only
    when the others leave room. A word whose first meaning is tagged vulgar,
-   offensive, derogatory, slang or surzhyk (the word of the day's list), or
-   one of the few unlabelled ones in `NOT_OFFERED` (лоліко́н), is never offered
+   offensive, slang or slur, one marked offensive (`marked-offensive.tsv`),
+   or one of the few unlabelled ones in `NOT_OFFERED` (лоліко́н), is never offered
    as a prefix or a "did you mean" guess; typed in full it is found
 
 Within each step, more common words come first. The commonness count is of

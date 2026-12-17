@@ -19,7 +19,7 @@
 // slang or derogatory meaning and headwords in Latin letters go last. An old word stays in steps 1
 // to 3; an old exact English meaning goes after the English mentions. Verbs
 // found as "to train" come after step 3 when another meaning is "train"
-// itself. Vulgar and similar words are never offered as a prefix. The
+// itself and that word is not much rarer (VERB_GAP). Vulgar and similar words are never offered as a prefix. The
 // docstring of data/search.py says why. A result found through a
 // form (steps 2 and 4) says which form in `matched_forms`; one found through
 // a head-line word says how in `through`.
@@ -52,16 +52,27 @@ function oldLabel(senses: { tags: string[] }[]): OldLabel | undefined {
 	return OLD[Math.min(...strongest)];
 }
 
+// A meaning tagged like this goes after the plain ones among equals: the tags
+// of NOT_FOR_THE_FRONT_PAGE in word-of-day.ts. MARKED in search.py.
+const MARKED = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory', 'slang', 'surzhyk']);
 // Words offered as a prefix or a guess only when typed in full: UNFIT and
-// NOT_OFFERED in search.py, which says why. UNFIT are the tags of
-// NOT_FOR_THE_FRONT_PAGE in word-of-day.ts, read from the first meaning.
-const UNFIT = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory', 'slang', 'surzhyk']);
+// NOT_OFFERED in search.py, which says why. Read from the first meaning.
+const UNFIT = new Set(['vulgar', 'offensive', 'highly-offensive', 'slang', 'slur']);
 const NOT_OFFERED = new Set(['лолікон', 'сьотакон', 'хентай', 'блять']);
 
-/** True when a word is not to be offered unasked: its main meaning is tagged UNFIT, or it is in NOT_OFFERED. */
-export function unfit(word: string, senses: { tags: string[] }[]): boolean {
-	return NOT_OFFERED.has(plain(word)) || (senses.length > 0 && senses[0].tags.some((t) => UNFIT.has(t)));
+/**
+ * True when a word is not to be offered unasked: its main meaning is tagged
+ * UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED.
+ */
+export function unfit(word: string, senses: { tags: string[] }[], offensive: number | null): boolean {
+	return Boolean(offensive) || NOT_OFFERED.has(plain(word)) ||
+		(senses.length > 0 && senses[0].tags.some((t) => UNFIT.has(t)));
 }
+
+// The verbs found only by their "to" come after step 3 when a word whose
+// meaning is the query itself is at most this many times rarer than the
+// commonest of them: VERB_GAP in search.py, which says how it was chosen.
+const VERB_GAP = 2;
 
 // "of Kyiv", "in Poland": a meaning that says where something is
 const PLACING = /\b(?:of|in|from|near|on)\s+[A-Z]/;
@@ -191,7 +202,7 @@ export interface SearchOptions {
 type KeyRow = { entry_id: number; kind: MatchKind };
 type EntryRow = {
 	id: number; word: string; headword: string; pos: string;
-	tags: string; head_forms: string; freq_rank: number | null;
+	tags: string; head_forms: string; freq_rank: number | null; offensive: number | null;
 };
 
 const UNRANKED = 1e9;
@@ -485,7 +496,7 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	// one JSON parameter, because D1 allows only 100 bound parameters per query.
 	const ids = JSON.stringify([...hits.keys()]);
 	const entries = hits.size === 0 ? [] : await db.all<EntryRow>(
-		`SELECT id, word, headword, pos, tags, head_forms, freq_rank FROM entries
+		`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
 		 WHERE id IN (SELECT value FROM json_each(?))`, [ids]);
 	const senseRows = hits.size === 0 ? [] : await db.all<{ entry_id: number; gloss: string; tags: string }>(
 		`SELECT entry_id, gloss, tags FROM senses
@@ -506,13 +517,13 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const last = parts.pop()!;
 	const wanted = new Set([lower, ...singulars(last).map((s) => [...parts, s].join(' '))]);
 	const asVerb = new Set([...wanted].filter((w) => !w.startsWith('to ')).map((w) => 'to ' + w));
-	let defined = false; // some meaning is the query itself, or starts its list
+	let defining = UNRANKED; // the commonest ranked word whose meaning is the query itself, or starts its list
 	// Ukrainian letters ask for the words spelled with their capitals, or without
 	const typed = q.normalize('NFC').replaceAll('\u0301', '');
 	const ranked = entries.flatMap((e) => {
 		let rank = hits.get(e.id)!;
 		const senses = sensesOf.get(e.id) ?? [];
-		if (rank === RANK.prefix && unfit(e.word, senses)) return []; // лол is not to offer лоліко́н
+		if (rank === RANK.prefix && unfit(e.word, senses, e.offensive)) return []; // лол is not to offer лоліко́н
 		const glosses = senses.map((s) => s.gloss);
 		let matched = senses;
 		const loose = rank === RANK.latin && nationalTranslit(e.word) !== q.toLowerCase();
@@ -530,7 +541,9 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			matched = split.filter(({ parts }) => parts.some(([p]) => wanted.has(p) || asVerb.has(p)))
 				.map(({ sense }) => sense);
 			verb = !split.some(({ parts }) => parts.some(([p]) => wanted.has(p)));
-			defined ||= split.some(({ parts }) => parts.some(([p, first]) => first && wanted.has(p)));
+			if (e.freq_rank !== null && split.some(({ parts }) => parts.some(([p, first]) => first && wanted.has(p)))) {
+				defining = Math.min(defining, e.freq_rank);
+			}
 			if (!matched.length) {
 				matched = senses;
 				rank = loose ? RANK.latin_loose : RANK.english_mention;
@@ -561,15 +574,15 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		if (rank === RANK.english) place = old ? RANK.english_mention : RANK.latin;
 		// A meaning marked slang, derogatory and so on goes after the plain
 		// ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
-		const marked = matched.length > 0 && matched.every((s) => s.tags.some((t) => UNFIT.has(t)));
+		const marked = matched.length > 0 && matched.every((s) => s.tags.some((t) => MARKED.has(t)));
 		const tie = [label !== undefined, cyrillic && e.word !== typed, marked, !isCyrillic(e.word)]
 			.map((b) => (b ? 1 : 0));
 		return [{ rank, place, verb, tie, common: e.freq_rank ?? UNRANKED, result }];
 	});
-	// "train" is по́їзд before it is готува́ти, "to train (somebody)": where a
-	// meaning is the query itself, or starts its list, the verbs come after the
-	// step (see search.py).
-	if (defined) {
+	// "train" is по́їзд before it is готува́ти, "to train (somebody)", but "see"
+	// is ба́чити before ич, "see!" (VERB_GAP; search.py says why)
+	const verbs = ranked.filter((r) => r.verb && r.place === RANK.latin).map((r) => r.common);
+	if (verbs.length && defining <= VERB_GAP * Math.min(...verbs)) {
 		for (const r of ranked) if (r.verb && r.place === RANK.latin) r.place = RANK.english;
 	}
 	const ties = (a: number[], b: number[]) => a.reduce((d, x, i) => d || x - b[i], 0);

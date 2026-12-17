@@ -34,11 +34,15 @@ QUERIES = [
     # verb's "to" (read, eat), but verbs after a meaning that is the query itself (по́їзд before
     # готува́ти); final dots ("my name is..."); a slang meaning after a plain one (Росія before Мордор)
     "Ukraine", "read", "eat", "train", "please", "my name is", "Russia",
+    # ...unless that meaning is a much rarer word: ба́чити before ич "see!", чека́ти before по́перек
+    # "wait!", спа́ти before сон; the noun first where it is about as common (відповідь, ре́шта)
+    "see", "wait", "sleep", "work", "answer", "rest", "help", "cook",
     # among equals: a capitalised query and the name (Надія, Лев), old words last (the country before
     # the dated укра́їна), and a headword in Latin letters after the Ukrainian ones
     "Україна", "україна", "ukraina", "Надія", "надія", "Лев",
-    # vulgar or sexual words are not offered as a prefix or a guess, but are found typed in full
-    "лол", "сук", "сука", "лолікон", "сукаа",
+    # vulgar or sexual words and slurs are not offered as a prefix or a guess, but are found typed in
+    # full; a derogatory word that is no slur is (дармої́д)
+    "лол", "сук", "сука", "лолікон", "сукаа", "дармо", "моска",
     # search-as-you-type prefixes
     "кал", "неб", "чит", "kal", "neb", "pry",
     # only VESUM knows these

@@ -111,6 +111,10 @@ test('the order of an ambiguous query', { skip }, async () => {
 	assert.deepEqual(await first('read'), ['читати']);
 	assert.deepEqual(await first('train'), ['поїзд']);
 	assert.deepEqual(await first('please', 2), ['прошу', 'будь ласка']);
+	// ...unless that meaning is a much rarer word
+	assert.deepEqual(await first('see'), ['бачити']);
+	assert.deepEqual(await first('wait'), ['чекати']);
+	assert.deepEqual(await first('answer'), ['відповідь']);
 	// Final dots, and a headword in Latin letters after the Ukrainian one
 	assert.deepEqual(await first('my name is'), ['мене звати']);
 	// A derogatory meaning after a plain one
@@ -127,6 +131,9 @@ test('the order of an ambiguous query', { skip }, async () => {
 	assert.ok(!(await lookup(db, 'сук', { vesum })).results.some((r) => r.word === 'сука' && r.match === 'prefix'));
 	assert.ok(!(await lookup(db, 'сукаа', { vesum })).suggestions.some((r) => r.word === 'сука'));
 	assert.deepEqual(await first('лолікон'), ['лолікон']);
+	// A derogatory word that is no slur is offered; a slur is not
+	assert.ok((await lookup(db, 'дармо', { vesum })).results.some((r) => r.word === 'дармоїд'));
+	assert.ok(!(await lookup(db, 'моска', { vesum })).results.some((r) => r.word === 'москаль' && r.match === 'prefix'));
 });
 
 test('words that are not standard Ukrainian point to Ukrainian ones', { skip }, async () => {

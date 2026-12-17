@@ -24,8 +24,9 @@ Latin word can be both: "yes" spells ЄС and means так, "hurt" spells гур
 is what болі́ти means, "dim" spells дім and means тьмя́ний. Neither reading is
 always the one meant, so the commoner Ukrainian word goes first: так before
 ЄС, дім before тьмяний. A verb found only by its "to" waits until after the
-step when another meaning is the query itself: "train" gives по́їзд, then
-готува́ти, "to train (somebody)".
+step when another meaning is the query itself and that word is not much rarer
+(VERB_GAP): "train" gives по́їзд, then готува́ти, "to train (somebody)", but
+"see" gives ба́чити before ич, "see!".
 
 An exact English meaning is one meaning the query is, or one item of a list of
 short ones: "yes, yeah, yay"; "to ache, to hurt", where "to hurt" is what
@@ -49,10 +50,9 @@ gives шве́дський and шведомо́вний before the obsolete св
 never leaves steps 1 to 3, since whoever types свейський or sveiskyi means
 that word.
 
-A word whose main meaning is vulgar, offensive, derogatory, slang or surzhyk
-(the tags the word of the day avoids, NOT_FOR_THE_FRONT_PAGE in
-word-of-day.ts), or one of the few unlabelled words in NOT_OFFERED, is never
-offered as a prefix or a guess: лол does not offer лоліко́н. Typed in full,
+A word whose main meaning is vulgar, offensive, slang or a slur, one the site
+marks highly offensive, or one of the few unlabelled words in NOT_OFFERED, is
+never offered as a prefix or a guess: лол does not offer лоліко́н. Typed in full,
 it is found like any other word.
 
 A result found through an inflected form (steps 2 and 4) says which form in
@@ -104,21 +104,31 @@ def old_label(senses):
     return OLD[min(strongest)]
 
 
-# Words offered as a prefix or a guess only when typed in full. UNFIT are the
-# word of the day's NOT_FOR_THE_FRONT_PAGE tags, read from the first meaning
-# (as its NOT_IN_USE_NOW is), so that пан, with a derogatory fifth meaning, is
-# still offered. NOT_OFFERED is for the sexual or vulgar words Wiktionary gives
-# no such label: лоліко́н is glossed "lolicon" and nothing more, блять "fuck".
-# Plain words for the body (пе́ніс, пі́хва) are not among them.
-UNFIT = frozenset(["vulgar", "offensive", "highly-offensive", "derogatory", "slang", "surzhyk"])
+# A meaning tagged like this goes after the plain ones among equals: the word
+# of the day's NOT_FOR_THE_FRONT_PAGE tags (word-of-day.ts).
+MARKED = frozenset(["vulgar", "offensive", "highly-offensive", "derogatory", "slang", "surzhyk"])
+# Words offered as a prefix or a guess only when typed in full: the first
+# meaning (as the word of the day's NOT_IN_USE_NOW reads it, so that пан, with
+# a vulgar sense far down, is still offered) tagged one of UNFIT, an entry the
+# site marks highly offensive (marked-offensive.tsv), or a word in NOT_OFFERED.
+# Derogatory and surzhyk words are offered (дармої́д), slurs are not (москаль
+# is tagged derogatory, ethnic, slur). NOT_OFFERED is for the sexual or vulgar
+# words Wiktionary gives no such label: лоліко́н is glossed "lolicon" and
+# nothing more, блять "fuck". Plain words for the body (пе́ніс) are not among them.
+UNFIT = frozenset(["vulgar", "offensive", "highly-offensive", "slang", "slur"])
 NOT_OFFERED = frozenset(["лолікон", "сьотакон", "хентай", "блять"])
 
 
-def unfit(word, senses):
+def unfit(word, senses, offensive):
     """True when a word is not to be offered unasked: its main meaning is
-    tagged UNFIT, or it is in NOT_OFFERED."""
-    return plain(word) in NOT_OFFERED or bool(senses and UNFIT & set(senses[0][1]))
+    tagged UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED."""
+    return bool(offensive) or plain(word) in NOT_OFFERED or bool(senses and UNFIT & set(senses[0][1]))
 
+
+# Read from the queries: "train" (по́їзд 1.5 times rarer than готува́ти), "rest",
+# "change" and "need" put the noun first; "sleep" (2.4), "help", "open", "call"
+# and "work" (3.6) the verb, as commonness would.
+VERB_GAP = 2
 
 # "of Kyiv", "in Poland": a meaning that says where something is
 PLACING = re.compile(r"\b(?:of|in|from|near|on)\s+[A-Z]")
@@ -413,14 +423,15 @@ def search(db, query, limit=20, vesum=None):
     *before, last = lower.split(" ")
     wanted = {lower} | {" ".join([*before, s]) for s in singulars(last)}
     as_verb = {"to " + w for w in wanted if not w.startswith("to ")}
-    defined = False  # some meaning is the query itself, or starts its list
+    defining = 10**9  # the commonest ranked word whose meaning is the query itself, or starts its list
     # Ukrainian letters ask for the words spelled with their capitals, or without
     typed = strip_stress(q)
 
     results = []
     for eid, rank in hits.items():
-        word, headword, pos, tags, head_forms, freq_rank = db.execute(
-            "SELECT word, headword, pos, tags, head_forms, freq_rank FROM entries WHERE id=?", (eid,)).fetchone()
+        word, headword, pos, tags, head_forms, freq_rank, offensive = db.execute(
+            "SELECT word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries WHERE id=?",
+            (eid,)).fetchone()
         senses = [(g, json.loads(t)) for g, t in db.execute(
             "SELECT gloss, tags FROM senses WHERE entry_id=? ORDER BY n", (eid,))]
         glosses = [g for g, _ in senses]
@@ -428,7 +439,7 @@ def search(db, query, limit=20, vesum=None):
         # a word whose meaning *is* the query ("mother") beats one that merely
         # mentions it ("mother-in-law"). Case is ignored: "English" is the
         # meaning of англійський, and the query arrives lowercased.
-        if rank == RANK["prefix"] and unfit(word, senses):
+        if rank == RANK["prefix"] and unfit(word, senses, offensive):
             continue  # лол is not to offer лоліко́н
         common = freq_rank if freq_rank is not None else 10**9
         matched = senses
@@ -442,7 +453,8 @@ def search(db, query, limit=20, vesum=None):
             parts = [(g, t, exact_parts(g)) for g, t in senses]
             matched = [(g, t) for g, t, ps in parts if (wanted | as_verb) & {p for p, _ in ps}]
             verb = not any(wanted & {p for p, _ in ps} for _, _, ps in parts)
-            defined = defined or any(first and p in wanted for _, _, ps in parts for p, first in ps)
+            if freq_rank is not None and any(first and p in wanted for _, _, ps in parts for p, first in ps):
+                defining = min(defining, freq_rank)
             if not matched:
                 matched = senses
                 rank = RANK["latin_loose"] if loose else RANK["english_mention"]
@@ -459,7 +471,7 @@ def search(db, query, limit=20, vesum=None):
             place = RANK["english_mention"] if old else RANK["latin"]
         # A meaning marked slang, derogatory and so on goes after the plain
         # ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
-        marked = bool(matched) and all(UNFIT & set(t) for _, t in matched)
+        marked = bool(matched) and all(MARKED & set(t) for _, t in matched)
         tie = (label is not None, cyrillic and word != typed, marked, not re.search(r"[Ѐ-ӿ]", word), common)
         result = dict(id=eid, word=word, headword=headword, pos=pos,
                       tags=json.loads(tags), head_forms=json.loads(head_forms),
@@ -477,11 +489,14 @@ def search(db, query, limit=20, vesum=None):
         if rank == RANK["head"]:
             result["through"] = head_through(result["head_forms"], key)
         results.append((place, tie, result, verb))
-    # "train" is по́їзд before it is готува́ти, "to train (somebody)": where a
-    # meaning is the query itself, or starts its list, the verbs come after the
-    # step. "hurt" has no such meaning (біль is "ache, pain", покри́вдження
-    # "wrong, injustice, injury, hurt"), so болі́ти, "to ache, to hurt", stays.
-    if defined:
+    # "train" is по́їзд (#1718) before it is готува́ти (#1133), "to train
+    # (somebody)": the verbs found only by their "to" come after the step when
+    # a word whose meaning is the query itself, or starts its list, is at most
+    # VERB_GAP times rarer than the commonest of them. Otherwise commonness
+    # decides: "see" gives ба́чити (#75) before ич (#5137, "see!"), "sleep"
+    # спа́ти (#251) before сон (#609), and "hurt", which no meaning is, болі́ти.
+    verbs = [tie[-1] for place, tie, _, verb in results if verb and place == RANK["latin"]]
+    if verbs and defining <= VERB_GAP * min(verbs):
         results = [(RANK["english"] if verb and place == RANK["latin"] else place, tie, result, verb)
                    for place, tie, result, verb in results]
     results.sort(key=lambda r: (r[0], r[1], r[2]["word"], r[2]["id"]))
@@ -551,11 +566,12 @@ def suggest(db, query, limit=5, exclude=(), typos=True):
 
     results = []
     for eid, kind in found.items():
-        word, headword, pos, tags, head_forms, freq_rank = db.execute(
-            "SELECT word, headword, pos, tags, head_forms, freq_rank FROM entries WHERE id=?", (eid,)).fetchone()
+        word, headword, pos, tags, head_forms, freq_rank, offensive = db.execute(
+            "SELECT word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries WHERE id=?",
+            (eid,)).fetchone()
         senses = [(g, json.loads(t)) for g, t in db.execute(
             "SELECT gloss, tags FROM senses WHERE entry_id=? ORDER BY n", (eid,))]
-        if unfit(word, senses):
+        if unfit(word, senses, offensive):
             continue  # not guessed: a guess is never the word typed in full
         glosses = [g for g, _ in senses]
         results.append((kind, freq_rank if freq_rank is not None else 10**9, word, eid,

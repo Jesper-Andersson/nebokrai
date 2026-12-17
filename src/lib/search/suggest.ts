@@ -92,7 +92,7 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 
 	const ids = JSON.stringify([...found.keys()]);
 	const entries = await db.all<Record<string, any>>(
-		`SELECT id, word, headword, pos, tags, head_forms, freq_rank FROM entries
+		`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
 		 WHERE id IN (SELECT value FROM json_each(?))`, [ids]);
 	const senseRows = await db.all<{ entry_id: number; gloss: string; tags: string }>(
 		`SELECT entry_id, gloss, tags FROM senses
@@ -104,7 +104,7 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 
 	return entries
 		// not guessed: a guess is never the word typed in full
-		.filter((e) => !unfit(e.word, sensesOf.get(e.id) ?? []))
+		.filter((e) => !unfit(e.word, sensesOf.get(e.id) ?? [], e.offensive))
 		.map((e) => ({
 			kind: found.get(e.id)!,
 			tie: (e.freq_rank as number | null) ?? 1e9,

@@ -78,7 +78,9 @@ exceptions: `latin` and `english` results are sorted together, the commoner
 word first (`yes` gives так, `english`, before ЄС, `latin`; `dim` gives дім,
 `latin`, before тьмя́ний, `english`), and an `english` result found only as a
 verb's "to" (`train` → готува́ти, "to train") comes after them when another
-meaning is the query itself (по́їзд, "train").
+meaning is the query itself (по́їзд, "train") and that word is at most twice as
+rare as the commonest such verb; otherwise commonness decides (`see` gives
+ба́чити before ич, "see!").
 
 Among results of equal standing a result with `old` comes last (`україна`
 gives the country Украї́на before the dated укра́їна), and one whose `match` is
@@ -102,7 +104,7 @@ ones.
 | `latin_form` | `knyhy` → книга | An inflected form in Latin letters. |
 | `latin_loose` | `kalina` → калина | Latin letters, spelled approximately. |
 | `english_mention` | `good` → добро | A meaning contains the query words. |
-| `prefix` | `кал` → календар | The word starts with the query. For search-as-you-type. Never a word whose first meaning is tagged vulgar, offensive, derogatory, slang or surzhyk, nor a few unlabelled sexual words (`лол` does not offer лоліко́н); the same goes for "did you mean" guesses. |
+| `prefix` | `кал` → календар | The word starts with the query. For search-as-you-type. Never a word whose first meaning is tagged vulgar, offensive, slang or slur, one marked `offensive`, nor a few unlabelled sexual words (`лол` does not offer лоліко́н); the same goes for "did you mean" guesses. |
 
 ### Which form was found
 

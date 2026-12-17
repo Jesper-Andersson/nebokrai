@@ -10,6 +10,10 @@
      A round is 20 answers, then a stop where the visitor goes on or leaves:
      a long pile is cleared in short sittings. While more than 50 cards are
      due, new words wait, unless they are asked for (review/cards.ts).
+     A bar over the card fills by one with each answer, a tick shows for
+     "Good", and the round ends with how many words were remembered and the
+     ones missed. A new word is shown with its meaning before it is asked
+     (all the user's picks, 2026-12-17: 1B, 2C, 3A, 4A).
      A tick on a deck says where new words come from; every word started
      comes back for review whichever decks are ticked, unless its deck is
      paused (decks.ts). One list of saved words (saved.ts) can be chosen in
@@ -24,6 +28,7 @@
 	import { DropdownMenu, RadioGroup, Switch } from 'bits-ui';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
+	import GlossWord from '#lib/GlossWord.svelte';
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -39,7 +44,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
-	import { NEW_HOLD, ROUND, nextUp, plan, span } from '#lib/review/cards.ts';
+	import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -47,7 +52,7 @@
 		newWords, reviewEstimate, reviewWords, wordsOfDeck
 	} from '#lib/review/decks.ts';
 	import {
-		AGAIN, GOOD, REVIEW, answer, dayNumber, newCard, preview, type Grade, type ReviewCard
+		AGAIN, GOOD, NEW, REVIEW, answer, dayNumber, newCard, preview, type Grade, type ReviewCard
 	} from '#lib/review/fsrs.ts';
 	import {
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
@@ -83,7 +88,10 @@
 	let started = $state(false);
 	let current = $state.raw<ReviewCard | null>(null);
 	let flipped = $state(false);
-	let reviewed = $state(0);
+	/** The answers of this round, in order: Undo takes back the last. */
+	let given = $state.raw<{ word: string; good: boolean }[]>([]);
+	let reviewed = $derived(given.length);
+	let result = $derived(roundResult(given));
 	/** This round stops after ROUND answers. With fewer cards than that to begin with, it runs until they are done. */
 	let capped = $state(false);
 	/** The round has had its answers, and there are cards left for another. */
@@ -96,6 +104,16 @@
 	let leaving = $state<'left' | 'right' | null>(null);
 	/** Counts the cards shown, so that each new one comes up afresh. */
 	let shown = $state(0);
+	/**
+	 * New words shown with their meaning and not yet asked, and the card (by
+	 * `shown`) to ask each on. Nothing is stored for them: a word is a card
+	 * once it is answered, so one left here is shown again another time.
+	 */
+	let met = $state.raw(new Map<string, number>());
+	/** The card on show is a new word being met, not asked. */
+	let meeting = $derived(current?.state === NEW && !met.has(current.word));
+	/** Counts the answers "Good", each of which shows a tick; 0 shows none. */
+	let ticks = $state(0);
 	const LEAVE_MS = 260;
 
 	// Typing the answer: on for a word that has held for a week (typable,
@@ -214,6 +232,11 @@
 	let left = $derived(today.learning.length + today.due.length + today.fresh.length);
 	/** The cards still to come in this round, for the pile under the one on show. */
 	let inRound = $derived(capped ? Math.min(left, ROUND - reviewed) : left);
+	/** What the bar over the card counts to: a short round grows when a card has to come back in it. */
+	let roundSize = $derived(capped ? ROUND : reviewed + answersLeft(today));
+	/** The round Start leads to: how many cards, and the minutes at ten seconds an answer (as reviewEstimate has it). */
+	let nextRound = $derived(Math.min(left, ROUND));
+	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	let ready = $derived(review.ready && saved.ready);
 	let info = $derived(current ? content.get(current.word) : undefined);
 	// An entry can give the same meaning for several senses (вони: "they" three
@@ -296,7 +319,9 @@
 	function advance() {
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
-		current = roundOver ? null : nextUp(today, now, newAnyway && today.due.length > NEW_HOLD);
+		current = roundOver ? null : nextUp(today, now, {
+			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1
+		});
 		flipped = false;
 		recalled = null;
 		recallStep = 'word';
@@ -306,7 +331,8 @@
 
 	function start() {
 		started = true;
-		reviewed = 0;
+		given = [];
+		ticks = 0;
 		capped = left >= ROUND;
 		last = null;
 		advance();
@@ -321,6 +347,7 @@
 	function stop() {
 		started = false;
 		newAnyway = false;
+		met = new Map();
 		changing = null;
 		current = null;
 		void review.sync();
@@ -331,12 +358,20 @@
 		now = Date.now(); // runs the effect that asks again
 	}
 
+	/** A new word has been looked at: it is asked a few cards on. */
+	function gotIt() {
+		if (!current || !meeting) return;
+		met = new Map(met).set(current.word, shown + ASK_AFTER);
+		advance();
+	}
+
 	function give(grade: Grade) {
 		if (!current || !flipped || leaving) return;
 		const card = current;
 		last = { word: card.word, before: review.cards.get(card.word) ?? null };
 		review.record(answer(card, grade, Date.now()));
-		reviewed += 1;
+		given = [...given, { word: card.word, good: grade === GOOD }];
+		if (grade === GOOD) ticks += 1;
 		// The card is seen off before the next one is shown, unless the
 		// visitor's system asks for no motion.
 		leaving = grade === AGAIN ? 'left' : 'right';
@@ -356,7 +391,8 @@
 	function undo() {
 		if (!last || !review.canUndo(last.word)) return;
 		review.undo(last.word, last.before);
-		reviewed -= 1;
+		given = given.slice(0, -1);
+		ticks = 0;
 		roundOver = false;
 		now = Date.now();
 		current = last.before ?? newCard(last.word, now);
@@ -409,7 +445,7 @@
 			pointer = -1;
 			if (!moved) {
 				// A card to type is turned by its answer, not by a tap
-				if (!flipped && !typing && Math.abs(event.clientX - startX) < 12 && Math.abs(event.clientY - startY) < 12) {
+				if (!flipped && !typing && !meeting && Math.abs(event.clientX - startX) < 12 && Math.abs(event.clientY - startY) < 12) {
 					flipped = true;
 					turnedAt = event.timeStamp;
 				}
@@ -526,6 +562,8 @@
 		event.preventDefault(); // Space would scroll the page, F5 reload it
 		if (action === 'replay') {
 			if (info.audio_url) play(info.audio_url);
+		} else if (meeting) {
+			if (action === 'show' && !event.repeat) gotIt();
 		} else if (action === 'show') {
 			// Typed, the answer it suggests; a card still to type is not shown before it is
 			if (flipped) give(suggestion === 'again' ? AGAIN : GOOD);
@@ -726,29 +764,31 @@
 						{/if}
 					</section>
 				{:else}
-					<!-- Today on one line: the three counts, then Start -->
+					<!-- What Start leads to: the next round, with the whole pile said
+					     smaller. "300 to review" in large figures put people off. -->
 					<section class="ui-card today" aria-busy={!ready}>
-						<dl>
-							<div><dd>{ready ? today.learning.length : '–'}</dd><dt>{m.review.learning}</dt></div>
-							<div><dd>{ready ? today.due.length : '–'}</dd><dt>{m.review.due}</dt></div>
-							<div><dd>{ready ? today.fresh.length : '–'}</dd><dt>{m.review.fresh}</dt></div>
-						</dl>
+						<div class="next">
+							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
+							{#if ready && left}
+								<p class="muted">
+									{m.review.aboutMinutes(nextMinutes)}
+									{#if left > nextRound}· {m.review.inAll(left)}{/if}
+									{#if today.fresh.length}· {m.review.newAmong(today.fresh.length)}{/if}
+								</p>
+							{:else if ready && nextDue < Infinity && nextDue > now}
+								<p class="muted">{m.review.next(label(nextDue - now))}</p>
+							{/if}
+						</div>
 						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !left} onclick={start}>
 							{m.review.start}
 						</button>
 						{#if only}
-							<p class="muted">{m.review.onlyList(deckName(only))} <a href="/review">{m.review.allDecks}</a></p>
+							<p class="muted note">{m.review.onlyList(deckName(only))} <a href="/review">{m.review.allDecks}</a></p>
 						{/if}
 						{#if ready && today.held}
-							<p class="muted">
+							<p class="muted note">
 								{m.review.held(today.held, NEW_HOLD)}
 								<button type="button" class="resume" onclick={learnNew}>{m.review.learnNow}</button>
-							</p>
-						{/if}
-						{#if ready && !left}
-							<p class="muted">
-								{m.review.nothingToday}
-								{#if nextDue < Infinity && nextDue > now}{m.review.next(label(nextDue - now))}{/if}
 							</p>
 						{/if}
 					</section>
@@ -859,6 +899,15 @@
 			</div>
 		</div>
 	{:else if current && info}
+		<!-- The count in the badge, drawn: one part for each answer of a round,
+		     and one line for a sitting too long for parts to be told apart -->
+		<div class="progress" class:parts={roundSize <= ROUND} aria-hidden="true">
+			{#if roundSize <= ROUND}
+				{#each { length: roundSize }, i (i)}<i class:filled={i < reviewed}></i>{/each}
+			{:else}
+				<i class="filled" style:width="{(reviewed / roundSize) * 100}%"></i>
+			{/if}
+		</div>
 		<div class="pile">
 			{#if inRound > 2}<div class="ui-card under two"></div>{/if}
 			{#if inRound > 1}<div class="ui-card under one"></div>{/if}
@@ -871,6 +920,7 @@
 					style:transform={drag ? `translateX(${drag}px) rotate(${drag / 30}deg)` : undefined}
 					{@attach swipe}
 				>
+					{#if meeting}<p class="ui-badge meet">{m.review.newWord}</p>{/if}
 					{#if typing && info.recall}
 						<RecallCard
 							{info}
@@ -894,7 +944,7 @@
 							</button>
 						{/if}
 					</div>
-					{#if flipped}
+					{#if flipped || meeting}
 						<div class="back">
 							<p class="grammar">
 								<Grammar pos={info.pos} tags={info.tags} inline />
@@ -915,9 +965,17 @@
 					{/if}
 				</article>
 			{/key}
+			<!-- Outside the card, which is already on its way out -->
+			{#key ticks}
+				{#if ticks}<span class="tick" aria-hidden="true"><Icon name="check" size={28} /></span>{/if}
+			{/key}
 		</div>
 
-		{#if flipped && ahead}
+		{#if meeting}
+			<div class="answers">
+				<button type="button" class="ui-btn ui-btn-primary show" onclick={gotIt}>{m.review.gotIt}</button>
+			</div>
+		{:else if flipped && ahead}
 			<!-- Typed, the answer the typing suggests is the one in blue, and has
 			     the focus, so Enter gives it -->
 			{@const first = (node: HTMLElement) => {
@@ -982,31 +1040,39 @@
 			{/if}
 		</section>
 	{:else if roundOver}
-		<section class="ui-card end" role="status">
-			<h2>{m.review.roundDone}</h2>
-			<p>{m.review.reviewed(reviewed)} {m.review.leftToday(left)}</p>
-			<div class="answers">
-				{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
+		{@render roundEnd(m.review.leftToday(left))}
+	{:else}
+		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.next(label(nextDue - now)) : '')}
+	{/if}
+</div>
+
+<!-- How the round went, then what is left or when the next card comes. The
+     missed words open their small card here, so the round is not left for it. -->
+{#snippet roundEnd(after: string)}
+	<section class="ui-card end" role="status">
+		<h2>{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}</h2>
+		{#if result.missed.length}
+			<div class="missed">
+				<p class="muted">{m.review.lookAgain}</p>
+				<p lang="uk">
+					{#each result.missed as word, i (word)}{#if i}{', '}{/if}<GlossWord text={content.get(word)?.headword ?? word} />{/each}
+				</p>
+			</div>
+		{/if}
+		{#if after}<p class="muted">{after}</p>{/if}
+		<div class="answers">
+			{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
+			{#if roundOver}
 				<button type="button" class="ui-btn" onclick={stop}>{m.review.stopHere}</button>
 				<button type="button" class="ui-btn ui-btn-primary" onclick={start}>
 					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
 				</button>
-			</div>
-		</section>
-	{:else}
-		<section class="ui-card end" role="status">
-			<h2>{m.review.done}</h2>
-			<p>
-				{m.review.reviewed(reviewed)}
-				{#if nextDue < Infinity && nextDue > now}{m.review.next(label(nextDue - now))}{/if}
-			</p>
-			<div class="answers">
-				{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
+			{:else}
 				<button type="button" class="ui-btn ui-btn-primary" onclick={stop}>{m.review.backToDecks}</button>
-			</div>
-		</section>
-	{/if}
-</div>
+			{/if}
+		</div>
+	</section>
+{/snippet}
 
 <style>
 	/* Under "New words from": the placement test's start, and the test */
@@ -1163,8 +1229,6 @@
 
 	p,
 	h2,
-	dl,
-	dd,
 	ul,
 	ol {
 		margin: 0;
@@ -1203,7 +1267,7 @@
 	}
 
 	/* A note under the counts takes a line of its own */
-	.today:not(.begin) p {
+	.today:not(.begin) .note {
 		flex-basis: 100%;
 	}
 
@@ -1234,20 +1298,14 @@
 		text-wrap: balance;
 	}
 
-	dl {
-		display: flex;
-		gap: 1.25rem;
+	/* The next round gives way to Start, and wraps within its own half */
+	.next {
+		flex: 1;
+		min-width: 0;
 	}
 
-	dt {
-		color: var(--muted);
-		font-size: var(--text-xs);
-	}
-
-	dd {
-		font-family: var(--font-heading);
+	.next h2 {
 		font-size: var(--text-xl);
-		font-weight: 700;
 		line-height: 1.15;
 		font-variant-numeric: tabular-nums;
 	}
@@ -1544,6 +1602,67 @@
 		margin-top: -0.5rem;
 	}
 
+	/* How far the round has got: a part for each answer */
+	.progress {
+		display: flex;
+		height: 0.4rem;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--surface-2);
+	}
+
+	.progress.parts {
+		gap: 2px;
+		background: none;
+	}
+
+	.progress.parts i {
+		flex: 1;
+		background: var(--surface-2);
+	}
+
+	.progress i {
+		transition: background-color 0.2s ease-out, width 0.2s ease-out;
+	}
+
+	.progress i.filled {
+		background: var(--accent);
+	}
+
+	/* "Good": a tick where the card was, gone before the next word is read */
+	.tick {
+		z-index: 1;
+		place-self: start end;
+		margin: 0.75rem;
+		color: var(--right);
+		pointer-events: none;
+		animation: tick 0.7s ease-out both;
+	}
+
+	@keyframes tick {
+		0% {
+			opacity: 0;
+			transform: scale(0.6);
+		}
+		25%,
+		60% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+
+	.meet {
+		justify-self: center;
+	}
+
+	.missed {
+		display: grid;
+		gap: 0.25rem;
+	}
+
 	/* The pile: the card on show, and the edges of up to two more under it */
 	.pile {
 		display: grid;
@@ -1620,9 +1739,15 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.card,
-		.back {
+		.back,
+		.progress i {
 			animation: none;
 			transition: none;
+		}
+
+		/* The bar says it without moving */
+		.tick {
+			display: none;
 		}
 	}
 

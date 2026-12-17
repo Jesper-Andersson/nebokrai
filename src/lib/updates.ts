@@ -48,8 +48,8 @@ export const UPDATES: Update[] = [
 		kind: 'changed',
 		title: { en: 'Clear a pile of flashcards 20 at a time', uk: 'Повторюйте картки по 20 за раз' },
 		body: {
-			en: 'A long review now stops after 20 answers and asks if you want more, with the words you most likely remember first. New words wait while more than 50 cards are due.',
-			uk: 'Довге повторення тепер зупиняється після 20 відповідей і питає, чи продовжити; спершу йдуть слова, які ви, мабуть, пам’ятаєте. Нові слова чекають, доки карток понад 50.'
+			en: 'A long review now comes in rounds of 20, the words you most likely remember first, and ends with the ones to look at again. New words are shown with their meaning before they are asked.',
+			uk: 'Довге повторення тепер іде раундами по 20: спершу слова, які ви, мабуть, пам’ятаєте, а наприкінці ті, що варто переглянути. Нові слова спершу показуються зі значенням.'
 		},
 		href: '/review'
 	},

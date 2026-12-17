@@ -716,7 +716,7 @@ const en = {
 			title: 'How the flashcards work',
 			intro: 'Each card shows a Ukrainian word. Recall its meaning, show the answer, then say whether you knew it.',
 			sections: [
-				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back in ten minutes. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
+				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back in ten minutes. A new word is shown with its meaning first, and asked a few cards later. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
 				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner.'] },
 				{ heading: 'When many are waiting', body: ['They come in rounds of 20, the ones you most likely still remember first. New words wait while more than 50 cards are due. Every answer is kept, so you can stop at any time.'] },
 				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
@@ -751,9 +751,11 @@ const en = {
 		},
 		practise: 'Practise these words',
 		practiseCommon: 'Practise these words with flashcards',
-		learning: 'Learning',
-		due: 'To review',
-		fresh: 'New',
+		/** What Start leads to: one round, at most 20 cards */
+		nextRound: (n: number) => (n === 1 ? 'Next: 1 card' : `Next: ${n} cards`),
+		aboutMinutes: (n: number) => (n === 1 ? 'about 1 minute' : `about ${n} minutes`),
+		inAll: (n: number) => `${n.toLocaleString('en-GB')} in all`,
+		newAmong: (n: number) => `${n} new`,
 		start: 'Start',
 		nothingToday: 'Nothing left to review today.',
 		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
@@ -840,6 +842,9 @@ const en = {
 		kept: 'Your reviews are kept in this browser. Log in on the Saved page to have them on every device.',
 		keptAccount: 'Your reviews are kept in your account.',
 		show: 'Show answer',
+		/** A word met for the first time: shown with its meaning, then asked a few cards later */
+		newWord: 'New word',
+		gotIt: 'Got it',
 		again: 'Again',
 		good: 'Good',
 		keys: {
@@ -903,13 +908,14 @@ const en = {
 		loadFailed: 'The cards could not be loaded. Check your connection and try again.',
 		retry: 'Try again',
 		done: 'Done for now',
-		/** After 20 answers, with more cards to go */
-		roundDone: 'Round finished',
+		/** How a round went, in words; then the ones missed */
+		remembered: (n: number, words: number) =>
+			words === 1 ? (n ? '1 word remembered' : '0 of 1 word remembered') : `${n} of ${words} words remembered`,
+		lookAgain: 'To look at again:',
 		leftToday: (n: number) => `${n.toLocaleString('en-GB')} left today.`,
 		another: (n: number) => `Another ${n}`,
 		keepGoing: 'Keep going',
 		stopHere: 'Stop here',
-		reviewed: (n: number) => (n === 1 ? '1 card reviewed.' : `${n} cards reviewed.`),
 		next: (when: string) => `The next card is due in ${when}.`,
 		backToDecks: 'Back to the decks',
 		span: {
@@ -2332,7 +2338,7 @@ const uk: Messages = {
 			title: 'Як працюють картки',
 			intro: 'На кожній картці українське слово. Згадайте його значення, покажіть відповідь і скажіть, чи знали ви його.',
 			sections: [
-				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за десять хвилин. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
+				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за десять хвилин. Нове слово спершу показується зі значенням, а питається за кілька карток. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
 				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше.'] },
 				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20, спершу ті, які ви найімовірніше ще пам’ятаєте. Нові слова чекають, доки на повторення більше ніж 50 карток. Кожна відповідь зберігається, тож зупинитися можна будь-коли.'] },
 				{ heading: 'Друкування відповіді', body: ['Добре знане слово питається навпаки: ви бачите значення і друкуєте слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
@@ -2367,9 +2373,10 @@ const uk: Messages = {
 		},
 		practise: 'Тренувати ці слова',
 		practiseCommon: 'Тренувати ці слова на картках',
-		learning: 'Вивчаються',
-		due: 'Повторити',
-		fresh: 'Нові',
+		nextRound: (n) => `Далі: ${counted(n, 'картка', 'картки', 'карток')}`,
+		aboutMinutes: (n) => `приблизно ${counted(n, 'хвилина', 'хвилини', 'хвилин')}`,
+		inAll: (n) => `усього ${n}`,
+		newAmong: (n) => `нових: ${n}`,
 		start: 'Почати',
 		nothingToday: 'На сьогодні повторювати більше нічого.',
 		held: (n, limit) => `Нові слова (${n}) чекають, доки на повторення не залишиться ${limit} карток або менше.`,
@@ -2440,6 +2447,8 @@ const uk: Messages = {
 		kept: 'Ваші повторення зберігаються в цьому браузері. Увійдіть на сторінці «Збережене», щоб мати їх на кожному пристрої.',
 		keptAccount: 'Ваші повторення зберігаються у вашому обліковому записі.',
 		show: 'Показати відповідь',
+		newWord: 'Нове слово',
+		gotIt: 'Зрозуміло',
 		again: 'Ще раз',
 		good: 'Добре',
 		keys: {
@@ -2501,12 +2510,12 @@ const uk: Messages = {
 		loadFailed: 'Не вдалося завантажити картки. Перевірте з’єднання і спробуйте ще раз.',
 		retry: 'Спробувати ще раз',
 		done: 'На зараз усе',
-		roundDone: 'Раунд завершено',
+		remembered: (n, words) => `Ви згадали слів: ${n} з ${words}`,
+		lookAgain: 'Варто переглянути ще раз:',
 		leftToday: (n) => `На сьогодні залишилося: ${n}.`,
 		another: (n) => `Ще ${n}`,
 		keepGoing: 'Продовжити',
 		stopHere: 'Досить',
-		reviewed: (n) => `Повторено ${counted(n, 'картку', 'картки', 'карток')}.`,
 		next: (when) => `Наступна картка через ${when}.`,
 		backToDecks: 'Назад до колод',
 		span: {

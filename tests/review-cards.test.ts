@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { NEW_HOLD, ROUND, mergeCards, nextUp, parseCards, plan, span } from '../src/lib/review/cards.ts';
+import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span } from '../src/lib/review/cards.ts';
 import {
 	DEFAULT_SETTINGS, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
 	wordsOfDeck
@@ -120,8 +120,66 @@ test('new words wait while a long pile is due, unless they are asked for', () =>
 	const asked = planOf(NEW_HOLD + 1, false);
 	assert.deepEqual([asked.fresh, asked.held], [['кіт', 'пес'], 0]);
 	// Asked for, they come before the pile; otherwise after it
-	assert.equal(nextUp(asked, T0, true)?.word, 'кіт');
+	assert.equal(nextUp(asked, T0, { newFirst: true })?.word, 'кіт');
 	assert.equal(nextUp(asked, T0), asked.due[0]);
+});
+
+test('a new word is shown first and asked three cards later', () => {
+	// As the review page runs it: an unmet new word is only looked at
+	const run = (words: string[], due: ReviewCard[] = []) => {
+		let cards = byWord(due);
+		const all = [...due.map((card) => card.word), ...words];
+		const met = new Map<string, number>();
+		const log: string[] = [];
+		let now = T0;
+		for (let turn = 1; ; turn++) {
+			const card = nextUp(plan(cards, all, 10, now), now, { met, turn });
+			if (!card) return log;
+			assert.ok(turn < 100, 'the session does not end');
+			if (card.state === NEW && !met.has(card.word)) {
+				met.set(card.word, turn + ASK_AFTER);
+				log.push(`see ${card.word}`);
+			} else {
+				cards = new Map(cards).set(card.word, answer(card, GOOD, now));
+				log.push(card.word);
+			}
+			now += 5000;
+		}
+	};
+	assert.deepEqual(run(['кіт', 'пес', 'дім', 'сад']).slice(0, 8),
+		['see кіт', 'see пес', 'see дім', 'кіт', 'пес', 'дім', 'see сад', 'сад']);
+	// With nothing to put between, it is asked at once
+	assert.deepEqual(run(['кіт']).slice(0, 2), ['see кіт', 'кіт']);
+	// Reviews still come before new words
+	assert.deepEqual(run(['кіт'], [overdue('вода', 10, 8, 2)]).slice(0, 3), ['вода', 'see кіт', 'кіт']);
+	// Looked at and left: no card was made, so it is still new
+	const left = plan(new Map(), ['кіт'], 10, T0);
+	assert.deepEqual(left.fresh, ['кіт']);
+});
+
+test('the answers left are known from the start, and only a miss adds to them', () => {
+	const words = ['вода', 'кіт', 'пес'];
+	let cards = byWord([overdue('вода', 10, 8, 2)]);
+	let now = T0;
+	const size = answersLeft(plan(cards, words, 10, now));
+	assert.equal(size, 5); // one review, two new words
+	for (let given = 1; given <= size; given++) {
+		const card = nextUp(plan(cards, words, 10, now), now)!;
+		cards = new Map(cards).set(card.word, answer(card, GOOD, now));
+		now += 5000;
+		assert.equal(given + answersLeft(plan(cards, words, 10, now)), size);
+	}
+	const missed = byWord([answer(newCard('кіт', T0), AGAIN, T0)]);
+	assert.equal(answersLeft(plan(missed, ['кіт'], 10, T0)), 2);
+});
+
+test('a round is counted in words, and a word missed once is one to look at again', () => {
+	const good = (word: string) => ({ word, good: true });
+	const again = (word: string) => ({ word, good: false });
+	assert.deepEqual(roundResult([good('кіт'), again('пес'), good('дім'), good('пес'), good('кіт')]),
+		{ words: 3, remembered: 2, missed: ['пес'] });
+	assert.deepEqual(roundResult([again('пес'), again('пес')]), { words: 1, remembered: 0, missed: ['пес'] });
+	assert.deepEqual(roundResult([]), { words: 0, remembered: 0, missed: [] });
 });
 
 test('a pile of 300 is cleared in rounds, and every answer counts', () => {

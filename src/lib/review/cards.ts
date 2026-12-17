@@ -15,6 +15,8 @@ export const SYNC_MAX = 500;
 export const ROUND = 20;
 /** With more cards due than this, new words wait: each one adds reviews to the pile. */
 export const NEW_HOLD = 50;
+/** A new word is shown with its meaning, and asked this many cards later. */
+export const ASK_AFTER = 3;
 
 const whole = (x: unknown, min: number, max: number): x is number =>
 	Number.isInteger(x) && (x as number) >= min && (x as number) <= max;
@@ -141,13 +143,43 @@ export function plan(
  * card is shown ahead of its time, not left for the visitor to wait for.
  * `newFirst` puts the new words before the reviews: behind a long pile, words
  * the visitor asked for would not come up at all.
+ *
+ * `met` are the new words shown this sitting and not yet asked, each with the
+ * turn it is to be asked on; `turn` counts the cards shown. Such a word comes
+ * up once its turn has come, or sooner when nothing else is left. Counted in
+ * cards and not in minutes, a visitor holds three new words in mind at most.
  */
 export function nextUp(
-	{ learning, due, fresh }: Pick<Plan, 'learning' | 'due' | 'fresh'>, now: number, newFirst = false
+	{ learning, due, fresh }: Pick<Plan, 'learning' | 'due' | 'fresh'>, now: number,
+	{ newFirst = false, met = new Map(), turn = 0 }: { newFirst?: boolean; met?: ReadonlyMap<string, number>; turn?: number } = {}
 ): ReviewCard | null {
 	if (learning.length && learning[0].due <= now) return learning[0];
-	if (newFirst && fresh.length) return newCard(fresh[0], now);
+	const waiting = fresh.filter((word) => met.has(word)).sort((a, b) => met.get(a)! - met.get(b)!);
+	if (waiting.length && met.get(waiting[0])! <= turn) return newCard(waiting[0], now);
+	const unmet = fresh.find((word) => !met.has(word));
+	if (newFirst && unmet !== undefined) return newCard(unmet, now);
 	if (due.length) return due[0];
-	if (fresh.length) return newCard(fresh[0], now);
+	const next = unmet ?? waiting[0];
+	if (next !== undefined) return newCard(next, now);
 	return learning[0] ?? null;
+}
+
+/**
+ * The answers today's cards take if each is "Good": one for a review, two for
+ * a new word or one put back to its first step (the learning steps in
+ * fsrs.ts). An "Again" adds to them.
+ */
+export function answersLeft({ learning, due, fresh }: Pick<Plan, 'learning' | 'due' | 'fresh'>): number {
+	return learning.reduce((n, card) => n + (card.state === LEARNING && card.step === 0 ? 2 : 1), 0) + due.length + 2 * fresh.length;
+}
+
+/**
+ * How a round went, counted in words and not in answers: a new word is asked
+ * two or three times in one round. A word missed once is missed, though it
+ * was right later: it is the one to look at again.
+ */
+export function roundResult(answers: { word: string; good: boolean }[]): { words: number; remembered: number; missed: string[] } {
+	const missed = [...new Set(answers.filter(({ good }) => !good).map(({ word }) => word))];
+	const words = new Set(answers.map(({ word }) => word)).size;
+	return { words, remembered: words - missed.length, missed };
 }

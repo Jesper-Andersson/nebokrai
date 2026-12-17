@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-swipe-cue',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'See which answer a flashcard swipe gives', uk: 'Видно, яку відповідь дає змах картки' },
+		body: {
+			en: 'On a phone, a card you swipe turns blue with a tick for Good or grey with an arrow for Again, and a swipe may now start on the card’s text.',
+			uk: 'На телефоні картка, яку ви змахуєте, синіє з позначкою для «Добре» або сіріє зі стрілкою для «Ще раз», а змах тепер можна почати й на тексті картки.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-17-search-order',
 		date: '2026-12-17',
 		kind: 'changed',

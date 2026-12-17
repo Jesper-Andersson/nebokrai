@@ -447,9 +447,16 @@
 	// short of that it springs back. Up and down still scroll the page.
 	/** How far the card has been dragged sideways, in pixels. */
 	let drag = $state(0);
+	/** How near the drag is to answering, from 0 to 1: the card's tint and mark grow with it. */
+	let pull = $state(0);
+	/** Which way the card is going: the way it is dragged, or the way an answer sends it. */
+	const toward = $derived(leaving ?? (drag < 0 ? 'left' : drag > 0 ? 'right' : null));
 	/** When a tap last turned the card (an event's timeStamp), and how long its clicks are kept from the answer. */
 	let turnedAt = -Infinity;
 	const TURN_GUARD_MS = 400;
+
+	/** How far a card must be dragged for letting go to answer: a quarter of its width, at most 110px. */
+	const reach = (node: HTMLElement) => Math.min(110, node.offsetWidth / 4);
 
 	function swipe(node: HTMLElement) {
 		let pointer = -1;
@@ -458,12 +465,18 @@
 		let moved = false;
 		const down = (event: PointerEvent) => {
 			if (event.pointerType === 'mouse' || leaving) return;
-			// Links, the play button and the fields to type in keep their own taps.
-			if (event.target instanceof Element && event.target.closest('a, button, input')) return;
+			// The play button and the fields to type in keep their own touches. A
+			// link does not: a swipe may start on one (a form in the grammar line,
+			// "Open the word"), and a tap still opens it, since only a swipe moves.
+			if (event.target instanceof Element && event.target.closest('button, input, textarea, select, label')) return;
 			pointer = event.pointerId;
 			startX = event.clientX;
 			startY = event.clientY;
 			moved = false;
+			// While the finger is down the phone must not start selecting the text
+			// under it or open a link's long-press menu: either takes the touch
+			// away from the card, and the swipe ends without an answer.
+			node.dataset.touching = '';
 		};
 		const move = (event: PointerEvent) => {
 			if (event.pointerId !== pointer || !flipped) return;
@@ -475,10 +488,12 @@
 				node.setPointerCapture(pointer);
 			}
 			drag = dx;
+			pull = Math.min(1, Math.abs(dx) / reach(node));
 		};
 		const up = (event: PointerEvent) => {
 			if (event.pointerId !== pointer) return;
 			pointer = -1;
+			delete node.dataset.touching;
 			if (!moved) {
 				// A card to type is turned by its answer, not by a tap
 				if (!flipped && !typing && !meeting && Math.abs(event.clientX - startX) < 12 && Math.abs(event.clientY - startY) < 12) {
@@ -488,14 +503,19 @@
 				}
 				return;
 			}
-			const far = Math.abs(drag) > Math.min(110, node.offsetWidth / 4);
+			const far = Math.abs(drag) > reach(node);
 			const grade = drag < 0 ? AGAIN : GOOD;
 			drag = 0;
+			pull = 0;
+			// A swipe that began on a link must not open it when the finger lifts
+			turnedAt = event.timeStamp;
 			if (far) give(grade);
 		};
 		const cancel = () => {
 			pointer = -1;
 			drag = 0;
+			pull = 0;
+			delete node.dataset.touching;
 		};
 		// The tap that turns the card ends in a click, and by then the answer is
 		// under the finger: the click would open its link or a word of the
@@ -953,10 +973,15 @@
 					class="ui-card card"
 					class:dragged={drag !== 0}
 					data-leaving={leaving}
-					data-toward={drag < 0 ? 'left' : drag > 0 ? 'right' : undefined}
+					data-toward={toward ?? undefined}
+					style:--pull={leaving ? 1 : pull}
 					style:transform={drag ? `translateX(${drag}px) rotate(${drag / 30}deg)` : undefined}
 					{@attach swipe}
 				>
+					{#if toward}
+						<!-- Which answer the swipe gives: a tick for Good, Again's arrow -->
+						<span class="mark" aria-hidden="true"><Icon name={toward === 'left' ? 'arrow-left' : 'check'} size={64} /></span>
+					{/if}
 					{#if meeting}<p class="ui-badge meet">{m.review.newWord}</p>{/if}
 					{#if typing && info.recall}
 						<RecallCard
@@ -1764,18 +1789,46 @@
 		touch-action: pan-y;
 	}
 
+	.card[data-touching] {
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+
 	.card.dragged {
 		transition: none;
 		cursor: grabbing;
 	}
 
+	/* While a swipe goes one way the card washes towards that answer, blue for
+	   Good and grey for Again, more the nearer letting go is to answering, with
+	   the answer's mark over it. --pull runs from 0 to 1. */
 	.card[data-toward='right'] {
 		border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent-soft) calc(var(--pull) * 100%), var(--panel));
 	}
 
 	.card[data-toward='left'] {
 		border-style: dashed;
 		border-color: var(--border-strong);
+		background: color-mix(in srgb, var(--muted) calc(var(--pull) * 18%), var(--panel));
+	}
+
+	.mark {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		opacity: var(--pull);
+		pointer-events: none;
+	}
+
+	.card[data-toward='right'] .mark {
+		color: var(--accent);
+	}
+
+	.card[data-toward='left'] .mark {
+		color: var(--muted);
 	}
 
 	.card[data-leaving='left'] {

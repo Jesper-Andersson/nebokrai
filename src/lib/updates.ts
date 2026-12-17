@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-day-progress',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'See how much of the day’s flashcards is done', uk: 'Видно, скільки карток на сьогодні вже зроблено' },
+		body: {
+			en: 'Before you start and after each round of 20, a bar shows the day in rounds, filled as far as you have got, with how many cards are done, how many are left and about how long they take.',
+			uk: 'Перед початком і після кожного кола з 20 карток смуга показує день, поділений на кола, а під нею: скільки карток зроблено, скільки залишилося й приблизно скільки часу це займе.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-17-kin-apart',
 		date: '2026-12-17',
 		kind: 'changed',

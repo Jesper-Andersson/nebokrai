@@ -27,7 +27,10 @@
 			входите через Google або GitHub, ми зберігаємо ваш ідентифікатор у цьому сервісі, ваше ім’я,
 			збережені слова, назви ваших списків, те, які слова ви експортували, ваші повторення на
 			картках і результат тесту на рівень, щоб усе це було на всіх ваших пристроях. Ми не просимо вашу електронну адресу й ніколи не бачимо вашого пароля.
-			«Видалити обліковий запис» у налаштуваннях одразу видаляє все це.
+			«Видалити обліковий запис» у налаштуваннях одразу видаляє все це. Щоб знати, скільки людей
+			продовжує вчитися, ми рахуємо, скільки облікових записів за останні день, тиждень і місяць
+			повторювали картки, зберігали слова чи мали поступ, як-от тест на рівень: лише загальні числа,
+			без жодного облікового запису.
 		</p>
 
 		<h2>Повідомлення про помилки</h2>
@@ -63,16 +66,24 @@
 			Global Privacy Control ми не рахуємо.
 		</p>
 		<p>
-			Коли ми вперше за день рахуємо відвідувача, до підсумків цього дня додаються ще три числа:
-			країна, яку Cloudflare визначає для запиту, телефон це чи комп’ютер, і сайт, з якого ви
-			прийшли, — лише його назва, наприклад google.com, без адреси сторінки. Це окремі лічильники:
-			вони не пов’язані ні між собою, ні з вашими запитами чи сторінками.
-		</p>
-		<p>
 			Щоб відрізнити людей від програм, які відкривають сторінки тисячами, сторінка надсилає ще
 			один лічильник, щойно на ній хтось є: після першого клацання, дотику, натискання клавіші чи
-			гортання або після десяти секунд на екрані. Він каже лише, що це сталося на цій сторінці, а не
-			що саме і що ви робили.
+			гортання або після десяти секунд на екрані. Друга сторінка за те саме відвідування
+			враховується одразу. Лічильник каже лише, що це сталося на цій сторінці, а не що саме і що ви
+			робили. Слова пошукових запитів ми зберігаємо лише з таких відвідувань.
+		</p>
+		<p>
+			Коли ми вперше за день рахуємо відвідувача як людину, яка є на сторінці, до підсумків цього дня
+			додаються ще кілька чисел: країна, яку Cloudflare визначає для запиту, телефон це чи
+			комп’ютер, сайт, з якого ви прийшли, — лише його назва, наприклад google.com, без адреси
+			сторінки, — і те, чи перша мова вашого браузера польська або шведська; жодної іншої мови ми не
+			записуємо. Це окремі лічильники: вони не пов’язані ні між собою, ні з вашими запитами чи
+			сторінками.
+		</p>
+		<p>
+			Ще ми рахуємо, як загальні числа за кожен день без жодних відомостей про вас, завершені
+			раунди тренажера абетки й граматичних вправ, завершені сеанси повторення карток і те, скільки
+			разів людина відкриває кожну сторінку слова, яке ще не має значення.
 		</p>
 
 		<h2>Інші сайти</h2>
@@ -126,7 +137,9 @@
 			you give your lists, which words you have exported, your flashcard reviews and your placement
 			test result, so that they
 			follow you to every device. We do not ask for your email address and never see your password. “Delete account” in
-			the settings removes all of it at once.
+			the settings removes all of it at once. To know how many people keep learning, we count how
+			many accounts reviewed flashcards, saved words or made progress such as the placement test in
+			the last day, week and month: totals only, naming no account.
 		</p>
 
 		<h2>Reports</h2>
@@ -162,15 +175,24 @@
 			Not Track or Global Privacy Control is not counted.
 		</p>
 		<p>
-			The first time a visitor is counted on a day, three more numbers go up in that day’s totals:
-			the country Cloudflare names for the request, whether it came from a phone or a desktop, and
-			the site that sent you here, by its name only (google.com, say), never the address of the
-			page. They are separate tallies, tied neither to each other nor to your searches or pages.
-		</p>
-		<p>
 			To tell people from programs that open pages by the thousand, a page also sends one more
 			count once someone is there: at the first click, tap, key or scroll, or after ten seconds in
-			view. It says only that this happened on that page, not which it was or what you did.
+			view. A second page in the same visit counts at once. The count says only that this happened
+			on that page, not which it was or what you did. The words of a search are kept only from such
+			visits.
+		</p>
+		<p>
+			The first time on a day that a visitor is counted as someone who is there, a few more numbers
+			go up in that day’s totals: the country Cloudflare names for the request, whether it came from
+			a phone or a desktop, the site that sent you here, by its name only (google.com, say), never
+			the address of the page, and whether your browser’s first language is Polish or Swedish; no
+			other language is noted. They are separate tallies, tied neither to each other nor to your
+			searches or pages.
+		</p>
+		<p>
+			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer
+			and of grammar practice finished, flashcard sessions finished, and how often each word page
+			that has no meaning yet is opened by someone who is there.
 		</p>
 
 		<h2>Other sites</h2>

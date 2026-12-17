@@ -658,26 +658,41 @@ are under each story's licence; Global Storybooks is to be asked first.
 
 1. Exact word, stress and case ignored: `калина`
 2. Any inflected form: `книги` finds `книга`, `читаю` finds `читати`
-3. Latin letters in the official romanisation: `kalyna`, `khata`
-4. English meaning that is exactly the query: `good` finds `добрий`. A plural
-   or a possessive counts as its singular (`siblings`, `children`, `mother's`),
-   since meanings are written in the singular; `news` and the like are left as
-   they are
+3. Latin letters in the official romanisation (`kalyna`, `khata`), and English
+   meaning that is exactly the query (`good` finds `добрий`), as one step: the
+   commoner word first, so `yes` gives так before ЄС, `hurt` болі́ти before
+   гурт, and `dim` дім before тьмя́ний. A plural or a possessive counts as its
+   singular (`siblings`, `children`, `mother's`), since meanings are written in
+   the singular; `news` and the like are left as they are. A verb's "to" counts
+   too (`read` finds чита́ти, "to read"), but where some meaning is the query
+   itself, or starts its list, such verbs come after the step: `train` gives
+   по́їзд before готува́ти. A meaning is exact as a whole or as one item of a
+   list of short ones; a sentence with commas is no list (`Ukraine` is not
+   what "landowner in Poland, Ukraine, Belarus" means, so пан is a mention)
+4. Inflected form in Latin letters: `knyhy`
 5. Latin letters, loosely spelled: `kalina`
 6. English meaning that mentions the query: `good` also finds `добро`
 7. Prefix match, for search-as-you-type; entries from translation tables only
-   when the others leave room
+   when the others leave room. A word whose first meaning is tagged vulgar,
+   offensive, derogatory, slang or surzhyk (the word of the day's list), or
+   one of the few unlabelled ones in `NOT_OFFERED` (лоліко́н), is never offered
+   as a prefix or a "did you mean" guess; typed in full it is found
 
-Within each step, more common words come first.
+Within each step, more common words come first. The commonness count is of
+spellings, so homographs share it, and these come first among equals:
 
-An old word, one whose matched meanings are all tagged archaic, obsolete or
-dated, comes after the modern words of its step, and an old exact English
-meaning after the English mentions: `swedish` gives шве́дський first and the
-obsolete све́йський last. The commonness count is of spellings, so an old word
-would otherwise borrow the rank of a modern homograph (світ "light" from світ
-"world") or of a Russian word (ум). Steps 1 to 3 are left alone: whoever types
-свейський or sveiskyi means that word. "historical" does not count as old,
-because хрестоно́сець (crusader) is the modern word for a thing of the past.
+- a modern word before an old one, one whose matched meanings are all tagged
+  archaic, obsolete or dated: `україна` gives the country Украї́на before the
+  dated укра́їна "borderland". An old exact English meaning also goes after the
+  English mentions: `swedish` gives шве́дський first and the obsolete
+  све́йський last. An old word never leaves steps 1 to 3: whoever types
+  свейський or sveiskyi means that word. "historical" does not count as old,
+  because хрестоно́сець (crusader) is the modern word for a thing of the past
+- a word spelled with the capitals of a Ukrainian query: `Надія` gives the name
+  first, `надія` "hope"
+- a meaning that is not marked slang, derogatory and the like: `Russia` gives
+  Росі́я before Мо́рдор
+- a headword in Ukrainian letters before one in Latin letters (`my name is`)
 
 A result found through an inflected form also says which form the query is
 (`matched_forms`): `руки` is both руки́, the genitive singular of рука, and

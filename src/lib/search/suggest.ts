@@ -15,7 +15,7 @@ import {
 	TYPO_MIN, deletes, editsApart, fromRussianLetters, fromWrongLayout, isCyrillic,
 	looseLatin, nationalTranslit, plain, soundKey
 } from './normalize.ts';
-import { compareCodePoints, search, type SearchOptions, type SearchResult } from './search.ts';
+import { compareCodePoints, search, unfit, type SearchOptions, type SearchResult } from './search.ts';
 
 export type GuessKind = 'layout' | 'respelled' | 'sound' | 'typo';
 const GUESS: GuessKind[] = ['layout', 'respelled', 'sound', 'typo'];
@@ -94,22 +94,24 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 	const entries = await db.all<Record<string, any>>(
 		`SELECT id, word, headword, pos, tags, head_forms, freq_rank FROM entries
 		 WHERE id IN (SELECT value FROM json_each(?))`, [ids]);
-	const glossRows = await db.all<{ entry_id: number; gloss: string }>(
-		`SELECT entry_id, gloss FROM senses
+	const senseRows = await db.all<{ entry_id: number; gloss: string; tags: string }>(
+		`SELECT entry_id, gloss, tags FROM senses
 		 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n`, [ids]);
-	const glossesOf = new Map<number, string[]>();
-	for (const { entry_id, gloss } of glossRows) {
-		glossesOf.set(entry_id, [...(glossesOf.get(entry_id) ?? []), gloss]);
+	const sensesOf = new Map<number, { gloss: string; tags: string[] }[]>();
+	for (const { entry_id, gloss, tags } of senseRows) {
+		sensesOf.set(entry_id, [...(sensesOf.get(entry_id) ?? []), { gloss, tags: JSON.parse(tags) }]);
 	}
 
 	return entries
+		// not guessed: a guess is never the word typed in full
+		.filter((e) => !unfit(e.word, sensesOf.get(e.id) ?? []))
 		.map((e) => ({
 			kind: found.get(e.id)!,
 			tie: (e.freq_rank as number | null) ?? 1e9,
 			guess: {
 				id: e.id, word: e.word, headword: e.headword, pos: e.pos,
 				tags: JSON.parse(e.tags), head_forms: JSON.parse(e.head_forms),
-				glosses: glossesOf.get(e.id) ?? [], freq_rank: e.freq_rank,
+				glosses: (sensesOf.get(e.id) ?? []).map((s) => s.gloss), freq_rank: e.freq_rank,
 				match: GUESS[found.get(e.id)!]
 			} as Suggestion
 		}))

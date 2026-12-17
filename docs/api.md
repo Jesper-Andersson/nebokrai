@@ -72,10 +72,23 @@ Response `200`:
 | `through` | Present when the query led to this entry without being one of its forms: a reflexive verb with no entry (see "Reflexive verbs"), a word the entry names on its head line (see "Words on a head line"), or a word that is not standard Ukrainian and this entry the word to say instead (`kind: "nonstandard"`). |
 | `old` | Present when every meaning that matched is tagged old: `dated`, `archaic` or `obsolete`, the mildest of those meanings' strongest tags. `swedish` → све́йський has `"old": "obsolete"`. Absent otherwise. |
 
-Results arrive already sorted; show them in the order given. A result with
-`old` comes after the modern results of its `match`, and one whose `match` is
+Results arrive already sorted; show them in the order given. The order is
+that of the `match` table below, more common words first, with two
+exceptions: `latin` and `english` results are sorted together, the commoner
+word first (`yes` gives так, `english`, before ЄС, `latin`; `dim` gives дім,
+`latin`, before тьмя́ний, `english`), and an `english` result found only as a
+verb's "to" (`train` → готува́ти, "to train") comes after them when another
+meaning is the query itself (по́їзд, "train").
+
+Among results of equal standing a result with `old` comes last (`україна`
+gives the country Украї́на before the dated укра́їна), and one whose `match` is
 `english` after the `english_mention` results too; with `match` `word`, `form`,
-`head` or `latin` it keeps its place.
+`head` or `latin` it stays among the results of its `match`. Next, for a query
+in Ukrainian letters, the words spelled with its capitals come first (`Надія`
+gives the name, `надія` the noun "hope"); then a word found only in a meaning
+marked slang, derogatory and the like goes after the others (`Russia` gives
+Росі́я before Мо́рдор), and a headword in Latin letters after the Ukrainian
+ones.
 
 ### `match`
 
@@ -85,11 +98,11 @@ Results arrive already sorted; show them in the order given. A result with
 | `form` | `книги` → книга | The query is an inflected form. `matched_forms` says which. |
 | `head` | `історично` → історичний | The query has no entry, but this entry names it on its head line. `through` says how. |
 | `latin` | `kalyna` → калина | Latin letters in the official romanisation. |
-| `english` | `good` → добрий | One of the meanings is exactly the query, or the query with its last word in the singular (`siblings` → родженство, "sibling"). |
+| `english` | `good` → добрий | One of the meanings is exactly the query, or the query with its last word in the singular (`siblings` → родженство, "sibling"), or with a verb's "to" (`read` → читати, "to read"). A meaning counts as a whole or as one item of a list of short ones ("to ache, to hurt"), ignoring brackets and final dots; in a sentence with commas only the first item counts, so `Ukraine` finds пан ("landowner in Poland, Ukraine, Belarus") as `english_mention`. |
 | `latin_form` | `knyhy` → книга | An inflected form in Latin letters. |
 | `latin_loose` | `kalina` → калина | Latin letters, spelled approximately. |
 | `english_mention` | `good` → добро | A meaning contains the query words. |
-| `prefix` | `кал` → календар | The word starts with the query. For search-as-you-type. |
+| `prefix` | `кал` → календар | The word starts with the query. For search-as-you-type. Never a word whose first meaning is tagged vulgar, offensive, derogatory, slang or surzhyk, nor a few unlabelled sexual words (`лол` does not offer лоліко́н); the same goes for "did you mean" guesses. |
 
 ### Which form was found
 

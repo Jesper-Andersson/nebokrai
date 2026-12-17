@@ -93,6 +93,42 @@ test('search matches the Python reference', { skip }, async () => {
 	}
 });
 
+test('the order of an ambiguous query', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const vesum = openLocal('vesum.db');
+	const first = async (query: string, n = 1) =>
+		(await search(db, query, { vesum })).slice(0, n).map((r) => r.word);
+	// A Latin word that spells one word and means another: the commoner first
+	assert.deepEqual(await first('yes', 3), ['так', 'та', 'да']);
+	assert.deepEqual(await first('no'), ['ні']);
+	assert.deepEqual(await first('hurt'), ['боліти']);
+	assert.deepEqual(await first('dim'), ['дім']);
+	assert.deepEqual(await first('my', 2), ['ми', 'мій']);
+	// A meaning that only mentions the query in a sentence is no exact meaning
+	assert.deepEqual(await first('Ukraine'), ['Україна']);
+	assert.ok(!(await search(db, 'Ukraine')).some((r) => r.word === 'пан' && r.match === 'english'));
+	// Verbs by their "to", after a meaning that is the query itself
+	assert.deepEqual(await first('read'), ['читати']);
+	assert.deepEqual(await first('train'), ['поїзд']);
+	assert.deepEqual(await first('please', 2), ['прошу', 'будь ласка']);
+	// Final dots, and a headword in Latin letters after the Ukrainian one
+	assert.deepEqual(await first('my name is'), ['мене звати']);
+	// A derogatory meaning after a plain one
+	assert.deepEqual(await first('Russia'), ['Росія']);
+	// The country before the dated common noun, however it is typed; a capital asks for the name
+	for (const query of ['Україна', 'україна', 'ukraina']) {
+		const [country] = await search(db, query, { vesum });
+		assert.deepEqual([country.word, country.pos], ['Україна', 'name'], query);
+	}
+	assert.deepEqual((await search(db, 'Надія', { vesum }))[0].pos, 'name');
+	assert.deepEqual((await search(db, 'надія', { vesum }))[0].pos, 'noun');
+	// Vulgar and sexual words are found typed in full, and never offered unasked
+	assert.ok(!(await lookup(db, 'лол', { vesum })).results.some((r) => r.word === 'лолікон'));
+	assert.ok(!(await lookup(db, 'сук', { vesum })).results.some((r) => r.word === 'сука' && r.match === 'prefix'));
+	assert.ok(!(await lookup(db, 'сукаа', { vesum })).suggestions.some((r) => r.word === 'сука'));
+	assert.deepEqual(await first('лолікон'), ['лолікон']);
+});
+
 test('words that are not standard Ukrainian point to Ukrainian ones', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const vesum = openLocal('vesum.db');

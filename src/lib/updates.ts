@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-search-order',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'Find the word you meant at the top', uk: 'Потрібне слово тепер першим у пошуку' },
+		body: {
+			en: 'An English word such as yes, read or Ukraine now brings up the word it means first, and україна gives the country before its old meanings.',
+			uk: 'За англійським словом, як-от yes, read чи Ukraine, першим тепер стоїть слово з таким значенням, а за запитом «україна» спершу йде країна, а вже потім застарілі значення.'
+		}
+	},
+	{
 		id: '2026-12-17-calmer-start',
 		date: '2026-12-17',
 		kind: 'changed',

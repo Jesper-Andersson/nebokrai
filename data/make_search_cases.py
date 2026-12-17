@@ -27,6 +27,18 @@ QUERIES = [
     # mentions (свейський), an archaic homograph (світ "light"), a dated word with a Russian count (ум);
     # a historical word stays first (хрестоносець), and the old word typed itself is still found
     "swedish", "light", "intelligence", "crusader", "свейський", "sveiskyi",
+    # a Latin word that is both a spelling and an English meaning: the commoner word first (так before
+    # ЄС, болі́ти "to ache, to hurt" before гурт, дім before тьмя́ний), and мій found by its meaning
+    "yes", "no", "hurt", "dim", "my", "on",
+    # a meaning is exactly the query only where it is no sentence: Україна before пан and Китай; a
+    # verb's "to" (read, eat), but verbs after a meaning that is the query itself (по́їзд before
+    # готува́ти); final dots ("my name is..."); a slang meaning after a plain one (Росія before Мордор)
+    "Ukraine", "read", "eat", "train", "please", "my name is", "Russia",
+    # among equals: a capitalised query and the name (Надія, Лев), old words last (the country before
+    # the dated укра́їна), and a headword in Latin letters after the Ukrainian ones
+    "Україна", "україна", "ukraina", "Надія", "надія", "Лев",
+    # vulgar or sexual words are not offered as a prefix or a guess, but are found typed in full
+    "лол", "сук", "сука", "лолікон", "сукаа",
     # search-as-you-type prefixes
     "кал", "неб", "чит", "kal", "neb", "pry",
     # only VESUM knows these

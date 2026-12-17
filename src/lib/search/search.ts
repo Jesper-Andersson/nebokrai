@@ -6,17 +6,22 @@
 //   2. an inflected form                          книги  -> книга
 //      a word on another entry's head line        історично -> історичний
 //   3. Latin letters, spelled the standard way    kalyna -> калина
-//   4. English meaning that is exactly the query  good   -> добрий
-//   5. an inflected form in Latin letters         knyhy  -> книга
-//   6. Latin letters, loosely spelled             kalina -> калина
-//   7. English meaning that mentions the query    good   -> добро ("good deed")
-//   8. prefix of a word, for search-as-you-type (entries made from translation
+//      and English meaning that is exactly the query  good -> добрий
+//   4. an inflected form in Latin letters         knyhy  -> книга
+//   5. Latin letters, loosely spelled             kalina -> калина
+//   6. English meaning that mentions the query    good   -> добро ("good deed")
+//   7. prefix of a word, for search-as-you-type (entries made from translation
 //      tables only when the others leave room)
-// Within each step, more common words come first. An old word (every matched
-// meaning archaic, obsolete or dated) comes after the modern words of its step,
-// and an old exact English meaning after the English mentions; steps 1 to 3
-// are left alone. A result found through a
-// form (steps 2 and 5) says which form in `matched_forms`; one found through
+// Within each step, more common words come first: "yes" gives так before ЄС,
+// "dim" дім before тьмяний. Among equals old words (every matched meaning
+// archaic, obsolete or dated) go last, then a Ukrainian query puts the words
+// spelled with its capitals (or without) first, and words matched only in a
+// slang or derogatory meaning and headwords in Latin letters go last. An old word stays in steps 1
+// to 3; an old exact English meaning goes after the English mentions. Verbs
+// found as "to train" come after step 3 when another meaning is "train"
+// itself. Vulgar and similar words are never offered as a prefix. The
+// docstring of data/search.py says why. A result found through a
+// form (steps 2 and 4) says which form in `matched_forms`; one found through
 // a head-line word says how in `through`.
 
 import type { Db } from './db.ts';
@@ -45,6 +50,36 @@ function oldLabel(senses: { tags: string[] }[]): OldLabel | undefined {
 	const strongest = senses.map((s) => Math.max(-1, ...s.tags.map((t) => OLD.indexOf(t as OldLabel))));
 	if (!strongest.length || Math.min(...strongest) < 0) return undefined;
 	return OLD[Math.min(...strongest)];
+}
+
+// Words offered as a prefix or a guess only when typed in full: UNFIT and
+// NOT_OFFERED in search.py, which says why. UNFIT are the tags of
+// NOT_FOR_THE_FRONT_PAGE in word-of-day.ts, read from the first meaning.
+const UNFIT = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory', 'slang', 'surzhyk']);
+const NOT_OFFERED = new Set(['лолікон', 'сьотакон', 'хентай', 'блять']);
+
+/** True when a word is not to be offered unasked: its main meaning is tagged UNFIT, or it is in NOT_OFFERED. */
+export function unfit(word: string, senses: { tags: string[] }[]): boolean {
+	return NOT_OFFERED.has(plain(word)) || (senses.length > 0 && senses[0].tags.some((t) => UNFIT.has(t)));
+}
+
+// "of Kyiv", "in Poland": a meaning that says where something is
+const PLACING = /\b(?:of|in|from|near|on)\s+[A-Z]/;
+
+/**
+ * The parts of a meaning a query can be exactly, lowercased, each with whether
+ * it is the first of its list: exact_parts() in search.py, which says why.
+ */
+function exactParts(gloss: string): [string, boolean][] {
+	const found: [string, boolean][] = [];
+	for (const segment of gloss.replace(/\(.*?\)/g, '').split(';')) {
+		const items = segment.split(',').map((p) => p.trim());
+		const listed = !PLACING.test(segment) &&
+			items.every((p) => (p.startsWith('to ') ? p.slice(3) : p).split(/\s+/).filter(Boolean).length <= 4);
+		(listed ? items : items.slice(0, 1)).forEach((p, i) =>
+			found.push([p.toLowerCase().replace(/[.…!?]+$/, '').trim(), i === 0]));
+	}
+	return found;
 }
 
 /**
@@ -345,6 +380,7 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	};
 
 	const stubs: SearchResult[] = []; // words only VESUM knows
+	const english = new Set<number>(); // entries whose meanings have every word of the query
 	// entry id -> the word that led to it; kind 'head' until the entry's head line says what it is
 	const through = new Map<number, { word: string; kind: Through['kind'] | 'head' }>();
 	// entry id -> the Ukrainian words offered, when it answers a non-standard word
@@ -426,7 +462,7 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// as typed or, for a plural, in the singular (siblings, sibling).
 		const meaningful = words.filter((w) => !ENGLISH_FILLER.has(w));
 		const content = meaningful.length ? meaningful : words;
-		let common: number[] | null = null;
+		let common: number[] | null = null; // entries whose meanings have every word of the query
 		for (const w of content) {
 			const ids = new Set<number>();
 			for (const k of [w, ...singulars(w)]) {
@@ -436,7 +472,10 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			}
 			common = common === null ? [...ids] : common.filter((id: number) => ids.has(id));
 		}
-		if (common) add(common.map((entry_id: number) => ({ entry_id, kind: 'english' as const })));
+		if (common) {
+			for (const id of common) english.add(id);
+			add(common.map((entry_id: number) => ({ entry_id, kind: 'english' as const })));
+		}
 		if (hits.size < limit && key && oneWord && key.length >= 3) {
 			add(await prefixed(db, 'latin', key, key + '{', limit, hits), RANK.prefix);
 		}
@@ -460,29 +499,42 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	}
 
 	// A meaning that is exactly the query, or the query with its last word in
-	// the singular: "sibling" is exactly what "siblings" asks for
-	const lower = q.toLowerCase();
+	// the singular: "sibling" is exactly what "siblings" asks for. A verb's
+	// meaning is written "to hurt", and that is what "hurt" asks for too.
+	const lower = q.toLowerCase().replace(/[.…!?]+$/, '').trim();
 	const parts = lower.split(' ');
 	const last = parts.pop()!;
 	const wanted = new Set([lower, ...singulars(last).map((s) => [...parts, s].join(' '))]);
-	const ranked = entries.map((e) => {
+	const asVerb = new Set([...wanted].filter((w) => !w.startsWith('to ')).map((w) => 'to ' + w));
+	let defined = false; // some meaning is the query itself, or starts its list
+	// Ukrainian letters ask for the words spelled with their capitals, or without
+	const typed = q.normalize('NFC').replaceAll('\u0301', '');
+	const ranked = entries.flatMap((e) => {
 		let rank = hits.get(e.id)!;
 		const senses = sensesOf.get(e.id) ?? [];
+		if (rank === RANK.prefix && unfit(e.word, senses)) return []; // лол is not to offer лоліко́н
 		const glosses = senses.map((s) => s.gloss);
 		let matched = senses;
+		const loose = rank === RANK.latin && nationalTranslit(e.word) !== q.toLowerCase();
+		if (loose) {
+			// "good" loosely matches год ("hod"), but the user most likely means
+			// English; "my" loosely spells мій, which may mean "my" (below).
+			rank = english.has(e.id) ? RANK.english : RANK.latin_loose;
+		}
+		let verb = false; // found only as "to hurt"
 		if (rank === RANK.english) {
 			// A word whose meaning *is* the query ("mother") beats one that merely
 			// mentions it ("mother-in-law"). Case is ignored: "English" is the
 			// meaning of англійський, and the query arrives lowercased.
-			matched = senses.filter((s) =>
-				s.gloss.replace(/\(.*?\)/g, '').split(/[,;]/).some((part) => wanted.has(part.trim().toLowerCase())));
+			const split = senses.map((s) => ({ sense: s, parts: exactParts(s.gloss) }));
+			matched = split.filter(({ parts }) => parts.some(([p]) => wanted.has(p) || asVerb.has(p)))
+				.map(({ sense }) => sense);
+			verb = !split.some(({ parts }) => parts.some(([p]) => wanted.has(p)));
+			defined ||= split.some(({ parts }) => parts.some(([p, first]) => first && wanted.has(p)));
 			if (!matched.length) {
 				matched = senses;
-				rank = RANK.english_mention;
+				rank = loose ? RANK.latin_loose : RANK.english_mention;
 			}
-		} else if (rank === RANK.latin && nationalTranslit(e.word) !== lower) {
-			// "good" loosely matches год ("hod"), but the user most likely means English.
-			rank = RANK.latin_loose;
 		}
 		const result: SearchResult = {
 			id: e.id, word: e.word, headword: e.headword, pos: e.pos,
@@ -499,15 +551,30 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// An old word goes after the modern ones. The commonness count is of
 		// spellings, so an old homograph borrows its rank: світ "light" (archaic)
 		// has the count of світ "world", ум (dated) that of the Russian word.
-		// Steps 1 to 3 keep their place: whoever types свейський means that word.
+		// In steps 1 to 3 it stays in its step, last: whoever types свейський
+		// means that word, and whoever types україна most likely the country.
 		const label = oldLabel(matched);
 		if (label) result.old = label;
 		const old = label !== undefined && rank > RANK.latin;
-		const place = old && rank === RANK.english ? RANK.english_mention : rank;
-		return { rank, place, old: old ? 1 : 0, tie: e.freq_rank ?? UNRANKED, result };
+		let place = rank;
+		// An exact English meaning and an exact Latin spelling are one step
+		if (rank === RANK.english) place = old ? RANK.english_mention : RANK.latin;
+		// A meaning marked slang, derogatory and so on goes after the plain
+		// ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
+		const marked = matched.length > 0 && matched.every((s) => s.tags.some((t) => UNFIT.has(t)));
+		const tie = [label !== undefined, cyrillic && e.word !== typed, marked, !isCyrillic(e.word)]
+			.map((b) => (b ? 1 : 0));
+		return [{ rank, place, verb, tie, common: e.freq_rank ?? UNRANKED, result }];
 	});
+	// "train" is по́їзд before it is готува́ти, "to train (somebody)": where a
+	// meaning is the query itself, or starts its list, the verbs come after the
+	// step (see search.py).
+	if (defined) {
+		for (const r of ranked) if (r.verb && r.place === RANK.latin) r.place = RANK.english;
+	}
+	const ties = (a: number[], b: number[]) => a.reduce((d, x, i) => d || x - b[i], 0);
 	ranked.sort((a, b) =>
-		a.place - b.place || a.old - b.old || a.tie - b.tie ||
+		a.place - b.place || ties(a.tie, b.tie) || a.common - b.common ||
 		compareCodePoints(a.result.word, b.result.word) || a.result.id! - b.result.id!);
 
 	// Which form of the word the query is, for results found through a form.

@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-17-kin-apart',
+		date: '2026-12-17',
+		kind: 'changed',
+		title: { en: 'Forms of one word no longer come one after another', uk: 'Форми одного слова більше не йдуть одна за одною' },
+		body: {
+			en: 'Flashcards now keep apart the common words a learner takes for one, such as люди and людина or вже and уже: the second is begun a few days after the first, and two of them are not shown back to back.',
+			uk: 'Картки тепер розводять поширені слова, які легко сплутати як одне, як-от люди й людина чи вже й уже: друге з’являється за кілька днів після першого, і дві такі картки не йдуть підряд.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-17-swipe-cue',
 		date: '2026-12-17',
 		kind: 'changed',

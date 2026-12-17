@@ -33,7 +33,7 @@
 // be shared between visitors on the server).
 import { getContext, setContext } from 'svelte';
 import type { CoverageTable } from './coverage.ts';
-import { SYNC_MAX, mergeCards, parseCards } from './review/cards.ts';
+import { SYNC_MAX, mergeCards, parseCards, type Related } from './review/cards.ts';
 import { COMMON_DECKS, DEFAULT_SETTINGS, parseSettings, type ReviewSettings } from './review/decks.ts';
 import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
 import { DAY, type ReviewCard } from './review/fsrs.ts';
@@ -106,6 +106,8 @@ export class Review {
 	ready = $state(false);
 	/** The words of each deck of common words, once fetched (fetchDecks). */
 	common = $state.raw<ReadonlyMap<string, string[]>>(new Map());
+	/** The common words a learner takes for one, kept apart on flashcards: from the same fetch, every deck's together. */
+	related = $state.raw<Related>({ kin: new Map(), minor: new Set() });
 	/** How often each common word is used, for the coverage figure, once fetched (fetchFrequency). */
 	frequency = $state.raw<CoverageTable | null>(null);
 	/** The placement test's results, the letters and the texts read. Replaced, never changed in place. */
@@ -220,7 +222,13 @@ export class Review {
 			this.#asked.add(id);
 			void fetch(`/api/review/deck/${id}`)
 				.then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-				.then((found: { words: string[] }) => (this.common = new Map(this.common).set(id, found.words)))
+				.then((found: { words: string[]; kin?: Record<string, string[]>; minor?: string[] }) => {
+					this.common = new Map(this.common).set(id, found.words);
+					this.related = {
+						kin: new Map([...this.related.kin, ...Object.entries(found.kin ?? {})]),
+						minor: new Set([...this.related.minor, ...(found.minor ?? [])])
+					};
+				})
 				.catch(() => this.#asked.delete(id)); // asked again by the next call
 		}
 	}

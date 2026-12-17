@@ -458,12 +458,18 @@
 		let moved = false;
 		const down = (event: PointerEvent) => {
 			if (event.pointerType === 'mouse' || leaving) return;
-			// Links, the play button and the fields to type in keep their own taps.
-			if (event.target instanceof Element && event.target.closest('a, button, input')) return;
+			// The play button and the fields to type in keep their own touches. A
+			// link does not: a swipe may start on one (a form in the grammar line,
+			// "Open the word"), and a tap still opens it, since only a swipe moves.
+			if (event.target instanceof Element && event.target.closest('button, input, textarea, select, label')) return;
 			pointer = event.pointerId;
 			startX = event.clientX;
 			startY = event.clientY;
 			moved = false;
+			// While the finger is down the phone must not start selecting the text
+			// under it or open a link's long-press menu: either takes the touch
+			// away from the card, and the swipe ends without an answer.
+			node.dataset.touching = '';
 		};
 		const move = (event: PointerEvent) => {
 			if (event.pointerId !== pointer || !flipped) return;
@@ -479,6 +485,7 @@
 		const up = (event: PointerEvent) => {
 			if (event.pointerId !== pointer) return;
 			pointer = -1;
+			delete node.dataset.touching;
 			if (!moved) {
 				// A card to type is turned by its answer, not by a tap
 				if (!flipped && !typing && !meeting && Math.abs(event.clientX - startX) < 12 && Math.abs(event.clientY - startY) < 12) {
@@ -491,11 +498,14 @@
 			const far = Math.abs(drag) > Math.min(110, node.offsetWidth / 4);
 			const grade = drag < 0 ? AGAIN : GOOD;
 			drag = 0;
+			// A swipe that began on a link must not open it when the finger lifts
+			turnedAt = event.timeStamp;
 			if (far) give(grade);
 		};
 		const cancel = () => {
 			pointer = -1;
 			drag = 0;
+			delete node.dataset.touching;
 		};
 		// The tap that turns the card ends in a click, and by then the answer is
 		// under the finger: the click would open its link or a word of the
@@ -1762,6 +1772,12 @@
 	   card's; the page still scrolls up and down */
 	.card {
 		touch-action: pan-y;
+	}
+
+	.card[data-touching] {
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
 	}
 
 	.card.dragged {

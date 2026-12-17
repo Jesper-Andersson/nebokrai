@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span } from '../src/lib/review/cards.ts';
 import {
 	DEFAULT_SETTINGS, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
-	wordsOfDeck
+	withStartDeck, wordsOfDeck
 } from '../src/lib/review/decks.ts';
 import {
 	AGAIN, DAY, GOOD, MINUTE, NEW, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
@@ -391,4 +391,26 @@ test('the review estimate follows the scheduler', () => {
 	}
 	const lastTen = counts.slice(80).reduce((a, b) => a + b, 0) / 10;
 	assert.ok(Math.abs(lastTen - reviewEstimate(10).answers) / reviewEstimate(10).answers < 0.2, `${lastTen} a day`);
+});
+
+test('"Learn new words" switches on the deck the start is in, so that there are new words', () => {
+	const common = new Map<string, string[]>([
+		['common-500', Array.from({ length: 500 }, (_, i) => `w${i + 1}`)],
+		['common-1000', Array.from({ length: 500 }, (_, i) => `w${i + 501}`)],
+		['common-2000', Array.from({ length: 1000 }, (_, i) => `w${i + 1001}`)]
+	]);
+	const none = { decks: ['saved'], paused: [] };
+	for (const start of [1, 501, 1001]) {
+		const on = withStartDeck(none, start)!;
+		assert.equal(newWords(on, [], [], common, start)[0], `w${start}`);
+		assert.equal(withStartDeck(on, start), null);
+	}
+	// Placed at 501 with the first deck on, as it was before the test: both, in the decks' order
+	assert.deepEqual(withStartDeck({ decks: ['saved', 'common-500', 'common-2000'], paused: [] }, 501)!.decks,
+		['saved', 'common-500', 'common-1000', 'common-2000']);
+	// A pause of that deck ends, another's does not
+	assert.deepEqual(withStartDeck({ decks: ['common-1000'], paused: ['saved', 'common-1000'] }, 501),
+		{ decks: ['common-1000'], paused: ['saved'] });
+	// Past the last deck there is none to switch on
+	assert.equal(withStartDeck(none, 2001), null);
 });

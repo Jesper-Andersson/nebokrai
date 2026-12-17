@@ -91,6 +91,26 @@ export function newWords(
 }
 
 /**
+ * The decks to switch on so that the common words give new cards from `start`
+ * (newWords): the deck `start` is in, kept in the decks' order, and no longer
+ * paused. After a placement at 501 that is common-1000, as common-500 has no
+ * new word left to give. Null when it is on already, or when `start` is past
+ * the last deck and no deck has a word to give.
+ */
+export function withStartDeck(settings: DeckSettings, start = 1): DeckSettings | null {
+	const deck: string | undefined = COMMON_DECKS.find(({ from, to }) => start >= from && start <= to)?.id;
+	if (!deck || (settings.decks.includes(deck) && !settings.paused.includes(deck))) return null;
+	const common = COMMON_DECKS.map(({ id }) => id as string);
+	return {
+		decks: [
+			...settings.decks.filter((id) => !common.includes(id)),
+			...common.filter((id) => id === deck || settings.decks.includes(id))
+		],
+		paused: settings.paused.filter((id) => id !== deck)
+	};
+}
+
+/**
  * The choices offered for new cards a day. Each new card a day brings about
  * nine answers a day three months on (see reviewEstimate), so 30 is for the
  * keen. The settings still accept any number from 0 to 100.

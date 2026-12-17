@@ -38,7 +38,7 @@
 	import { atStart, learnerInput, pathOf } from '#lib/path.ts';
 	import { POINTS, cardKey, isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
-	import { COMMON_DECKS, newWords, reviewWords } from '#lib/review/decks.ts';
+	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -135,22 +135,15 @@
 	});
 	let following = $derived(showsPath(pathChoice, early));
 
-	const FIRST_DECK = COMMON_DECKS[0].id;
-
 	/**
-	 * Before following a link to /review?start: switch on the deck of the 500
-	 * commonest words, so that there the first card comes up with no deck to
-	 * find and no second button. The decks keep the order /review lists them in.
+	 * Before following a link to /review?start: switch on the deck the first
+	 * words are in, the 500 commonest or where the placement test put the
+	 * learner, so that there the first card comes up with no deck to find and
+	 * no second button.
 	 */
 	function firstWords() {
-		const on = review.settings.decks;
-		const paused = review.settings.paused;
-		if (on.includes(FIRST_DECK) && !paused.includes(FIRST_DECK)) return;
-		const common = COMMON_DECKS.map((deck) => deck.id as string);
-		review.change({
-			decks: [...on.filter((id) => !common.includes(id)), ...common.filter((id) => id === FIRST_DECK || on.includes(id))],
-			paused: paused.filter((id) => id !== FIRST_DECK)
-		});
+		const decks = withStartDeck(review.settings, review.start);
+		if (decks) review.change(decks);
 	}
 
 	/** The second answer: the letters are read already, so straight to the first words. */

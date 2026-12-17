@@ -601,7 +601,7 @@ export interface StatsReport {
 /** One day's counts of things done, from `breakdowns` (hit.ts sends them; no visitor is kept with one). */
 export interface DayTally {
 	day: string;
-	/** Rounds finished: of the alphabet trainer, of grammar practice, of flashcards (a session that ran out of cards). */
+	/** Rounds finished: of the alphabet trainer, of grammar practice, of flashcards (20 answers, or fewer when the cards ran out). */
 	finished: Record<Finished, number>;
 	/** Engaged visitors whose browser's first language is this one, once per visitor and day. */
 	languages: Record<Language, number>;

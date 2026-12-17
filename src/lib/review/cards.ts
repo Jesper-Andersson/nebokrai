@@ -3,12 +3,20 @@
 // the browser and the server; no imports from SvelteKit.
 import { isPointKey } from '../practice/points.ts';
 import { MAX_WORD_LENGTH } from '../saved.ts';
-import { DAY, LEARNING, RELEARNING, REVIEW, dayNumber, newCard, type CardState, type ReviewCard } from './fsrs.ts';
+import {
+	DAY, LEARNING, RELEARNING, REVIEW, dayNumber, newCard, retrievability, type CardState, type ReviewCard
+} from './fsrs.ts';
 
 /** The most cards kept for one visitor: the saved list at its fullest, and every deck. */
 export const MAX_REVIEW = 10000;
 /** The most cards in one POST /api/review/sync. */
 export const SYNC_MAX = 500;
+/** The answers in one round, when there are cards enough for one: a pile of 300 is cleared in short sittings. */
+export const ROUND = 20;
+/** With more cards due than this, new words wait: each one adds reviews to the pile. */
+export const NEW_HOLD = 50;
+/** A new word is shown with its meaning, and asked this many cards later. */
+export const ASK_AFTER = 3;
 
 const whole = (x: unknown, min: number, max: number): x is number =>
 	Number.isInteger(x) && (x as number) >= min && (x as number) <= max;
@@ -76,10 +84,12 @@ export function span(ms: number): { n: number; unit: 'min' | 'h' | 'd' | 'mo' | 
 export interface Plan {
 	/** Cards on a learning step, soonest first. They come back within minutes. */
 	learning: ReviewCard[];
-	/** Cards whose day has come, longest overdue first. */
+	/** Cards whose day has come, the likeliest to be remembered first. */
 	due: ReviewCard[];
 	/** Words not yet seen, as many as today's limit still allows. */
 	fresh: string[];
+	/** How many of those are kept back, and so not in `fresh`, while more than NEW_HOLD cards are due. */
+	held: number;
 }
 
 /**
@@ -89,9 +99,17 @@ export interface Plan {
  * as for one deck practised alone, both come from `words`. A card whose word
  * is in no deck is left alone: its schedule is kept for when the word is
  * saved again.
+ *
+ * The cards due come in the order of the chance of recall, highest first, as
+ * Anki's "descending retrievability" has it. After weeks away a word at 85%
+ * can still be saved by one answer, while one at 40% is mostly learnt anew
+ * whether it waits another day or not. Only the order is chosen here: no
+ * card's memory or due date changes. `holdNew` off gives new words however
+ * many cards are due, for a visitor who asks for them.
  */
 export function plan(
-	cards: ReadonlyMap<string, ReviewCard>, words: string[], newPerDay: number, now: number, newFrom: string[] = words
+	cards: ReadonlyMap<string, ReviewCard>, words: string[], newPerDay: number, now: number, newFrom: string[] = words,
+	holdNew = true
 ): Plan {
 	const today = dayNumber(now);
 	const learning: ReviewCard[] = [];
@@ -107,10 +125,15 @@ export function plan(
 	// A grammar point of /practice met today is kept among the cards too, and takes no new word's place.
 	for (const card of cards.values()) if (dayNumber(card.added_at) === today && !isPointKey(card.word)) metToday += 1;
 	const byDue = (a: ReviewCard, b: ReviewCard) => a.due - b.due;
+	// Worked out once for each card: a sort would ask for it many times over
+	const recall = new Map(due.map((card) => [card, retrievability(card, now)]));
+	const fresh = unseen.slice(0, Math.max(0, newPerDay - metToday));
+	const hold = holdNew && due.length > NEW_HOLD;
 	return {
 		learning: learning.sort(byDue),
-		due: due.sort(byDue),
-		fresh: unseen.slice(0, Math.max(0, newPerDay - metToday))
+		due: due.sort((a, b) => recall.get(b)! - recall.get(a)! || byDue(a, b)),
+		fresh: hold ? [] : fresh,
+		held: hold ? fresh.length : 0
 	};
 }
 
@@ -118,10 +141,45 @@ export function plan(
  * The card to show now, or null when the day is done: a learning step that has
  * run out, then a review, then a new word. With nothing else left, a learning
  * card is shown ahead of its time, not left for the visitor to wait for.
+ * `newFirst` puts the new words before the reviews: behind a long pile, words
+ * the visitor asked for would not come up at all.
+ *
+ * `met` are the new words shown this sitting and not yet asked, each with the
+ * turn it is to be asked on; `turn` counts the cards shown. Such a word comes
+ * up once its turn has come, or sooner when nothing else is left. Counted in
+ * cards and not in minutes, a visitor holds three new words in mind at most.
  */
-export function nextUp({ learning, due, fresh }: Plan, now: number): ReviewCard | null {
+export function nextUp(
+	{ learning, due, fresh }: Pick<Plan, 'learning' | 'due' | 'fresh'>, now: number,
+	{ newFirst = false, met = new Map(), turn = 0 }: { newFirst?: boolean; met?: ReadonlyMap<string, number>; turn?: number } = {}
+): ReviewCard | null {
 	if (learning.length && learning[0].due <= now) return learning[0];
+	const waiting = fresh.filter((word) => met.has(word)).sort((a, b) => met.get(a)! - met.get(b)!);
+	if (waiting.length && met.get(waiting[0])! <= turn) return newCard(waiting[0], now);
+	const unmet = fresh.find((word) => !met.has(word));
+	if (newFirst && unmet !== undefined) return newCard(unmet, now);
 	if (due.length) return due[0];
-	if (fresh.length) return newCard(fresh[0], now);
+	const next = unmet ?? waiting[0];
+	if (next !== undefined) return newCard(next, now);
 	return learning[0] ?? null;
+}
+
+/**
+ * The answers today's cards take if each is "Good": one for a review, two for
+ * a new word or one put back to its first step (the learning steps in
+ * fsrs.ts). An "Again" adds to them.
+ */
+export function answersLeft({ learning, due, fresh }: Pick<Plan, 'learning' | 'due' | 'fresh'>): number {
+	return learning.reduce((n, card) => n + (card.state === LEARNING && card.step === 0 ? 2 : 1), 0) + due.length + 2 * fresh.length;
+}
+
+/**
+ * How a round went, counted in words and not in answers: a new word is asked
+ * two or three times in one round. A word missed once is missed, though it
+ * was right later: it is the one to look at again.
+ */
+export function roundResult(answers: { word: string; good: boolean }[]): { words: number; remembered: number; missed: string[] } {
+	const missed = [...new Set(answers.filter(({ good }) => !good).map(({ word }) => word))];
+	const words = new Set(answers.map(({ word }) => word)).size;
+	return { words, remembered: words - missed.length, missed };
 }

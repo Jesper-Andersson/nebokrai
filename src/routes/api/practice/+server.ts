@@ -3,7 +3,7 @@
 // cached: the same request must give other sentences the next time. It reads
 // few rows (the sentences asked for and their nouns' forms), so it need not be.
 import { getDatabases } from '#lib/server/db.ts';
-import { MAX_GAPS, drawGaps } from '#lib/practice/gaps.ts';
+import { MAX_GAPS, drawRound } from '#lib/practice/gaps.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url }) => {
@@ -13,7 +13,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	}
 	const { db } = await getDatabases();
 	return Response.json(
-		{ gaps: await drawGaps(db, points, Math.random) },
+		{ gaps: await drawRound(db, points, Math.random) },
 		{ headers: { 'cache-control': 'no-store' } }
 	);
 };

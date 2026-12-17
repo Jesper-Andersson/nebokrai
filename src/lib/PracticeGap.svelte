@@ -40,12 +40,15 @@
      The "?" in the card's corner opens the rule's card (RuleCard.svelte):
      the endings of its case and three real sentences. It opens unasked over
      the first sentence of a rule never met (`first`); opened from "?" on a
-     later sentence before answering, it counts as a hint, as "Hint" does. -->
+     later sentence before answering, it counts as a hint, as "Hint" does.
+     A rule with a tip (practice/tips.ts) is met with that instead: an easy
+     sentence and a line of rule over the question, the card left shut. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Collapsible } from 'melt/builders';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import PracticeTip from '#lib/PracticeTip.svelte';
 	import RuleCard from '#lib/RuleCard.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -59,6 +62,7 @@
 		asInGap, checkAnswer, climb, cueParts, cut, endingOf, hintStep, noteKey, split, struckEnding, type Gap, type Outcome,
 		type Step
 	} from '#lib/practice/round.ts';
+	import { tipFor } from '#lib/practice/tips.ts';
 	import type { Typed } from '#lib/review/recall.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -94,6 +98,8 @@
 	let tail = $derived(cueParts(gap, gap.start + gap.length, gap.uk.length));
 	let meaning = $derived(meaningOfPoint(m.practice.meaning, point, settings.lang));
 	let right = $derived(plain(gap.answer));
+	/** A rule on trial is met with a short tip over its first sentence, and its card stays shut. */
+	let tip = $derived(first ? tipFor(point.id, gap.word) : undefined);
 
 	/** The answer as stem and ending: цу́кр + у. */
 	let ending = $derived(endingOf(gap));
@@ -319,7 +325,8 @@
 {/snippet}
 
 <article class="ui-card card" bind:this={card} style:min-height={fill ? `${fill}px` : undefined}>
-	<RuleCard {point} {gap} {first} onpeek={peek} {refocus} />
+	<RuleCard {point} {gap} first={first && !tip} onpeek={peek} {refocus} />
+	{#if tip}<PracticeTip {...tip} />{/if}
 	<div class="mid">
 		<p class="ask">{choice ? m.practice.ask.choice : m.practice.ask.type}</p>
 

@@ -1390,6 +1390,13 @@ from the point's sentences. A point named twice gets two different
 sentences. At most 20 points; a point that is unknown or has no sentences is
 passed over, so the answer can be shorter than the request.
 
+A point named with `:easy` (`u-loc:easy`) gets the easiest of forty sentences
+drawn: short, in the present tense, of common words, about a noun in the
+singular whose ending changes. Named more than once, the easiest comes first.
+The page asks this of a rule the learner has not met, where it has a tip
+(`src/lib/practice/tips.ts`). At most 6 points of a request are drawn so; the
+rest are drawn as usual.
+
 Response `200`:
 
 ```json

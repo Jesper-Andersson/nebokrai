@@ -1,6 +1,8 @@
 // /grammar/<lesson>: a grammar point's page (practice/intros.ts). The text is
-// fixed; the examples are real sentences of the lesson's practice, drawn with
-// a seed of the lesson's id so the page shows the same ones each time.
+// fixed; the examples are real sentences of the lesson's practice, the easiest
+// of those drawn with a seed of the lesson's id, so the page shows the same
+// ones each time (gaps.ts, drawExamples). Being the same for everyone, they
+// are kept in Cloudflare's cache: picking them reads some 1,700 rows.
 //
 // The comments at the foot come from the accounts database (users.ts), the
 // hidden ones too for the site's keeper. `turnstile` is the site key of the
@@ -10,25 +12,26 @@ import { error } from '@sveltejs/kit';
 import { STATS_USER_IDS, TURNSTILE_SECRET, TURNSTILE_SITE_KEY as OTHER_SITE_KEY } from '$app/env/private';
 import type { Comment } from '#lib/comments.ts';
 import { TURNSTILE_SITE_KEY } from '#lib/report.ts';
-import { MAX_GAPS, drawGaps } from '#lib/practice/gaps.ts';
-import { examplesOf, introOf, seededRandom, PER_RULE, type Example } from '#lib/practice/intros.ts';
+import { drawExamples } from '#lib/practice/gaps.ts';
+import { introOf, seededRandom, type Example } from '#lib/practice/intros.ts';
 import { LESSONS } from '#lib/practice/lessons.ts';
+import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { ownerIds } from '#lib/server/stats.ts';
 import { getUserDb } from '#lib/server/user-db.ts';
 import { listComments } from '#lib/server/users.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
+export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const intro = introOf(params.lesson);
 	if (!intro) error(404, 'No such grammar point.');
 	const lesson = LESSONS.find((each) => each.id === intro.id);
 	let examples: Example[] = [];
 	if (lesson) {
-		// A few more than are shown, as some repeat
-		const asked = lesson.points.flatMap((point) => Array<string>(PER_RULE + 1).fill(point)).slice(0, MAX_GAPS);
-		const { db } = await getDatabases();
-		examples = examplesOf(await drawGaps(db, asked, seededRandom(intro.id)));
+		examples = await cachedJson(`${url.origin}/cache/grammar/${intro.id}`, async () => {
+			const { db } = await getDatabases();
+			return drawExamples(db, lesson.points, seededRandom(intro.id));
+		});
 	}
 	const keeper = Boolean(locals.user && ownerIds(STATS_USER_IDS).includes(locals.user.id));
 	const users = await getUserDb();

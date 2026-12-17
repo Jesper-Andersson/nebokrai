@@ -3,14 +3,16 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "nebokrai",
-	// Written by `npm run build` (the SvelteKit Cloudflare adapter)
-	"main": ".svelte-kit/cloudflare/_worker.js",
+	// No "main" and no assets directory: since version 9 the SvelteKit
+	// Cloudflare adapter refuses them and writes both itself. `npm run build`
+	// puts the Worker and a finished copy of this file in
+	// .svelte-kit/cloudflare/worker/, and .wrangler/deploy/config.json sends
+	// `wrangler deploy` and `wrangler dev` there.
 	"compatibility_date": "2026-11-11",
 	// SvelteKit needs AsyncLocalStorage, and nothing else from Node
 	"compatibility_flags": ["nodejs_als"],
 	"assets": {
-		"binding": "ASSETS",
-		"directory": ".svelte-kit/cloudflare"
+		"binding": "ASSETS"
 	},
 
 	// The site has one address. Without these two lines Cloudflare also serves

@@ -566,9 +566,13 @@
 			margin-left: auto;
 		}
 
+		/* With the text made large (200% in the browser's settings) the tabs
+		   no longer fit on one line: the last ones go to a second line rather
+		   than past the window's edge. At the usual size they always fit. */
 		nav {
 			order: 1;
 			flex: 0 0 100%;
+			flex-wrap: wrap;
 		}
 	}
 

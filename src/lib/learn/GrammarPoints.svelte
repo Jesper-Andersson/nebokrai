@@ -187,6 +187,8 @@
 		font-size: 1.3rem;
 		font-weight: 700;
 		line-height: 1.25;
+		/* A long word breaks rather than leave the card when the text is made large */
+		overflow-wrap: break-word;
 	}
 
 	.next h3 a {

@@ -117,6 +117,28 @@
 	let ticks = $state(0);
 	const LEAVE_MS = 260;
 
+	// A screen reader is not told that a card has turned or another has come:
+	// the button pressed goes, and the focus with it. So the answers' row keeps
+	// the focus when it had it (the next primary button takes it), and the
+	// page's live region says what changed on the card (`said`, below). Keys
+	// pressed with nothing focused leave the focus where it was.
+	/** The focus was on one of the answers when the card was turned or answered. */
+	let refocus = false;
+	const noteFocus = () => {
+		refocus = document.activeElement instanceof Element && !!document.activeElement.closest('.answers');
+	};
+	/** Focuses a primary button that has just come in place of the one that had the focus. */
+	const takeFocus = (node: HTMLElement) => {
+		if (!refocus) return;
+		refocus = false;
+		node.focus({ preventScroll: true });
+	};
+
+	function turn() {
+		noteFocus();
+		flipped = true;
+	}
+
 	// Typing the answer: on for a word that has held for a week (typable,
 	// review/recall.ts), where the card has what typing needs. Whether it is
 	// on at all is kept in this browser only, like the keys.
@@ -339,6 +361,8 @@
 	}
 
 	function start() {
+		// Start goes, as does "Another round" at a round's end: the card's first button takes their focus
+		refocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body;
 		started = true;
 		given = [];
 		ticks = 0;
@@ -370,12 +394,14 @@
 	/** A new word has been looked at: it is asked a few cards on. */
 	function gotIt() {
 		if (!current || !meeting) return;
+		noteFocus();
 		met = new Map(met).set(current.word, shown + ASK_AFTER);
 		advance();
 	}
 
 	function give(grade: Grade) {
 		if (!current || !flipped || leaving) return;
+		noteFocus();
 		const card = current;
 		last = { word: card.word, before: review.cards.get(card.word) ?? null };
 		review.record(answered(card, grade, Date.now()));
@@ -399,6 +425,7 @@
 
 	function undo() {
 		if (!last || !review.canUndo(last.word)) return;
+		noteFocus();
 		review.undo(last.word, last.before);
 		given = given.slice(0, -1);
 		ticks = 0;
@@ -455,6 +482,7 @@
 			if (!moved) {
 				// A card to type is turned by its answer, not by a tap
 				if (!flipped && !typing && !meeting && Math.abs(event.clientX - startX) < 12 && Math.abs(event.clientY - startY) < 12) {
+					refocus = false; // a tap moves no focus
 					flipped = true;
 					turnedAt = event.timeStamp;
 				}
@@ -576,7 +604,7 @@
 		} else if (action === 'show') {
 			// Typed, the answer it suggests; a card still to type is not shown before it is
 			if (flipped) give(suggestion === 'again' ? AGAIN : GOOD);
-			else if (!typing) flipped = true;
+			else if (!typing) turn();
 		} else give(action === 'again' ? AGAIN : GOOD);
 	}
 
@@ -982,13 +1010,14 @@
 
 		{#if meeting}
 			<div class="answers">
-				<button type="button" class="ui-btn ui-btn-primary show" onclick={gotIt}>{m.review.gotIt}</button>
+				<button type="button" class="ui-btn ui-btn-primary show" onclick={gotIt} {@attach takeFocus}>{m.review.gotIt}</button>
 			</div>
 		{:else if flipped && ahead}
 			<!-- Typed, the answer the typing suggests is the one in blue, and has
-			     the focus, so Enter gives it -->
+			     the focus, so Enter gives it; so it has when "Show answer" had it -->
 			{@const first = (node: HTMLElement) => {
 				if (typing) node.focus({ preventScroll: true });
+				else takeFocus(node);
 			}}
 			<div class="answers">
 				<button
@@ -1024,7 +1053,7 @@
 			</div>
 		{:else}
 			<div class="answers">
-				<button type="button" class="ui-btn ui-btn-primary show" onclick={() => (flipped = true)}>
+				<button type="button" class="ui-btn ui-btn-primary show" onclick={turn} {@attach takeFocus}>
 					{m.review.show}
 				</button>
 			</div>
@@ -1053,12 +1082,32 @@
 	{:else}
 		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.next(label(nextDue - now)) : '')}
 	{/if}
+
+	<!-- What changes on the card, said to a screen reader: the word as a card
+	     comes, its meaning as it turns, how the round went at its end. On the
+	     page from the start, since a live region made with its words already
+	     in it is often not read; renewed with each card, so that the same word
+	     twice running is said twice. A card to type speaks through its field
+	     (RecallCard.svelte). The time to the next card is left out: the clock
+	     changes it every few seconds. -->
+	<p class="ui-sr-only" aria-live="polite">
+		{#key shown}
+			{#if started && current && info && !typing}
+				{#if meeting}{m.review.newWord}{': '}{/if}<span lang="uk">{plain(info.headword)}</span
+				>{#if flipped || meeting}{': '}{glosses.join('; ')}{/if}
+			{:else if started && !current}
+				{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}
+				{#if roundOver}{' '}{m.review.leftToday(left)}{/if}
+			{/if}
+		{/key}
+	</p>
 </div>
 
 <!-- How the round went, then what is left or when the next card comes. The
-     missed words open their small card here, so the round is not left for it. -->
+     missed words open their small card here, so the round is not left for it.
+     The page's live region reads out the heading and the line under it. -->
 {#snippet roundEnd(after: string)}
-	<section class="ui-card end" role="status">
+	<section class="ui-card end">
 		<h2>{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}</h2>
 		{#if result.missed.length}
 			<div class="missed">
@@ -1073,11 +1122,11 @@
 			{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
 			{#if roundOver}
 				<button type="button" class="ui-btn" onclick={stop}>{m.review.stopHere}</button>
-				<button type="button" class="ui-btn ui-btn-primary" onclick={start}>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={start} {@attach takeFocus}>
 					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
 				</button>
 			{:else}
-				<button type="button" class="ui-btn ui-btn-primary" onclick={stop}>{m.review.backToDecks}</button>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={stop} {@attach takeFocus}>{m.review.backToDecks}</button>
 			{/if}
 		</div>
 	</section>
@@ -1230,8 +1279,11 @@
 		gap: 0.5rem 0.6rem;
 	}
 
+	/* With the text made large, Stop goes under Undo rather than off the edge */
 	.session {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
 		gap: 0.5rem;
 		margin-left: auto;
 	}
@@ -1399,8 +1451,10 @@
 		min-width: 0;
 	}
 
+	/* Kept whole while it fits, and wrapped only when it is wider than the row by itself (large text) */
 	.title label {
 		flex: none;
+		max-width: 100%;
 		cursor: pointer;
 	}
 
@@ -1818,8 +1872,10 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Side by side; one under the other only when the text is made large */
 	.answers {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: center;
 		gap: 0.75rem;
 	}
@@ -1853,8 +1909,10 @@
 		opacity: 0.8;
 	}
 
+	/* Muted already: faded as well, it fell to 3.6:1 */
 	.again .when {
 		color: var(--muted);
+		opacity: 1;
 	}
 
 	.under {

@@ -1536,26 +1536,14 @@
     "english_mention"
    ],
    [
-    27450,
-    "Глибоке",
-    "name",
-    "english_mention"
-   ],
-   [
     112,
     "Україна",
     "name",
     "english_mention"
    ],
    [
-    32770,
-    "Піски",
-    "name",
-    "english_mention"
-   ],
-   [
-    32772,
-    "Піски",
+    27450,
+    "Глибоке",
     "name",
     "english_mention"
    ],
@@ -1572,18 +1560,6 @@
     "english_mention"
    ],
    [
-    1240,
-    "Русь",
-    "name",
-    "english_mention"
-   ],
-   [
-    30135,
-    "Кухарі",
-    "name",
-    "english_mention"
-   ],
-   [
     32761,
     "Раска",
     "name",
@@ -1596,14 +1572,8 @@
     "english_mention"
    ],
    [
-    28328,
-    "Лісова",
-    "name",
-    "english_mention"
-   ],
-   [
-    16880,
-    "Вишневе",
+    30135,
+    "Кухарі",
     "name",
     "english_mention"
    ],
@@ -1616,6 +1586,36 @@
    [
     16993,
     "Васильків",
+    "name",
+    "english_mention"
+   ],
+   [
+    16880,
+    "Вишневе",
+    "name",
+    "english_mention"
+   ],
+   [
+    23265,
+    "Поділ",
+    "name",
+    "english_mention"
+   ],
+   [
+    32770,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    32772,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    1240,
+    "Русь",
     "name",
     "english_mention"
    ]
@@ -1722,26 +1722,14 @@
     "english_mention"
    ],
    [
-    27450,
-    "Глибоке",
-    "name",
-    "english_mention"
-   ],
-   [
     112,
     "Україна",
     "name",
     "english_mention"
    ],
    [
-    32770,
-    "Піски",
-    "name",
-    "english_mention"
-   ],
-   [
-    32772,
-    "Піски",
+    27450,
+    "Глибоке",
     "name",
     "english_mention"
    ],
@@ -1758,18 +1746,6 @@
     "english_mention"
    ],
    [
-    1240,
-    "Русь",
-    "name",
-    "english_mention"
-   ],
-   [
-    30135,
-    "Кухарі",
-    "name",
-    "english_mention"
-   ],
-   [
     32761,
     "Раска",
     "name",
@@ -1782,14 +1758,8 @@
     "english_mention"
    ],
    [
-    28328,
-    "Лісова",
-    "name",
-    "english_mention"
-   ],
-   [
-    16880,
-    "Вишневе",
+    30135,
+    "Кухарі",
     "name",
     "english_mention"
    ],
@@ -1802,6 +1772,36 @@
    [
     16993,
     "Васильків",
+    "name",
+    "english_mention"
+   ],
+   [
+    16880,
+    "Вишневе",
+    "name",
+    "english_mention"
+   ],
+   [
+    23265,
+    "Поділ",
+    "name",
+    "english_mention"
+   ],
+   [
+    32770,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    32772,
+    "Піски",
+    "name",
+    "english_mention"
+   ],
+   [
+    1240,
+    "Русь",
     "name",
     "english_mention"
    ]
@@ -4890,24 +4890,6 @@
     "english"
    ],
    [
-    16720,
-    "Мена",
-    "name",
-    "english_mention"
-   ],
-   [
-    25702,
-    "Аба",
-    "name",
-    "english_mention"
-   ],
-   [
-    3825,
-    "Додома",
-    "name",
-    "english_mention"
-   ],
-   [
     470,
     "Нью-Йорк",
     "name",
@@ -4976,6 +4958,24 @@
    [
     570,
     "Бостон",
+    "name",
+    "english_mention"
+   ],
+   [
+    2766,
+    "Чикаго",
+    "name",
+    "english_mention"
+   ],
+   [
+    16214,
+    "Єрусалим",
+    "name",
+    "english_mention"
+   ],
+   [
+    289,
+    "Бар",
     "name",
     "english_mention"
    ]
@@ -5017,24 +5017,6 @@
     "english"
    ],
    [
-    16720,
-    "Мена",
-    "name",
-    "english_mention"
-   ],
-   [
-    25702,
-    "Аба",
-    "name",
-    "english_mention"
-   ],
-   [
-    3825,
-    "Додома",
-    "name",
-    "english_mention"
-   ],
-   [
     470,
     "Нью-Йорк",
     "name",
@@ -5105,6 +5087,24 @@
     "Бостон",
     "name",
     "english_mention"
+   ],
+   [
+    2766,
+    "Чикаго",
+    "name",
+    "english_mention"
+   ],
+   [
+    16214,
+    "Єрусалим",
+    "name",
+    "english_mention"
+   ],
+   [
+    289,
+    "Бар",
+    "name",
+    "english_mention"
    ]
   ],
   "suggest": []
@@ -5822,12 +5822,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     2006,
     "Адам",
     "name",
@@ -5836,6 +5830,12 @@
    [
     7385,
     "Марія",
+    "name",
+    "english_mention"
+   ],
+   [
+    24402,
+    "Боб",
     "name",
     "english_mention"
    ],
@@ -5864,12 +5864,6 @@
     "english_mention"
    ],
    [
-    2908,
-    "Аня",
-    "name",
-    "english_mention"
-   ],
-   [
     7192,
     "Надя",
     "name",
@@ -5888,14 +5882,20 @@
     "english_mention"
    ],
    [
-    7394,
-    "Віра",
+    5108,
+    "Віктор",
     "name",
     "english_mention"
    ],
    [
-    5108,
-    "Віктор",
+    455,
+    "Дон",
+    "name",
+    "english_mention"
+   ],
+   [
+    7394,
+    "Віра",
     "name",
     "english_mention"
    ]
@@ -5949,12 +5949,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     2006,
     "Адам",
     "name",
@@ -5963,6 +5957,12 @@
    [
     7385,
     "Марія",
+    "name",
+    "english_mention"
+   ],
+   [
+    24402,
+    "Боб",
     "name",
     "english_mention"
    ],
@@ -5991,12 +5991,6 @@
     "english_mention"
    ],
    [
-    2908,
-    "Аня",
-    "name",
-    "english_mention"
-   ],
-   [
     7192,
     "Надя",
     "name",
@@ -6015,14 +6009,20 @@
     "english_mention"
    ],
    [
-    7394,
-    "Віра",
+    5108,
+    "Віктор",
     "name",
     "english_mention"
    ],
    [
-    5108,
-    "Віктор",
+    455,
+    "Дон",
+    "name",
+    "english_mention"
+   ],
+   [
+    7394,
+    "Віра",
     "name",
     "english_mention"
    ]
@@ -6760,6 +6760,12 @@
     "word"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -6768,12 +6774,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -6887,6 +6887,12 @@
     "word"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -6895,12 +6901,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -7452,6 +7452,12 @@
     "latin"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -7460,12 +7466,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -7579,6 +7579,12 @@
     "latin"
    ],
    [
+    21501,
+    "каліфорній",
+    "noun",
+    "prefix"
+   ],
+   [
     20137,
     "Каліфорнія",
     "name",
@@ -7587,12 +7593,6 @@
    [
     440,
     "календар",
-    "noun",
-    "prefix"
-   ],
-   [
-    21501,
-    "каліфорній",
     "noun",
     "prefix"
    ],
@@ -11112,12 +11112,6 @@
     "prefix"
    ],
    [
-    11721,
-    "Мурашко",
-    "name",
-    "prefix"
-   ],
-   [
     1803,
     "мураха",
     "noun",
@@ -11127,6 +11121,12 @@
     6331,
     "мурахоїд",
     "noun",
+    "prefix"
+   ],
+   [
+    11721,
+    "Мурашко",
+    "name",
     "prefix"
    ],
    [
@@ -11181,12 +11181,6 @@
     "prefix"
    ],
    [
-    11721,
-    "Мурашко",
-    "name",
-    "prefix"
-   ],
-   [
     1803,
     "мураха",
     "noun",
@@ -11196,6 +11190,12 @@
     6331,
     "мурахоїд",
     "noun",
+    "prefix"
+   ],
+   [
+    11721,
+    "Мурашко",
+    "name",
     "prefix"
    ],
    [
@@ -11815,15 +11815,15 @@
   ],
   "suggest": [
    [
-    835,
-    "Київ",
-    "name",
-    "sound"
-   ],
-   [
     2643,
     "кий",
     "noun",
+    "sound"
+   ],
+   [
+    835,
+    "Київ",
+    "name",
     "sound"
    ],
    [
@@ -11859,15 +11859,15 @@
   ],
   "suggest": [
    [
-    835,
-    "Київ",
-    "name",
-    "sound"
-   ],
-   [
     2643,
     "кий",
     "noun",
+    "sound"
+   ],
+   [
+    835,
+    "Київ",
+    "name",
     "sound"
    ],
    [
@@ -13137,12 +13137,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     8262,
     "росіянин",
     "noun",
@@ -13151,6 +13145,12 @@
    [
     2006,
     "Адам",
+    "name",
+    "english_mention"
+   ],
+   [
+    24402,
+    "Боб",
     "name",
     "english_mention"
    ],
@@ -13295,12 +13295,6 @@
     "english_mention"
    ],
    [
-    24402,
-    "Боб",
-    "name",
-    "english_mention"
-   ],
-   [
     8262,
     "росіянин",
     "noun",
@@ -13309,6 +13303,12 @@
    [
     2006,
     "Адам",
+    "name",
+    "english_mention"
+   ],
+   [
+    24402,
+    "Боб",
     "name",
     "english_mention"
    ],
@@ -13675,12 +13675,6 @@
     "english"
    ],
    [
-    9577,
-    "Соня",
-    "name",
-    "latin_form"
-   ],
-   [
     4750,
     "соня",
     "noun",
@@ -13690,6 +13684,12 @@
     4751,
     "соня",
     "noun",
+    "latin_form"
+   ],
+   [
+    9577,
+    "Соня",
+    "name",
     "latin_form"
    ],
    [
@@ -13780,25 +13780,6 @@
   "suggest": [],
   "forms": [
    [
-    9577,
-    [
-     [
-      "Сонь",
-      [
-       "genitive",
-       "plural"
-      ]
-     ],
-     [
-      "Сонь",
-      [
-       "accusative",
-       "plural"
-      ]
-     ]
-    ]
-   ],
-   [
     4750,
     [
      [
@@ -13829,6 +13810,25 @@
      ],
      [
       "сонь",
+      [
+       "accusative",
+       "plural"
+      ]
+     ]
+    ]
+   ],
+   [
+    9577,
+    [
+     [
+      "Сонь",
+      [
+       "genitive",
+       "plural"
+      ]
+     ],
+     [
+      "Сонь",
       [
        "accusative",
        "plural"
@@ -13861,12 +13861,6 @@
     "english"
    ],
    [
-    9577,
-    "Соня",
-    "name",
-    "latin_form"
-   ],
-   [
     4750,
     "соня",
     "noun",
@@ -13876,6 +13870,12 @@
     4751,
     "соня",
     "noun",
+    "latin_form"
+   ],
+   [
+    9577,
+    "Соня",
+    "name",
     "latin_form"
    ],
    [
@@ -13966,25 +13966,6 @@
   "suggest": [],
   "forms": [
    [
-    9577,
-    [
-     [
-      "Сонь",
-      [
-       "genitive",
-       "plural"
-      ]
-     ],
-     [
-      "Сонь",
-      [
-       "accusative",
-       "plural"
-      ]
-     ]
-    ]
-   ],
-   [
     4750,
     [
      [
@@ -14015,6 +13996,25 @@
      ],
      [
       "сонь",
+      [
+       "accusative",
+       "plural"
+      ]
+     ]
+    ]
+   ],
+   [
+    9577,
+    [
+     [
+      "Сонь",
+      [
+       "genitive",
+       "plural"
+      ]
+     ],
+     [
+      "Сонь",
       [
        "accusative",
        "plural"

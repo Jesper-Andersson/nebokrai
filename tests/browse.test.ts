@@ -109,7 +109,8 @@ test('the commonest words, each spelling once', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const words = await commonWords(db);
 	assert.equal(words.length, COMMON_WORDS);
-	assert.deepEqual(words.slice(0, 3).map((w) => w.word), ['не', 'я', 'в']);
+	// Film subtitles: я with мене, мені and мною, then не, then ти with тебе and тобі
+	assert.deepEqual(words.slice(0, 3).map((w) => w.word), ['я', 'не', 'ти']);
 
 	const spellings = new Set(words.map((w) => w.word));
 	assert.equal(spellings.size, COMMON_WORDS);

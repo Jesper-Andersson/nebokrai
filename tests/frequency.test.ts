@@ -122,3 +122,40 @@ test('по́перек is the waist, not "wait"', { skip }, async () => {
 	assert.ok(rows.some((r) => r.gloss.startsWith('waist, loins')));
 	assert.ok(rows.every((r) => !r.gloss.startsWith('wait,')));
 });
+
+test('a personal pronoun keeps the rows of its own person and number', () => {
+	// As Wiktionary has it: each pronoun lists the table of them all
+	const out = py(`
+p = ["personal", "pronoun"]
+table = [dict(form="я", tags=p + ["first-person", "singular", "nominative"]),
+         dict(form="мене́", tags=p + ["first-person", "singular", "genitive"]),
+         dict(form="він", tags=p + ["third-person", "singular", "masculine", "nominative"]),
+         dict(form="ньо́го", tags=p + ["third-person", "singular", "masculine", "genitive"]),
+         dict(form="ним", tags=p + ["third-person", "singular", "masculine", "instrumental"]),
+         dict(form="не́ю", tags=p + ["third-person", "singular", "feminine", "instrumental"])]
+word = [dict(form="ру́ки", tags=["genitive", "singular"]), dict(form="ру́ці", tags=["dative", "singular"])]
+print(json.dumps([[f["form"] for f in iw.own_rows(w, t)] for w, t in [("я", table), ("він", table), ("рука", word)]]))
+`);
+	assert.deepEqual(out, [['я', 'мене́'], ['він', 'ньо́го', 'ним'], ['ру́ки', 'ру́ці']]);
+});
+
+test('pronoun tables in the dictionary are their own', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const forms = async (word: string) =>
+		(await db.all<{ plain: string }>(
+			"SELECT f.plain FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.word = ? AND e.pos = 'pron'",
+			[word]
+		)).map((r) => r.plain);
+	const me = await forms('я');
+	assert.ok(me.includes('мене') && me.includes('мною') && !me.includes('ним') && !me.includes('вас'), me.join(' '));
+	const he = await forms('він');
+	assert.ok(['нього', 'ним', 'йому', 'ньому'].every((f) => he.includes(f)) && !he.includes('нею'), he.join(' '));
+	const she = await forms('вона');
+	assert.ok(she.includes('нею') && she.includes('неї') && !she.includes('ним'), she.join(' '));
+});
+
+test('a name does not take its rank from another word\'s form', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const [maine] = await db.all<{ r: number | null }>("SELECT freq_rank AS r FROM entries WHERE word = 'Мен'");
+	assert.ok(maine.r === null || maine.r > 5000, `Мен is ranked ${maine.r}`);
+});

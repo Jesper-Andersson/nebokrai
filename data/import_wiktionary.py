@@ -921,6 +921,25 @@ def finish_relations(db):
     return stats
 
 
+def own_rows(word, table):
+    """The rows of a word's table of forms that are its own.
+
+    Wiktionary gives every personal pronoun the table of them all: я, ти, він,
+    вона, воно, ми, ви, вони, себе, його, її and їх each list ним, нею, вас and
+    мене, so a search for ним found я first. A pronoun's own rows are those
+    whose tags, the case left aside, are the tags of a row spelled as the word
+    itself: for я the first person singular (я, мене, мені, мною); for він
+    the masculine third person, нього and ним included. Any other table is
+    left as it is (the same rule as ownForms in src/lib/review/recall.ts).
+    """
+    def row(f):
+        return frozenset(t for t in f.get("tags", []) if t not in CASES and t not in NOISE_TAGS)
+    key = plain(word)
+    own = {row(f) for f in table
+           if plain(f.get("form", "")) == key and {"personal", "pronoun"} <= set(f.get("tags", []))}
+    return [f for f in table if row(f) in own] if own else table
+
+
 def form_index(db):
     """Map every known spelling (dictionary word or inflected form) to its entries.
 
@@ -1062,8 +1081,13 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     for key, eid in db.execute("SELECT key, entry_id FROM search_keys WHERE kind='word'"):
         lemmas[key].add(eid)
 
+    names, lemma = set(), {}
+    for eid, word, pos in db.execute("SELECT id, word, pos FROM entries"):
+        lemma[eid] = plain(word)
+        if pos == "name":
+            names.add(eid)
     totals = collections.Counter()
-    matched = capped = 0
+    matched = capped = moved = 0
     for key, count in lines:
         owners = index.get(key, set()) - unranked
         if not owners:
@@ -1074,6 +1098,17 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
             if count > limit:
                 count, capped = limit, capped + 1
         weights = {eid: lemma_weight if eid in lemmas.get(key, ()) else 1 for eid in owners}
+        # The list is lower case, so a name's inflected form tells nothing
+        # when it is also the form of another word: мене is я's, not the
+        # vocative of Мен (Maine), which had come out 131st. A name keeps its
+        # share of its own dictionary form, of spellings no ordinary word has,
+        # and of those it shares with its own lower-case twin (Україна and
+        # україна, Віра and віра), which are one word to the list.
+        others = {lemma[e] for e in owners - names}
+        drop = {e for e in owners & names if weights[e] != lemma_weight and others - {lemma[e]}}
+        if drop:
+            weights = {eid: w for eid, w in weights.items() if eid not in drop}
+            moved += 1
         share = count / sum(weights.values())
         for eid, w in weights.items():
             totals[eid] += share * w
@@ -1084,7 +1119,8 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     return dict(freq_entries_ranked=len(ranked),
                 freq_corpus_coverage=round(matched / corpus, 3),
                 freq_spellings_capped=capped,
-                freq_apostrophe_spellings=sum(1 for c in joined.values() if c >= 0.5))
+                freq_apostrophe_spellings=sum(1 for c in joined.values() if c >= 0.5),
+                freq_name_forms_left_to_words=moved)
 
 
 # English words that tell nothing about which meaning a translation has: they
@@ -2224,8 +2260,8 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             db.execute("INSERT INTO relations(entry_id, sense_n, kind, word, plain, tags) VALUES (?,?,?,?,?,?)",
                        (eid, sense_n, kind, other, other_plain, other_tags))
 
-        table = [f for f in forms if f.get("source") in ("declension", "conjugation")
-                 and not (set(f.get("tags", [])) & SKIP_FORM_TAGS)]
+        table = own_rows(word, [f for f in forms if f.get("source") in ("declension", "conjugation")
+                                and not (set(f.get("tags", [])) & SKIP_FORM_TAGS)])
         stats["with_table"] += bool(table)
         for f in table:
             form = unicodedata.normalize("NFC", f["form"])

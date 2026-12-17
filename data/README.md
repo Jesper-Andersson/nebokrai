@@ -39,11 +39,11 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 |---|---|---|
 | `entries` | dictionary word + part of speech | 51,079 |
 | `senses` | English meaning of an entry | 70,789 |
-| `forms` | inflected form (declension / conjugation cell) | 573,324 |
+| `forms` | inflected form (declension / conjugation cell) | 572,522 |
 | `relations` | other word an entry names: synonym, antonym, derived or related | 88,007 |
-| `examples` | Tatoeba sentence with English translation | 26,920 |
+| `examples` | Tatoeba sentence with English translation | 26,938 |
 | `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,549 |
-| `search_keys` | normalised lookup key pointing at an entry | 1,843,621 |
+| `search_keys` | normalised lookup key pointing at an entry | 1,842,501 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 29 |
 | `text_pages` | page of a story: its English and its recording | 368 |
@@ -241,7 +241,7 @@ from the tables: `походити` finds both its own entry and ходити, w
 
 ## Slips in Wiktionary's text
 
-The importer puts right three kinds of slip in the extract:
+The importer puts right four kinds of slip in the extract:
 
 - **A space before the stress mark.** Where the stress falls on the last
   letter after an apostrophe or in a phrase, the extract writes `ім'я ́`,
@@ -256,6 +256,10 @@ The importer puts right three kinds of slip in the extract:
   whose headword has Latin letters and no Cyrillic one is left out (36 in
   December 2026), unless it is a letter or a symbol (`Z`), and so is an
   alternative form written in Latin letters alone.
+- **Every pronoun's table under each pronoun.** The extract gives я, ти,
+  він, вона, воно, ми, ви, вони, себе, його, її and їх the table of them all,
+  so ним was a form of я. `own_rows` keeps the rows whose person, number and
+  gender are those of the word itself (він keeps нього and ним).
 - **Typing slips in a meaning.** `data/gloss-corrections.tsv` holds them, one
   per line: the word, its part of speech, the wrong text and the right one
   (по́перек "wait, loins" becomes "waist, loins"). Fix the page on
@@ -316,7 +320,7 @@ it draws a page, so the answer cannot go stale.
 
 ## Frequency ranking
 
-`entries.freq_rank` is 1 for the most common word. 24,372 entries are ranked
+`entries.freq_rank` is 1 for the most common word. 24,343 entries are ranked
 (December 2026);
 the entries from translation tables never are.
 
@@ -344,6 +348,12 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
   half came within 2% of their real count, 84% within a factor of two, and
   where both pieces were also other words, half within a factor of 1.6.
   Ranking by the Tatoeba counts alone came within a factor of two for 27%.
+- **Names.** The list is lower case, so it cannot tell a name from a word. A
+  name gets no share of a spelling that is also a form of another word: мене
+  is я's, not the vocative of Мен (Maine), which had come out 131st. It keeps
+  its dictionary form, the spellings no ordinary word has, and those it
+  shares only with its lower-case twin (Україна and україна, Віра and віра).
+  222 spellings were taken from names this way in December 2026.
 
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities

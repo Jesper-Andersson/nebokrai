@@ -90,4 +90,17 @@
 		margin-top: 0.45rem;
 		font-size: var(--text-sm);
 	}
+
+	/* A short phone (360 × 640): up beside the "?", so that the bar of answers
+	   leaves two lines of the sentence in sight */
+	@media (max-width: 600px) and (max-height: 700px) {
+		.tip {
+			margin-top: 0;
+			padding-block: 0.55rem 0.6rem;
+		}
+
+		.rule {
+			margin-top: 0.2rem;
+		}
+	}
 </style>

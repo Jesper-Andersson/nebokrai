@@ -46,10 +46,10 @@ export const UPDATES: Update[] = [
 		id: '2026-12-17-grammar-tips',
 		date: '2026-12-17',
 		kind: 'new',
-		title: { en: 'Meet a grammar rule in one easy sentence', uk: 'Нове правило в одному простому реченні' },
+		title: { en: 'Meet a grammar rule in one easy sentence', uk: 'Нове граматичне правило — на прикладі простого речення' },
 		body: {
 			en: 'Three practice lessons now open a new rule with a short example and one line of explanation over the first question. The full table is still behind the question mark.',
-			uk: 'У трьох уроках нове правило тепер починається з короткого прикладу та одного рядка пояснення над першим запитанням. Повна таблиця, як і раніше, — за знаком питання.'
+			uk: 'У трьох уроках знайомство з новим правилом тепер починається з короткого прикладу й одного рядка пояснення над першим запитанням. Повна таблиця, як і раніше, за знаком питання.'
 		},
 		href: '/practice'
 	},

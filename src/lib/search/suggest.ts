@@ -15,7 +15,7 @@ import {
 	TYPO_MIN, deletes, editsApart, fromRussianLetters, fromWrongLayout, isCyrillic,
 	looseLatin, nationalTranslit, plain, soundKey
 } from './normalize.ts';
-import { compareCodePoints, search, type SearchOptions, type SearchResult } from './search.ts';
+import { compareCodePoints, search, unfit, type SearchOptions, type SearchResult } from './search.ts';
 
 export type GuessKind = 'layout' | 'respelled' | 'sound' | 'typo';
 const GUESS: GuessKind[] = ['layout', 'respelled', 'sound', 'typo'];
@@ -92,24 +92,26 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 
 	const ids = JSON.stringify([...found.keys()]);
 	const entries = await db.all<Record<string, any>>(
-		`SELECT id, word, headword, pos, tags, head_forms, freq_rank FROM entries
+		`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
 		 WHERE id IN (SELECT value FROM json_each(?))`, [ids]);
-	const glossRows = await db.all<{ entry_id: number; gloss: string }>(
-		`SELECT entry_id, gloss FROM senses
+	const senseRows = await db.all<{ entry_id: number; gloss: string; tags: string }>(
+		`SELECT entry_id, gloss, tags FROM senses
 		 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n`, [ids]);
-	const glossesOf = new Map<number, string[]>();
-	for (const { entry_id, gloss } of glossRows) {
-		glossesOf.set(entry_id, [...(glossesOf.get(entry_id) ?? []), gloss]);
+	const sensesOf = new Map<number, { gloss: string; tags: string[] }[]>();
+	for (const { entry_id, gloss, tags } of senseRows) {
+		sensesOf.set(entry_id, [...(sensesOf.get(entry_id) ?? []), { gloss, tags: JSON.parse(tags) }]);
 	}
 
 	return entries
+		// not guessed: a guess is never the word typed in full
+		.filter((e) => !unfit(e.word, sensesOf.get(e.id) ?? [], e.offensive))
 		.map((e) => ({
 			kind: found.get(e.id)!,
 			tie: (e.freq_rank as number | null) ?? 1e9,
 			guess: {
 				id: e.id, word: e.word, headword: e.headword, pos: e.pos,
 				tags: JSON.parse(e.tags), head_forms: JSON.parse(e.head_forms),
-				glosses: glossesOf.get(e.id) ?? [], freq_rank: e.freq_rank,
+				glosses: (sensesOf.get(e.id) ?? []).map((s) => s.gloss), freq_rank: e.freq_rank,
 				match: GUESS[found.get(e.id)!]
 			} as Suggestion
 		}))
@@ -134,7 +136,9 @@ export async function lookup(
 	db: Db, query: string, options: SearchOptions & { suggestions?: number } = {}
 ): Promise<LookupResult> {
 	const results = await search(db, query, options);
-	const kinds = new Set<string>(results.map((r) => r.match));
+	// A word only VESUM knows is no sure match: імя is a VESUM spelling, and ім'я
+	// the guess the reader wants
+	const kinds = new Set<string>(results.filter((r) => !r.vesum_only).map((r) => r.match));
 	let suggestions: Suggestion[] = [];
 	if (![...kinds].some((k) => SURE.has(k))) {
 		// Nothing, or only loose matches ("kiev" is mentioned in a few meanings but

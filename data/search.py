@@ -12,22 +12,63 @@ How a query is matched, best first:
     2. an inflected form              книги   -> книга
        a word on another entry's head line      історично -> історичний
     3. Latin letters, spelled the standard way      kalyna -> калина
-    4. English meaning that is exactly the query    good   -> добрий
-    5. an inflected form in Latin letters           knyhy  -> книга
-    6. Latin letters, loosely spelled               kalina -> калина
-    7. English meaning that mentions the query      good   -> добро ("good deed")
-    8. prefix of a word (Cyrillic or Latin), for search-as-you-type; entries
+       and English meaning that is exactly the query  good -> добрий
+    4. an inflected form in Latin letters           knyhy  -> книга
+       and Latin letters, loosely spelled           kalina -> калина
+    5. an adjective that is only "Minsk (attributive)"
+    6. English meaning that mentions the query      good   -> добро ("good deed")
+    7. prefix of a word (Cyrillic or Latin), for search-as-you-type; entries
        made from translation tables only when the others leave room
+    8. a word found only through a vulgar or derogatory meaning (RUDE)
 
-Within each step, more common words come first.
+Within steps 3 and 4 commonness is weighed by how a word was found: a match
+that is not the first part of an entry's first meaning counts as rarer
+(LATER_SENSE, LATER_ITEM: "very" gives ду́же before же, "the same, very"), a
+Latin form or a loose spelling too (FORM_COST, LOOSE_COST: dyakuyu gives
+дя́кую before дя́кувати), and an exact Latin spelling much rarer than those
+joins step 4 (EXACT_GAP: vino gives вино́ before ві́но). A one-word English
+query that is no meaning of its own but a past or -ing form is looked up as
+its verb (went, walked -> йти); "I" is я. A bare suffix goes after whole words
+among equals (ja gives я before -ей), and lookup() offers guesses when every
+result is a word only VESUM knows (імя -> ім'я).
 
-An old word, one whose matched meanings are all archaic, obsolete or dated,
-comes after the modern words of its step, and an old exact English meaning
-after the English mentions: "swedish" gives шве́дський and шведомо́вний before
-the obsolete све́йський. Steps 1 to 3 are left alone, since whoever types
-свейський or sveiskyi means that word.
+Within each step, more common words come first. Step 3 is one step because a
+Latin word can be both: "yes" spells ЄС and means так, "hurt" spells гурт and
+is what болі́ти means, "dim" spells дім and means тьмя́ний. Neither reading is
+always the one meant, so the commoner Ukrainian word goes first: так before
+ЄС, дім before тьмяний. A verb found only by its "to" waits until after the
+step when another meaning is the query itself and that word is not much rarer
+(VERB_GAP): "train" gives по́їзд, then готува́ти, "to train (somebody)", but
+"see" gives ба́чити before ич, "see!".
 
-A result found through an inflected form (steps 2 and 5) says which form in
+An exact English meaning is one meaning the query is, or one item of a list of
+short ones: "yes, yeah, yay"; "to ache, to hurt", where "to hurt" is what
+"hurt" asks for. A comma in a sentence makes no list: "a lake in Izmail Raion,
+Odesa Oblast, Ukraine" only mentions Ukraine, so "Ukraine" gives Украї́на
+before Кита́й, whose third meaning that is.
+
+Among equals (the commonness count is of spellings, so homographs share it and
+it cannot tell them apart):
+  - an old word, one whose matched meanings are all archaic, obsolete or
+    dated, comes after the modern ones: Украї́на before the dated укра́їна
+    "borderland", however україна is typed;
+  - then a word spelled with the capitals of a Ukrainian query: Наді́я the
+    name for Надія, наді́я "hope" for надія;
+  - a word found only in a meaning marked slang, derogatory and the like after
+    the others: "Russia" gives Росі́я before Мо́рдор;
+  - a headword in Latin letters (a dialect spelling, ja nazyvájusie) after the
+    Ukrainian ones.
+An old exact English meaning also goes after the English mentions: "swedish"
+gives шве́дський and шведомо́вний before the obsolete све́йський. An old word
+never leaves steps 1 to 3, since whoever types свейський or sveiskyi means
+that word.
+
+A word whose main meaning is vulgar, offensive, slang or a slur, one the site
+marks highly offensive, or one of the few unlabelled words in NOT_OFFERED, is
+never offered as a prefix or a guess: лол does not offer лоліко́н. Typed in full,
+it is found like any other word.
+
+A result found through an inflected form (steps 2 and 4) says which form in
 `matched_forms`: "книги" is the genitive singular кни́ги and the nominative
 plural кни́ги of книга.
 
@@ -54,7 +95,7 @@ import sqlite3
 import sys
 
 from import_wiktionary import (KEYBOARD, TYPO_MIN, deletes, edits_apart, from_russian_letters,
-                               loose_latin, national_translit, plain, sound_key)
+                               loose_latin, national_translit, plain, sound_key, strip_stress)
 
 RANK = {"word": 0, "form": 1, "head": 2, "latin": 3, "english": 4, "latin_form": 5, "latin_loose": 6,
         "english_mention": 7, "prefix": 8}
@@ -74,6 +115,91 @@ def old_label(senses):
     if not strongest or min(strongest) < 0:
         return None
     return OLD[min(strongest)]
+
+
+# A meaning tagged like this goes after the plain ones among equals: the word
+# of the day's NOT_FOR_THE_FRONT_PAGE tags (word-of-day.ts).
+MARKED = frozenset(["vulgar", "offensive", "highly-offensive", "derogatory", "slang", "surzhyk"])
+# Words offered as a prefix or a guess only when typed in full: the first
+# meaning (as the word of the day's NOT_IN_USE_NOW reads it, so that пан, with
+# a vulgar sense far down, is still offered) tagged one of UNFIT, an entry the
+# site marks highly offensive (marked-offensive.tsv), or a word in NOT_OFFERED.
+# Derogatory and surzhyk words are offered (дармої́д), slurs are not (москаль
+# is tagged derogatory, ethnic, slur). NOT_OFFERED is for the sexual or vulgar
+# words Wiktionary gives no such label: лоліко́н is glossed "lolicon" and
+# nothing more, блять "fuck". Plain words for the body (пе́ніс) are not among them.
+UNFIT = frozenset(["vulgar", "offensive", "highly-offensive", "slang", "slur"])
+NOT_OFFERED = frozenset(["лолікон", "сьотакон", "хентай", "блять", "москалота", "москалька"])
+# An entry found only through a meaning tagged like this, or one the site marks
+# highly offensive, goes after every plain result: "Ukraine" gives Украї́на and
+# its mentions before the derogatory Уркаї́на, "guy" хло́пець before хуй.
+RUDE = frozenset(["vulgar", "offensive", "highly-offensive", "derogatory", "slur"])
+
+
+def unfit(word, senses, offensive):
+    """True when a word is not to be offered unasked: its main meaning is
+    tagged UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED."""
+    return bool(offensive) or plain(word) in NOT_OFFERED or bool(senses and UNFIT & set(senses[0][1]))
+
+
+# Read from the queries: "train" (по́їзд 1.5 times rarer than готува́ти), "rest",
+# "change" and "need" put the noun first; "sleep" (2.4), "help", "open", "call"
+# and "work" (3.6) the verb, as commonness would.
+VERB_GAP = 2
+
+# A match that is not the first part of an entry's first meaning counts as
+# rarer: "very" is ду́же (#158) before же (#63), whose second meaning is "the
+# same, very", and "husband" still чолові́к (#165, its second meaning) before
+# муж (#882). Chosen on a sweep of about 2,800 English queries and names: larger
+# costs put more single words right but more phrases wrong.
+LATER_SENSE = 4
+LATER_ITEM = 2
+
+
+def later(parts, sought):
+    """How many times rarer a match counts: 1 for the first part of the first
+    meaning, LATER_SENSE for the first part of a later meaning, LATER_ITEM for a
+    later item of a list, both for a later item of a later meaning."""
+    best = None
+    for i, ps in enumerate(parts):
+        for j, p in enumerate(ps):
+            if p in sought:
+                cost = (LATER_SENSE if i else 1) * (LATER_ITEM if j else 1)
+                best = cost if best is None else min(best, cost)
+    return best or 1
+# A Latin-letter match counts as this many times rarer when it is only an
+# inflected form, or only loosely spelled: dyakuyu is дя́кую (#132, loosely
+# spelled) before a form of дя́кувати (#303), chay чай before a form of ча́яти.
+FORM_COST = 8
+LOOSE_COST = 1.5
+# vino is вино́ (#1148, loosely spelled) before ві́но (#20401, "bride-price"),
+# which it spells exactly: an exact Latin spelling this many times rarer than
+# the best form or loose spelling joins them. Chosen on about 1,100 Latin
+# queries, the national transliteration of the 1,000 commonest words among them.
+EXACT_GAP = 8
+
+# "of Kyiv", "in Poland": a meaning that says where something is
+PLACING = re.compile(r"\b(?:of|in|from|near|on)\s+[A-Z]")
+
+
+def exact_parts(gloss):
+    """The parts of a meaning a query can be exactly, lowercased: the meaning
+    without its brackets and final dots, or each item of a list of short ones
+    ("goodbye, see you, until we meet again"). A sentence with commas is no
+    list, and only its first item counts: one with an item of more than four
+    words, or one that places something ("a neighbourhood of Kyiv, Ukraine",
+    "landowner in Poland, Ukraine, Belarus") is no meaning "Ukraine" is. Each
+    part comes as (part, first), first being True for the first of its list."""
+    found = []
+    # "Croatia (a country in Europe (capital Zagreb))": brackets inside brackets
+    bare = None
+    while bare != gloss:
+        bare, gloss = gloss, re.sub(r"\([^()]*\)", "", gloss)
+    for segment in gloss.split(";"):
+        items = [p.strip() for p in segment.split(",")]
+        listed = not PLACING.search(segment) and all(len(p.removeprefix("to ").split()) <= 4 for p in items)
+        found += [(p.lower().rstrip(".…!?").strip(), i == 0) for i, p in enumerate(items if listed else items[:1])]
+    return found
 
 # What a head-line word is to the entry that lists it, from Wiktionary's tags,
 # the first that applies. A word tagged with none of these (a genitive the
@@ -233,6 +359,62 @@ def singulars(word):
     return found
 
 
+# Meanings are written with the verb's plain form ("to go"), so a past or -ing
+# form with no meaning of its own also looks for the verb: went, going -> go.
+# The same table is in search.ts, and a test reads both.
+IRREGULAR_VERBS = {
+    "was": "be", "were": "be", "been": "be", "had": "have", "did": "do", "done": "do", "went": "go",
+    "gone": "go", "said": "say", "made": "make", "knew": "know", "known": "know", "thought": "think",
+    "took": "take", "taken": "take", "saw": "see", "seen": "see", "came": "come", "gave": "give",
+    "given": "give", "told": "tell", "felt": "feel", "ate": "eat", "eaten": "eat", "drank": "drink",
+    "drunk": "drink", "slept": "sleep", "bought": "buy", "wrote": "write", "written": "write",
+    "spoke": "speak", "spoken": "speak", "ran": "run", "swam": "swim", "flew": "fly", "flown": "fly",
+    "sang": "sing", "sung": "sing", "taught": "teach", "brought": "bring", "began": "begin",
+    "begun": "begin", "forgot": "forget", "forgotten": "forget", "understood": "understand", "sat": "sit",
+    "stood": "stand", "paid": "pay", "heard": "hear", "got": "get", "gotten": "get", "found": "find",
+    "left": "leave", "met": "meet", "lost": "lose", "sent": "send", "built": "build", "spent": "spend",
+    "kept": "keep", "held": "hold", "broke": "break", "broken": "break", "chose": "choose",
+    "chosen": "choose", "drove": "drive", "driven": "drive", "fell": "fall", "fallen": "fall",
+    "wore": "wear", "worn": "wear", "won": "win", "threw": "throw", "thrown": "throw", "grew": "grow",
+    "grown": "grow", "drew": "draw", "drawn": "draw", "caught": "catch", "fought": "fight", "sold": "sell",
+    "hid": "hide", "hidden": "hide", "rode": "ride", "ridden": "ride", "rose": "rise", "risen": "rise",
+    "shook": "shake", "stole": "steal", "stolen": "steal", "woke": "wake", "woken": "wake", "led": "lead",
+    "fed": "feed", "dying": "die", "lying": "lie", "tying": "tie", "became": "become",
+    "bit": "bite", "bitten": "bite", "blew": "blow", "blown": "blow", "dug": "dig", "forgave": "forgive",
+    "froze": "freeze", "frozen": "freeze", "hung": "hang", "laid": "lay", "lent": "lend", "meant": "mean",
+    "sank": "sink", "shot": "shoot", "shut": "shut", "slid": "slide", "smelt": "smell", "spun": "spin",
+    "struck": "strike", "swore": "swear", "swept": "sweep", "tore": "tear",
+    "torn": "tear", "wept": "weep",
+}
+
+
+def verb_bases(word):
+    """The verbs an English past or -ing form may be: went -> go; walked ->
+    walk, walke; loved -> love; studied -> study; stopped -> stop; making ->
+    mak, make; running -> run. A candidate that is no word finds nothing."""
+    if word in IRREGULAR_VERBS:
+        return [IRREGULAR_VERBS[word]]
+    found = []
+    if word.endswith("ing") and len(word) >= 5:
+        stem = word[:-3]
+        found = [stem, stem + "e"]
+    elif word.endswith("ed") and len(word) >= 4:
+        stem = word[:-2]
+        found = [stem, word[:-1]]
+        if word.endswith("ied"):
+            found.append(word[:-3] + "y")
+    else:
+        return []
+    if len(stem) >= 3 and stem[-1] == stem[-2] and stem[-1] not in "aeiouyls":
+        found.append(stem[:-1])  # running -> run, stopped -> stop; not called -> cal
+    return found
+
+
+# "I" is я. The English key list leaves one-letter words out, so it is looked
+# up as the Ukrainian word; a lowercase i is the Latin і.
+PRONOUNS = {"I": "я"}
+
+
 # The `source` of the entries made from translation tables and from Ukrainian
 # Wiktionary (THIN_SOURCES in import_wiktionary.py): no forms, no frequency rank.
 THIN = ("wiktionary-translations", "ukwiktionary")
@@ -269,6 +451,8 @@ def search(db, query, limit=20, vesum=None):
                 hits[eid] = r
 
     stubs = []  # words only VESUM knows
+    english = set()  # entries whose meanings have every word of the query
+    bases, by_base = [], set()  # the verbs a past or -ing form may be, and the entries only they find
     through = {}  # entry id -> the word that led to it, which is not one of its forms
     use_of = {}  # entry id -> the Ukrainian words offered, when it answers a non-standard word
 
@@ -333,48 +517,114 @@ def search(db, query, limit=20, vesum=None):
         # English: every word of the query must appear in the entry's meanings,
         # as typed or, for a plural, in the singular (siblings, sibling).
         content = [w for w in words if w not in ("to", "a", "an", "the")] or words
-        sets = [set(r[0] for k in [w, *singulars(w)] for r in db.execute(
-            "SELECT entry_id FROM search_keys WHERE key=? AND kind='english'", (k,))) for w in content]
+        keys = {w: [w, *singulars(w)] for w in content}
+        if len(content) == 1:
+            bases = verb_bases(content[0])
+        if q in PRONOUNS:
+            keys[content[0]].append(PRONOUNS[q])
+        # One query for every key: the words, their singulars and their verbs
+        rows = db.execute(
+            "SELECT entry_id, key, kind FROM search_keys WHERE key IN (SELECT value FROM json_each(?))"
+            " AND kind IN ('english', 'word')", (json.dumps([k for ks in keys.values() for k in ks] + bases),)
+        ).fetchall()
+        rows = [(eid, k) for eid, k, kind in rows if kind == "english" or k in PRONOUNS.values()]
+        sets = [{eid for eid, k in rows if k in ks} for ks in keys.values()]
         if sets:
-            add(((eid, "english") for eid in set.intersection(*sets)))
+            english = set.intersection(*sets)
+            add(((eid, "english") for eid in english))
+            by_base = {eid for eid, k in rows if k in bases} - set(hits)
+            add(((eid, "english") for eid in by_base))
         if len(hits) < limit and key and " " not in q and len(key) >= 3:
             add(prefixed(db, "latin", key, key + "{", limit, hits), RANK["prefix"])
 
     # A meaning that is exactly the query, or the query with its last word in
-    # the singular: "sibling" is exactly what "siblings" asks for
-    *before, last = q.lower().split(" ")
-    wanted = {q.lower()} | {" ".join([*before, s]) for s in singulars(last)}
+    # the singular: "sibling" is exactly what "siblings" asks for. A verb's
+    # meaning is written "to hurt", and that is what "hurt" asks for too.
+    lower = q.lower().rstrip(".…!?").strip()
+    *before, last = lower.split(" ")
+    wanted = {lower} | {" ".join([*before, s]) for s in singulars(last)}
+    as_verb = {"to " + w for w in wanted if not w.startswith("to ")}
+    defining = 10**9  # the commonest ranked word whose meaning is the query itself, or starts its list
+    # Ukrainian letters ask for the words spelled with their capitals, or without
+    typed = strip_stress(q)
+
+    loaded = {eid: (db.execute(
+        "SELECT word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries WHERE id=?",
+        (eid,)).fetchone(), [(g, json.loads(t)) for g, t in db.execute(
+            "SELECT gloss, tags FROM senses WHERE entry_id=? ORDER BY n", (eid,))]) for eid in hits}
+    # "went" means nothing of its own, so it is "go"; "thought" is ду́мка
+    if by_base:
+        own = any((wanted | as_verb) & {p for g, _ in loaded[eid][1] for p, _ in exact_parts(g)}
+                  for eid in english)
+        if own:
+            by_base = set()
+        else:
+            wanted |= set(bases)
+            as_verb |= {"to " + b for b in bases}
+            english |= by_base
 
     results = []
     for eid, rank in hits.items():
-        word, headword, pos, tags, head_forms, freq_rank = db.execute(
-            "SELECT word, headword, pos, tags, head_forms, freq_rank FROM entries WHERE id=?", (eid,)).fetchone()
-        senses = [(g, json.loads(t)) for g, t in db.execute(
-            "SELECT gloss, tags FROM senses WHERE entry_id=? ORDER BY n", (eid,))]
+        if eid not in english and rank == RANK["english"]:
+            continue  # found only by a verb the query is not
+        (word, headword, pos, tags, head_forms, freq_rank, offensive), senses = loaded[eid]
         glosses = [g for g, _ in senses]
         # Within one kind of match, common words come first. For English queries,
         # a word whose meaning *is* the query ("mother") beats one that merely
         # mentions it ("mother-in-law"). Case is ignored: "English" is the
         # meaning of англійський, and the query arrives lowercased.
+        if rank == RANK["prefix"] and unfit(word, senses, offensive):
+            continue  # лол is not to offer лоліко́н
         common = freq_rank if freq_rank is not None else 10**9
+        score = common  # commonness, weighed by how the word was found
         matched = senses
+        loose = rank == RANK["latin"] and national_translit(word) != q.lower()
+        if loose:
+            # "good" loosely matches год ("hod"), but the user most likely means
+            # English; "my" loosely spells мій, which may mean "my" (below).
+            rank = RANK["english"] if eid in english else RANK["latin_loose"]
+        verb = False  # found only as "to hurt"
         if rank == RANK["english"]:
-            matched = [(g, t) for g, t in senses
-                       if wanted & {p.strip().lower() for p in re.split(r"[,;]", re.sub(r"\(.*?\)", "", g))}]
+            parts = [(g, t, exact_parts(g)) for g, t in senses]
+            matched = [(g, t) for g, t, ps in parts if (wanted | as_verb) & {p for p, _ in ps}]
+            verb = not any(wanted & {p for p, _ in ps} for _, _, ps in parts)
+            if freq_rank is not None and any(first and p in wanted for _, _, ps in parts for p, first in ps):
+                defining = min(defining, freq_rank)
+            if not matched and eid in by_base:
+                continue  # "went" asks for "to go", not for every meaning that mentions going
             if not matched:
                 matched = senses
-                rank = RANK["english_mention"]
-        elif rank == RANK["latin"] and national_translit(word) != q.lower():
-            # "good" loosely matches год ("hod"), but the user most likely means English.
-            rank = RANK["latin_loose"]
+                rank = RANK["latin_loose"] if loose else RANK["english_mention"]
+            else:
+                # A later meaning, or a later item of a list, counts as rarer
+                score = common * later([[p for p, _ in ps] for _, _, ps in parts], wanted | as_verb)
         # An old word goes after the modern ones. The commonness count is of
         # spellings, so an old homograph borrows its rank: світ "light" (archaic)
         # has the count of світ "world", ум (dated) that of the Russian word.
-        # Steps 1 to 3 keep their place: whoever types свейський means that word.
+        # In steps 1 to 3 it stays in its step, last: whoever types свейський
+        # means that word, and whoever types україна most likely the country.
         label = old_label(matched)
         old = label is not None and rank > RANK["latin"]
-        place = RANK["english_mention"] if old and rank == RANK["english"] else rank
-        tie = (old, common)
+        place = rank
+        if rank == RANK["english"]:
+            # An exact English meaning and an exact Latin spelling are one step
+            place = RANK["english_mention"] if old else RANK["latin"]
+            # "Minsk (attributive)" is мі́нський: the place comes first
+            if all("attributive" in g for g, _ in matched):
+                place = RANK["latin_loose"]
+        elif rank in (RANK["latin_form"], RANK["latin_loose"]):
+            # A form and a loose spelling are one step, the commoner first
+            place = RANK["latin_form"]
+            score = common * (FORM_COST if rank == RANK["latin_form"] else LOOSE_COST)
+        # A meaning marked slang, derogatory and so on goes after the plain
+        # ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
+        marked = bool(matched) and all(MARKED & set(t) for _, t in matched)
+        if rank >= RANK["english"] and rank != RANK["latin_form"] and (
+                offensive or (matched and all(RUDE & set(t) for _, t in matched))):
+            place = RANK["prefix"] + 1
+        # ja is я before the suffixes -ей, -ь and -ій, whose forms it spells
+        affix = word.startswith("-") or word.endswith("-")
+        tie = (label is not None, cyrillic and word != typed, affix, marked, not re.search(r"[Ѐ-ӿ]", word), score)
         result = dict(id=eid, word=word, headword=headword, pos=pos,
                       tags=json.loads(tags), head_forms=json.loads(head_forms),
                       glosses=glosses, freq_rank=freq_rank, match=KIND[rank])
@@ -390,7 +640,24 @@ def search(db, query, limit=20, vesum=None):
                 result["use"] = use_of[eid]
         if rank == RANK["head"]:
             result["through"] = head_through(result["head_forms"], key)
-        results.append((place, tie, result))
+        results.append((place, tie, result, verb, common))
+    # "train" is по́їзд (#1718) before it is готува́ти (#1133), "to train
+    # (somebody)": the verbs found only by their "to" come after the step when
+    # a word whose meaning is the query itself, or starts its list, is at most
+    # VERB_GAP times rarer than the commonest of them. Otherwise commonness
+    # decides: "see" gives ба́чити (#75) before ич (#5137, "see!"), "sleep"
+    # спа́ти (#251) before сон (#609), and "hurt", which no meaning is, болі́ти.
+    verbs = [common for place, _, _, verb, common in results if verb and place == RANK["latin"]]
+    if verbs and defining <= VERB_GAP * min(verbs):
+        results = [(RANK["english"] if verb and place == RANK["latin"] else place, tie, result, verb, common)
+                   for place, tie, result, verb, common in results]
+    # vino is вино́, loosely spelled, before the rare ві́но "bride-price" spelled
+    # exactly: a Latin spelling rarer than the best form or loose one joins them
+    other = [tie[-1] for _, tie, result, *_ in results if result["match"] in ("latin_form", "latin_loose")]
+    if other:
+        results = [(RANK["latin_form"] if place == RANK["latin"] and result["match"] == "latin"
+                    and tie[-1] > EXACT_GAP * min(other) else place, tie, result, *rest)
+                   for place, tie, result, *rest in results]
     results.sort(key=lambda r: (r[0], r[1], r[2]["word"], r[2]["id"]))
     exact = [r[2] for r in results if r[0] <= RANK["head"]]
     rest = [r[2] for r in results if r[0] > RANK["head"]]
@@ -458,9 +725,14 @@ def suggest(db, query, limit=5, exclude=(), typos=True):
 
     results = []
     for eid, kind in found.items():
-        word, headword, pos, tags, head_forms, freq_rank = db.execute(
-            "SELECT word, headword, pos, tags, head_forms, freq_rank FROM entries WHERE id=?", (eid,)).fetchone()
-        glosses = [g for (g,) in db.execute("SELECT gloss FROM senses WHERE entry_id=? ORDER BY n", (eid,))]
+        word, headword, pos, tags, head_forms, freq_rank, offensive = db.execute(
+            "SELECT word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries WHERE id=?",
+            (eid,)).fetchone()
+        senses = [(g, json.loads(t)) for g, t in db.execute(
+            "SELECT gloss, tags FROM senses WHERE entry_id=? ORDER BY n", (eid,))]
+        if unfit(word, senses, offensive):
+            continue  # not guessed: a guess is never the word typed in full
+        glosses = [g for g, _ in senses]
         results.append((kind, freq_rank if freq_rank is not None else 10**9, word, eid,
                         dict(id=eid, word=word, headword=headword, pos=pos, tags=json.loads(tags),
                              head_forms=json.loads(head_forms), glosses=glosses, freq_rank=freq_rank,
@@ -473,7 +745,9 @@ def lookup(db, query, limit=20, vesum=None, suggestions=5):
     """What the site's search endpoint returns: results, plus guesses when no
     result is a sure match."""
     results = search(db, query, limit=limit, vesum=vesum)
-    kinds = {r["match"] for r in results}
+    # A word only VESUM knows is no sure match: імя is a VESUM spelling, and
+    # ім'я the guess the reader wants
+    kinds = {r["match"] for r in results if not r.get("vesum_only")}
     if kinds & {"word", "form", "head", "latin", "english", "latin_form", "latin_loose"}:
         guesses = []  # a sure match: no second-guessing
     else:

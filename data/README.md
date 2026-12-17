@@ -35,15 +35,15 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 
 ## Tables
 
-| Table | One row per | Rows (Nov 2026) |
+| Table | One row per | Rows (Dec 2026) |
 |---|---|---|
-| `entries` | dictionary word + part of speech | 51,114 |
-| `senses` | English meaning of an entry | 70,828 |
-| `forms` | inflected form (declension / conjugation cell) | 573,324 |
+| `entries` | dictionary word + part of speech | 51,079 |
+| `senses` | English meaning of an entry | 70,789 |
+| `forms` | inflected form (declension / conjugation cell) | 572,522 |
 | `relations` | other word an entry names: synonym, antonym, derived or related | 88,007 |
-| `examples` | Tatoeba sentence with English translation | 26,926 |
+| `examples` | Tatoeba sentence with English translation | 26,938 |
 | `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,549 |
-| `search_keys` | normalised lookup key pointing at an entry | 1,844,061 |
+| `search_keys` | normalised lookup key pointing at an entry | 1,842,501 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 29 |
 | `text_pages` | page of a story: its English and its recording | 368 |
@@ -239,6 +239,33 @@ report draws on VESUM, so it must not be committed or loaded anywhere, and
 A word in the head line of another entry keeps its `head` key beside an entry
 from the tables: `походити` finds both its own entry and ходити, which names it.
 
+## Slips in Wiktionary's text
+
+The importer puts right four kinds of slip in the extract:
+
+- **A space before the stress mark.** Where the stress falls on the last
+  letter after an apostrophe or in a phrase, the extract writes `ім'я ́`,
+  `все одно ́`, `хай живе ́!`. `wiktionary_text` puts the mark back on its
+  letter in headwords, head-line forms and related words (32 headwords in
+  December 2026; the tables of forms never had it). A headword with a gender
+  stuck to it, `голуб'я ́ n animal`, loses the gender too.
+- **The Latin alphabet.** English Wiktionary files Podlachian, a West
+  Polesian speech of Poland written in Latin letters, under Ukrainian
+  (`voný`, `ja nazyvájusie`, `déveť`), and lists Latin spellings among the
+  alternative forms of Ukrainian words ("also dva" under два). An entry
+  whose headword has Latin letters and no Cyrillic one is left out (36 in
+  December 2026), unless it is a letter or a symbol (`Z`), and so is an
+  alternative form written in Latin letters alone.
+- **Every pronoun's table under each pronoun.** The extract gives я, ти,
+  він, вона, воно, ми, ви, вони, себе, його, її and їх the table of them all,
+  so ним was a form of я. `own_rows` keeps the rows whose person, number and
+  gender are those of the word itself (він keeps нього and ним).
+- **Typing slips in a meaning.** `data/gloss-corrections.tsv` holds them, one
+  per line: the word, its part of speech, the wrong text and the right one
+  (по́перек "wait, loins" becomes "waist, loins"). Fix the page on
+  Wiktionary as well; once the extract has the fix, the row matches nothing
+  and can go. `glosses_corrected` in `meta.stats` counts the rows that matched.
+
 ## Usage labels in the gloss text, and highly offensive words
 
 wiktextract turns most of Wiktionary's usage labels into sense tags, but leaves
@@ -293,7 +320,8 @@ it draws a page, so the answer cannot go stale.
 
 ## Frequency ranking
 
-`entries.freq_rank` is 1 for the most common word. 21,095 entries are ranked;
+`entries.freq_rank` is 1 for the most common word. 24,343 entries are ranked
+(December 2026);
 the entries from translation tables never are.
 
 The counts come from FrequencyWords, which counts spellings in film subtitles.
@@ -305,6 +333,27 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
 - **Russian in the subtitles.** About a third of the list is Russian. Tatoeba's
   Ukrainian sentences act as a clean reference: a spelling may count for at
   most 20 times its relative frequency there.
+- **Words spelled with an apostrophe.** FrequencyWords cuts a word at the
+  apostrophe and counts the pieces as words: п'ять is in the list as "п" and
+  "ять", сім'я as "сім" and "я"; only a backtick survives (`п`ять`, 5 times).
+  `rejoin_apostrophes` sets the pieces against each other: a piece that
+  belongs to one word alone ("ясо" of м'ясо) gives that word's count, and a
+  shared one ("п" of п'ять, п'ю and п'ятниця) is shared out by the words'
+  Tatoeba counts until every piece adds up. A piece that is a word of its own
+  keeps the rest, so сім (seven) and я no longer carry сім'я. The spelling
+  with the apostrophe dropped is not used: "пять", "память" and "мясо" are
+  Russian. Before this, 728 of the 758 entries spelled with an apostrophe had
+  no rank and п'ять stood at 14,040; it is now 491. Tested by cutting 2,400
+  words without an apostrophe in two the same way and putting them back:
+  half came within 2% of their real count, 84% within a factor of two, and
+  where both pieces were also other words, half within a factor of 1.6.
+  Ranking by the Tatoeba counts alone came within a factor of two for 27%.
+- **Names.** The list is lower case, so it cannot tell a name from a word. A
+  name gets no share of a spelling that is also a form of another word: мене
+  is я's, not the vocative of Мен (Maine), which had come out 131st. It keeps
+  its dictionary form, the spellings no ordinary word has, and those it
+  shares only with its lower-case twin (Україна and україна, Віра and віра).
+  222 spellings were taken from names this way in December 2026.
 
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities
@@ -609,26 +658,59 @@ are under each story's licence; Global Storybooks is to be asked first.
 
 1. Exact word, stress and case ignored: `калина`
 2. Any inflected form: `книги` finds `книга`, `читаю` finds `читати`
-3. Latin letters in the official romanisation: `kalyna`, `khata`
-4. English meaning that is exactly the query: `good` finds `добрий`. A plural
-   or a possessive counts as its singular (`siblings`, `children`, `mother's`),
-   since meanings are written in the singular; `news` and the like are left as
-   they are
-5. Latin letters, loosely spelled: `kalina`
+3. Latin letters in the official romanisation (`kalyna`, `khata`), and English
+   meaning that is exactly the query (`good` finds `добрий`), as one step: the
+   commoner word first, so `yes` gives так before ЄС, `hurt` болі́ти before
+   гурт, and `dim` дім before тьмя́ний. A plural or a possessive counts as its
+   singular (`siblings`, `children`, `mother's`), since meanings are written in
+   the singular; `news` and the like are left as they are. A verb's "to" counts
+   too (`read` finds чита́ти, "to read"), but where some meaning is the query
+   itself, or starts its list, and that word is at most twice as rare as the
+   commonest such verb (`VERB_GAP`), the verbs come after the step: `train`
+   gives по́їзд before готува́ти, but `see` gives ба́чити before ич, "see!".
+   A meaning is exact as a whole or as one item of a list of short ones,
+   brackets (and brackets inside them) left out; a sentence with commas is no
+   list (`Ukraine` is not what "landowner in Poland, Ukraine, Belarus" means,
+   so пан is a mention). A match that is not the first part of the first
+   meaning counts as rarer (`LATER_SENSE`, `LATER_ITEM`): `very` gives ду́же
+   before же, "the same, very". A one-word query that is no meaning of its
+   own but a past or `-ing` form is its verb (`went`, `walked`: йти;
+   `IRREGULAR_VERBS`, `verb_bases`), and `I` is я
+4. Inflected form in Latin letters (`knyhy`) and Latin letters loosely spelled
+   (`kalina`), as one step, with a form counting as `FORM_COST` and a loose
+   spelling as `LOOSE_COST` times rarer: `dyakuyu` gives дя́кую before
+   дя́кувати. An exact spelling from step 3 that is `EXACT_GAP` times rarer
+   than the best of them joins this step: `vino` gives вино́ before ві́но
+5. An adjective found only as "Minsk (attributive)": after Мінськ
 6. English meaning that mentions the query: `good` also finds `добро`
 7. Prefix match, for search-as-you-type; entries from translation tables only
-   when the others leave room
+   when the others leave room. A word whose first meaning is tagged vulgar,
+   offensive, slang or slur, one marked offensive (`marked-offensive.tsv`),
+   or one of the few unlabelled ones in `NOT_OFFERED` (лоліко́н), is never offered
+   as a prefix or a "did you mean" guess; typed in full it is found
+8. A word found only through a vulgar, offensive, derogatory or slur meaning
+   (`RUDE`), or marked offensive, after everything else: `Ukraine` gives
+   Украї́на and its mentions before Уркаї́на, `guy` хло́пець before хуй
 
-Within each step, more common words come first.
+Within each step, more common words come first. The commonness count is of
+spellings, so homographs share it, and these come first among equals:
 
-An old word, one whose matched meanings are all tagged archaic, obsolete or
-dated, comes after the modern words of its step, and an old exact English
-meaning after the English mentions: `swedish` gives шве́дський first and the
-obsolete све́йський last. The commonness count is of spellings, so an old word
-would otherwise borrow the rank of a modern homograph (світ "light" from світ
-"world") or of a Russian word (ум). Steps 1 to 3 are left alone: whoever types
-свейський or sveiskyi means that word. "historical" does not count as old,
-because хрестоно́сець (crusader) is the modern word for a thing of the past.
+- a modern word before an old one, one whose matched meanings are all tagged
+  archaic, obsolete or dated: `україна` gives the country Украї́на before the
+  dated укра́їна "borderland". An old exact English meaning also goes after the
+  English mentions: `swedish` gives шве́дський first and the obsolete
+  све́йський last. An old word never leaves steps 1 to 3: whoever types
+  свейський or sveiskyi means that word. "historical" does not count as old,
+  because хрестоно́сець (crusader) is the modern word for a thing of the past
+- a word spelled with the capitals of a Ukrainian query: `Надія` gives the name
+  first, `надія` "hope"
+- a meaning that is not marked slang, derogatory and the like: `Russia` gives
+  Росі́я before Мо́рдор
+- a headword in Ukrainian letters before one in Latin letters (`my name is`)
+- a whole word before a bare suffix: `ja` gives я before -ей
+
+`lookup()` adds "did you mean" guesses when no result is sure; a word only
+VESUM knows is not sure (`імя` gets ім'я).
 
 A result found through an inflected form also says which form the query is
 (`matched_forms`): `руки` is both руки́, the genitive singular of рука, and

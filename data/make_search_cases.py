@@ -27,6 +27,27 @@ QUERIES = [
     # mentions (свейський), an archaic homograph (світ "light"), a dated word with a Russian count (ум);
     # a historical word stays first (хрестоносець), and the old word typed itself is still found
     "swedish", "light", "intelligence", "crusader", "свейський", "sveiskyi",
+    # a Latin word that is both a spelling and an English meaning: the commoner word first (так before
+    # ЄС, болі́ти "to ache, to hurt" before гурт, дім before тьмя́ний), and мій found by its meaning
+    "yes", "no", "hurt", "dim", "my", "on",
+    # a meaning is exactly the query only where it is no sentence: Україна before пан and Китай; a
+    # verb's "to" (read, eat), but verbs after a meaning that is the query itself (по́їзд before
+    # готува́ти); final dots ("my name is..."); a slang meaning after a plain one (Росія before Мордор)
+    "Ukraine", "read", "eat", "train", "please", "my name is", "Russia",
+    # ...unless that meaning is a much rarer word: ба́чити before ич "see!", чека́ти before по́перек
+    # "wait!", спа́ти before сон; the noun first where it is about as common (відповідь, ре́шта)
+    "see", "wait", "sleep", "work", "answer", "rest", "help", "cook",
+    # among equals: a capitalised query and the name (Надія, Лев), old words last (the country before
+    # the dated укра́їна), and a headword in Latin letters after the Ukrainian ones
+    "Україна", "україна", "ukraina", "Надія", "надія", "Лев",
+    # vulgar or sexual words and slurs are not offered as a prefix or a guess, but are found typed in
+    # full; a derogatory word that is no slur is (дармої́д)
+    "лол", "сук", "сука", "лолікон", "сукаа", "дармо", "моска",
+    # a later meaning counts as rarer (ду́же before же for "very"); vulgar and derogatory meanings
+    # after the plain results; brackets in brackets; a loose spelling before a rare form or spelling;
+    # the place before its adjective; past and -ing forms; I; a word only VESUM knows is no sure match
+    "very", "husband", "guy", "Belarus", "Croatia", "France", "dyakuyu", "chay", "vino", "skilki", "ja",
+    "Minsk", "Odessa", "went", "walked", "running", "thought", "I", "імя", "пятниця",
     # search-as-you-type prefixes
     "кал", "неб", "чит", "kal", "neb", "pry",
     # only VESUM knows these

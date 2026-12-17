@@ -72,10 +72,41 @@ Response `200`:
 | `through` | Present when the query led to this entry without being one of its forms: a reflexive verb with no entry (see "Reflexive verbs"), a word the entry names on its head line (see "Words on a head line"), or a word that is not standard Ukrainian and this entry the word to say instead (`kind: "nonstandard"`). |
 | `old` | Present when every meaning that matched is tagged old: `dated`, `archaic` or `obsolete`, the mildest of those meanings' strongest tags. `swedish` → све́йський has `"old": "obsolete"`. Absent otherwise. |
 
-Results arrive already sorted; show them in the order given. A result with
-`old` comes after the modern results of its `match`, and one whose `match` is
+Results arrive already sorted; show them in the order given. The order is
+that of the `match` table below, more common words first, with two
+exceptions: `latin` and `english` results are sorted together, the commoner
+word first (`yes` gives так, `english`, before ЄС, `latin`; `dim` gives дім,
+`latin`, before тьмя́ний, `english`), and an `english` result found only as a
+verb's "to" (`train` → готува́ти, "to train") comes after them when another
+meaning is the query itself (по́їзд, "train") and that word is at most twice as
+rare as the commonest such verb; otherwise commonness decides (`see` gives
+ба́чити before ич, "see!"). In that commonness, a match that is not the first
+part of an entry's first meaning counts as rarer (`very` gives ду́же before
+же, whose second meaning is "the same, very"), and a Latin match that is only
+a form or a loose spelling more so; `latin_form` and `latin_loose` results are
+sorted together, and an exact `latin` spelling much rarer than the best of
+them joins them (`vino` gives вино́ before the rare ві́но, `dyakuyu` дя́кую
+before дя́кувати). An adjective whose meaning is only "Minsk (attributive)"
+comes after them, after the place. A result found only through a vulgar,
+offensive, derogatory or slur meaning comes after every other result (`guy`
+gives хло́пець before хуй); typed in full, such a word is found first.
+
+A one-word English query that is no meaning of its own but a past or `-ing`
+form is looked up as its verb: `went` and `walked` give йти, while `thought`
+stays ду́мка. `I` gives я.
+
+Among results of equal standing a result with `old` comes last (`україна`
+gives the country Украї́на before the dated укра́їна), and one whose `match` is
 `english` after the `english_mention` results too; with `match` `word`, `form`,
-`head` or `latin` it keeps its place.
+`head` or `latin` it stays among the results of its `match`. Next, for a query
+in Ukrainian letters, the words spelled with its capitals come first (`Надія`
+gives the name, `надія` the noun "hope"); then a word found only in a meaning
+marked slang, derogatory and the like goes after the others (`Russia` gives
+Росі́я before Мо́рдор), and a headword in Latin letters after the Ukrainian
+ones, and a suffix such as `-ей` after whole words (`ja` gives я first).
+
+`suggestions` are offered too when every result is a word only VESUM knows
+(`vesum_only`): `імя` gets the guess ім'я.
 
 ### `match`
 
@@ -85,11 +116,11 @@ Results arrive already sorted; show them in the order given. A result with
 | `form` | `книги` → книга | The query is an inflected form. `matched_forms` says which. |
 | `head` | `історично` → історичний | The query has no entry, but this entry names it on its head line. `through` says how. |
 | `latin` | `kalyna` → калина | Latin letters in the official romanisation. |
-| `english` | `good` → добрий | One of the meanings is exactly the query, or the query with its last word in the singular (`siblings` → родженство, "sibling"). |
+| `english` | `good` → добрий | One of the meanings is exactly the query, or the query with its last word in the singular (`siblings` → родженство, "sibling"), or with a verb's "to" (`read` → читати, "to read"). A meaning counts as a whole or as one item of a list of short ones ("to ache, to hurt"), ignoring brackets and final dots; in a sentence with commas only the first item counts, so `Ukraine` finds пан ("landowner in Poland, Ukraine, Belarus") as `english_mention`. |
 | `latin_form` | `knyhy` → книга | An inflected form in Latin letters. |
 | `latin_loose` | `kalina` → калина | Latin letters, spelled approximately. |
 | `english_mention` | `good` → добро | A meaning contains the query words. |
-| `prefix` | `кал` → календар | The word starts with the query. For search-as-you-type. |
+| `prefix` | `кал` → календар | The word starts with the query. For search-as-you-type. Never a word whose first meaning is tagged vulgar, offensive, slang or slur, one marked `offensive`, nor a few unlabelled sexual words (`лол` does not offer лоліко́н); the same goes for "did you mean" guesses. |
 
 ### Which form was found
 
@@ -1281,7 +1312,7 @@ Response `200`:
   million included, though they are left out of the lists.
 
 Names, capitalised spellings and what is not a word (letters, signs, affixes)
-are left out of both sides. About 11,600 words, 270 KB, 63 KB compressed.
+are left out of both sides. About 13,000 words, 300 KB, 70 KB compressed (December 2026).
 
 ### Placement test
 

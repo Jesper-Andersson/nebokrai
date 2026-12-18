@@ -32,7 +32,14 @@ export interface Settings {
 	roman: OnOff;
 	/** The headword in the phonetic alphabet ([wɔˈda]). Off unless turned on: most learners do not read it. */
 	ipa: OnOff;
-	/** The English under an example sentence, and the word of the day's meanings, blurred until pressed (Translation.svelte). On unless turned off. */
+	/**
+	 * The English under an example sentence, and the word of the day's meanings,
+	 * blurred until pressed (Translation.svelte). Until the visitor chooses, it
+	 * is on in the English interface and off in the Ukrainian one: a learner
+	 * reads the Ukrainian first, but for someone who reads the site in
+	 * Ukrainian the English is what they came to look up, and it met them
+	 * blurred (2026-12).
+	 */
 	blur: OnOff;
 	/**
 	 * Not a choice of the visitor's: the id of the newest entry on /updates this
@@ -62,8 +69,10 @@ export function readSettings(cookie: (name: string) => string | undefined): Sett
 	const background = cookie('bg');
 	const seen = cookie('seen') ?? '';
 	const closed = cookie('closed') ?? '';
+	const lang: Lang = cookie('lang') === 'uk' ? 'uk' : 'en';
+	const blur = cookie('blur');
 	return {
-		lang: cookie('lang') === 'uk' ? 'uk' : 'en',
+		lang,
 		theme: theme === 'light' || theme === 'sepia' || theme === 'dark' ? theme : 'system',
 		layout: cookie('kbd') === 'phonetic' ? 'phonetic' : 'standard',
 		background: background === 'field' || background === 'hills' ? background : 'plain',
@@ -71,7 +80,7 @@ export function readSettings(cookie: (name: string) => string | undefined): Sett
 		radio: cookie('radio') === 'on' ? 'on' : 'off',
 		roman: cookie('roman') === 'off' ? 'off' : 'on',
 		ipa: cookie('ipa') === 'on' ? 'on' : 'off',
-		blur: cookie('blur') === 'off' ? 'off' : 'on',
+		blur: blur === 'on' || blur === 'off' ? blur : lang === 'uk' ? 'off' : 'on',
 		// Anything that is not shaped like an id counts as a first visit
 		seen: /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(seen) ? seen : '',
 		closed: /^[a-z0-9-]+$/.test(closed) ? closed : '',
@@ -79,8 +88,9 @@ export function readSettings(cookie: (name: string) => string | undefined): Sett
 	};
 }
 
-// The value a switch has when its cookie is not set; only the other value is written down
-const SWITCH_DEFAULTS = { radio: 'off', roman: 'on', ipa: 'off', blur: 'on' } as const;
+// The value a switch has when its cookie is not set; only the other value is written down.
+// Not `blur`: what it is when unset depends on the language, so a choice is written either way.
+const SWITCH_DEFAULTS = { radio: 'off', roman: 'on', ipa: 'off' } as const;
 
 const YEAR = 60 * 60 * 24 * 365;
 // A closed appeal comes back after a month: long enough not to nag, short
@@ -119,7 +129,9 @@ export function applySetting<K extends keyof Settings>(name: K, value: Settings[
 			document.cookie = `font=${value}; path=/; max-age=${YEAR}; samesite=lax`;
 			root.setAttribute('data-font', value);
 		}
-	} else if (name === 'radio' || name === 'roman' || name === 'ipa' || name === 'blur') {
+	} else if (name === 'blur') {
+		document.cookie = `blur=${value}; path=/; max-age=${YEAR}; samesite=lax`;
+	} else if (name === 'radio' || name === 'roman' || name === 'ipa') {
 		// Nothing on <html>: the page draws these from the settings object.
 		if (value !== SWITCH_DEFAULTS[name as keyof typeof SWITCH_DEFAULTS]) document.cookie = `${name}=${value}; path=/; max-age=${YEAR}; samesite=lax`;
 		else document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;

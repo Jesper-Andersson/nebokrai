@@ -285,6 +285,16 @@
 	</div>
 </div>
 
+<!-- What the search found, said to a screen reader: the cards arrive under
+     the box without a word otherwise. Always in the page, so that a change
+     in it is read. -->
+<p class="ui-sr-only" role="status">
+	{#if failed}{m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{found.results.length +
+			found.suggestions.length
+			? m.home.count(found.results.length + found.suggestions.length)
+			: m.home.noMatches(found.query)}{/if}
+</p>
+
 {#if !query.trim()}
 	{#if data.wordOfDay}
 		<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>

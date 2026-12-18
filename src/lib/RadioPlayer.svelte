@@ -240,6 +240,7 @@
 			     the page is held still while the panel is open. With a mouse the
 			     page still scrolls under the open panel. -->
 			<Popover.Content
+				aria-label={m.radio.open}
 				class="ui-popover ui-radio"
 				side={below ? 'bottom' : 'top'}
 				align="end"

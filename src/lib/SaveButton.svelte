@@ -73,7 +73,7 @@
 				{...mergeProps(props, toggle.trigger)}
 				type="button"
 				class="ui-icon-btn"
-				aria-label={toggle.value ? m.card.unsave : m.card.save}
+				aria-label="{toggle.value ? m.card.unsave : m.card.save}: {headword.replaceAll('\u0301', '')}"
 			>
 				<Icon name="bookmark" {size} filled={toggle.value} />
 			</button>

@@ -1054,7 +1054,7 @@
 							{#if info.example}
 								<p class="example">
 									<Sentence text={info.example.uk} own={new Set(info.recall?.forms ?? [plain(info.word)])} />
-									<span class="muted">{info.example.en}</span>
+									<span class="muted" lang="en">{info.example.en}</span>
 								</p>
 							{/if}
 							<a class="more" href={wordPath(info.word)}>{m.review.openWord}</a>
@@ -1155,7 +1155,7 @@
 		{#key shown}
 			{#if started && current && info && !typing}
 				{#if meeting}{m.review.newWord}{': '}{/if}<span lang="uk">{plain(info.headword)}</span
-				>{#if flipped || meeting}{': '}{glosses.join('; ')}{/if}
+				>{#if flipped || meeting}{': '}<span lang="en">{glosses.join('; ')}</span>{/if}
 			{:else if started && !current}
 				{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}
 				{#if roundOver}{' '}{m.review.doneToday(doneToday, left)}.{/if}

@@ -438,8 +438,9 @@
 		font-weight: 700;
 	}
 
+	/* The green made for a right answer, 5.4:1; the flag's gold was 3.9:1 as text */
 	.feedback[data-correct='true'] .verdict {
-		color: var(--flag-line);
+		color: var(--right);
 	}
 
 	.feedback[data-correct='false'] .verdict {

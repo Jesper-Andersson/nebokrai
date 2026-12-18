@@ -146,7 +146,7 @@
 			     to a line -->
 			<ol class="ui-senses">
 				{#each shown as gloss, i (i)}
-					<li>{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+					<li lang="en">{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}

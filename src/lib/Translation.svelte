@@ -44,10 +44,10 @@
 		aria-label={shown ? undefined : m.word.reveal}
 		title={shown ? undefined : m.word.reveal}
 		onclick={press}
-		><span class="text">{text}</span>{#if settings.revealed === 'off' && !shown}<span class="hint" aria-hidden="true">{m.word.reveal}</span>{/if}</button
+		><span class="text" lang="en">{text}</span>{#if settings.revealed === 'off' && !shown}<span class="hint" aria-hidden="true">{m.word.reveal}</span>{/if}</button
 	>
 {:else}
-	<span class="en" class:muted>{text}</span>
+	<span class="en" class:muted lang="en">{text}</span>
 {/if}
 
 <style>

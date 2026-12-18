@@ -439,7 +439,7 @@
 		</section>
 	{:else}
 		<aside class="ui-card side">
-			<p class="lead"><b>{fmt(plan.words.length)}</b> {t.ready(plan.words.length, !!col)}</p>
+			<p class="lead" role="status"><b>{fmt(plan.words.length)}</b> {t.ready(plan.words.length, !!col)}</p>
 			{#if col && plan.words.length}
 				<div>
 					<div class="bar" aria-hidden="true">

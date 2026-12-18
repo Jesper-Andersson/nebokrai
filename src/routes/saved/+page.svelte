@@ -574,7 +574,7 @@
 		{#if !saved.signedIn}
 			<p>
 				{uk
-					? 'Збережені слова зберігаються лише в цьому браузері.'
+					? 'Ваші слова зберігаються лише в цьому браузері.'
 					: 'Your saved words are kept in this browser only.'}
 			</p>
 		{/if}

@@ -216,15 +216,15 @@ const GENDERS = new Set(['masculine', 'feminine', 'neuter']);
 const CASE_ORDER = CASES.flatMap(([, tags]) => tags);
 
 /** The tags of a form, without its case, as a phrase: "masculine/neuter singular". */
-function phrase(tags: string[]): string {
+function phrase(tags: string[], name: (tag: string) => string = readable, between = ' '): string {
 	const place = (t: string) => (PHRASE_ORDER.includes(t) ? PHRASE_ORDER.indexOf(t) : PHRASE_ORDER.length);
 	const ordered = tags.filter((t) => !HIDDEN_TAGS.has(t))
 		.sort((a, b) => place(a) - place(b) || (a < b ? -1 : a > b ? 1 : 0));
 	const genders = ordered.filter((t) => GENDERS.has(t));
 	return ordered
 		.filter((t) => !GENDERS.has(t) || t === genders[0])
-		.map((t) => (GENDERS.has(t) ? genders.join('/') : readable(t)))
-		.join(' ');
+		.map((t) => (GENDERS.has(t) ? genders.map(name).join('/') : name(t)))
+		.join(between);
 }
 
 /** A cell's name among an entry's tables, for telling which are shown while the forms are covered. */
@@ -273,13 +273,18 @@ export interface MatchedForm {
  *
  * At most `limit` labels are given; `more` counts the rest (an adjective's
  * доброго is six forms).
+ *
+ * `name` says each tag in another language (i18n.ts tagLabel). Its names are
+ * whole terms, «родовий відмінок», «однина», so they are set apart by commas
+ * and not run together as the English words are: until 2026-12 the Ukrainian
+ * page said «Знайдена форма: чита́в masculine singular past».
  */
-export function groupMatched(forms: Form[], limit = 4): { groups: MatchedForm[]; more: number } {
+export function groupMatched(forms: Form[], limit = 4, name?: (tag: string) => string): { groups: MatchedForm[]; more: number } {
 	const byForm = new Map<string, Map<string, string[]>>(); // form → what it is, without the case → cases
 	for (const f of forms) {
 		const kinds = byForm.get(f.form) ?? new Map<string, string[]>();
 		byForm.set(f.form, kinds);
-		const kind = phrase(f.tags.filter((t) => !CASE_TAGS.has(t)));
+		const kind = phrase(f.tags.filter((t) => !CASE_TAGS.has(t)), name, name ? ', ' : ' ');
 		const cases = kinds.get(kind) ?? [];
 		kinds.set(kind, cases);
 		for (const t of f.tags) if (CASE_TAGS.has(t) && !cases.includes(t)) cases.push(t);
@@ -294,8 +299,8 @@ export function groupMatched(forms: Form[], limit = 4): { groups: MatchedForm[];
 				more++;
 				continue;
 			}
-			const named = CASE_ORDER.filter((c) => cases.includes(c)).join(', ');
-			labels.push([named, kind].filter(Boolean).join(' '));
+			const named = CASE_ORDER.filter((c) => cases.includes(c)).map((c) => (name ? name(c) : c)).join(', ');
+			labels.push([named, kind].filter(Boolean).join(name ? ', ' : ' '));
 		}
 		if (labels.length) groups.push({ form, labels });
 	}

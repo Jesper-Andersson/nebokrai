@@ -49,7 +49,7 @@ export const UPDATES: Update[] = [
 		title: { en: 'See how much of the day’s flashcards is done', uk: 'Видно, скільки карток на сьогодні вже зроблено' },
 		body: {
 			en: 'Before you start and after each round of 20, a bar shows the day in rounds, filled as far as you have got, with how many cards are done, how many are left and about how long they take.',
-			uk: 'Перед початком і після кожного кола з 20 карток смуга показує день, поділений на кола, а під нею: скільки карток зроблено, скільки залишилося й приблизно скільки часу це займе.'
+			uk: 'Перед початком і після кожного раунду з 20 карток смуга показує день, поділений на раунди, а під нею: скільки карток зроблено, скільки залишилося й приблизно скільки часу це займе.'
 		},
 		href: '/review'
 	},
@@ -232,7 +232,7 @@ export const UPDATES: Update[] = [
 		title: { en: 'Follow a path in six stages, or test your level', uk: 'Ідіть шляхом у шість етапів або пройдіть тест' },
 		body: {
 			en: 'Learn shows your path from the letters to reading, and a 5–7 minute placement test says where your flashcards and grammar lessons should start.',
-			uk: 'У розділі навчання видно ваш шлях від літер до читання, а тест на рівень за 5–7 хвилин покаже, звідки почати картки й уроки граматики.'
+			uk: 'У розділі навчання видно ваш шлях від літер до читання, а тест на рівень за 5–7 хвилин покаже, з чого почати картки й уроки граматики.'
 		},
 		href: '/learn'
 	},
@@ -476,7 +476,7 @@ export const UPDATES: Update[] = [
 		id: '2026-11-16-due-on-learn-tab',
 		date: '2026-11-16',
 		kind: 'changed',
-		title: { en: 'See what is due on the Learn tab', uk: 'Бачте на вкладці «Навчання», що час повторити' },
+		title: { en: 'See what is due on the Learn tab', uk: 'На вкладці «Навчання» видно, що час повторювати' },
 		body: {
 			en: 'The count of flashcards to review moved from its own icon onto the Learn tab, and the weekly goal stands beside the settings.',
 			uk: 'Кількість карток на повторення перейшла з окремої піктограми на вкладку «Навчання», а мета на тиждень стоїть біля налаштувань.'

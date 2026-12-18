@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { cellKey, coverable, formTables, groupMatched } from '../src/lib/forms.ts';
+import { messagesFor, tagLabel } from '../src/lib/i18n.ts';
 
 test('the forms a query spells, grouped for reading', () => {
 	// руки: one spelling, two stresses. The rows come in the order of the table.
@@ -36,6 +37,21 @@ test('the forms a query spells, grouped for reading', () => {
 	});
 
 	assert.deepEqual(groupMatched([]), { groups: [], more: 0 });
+});
+
+test('a found form is named in the interface language, term by term', () => {
+	const m = messagesFor('uk');
+	const name = (tag: string) => tagLabel(m, 'uk', tag);
+	assert.deepEqual(groupMatched([
+		{ form: 'ру́ки', tags: ['nominative', 'plural'] },
+		{ form: 'ру́ки', tags: ['accusative', 'plural'] }
+	], 4, name).groups, [{ form: 'ру́ки', labels: ['називний відмінок, знахідний відмінок, множина'] }]);
+	assert.deepEqual(groupMatched([
+		{ form: 'чита́в', tags: ['imperfective', 'masculine', 'past', 'singular'] }
+	], 4, name).groups, [{ form: 'чита́в', labels: ['чоловічий рід, однина, минулий час'] }]);
+	assert.deepEqual(groupMatched([
+		{ form: 'до́брого', tags: ['genitive', 'masculine', 'neuter', 'singular'] }
+	], 4, name).groups, [{ form: 'до́брого', labels: ['родовий відмінок, чоловічий рід/середній рід, однина'] }]);
 });
 
 test('a long list is cut short and says how much is left', () => {

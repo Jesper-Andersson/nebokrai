@@ -63,7 +63,11 @@
 	let vesumOnly = $derived('vesum_only' in entry && entry.vesum_only === true);
 	// Present when the query was an inflected form of this word. Empty when
 	// only VESUM knew that: it tells the word, not which of its forms.
-	let matched = $derived('matched_forms' in entry && entry.matched_forms ? groupMatched(entry.matched_forms) : null);
+	let matched = $derived(
+		'matched_forms' in entry && entry.matched_forms
+			? groupMatched(entry.matched_forms, 4, settings.lang === 'en' ? undefined : (tag) => tagLabel(m, settings.lang, tag))
+			: null
+	);
 
 	// The word that was searched for, when it led here without being one of
 	// this word's forms: a reflexive verb, a word on this word's head line, or

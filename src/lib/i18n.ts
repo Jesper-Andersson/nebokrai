@@ -447,6 +447,8 @@ const en = {
 		didYouMean: 'Did you mean:',
 		orDidYouMean: 'Or did you mean:',
 		noMatches: (q: string) => `No matches for “${q}”.`,
+		/** Before the words of a phrase that found nothing, each a button that searches it */
+		wordByWord: 'Look it up word by word:',
 		reportMissing: 'Tell us this word is missing'
 	},
 	card: {
@@ -2140,6 +2142,7 @@ const uk: Messages = {
 		didYouMean: 'Можливо, ви мали на увазі:',
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
+		wordByWord: 'Шукати по одному слову:',
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},
 	card: {

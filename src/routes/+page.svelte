@@ -122,6 +122,16 @@
 		!answer.results.some((entry) => LATIN.has(entry.match)) &&
 		answer.results.some((entry) => entry.match === 'english' || entry.match === 'english_mention');
 
+	// The words of a search of several words that found nothing, to look up
+	// one at a time. The dictionary has words and set phrases, not sentences:
+	// «доброго дня» or a line pasted from a text found nothing at all, though
+	// each word of it is here, and the reader had to type them again one by
+	// one. Up to eight, as more is a paragraph and not a phrase.
+	const apart = (q: string) => {
+		const parts = [...new Set(q.split(/[^\p{L}\p{M}’'ʼ-]+/u).filter((part) => /\p{L}/u.test(part)))];
+		return parts.length > 1 && parts.length <= 8 ? parts : [];
+	};
+
 	// One query each way of searching: Ukrainian, Latin letters, English.
 	const examples = ['небокрай', 'kava', 'horizon', 'дякую'];
 
@@ -315,6 +325,14 @@
 		{:else}
 			<li class="note">
 				{m.home.noMatches(found.query)}
+				{#if apart(found.query).length}
+					<span class="apart">
+						<span>{m.home.wordByWord}</span>
+						{#each apart(found.query) as part (part)}
+							<button type="button" class="ui-chip" onclick={() => fill(part)}>{part}</button>
+						{/each}
+					</span>
+				{/if}
 				{#if canAddWord(found.query)}
 					<!-- A word in Ukrainian letters: ask for it here. English words ask
 					     for the Ukrainian one; anything else (a sentence, digits) keeps
@@ -463,6 +481,16 @@
 		padding: 0 1rem;
 		color: var(--on-page);
 		text-align: center;
+	}
+
+	/* The words of a phrase that found nothing, each to look up by itself */
+	.apart {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--gap-inline);
+		margin-top: 0.75rem;
 	}
 
 	/* "Add «…»" on a line of its own under what was said */

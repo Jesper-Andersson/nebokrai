@@ -1046,7 +1046,12 @@
 						<div class="back">
 							<p class="grammar">
 								<Grammar pos={info.pos} tags={info.tags} inline />
-								{#if info.ipa}<span class="ipa">{info.ipa}</span>{/if}
+								<!-- As on the word's own page, by the same two settings: Latin
+								     letters unless turned off, the phonetic alphabet only when
+								     asked for. The card showed [ja] to everyone, which an
+								     English reader says as "jah" -->
+								{#if settings.roman === 'on' && info.roman}<span class="roman">{info.roman}</span>{/if}
+								{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 							</p>
 							<ol class="glosses">
 								{#each glosses as gloss, i (i)}<li>{gloss}</li>{/each}

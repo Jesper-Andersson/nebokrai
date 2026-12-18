@@ -242,6 +242,12 @@ export interface WordCard extends WordSummary {
 	pos: string;
 	tags: string[];
 	ipa: string | null;
+	/**
+	 * The word in Latin letters with its stress, vodá. The review page shows it
+	 * under the word as a word's own page does; no export uses it. Absent from
+	 * a card made before it was sent.
+	 */
+	roman?: string | null;
 	/** A recording of the word on Wikimedia Commons, where there is one. The review page plays it; no export uses it. */
 	audio_url: string | null;
 	/** The first Tatoeba sentence that uses the word, if there is one. */
@@ -304,7 +310,7 @@ export async function wordCards(db: Db, words: string[], options: { recall?: boo
 		const example = examples.get(found.id) ?? null;
 		const card: WordCard = {
 			word: found.word, headword: found.headword, glosses: found.glosses,
-			pos: found.pos, tags: JSON.parse(found.tags), ipa: found.ipa, audio_url: found.audio_url,
+			pos: found.pos, tags: JSON.parse(found.tags), ipa: found.ipa, roman: found.roman, audio_url: found.audio_url,
 			example
 		};
 		if (options.recall) card.recall = recallOf(found.word, found.headword, example?.uk ?? null, forms.get(found.id) ?? []);
@@ -320,6 +326,7 @@ interface BestEntry {
 	/** A JSON list, as stored. */
 	tags: string;
 	ipa: string | null;
+	roman: string | null;
 	audio_url: string | null;
 	glosses: string[];
 }
@@ -330,7 +337,7 @@ async function bestEntries(db: Db, words: string[]): Promise<Map<string, BestEnt
 	if (!words.length) return best;
 	// One JSON parameter for the whole list: D1 binds at most 100.
 	const rows = await db.all<Omit<BestEntry, 'glosses'>>(
-		`SELECT id, word, headword, pos, tags, ipa, audio_url FROM entries WHERE word IN (SELECT value FROM json_each(?))
+		`SELECT id, word, headword, pos, tags, ipa, roman, audio_url FROM entries WHERE word IN (SELECT value FROM json_each(?))
 		 ORDER BY freq_rank IS NULL, freq_rank, id`, [JSON.stringify(words)]);
 	for (const r of rows) if (!best.has(r.word)) best.set(r.word, { ...r, glosses: [] });
 	const byId = new Map([...best.values()].map((s) => [s.id, s]));

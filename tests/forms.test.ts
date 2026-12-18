@@ -92,3 +92,100 @@ test('covering a table leaves the dictionary form in sight, once', () => {
 	});
 	assert.deepEqual(coverable([], 'стіл'), { cells: [], given: null });
 });
+
+test('a numeral is laid out as its own forms decline, not as an adjective', () => {
+	const cells = (table: { rows: { cells: { form: string }[][] }[] }) =>
+		table.rows.map((row) => row.cells.map((cell) => cell.map((item) => item.form).join(', ')));
+
+	// три: no genders, so one column with no name over it. The vocative that
+	// repeats the nominative is left out, here and among the other forms.
+	const try3 = formTables('num', [
+		{ form: 'три', tags: ['nominative', 'plural'] },
+		{ form: 'трьох', tags: ['genitive', 'plural'] },
+		{ form: 'трьом', tags: ['dative', 'plural'] },
+		{ form: 'трьох', tags: ['accusative', 'animate', 'plural'] },
+		{ form: 'три', tags: ['accusative', 'inanimate', 'plural'] },
+		{ form: 'трьома́', tags: ['instrumental', 'plural'] },
+		{ form: 'трьох', tags: ['locative', 'plural'] },
+		{ form: 'три', tags: ['plural', 'vocative'] }
+	], 'три');
+	assert.deepEqual(try3.other, []);
+	assert.deepEqual(try3.tables[0].columns, ['']);
+	assert.deepEqual(try3.tables[0].rows.map((row) => row.label),
+		['Nominative', 'Genitive', 'Dative', 'Accusative', 'Instrumental', 'Locative']);
+	assert.deepEqual(cells(try3.tables[0]), [['три'], ['трьох'], ['трьом'], ['трьох, три'], ['трьома́'], ['трьох']]);
+	assert.equal(try3.tables[0].asks?.Genitive, 'скількох?');
+	assert.deepEqual(coverable(try3.tables, 'три'), {
+		cells: ['Genitive', 'Dative', 'Accusative', 'Instrumental', 'Locative'].map((row) => cellKey('Declension', row, 0)),
+		given: cellKey('Declension', 'Nominative', 0)
+	});
+
+	// два: genders in the nominative and the accusative alone. The one form of
+	// the other cases stands under each gender, where a dash read as "no such form".
+	const dva = formTables('num', [
+		{ form: 'два', tags: ['masculine', 'neuter', 'nominative', 'plural'] },
+		{ form: 'дві', tags: ['feminine', 'nominative', 'plural'] },
+		{ form: 'двох', tags: ['genitive', 'plural'] },
+		{ form: 'двом', tags: ['dative', 'plural'] },
+		{ form: 'двох', tags: ['accusative', 'animate', 'plural'] },
+		{ form: 'два', tags: ['accusative', 'inanimate', 'masculine', 'neuter', 'plural'] },
+		{ form: 'дві', tags: ['accusative', 'feminine', 'inanimate', 'plural'] },
+		{ form: 'двома́', tags: ['instrumental', 'plural'] },
+		{ form: 'двох', tags: ['locative', 'plural'] },
+		{ form: 'два', tags: ['masculine', 'neuter', 'plural', 'vocative'] },
+		{ form: 'дві', tags: ['feminine', 'plural', 'vocative'] }
+	], 'два');
+	assert.deepEqual(dva.other, []);
+	assert.deepEqual(dva.tables[0].columns, ['Masculine', 'Neuter', 'Feminine']);
+	assert.deepEqual(cells(dva.tables[0]), [
+		['два', 'два', 'дві'],
+		['двох', 'двох', 'двох'],
+		['двом', 'двом', 'двом'],
+		['двох, два', 'двох, два', 'двох, дві'],
+		['двома́', 'двома́', 'двома́'],
+		['двох', 'двох', 'двох']
+	]);
+	// A correction is still suggested for the form as the dictionary names it
+	assert.deepEqual(dva.tables[0].rows[1].cells[2][0].tags, ['genitive', 'plural']);
+
+	// один has its genders in the singular, as an adjective has: its table stays
+	const odyn = formTables('num', [
+		{ form: 'оди́н', tags: ['masculine', 'nominative', 'singular'] },
+		{ form: 'одне́', tags: ['neuter', 'nominative', 'singular'] },
+		{ form: 'одна́', tags: ['feminine', 'nominative', 'singular'] },
+		{ form: 'одні́', tags: ['nominative', 'plural'] },
+		{ form: 'одного́', tags: ['genitive', 'masculine', 'neuter', 'singular'] },
+		{ form: 'одніє́ї', tags: ['feminine', 'genitive', 'singular'] },
+		{ form: 'одни́х', tags: ['genitive', 'plural'] },
+		{ form: 'оди́н', tags: ['masculine', 'singular', 'vocative'] },
+		{ form: 'одне́', tags: ['neuter', 'singular', 'vocative'] },
+		{ form: 'одна́', tags: ['feminine', 'singular', 'vocative'] },
+		{ form: 'одні́', tags: ['plural', 'vocative'] }
+	], 'один').tables[0];
+	assert.deepEqual(odyn.columns, ['Masculine', 'Neuter', 'Feminine', 'Plural']);
+	assert.deepEqual(cells(odyn), [['оди́н', 'одне́', 'одна́', 'одні́'], ['одного́', 'одного́', 'одніє́ї', 'одни́х']]);
+
+	// нуль has a singular, and a vocative of its own: a noun's table, with that row
+	const nul = formTables('num', [
+		{ form: 'нуль', tags: ['nominative', 'singular'] },
+		{ form: 'нулі́', tags: ['nominative', 'plural'] },
+		{ form: 'ну́лю', tags: ['singular', 'vocative'] }
+	], 'нуль').tables[0];
+	assert.deepEqual(nul.columns, ['Singular', 'Plural']);
+	// and a noun's question, що?, not скільки?
+	assert.equal(nul.asks, undefined);
+	assert.deepEqual(nul.rows.map((row) => row.label), ['Nominative', 'Vocative']);
+
+	// сто: a singular, and сот alone in the plural, which is named below the table
+	const sto = formTables('num', [
+		{ form: 'сто', tags: ['nominative', 'singular'] },
+		{ form: 'ста', tags: ['genitive', 'singular'] },
+		{ form: 'сот', tags: ['genitive', 'plural'] }
+	], 'сто');
+	assert.deepEqual(sto.tables[0].columns, ['']);
+	assert.deepEqual(cells(sto.tables[0]), [['сто'], ['ста']]);
+	assert.deepEqual(sto.other, [{ tags: ['genitive', 'plural'], forms: ['сот'] }]);
+
+	// An adjective's table is not asked a numeral's questions
+	assert.equal(formTables('adj', [{ form: 'до́брий', tags: ['masculine', 'nominative', 'singular'] }]).tables[0].asks, undefined);
+});

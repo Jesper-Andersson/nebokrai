@@ -74,11 +74,13 @@
 </script>
 
 <!-- A row's or column's name, and under it the Ukrainian hint when asked for -->
-{#snippet name(label: string, hinted: boolean)}
+<!-- A numeral's table brings the questions of its cases (скількох?): a noun's are not asked of it -->
+{#snippet name(label: string, hinted: boolean, asks?: Record<string, string>)}
 	{@const term = termOfLabel(label)}
+	{@const hint = asks ? asks[label] : term && HINTS[term]}
 	{#if term}<Term id={term}>{formLabel(m, label)}</Term>{:else}{formLabel(m, label)}{/if}
 	<!-- A no-break space keeps "на" with its question, so a narrow column breaks between the two -->
-	{#if hinted && term && HINTS[term]}<span class="hint" lang="uk">{HINTS[term].replaceAll('на ', 'на ')}</span>{/if}
+	{#if hinted && term && hint}<span class="hint" lang="uk">{hint.replaceAll('на ', 'на ')}</span>{/if}
 {/snippet}
 
 <!-- The forms of one cell: one to a line, each with the note that tells it from the others -->
@@ -150,12 +152,12 @@
 					     own header below still names the row to a screen reader. -->
 					{#if gendered}
 						<tr class="case" aria-hidden="true">
-							<th colspan={table.columns.length}>{@render name(row.label, true)}</th>
+							<th colspan={table.columns.length}>{@render name(row.label, true, table.asks)}</th>
 						</tr>
 					{/if}
 					<tr>
 						<!-- A verb's rows have their pronouns in the cells -->
-						<th scope="row">{@render name(row.label, !row.leads)}</th>
+						<th scope="row">{@render name(row.label, !row.leads, table.asks)}</th>
 						{#each row.cells as cell, c}
 							{@const key = cellKey(table.title, row.label, c)}
 							<td lang="uk">

@@ -26,6 +26,8 @@ export interface FormTable {
 		/** A verb's pronouns, one for each cell: я beside чита́ю. Absent in a declension. */
 		leads?: (string | undefined)[];
 	}[];
+	/** The question each row answers, by its label, where it is not a noun's: a numeral's скількох? */
+	asks?: Record<string, string>;
 }
 
 type Axis = [label: string, tags: string[]][];
@@ -36,6 +38,8 @@ interface Spec {
 	tags: string[];
 	rows: Axis;
 	columns: Axis;
+	/** A form with no gender of its own stands in every column: два, дві, but двох for all three. */
+	shared?: boolean;
 }
 
 const CASES: Axis = [
@@ -101,13 +105,55 @@ const SPECS: Record<string, Spec[]> = {
 	]
 };
 SPECS.name = SPECS.noun;
-SPECS.num = SPECS.adj;
 const PERSONAL_PRONOUN: Spec[] = [{ title: 'Declension', tags: [], rows: CASES, columns: [['', []]] }];
 
 const CASE_TAGS = new Set(CASES.flatMap(([, tags]) => tags));
 
 /** True for the tags of a case form ("genitive"): a form of the word itself, not a word of its own. */
 export const hasCase = (tags: string[]) => tags.some((t) => CASE_TAGS.has(t));
+const GENDERS = new Set(['masculine', 'feminine', 'neuter']);
+
+// Until 2026-12 every numeral was laid out as an adjective. Only один is one:
+// два stood under "Plural" with dashes for the three genders from the genitive
+// on, which read as "два has no genitive in the masculine", and п'ять was one
+// column headed "Plural". The forms themselves say which table fits:
+//
+//   оди́н, одна́, одне́, одні́   genders in the singular: the adjective's table
+//   два, дві; оби́два, оби́дві  genders with no singular, and only in some cases
+//   три, п'ять, со́рок, дво́є    no genders, one number: one column with no name
+//   нуль, нулі́                 no genders, both numbers: the noun's table
+//   сто                        a singular alone, one column; its one plural form, сот,
+//                              goes among the other forms and not over five dashes
+const SINGULAR_ONLY: Spec[] = [{ ...PERSONAL_PRONOUN[0], tags: ['singular'] }];
+const TWO_GENDERS: Spec[] = [{ ...SPECS.adj[0], columns: SPECS.adj[0].columns.slice(0, 3), shared: true }];
+
+function numeralSpecs(forms: Form[]): Spec[] {
+	const declined = forms.filter((f) => hasCase(f.tags));
+	const gendered = declined.filter((f) => f.tags.some((t) => GENDERS.has(t)));
+	if (gendered.some((f) => f.tags.includes('singular'))) return SPECS.adj;
+	if (gendered.length) return TWO_GENDERS;
+	if (!declined.some((f) => f.tags.includes('singular'))) return PERSONAL_PRONOUN;
+	return declined.some((f) => f.tags.includes('plural') && f.tags.includes('nominative')) ? SPECS.noun : SINGULAR_ONLY;
+}
+
+/**
+ * What a numeral's cases ask: the hints of a noun's table (хто? що?) are not
+ * its questions. Нуль, which declines as a noun, keeps the noun's.
+ */
+export const NUMERAL_ASKS: Record<string, string> = {
+	Nominative: 'скільки?', Genitive: 'скількох?', Dative: 'скільком?', Accusative: 'скільки? скількох?',
+	Instrumental: 'скількома?', Locative: 'на скількох?'
+};
+
+// Wiktionary's template gives every numeral a vocative that repeats its
+// nominative (три, "O three!"). It is kept only where it is a form of its own (ну́лю).
+function withoutEchoedVocative(forms: Form[]): Form[] {
+	const apart = (f: Form, c: string) => `${f.form} ${f.tags.filter((t) => t !== c).sort().join(' ')}`;
+	const nominative = new Set(forms.filter((f) => f.tags.includes('nominative')).map((f) => apart(f, 'nominative')));
+	const vocative = forms.filter((f) => f.tags.includes('vocative'));
+	if (!vocative.every((f) => nominative.has(apart(f, 'vocative')))) return forms;
+	return forms.filter((f) => !f.tags.includes('vocative'));
+}
 const PERSONS_TAGS = new Set(PERSONS.flatMap(([, tags]) => tags));
 
 // Wiktionary gives every personal pronoun (я, ти, він, себе…) one shared table.
@@ -146,15 +192,20 @@ export function formTables(
 		if (personal) forms = ownPronounForms(word, forms);
 		specs = personal ? PERSONAL_PRONOUN : SPECS.adj;
 	}
+	if (pos === 'num') {
+		forms = withoutEchoedVocative(forms);
+		specs = numeralSpecs(forms);
+	}
 	const used = new Set<Form>();
 	const tables: FormTable[] = [];
 	for (const spec of specs) {
 		const rows = spec.rows.map(([label, rowTags]) => ({
 			label,
 			cells: spec.columns.map(([, colTags]) => {
-				const need = [...spec.tags, ...rowTags, ...colTags];
 				const items: CellItem[] = [];
 				for (const f of forms) {
+					const everyGender = spec.shared && !f.tags.some((t) => GENDERS.has(t));
+					const need = [...spec.tags, ...rowTags, ...(everyGender ? [] : colTags)];
 					if (!need.every((t) => f.tags.includes(t))) continue;
 					if (f.tags.some((t) => NOT_IN_TABLES.has(t))) continue;
 					used.add(f);
@@ -181,7 +232,8 @@ export function formTables(
 			tables.push({
 				title: spec.title,
 				columns: columns.map(([label]) => label),
-				rows: filled
+				rows: filled,
+				...(pos === 'num' && specs !== SPECS.noun && { asks: NUMERAL_ASKS })
 			});
 		}
 	}
@@ -212,7 +264,6 @@ const PHRASE_ORDER = [
 	'first-person', 'second-person', 'third-person', 'animate', 'inanimate',
 	'masculine', 'feminine', 'neuter', 'singular', 'plural', 'present', 'future', 'past', 'imperative'
 ];
-const GENDERS = new Set(['masculine', 'feminine', 'neuter']);
 const CASE_ORDER = CASES.flatMap(([, tags]) => tags);
 
 /** The tags of a form, without its case, as a phrase: "masculine/neuter singular". */

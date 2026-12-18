@@ -43,6 +43,79 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-18-first-words',
+		date: '2026-12-18',
+		kind: 'changed',
+		title: { en: 'Begin with words you can say', uk: 'Починайте зі слів, які можна сказати' },
+		body: {
+			en: 'The first deck of flashcards now opens with привіт, дякую, так and ні, not with і and в, and the back of a card spells the word in Latin letters unless that is turned off in the settings.',
+			uk: 'Перша колода карток тепер починається зі слів привіт, дякую, так і ні, а не з і та в, а на звороті картки слово записано латинкою, якщо це не вимкнено в налаштуваннях.'
+		},
+		href: '/review'
+	},
+	{
+		id: '2026-12-18-alphabet-start',
+		date: '2026-12-18',
+		kind: 'changed',
+		title: { en: 'Start learning the letters with one press', uk: 'Почніть вивчати літери одним натиском' },
+		body: {
+			en: 'The alphabet page opens on a Start button; the choice of letter groups, the kind of exercise and the sound are folded under Options.',
+			uk: 'Сторінка абетки відкривається кнопкою початку, а вибір груп літер, вид вправи та звук згорнуто під «Налаштування вправи».'
+		},
+		href: '/alphabet'
+	},
+	{
+		id: '2026-12-18-numeral-tables',
+		date: '2026-12-18',
+		kind: 'changed',
+		title: { en: 'Numerals have tables of their own', uk: 'Числівники мають власні таблиці' },
+		body: {
+			en: 'Два, три and п’ять are no longer laid out as adjectives: два shows its three genders side by side, the others one column, and each case carries its question: скількох? for the genitive.',
+			uk: 'Два, три й п’ять більше не подано як прикметники: два показує три роди поруч, решта має один стовпець, а біля кожного відмінка стоїть його питання: скількох? для родового.'
+		}
+	},
+	{
+		id: '2026-12-18-english-unblurred',
+		date: '2026-12-18',
+		kind: 'changed',
+		title: { en: 'English is shown at once when you read in Ukrainian', uk: 'Англійський переклад видно одразу, якщо сайт українською' },
+		body: {
+			en: 'With the site in Ukrainian, translations of example sentences are no longer blurred until pressed. The switch in the settings still works, and a choice already made there is kept.',
+			uk: 'Коли сайт українською, переклади прикладів більше не розмиті до натискання. Перемикач у налаштуваннях працює, як і раніше, а вже зроблений там вибір зберігається.'
+		}
+	},
+	{
+		id: '2026-12-18-search-arrows',
+		date: '2026-12-18',
+		kind: 'changed',
+		title: { en: 'Walk through search results with the arrow keys', uk: 'Переходьте між результатами пошуку стрілками' },
+		body: {
+			en: 'Down from the search box goes to the first result and Up comes back. A phrase that finds nothing is now offered word by word.',
+			uk: 'Стрілка вниз із поля пошуку веде до першого результату, стрілка вгору повертає назад. А якщо фразу не знайдено, її пропонують шукати слово за словом.'
+		}
+	},
+	{
+		id: '2026-12-18-back-in',
+		date: '2026-12-18',
+		kind: 'changed',
+		title: { en: 'See when a flashcard will come back', uk: 'Видно, коли картка повернеться' },
+		body: {
+			en: 'Over Again and Good, a card now says how soon each answer brings it back, and at the end of the day’s cards a button leads on to Learn.',
+			uk: 'Над «Ще раз» і «Добре» картка тепер показує, як скоро кожна відповідь її поверне, а наприкінці денних карток є кнопка до розділу «Навчання».'
+		},
+		href: '/review'
+	},
+	{
+		id: '2026-12-18-missing-page',
+		date: '2026-12-18',
+		kind: 'new',
+		title: { en: 'A page that is not there says where to go', uk: 'Сторінка, якої немає, підказує, куди йти далі' },
+		body: {
+			en: 'A wrong address now opens a page in your language with ways on; for a word that is not in the dictionary, it offers to search for it.',
+			uk: 'За хибною адресою тепер відкривається сторінка вашою мовою з подальшими кроками, а для слова, якого немає в словнику, вона пропонує пошук.'
+		}
+	},
+	{
 		id: '2026-12-17-day-progress',
 		date: '2026-12-17',
 		kind: 'changed',
@@ -123,8 +196,8 @@ export const UPDATES: Update[] = [
 		date: '2026-12-17',
 		kind: 'fixes',
 		body: {
-			en: 'Flashcards learnt on the same day are now spread over nearby days, so that they no longer all come back at once.',
-			uk: 'Картки, вивчені в один день, тепер розподіляються між сусідніми днями, щоб не повертатися всі одразу.'
+			en: 'Flashcards learnt on one day are spread over nearby days, not all back at once. Links in text are underlined, an undo stays for 15 seconds, and some twenty Ukrainian wordings are corrected.',
+			uk: 'Картки, вивчені в один день, розходяться по сусідніх днях. Посилання в тексті підкреслено, на скасування дії є 15 секунд, виправлено зо два десятки українських формулювань.'
 		},
 		href: '/review'
 	},

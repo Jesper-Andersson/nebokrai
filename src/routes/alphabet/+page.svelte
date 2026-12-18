@@ -519,6 +519,13 @@
 		text-underline-offset: 3px;
 	}
 
+	/* The recordings' reader and licence are links: without a line under them
+	   nothing said so, since they take the colour of the words around them */
+	.muted a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
 	.muted {
 		color: var(--muted);
 		font-size: var(--text-sm);

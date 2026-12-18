@@ -1211,8 +1211,12 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Underlined: the colour alone is no sign to an eye that does not tell
+	   the blue from the grey around it */
 	.placement-note a {
 		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.page {

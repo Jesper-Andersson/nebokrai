@@ -633,7 +633,11 @@
 			justify-content: center;
 			height: 2.3rem;
 			padding: 0 0.3rem;
-			font-size: clamp(0.6rem, 2.9vw, var(--text-xs));
+			/* 3.5vw: 12.6px on a 360px phone and 13.65px on a 390px one, where
+			   2.9vw gave 10.4px and 11.3px, the smallest words on the page for
+			   the four links every visit starts from. The longest row, the
+			   Ukrainian one, still keeps 21px spare in each tab at 320px. */
+			font-size: clamp(0.6rem, 3.5vw, var(--text-sm));
 		}
 
 		nav a[aria-current='page'] {

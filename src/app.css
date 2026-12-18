@@ -388,7 +388,9 @@ b[lang='uk'] {
 /* Sepia: between the two, like the yellowed page of an old dictionary, with
    brown ink. Cards are a shade lighter than the page and never white, which
    is what takes the glare off. Text colours keep 4.5:1 on the page colour,
-   so they are darker than their light-theme counterparts. */
+   so they are darker than their light-theme counterparts; --muted keeps it
+   on --surface-2 too, where the examples of the grammar page and the
+   segmented controls stand (it was #655740, 4.3:1 there). */
 :root[data-theme='sepia'] {
 	--bg: #e3d5b8;
 	--surface: #ecdfc6;
@@ -399,7 +401,7 @@ b[lang='uk'] {
 	--border-field: #7f6c47;
 	--ink: #3b2f20;
 	--ink-2: #54452f;
-	--muted: #655740;
+	--muted: #62533c;
 	--faint: #6b5c44;
 	--accent: #2b4a7a;
 	--accent-ink: #ffffff;

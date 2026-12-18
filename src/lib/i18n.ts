@@ -449,6 +449,8 @@ const en = {
 		noMatches: (q: string) => `No matches for “${q}”.`,
 		/** Before the words of a phrase that found nothing, each a button that searches it */
 		wordByWord: 'Look it up word by word:',
+		/** Said to a screen reader when a search's cards arrive */
+		count: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
 		reportMissing: 'Tell us this word is missing'
 	},
 	card: {
@@ -957,7 +959,7 @@ const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read Ukrainian Cyrillic. Choose the groups to practise.',
+		lead: 'Learn to read the Ukrainian letters, a few at a time. Start with the ones chosen, or choose other groups below.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
 		chosen: (n: number) => (n === 1 ? '1 letter chosen' : `${n} letters chosen`),
@@ -998,7 +1000,9 @@ const en = {
 			listen: 'Hear the letter',
 			close: 'Close'
 		},
-		options: 'How to practise',
+		/** Opens the choices folded away under Start; `soundIs` ends the line that says how they are set. */
+		options: 'Options',
+		soundIs: { on: 'with sound', off: 'no sound' },
 		answerLabel: 'Answer by',
 		answer: { choice: 'Selecting', type: 'Writing' },
 		directionLabel: 'You are shown',
@@ -1019,7 +1023,7 @@ const en = {
 		streak: 'In a row',
 		stop: 'Stop',
 		ask: {
-			letterChoice: 'Which Latin letters stand for it?',
+			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
 			signChoice: 'What is this sign?',
 			wordChoice: 'How is this word read?',
@@ -2147,6 +2151,7 @@ const uk: Messages = {
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
 		wordByWord: 'Шукати по одному слову:',
+		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},
 	card: {
@@ -2603,7 +2608,7 @@ const uk: Messages = {
 		}
 	},
 	alphabet: {
-		lead: 'Навчіться читати українську кирилицю. Оберіть групи для вправ.',
+		lead: 'Навчіться читати українські літери, по кілька за раз. Почніть з уже обраних або оберіть інші групи нижче.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
 		chosen: (n) => `Обрано ${counted(n, 'літеру', 'літери', 'літер')}`,
@@ -2639,7 +2644,8 @@ const uk: Messages = {
 			listen: 'Послухати літеру',
 			close: 'Закрити'
 		},
-		options: 'Як тренуватися',
+		options: 'Налаштування вправи',
+		soundIs: { on: 'зі звуком', off: 'без звуку' },
 		answerLabel: 'Відповідь',
 		answer: { choice: 'Вибрати', type: 'Ввести' },
 		directionLabel: 'Показувати',
@@ -2657,7 +2663,7 @@ const uk: Messages = {
 		streak: 'Поспіль',
 		stop: 'Зупинити',
 		ask: {
-			letterChoice: 'Якими латинськими літерами її передають?',
+			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',
 			signChoice: 'Що це за знак?',
 			wordChoice: 'Як читається це слово?',

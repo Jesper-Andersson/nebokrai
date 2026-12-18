@@ -47,6 +47,14 @@ export interface Settings {
 	 * the page the server sends instead of flashing and then going.
 	 */
 	closed: string;
+	/**
+	 * Not a choice either: 'on' once this browser has pressed a blurred
+	 * translation. Until then each blurred line says "Show the English" in
+	 * words (Translation.svelte): on a phone, where no pointer rests on it to
+	 * raise the tooltip, the blur alone looked like a fault. A cookie, so the
+	 * words are left out of the page the server sends to someone who knows.
+	 */
+	revealed: OnOff;
 }
 
 export function readSettings(cookie: (name: string) => string | undefined): Settings {
@@ -66,7 +74,8 @@ export function readSettings(cookie: (name: string) => string | undefined): Sett
 		blur: cookie('blur') === 'off' ? 'off' : 'on',
 		// Anything that is not shaped like an id counts as a first visit
 		seen: /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(seen) ? seen : '',
-		closed: /^[a-z0-9-]+$/.test(closed) ? closed : ''
+		closed: /^[a-z0-9-]+$/.test(closed) ? closed : '',
+		revealed: cookie('revealed') === 'on' ? 'on' : 'off'
 	};
 }
 
@@ -116,6 +125,8 @@ export function applySetting<K extends keyof Settings>(name: K, value: Settings[
 		else document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;
 	} else if (name === 'seen') {
 		document.cookie = `seen=${value}; path=/; max-age=${YEAR}; samesite=lax`;
+	} else if (name === 'revealed') {
+		document.cookie = `revealed=${value}; path=/; max-age=${YEAR}; samesite=lax`;
 	} else if (name === 'closed') {
 		document.cookie = `closed=${value}; path=/; max-age=${MONTH}; samesite=lax`;
 	} else {

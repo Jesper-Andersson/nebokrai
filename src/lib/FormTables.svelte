@@ -47,6 +47,13 @@
 
 	const GENDERS = ['Masculine', 'Feminine', 'Neuter'];
 
+	// A verb with a present tense is imperfective, and its future is said two
+	// ways: in one word, which is what Wiktionary's table holds (роби́тиму),
+	// and in two (бу́ду роби́ти), which is the one heard more and the one a
+	// learner coming from another Slavic language looks for. Without a line
+	// about it the Future tab read as the whole of the future.
+	let twoWordFuture = $derived(Boolean(headword) && tables.some((table) => table.title === 'Present'));
+
 	// --- Covering the forms ---
 
 	let covered = $state(false);
@@ -176,10 +183,24 @@
 				{/each}
 			</tbody>
 		</table>
+		{#if table.title === 'Future' && twoWordFuture}
+			<p class="also">
+				{m.word.twoWordFuture}
+				<span lang="uk">бу́ду, бу́деш, бу́де, бу́демо, бу́дете, бу́дуть</span>{m.word.twoWordFutureThen}
+				<b lang="uk">бу́ду <Stressed text={headword} /></b>.
+			</p>
+		{/if}
 	</div>
 {/each}
 
 <style>
+	/* Under the Future table: the other way to say it */
+	.also {
+		margin: 0.6rem 0 0;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+	}
+
 	/* The switch that covers the forms, and beside it what to do and how far one has come */
 	.tools {
 		display: flex;

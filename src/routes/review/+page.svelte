@@ -1141,7 +1141,7 @@
 	{:else if roundOver}
 		{@render roundEnd(`${m.review.doneToday(doneToday, left)} · ${m.review.aboutMinutes(dayMinutes)}`)}
 	{:else}
-		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.next(label(nextDue - now)) : '')}
+		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.nextAfterRound(label(nextDue - now)) : '')}
 	{/if}
 
 	<!-- What changes on the card, said to a screen reader: the word as a card
@@ -1197,6 +1197,9 @@
 					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
 				</button>
 			{:else}
+				<!-- A way on beside the way back: the round's end was the one page
+				     of the path that led nowhere but to the decks it came from -->
+				<a class="ui-btn" href="/learn">{m.nav.learn}</a>
 				<button type="button" class="ui-btn ui-btn-primary" onclick={stop} {@attach takeFocus}>{m.review.backToDecks}</button>
 			{/if}
 		</div>

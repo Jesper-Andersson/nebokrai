@@ -157,6 +157,29 @@
 	// key puts it away; with a mouse, Enter leaves the caret where it is.
 	function onInputKeydown(event: KeyboardEvent) {
 		if (event.key === 'Enter' && matchMedia('(pointer: coarse)').matches) input?.blur();
+		// Down from the box to the first word found. By Tab it is three stops
+		// away (Clear, the keyboard's button, then the word), and each card
+		// after it four more.
+		if (event.key === 'ArrowDown' && !event.altKey && !event.ctrlKey && !event.metaKey && words()[0]) {
+			event.preventDefault();
+			words()[0].focus();
+		}
+	}
+
+	// The words of the cards, one link each: what the arrow keys step through
+	let list: HTMLElement | undefined = $state();
+	const words = () => [...(list?.querySelectorAll<HTMLElement>('li a.headword') ?? [])];
+
+	function onListKeydown(event: KeyboardEvent) {
+		if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || event.altKey || event.ctrlKey || event.metaKey) return;
+		const all = words();
+		const at = all.indexOf(event.target as HTMLElement);
+		// Only from a card's word: an arrow inside a card's menu or field is its own
+		if (at < 0) return;
+		event.preventDefault();
+		if (event.key === 'ArrowDown') all[at + 1]?.focus();
+		else if (at) all[at - 1].focus();
+		else input?.focus();
 	}
 
 	// Replace the selection (or insert at the caret) and put the caret after it.
@@ -189,7 +212,7 @@
 		});
 </script>
 
-<PageMeta title={m.meta.homeTitle} description={m.meta.home} />
+<PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
 <div class="hero">
 	<!-- One phrase on two lines: the languages in print, and the last word in
@@ -261,7 +284,8 @@
 {:else if failed}
 	<p class="note">{m.home.failed}</p>
 {:else if found}
-	<ul class="ui-page results">
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
 		{#each found.results as entry (key(entry))}
 			<li><WordCard {entry} /></li>
 		{/each}

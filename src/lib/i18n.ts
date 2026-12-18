@@ -545,6 +545,9 @@ const en = {
 		/** Under the tables; the headword follows, then a full stop. */
 		stressMoves: 'Underlined letters carry the stress where it moves away from',
 		stressStays: 'The stress stays on the same syllable in every form.',
+		/** Under an imperfective verb's Future table; the forms of бути stand between the two, then the example */
+		twoWordFuture: 'The future is also said in two words, with',
+		twoWordFutureThen: ' before the dictionary form:',
 		synonyms: 'Synonyms',
 		antonyms: 'Antonyms',
 		/** The section of derived words and words of the same root */
@@ -646,7 +649,7 @@ const en = {
 			noun: { name: 'Noun', text: 'A word for a thing, a person, a place or an idea. A Ukrainian noun has a gender, and its ending changes with its role in the sentence.' },
 			verb: { name: 'Verb', text: 'A word for an action or a state. Its ending shows who acts and when.' },
 			adjective: { name: 'Adjective', text: 'A word that describes a noun. It takes the gender, number and case of the noun it describes.' },
-			adverb: { name: 'Adverb', text: 'A word that describes an action or a quality: how, when or where. It never changes its form.' },
+			adverb: { name: 'Adverb', text: 'A word that describes an action or a quality: how, when or where. It does not change for case, gender or number.' },
 			pronoun: { name: 'Pronoun', text: 'A word that stands in for a noun.' },
 			numeral: { name: 'Numeral', text: 'A number word. Numerals change by case, and the noun after one changes its form too.' },
 			preposition: { name: 'Preposition', text: 'A small word before a noun, such as in, on, with or for. Each preposition asks for a particular case of the noun after it.' },
@@ -657,10 +660,10 @@ const en = {
 			masculine: { name: 'Masculine', text: 'One of the three genders. A masculine noun is spoken of as він (he), and an adjective with it ends in -ий or -ій. Most masculine nouns end in a consonant.' },
 			feminine: { name: 'Feminine', text: 'One of the three genders. A feminine noun is spoken of as вона (she), and an adjective with it ends in -а or -я. Most feminine nouns end in -а or -я.' },
 			neuter: { name: 'Neuter', text: 'One of the three genders. A neuter noun is spoken of as воно (it), and an adjective with it ends in -е or -є. Most neuter nouns end in -о, -е or -я.' },
-			inanimate: { name: 'Inanimate', text: 'A thing, not a person or an animal. It matters in the accusative case, the form after “I see”: there a masculine noun, and any noun in the plural, keeps its dictionary form if it is a thing and takes the genitive form if it is a living being.' },
+			inanimate: { name: 'Inanimate', text: 'A thing, not a person or an animal. It matters in the accusative case, the form after “I see”: there a masculine noun, and any noun in the plural, has the same form as in the nominative if it is a thing and takes the genitive form if it is a living being.' },
 			animate: { name: 'Animate', text: 'A living being: a person or an animal. In the accusative case, the form after “I see”, a masculine animate noun and any animate noun in the plural take the genitive form.' },
 			person: { name: 'Person', text: 'A word for a human being. Grammar counts it as a living being: after “I see”, a masculine noun for a person and any such noun in the plural take the genitive form.' },
-			animal: { name: 'Animal', text: 'A word for an animal. Grammar counts it as a living being, like a person. In the plural, after “I see”, it usually takes the genitive form too, though some animals may keep the dictionary form.' },
+			animal: { name: 'Animal', text: 'A word for an animal. Grammar counts it as a living being, like a person. In the plural, after “I see”, it usually takes the genitive form too, though some animals may keep the nominative form.' },
 			'common-gender': { name: 'Common gender', text: 'A noun for a person that is masculine or feminine according to who is meant.' },
 			singular: { name: 'Singular', text: 'One of something.' },
 			plural: { name: 'Plural', text: 'More than one. When a noun’s own line says plural, the word exists only in the plural, like двері (a door) or гроші (money).' },
@@ -680,7 +683,7 @@ const en = {
 			conjugation: { name: 'Conjugation', text: 'How a verb changes its ending for the person, the number and the tense.' },
 			imperfective: { name: 'Imperfective', text: 'The verb shows the action as going on, repeated or habitual, without saying that it was finished. Most verbs come in a pair, one imperfective and one perfective.' },
 			perfective: { name: 'Perfective', text: 'The verb shows the action as a completed whole, done once and finished. A perfective verb has no present tense: its forms that look like the present mean the future.' },
-			infinitive: { name: 'Infinitive', text: 'The dictionary form of a verb, “to do”. It ends in -ти.' },
+			infinitive: { name: 'Infinitive', text: 'The dictionary form of a verb, “to do”. It ends in -ти, or in -тися for a verb with -ся.' },
 			'first-person': { name: '1st person', text: 'The one who speaks: я (I) and ми (we).' },
 			'second-person': { name: '2nd person', text: 'The one spoken to: ти (one person you know well) and ви (several people, or one person politely).' },
 			'third-person': { name: '3rd person', text: 'Someone or something else: він, вона, воно (he, she, it) and вони (they).' },
@@ -937,6 +940,8 @@ const en = {
 		keepGoing: 'Keep going',
 		stopHere: 'Stop here',
 		next: (when: string) => `The next card is due in ${when}.`,
+		/** Under a finished day's last round: the wait is the method, not a closed door */
+		nextAfterRound: (when: string) => `That is every card for now. The first comes back in ${when}: meeting it again then is what makes it stay.`,
 		backToDecks: 'Back to the decks',
 		span: {
 			min: (n: number) => `${n} min`,
@@ -1442,7 +1447,7 @@ const en = {
 		fromStart: 'Start from the beginning instead'
 	},
 	pageTitle: {
-		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different Grammar words explained',
+		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different grammar words explained',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
@@ -1505,6 +1510,8 @@ const en = {
 	},
 	meta: {
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
+		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
+		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories for learners, read aloud by Ukrainian speakers, with every word explained in English and the share of words you already know.',
@@ -2206,6 +2213,8 @@ const uk: Messages = {
 		moreMeanings: (n: number) => `Ще ${counted(n, 'значення', 'значення', 'значень')}`,
 		stressMoves: 'Підкреслено наголошені літери там, де наголос падає не так, як у слові',
 		stressStays: 'У всіх формах наголос падає на той самий склад.',
+		twoWordFuture: 'Майбутній час утворюють і двома словами:',
+		twoWordFutureThen: ' та інфінітив, наприклад',
 		synonyms: 'Синоніми',
 		antonyms: 'Антоніми',
 		family: 'Споріднені слова',
@@ -2329,7 +2338,7 @@ const uk: Messages = {
 			conjugation: { name: 'Дієвідмінювання', text: 'Зміна закінчень дієслова за особами, числами й часами.' },
 			imperfective: { name: 'Недоконаний вид', text: 'Дія як процес, повторювана чи звична, без вказівки на те, що її завершено. Більшість дієслів утворює пару: одне недоконаного виду, друге доконаного.' },
 			perfective: { name: 'Доконаний вид', text: 'Дія як завершене ціле: зроблена один раз і до кінця. Дієслово доконаного виду не має теперішнього часу: його форми, схожі на теперішній час, означають майбутнє.' },
-			infinitive: { name: 'Інфінітив', text: 'Словникова форма дієслова. Закінчується на -ти.' },
+			infinitive: { name: 'Інфінітив', text: 'Словникова форма дієслова. Закінчується на -ти, а в дієслів на -ся — на -тися.' },
 			'first-person': { name: '1-ша особа', text: 'Той, хто говорить: я і ми.' },
 			'second-person': { name: '2-га особа', text: 'Той, до кого говорять: ти (одна близька людина) і ви (кілька людей або ввічливо до однієї).' },
 			'third-person': { name: '3-тя особа', text: 'Хтось або щось інше: він, вона, воно і вони.' },
@@ -2575,6 +2584,7 @@ const uk: Messages = {
 		keepGoing: 'Продовжити',
 		stopHere: 'Досить',
 		next: (when) => `Наступна картка через ${when}.`,
+		nextAfterRound: (when) => `На зараз це всі картки. Перша повернеться через ${when}: саме повторення в цей час і закріплює слово.`,
 		backToDecks: 'Назад до колод',
 		span: {
 			min: (n) => `${n} хв`,
@@ -3062,6 +3072,7 @@ const uk: Messages = {
 	},
 	meta: {
 		homeTitle: 'Nebokrai: українсько-англійський словник з наголосами та відмінюванням',
+		searchTitle: (query: string) => `${query}: пошук · Nebokrai`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Nebokrai, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками для тих, хто вивчає мову: їх читають уголос україномовні читачі, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',

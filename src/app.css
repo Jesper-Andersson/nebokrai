@@ -1477,3 +1477,49 @@ select {
 		opacity: 0;
 	}
 }
+
+/* Windows' high-contrast colours ("forced colours"). The browser then paints
+   every background in the system's own page colour, and what was said by a
+   fill alone is no longer said: a switch that was on, the chosen half of a
+   segmented control, a pressed chip and a ticked deck all looked the same as
+   their opposites (seen 2026-12, on the settings menu and the flashcards
+   page). Here each takes the system's own colours for a thing selected,
+   which the reader chose to be able to see. */
+@media (forced-colors: active) {
+	.ui-switch,
+	.ui-switch-thumb,
+	.ui-segment[data-state='checked'],
+	.ui-chip[aria-pressed='true'],
+	.ui-btn[aria-pressed='true'],
+	.ui-icon-btn[aria-pressed='true'] {
+		forced-color-adjust: none;
+	}
+
+	.ui-switch {
+		border-color: ButtonText;
+		background: Canvas;
+	}
+
+	.ui-switch-thumb {
+		background: ButtonText;
+	}
+
+	.ui-switch[data-state='checked'] {
+		border-color: Highlight;
+		background: Highlight;
+	}
+
+	.ui-switch-thumb[data-state='checked'] {
+		background: HighlightText;
+	}
+
+	.ui-segment[data-state='checked'],
+	.ui-chip[aria-pressed='true'],
+	.ui-btn[aria-pressed='true'],
+	.ui-icon-btn[aria-pressed='true'] {
+		border-color: Highlight;
+		background: Highlight;
+		box-shadow: none;
+		color: HighlightText;
+	}
+}

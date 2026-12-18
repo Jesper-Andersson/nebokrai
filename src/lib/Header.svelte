@@ -326,6 +326,16 @@
 		color: var(--ink);
 	}
 
+	/* In Windows' high-contrast colours the tab's outline is every link's
+	   outline: the page you are on is underlined as well */
+	@media (forced-colors: active) {
+		nav a[aria-current='page'] {
+			text-decoration: underline;
+			text-decoration-thickness: 3px;
+			text-underline-offset: 5px;
+		}
+	}
+
 	/* The ribbon, in two pieces that stop at the tab's sides: a strip a
 	   window's width each way from the tab, and a mask that keeps the two
 	   pieces beside the tab and leaves the tab's own width open. It is cut

@@ -33,7 +33,7 @@
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import type { WordCard, WordSummary } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { useToasts } from '#lib/toasts.ts';
+	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -169,7 +169,7 @@
 		const gone = current && saved.deleteList(current.id);
 		if (!gone) return;
 		view(null);
-		toaster.addToast({ data: { title: m.lists.deleted(gone.name), undo: () => void saved.restoreList(gone) } });
+		toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.lists.deleted(gone.name), undo: () => void saved.restoreList(gone) } });
 	}
 
 	// The rename box opens ready to be typed over
@@ -574,8 +574,8 @@
 		{#if !saved.signedIn}
 			<p>
 				{uk
-					? 'Ваші слова зберігаються лише в цьому браузері.'
-					: 'Your saved words are kept in this browser only.'}
+					? 'Ваші слова зберігаються в цьому браузері на цьому пристрої й залишаються після його закриття. Якщо очистити дані браузера, вони зникнуть, а на інших ваших пристроях їх не буде.'
+					: 'Your saved words are kept in this browser, on this device, and stay when you close it. Clearing the browser’s data removes them, and your other devices will not have them.'}
 			</p>
 		{/if}
 		<AccountPanel />

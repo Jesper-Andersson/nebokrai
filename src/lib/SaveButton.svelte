@@ -13,7 +13,7 @@
 	import Icon from './Icon.svelte';
 	import ListPicker from './ListPicker.svelte';
 	import Tip from './Tip.svelte';
-	import { useToasts } from './toasts.ts';
+	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
 	let { word, headword, size = 18 }: { word: string; headword: string; size?: number } = $props();
 
@@ -43,6 +43,7 @@
 			// and each name there opens its list.
 			const into = before ? [] : savedWords.listsOf(word).map((list) => ({ name: list.name, href: listPath(list.id) }));
 			const shown = toaster.addToast({
+				closeDelay: UNDO_DELAY,
 				data: {
 					title: before ? m.toast.removed : into.length ? m.toast.savedTo : m.toast.saved,
 					lists: into,

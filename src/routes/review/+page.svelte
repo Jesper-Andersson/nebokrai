@@ -1088,7 +1088,7 @@
 					onclick={() => give(AGAIN)}
 					{@attach suggestion === 'again' && first}
 				>
-					<span class="when">{label(ahead.again - now)}</span>
+					<span class="when">{m.review.backIn(label(ahead.again - now))}</span>
 					<span class="what"><Icon name="arrow-left" size={16} />{m.review.again} <kbd class="ui-kbd">{keyLabel(keys.again)}</kbd></span>
 				</button>
 				<button
@@ -1098,7 +1098,7 @@
 					onclick={() => give(GOOD)}
 					{@attach suggestion === 'good' && first}
 				>
-					<span class="when">{label(ahead.good - now)}</span>
+					<span class="when">{m.review.backIn(label(ahead.good - now))}</span>
 					<span class="what">{m.review.good} <kbd class="ui-kbd">{keyLabel(keys.good)}</kbd><Icon name="arrow-right" size={16} /></span>
 				</button>
 			</div>
@@ -1517,6 +1517,25 @@
 		background: var(--accent-ink);
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
 			center / contain no-repeat;
+	}
+
+	/* Windows' high-contrast colours paint over the fill that said "ticked"
+	   (app.css, at the end): the box takes the system's colours for it */
+	@media (forced-colors: active) {
+		.decks input {
+			forced-color-adjust: none;
+			border-color: ButtonText;
+			background: Canvas;
+		}
+
+		.decks input:checked {
+			border-color: Highlight;
+			background: Highlight;
+		}
+
+		.decks input:checked::after {
+			background: HighlightText;
+		}
 	}
 
 	.decks input:focus-visible {

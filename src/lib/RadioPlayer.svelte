@@ -18,7 +18,7 @@
 	import { KINDS, STATIONS } from '#lib/radio.ts';
 	import { applySetting, useSettings } from '#lib/settings.ts';
 	import Icon from './Icon.svelte';
-	import { useToasts } from './toasts.ts';
+	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
 	const settings = useSettings();
 	const radio = useRadio();
@@ -69,7 +69,7 @@
 		open = false;
 		show(false);
 		// Say where it went: the settings menu is not where one looks first
-		toaster.addToast({ data: { title: m.radio.hidden, undo: () => show(true) } });
+		toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.radio.hidden, undo: () => show(true) } });
 	}
 
 	// Where the button stands once it has been dragged: its middle, as shares

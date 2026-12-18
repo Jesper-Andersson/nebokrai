@@ -373,8 +373,13 @@
 	   was cut short there: with a phone's text set larger, трáвма left room
 	   for "noun · fe" only. On a line of its own it wraps if it must. The rank
 	   (#233) is left to the word's page; the bars say enough here. The form
-	   found keeps to one line. */
-	@media (max-width: 600px) {
+	   found keeps to one line.
+
+	   In em (600px at the usual 16px), which a media query measures in the
+	   browser's own text size: with that set to 24px, the three columns stayed
+	   on an 820px tablet and the bookmark and the rank were printed over the
+	   meanings (2026-12). Such a reader now gets this layout up to 900px. */
+	@media (max-width: 37.5em) {
 		article {
 			grid-template-columns: minmax(0, 1fr) auto auto;
 			grid-template-areas:

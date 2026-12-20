@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-20-round-kept',
+		date: '2026-12-20',
+		kind: 'changed',
+		title: { en: 'Look a word up and go on with your round', uk: 'Подивіться слово в словнику й продовжуйте раунд' },
+		body: {
+			en: 'A round of flashcards left for the dictionary or another page is taken up on the same card when you come back within the hour, not started again from its first.',
+			uk: 'Якщо вийти з раунду карток до словника чи на іншу сторінку й повернутися протягом години, раунд продовжиться з тієї самої картки, а не почнеться спочатку.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-20-alike-apart',
 		date: '2026-12-20',
 		kind: 'changed',

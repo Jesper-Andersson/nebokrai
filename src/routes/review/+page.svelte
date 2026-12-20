@@ -44,6 +44,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
+	import { ROUND_KEY, roundPlace, type RoundPlace } from '#lib/review/resume.ts';
 	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
@@ -315,6 +316,54 @@
 	// Once only: stopping the round must not start it again. The button there
 	// says "Learn 5 new words", so they come however many cards are due.
 	let begin = page.url.searchParams.has('start');
+
+	// A round left for another page, "Open in the dictionary" above all, is
+	// gone on with on coming back (review/resume.ts). It waits for the cards
+	// and the decks: until the card that was on show is among today's, or every
+	// deck has come and it is not.
+	let pending = $state.raw<RoundPlace | null>(null);
+	onMount(() => {
+		try {
+			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search);
+			if (!pending) sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked: the round starts anew, as it always did
+		}
+		// The round was begun by that address once; it is not begun a second time over itself
+		if (pending) begin = false;
+	});
+	/** The card of a word that is among today's, as it stands now. */
+	function cardToday(word: string | null): ReviewCard | null {
+		if (!word) return null;
+		return today.learning.find((card) => card.word === word) ?? today.due.find((card) => card.word === word)
+			?? (today.fresh.includes(word) ? newCard(word, now) : null);
+	}
+	$effect(() => {
+		if (!pending || started || !ready) return;
+		const place = pending;
+		const decksHere = COMMON_DECKS.every((deck) => review.common.has(deck.id));
+		if (!untrack(() => { newAnyway = place.newAnyway; return cardToday(place.word); }) && !(decksHere && left)) {
+			// Nothing of it is left once the decks are all here: the start screen stays
+			if (decksHere) pending = null;
+			return;
+		}
+		pending = null;
+		untrack(() => resume(place));
+	});
+	$effect(() => {
+		if (!started) return;
+		// Between rounds and at the day's end there is no place to keep
+		const place: RoundPlace | null = current && {
+			at: Date.now(), search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
+			word: current.word, flipped
+		};
+		try {
+			if (place) sessionStorage.setItem(ROUND_KEY, JSON.stringify(place));
+			else sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked or full: the round is not kept
+		}
+	});
 	$effect(() => {
 		if (!begin || !ready || !(left || today.held) || started) return;
 		begin = false;
@@ -395,11 +444,36 @@
 		// Start goes, as does "Another round" at a round's end: the card's first button takes their focus
 		refocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body;
 		started = true;
+		pending = null;
 		given = [];
 		ticks = 0;
 		capped = left >= ROUND;
 		last = null;
 		advance();
+	}
+
+	/** Go on with a round left for another page, on the card it was left at if that card is still to come. */
+	function resume(place: RoundPlace) {
+		started = true;
+		given = place.given;
+		ticks = 0;
+		capped = place.capped;
+		newAnyway = place.newAnyway;
+		last = null;
+		met = new Map(place.met);
+		shown = place.shown;
+		recent = place.recent;
+		now = Date.now();
+		const card = cardToday(place.word);
+		if (!card) return advance();
+		current = card;
+		roundOver = false;
+		// A typed card is typed again: what was typed went with the page
+		flipped = place.flipped && !typingOn;
+		recalled = null;
+		recallStep = 'word';
+		leaving = null;
+		shown += 1;
 	}
 
 	/** Start with the new words that wait behind a long pile of reviews. */
@@ -410,6 +484,12 @@
 
 	function stop() {
 		started = false;
+		pending = null;
+		try {
+			sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked: there was nothing kept
+		}
 		newAnyway = false;
 		met = new Map();
 		changing = null;

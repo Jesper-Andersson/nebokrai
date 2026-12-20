@@ -2045,6 +2045,16 @@
 		text-decoration: none;
 	}
 
+	/* The card's word in its sentence: bold alone was lost among the serif's
+	   other words, so a thin frame in the red of the stress mark goes round it */
+	.example :global(b) {
+		padding: 0 0.2em;
+		border: 1px solid var(--stress);
+		border-radius: var(--radius-sm);
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
 	.more:hover {
 		text-decoration: underline;
 	}

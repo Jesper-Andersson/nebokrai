@@ -2036,6 +2036,8 @@
 	/* An outline alone, as quiet as a button's edge: a way out of the card, not one of its answers */
 	.more {
 		padding: 0.35rem 0.9rem;
+		/* Down into the card's bottom padding, level with the speaker in the corner */
+		margin-bottom: -1.4rem;
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-pill);
 		color: var(--ink);

@@ -132,8 +132,8 @@ export const UPDATES: Update[] = [
 		kind: 'changed',
 		title: { en: 'A flashcard with its word in the middle', uk: 'Картка, де слово стоїть посередині' },
 		body: {
-			en: 'The speaker button has moved to the card’s corner, so the word is centred; the meaning is in heavier type, a line parts it from the example, where the word is framed in red.',
-			uk: 'Кнопку звуку перенесено в кут картки, тож слово стоїть рівно посередині; значення набрано жирнішим шрифтом, від прикладу його відділяє лінія, а саме слово в прикладі обведено червоним.'
+			en: 'The speaker button has moved to the card’s corner, so the word is centred; the meaning is in heavier type, a line parts it from the example, where the word is underlined in red.',
+			uk: 'Кнопку звуку перенесено в кут картки, тож слово стоїть рівно посередині; значення набрано жирнішим шрифтом, від прикладу його відділяє лінія, а саме слово в прикладі підкреслено червоним.'
 		},
 		href: '/review'
 	},

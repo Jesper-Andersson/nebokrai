@@ -2046,13 +2046,11 @@
 	}
 
 	/* The card's word in its sentence: bold alone was lost among the serif's
-	   other words, so a thin frame in the red of the stress mark goes round it */
+	   other words, and a frame round it was too loud. A thin line under it, in
+	   the red of the stress mark */
 	.example :global(b) {
-		padding: 0 0.2em;
-		border: 1px solid var(--stress);
-		border-radius: var(--radius-sm);
-		-webkit-box-decoration-break: clone;
-		box-decoration-break: clone;
+		text-decoration: underline 1px var(--stress);
+		text-underline-offset: 0.2em;
 	}
 
 	.more:hover {

@@ -44,7 +44,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
-	import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
+	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -105,6 +105,8 @@
 	let leaving = $state<'left' | 'right' | null>(null);
 	/** Counts the cards shown, so that each new one comes up afresh. */
 	let shown = $state(0);
+	/** The words of the cards shown last: a card's kin is kept away from them (nextUp). No state: nothing is drawn from it. */
+	let recent: string[] = [];
 	/**
 	 * New words shown with their meaning and not yet asked, and the card (by
 	 * `shown`) to ask each on. Nothing is stored for them: a word is a card
@@ -377,9 +379,10 @@
 	function advance() {
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
+		if (current) recent = [...recent.slice(1 - KIN_APART), current.word];
 		current = roundOver ? null : nextUp(today, now, {
 			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1,
-			after: current?.word, kin: review.related.kin
+			recent, kin: review.related.kin
 		});
 		flipped = false;
 		recalled = null;
@@ -1035,13 +1038,15 @@
 					{:else}
 					<div class="front">
 						<Headword text={info.headword} size="lg" tag="span" />
-						{#if info.audio_url}
-							{@const url = info.audio_url}
-							<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => play(url)}>
-								<Icon name="speaker" />
-							</button>
-						{/if}
 					</div>
+					<!-- In the card's corner, not beside the word: beside it, the two were
+					     centred together and the word stood left of the card's middle -->
+					{#if info.audio_url}
+						{@const url = info.audio_url}
+						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} onclick={() => play(url)}>
+							<Icon name="speaker" />
+						</button>
+					{/if}
 					{#if flipped || meeting}
 						<div class="back">
 							<p class="grammar">
@@ -1998,12 +2003,20 @@
 	}
 
 	/* The numbers stay with their lines, which are centred */
+	/* The answer itself: heavier than the example under it, which it read as one with */
 	.glosses {
 		display: grid;
 		gap: 0.25rem;
 		padding-left: 0;
 		list-style-position: inside;
 		font-size: var(--text-lg);
+		font-weight: 600;
+	}
+
+	.listen {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.5rem;
 	}
 
 	/* One meaning needs no number */
@@ -2011,13 +2024,27 @@
 		list-style: none;
 	}
 
+	/* A short rule over it, as the one under the word: the meaning ends here */
 	.example {
 		display: grid;
 		gap: 0.15rem;
+		justify-self: stretch;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--border);
 	}
 
+	/* An outline alone, in the colour of the text: a way out of the card, not one of its answers */
 	.more {
+		padding: 0.35rem 0.9rem;
+		border: 1px solid currentColor;
+		border-radius: var(--radius-pill);
+		color: var(--ink);
 		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+
+	.more:hover {
+		text-decoration: underline;
 	}
 
 	/* Side by side; one under the other only when the text is made large */

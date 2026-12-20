@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-20-alike-apart',
+		date: '2026-12-20',
+		kind: 'changed',
+		title: { en: 'Words alike no longer come one after another', uk: 'Схожі слова більше не йдуть одне за одним' },
+		body: {
+			en: 'Flashcards now keep ten cards between words that look or mean alike: verb pairs such as вирішувати and вирішити, вчити and вчитися, вона and вони, донька and дочка, великий and малий.',
+			uk: 'Картки тепер тримають десять карток між словами, схожими на вигляд чи за значенням: видовими парами, як-от вирішувати й вирішити, вчити й вчитися, вона й вони, донька й дочка, великий і малий.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-20-first-words',
 		date: '2026-12-20',
 		kind: 'changed',
@@ -114,6 +125,17 @@ export const UPDATES: Update[] = [
 			en: 'A wrong address now opens a page in your language with ways on; for a word that is not in the dictionary, it offers to search for it.',
 			uk: 'За хибною адресою тепер відкривається сторінка вашою мовою з подальшими кроками, а для слова, якого немає в словнику, вона пропонує пошук.'
 		}
+	},
+	{
+		id: '2026-12-20-card-layout',
+		date: '2026-12-20',
+		kind: 'changed',
+		title: { en: 'A flashcard with its word in the middle', uk: 'Картка, де слово стоїть посередині' },
+		body: {
+			en: 'The speaker button has moved to the card’s corner, so the word is centred; the meaning is in heavier type, a line parts it from the example, and the link to the dictionary is an outlined pill.',
+			uk: 'Кнопку звуку перенесено в кут картки, тож слово стоїть рівно посередині; значення набрано жирнішим шрифтом, від прикладу його відділяє лінія, а посилання на словник стало обведеною кнопкою.'
+		},
+		href: '/review'
 	},
 	{
 		id: '2026-12-17-day-progress',

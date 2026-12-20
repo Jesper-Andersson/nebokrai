@@ -2033,10 +2033,10 @@
 		border-top: 1px solid var(--border);
 	}
 
-	/* An outline alone, in the colour of the text: a way out of the card, not one of its answers */
+	/* An outline alone, as quiet as a button's edge: a way out of the card, not one of its answers */
 	.more {
 		padding: 0.35rem 0.9rem;
-		border: 1px solid currentColor;
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-pill);
 		color: var(--ink);
 		font-size: var(--text-sm);

@@ -43,8 +43,8 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
-		id: '2026-12-18-first-words',
-		date: '2026-12-18',
+		id: '2026-12-20-first-words',
+		date: '2026-12-20',
 		kind: 'changed',
 		title: { en: 'Begin with words you can say', uk: 'Починайте зі слів, які можна сказати' },
 		body: {
@@ -54,8 +54,8 @@ export const UPDATES: Update[] = [
 		href: '/review'
 	},
 	{
-		id: '2026-12-18-alphabet-start',
-		date: '2026-12-18',
+		id: '2026-12-20-alphabet-start',
+		date: '2026-12-20',
 		kind: 'changed',
 		title: { en: 'Start learning the letters with one press', uk: 'Почніть вивчати літери одним натиском' },
 		body: {
@@ -65,8 +65,8 @@ export const UPDATES: Update[] = [
 		href: '/alphabet'
 	},
 	{
-		id: '2026-12-18-numeral-tables',
-		date: '2026-12-18',
+		id: '2026-12-20-numeral-tables',
+		date: '2026-12-20',
 		kind: 'changed',
 		title: { en: 'Numerals have tables of their own', uk: 'Числівники мають власні таблиці' },
 		body: {
@@ -75,8 +75,8 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-12-18-english-unblurred',
-		date: '2026-12-18',
+		id: '2026-12-20-english-unblurred',
+		date: '2026-12-20',
 		kind: 'changed',
 		title: { en: 'English is shown at once when you read in Ukrainian', uk: 'Англійський переклад видно одразу, якщо сайт українською' },
 		body: {
@@ -85,8 +85,8 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-12-18-search-arrows',
-		date: '2026-12-18',
+		id: '2026-12-20-search-arrows',
+		date: '2026-12-20',
 		kind: 'changed',
 		title: { en: 'Walk through search results with the arrow keys', uk: 'Переходьте між результатами пошуку стрілками' },
 		body: {
@@ -95,8 +95,8 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-12-18-back-in',
-		date: '2026-12-18',
+		id: '2026-12-20-back-in',
+		date: '2026-12-20',
 		kind: 'changed',
 		title: { en: 'See when a flashcard will come back', uk: 'Видно, коли картка повернеться' },
 		body: {
@@ -106,8 +106,8 @@ export const UPDATES: Update[] = [
 		href: '/review'
 	},
 	{
-		id: '2026-12-18-missing-page',
-		date: '2026-12-18',
+		id: '2026-12-20-missing-page',
+		date: '2026-12-20',
 		kind: 'new',
 		title: { en: 'A page that is not there says where to go', uk: 'Сторінка, якої немає, підказує, куди йти далі' },
 		body: {

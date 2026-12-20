@@ -37,13 +37,13 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 
 | Table | One row per | Rows (Dec 2026) |
 |---|---|---|
-| `entries` | dictionary word + part of speech | 51,079 |
-| `senses` | English meaning of an entry | 70,789 |
-| `forms` | inflected form (declension / conjugation cell) | 572,522 |
-| `relations` | other word an entry names: synonym, antonym, derived or related | 88,007 |
-| `examples` | Tatoeba sentence with English translation | 26,938 |
-| `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,549 |
-| `search_keys` | normalised lookup key pointing at an entry | 1,842,501 |
+| `entries` | dictionary word + part of speech | 50,608 |
+| `senses` | English meaning of an entry | 70,318 |
+| `forms` | inflected form (declension / conjugation cell) | 571,853 |
+| `relations` | other word an entry names: synonym, antonym, derived or related | 87,925 |
+| `examples` | Tatoeba sentence with English translation | 26,935 |
+| `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,616 |
+| `search_keys` | normalised lookup key pointing at an entry | 1,830,456 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 29 |
 | `text_pages` | page of a story: its English and its recording | 368 |
@@ -260,6 +260,14 @@ The importer puts right four kinds of slip in the extract:
   він, вона, воно, ми, ви, вони, себе, його, її and їх the table of them all,
   so ним was a form of я. `own_rows` keeps the rows whose person, number and
   gender are those of the word itself (він keeps нього and ним).
+- **Another word's table.** Some pages call the declension template with
+  another word: домо́влений declines спрямо́ваний, рясний черво́ний, озимина
+  ма́ма; others with another spelling (бизнес declines бі́знес). Such a table
+  would show and find the other word's forms and take its frequency counts
+  (озимина was the 254th word on ма́ма's). `is_own_table` keeps a table only
+  when one of its forms is the word itself; `other_words_table` in
+  `meta.stats` counts those left out (51 in December 2026). Fix the page on
+  Wiktionary as well.
 - **Typing slips in a meaning.** `data/gloss-corrections.tsv` holds them, one
   per line: the word, its part of speech, the wrong text and the right one
   (по́перек "wait, loins" becomes "waist, loins"). Fix the page on
@@ -320,7 +328,7 @@ it draws a page, so the answer cannot go stale.
 
 ## Frequency ranking
 
-`entries.freq_rank` is 1 for the most common word. 24,343 entries are ranked
+`entries.freq_rank` is 1 for the most common word. 24,164 entries are ranked
 (December 2026);
 the entries from translation tables never are.
 

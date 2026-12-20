@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import {
 	ALPHABET, COMMON_WORDS, OTHER, WORDS_PER_PAGE,
-	commonKin, commonPath, commonWords, guideWords, letterOf, letterPath, listGloss, sortWords, wordsUnder
+	commonKin, commonPath, commonWords, guideWords, kinByLook, letterOf, letterPath, listGloss, sortWords, wordsUnder
 } from '../src/lib/browse.ts';
 import { openLocal } from './local-db.ts';
 
@@ -22,6 +22,20 @@ test('the letter a word is filed under', () => {
 	assert.equal(letterOf('їжак'), 'ї');
 	assert.equal(letterOf('Ґанок'), 'ґ');
 	for (const word of ['QR-код', 'Paryž', '№', ')))', '-∅', '']) assert.equal(letterOf(word), null, word);
+});
+
+test('words that look alike are paired from their spellings', () => {
+	const pairs = (words: string[]) => kinByLook(words).map((pair) => pair.sort().join(' ')).sort();
+	// A verb and its -ся, a question word and its -сь, but not о and ось
+	assert.deepEqual(pairs(['вчити', 'вчитися', 'бачитись', 'бачити', 'що', 'щось', 'о', 'ось']),
+		['бачити бачитись', 'вчити вчитися', 'що щось']);
+	// One word in two spellings
+	assert.deepEqual(pairs(['усі', 'всі', 'іти', 'йти', 'в', 'у']), ['в у', 'всі усі', 'йти іти']);
+	// A letter changed, added or dropped, in words of four letters or more
+	assert.deepEqual(pairs(['вона', 'вони', 'знати', 'знайти', 'пити', 'піти', 'вода']),
+		['вода вона', 'вона вони', 'знайти знати', 'пити піти']);
+	// Short words are all a letter apart, and two letters apart is another word
+	assert.deepEqual(pairs(['та', 'то', 'ми', 'ви', 'він', 'вік', 'книга', 'книжка', 'слово', 'слава']), []);
 });
 
 test('words are sorted as a Ukrainian dictionary sorts them', () => {
@@ -136,6 +150,14 @@ test('the common words that are one word to a learner, or nearly', { skip }, asy
 	// A form of the other's entry, an alternative spelling, a form Wiktionary names
 	assert.ok(linked('люди', 'людина') && linked('її', 'вона') && linked('прошу', 'просити'));
 	assert.ok(linked('вже', 'уже') && linked('б', 'би') && linked('краще', 'добре'));
+	// The two verbs of an aspect pair, and neither is left out as the other's spelling
+	assert.ok(linked('вирішити', 'вирішувати') && linked('сказати', 'казати') && linked('робити', 'зробити'));
+	assert.ok(!minor.has('вирішити') && !minor.has('вирішувати'));
+	// Words answered one from the other: a look, a meaning, a synonym, an opposite
+	assert.ok(linked('вчити', 'вчитися') && linked('що', 'щось') && linked('всі', 'усі') && linked('вона', 'вони'));
+	assert.ok(linked('донька', 'дочка') && linked('авто', 'машина') && linked('великий', 'малий'));
+	// A word is not kept from the whole list: бити has the most kin, nine (2026-12-20)
+	assert.ok(Math.max(...[...kin.values()].map((others) => others.length)) <= 12);
 	// The rarer of two alternatives is not started as a new word; the commoner is
 	assert.ok(minor.has('уже') && !minor.has('вже'), [...minor].join(' '));
 	assert.ok(minor.has('із') && !minor.has('з'));

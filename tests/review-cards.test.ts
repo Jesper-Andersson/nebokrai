@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-	ASK_AFTER, KIN_DAYS, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span, type Related
+	ASK_AFTER, KIN_APART, KIN_DAYS, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span, type Related
 } from '../src/lib/review/cards.ts';
 import {
 	DEFAULT_SETTINGS, FIRST_TO_SAY, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
@@ -446,10 +446,30 @@ test('a new word waits while its kin settles, and the next word takes its place'
 test('a review does not follow its kin, when another is there to come between', () => {
 	const due = [reviewed('люди', [GOOD, GOOD]), reviewed('вода', [GOOD, GOOD])].map((c) => ({ ...c, due: T0 - DAY }));
 	const today = { learning: [], due, fresh: [] };
-	assert.equal(nextUp(today, T0, { after: 'людина', kin: related.kin })?.word, 'вода');
-	assert.equal(nextUp(today, T0, { after: 'хліб', kin: related.kin })?.word, 'люди');
+	assert.equal(nextUp(today, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { recent: ['хліб'], kin: related.kin })?.word, 'люди');
 	// The only card left comes all the same
-	assert.equal(nextUp({ ...today, due: due.slice(0, 1) }, T0, { after: 'людина', kin: related.kin })?.word, 'люди');
+	assert.equal(nextUp({ ...today, due: due.slice(0, 1) }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
+});
+
+test('kin stay half a round apart, not one card', () => {
+	const due = [reviewed('люди', [GOOD, GOOD]), reviewed('вода', [GOOD, GOOD])].map((c) => ({ ...c, due: T0 - DAY }));
+	const today = { learning: [], due, fresh: [] };
+	const since = (n: number) => ['людина', ...Array.from({ length: n }, (_, i) => `слово${i}`)];
+	// One card between them was a pair still: вирішувати, another word, вирішити
+	assert.equal(nextUp(today, T0, { recent: since(1), kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { recent: since(KIN_APART - 1), kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { recent: since(KIN_APART), kin: related.kin })?.word, 'люди');
+	// A new word waits for its kin's review to pass as well, while another new word is there
+	const fresh = { learning: [], due: [], fresh: ['люди', 'вода'] };
+	assert.equal(nextUp(fresh, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp({ ...fresh, fresh: ['люди'] }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
+	// A learning step keeps its minute: it lets one card between, and no more
+	const step = { ...reviewed('люди', [GOOD]), due: T0 - 1 };
+	const learning = { learning: [step], due: due.slice(1), fresh: [] };
+	assert.equal(nextUp(learning, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(learning, T0, { recent: ['людина', 'вода'], kin: related.kin })?.word, 'люди');
+	assert.equal(nextUp({ ...learning, due: [] }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
 });
 
 test('a beginner’s first deck opens with words to say, and holds the same words', () => {

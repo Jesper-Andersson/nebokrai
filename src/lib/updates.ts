@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-20-own-meanings',
+		date: '2026-12-20',
+		kind: 'new',
+		title: { en: 'Meanings for words readers looked for', uk: 'Значення слів, які шукали читачі' },
+		body: {
+			en: 'About 60 words with no meaning now have one, among them манівці, вечорниці and words from the Stories. A meaning Nebokrai wrote that no person has checked yet says so at the foot of its page.',
+			uk: 'Близько 60 слів без значення тепер його мають, серед них манівці, вечорниці й слова з «Оповідань». Значення, яке написав Небокрай і якого ще не перевірила людина, позначено внизу сторінки.'
+		}
+	},
+	{
 		id: '2026-12-20-first-words',
 		date: '2026-12-20',
 		kind: 'changed',

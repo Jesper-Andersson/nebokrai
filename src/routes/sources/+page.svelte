@@ -34,7 +34,9 @@
 			licence. The authors of each entry are listed in its Wiktionary page history.
 			About fifty common abbreviations that Wiktionary has no page for (<span lang="uk">км</span>,
 			<span lang="uk">англ.</span>, <span lang="uk">ЗМІ</span>) were written for Nebokrai and are
-			under the same licence; their pages name Nebokrai as the source. About 13,000 words that have
+			under the same licence; their pages name Nebokrai as the source. So do about 4,100 common words
+			Wiktionary has no page for yet, whose English meanings were written for Nebokrai; a page says
+			when no person has checked its meaning yet. About 13,000 words that have
 			no entry there yet are shown with the meanings Wiktionary gives them in the translation tables
 			of English words (<span lang="uk">шериф</span> under “sheriff”); their pages say so and link to
 			a search that lists those English pages.

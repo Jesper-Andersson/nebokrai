@@ -63,7 +63,11 @@
 	let vesumOnly = $derived('vesum_only' in entry && entry.vesum_only === true);
 	// Present when the query was an inflected form of this word. Empty when
 	// only VESUM knew that: it tells the word, not which of its forms.
-	let matched = $derived('matched_forms' in entry && entry.matched_forms ? groupMatched(entry.matched_forms) : null);
+	let matched = $derived(
+		'matched_forms' in entry && entry.matched_forms
+			? groupMatched(entry.matched_forms, 4, settings.lang === 'en' ? undefined : (tag) => tagLabel(m, settings.lang, tag))
+			: null
+	);
 
 	// The word that was searched for, when it led here without being one of
 	// this word's forms: a reflexive verb, a word on this word's head line, or
@@ -142,7 +146,7 @@
 			     to a line -->
 			<ol class="ui-senses">
 				{#each shown as gloss, i (i)}
-					<li>{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+					<li lang="en">{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}
@@ -369,8 +373,13 @@
 	   was cut short there: with a phone's text set larger, трáвма left room
 	   for "noun · fe" only. On a line of its own it wraps if it must. The rank
 	   (#233) is left to the word's page; the bars say enough here. The form
-	   found keeps to one line. */
-	@media (max-width: 600px) {
+	   found keeps to one line.
+
+	   In em (600px at the usual 16px), which a media query measures in the
+	   browser's own text size: with that set to 24px, the three columns stayed
+	   on an 820px tablet and the bookmark and the rank were printed over the
+	   meanings (2026-12). Such a reader now gets this layout up to 900px. */
+	@media (max-width: 37.5em) {
 		article {
 			grid-template-columns: minmax(0, 1fr) auto auto;
 			grid-template-areas:

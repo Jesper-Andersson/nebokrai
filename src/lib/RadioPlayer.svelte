@@ -18,7 +18,7 @@
 	import { KINDS, STATIONS } from '#lib/radio.ts';
 	import { applySetting, useSettings } from '#lib/settings.ts';
 	import Icon from './Icon.svelte';
-	import { useToasts } from './toasts.ts';
+	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
 	const settings = useSettings();
 	const radio = useRadio();
@@ -69,7 +69,7 @@
 		open = false;
 		show(false);
 		// Say where it went: the settings menu is not where one looks first
-		toaster.addToast({ data: { title: m.radio.hidden, undo: () => show(true) } });
+		toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.radio.hidden, undo: () => show(true) } });
 	}
 
 	// Where the button stands once it has been dragged: its middle, as shares
@@ -240,6 +240,7 @@
 			     the page is held still while the panel is open. With a mouse the
 			     page still scrolls under the open panel. -->
 			<Popover.Content
+				aria-label={m.radio.open}
 				class="ui-popover ui-radio"
 				side={below ? 'bottom' : 'top'}
 				align="end"

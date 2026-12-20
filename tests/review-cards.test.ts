@@ -8,7 +8,7 @@ import {
 	ASK_AFTER, KIN_DAYS, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span, type Related
 } from '../src/lib/review/cards.ts';
 import {
-	DEFAULT_SETTINGS, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
+	DEFAULT_SETTINGS, FIRST_TO_SAY, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
 	withStartDeck, wordsOfDeck
 } from '../src/lib/review/decks.ts';
 import {
@@ -450,4 +450,18 @@ test('a review does not follow its kin, when another is there to come between', 
 	assert.equal(nextUp(today, T0, { after: 'хліб', kin: related.kin })?.word, 'люди');
 	// The only card left comes all the same
 	assert.equal(nextUp({ ...today, due: due.slice(0, 1) }, T0, { after: 'людина', kin: related.kin })?.word, 'люди');
+});
+
+test('a beginner’s first deck opens with words to say, and holds the same words', () => {
+	const deck = ['я', 'не', 'ти', 'в', 'так', 'ні', 'дякую', 'привіт', 'що'];
+	const common = new Map([['common-500', deck]]);
+	const on = { decks: ['common-500'], paused: [] };
+	const met = newWords(on, [], [], common);
+	assert.deepEqual(met, ['привіт', 'дякую', 'так', 'ні', 'я', 'ти', 'що', 'не', 'в']);
+	assert.deepEqual([...met].sort(), [...deck].sort());
+	// Placed past the start by the test: the count's own order, from that word on
+	assert.deepEqual(newWords(on, [], [], common, 3), ['ти', 'в', 'так', 'ні', 'дякую', 'привіт', 'що']);
+	// Every word of the list is one spelling, written once
+	assert.equal(new Set(FIRST_TO_SAY).size, FIRST_TO_SAY.length);
+	assert.ok(FIRST_TO_SAY.every((word) => /^[а-яіїєґ']+$/.test(word)));
 });

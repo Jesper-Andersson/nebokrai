@@ -10,6 +10,7 @@
      the grammar line, a band saying there is no meaning yet, and the table
      at full width (option A, 2026-11-18). -->
 <script lang="ts">
+	import { withoutTree } from '#lib/etymology.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { mergeProps } from 'bits-ui';
 	import AddWord from '#lib/AddWord.svelte';
@@ -446,10 +447,10 @@
 							<details class="etymology">
 								<summary>
 									<h2 class="ui-label">{m.word.etymology}</h2>
-									<span class="hint">{etymologyHint(entry.etymology)}</span>
+									<span class="hint">{etymologyHint(withoutTree(entry.etymology))}</span>
 									<span class="chevron"><Icon name="chevron-right" size={16} /></span>
 								</summary>
-								<p>{entry.etymology}</p>
+								<p>{withoutTree(entry.etymology)}</p>
 							</details>
 						{/if}
 					</div>

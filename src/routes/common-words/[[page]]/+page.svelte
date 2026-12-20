@@ -52,7 +52,7 @@
 					<Headword text={entry.headword} size="sm" href={wordPath(entry.word)} />
 					<i>{parts(entry.pos)}</i>
 				</span>
-				<span class="gloss">{entry.gloss}</span>
+				<span class="gloss" lang="en">{entry.gloss}</span>
 			</li>
 		{/each}
 	</ol>

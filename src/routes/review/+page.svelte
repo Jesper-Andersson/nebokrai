@@ -1046,7 +1046,12 @@
 						<div class="back">
 							<p class="grammar">
 								<Grammar pos={info.pos} tags={info.tags} inline />
-								{#if info.ipa}<span class="ipa">{info.ipa}</span>{/if}
+								<!-- As on the word's own page, by the same two settings: Latin
+								     letters unless turned off, the phonetic alphabet only when
+								     asked for. The card showed [ja] to everyone, which an
+								     English reader says as "jah" -->
+								{#if settings.roman === 'on' && info.roman}<span class="roman">{info.roman}</span>{/if}
+								{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 							</p>
 							<ol class="glosses">
 								{#each glosses as gloss, i (i)}<li>{gloss}</li>{/each}
@@ -1054,7 +1059,7 @@
 							{#if info.example}
 								<p class="example">
 									<Sentence text={info.example.uk} own={new Set(info.recall?.forms ?? [plain(info.word)])} />
-									<span class="muted">{info.example.en}</span>
+									<span class="muted" lang="en">{info.example.en}</span>
 								</p>
 							{/if}
 							<a class="more" href={wordPath(info.word)}>{m.review.openWord}</a>
@@ -1088,7 +1093,7 @@
 					onclick={() => give(AGAIN)}
 					{@attach suggestion === 'again' && first}
 				>
-					<span class="when">{label(ahead.again - now)}</span>
+					<span class="when">{m.review.backIn(label(ahead.again - now))}</span>
 					<span class="what"><Icon name="arrow-left" size={16} />{m.review.again} <kbd class="ui-kbd">{keyLabel(keys.again)}</kbd></span>
 				</button>
 				<button
@@ -1098,7 +1103,7 @@
 					onclick={() => give(GOOD)}
 					{@attach suggestion === 'good' && first}
 				>
-					<span class="when">{label(ahead.good - now)}</span>
+					<span class="when">{m.review.backIn(label(ahead.good - now))}</span>
 					<span class="what">{m.review.good} <kbd class="ui-kbd">{keyLabel(keys.good)}</kbd><Icon name="arrow-right" size={16} /></span>
 				</button>
 			</div>
@@ -1141,7 +1146,7 @@
 	{:else if roundOver}
 		{@render roundEnd(`${m.review.doneToday(doneToday, left)} · ${m.review.aboutMinutes(dayMinutes)}`)}
 	{:else}
-		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.next(label(nextDue - now)) : '')}
+		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.nextAfterRound(label(nextDue - now)) : '')}
 	{/if}
 
 	<!-- What changes on the card, said to a screen reader: the word as a card
@@ -1155,7 +1160,7 @@
 		{#key shown}
 			{#if started && current && info && !typing}
 				{#if meeting}{m.review.newWord}{': '}{/if}<span lang="uk">{plain(info.headword)}</span
-				>{#if flipped || meeting}{': '}{glosses.join('; ')}{/if}
+				>{#if flipped || meeting}{': '}<span lang="en">{glosses.join('; ')}</span>{/if}
 			{:else if started && !current}
 				{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}
 				{#if roundOver}{' '}{m.review.doneToday(doneToday, left)}.{/if}
@@ -1197,6 +1202,9 @@
 					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
 				</button>
 			{:else}
+				<!-- A way on beside the way back: the round's end was the one page
+				     of the path that led nowhere but to the decks it came from -->
+				<a class="ui-btn" href="/learn">{m.nav.learn}</a>
 				<button type="button" class="ui-btn ui-btn-primary" onclick={stop} {@attach takeFocus}>{m.review.backToDecks}</button>
 			{/if}
 		</div>
@@ -1211,8 +1219,12 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Underlined: the colour alone is no sign to an eye that does not tell
+	   the blue from the grey around it */
 	.placement-note a {
 		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.page {
@@ -1510,6 +1522,25 @@
 		background: var(--accent-ink);
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
 			center / contain no-repeat;
+	}
+
+	/* Windows' high-contrast colours paint over the fill that said "ticked"
+	   (app.css, at the end): the box takes the system's colours for it */
+	@media (forced-colors: active) {
+		.decks input {
+			forced-color-adjust: none;
+			border-color: ButtonText;
+			background: Canvas;
+		}
+
+		.decks input:checked {
+			border-color: Highlight;
+			background: Highlight;
+		}
+
+		.decks input:checked::after {
+			background: HighlightText;
+		}
 	}
 
 	.decks input:focus-visible {

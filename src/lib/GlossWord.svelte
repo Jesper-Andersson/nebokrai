@@ -103,7 +103,7 @@
 	><Popover.Trigger class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
 		>{text}</Popover.Trigger
 	><Popover.Portal>
-		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8}>
+		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8} aria-label={text}>
 			{#if main}
 				<p class="ui-gloss-head">
 					<b lang="uk"><Stressed text={main.headword} /></b>
@@ -123,7 +123,7 @@
 					</p>
 				{/if}
 				{#if main.meaning}
-					<p class="ui-gloss-meaning">{main.meaning}</p>
+					<p class="ui-gloss-meaning" lang="en">{main.meaning}</p>
 				{:else}
 					<p class="ui-gloss-muted">{main.kind ? m.card.kind[main.kind] : m.card.noEntry}</p>
 				{/if}
@@ -132,7 +132,7 @@
 						{m.word.gloss.also}
 						{#each others as other, i (i)}{#if i}{'; '}{/if}<b lang="uk"><Stressed text={other.headword} /></b>
 							<span class="ui-gloss-muted">{posLabel(m, other.pos).toLocaleLowerCase(settings.lang)}</span
-							>{#if other.meaning}: {other.meaning}{/if}{/each}
+							>{#if other.meaning}: <span lang="en">{other.meaning}</span>{/if}{/each}
 					</p>
 				{/if}
 				{#if !main.vesum_only}

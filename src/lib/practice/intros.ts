@@ -222,7 +222,7 @@ export const INTROS: readonly Intro[] = [
 	{
 		id: 'before-after',
 		level: 'A2',
-		levelNote: 'через: B1; після is not listed.',
+		levelNote: 'через: B1; після is not listed in the Standard.',
 		sources: [SOURCES['ul-prep'], SOURCES['ru16-4']],
 		title: 'Before, after and across',
 		pattern: 'після + genitive; перед + instrumental; через + accusative',
@@ -244,7 +244,7 @@ export const INTROS: readonly Intro[] = [
 	{
 		id: 'above-below',
 		level: 'A2',
-		levelNote: 'під + accusative of motion: B2; проти is not listed.',
+		levelNote: 'під + accusative of motion: B2; проти is not listed in the Standard.',
 		sources: [SOURCES['ru16-5'], SOURCES['ul-prep']],
 		title: 'Above, below and against',
 		pattern: 'над, під + instrumental; проти + genitive',
@@ -281,7 +281,7 @@ export const INTROS: readonly Intro[] = [
 	{
 		id: 'gov-gen',
 		level: 'B1',
-		levelNote: 'боятися, уникати and досягати are not listed.',
+		levelNote: 'боятися, уникати and досягати are not listed in the Standard.',
 		sources: [SOURCES['ru14-7']],
 		title: 'Fear, need, avoiding: the genitive',
 		pattern: 'verb + чого? кого?',

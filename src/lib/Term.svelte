@@ -45,7 +45,7 @@
 		tabindex={tabbable ? undefined : -1}
 		>{#if children}{@render children()}{:else}{term.name.toLocaleLowerCase(settings.lang)}{/if}</Popover.Trigger
 	><Popover.Portal>
-		<Popover.Content class="ui-popover ui-term-note" sideOffset={6} collisionPadding={8}>
+		<Popover.Content class="ui-popover ui-term-note" sideOffset={6} collisionPadding={8} aria-label={term.name}>
 			<p class="ui-term-name">
 				<b>{term.name}</b>
 				{#if HINTS[id]}<span lang="uk">{HINTS[id]}</span>{/if}

@@ -69,7 +69,7 @@
 		</Popover.Trigger>
 	{/if}
 	<Popover.Portal>
-		<Popover.Content class="ui-popover ui-lists" align="end" sideOffset={6} collisionPadding={8}>
+		<Popover.Content class="ui-popover ui-lists" align="end" sideOffset={6} collisionPadding={8} aria-label={m.lists.heading}>
 			<h2>{m.lists.heading}</h2>
 			{#if saved.lists.length}
 				<div class="ui-lists-chips">

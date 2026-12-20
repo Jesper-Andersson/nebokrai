@@ -6,12 +6,18 @@
 	import { SOURCE_URL } from '#lib/index.ts';
 	import { STATIONS } from '#lib/radio.ts';
 	import TextPage from '#lib/TextPage.svelte';
+	import { useSettings } from '#lib/settings.ts';
+
+	const settings = useSettings();
 </script>
 
 <TextPage
 	title="Sources and licences"
 	description="Where Nebokrai’s words, frequency ranks, example sentences and recordings come from, and the licence of each source."
 >
+	<!-- The page is the licences' own wording and stays in English; a reader
+	     who came by the Ukrainian footer's «Джерела» is told so -->
+	{#if settings.lang === 'uk'}<p class="only-english" lang="uk">Ця сторінка доступна лише англійською.</p>{/if}
 	<p class="lead">
 		Nebokrai is built from open data made by volunteers. Thank you to all of them.
 	</p>
@@ -196,6 +202,11 @@
 </TextPage>
 
 <style>
+	.only-english {
+		color: var(--muted);
+		font-size: var(--text-sm);
+	}
+
 	dt {
 		margin-top: 1rem;
 		font-weight: 700;

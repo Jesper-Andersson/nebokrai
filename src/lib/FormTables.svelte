@@ -47,6 +47,13 @@
 
 	const GENDERS = ['Masculine', 'Feminine', 'Neuter'];
 
+	// A verb with a present tense is imperfective, and its future is said two
+	// ways: in one word, which is what Wiktionary's table holds (роби́тиму),
+	// and in two (бу́ду роби́ти), which is the one heard more and the one a
+	// learner coming from another Slavic language looks for. Without a line
+	// about it the Future tab read as the whole of the future.
+	let twoWordFuture = $derived(Boolean(headword) && tables.some((table) => table.title === 'Present'));
+
 	// --- Covering the forms ---
 
 	let covered = $state(false);
@@ -67,11 +74,13 @@
 </script>
 
 <!-- A row's or column's name, and under it the Ukrainian hint when asked for -->
-{#snippet name(label: string, hinted: boolean)}
+<!-- A numeral's table brings the questions of its cases (скількох?): a noun's are not asked of it -->
+{#snippet name(label: string, hinted: boolean, asks?: Record<string, string>)}
 	{@const term = termOfLabel(label)}
+	{@const hint = asks ? asks[label] : term && HINTS[term]}
 	{#if term}<Term id={term}>{formLabel(m, label)}</Term>{:else}{formLabel(m, label)}{/if}
 	<!-- A no-break space keeps "на" with its question, so a narrow column breaks between the two -->
-	{#if hinted && term && HINTS[term]}<span class="hint" lang="uk">{HINTS[term].replaceAll('на ', 'на ')}</span>{/if}
+	{#if hinted && term && hint}<span class="hint" lang="uk">{hint.replaceAll('на ', 'на ')}</span>{/if}
 {/snippet}
 
 <!-- The forms of one cell: one to a line, each with the note that tells it from the others -->
@@ -143,12 +152,12 @@
 					     own header below still names the row to a screen reader. -->
 					{#if gendered}
 						<tr class="case" aria-hidden="true">
-							<th colspan={table.columns.length}>{@render name(row.label, true)}</th>
+							<th colspan={table.columns.length}>{@render name(row.label, true, table.asks)}</th>
 						</tr>
 					{/if}
 					<tr>
 						<!-- A verb's rows have their pronouns in the cells -->
-						<th scope="row">{@render name(row.label, !row.leads)}</th>
+						<th scope="row">{@render name(row.label, !row.leads, table.asks)}</th>
 						{#each row.cells as cell, c}
 							{@const key = cellKey(table.title, row.label, c)}
 							<td lang="uk">
@@ -176,10 +185,24 @@
 				{/each}
 			</tbody>
 		</table>
+		{#if table.title === 'Future' && twoWordFuture}
+			<p class="also">
+				{m.word.twoWordFuture}
+				<span lang="uk">бу́ду, бу́деш, бу́де, бу́демо, бу́дете, бу́дуть</span>{m.word.twoWordFutureThen}
+				<b lang="uk">бу́ду <Stressed text={headword} /></b>.
+			</p>
+		{/if}
 	</div>
 {/each}
 
 <style>
+	/* Under the Future table: the other way to say it */
+	.also {
+		margin: 0.6rem 0 0;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+	}
+
 	/* The switch that covers the forms, and beside it what to do and how far one has come */
 	.tools {
 		display: flex;

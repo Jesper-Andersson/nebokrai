@@ -39,6 +39,9 @@
 
 <TextPage title={m.intro.points} description={m.meta.grammarPoints}>
 	<p class="lead">{m.intro.pointsAbout}</p>
+	<!-- The names and patterns below are English in either language; the
+	     Ukrainian page says so before a reader meets them, as each point's own page does -->
+	{#if m.intro.englishOnly}<p class="about">{m.intro.englishOnly}</p>{/if}
 	<p class="jump">
 		{m.intro.jumpTo}
 		{#each shown as topic (topic.id)}<a href="#{topic.id}">{m.intro.topics[topic.id]}</a>{/each}
@@ -313,8 +316,26 @@
 			font-weight: 400;
 		}
 
+		/* Widths that count the padding in, and less of it: with 55% and the
+		   padding on top, the name and the level took 296 of a phone's 356px
+		   and left the example 60px, cut off mid-word («я чита…») under a
+		   heading that read "Exam" */
+		th,
+		td {
+			box-sizing: border-box;
+			padding-inline: 0.5rem;
+		}
+
 		thead th:first-child {
-			width: 55%;
+			width: 45%;
+		}
+
+		thead th.lv {
+			width: 4.1rem;
+		}
+
+		.example {
+			overflow-wrap: anywhere;
 		}
 
 		.chip .name {

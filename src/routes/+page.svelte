@@ -122,6 +122,16 @@
 		!answer.results.some((entry) => LATIN.has(entry.match)) &&
 		answer.results.some((entry) => entry.match === 'english' || entry.match === 'english_mention');
 
+	// The words of a search of several words that found nothing, to look up
+	// one at a time. The dictionary has words and set phrases, not sentences:
+	// «доброго дня» or a line pasted from a text found nothing at all, though
+	// each word of it is here, and the reader had to type them again one by
+	// one. Up to eight, as more is a paragraph and not a phrase.
+	const apart = (q: string) => {
+		const parts = [...new Set(q.split(/[^\p{L}\p{M}’'ʼ-]+/u).filter((part) => /\p{L}/u.test(part)))];
+		return parts.length > 1 && parts.length <= 8 ? parts : [];
+	};
+
 	// One query each way of searching: Ukrainian, Latin letters, English.
 	const examples = ['небокрай', 'kava', 'horizon', 'дякую'];
 
@@ -157,6 +167,29 @@
 	// key puts it away; with a mouse, Enter leaves the caret where it is.
 	function onInputKeydown(event: KeyboardEvent) {
 		if (event.key === 'Enter' && matchMedia('(pointer: coarse)').matches) input?.blur();
+		// Down from the box to the first word found. By Tab it is three stops
+		// away (Clear, the keyboard's button, then the word), and each card
+		// after it four more.
+		if (event.key === 'ArrowDown' && !event.altKey && !event.ctrlKey && !event.metaKey && words()[0]) {
+			event.preventDefault();
+			words()[0].focus();
+		}
+	}
+
+	// The words of the cards, one link each: what the arrow keys step through
+	let list: HTMLElement | undefined = $state();
+	const words = () => [...(list?.querySelectorAll<HTMLElement>('li a.headword') ?? [])];
+
+	function onListKeydown(event: KeyboardEvent) {
+		if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || event.altKey || event.ctrlKey || event.metaKey) return;
+		const all = words();
+		const at = all.indexOf(event.target as HTMLElement);
+		// Only from a card's word: an arrow inside a card's menu or field is its own
+		if (at < 0) return;
+		event.preventDefault();
+		if (event.key === 'ArrowDown') all[at + 1]?.focus();
+		else if (at) all[at - 1].focus();
+		else input?.focus();
 	}
 
 	// Replace the selection (or insert at the caret) and put the caret after it.
@@ -189,7 +222,7 @@
 		});
 </script>
 
-<PageMeta title={m.meta.homeTitle} description={m.meta.home} />
+<PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
 <div class="hero">
 	<!-- One phrase on two lines: the languages in print, and the last word in
@@ -252,6 +285,16 @@
 	</div>
 </div>
 
+<!-- What the search found, said to a screen reader: the cards arrive under
+     the box without a word otherwise. Always in the page, so that a change
+     in it is read. -->
+<p class="ui-sr-only" role="status">
+	{#if failed}{m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{found.results.length +
+			found.suggestions.length
+			? m.home.count(found.results.length + found.suggestions.length)
+			: m.home.noMatches(found.query)}{/if}
+</p>
+
 {#if !query.trim()}
 	{#if data.wordOfDay}
 		<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>
@@ -261,7 +304,8 @@
 {:else if failed}
 	<p class="note">{m.home.failed}</p>
 {:else if found}
-	<ul class="ui-page results">
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
 		{#each found.results as entry (key(entry))}
 			<li><WordCard {entry} /></li>
 		{/each}
@@ -291,6 +335,14 @@
 		{:else}
 			<li class="note">
 				{m.home.noMatches(found.query)}
+				{#if apart(found.query).length}
+					<span class="apart">
+						<span>{m.home.wordByWord}</span>
+						{#each apart(found.query) as part (part)}
+							<button type="button" class="ui-chip" onclick={() => fill(part)}>{part}</button>
+						{/each}
+					</span>
+				{/if}
 				{#if canAddWord(found.query)}
 					<!-- A word in Ukrainian letters: ask for it here. English words ask
 					     for the Ukrainian one; anything else (a sentence, digits) keeps
@@ -439,6 +491,16 @@
 		padding: 0 1rem;
 		color: var(--on-page);
 		text-align: center;
+	}
+
+	/* The words of a phrase that found nothing, each to look up by itself */
+	.apart {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--gap-inline);
+		margin-top: 0.75rem;
 	}
 
 	/* "Add «…»" on a line of its own under what was said */

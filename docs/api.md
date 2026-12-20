@@ -1153,6 +1153,7 @@ Response `200`:
       "pos": "noun",
       "tags": ["feminine", "inanimate"],
       "ipa": "[kɐˈɫɪnɐ]",
+      "roman": "kalýna",
       "audio_url": "https://upload.wikimedia.org/wikipedia/commons/…/Uk-калина.ogg",
       "example": { "uk": "…", "en": "…", "tatoeba_id": 123456, "adapted": false }
     }
@@ -1161,8 +1162,9 @@ Response `200`:
 ```
 
 The same words, in the same order and chosen by the same rules as
-`/api/words/summary`, with the entry's part of speech, grammar tags and IPA
-(`null` if it has none). `audio_url` is a recording on Wikimedia Commons, or
+`/api/words/summary`, with the entry's part of speech, grammar tags, IPA and
+its spelling in Latin letters with the stress marked (`roman`; each `null` if
+the entry has none). `audio_url` is a recording on Wikimedia Commons, or
 `null`; the review page plays it and no export uses it. `example` is the
 entry's first Tatoeba sentence, or `null`; credit it with a link to
 `https://tatoeba.org/sentences/show/<tatoeba_id>`, and say "adapted" beside it

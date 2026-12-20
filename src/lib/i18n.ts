@@ -447,6 +447,10 @@ const en = {
 		didYouMean: 'Did you mean:',
 		orDidYouMean: 'Or did you mean:',
 		noMatches: (q: string) => `No matches for “${q}”.`,
+		/** Before the words of a phrase that found nothing, each a button that searches it */
+		wordByWord: 'Look it up word by word:',
+		/** Said to a screen reader when a search's cards arrive */
+		count: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
 		reportMissing: 'Tell us this word is missing'
 	},
 	card: {
@@ -545,6 +549,9 @@ const en = {
 		/** Under the tables; the headword follows, then a full stop. */
 		stressMoves: 'Underlined letters carry the stress where it moves away from',
 		stressStays: 'The stress stays on the same syllable in every form.',
+		/** Under an imperfective verb's Future table; the forms of бути stand between the two, then the example */
+		twoWordFuture: 'The future is also said in two words, with',
+		twoWordFutureThen: ' before the dictionary form:',
 		synonyms: 'Synonyms',
 		antonyms: 'Antonyms',
 		/** The section of derived words and words of the same root */
@@ -646,7 +653,7 @@ const en = {
 			noun: { name: 'Noun', text: 'A word for a thing, a person, a place or an idea. A Ukrainian noun has a gender, and its ending changes with its role in the sentence.' },
 			verb: { name: 'Verb', text: 'A word for an action or a state. Its ending shows who acts and when.' },
 			adjective: { name: 'Adjective', text: 'A word that describes a noun. It takes the gender, number and case of the noun it describes.' },
-			adverb: { name: 'Adverb', text: 'A word that describes an action or a quality: how, when or where. It never changes its form.' },
+			adverb: { name: 'Adverb', text: 'A word that describes an action or a quality: how, when or where. It does not change for case, gender or number.' },
 			pronoun: { name: 'Pronoun', text: 'A word that stands in for a noun.' },
 			numeral: { name: 'Numeral', text: 'A number word. Numerals change by case, and the noun after one changes its form too.' },
 			preposition: { name: 'Preposition', text: 'A small word before a noun, such as in, on, with or for. Each preposition asks for a particular case of the noun after it.' },
@@ -657,10 +664,10 @@ const en = {
 			masculine: { name: 'Masculine', text: 'One of the three genders. A masculine noun is spoken of as він (he), and an adjective with it ends in -ий or -ій. Most masculine nouns end in a consonant.' },
 			feminine: { name: 'Feminine', text: 'One of the three genders. A feminine noun is spoken of as вона (she), and an adjective with it ends in -а or -я. Most feminine nouns end in -а or -я.' },
 			neuter: { name: 'Neuter', text: 'One of the three genders. A neuter noun is spoken of as воно (it), and an adjective with it ends in -е or -є. Most neuter nouns end in -о, -е or -я.' },
-			inanimate: { name: 'Inanimate', text: 'A thing, not a person or an animal. It matters in the accusative case, the form after “I see”: there a masculine noun, and any noun in the plural, keeps its dictionary form if it is a thing and takes the genitive form if it is a living being.' },
+			inanimate: { name: 'Inanimate', text: 'A thing, not a person or an animal. It matters in the accusative case, the form after “I see”: there a masculine noun, and any noun in the plural, has the same form as in the nominative if it is a thing and takes the genitive form if it is a living being.' },
 			animate: { name: 'Animate', text: 'A living being: a person or an animal. In the accusative case, the form after “I see”, a masculine animate noun and any animate noun in the plural take the genitive form.' },
 			person: { name: 'Person', text: 'A word for a human being. Grammar counts it as a living being: after “I see”, a masculine noun for a person and any such noun in the plural take the genitive form.' },
-			animal: { name: 'Animal', text: 'A word for an animal. Grammar counts it as a living being, like a person. In the plural, after “I see”, it usually takes the genitive form too, though some animals may keep the dictionary form.' },
+			animal: { name: 'Animal', text: 'A word for an animal. Grammar counts it as a living being, like a person. In the plural, after “I see”, it usually takes the genitive form too, though some animals may keep the nominative form.' },
 			'common-gender': { name: 'Common gender', text: 'A noun for a person that is masculine or feminine according to who is meant.' },
 			singular: { name: 'Singular', text: 'One of something.' },
 			plural: { name: 'Plural', text: 'More than one. When a noun’s own line says plural, the word exists only in the plural, like двері (a door) or гроші (money).' },
@@ -680,7 +687,7 @@ const en = {
 			conjugation: { name: 'Conjugation', text: 'How a verb changes its ending for the person, the number and the tense.' },
 			imperfective: { name: 'Imperfective', text: 'The verb shows the action as going on, repeated or habitual, without saying that it was finished. Most verbs come in a pair, one imperfective and one perfective.' },
 			perfective: { name: 'Perfective', text: 'The verb shows the action as a completed whole, done once and finished. A perfective verb has no present tense: its forms that look like the present mean the future.' },
-			infinitive: { name: 'Infinitive', text: 'The dictionary form of a verb, “to do”. It ends in -ти.' },
+			infinitive: { name: 'Infinitive', text: 'The dictionary form of a verb, “to do”. It ends in -ти, or in -тися for a verb with -ся.' },
 			'first-person': { name: '1st person', text: 'The one who speaks: я (I) and ми (we).' },
 			'second-person': { name: '2nd person', text: 'The one spoken to: ти (one person you know well) and ви (several people, or one person politely).' },
 			'third-person': { name: '3rd person', text: 'Someone or something else: він, вона, воно (he, she, it) and вони (they).' },
@@ -733,7 +740,7 @@ const en = {
 			title: 'How the flashcards work',
 			intro: 'Each card shows a Ukrainian word. Recall its meaning, show the answer, then say whether you knew it.',
 			sections: [
-				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back in ten minutes. A new word is shown with its meaning first, and asked a few cards later. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
+				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back within minutes. The time over each button says when. A new word is shown with its meaning first, and asked a few cards later. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
 				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner. Words learnt together are spread over nearby days, so that they do not all come back at once.'] },
 				{ heading: 'When many are waiting', body: ['They come in rounds of 20, the ones you most likely still remember first. New words wait while more than 50 cards are due. Every answer is kept, so you can stop at any time.'] },
 				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
@@ -937,6 +944,10 @@ const en = {
 		keepGoing: 'Keep going',
 		stopHere: 'Stop here',
 		next: (when: string) => `The next card is due in ${when}.`,
+		/** Over Again and Good: when the card returns. The bare "1 min" read as a time limit */
+		backIn: (when: string) => `back in ${when}`,
+		/** Under a finished day's last round: the wait is the method, not a closed door */
+		nextAfterRound: (when: string) => `That is every card for now. The first comes back in ${when}: meeting it again then is what makes it stay.`,
 		backToDecks: 'Back to the decks',
 		span: {
 			min: (n: number) => `${n} min`,
@@ -948,7 +959,7 @@ const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read Ukrainian Cyrillic. Choose the groups to practise.',
+		lead: 'Learn to read the Ukrainian letters, a few at a time. Start with the ones chosen, or choose other groups below.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
 		chosen: (n: number) => (n === 1 ? '1 letter chosen' : `${n} letters chosen`),
@@ -989,7 +1000,9 @@ const en = {
 			listen: 'Hear the letter',
 			close: 'Close'
 		},
-		options: 'How to practise',
+		/** Opens the choices folded away under Start; `soundIs` ends the line that says how they are set. */
+		options: 'Options',
+		soundIs: { on: 'with sound', off: 'no sound' },
 		answerLabel: 'Answer by',
 		answer: { choice: 'Selecting', type: 'Writing' },
 		directionLabel: 'You are shown',
@@ -1010,7 +1023,7 @@ const en = {
 		streak: 'In a row',
 		stop: 'Stop',
 		ask: {
-			letterChoice: 'Which Latin letters stand for it?',
+			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
 			signChoice: 'What is this sign?',
 			wordChoice: 'How is this word read?',
@@ -1019,6 +1032,8 @@ const en = {
 			writeType: 'Type the Ukrainian letter'
 		},
 		yourAnswer: 'Your answer',
+		/** Over the on-screen keyboard when the letter to type is ґ, which has no key of its own */
+		holdForG: 'On the keyboard below, hold Г down for Ґ.',
 		check: 'Check',
 		next: 'Next',
 		correct: 'Right',
@@ -1442,7 +1457,7 @@ const en = {
 		fromStart: 'Start from the beginning instead'
 	},
 	pageTitle: {
-		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different Grammar words explained',
+		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different grammar words explained',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
@@ -1505,6 +1520,8 @@ const en = {
 	},
 	meta: {
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
+		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
+		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories for learners, read aloud by Ukrainian speakers, with every word explained in English and the share of words you already know.',
@@ -1602,6 +1619,19 @@ const en = {
 		holdFor: (key: string, alt: string) => `${key} (hold for ${alt})`,
 		stress: 'Stress mark: adds or removes it on the vowel before the cursor',
 		physical: 'Type Ukrainian on your own keyboard'
+	},
+	// An address with nothing behind it, or a page that failed (routes/+error.svelte)
+	error: {
+		missingTitle: 'There is no page here',
+		failedTitle: 'Something went wrong',
+		description: 'This address has no page on Nebokrai.',
+		missing: 'The address may be mistyped, or the page may have moved.',
+		noWord: (word: string) => `The dictionary has no page for “${word}”. A search may find it under another spelling.`,
+		failed: 'The page could not be shown. Try again in a moment.',
+		searchFor: (word: string) => `Search for “${word}”`,
+		toDictionary: 'To the dictionary',
+		toLearn: 'To Learn',
+		report: 'If it keeps happening, tell us.'
 	},
 	report: {
 		title: 'Report an issue',
@@ -1779,11 +1809,11 @@ const uk: Messages = {
 		saved: 'Збережене',
 		skip: 'Перейти до вмісту'
 	},
-	support: { label: 'Підтримати Україну', hint: 'Куди зробити внесок: United24 та інші фонди, за тим, що вони роблять' },
+	support: { label: 'Підтримати Україну', hint: 'Кому допомогти: United24 та інші фонди, за напрямами роботи' },
 	appeal: {
 		label: 'Збір коштів',
 		picture: 'Volt 4 Victory: живлення для захисників України',
-		text: 'Шведський фонд Aurora Frontline Aid збирає 250 000 € на до 300 зарядних станцій для українських підрозділів на Харківському й Донецькому напрямках. Вони живлять Starlink, радіостанції й медичні холодильники.',
+		text: 'Шведський фонд Aurora Frontline Aid збирає 250 000 €, щоб придбати до 300 зарядних станцій для українських підрозділів на Харківському й Донецькому напрямках. Вони живлять Starlink, радіостанції й медичні холодильники.',
 		donate: 'Допомогти на auroraaid.eu',
 		with: 'Разом із Денисом Давидовим і Брендоном Мітчеллом',
 		close: 'Закрити на місяць'
@@ -1932,8 +1962,8 @@ const uk: Messages = {
 		background: 'Тло',
 		backgrounds: { plain: 'Однотонне', field: 'Поле', hills: 'Пагорби' },
 		font: 'Шрифт',
-		fonts: { serif: 'З засічками', sans: 'Без засічок' },
-		fontHint: '«З засічками» набирає заголовки, приклади речень і сторінки тексту шрифтом Zakon, новим національним шрифтом України!',
+		fonts: { serif: 'Із засічками', sans: 'Без засічок' },
+		fontHint: '«Із засічками» набирає заголовки, приклади речень і сторінки тексту шрифтом Zakon, новим національним шрифтом України!',
 		radio: 'Радіо',
 		radioHint: 'Кнопка в кутку, що вмикає українські радіостанції.',
 		roman: 'Латиницею',
@@ -2035,7 +2065,7 @@ const uk: Messages = {
 		first: { letters: { skip: 'Я вже вмію їх читати' } },
 		start: {
 			title: 'Вивчайте українську',
-			lead: 'З чого ви починаєте? Оберіть те, що про вас; змінити напрям можна будь-коли.',
+			lead: 'З чого ви починаєте? Оберіть те, що вам підходить; змінити напрям можна будь-коли.',
 			fresh: {
 				name: 'Я тільки починаю вчити українську',
 				text: (n) => `Спершу навчіться читати ${counted(n, 'літеру', 'літери', 'літер')}, а тоді знайомтеся з першими словами.`
@@ -2089,7 +2119,7 @@ const uk: Messages = {
 		commonTitle: '1000 найуживаніших українських слів',
 		commonLead: 'Слова, які трапляються найчастіше: спершу найуживаніші.',
 		commonSource: 'Підраховано за субтитрами до фільмів і серіалів, тому розмовна мова важить більше за книжну.',
-		commonMore: 'Шукаєте рідше слово?',
+		commonMore: 'Шукаєте менш уживане слово?',
 		commonAll: 'Перегляньте всі слова за літерами',
 		commonPages: 'Частини списку',
 		commonPagesEnd: 'Частини списку, унизу',
@@ -2120,6 +2150,8 @@ const uk: Messages = {
 		didYouMean: 'Можливо, ви мали на увазі:',
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
+		wordByWord: 'Шукати по одному слову:',
+		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},
 	card: {
@@ -2131,14 +2163,14 @@ const uk: Messages = {
 		genitive: 'р. в.',
 		noEntry: 'Українське слово, якого ще немає в словнику.',
 		kind: {
-			distorted: 'Ненормативне слово.',
+			distorted: 'Слово поза літературною нормою.',
 			'given-name': 'Ім’я, якого ще немає в словнику.',
 			patronymic: 'По батькові, якого ще немає в словнику.',
 			surname: 'Прізвище, якого ще немає в словнику.',
 			abbreviation: 'Скорочення, якого ще немає в словнику.'
 		},
 		through: {
-			nonstandard: '— ненормативне слово.',
+			nonstandard: '— слово поза літературною нормою.',
 			reflexive: '— зворотна форма (-ся) цього дієслова.',
 			alternative: '— інше написання цього слова.',
 			adverb: '— подано як прислівник від цього слова.',
@@ -2193,6 +2225,8 @@ const uk: Messages = {
 		moreMeanings: (n: number) => `Ще ${counted(n, 'значення', 'значення', 'значень')}`,
 		stressMoves: 'Підкреслено наголошені літери там, де наголос падає не так, як у слові',
 		stressStays: 'У всіх формах наголос падає на той самий склад.',
+		twoWordFuture: 'Майбутній час утворюють і двома словами:',
+		twoWordFutureThen: ' та інфінітив, наприклад',
 		synonyms: 'Синоніми',
 		antonyms: 'Антоніми',
 		family: 'Споріднені слова',
@@ -2224,7 +2258,7 @@ const uk: Messages = {
 		vesum: 'ВЕСУМ',
 		tableFrom: 'Таблиця:',
 		sayInstead: 'Кажіть натомість:',
-		rankTitle: (rank: string) => `${rank}-е місце серед найуживаніших українських слів`,
+		rankTitle: (rank: string) => `Місце ${rank} серед найуживаніших українських слів`,
 		unranked: 'Надто рідкісне для рейтингу',
 		report: 'Повідомити про помилку'
 	},
@@ -2316,7 +2350,7 @@ const uk: Messages = {
 			conjugation: { name: 'Дієвідмінювання', text: 'Зміна закінчень дієслова за особами, числами й часами.' },
 			imperfective: { name: 'Недоконаний вид', text: 'Дія як процес, повторювана чи звична, без вказівки на те, що її завершено. Більшість дієслів утворює пару: одне недоконаного виду, друге доконаного.' },
 			perfective: { name: 'Доконаний вид', text: 'Дія як завершене ціле: зроблена один раз і до кінця. Дієслово доконаного виду не має теперішнього часу: його форми, схожі на теперішній час, означають майбутнє.' },
-			infinitive: { name: 'Інфінітив', text: 'Словникова форма дієслова. Закінчується на -ти.' },
+			infinitive: { name: 'Інфінітив', text: 'Словникова форма дієслова. Закінчується на -ти, а в дієслів на -ся — на -тися.' },
 			'first-person': { name: '1-ша особа', text: 'Той, хто говорить: я і ми.' },
 			'second-person': { name: '2-га особа', text: 'Той, до кого говорять: ти (одна близька людина) і ви (кілька людей або ввічливо до однієї).' },
 			'third-person': { name: '3-тя особа', text: 'Хтось або щось інше: він, вона, воно і вони.' },
@@ -2365,7 +2399,7 @@ const uk: Messages = {
 			literary: 'книжне', poetic: 'поетичне', informal: 'неформальне', vulgar: 'вульгарне',
 			derogatory: 'зневажливе', pejorative: 'зневажливе', taboo: 'табуйоване', offensive: 'образливе', 'highly-offensive': 'вкрай образливе',
 			slur: 'образа', 'ethnic-slur': 'етнічна образа', 'religious-slur': 'релігійна образа',
-			proscribed: 'ненормативне', nonstandard: 'ненормативне', archaic: 'архаїчне', dialectal: 'діалектне',
+			proscribed: 'позанормативне', nonstandard: 'позанормативне', archaic: 'архаїчне', dialectal: 'діалектне',
 			Internet: 'інтернет-мова', endearing: 'пестливе', euphemistic: 'евфемізм', childish: 'дитяче',
 			sometimes: 'іноді', 'gender-neutral': 'гендерно нейтральне', humorous: 'жартівливе', ironic: 'іронічне',
 			neologism: 'неологізм', abbreviation: 'скорочення', literally: 'буквально', idiomatic: 'ідіома',
@@ -2382,10 +2416,10 @@ const uk: Messages = {
 			title: 'Як працюють картки',
 			intro: 'На кожній картці українське слово. Згадайте його значення, покажіть відповідь і скажіть, чи знали ви його.',
 			sections: [
-				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за десять хвилин. Нове слово спершу показується зі значенням, а перевіряється через кілька карток. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
+				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за кілька хвилин. Час над кожною кнопкою показує, коли саме. Нове слово спершу показується зі значенням, а перевіряється через кілька карток. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
 				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше. Слова, вивчені разом, розподіляються між сусідніми днями, щоб не повертатися всі одразу.'] },
 				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20, спершу ті, які ви найімовірніше ще пам’ятаєте. Поки на повторення чекає понад 50 карток, нові слова не з’являються. Кожна відповідь зберігається, тож зупинитися можна будь-коли.'] },
-				{ heading: 'Друкування відповіді', body: ['Добре знане слово перевіряється навпаки: ви бачите значення і друкуєте слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
+				{ heading: 'Введення відповіді', body: ['Добре знане слово перевіряється навпаки: ви бачите значення і вводите слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
 				{ heading: 'Колоди', body: ['Позначка біля колоди каже, звідки беруться нові слова. Розпочаті слова повертаються й далі, позначено колоду чи ні; щоб їх зупинити, призупиніть колоду в її меню.'] },
 				{ heading: 'Де зберігаються ваші повторення', body: ['У цьому браузері, а якщо ви ввійшли, то й у вашому обліковому записі.'] }
 			],
@@ -2532,8 +2566,8 @@ const uk: Messages = {
 		openWord: 'Відкрити у словнику',
 		recall: {
 			heading: 'Відповіді',
-			setting: 'Друкувати слова, які ви добре знаєте',
-			settingNote: 'Показується значення, а ви друкуєте українське слово, потім його форму в реченні.',
+			setting: 'Вводити слова, які ви добре знаєте',
+			settingNote: 'Показується значення, а ви вводите українське слово, потім його форму в реченні.',
 			inUkrainian: 'Українською:',
 			typeWord: 'Надрукуйте слово',
 			typeForm: 'Слово в тій формі, якої потребує речення',
@@ -2562,6 +2596,8 @@ const uk: Messages = {
 		keepGoing: 'Продовжити',
 		stopHere: 'Досить',
 		next: (when) => `Наступна картка через ${when}.`,
+		backIn: (when) => `через ${when}`,
+		nextAfterRound: (when) => `На зараз це всі картки. Перша повернеться через ${when}: саме повторення в цей час і закріплює слово.`,
 		backToDecks: 'Назад до колод',
 		span: {
 			min: (n) => `${n} хв`,
@@ -2572,7 +2608,7 @@ const uk: Messages = {
 		}
 	},
 	alphabet: {
-		lead: 'Навчіться читати українську кирилицю. Оберіть групи для вправ.',
+		lead: 'Навчіться читати українські літери, по кілька за раз. Почніть з уже обраних або оберіть інші групи нижче.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
 		chosen: (n) => `Обрано ${counted(n, 'літеру', 'літери', 'літер')}`,
@@ -2608,7 +2644,8 @@ const uk: Messages = {
 			listen: 'Послухати літеру',
 			close: 'Закрити'
 		},
-		options: 'Як тренуватися',
+		options: 'Налаштування вправи',
+		soundIs: { on: 'зі звуком', off: 'без звуку' },
 		answerLabel: 'Відповідь',
 		answer: { choice: 'Вибрати', type: 'Ввести' },
 		directionLabel: 'Показувати',
@@ -2626,7 +2663,7 @@ const uk: Messages = {
 		streak: 'Поспіль',
 		stop: 'Зупинити',
 		ask: {
-			letterChoice: 'Якими латинськими літерами її передають?',
+			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',
 			signChoice: 'Що це за знак?',
 			wordChoice: 'Як читається це слово?',
@@ -2635,6 +2672,7 @@ const uk: Messages = {
 			writeType: 'Наберіть українську літеру'
 		},
 		yourAnswer: 'Ваша відповідь',
+		holdForG: 'На клавіатурі внизу утримуйте Г, щоб набрати Ґ.',
 		check: 'Перевірити',
 		next: 'Далі',
 		correct: 'Правильно',
@@ -2657,7 +2695,7 @@ const uk: Messages = {
 		met: (n, total) => `Знайомі правила: ${n} з ${total}`,
 		kept: 'Ваш поступ зберігається разом із картками: у цьому браузері, а після входу — і в обліковому записі.',
 		weak: 'Слабкі місця',
-		weakTitle: 'Раунд із правил, які ви тримаєте найгірше',
+		weakTitle: 'Раунд із правил, які ви знаєте найгірше',
 		ofTotal: (n, total) => `${n} з ${total}`,
 		practiseLesson: (name) => `Тренувати: ${name}`,
 		ofNumber: { singular: 'однини', plural: 'множини' },
@@ -2711,7 +2749,7 @@ const uk: Messages = {
 			'locative:singular:у': 'Іменники чоловічого й середнього роду на к, г, х часто мають -у: на даху, у ліжку.',
 			...sameNote('locative:singular:', ['ці', 'зі', 'сі'], 'Перед -і к змінюється на ц, г — на з, х — на с: у вечірці, на дорозі.'),
 			'accusative:singular:':
-				'Знахідний збігається зі словниковою формою в неживих іменників чоловічого й середнього роду та в жіночого роду на -ь: на сніг, у місто, про смерть.',
+				'Знахідний збігається зі словниковою формою в іменників чоловічого й середнього роду, що називають неістот, та в жіночого роду на -ь: на сніг, у місто, про смерть.',
 			...sameNote('accusative:singular:', ['а', 'я'], 'Іменники чоловічого роду, що називають людей і тварин, у знахідному мають форму родового: батька, лікаря.'),
 			'genitive:plural:': 'Багато іменників жіночого й середнього роду в родовому множини не мають закінчення: змін, слів.'
 		},
@@ -2840,7 +2878,7 @@ const uk: Messages = {
 		suspended: (n) => `Також імпортувати ${counted(n, 'картку', 'картки', 'карток')}, призупинені в Anki. Вони стануть звичайними картками.`,
 		go: (n) => `Імпортувати ${counted(n, 'слово', 'слова', 'слів')}`,
 		going: 'Імпортую…',
-		full: (n) => `До збереженого вміщається щонайбільше 5000 слів: ${counted(n, 'слово', 'слова', 'слів')} з цих не вмістяться.`,
+		full: (n) => `До збереженого вміщається щонайбільше 5000 слів. Із цих не вміститься: ${n}.`,
 		missing: 'Слова, яких немає в словнику, надсилаються нам без вашого імені, щоб ми могли їх додати.',
 		download: (n) => `Завантажити неімпортовані (${n}) текстовим файлом`,
 		tabs: { label: 'Показати', all: 'Усі', none: 'Без відповідника', several: 'Кілька слів', suspended: 'Призупинені' },
@@ -2975,7 +3013,7 @@ const uk: Messages = {
 		startingNote: 'Нові слова оминають найуживаніші, які ви, за тестом на рівень, знаєте. Слова, які ви вже почали вчити, залишаються.'
 	},
 	placement: {
-		title: 'Знайдіть, звідки почати',
+		title: 'З’ясуйте, з чого почати',
 		lead: 'Ви побачите 80 слів, по одному. Скажіть, чи знаєте кожне. Деякі з них вигадані, тож відповідайте чесно. Потім буде кілька коротких запитань з граматики.',
 		note: 'Приблизно 5–7 хвилин. До ваших повторень нічого не додається: тест лише змінює, звідки починаються колоди й уроки.',
 		start: 'Почати',
@@ -2988,7 +3026,7 @@ const uk: Messages = {
 		grammarCount: (n, of) => `Запитання ${n} з ${of}`,
 		grammarLead: 'Тепер кілька запитань з граматики. Виберіть форму, яка пасує.',
 		know: 'Знаю',
-		notSure: 'Не впевнений',
+		notSure: 'Не знаю напевно',
 		stop: 'Зупинити',
 		scoring: 'Рахуємо результат…',
 		knowRange: (from, to) => `Ви, найпевніше, знаєте ${from}–${to} слів`,
@@ -2999,7 +3037,7 @@ const uk: Messages = {
 		goLearn: 'До навчання',
 		undo: 'Скасувати цей результат',
 		unreliableTitle: 'Цього разу не вдалося визначити рівень',
-		unreliableText: 'Ви позначили як відомі кілька вигаданих слів, тож результат був би для вас несправедливим. Нічого не змінилося.',
+		unreliableText: 'Ви позначили як відомі кілька вигаданих слів, тож результат був би неточним. Нічого не змінилося.',
 		fromStart: 'Почати з самого початку'
 	},
 	pageTitle: {
@@ -3049,13 +3087,14 @@ const uk: Messages = {
 	},
 	meta: {
 		homeTitle: 'Nebokrai: українсько-англійський словник з наголосами та відмінюванням',
+		searchTitle: (query: string) => `${query}: пошук · Nebokrai`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Nebokrai, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками для тих, хто вивчає мову: їх читають уголос україномовні читачі, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		readStory: (title, english, level) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; його читають уголос, а кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
-		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, звідки почати картки й уроки граматики.',
+		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, з чого почати картки й уроки граматики.',
 		extension: 'Безплатне розширення для Chrome, Firefox та Edge: двічі клацніть українське слово на будь-якій сторінці, щоб побачити його значення, наголос і форму та зберегти до своїх списків.',
 		privacy: 'Що Nebokrai зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
 		stats: 'Відвідування, пошуки й облікові записи Nebokrai, пораховані без файлів cookie. Лише для власника сайту.',
@@ -3074,7 +3113,7 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
-		practice: 'Вправляйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
+		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
 		updates: 'Що нового на Nebokrai: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
 		picture: 'Nebokrai, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
@@ -3139,6 +3178,18 @@ const uk: Messages = {
 		holdFor: (key: string, alt: string) => `${key} (утримуйте для ${alt})`,
 		stress: 'Наголос: ставить або знімає його на голосній перед курсором',
 		physical: 'Друкувати українською на своїй клавіатурі'
+	},
+	error: {
+		missingTitle: 'Такої сторінки немає',
+		failedTitle: 'Щось пішло не так',
+		description: 'За цією адресою на Nebokrai немає сторінки.',
+		missing: 'Можливо, в адресі помилка або сторінку перенесено.',
+		noWord: (word: string) => `У словнику немає сторінки для «${word}». Пошук може знайти це слово в іншому написанні.`,
+		failed: 'Не вдалося показати сторінку. Спробуйте ще раз за хвилину.',
+		searchFor: (word: string) => `Шукати «${word}»`,
+		toDictionary: 'До словника',
+		toLearn: 'До навчання',
+		report: 'Якщо це повторюється, напишіть нам.'
 	},
 	report: {
 		title: 'Повідомити про помилку',

@@ -296,7 +296,7 @@ def edits_apart(a, b):
 def is_form_of(entry):
     """True for pages that only say 'genitive singular of X'."""
     senses = entry.get("senses") or []
-    return bool(senses) and all("form_of" in s or "alt_of" in s for s in senses)
+    return bool(senses) and all("form_of" in s or "alt_of" in s or names_a_cell(s) for s in senses)
 
 
 # Tags that say a "form of" page names one cell of another word's table:
@@ -306,6 +306,33 @@ INFLECTION_TAGS = {"nominative", "genitive", "dative", "accusative", "instrument
                    "singular", "plural", "first-person", "second-person", "third-person",
                    "present", "past", "future", "imperative", "infinitive", "participle", "adverbial",
                    "short-form"}  # not "impersonal": немає is impersonal and no cell of a table
+
+
+# Words of such a gloss that are no tag of ours: "neuter nominative/ac/vocative
+# singular", "first-person plural synthetic future indicative imperfective".
+CELL_WORDS = INFLECTION_TAGS | {"ac", "masculine", "feminine", "neuter", "animate", "inanimate", "synthetic",
+                                "indicative", "imperfective", "perfective", "short"}
+CELL_GLOSS = re.compile(r"([a-z/ -]+) of [Ѐ-ӿ́'ʼ’ -]+(?: (?:m|f|n|pl|pf|impf))*(?: \([^()]*\))?")
+
+
+def names_a_cell(sense):
+    """True for a meaning that names one cell of another word's table where
+    Wiktionary's extract did not mark it "form_of".
+
+    The extract misses a gloss with a slash in it or a term it does not know:
+    "genitive/vocative singular of шлях", "short infinitive of мити", "first-
+    person plural synthetic future indicative imperfective of робити". 471
+    such pages were kept as words (2026-12), each with that line as its only
+    meaning, and the common ones stood above the real word in a search: дуже,
+    "neuter singular of дужий", shared the top of the page with дуже, "very".
+    Their spellings are found through the word's own table all the same.
+    """
+    glosses = sense.get("glosses") or []
+    found = CELL_GLOSS.fullmatch(glosses[0]) if len(glosses) == 1 else None
+    if not found:
+        return False
+    words = set(re.split(r"[ /]", found.group(1)))
+    return words <= CELL_WORDS and bool(words & INFLECTION_TAGS)
 
 
 def is_word_like(entry):
@@ -326,9 +353,9 @@ def is_word_like(entry):
         return False
     if any(f.get("source") in ("declension", "conjugation") for f in entry.get("forms") or []):
         return True
-    if entry.get("pos") == "verb" and any("form_of" in s for s in entry.get("senses") or []):
+    if entry.get("pos") == "verb" and any("form_of" in s or names_a_cell(s) for s in entry.get("senses") or []):
         return False  # немає, an alternative form of нема, is no such stray and is kept
-    return not any(INFLECTION_TAGS & set(s.get("tags") or []) for s in entry.get("senses") or [])
+    return not any(INFLECTION_TAGS & set(s.get("tags") or []) or names_a_cell(s) for s in entry.get("senses") or [])
 
 
 # "comparative degree of вели́кий (velýkyj)": the romanisation after the word

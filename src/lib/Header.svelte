@@ -326,6 +326,16 @@
 		color: var(--ink);
 	}
 
+	/* In Windows' high-contrast colours the tab's outline is every link's
+	   outline: the page you are on is underlined as well */
+	@media (forced-colors: active) {
+		nav a[aria-current='page'] {
+			text-decoration: underline;
+			text-decoration-thickness: 3px;
+			text-underline-offset: 5px;
+		}
+	}
+
 	/* The ribbon, in two pieces that stop at the tab's sides: a strip a
 	   window's width each way from the tab, and a mask that keeps the two
 	   pieces beside the tab and leaves the tab's own width open. It is cut
@@ -633,7 +643,11 @@
 			justify-content: center;
 			height: 2.3rem;
 			padding: 0 0.3rem;
-			font-size: clamp(0.6rem, 2.9vw, var(--text-xs));
+			/* 3.5vw: 12.6px on a 360px phone and 13.65px on a 390px one, where
+			   2.9vw gave 10.4px and 11.3px, the smallest words on the page for
+			   the four links every visit starts from. The longest row, the
+			   Ukrainian one, still keeps 21px spare in each tab at 320px. */
+			font-size: clamp(0.6rem, 3.5vw, var(--text-sm));
 		}
 
 		nav a[aria-current='page'] {

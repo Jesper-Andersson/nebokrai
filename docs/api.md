@@ -60,7 +60,7 @@ Response `200`:
 | `word` | Plain spelling. Link to its Details page with `wordPath(word)` from `slug.ts`: `/word/kalyna`. |
 | `headword` | Spelling with the stress mark (U+0301 after the stressed vowel). About 6% of entries have no stress mark. |
 | `pos` | Part of speech: `noun`, `verb`, `adj`, `adv`, `name`, `pron`, `num`, `prep`, `conj`, `particle`, `intj`, `phrase`, and a few rare ones. |
-| `tags` | Grammar labels for the word itself: gender and animacy for nouns, aspect for verbs. Can be empty. |
+| `tags` | Grammar labels for the word itself: gender and animacy for nouns, aspect for verbs. Can be empty. One tag is not grammar: `unchecked` marks a meaning Nebokrai wrote that no person has read yet (спі́лий, "ripe"). |
 | `head_forms` | Key forms to show beside the headword: genitive for nouns, the aspect partner for verbs, comparative for adjectives. Zero to about seven. |
 | `glosses` | English meanings, most important first. One to dozens. |
 | `freq_rank` | 1 = most common word. `null` = too rare to rank. |

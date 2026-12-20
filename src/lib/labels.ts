@@ -30,5 +30,15 @@ export function orderedTags(tags: string[]): string[] {
 		const i = TAG_ORDER.indexOf(tag);
 		return i < 0 ? TAG_ORDER.length : i;
 	};
-	return [...tags].sort((a, b) => place(a) - place(b));
+	return grammarTags(tags).sort((a, b) => place(a) - place(b));
+}
+
+// The entry tag on a meaning Nebokrai wrote that no person has checked yet
+// (UNCHECKED in data/import_wiktionary.py, from own-meanings.tsv). It says
+// nothing about the word's grammar: the word page puts it in words instead.
+export const UNCHECKED = 'unchecked';
+
+/** An entry's tags as grammar: without UNCHECKED. */
+export function grammarTags(tags: string[]): string[] {
+	return tags.filter((tag) => tag !== UNCHECKED);
 }

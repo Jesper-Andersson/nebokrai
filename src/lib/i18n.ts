@@ -571,7 +571,9 @@ const en = {
 		from: 'From',
 		wiktionary: 'Wiktionary',
 		// An entry written for this dictionary, not taken from Wiktionary: the abbreviations км, англ.
-		ownEntry: 'Nebokrai',
+		ownEntry: 'Nebokrai’s own writing',
+		// After ownEntry, for a meaning no person has read yet (own-meanings.tsv's checked column)
+		unchecked: 'not yet checked by a person',
 		// An entry made from the translation tables of English pages: шериф, under "sheriff"
 		wiktionaryTables: 'Wiktionary translation tables',
 		fromTranslations:
@@ -2244,6 +2246,7 @@ const uk: Messages = {
 		from: 'Джерело:',
 		wiktionary: 'Вікісловник',
 		ownEntry: 'Небокрай',
+		unchecked: 'ще не перевірено людиною',
 		wiktionaryTables: 'таблиці перекладів Вікісловника',
 		fromTranslations:
 			'У Вікісловнику ще немає статті про це слово. Ці значення взято з таблиць перекладів в англійських статтях, тож деяких може бракувати.',

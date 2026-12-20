@@ -2104,6 +2104,22 @@
 		list-style: none;
 	}
 
+	/* Several meanings are a list: its numbers in a column of their own and the
+	   lines beginning together, the whole of it in the card's middle. Centred
+	   line by line, each number wandered with the length of its meaning and a
+	   meaning's second line stood under its number. */
+	.glosses:has(li + li) {
+		max-width: 100%;
+		padding-left: 1.6em;
+		list-style-position: outside;
+		text-align: left;
+	}
+
+	.glosses:has(li + li) li::marker {
+		color: var(--muted);
+		font-weight: 400;
+	}
+
 	/* A short rule over it, as the one under the word: the meaning ends here */
 	.example {
 		display: grid;

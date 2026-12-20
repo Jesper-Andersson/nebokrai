@@ -28,7 +28,9 @@
 		unknown?: boolean[];
 	} = $props();
 
-	let parts = $derived(tokens(text));
+	// Tatoeba has sentences with a space before the last mark ("дочкою ."), and
+	// on a narrow card the full stop then stood alone on a line of its own
+	let parts = $derived(tokens(text.replace(/\s+(?=[.,!?…;:](?:\s|$))/g, '')));
 	/** The place of each word among the sentence's words, for `unknown`. */
 	let wordAt = $derived.by(() => {
 		let n = 0;

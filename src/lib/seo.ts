@@ -9,6 +9,7 @@ import {
 } from './browse.ts';
 import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
+import { GROUP_IDS, groupPath } from './phrases.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import type { Db } from './search/db.ts';
 import { wordPath } from './search/slug.ts';
@@ -67,6 +68,8 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/resources', '/support', '/about', '/sources', '/privacy',
 	'/words', '/updates', '/placement',
+	// The first phrases, a page for each group
+	...GROUP_IDS.map(groupPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
 	// The browser extension's page, once a store has it

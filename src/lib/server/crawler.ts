@@ -16,7 +16,7 @@ import { rateKey } from './request.ts';
 
 /**
  * The addresses that read the dictionary on every request. Other pages read
- * nothing or are cached whole (/common-words, /learn), and the signed-in
+ * nothing or are cached whole (/common-words, /phrases, /learn), and the signed-in
  * features are a visitor's own. /api/report has a limit of its own.
  * /word/kalyna/__data.json is the same page fetched by the app, and counts.
  */

@@ -3,8 +3,10 @@
 
      A newcomer, who has reviewed nothing and taken no placement test, is
      asked where they start from: three answers, each a whole row that leads
-     where that learner should begin (the letters, the first words, the
-     placement test).
+     where that learner should begin. The first two begin with the first
+     phrases (/phrases, the owner's pick, 2026-12-21), to be heard and said
+     before anything is asked, and go on from there to the letters or the first
+     words; the third is the placement test.
 
      The dashboard: a narrow rail for what is about the learner (the week
      and the last fortnight's reviews), and a wide column for what to do.
@@ -47,6 +49,7 @@
 	import { dayKey } from '#lib/review/days.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
+	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { textsRead } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -67,6 +70,9 @@
 	/** The whole dashboard was asked for while today's list would do. */
 	const EVERYTHING_KEY = 'learn-everything';
 	let everything = $state(false);
+	/** The groups of first phrases practised already, and those to practise again today. */
+	let phrases = $state.raw<Progress>({});
+	let phrasesDue = $derived(dueGroups(phrases, dayNumber(now)));
 
 	onMount(() => {
 		void review.load();
@@ -76,6 +82,7 @@
 		try {
 			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 			everything = localStorage.getItem(EVERYTHING_KEY) === '1';
+			phrases = parseProgress(localStorage.getItem(PROGRESS_KEY));
 		} catch {
 			// Storage blocked: the path stays away, and can be shown for this visit
 		}
@@ -183,7 +190,13 @@
 		if (decks) review.change(decks);
 	}
 
-	/** The second answer: the letters are read already, so straight to the first words. */
+	/** The first phrases not practised yet, and once all have been, `then`. */
+	const phrasesFirst = (then: string) => {
+		const group = nextGroup(phrases);
+		return group ? groupPath(group) : then;
+	};
+
+	/** The second answer: the letters are read already, so the first words come after the phrases. */
 	function readsCyrillic() {
 		alphabet.skip();
 		follow(true);
@@ -209,6 +222,20 @@
 	{/if}
 {/snippet}
 
+<!-- First phrases practised on an earlier day, to be practised again today -->
+{#snippet phrasesAgain()}
+	{#if phrasesDue.length}
+		<a class="choice again" href={groupPath(phrasesDue[0])}>
+			<span class="mark" aria-hidden="true"><Icon name="speaker" size={22} /></span>
+			<span class="choice-text">
+				<b>{m.phrases.remind}</b>
+				<span>{phrasesDue.map((id) => m.phrases.group[id]).join(' · ')}</span>
+			</span>
+			<Icon name="arrow-right" size={22} />
+		</a>
+	{/if}
+{/snippet}
+
 <!-- One answer to "where are you starting from?": the whole row is the link -->
 {#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list', onclick?: () => void)}
 	<li>
@@ -228,6 +255,7 @@
 <div class={['ui-page page', { waiting: !ready, newcomer: !started || calm }]}>
 	{#if !started}
 		<div class="main start">
+			{@render phrasesAgain()}
 			<div>
 				<h1 class="title">{m.learn.start.title}</h1>
 				<p class="lead">{m.learn.start.lead}</p>
@@ -235,8 +263,8 @@
 			<ul class="choices">
 				<!-- Each answer turns the path on before the link is followed: the learner said where they start -->
 				{@render choice(
-					'/alphabet', m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
-				{@render choice('/review?start', m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
+					phrasesFirst('/alphabet'), m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
+				{@render choice(phrasesFirst('/review?start'), m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
 				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list', () => follow(true))}
 			</ul>
 			<p class="browse">
@@ -253,6 +281,7 @@
 		<div class="main calm">
 			<h1 class="ui-sr-only">{m.pageTitle.learn}</h1>
 			<GoalCard {now} {ready} />
+			{@render phrasesAgain()}
 			<PathCard {now} {ready} {offered} {texts} letters={pathLetters} title={m.learn.today.title}>
 				<TodayCard
 					{met} known={letters.known} total={ALPHABET.length}
@@ -282,6 +311,7 @@
 		</aside>
 
 		<div class="main">
+			{@render phrasesAgain()}
 			{#if following}
 				<div class="path-slot">
 					<PathCard {now} {ready} {offered} {texts} letters={pathLetters}
@@ -576,6 +606,7 @@
 			order: -3;
 		}
 
+		.again,
 		.path-slot,
 		.vocab-slot,
 		.grammar-slot {
@@ -594,6 +625,8 @@
 			order: 2;
 		}
 
+		.start .again,
+		.calm .again,
 		.start .kept,
 		.calm .kept {
 			order: 0;

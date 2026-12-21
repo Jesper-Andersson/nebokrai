@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-21-first-phrases',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Hear and say your first phrases', uk: 'Слухайте й повторюйте перші фрази' },
+		body: {
+			en: 'New to Ukrainian? Start with 39 phrases in five groups: listen first, then practise when you are ready. Each group comes back on a few later days, with a reminder on Learn.',
+			uk: 'Лише починаєте? Ось 39 фраз у п’яти групах: спершу слухайте, а тоді тренуйте кожну групу, коли будете готові. Згодом кожна кілька разів повернеться, а сторінка навчання нагадає.'
+		},
+		href: '/phrases'
+	},
+	{
 		id: '2026-12-21-stories-count',
 		date: '2026-12-21',
 		kind: 'new',

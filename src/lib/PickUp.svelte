@@ -6,12 +6,16 @@
        Grammar           3 rules to practise    Practise →
        Saved words       34 words               Open →
 
+     and above them, on a day when first phrases practised earlier are to be
+     practised again (phrases.ts), a line for those.
+
      For someone who has been here before: a line is shown once its part has
      been begun. A newcomer, as /learn counts one (learn/start.ts isNewcomer),
-     gets the three ways in that /learn asks them to choose between, in the
-     same lines (user, 2026-12-21):
+     gets the ways in, in the same lines (user, 2026-12-21): the first phrases,
+     which ask nothing, then the three that /learn leads to:
 
        New here? Start with
+       First phrases     Hello, thank you and more           Listen →
        The alphabet      The 33 letters and how they sound   Start →
        First words       The 500 commonest, as flashcards    Learn →
        Placement test    Know some already? Find your level  Take it →
@@ -30,9 +34,11 @@
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { FOLLOW_KEY, isNewcomer } from '#lib/learn/start.ts';
+	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
 	import { isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
 	import { reviewWords, withStartDeck } from '#lib/review/decks.ts';
+	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -45,9 +51,17 @@
 	// Set in the browser only: the server knows of no card, and a time of its
 	// own would not match the browser's
 	let now = $state(0);
+	let phrases = $state.raw<Progress>({});
 	onMount(() => {
 		now = Date.now();
+		try {
+			phrases = parseProgress(localStorage.getItem(PROGRESS_KEY));
+		} catch {
+			// Storage blocked: no phrases were practised as far as anyone can tell
+		}
 	});
+
+	let phrasesDue = $derived(now ? dueGroups(phrases, dayNumber(now)) : []);
 
 	let keys = $derived([...review.cards.keys()]);
 	let wordsBegun = $derived(keys.some((key) => !isPointKey(key)));
@@ -63,14 +77,16 @@
 	let rulesDue = $derived(rules.filter((key) => (review.cards.get(key)?.due ?? Infinity) <= now).length);
 	let savedCount = $derived(saved.ready ? saved.items.length : 0);
 
-	let shown = $derived(now > 0 && (wordsBegun || rules.length > 0 || savedCount > 0));
-	let newcomer = $derived(now > 0 && !shown && isNewcomer({
+	let begun = $derived(wordsBegun || rules.length > 0 || savedCount > 0);
+	let newcomer = $derived(now > 0 && !begun && isNewcomer({
 		words: wordsBegun,
 		rules: rules.length > 0,
 		placed: (review.progress.placement?.results.length ?? 0) > 0,
 		reviewDays: review.days,
 		letterDays: review.letterDays
 	}));
+	/** A newcomer with phrases to practise again keeps the ways in, and the first of them says so. */
+	let shown = $derived(now > 0 && !newcomer && (begun || phrasesDue.length > 0));
 
 	/** As /learn's follow(true): the levelled path is wanted, so /learn leads with it from now on. */
 	function follow() {
@@ -100,6 +116,14 @@
 	}
 </script>
 
+{#snippet phrasesAgain()}
+	<a href={groupPath(phrasesDue[0])}>
+		<b>{m.home.start.phrases}</b>
+		<span class="waits">{m.phrases.groupsDue(phrasesDue.length)}</span>
+		<span class="go">{m.learn.action.rulesGo} <Icon name="arrow-right" size={16} /></span>
+	</a>
+{/snippet}
+
 {#if shown}
 	<section class="ui-page" aria-labelledby="pick-up">
 		<h2 class="ui-label" id="pick-up">{m.home.pickUp}</h2>
@@ -107,6 +131,7 @@
 		     where it goes. Only "Review →" was a link until 2026-11-16, a small
 		     thing to hit at the far end of a wide line. -->
 		<ul>
+			{#if phrasesDue.length}<li>{@render phrasesAgain()}</li>{/if}
 			{#if wordsBegun}
 				<li>
 					<a href="/review">
@@ -140,6 +165,17 @@
 	<section class="ui-page" aria-labelledby="start-here">
 		<h2 class="ui-label" id="start-here">{m.home.newHere}</h2>
 		<ul>
+			<li>
+				{#if phrasesDue.length}
+					{@render phrasesAgain()}
+				{:else}
+					<a href={groupPath(nextGroup(phrases) ?? 'hello')} onclick={follow}>
+						<b>{m.home.start.phrases}</b>
+						<span class="waits">{m.home.start.phrasesText}</span>
+						<span class="go">{m.home.start.phrasesGo} <Icon name="arrow-right" size={16} /></span>
+					</a>
+				{/if}
+			</li>
 			<li>
 				<a href="/alphabet" onclick={follow}>
 					<b>{m.home.start.letters}</b>

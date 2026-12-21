@@ -1,5 +1,5 @@
-<!-- The pages for looking things up, at the foot of /learn: the alphabet,
-     the common words, the grammar words and the stories, each a row with its
+<!-- The pages for looking things up, at the foot of /learn: the first
+     phrases, the alphabet, the common words, the grammar words and the stories, each a row with its
      mark, its name and what it holds, two to a line (user's pick in Figma,
      2026-11-18). The grammar points have a part of the page of their own
      above, so they are not here. The alphabet's mark is three letters. -->
@@ -7,6 +7,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { COMMON_WORDS } from '#lib/browse.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { PHRASE_COUNT } from '#lib/phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let {
@@ -33,6 +34,16 @@
 <section class="part" aria-labelledby="learn-reference">
 	<h2 id="learn-reference">{m.learn.reference}</h2>
 	<ul class="tiles">
+		<li>
+			<a class="tile" data-kind="cards" href="/phrases">
+				<span class="mark"><Icon name="speaker" size={22} /></span>
+				<span class="text">
+					<b>{m.learn.tile.phrases}</b>
+					<span class="note">{m.learn.tile.phrasesNote(PHRASE_COUNT)}</span>
+				</span>
+				<Icon name="arrow-right" size={16} />
+			</a>
+		</li>
 		<li>
 			<a class="tile" data-kind="alphabet" href="/alphabet">
 				<span class="mark letters" lang="uk" aria-hidden="true">АБВ</span>

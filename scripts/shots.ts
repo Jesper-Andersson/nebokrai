@@ -38,6 +38,7 @@ const PAGES = [
 	'/saved',
 	'/review',
 	'/alphabet',
+	'/phrases',
 	'/grammar',
 	'/common-words',
 	'/about',

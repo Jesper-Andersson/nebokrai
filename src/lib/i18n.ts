@@ -3,6 +3,7 @@
 // named and explained here in both languages (`grammar`); a tag with no name
 // here is shown as it is stored.
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
+import type { GroupId } from './phrases.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
 import type { Level, TopicId } from './practice/intros.ts';
 import type { Lang } from './settings.ts';
@@ -360,6 +361,8 @@ const en = {
 		state: { new: 'Not started', weak: 'Needs practice', learning: 'Learning', known: 'Known' },
 		/** The tiles of the pages for reading, at the foot. */
 		tile: {
+			phrases: 'First phrases',
+			phrasesNote: (n: number) => `${n} phrases to hear and say`,
 			alphabet: 'Alphabet (Cyrillic)',
 			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
 			common: 'Common vocabulary',
@@ -380,9 +383,9 @@ const en = {
 			lead: 'Where are you starting from? Pick the line that fits you; you can change course at any time.',
 			fresh: {
 				name: 'I’m new to Ukrainian',
-				text: (n: number) => `Learn to read the ${n} letters first, then meet your first words.`
+				text: (n: number) => `Hear and say your first phrases, then learn to read the ${n} letters.`
 			},
-			reads: { name: 'I can read Cyrillic', text: 'Skip the letters and start on the 500 commonest words.' },
+			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 commonest words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
 			/** "Just looking around? Try flashcards, a grammar round or a story read aloud." */
 			browse: 'Just looking around? Try',
@@ -469,6 +472,9 @@ const en = {
 		/** For a newcomer in place of "Pick up where you left off": /learn's three ways in (PickUp.svelte) */
 		newHere: 'New here? Start with',
 		start: {
+			phrases: 'First phrases',
+			phrasesText: 'Hello, thank you and more, to hear and say',
+			phrasesGo: 'Listen',
 			letters: 'The alphabet',
 			lettersText: (n: number) => `The ${n} letters and how they sound`,
 			lettersGo: 'Start',
@@ -1005,6 +1011,44 @@ const en = {
 			y: (n: number) => `${n} y`
 		}
 	},
+	/** The first phrases (/phrases): a list to listen to, then one round of practice. The phrases are in phrases.ts. */
+	phrases: {
+		/** Over the group's name: "First phrases · 1 of 5" */
+		place: (n: number, total: number) => `First phrases · ${n} of ${total}`,
+		group: {
+			hello: 'Hello and goodbye',
+			thanks: 'Thanks and sorry',
+			'yes-no': 'Yes, no and how are you',
+			meeting: 'Meeting people',
+			'out-and-about': 'Out and about, and wishes'
+		} as Record<GroupId, string>,
+		lead: 'Listen to each one, wait a moment, then say it aloud. Practise them when you are ready.',
+		playAll: 'Play all',
+		stopAll: 'Stop',
+		practise: (n: number) => `Practise these ${n}`,
+		/** Under the list, when a phrase of the group has no recording. */
+		voice: 'Phrases without a recording are read by your browser’s Ukrainian voice, if it has one.',
+		groups: 'All the phrases',
+		/** Read after a group's name that has been practised, where others see a tick. */
+		practised: 'practised',
+		/** Under the groups: the way on. */
+		onward: 'Ready for more?',
+		letters: 'Learn the letters',
+		words: 'Learn your first words',
+		/** In a round */
+		ask: 'What does this mean?',
+		back: 'Back to the list',
+		score: (right: number, total: number) => `${right} of ${total} right the first time.`,
+		next: (group: string) => `Next: ${group}`,
+		/** Coming back to a group on a later day */
+		again: 'Time to practise these again. See what you remember before you listen.',
+		dueMark: 'practise again',
+		returns: (days: number) =>
+			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn and search pages.`,
+		finished: 'That was the last repeat. Come back to these whenever you like.',
+		remind: 'Practise your first phrases again',
+		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; its tile is coloured in once you know it.',
@@ -1539,6 +1583,7 @@ const en = {
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
+		phrases: 'First phrases',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar points'
 	},
@@ -1646,6 +1691,7 @@ const en = {
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the commonest Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
+		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
 		updates: 'What is new on Nebokrai: the features added and the things changed, by date, newest first, each with a link to where it can be seen.',
@@ -2169,6 +2215,8 @@ const uk: Messages = {
 		column: { after: 'Після', verb: 'Дієслово', takes: 'Відмінок', means: 'Значення', example: 'Приклад', state: 'Стан' },
 		state: { new: 'Не розпочато', weak: 'Потребує практики', learning: 'Вивчається', known: 'Засвоєно' },
 		tile: {
+			phrases: 'Перші фрази',
+			phrasesNote: (n) => `${counted(n, 'фраза', 'фрази', 'фраз')}, щоб слухати й повторювати`,
 			alphabet: 'Абетка (кирилиця)',
 			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
 			common: 'Найуживаніші слова',
@@ -2183,9 +2231,9 @@ const uk: Messages = {
 			lead: 'З чого ви починаєте? Оберіть те, що вам підходить; змінити напрям можна будь-коли.',
 			fresh: {
 				name: 'Я тільки починаю вчити українську',
-				text: (n) => `Спершу навчіться читати ${counted(n, 'літеру', 'літери', 'літер')}, а тоді знайомтеся з першими словами.`
+				text: (n) => `Послухайте й повторіть перші фрази, а тоді навчіться читати ${counted(n, 'літеру', 'літери', 'літер')}.`
 			},
-			reads: { name: 'Я вмію читати кирилицю', text: 'Пропустіть літери й почніть із 500 найуживаніших слів.' },
+			reads: { name: 'Я вмію читати кирилицю', text: 'Почніть із перших фраз, а тоді беріться до 500 найуживаніших слів.' },
 			knows: { name: 'Я вже трохи знаю українську', text: 'Короткий тест на рівень підкаже, з чого вам почати.' },
 			browse: 'Просто роззираєтеся? Спробуйте',
 			flashcards: 'картки',
@@ -2262,6 +2310,9 @@ const uk: Messages = {
 		savedGo: 'Відкрити',
 		newHere: 'Уперше тут? Почніть із',
 		start: {
+			phrases: 'Перші фрази',
+			phrasesText: '«Привіт», «дякую» та інші: слухайте й повторюйте',
+			phrasesGo: 'Слухати',
 			letters: 'Абетка',
 			lettersText: (n) => `${counted(n, 'літера', 'літери', 'літер')} і як вони звучать`,
 			lettersGo: 'Почати',
@@ -2741,6 +2792,37 @@ const uk: Messages = {
 			y: (n) => `${n} р`
 		}
 	},
+	phrases: {
+		place: (n, total) => `Перші фрази · ${n} з ${total}`,
+		group: {
+			hello: 'Вітання й прощання',
+			thanks: 'Подяка й вибачення',
+			'yes-no': '«Так», «ні» та «як справи?»',
+			meeting: 'Знайомство',
+			'out-and-about': 'У місті та побажання'
+		},
+		lead: 'Послухайте фразу, трохи зачекайте й повторіть її вголос. Коли будете готові, потренуйтеся.',
+		playAll: 'Прослухати всі',
+		stopAll: 'Зупинити',
+		practise: (n) => `Тренувати ${counted(n, 'фразу', 'фрази', 'фраз')}`,
+		voice: 'Фрази без запису читає український голос вашого браузера, якщо він є.',
+		groups: 'Усі фрази',
+		practised: 'потреновано',
+		onward: 'Готові йти далі?',
+		letters: 'Вивчити літери',
+		words: 'Вивчити перші слова',
+		ask: 'Що це означає?',
+		back: 'Назад до списку',
+		score: (right, total) => `З першого разу правильно: ${right} з ${total}.`,
+		next: (group) => `Далі: ${group}`,
+		again: 'Час потренувати ці фрази ще раз. Перш ніж слухати, перевірте, що ви пам’ятаєте.',
+		dueMark: 'потренувати ще раз',
+		returns: (days) =>
+			`Потренуйте ці фрази знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання та на сторінці пошуку.`,
+		finished: 'Це було останнє повторення. Повертайтеся до цих фраз, коли захочете.',
+		remind: 'Потренуйте перші фрази ще раз',
+		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} для повторення`
+	},
 	alphabet: {
 		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
 		onward: 'Уже знаєте літери?',
@@ -3193,6 +3275,7 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
+		phrases: 'Перші фрази',
 		'grammar/points': 'Граматичні теми'
 	},
 	read: {
@@ -3273,6 +3356,7 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
+		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
 		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',

@@ -253,14 +253,10 @@ b[lang='uk'] {
 	--accent-soft: #e4edfb;
 	--link-hover: #0d3f7a;
 	--gold: #d9b755;
-	/* The flag's two colours, as in the logo: what is chosen and what goes on
-	   in a round of grammar practice. `--flag` is the yellow, as a fill, and
-	   `--flag-ink` the blue, for what is written or drawn on it (a tick, a
-	   switch's knob, "Start"); `--flag-line` is an edge or a word that still
-	   shows on the page (the pure yellow all but vanishes on white);
-	   `--flag-soft` tints a card. */
-	--flag: #ffd500;
-	--flag-ink: #005bbb;
+	/* The flag's yellow, toned down: `--flag-line` is an edge or a word that
+	   shows on the page (the pure yellow all but vanishes on white), as the
+	   gap in a practice sentence; `--flag-soft` is the fill that goes with it.
+	   Buttons are the accent: yellow ones with blue letters looked bad. */
 	--flag-line: #a37a00;
 	--flag-soft: #fff5c7;
 	/* A letter of the alphabet chart: known, being learnt, and the edge of both.
@@ -319,8 +315,6 @@ b[lang='uk'] {
 	--accent-soft: #1b2a44;
 	--link-hover: #b5cff7;
 	--gold: #e4cb81;
-	--flag: #ffd500;
-	--flag-ink: #005bbb;
 	--flag-line: #ffd500;
 	--flag-soft: #2f2808;
 	--known: #304b78;
@@ -367,8 +361,6 @@ b[lang='uk'] {
 		--accent-soft: #1b2a44;
 		--link-hover: #b5cff7;
 		--gold: #e4cb81;
-		--flag: #ffd500;
-		--flag-ink: #005bbb;
 		--flag-line: #ffd500;
 		--flag-soft: #2f2808;
 		--known: #304b78;
@@ -420,8 +412,6 @@ b[lang='uk'] {
 	--accent-soft: #d0d3d6;
 	--link-hover: #1a3157;
 	--gold: #a9811f;
-	--flag: #ffd21a;
-	--flag-ink: #005bbb;
 	--flag-line: #8a6400;
 	--flag-soft: #f3dc8e;
 	--known: #a9bdd3;

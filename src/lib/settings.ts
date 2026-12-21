@@ -56,10 +56,11 @@ export interface Settings {
 	closed: string;
 	/**
 	 * Not a choice either: 'on' once this browser has pressed a blurred
-	 * translation. Until then each blurred line says "Show the English" in
-	 * words (Translation.svelte): on a phone, where no pointer rests on it to
-	 * raise the tooltip, the blur alone looked like a fault. A cookie, so the
-	 * words are left out of the page the server sends to someone who knows.
+	 * translation. Until then the first blurred line of a page says "Show the
+	 * English" in words (Translation.svelte): on a phone, where no pointer
+	 * rests on it to raise the tooltip, the blur alone looked like a fault. A
+	 * cookie, so the words are left out of the page the server sends to someone
+	 * who knows.
 	 */
 	revealed: OnOff;
 }

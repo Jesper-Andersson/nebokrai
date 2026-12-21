@@ -150,6 +150,8 @@ test('the order of an ambiguous query', { skip }, async () => {
 	// A later meaning counts as rarer, but not so much that чоловік loses "husband"
 	assert.deepEqual(await first('very'), ['дуже']);
 	assert.deepEqual(await first('husband'), ['чоловік']);
+	// "male cat" and "female cat" are each "cat"
+	assert.deepEqual(await first('cat', 2), ['кіт', 'кішка']);
 	// Found only through a vulgar or derogatory meaning: after every plain result
 	const guy = (await search(db, 'guy', { vesum })).map((r) => r.word);
 	assert.ok(guy.indexOf('хуй') === -1 || guy.indexOf('хуй') > guy.indexOf('хлопець'));

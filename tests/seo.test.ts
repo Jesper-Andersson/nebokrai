@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
 import { wordSlug } from '../src/lib/search/slug.ts';
-import { wordDetails, wordDetailsBySlug } from '../src/lib/search/word.ts';
+import { formAtSlug, wordDetails, wordDetailsBySlug } from '../src/lib/search/word.ts';
 import { sitemap, wordDescription, wordTitle } from '../src/lib/seo.ts';
 import { openLocal } from './local-db.ts';
 
@@ -93,4 +93,15 @@ test('robots.txt points at the sitemap and keeps crawlers off the API', () => {
 	assert.match(robots, /^Sitemap: https:\/\/nebokrai\.app\/sitemap\.xml$/m);
 	assert.match(robots, /^Disallow: \/api\/$/m);
 	assert.doesNotMatch(robots, /^Disallow: \/(word)?$/m);
+});
+
+test('an address that is a form of a word, not a word', { skip: !hasDb }, async () => {
+	const db = openLocal('nebokrai.db');
+	// /word/kotom, typed as котом, goes on to кіт
+	assert.deepEqual(await formAtSlug(db, 'kotom'), { form: 'котом', words: ['кіт'] });
+	// води is a form of вода́ and of води́ти: the search shows both
+	const vody = await formAtSlug(db, 'vody');
+	assert.equal(vody?.form, 'води');
+	assert.deepEqual([...(vody?.words ?? [])].sort(), ['вода', 'водити']);
+	assert.equal(await formAtSlug(db, 'zzzz'), null);
 });

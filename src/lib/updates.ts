@@ -53,6 +53,26 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-copy-unstressed',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Copy Ukrainian without the stress marks', uk: 'Копіюйте українські слова без наголосів' },
+		body: {
+			en: 'Words and sentences copied off a page leave their stress marks behind, so they can be pasted into a message or another search as Ukrainian is written.',
+			uk: 'Слова й речення, скопійовані зі сторінки, втрачають знаки наголосу, тож їх можна вставити в повідомлення чи інший пошук так, як пишуть українською.'
+		}
+	},
+	{
+		id: '2026-12-21-search-forms',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Find кіт for “cat”, and a word by any of its forms', uk: 'Знаходьте «кіт» за словом cat, а слово — за будь-якою формою' },
+		body: {
+			en: 'A word Wiktionary gives as “male cat” or “female guest” now comes first for “cat” and “guest”, and an address such as /word/котом goes on to кіт.',
+			uk: 'Слово, яке Вікісловник подає як «male cat» чи «female guest», тепер іде першим на запит cat чи guest, а адреса на зразок /word/котом веде до слова «кіт».'
+		}
+	},
+	{
 		id: '2026-12-21-why-no-meaning',
 		date: '2026-12-21',
 		kind: 'new',

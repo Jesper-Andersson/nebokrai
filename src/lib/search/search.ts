@@ -117,8 +117,13 @@ function exactParts(gloss: string): [string, boolean][] {
 		const items = segment.split(',').map((p) => p.trim());
 		const listed = !PLACING.test(segment) &&
 			items.every((p) => (p.startsWith('to ') ? p.slice(3) : p).split(/\s+/).filter(Boolean).length <= 4);
-		(listed ? items : items.slice(0, 1)).forEach((p, i) =>
-			found.push([p.toLowerCase().replace(/[.…!?]+$/, '').trim(), i === 0]));
+		(listed ? items : items.slice(0, 1)).forEach((p, i) => {
+			const part = p.toLowerCase().replace(/[.…!?]+$/, '').trim();
+			// "male cat" is "cat" as well, and first
+			const sexless = part.replace(/^(?:fe)?male\s+/, '');
+			if (sexless !== part) found.push([sexless, i === 0]);
+			found.push([part, i === 0]);
+		});
 	}
 	return found;
 }

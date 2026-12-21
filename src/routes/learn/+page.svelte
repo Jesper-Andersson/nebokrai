@@ -158,8 +158,12 @@
 	// --- Today's short list, while the letters are being learnt ---
 
 	let wordCards = $derived([...review.cards.values()].filter((card) => !isPointKey(card.word)));
+	// A test that placed the learner at the very start, as one who knew none of
+	// its words, moved nothing: they keep today's short list, not a page of
+	// noughts (2026-12-21)
+	let placedAhead = $derived(placed && (review.start > 1 || review.placedLessons.size > 0));
 	const todayFor = (all: boolean) => started && path !== null && showsToday({
-		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed, choice: pathChoice, everything: all
+		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed: placedAhead, choice: pathChoice, everything: all
 	});
 	let calm = $derived(todayFor(everything));
 	/** The whole page stands where the list could: a way back to it. */

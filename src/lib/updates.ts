@@ -53,6 +53,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-first-day',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'A gentler first day of learning', uk: 'Лагідніший перший день навчання' },
+		body: {
+			en: 'The placement test can end early for someone who knows no words yet, and Learn no longer greets a first day with noughts.',
+			uk: 'Тест на рівень можна завершити раніше, якщо слова ще незнайомі, а «Навчання» більше не вітає першого дня нулями.'
+		},
+		href: '/learn'
+	},
+	{
 		id: '2026-12-21-russian-words',
 		date: '2026-12-21',
 		kind: 'new',

@@ -289,7 +289,7 @@
 				{m.alphabet.start}
 			</button>
 			<span class="muted count">
-				{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
+				{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready && knownAmong(alphabet.progress, ALL)}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
 			</span>
 		</div>
 		<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained.

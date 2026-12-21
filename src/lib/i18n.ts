@@ -312,6 +312,8 @@ const en = {
 		reference: 'Look things up',
 		/** After the large figure of words known: "9 of 3,051 words known". */
 		wordsKnown: (total: string) => `of ${total} words known`,
+		/** In place of a large 0 before the line above, for one who knows none yet */
+		noWordsKnown: (total: string) => `None of the ${total} words known yet`,
 		learning: (n: number) => `${n} learning`,
 		/**
 		 * Under the words known: the share of everyday speech they make up
@@ -337,7 +339,7 @@ const en = {
 		/** The tiles of the pages for reading, at the foot. */
 		tile: {
 			alphabet: 'Alphabet (Cyrillic)',
-			letters: (n: number, total: number) => `${n} of ${total} letters`,
+			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
 			common: 'Common vocabulary',
 			commonNote: (n: string) => `${n} words`,
 			grammar: 'Grammar syllabus',
@@ -378,7 +380,7 @@ const en = {
 		today: {
 			title: 'Today',
 			letters: 'Next letters',
-			met: (n: number, total: number) => `${n} of ${total} letters met`,
+			met: (n: number, total: number) => (n ? `${n} of ${total} letters met` : `${total} letters to meet`),
 			known: (n: number, total: number) => `${n} of ${total} letters known`,
 			firstWords: (n: number) => (n === 1 ? 'Your first word' : `Your first ${n} words`),
 			newWords: (n: number) => (n === 1 ? '1 new word' : `${n} new words`),
@@ -790,6 +792,8 @@ const en = {
 				n >= goal ? `This week: ${n === 1 ? '1 day' : `${n} days`}, goal of ${goal} met` : `This week: ${n} of ${goal} days`,
 			practised: 'Days practised',
 			thisMonth: 'practised this month',
+			/** In place of "0 days practised this month" */
+			noneThisMonth: 'No days practised yet this month',
 			set: 'Set a weekly goal',
 			settings: 'Goal settings'
 		},
@@ -1059,6 +1063,9 @@ const en = {
 		correct: 'Right',
 		incorrect: 'Not quite',
 		answerIs: 'The answer is',
+		/** After a wrong answer, beside "Not quite" */
+		youChose: (given: string) => `you chose “${given}”`,
+		youTyped: (given: string) => `you typed “${given}”`,
 		keys: 'Keys 1 to 4 choose an answer; Enter goes on.',
 		done: 'Round finished',
 		score: (right: number, total: number) => `${right} of ${total} right.`,
@@ -1448,7 +1455,7 @@ const en = {
 	/** The placement test (/placement, src/lib/placement.ts). */
 	placement: {
 		title: 'Find your starting point',
-		lead: 'You’ll see 80 words, one at a time. Say whether you know each. Some are made up, so answer honestly. Then a few short grammar questions.',
+		lead: 'You’ll see 80 words, one at a time. Say whether you know each. Some are made up, so answer honestly. Then grammar questions, which end early once they get too hard.',
 		note: 'About 5–7 minutes. Nothing is added to your reviews; it only moves where your decks and lessons start.',
 		start: 'Start',
 		notNow: 'Not now',
@@ -1459,16 +1466,22 @@ const en = {
 		/** Over the words, and over the grammar. */
 		wordCount: (n: number, of: number) => `Word ${n} of ${of}`,
 		grammarCount: (n: number, of: number) => `Question ${n} of ${of}`,
-		grammarLead: 'Now a few grammar questions. Choose the form that fits.',
+		grammarLead: 'Now the grammar. Choose the form that fits.',
 		know: 'I know it',
 		notSure: 'Not sure',
 		stop: 'Stop',
+		/** After fifteen words all answered "Not sure": ends the test, placed at the beginning */
+		knowNone: 'I don’t know these words yet: finish here',
 		scoring: 'Working out your result…',
 		/** The result: the size of the learner's vocabulary, as a range. */
 		knowRange: (from: string, to: string) => `You probably know ${from}–${to} words`,
-		knowFew: 'You are starting from the first words',
-		startsFrom: (n: string) => `Decks start from word ${n}`,
-		startsAtFirst: 'Decks start from the first word',
+		knowUnder: (to: string) => `You probably know fewer than ${to} words`,
+		/** The test reads only the commonest 5,000 words, so no more can be said */
+		knowOver: (from: string) => `You probably know more than ${from} words`,
+		knowFew: 'You are starting at the beginning',
+		/** Where new words in the flashcards begin, `n` being the commonest words skipped */
+		startsFrom: (n: string) => `New flashcards skip the ${n} commonest words`,
+		startsAtFirst: 'New flashcards start with the commonest words',
 		lessonsKnown: (n: number) => (n === 1 ? '1 lesson marked “Known from test”' : `${n} lessons marked “Known from test”`),
 		goLearn: 'Go to Learn',
 		undo: 'Undo this result',
@@ -2059,6 +2072,7 @@ const uk: Messages = {
 		grammar: 'Граматика',
 		reference: 'Довідка',
 		wordsKnown: (total) => `з ${total} слів засвоєно`,
+		noWordsKnown: (total) => `Із ${total} слів ще жодного не засвоєно`,
 		learning: (n) => `вивчається: ${n}`,
 		coverage: (percent) => `Ваші засвоєні слова охоплюють ~${percent}% повсякденної української`,
 		coverageLearning: (percent) => `+${percent}%, коли закріпляться слова, які ви вивчаєте`,
@@ -2075,7 +2089,7 @@ const uk: Messages = {
 		state: { new: 'Не розпочато', weak: 'Потребує практики', learning: 'Вивчається', known: 'Засвоєно' },
 		tile: {
 			alphabet: 'Абетка (кирилиця)',
-			letters: (n, total) => `${n} з ${total} літер`,
+			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
 			common: 'Найуживаніші слова',
 			commonNote: (n) => `${n} слів`,
 			grammar: 'Граматичні терміни',
@@ -2107,7 +2121,7 @@ const uk: Messages = {
 		today: {
 			title: 'Сьогодні',
 			letters: 'Наступні літери',
-			met: (n, total) => `переглянуто ${n} з ${total} літер`,
+			met: (n, total) => (n ? `переглянуто ${n} з ${total} літер` : `${counted(total, 'літера', 'літери', 'літер')} попереду`),
 			known: (n, total) => `вивчено ${n} з ${total} літер`,
 			firstWords: (n) => (n === 1 ? 'Ваше перше слово' : `Ваші перші ${counted(n, 'слово', 'слова', 'слів')}`),
 			newWords: (n) => counted(n, 'нове слово', 'нові слова', 'нових слів'),
@@ -2483,6 +2497,7 @@ const uk: Messages = {
 					: `Цього тижня: ${n} з ${counted(goal, 'дня', 'днів', 'днів')}`,
 			practised: 'Дні занять',
 			thisMonth: 'із заняттями цього місяця',
+			noneThisMonth: 'Цього місяця занять ще не було',
 			set: 'Поставити мету на тиждень',
 			settings: 'Налаштування мети'
 		},
@@ -2715,6 +2730,8 @@ const uk: Messages = {
 		correct: 'Правильно',
 		incorrect: 'Не зовсім',
 		answerIs: 'Правильна відповідь:',
+		youChose: (given) => `ви обрали «${given}»`,
+		youTyped: (given) => `ви ввели «${given}»`,
 		keys: 'Клавіші 1–4 обирають відповідь; Enter веде далі.',
 		done: 'Раунд завершено',
 		score: (right, total) => `Правильно: ${right} з ${total}.`,
@@ -3051,7 +3068,7 @@ const uk: Messages = {
 	},
 	placement: {
 		title: 'З’ясуйте, з чого почати',
-		lead: 'Ви побачите 80 слів, по одному. Скажіть, чи знаєте кожне. Деякі з них вигадані, тож відповідайте чесно. Потім буде кілька коротких запитань з граматики.',
+		lead: 'Ви побачите 80 слів, по одному. Скажіть, чи знаєте кожне. Деякі з них вигадані, тож відповідайте чесно. Потім будуть запитання з граматики; коли стане надто складно, вони закінчаться раніше.',
 		note: 'Приблизно 5–7 хвилин. До ваших повторень нічого не додається: тест лише змінює, звідки починаються колоди й уроки.',
 		start: 'Почати',
 		notNow: 'Не зараз',
@@ -3061,15 +3078,18 @@ const uk: Messages = {
 		retry: 'Спробувати ще раз',
 		wordCount: (n, of) => `Слово ${n} з ${of}`,
 		grammarCount: (n, of) => `Запитання ${n} з ${of}`,
-		grammarLead: 'Тепер кілька запитань з граматики. Виберіть форму, яка пасує.',
+		grammarLead: 'Тепер граматика. Виберіть форму, яка пасує.',
 		know: 'Знаю',
 		notSure: 'Не знаю напевно',
 		stop: 'Зупинити',
+		knowNone: 'Я ще не знаю цих слів: завершити',
 		scoring: 'Рахуємо результат…',
 		knowRange: (from, to) => `Ви, найпевніше, знаєте ${from}–${to} слів`,
-		knowFew: 'Ви починаєте з перших слів',
-		startsFrom: (n) => `Колоди починаються зі слова ${n}`,
-		startsAtFirst: 'Колоди починаються з першого слова',
+		knowUnder: (to) => `Ви, найпевніше, знаєте менше ніж ${to} слів`,
+		knowOver: (from) => `Ви, найпевніше, знаєте понад ${from} слів`,
+		knowFew: 'Ви починаєте з самого початку',
+		startsFrom: (n) => `Нові картки пропустять ${n} найуживаніших слів`,
+		startsAtFirst: 'Нові картки почнуться з найуживаніших слів',
 		lessonsKnown: (n) => `${counted(n, 'урок позначено', 'уроки позначено', 'уроків позначено')} «Відомо з тесту»`,
 		goLearn: 'До навчання',
 		undo: 'Скасувати цей результат',

@@ -53,6 +53,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-lesson-names',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Grammar lessons named in Ukrainian', uk: 'Уроки граматики названо українською' },
+		body: {
+			en: 'In the Ukrainian interface every grammar lesson has a Ukrainian name, on its page and in every list; the explanations stay in English.',
+			uk: 'В українському інтерфейсі кожен урок граматики має українську назву на своїй сторінці й у всіх списках; пояснення лишаються англійською.'
+		},
+		href: '/grammar'
+	},
+	{
 		id: '2026-12-21-sources-in-ukrainian',
 		date: '2026-12-21',
 		kind: 'changed',

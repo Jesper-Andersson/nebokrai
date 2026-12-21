@@ -226,7 +226,7 @@
 			{#if toRead.length}
 				<p class="read">
 					{m.intro.readMissed}
-					{#each toRead as id, i (id)}{#if i}{' · '}{/if}<a href={introPath(id)}>{lessonName(id)}</a>{/each}
+					{#each toRead as id, i (id)}{#if i}{' · '}{/if}<a href={introPath(id)}>{lessonName(id, settings.lang)}</a>{/each}
 				</p>
 			{/if}
 		{:else}

@@ -25,10 +25,10 @@
 	 * and a numeral to their groups of points. Shown under the word's note.
 	 */
 	let pointsFor = $derived((id: string): { href: string; text: string }[] => {
-		if ((CASES as string[]).includes(id)) return lessonsWithCase(id).map((lesson) => ({ href: introPath(lesson), text: lessonName(lesson) }));
+		if ((CASES as string[]).includes(id)) return lessonsWithCase(id).map((lesson) => ({ href: introPath(lesson), text: lessonName(lesson, settings.lang) }));
 		if (id === 'conjugation') return [{ href: introPath(PRESENT_TENSE), text: m.grammar.presentExplained }];
 		if (id === 'preposition') return [{ href: `${POINTS_PATH}#prepositions`, text: m.intro.topics.prepositions }];
-		if (id === 'numeral') return [{ href: introPath('numbers'), text: lessonName('numbers') }];
+		if (id === 'numeral') return [{ href: introPath('numbers'), text: lessonName('numbers', settings.lang) }];
 		return [];
 	});
 

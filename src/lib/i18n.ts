@@ -1555,6 +1555,8 @@ const en = {
 	meta: {
 		/** The site's name, after each page's title: "Learn Ukrainian · Nebokrai" */
 		site: 'Nebokrai',
+		/** Which language these messages are, for text written outside them (lesson titles) */
+		lang: 'en' as 'en' | 'uk',
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
@@ -3149,6 +3151,7 @@ const uk: Messages = {
 	},
 	meta: {
 		site: 'Небокрай',
+		lang: 'uk',
 		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
 		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',

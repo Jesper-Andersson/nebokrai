@@ -176,7 +176,7 @@
 		<div class="ui-card rows">
 			{#each group.rows as lesson (lesson.id)}
 				{@const isOpen = lesson.id === open?.id}
-				{@const name = lessonName(lesson.id)}
+				{@const name = lessonName(lesson.id, settings.lang)}
 				<div class="row" class:open={isOpen}>
 					<div class="head">
 						<button

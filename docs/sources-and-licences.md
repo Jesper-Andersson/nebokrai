@@ -20,7 +20,10 @@ Nebokrai is built from open data made by volunteers. Thank you to all of them.
 Each word page links to its Wiktionary entry, where the authors are listed in
 the page history. About fifty common abbreviations that Wiktionary has no page
 for (км, англ., ЗМІ) were written for Nebokrai and are under the same licence;
-their pages name Nebokrai as the source. About 13,000 words that have no
+their pages name Nebokrai as the source. So do about 4,100 common words that
+Wiktionary has no page for yet, with English meanings written for Nebokrai
+(`data/own-meanings.tsv`); a page says when no person has checked its meaning
+yet. Nothing of VESUM's is in that file: VESUM only helped choose the words. About 13,000 words that have no
 entry there yet are shown with the meanings Wiktionary gives them in the
 translation tables of English words (шериф under "sheriff"); their pages say so
 and link to a search that lists those English pages.
@@ -224,7 +227,7 @@ nothing from VESUM is put in the form or stored with the suggestion.
 | Entries from English Wiktionary's translation tables (marked `source = 'wiktionary-translations'`) | CC BY-SA 4.0 | As for Wiktionary | Sources page; a note above the meanings and a "Wiktionary translation tables" link on each such word page |
 | Entries from Ukrainian Wiktionary's translation tables (marked `source = 'ukwiktionary'`): the title, its stress and part of speech, and the English translations | CC BY-SA 4.0 | Credit, link to the licence, share-alike | Sources page; a note above the meanings and a "Ukrainian Wiktionary" link to the page on each such word page. Its Ukrainian definitions are not used: many follow the 11-volume academic dictionary (СУМ-11) word for word, and whether they may be copied under CC BY-SA is not clear |
 | Nebokrai's list of non-standard words and what to say instead (`data/nonstandard.tsv`) | CC BY-SA 4.0 | Ours to license; written by hand, never copied from VESUM's list | Sources page |
-| Nebokrai's own entries (`data/abbreviations.tsv`, marked `source = 'nebokrai'`) | CC BY-SA 4.0 | Ours to license; kept under Wiktionary's licence so the dictionary stays one dataset | Sources page; "From Nebokrai" on each such word page |
+| Nebokrai's own entries (`data/abbreviations.tsv` and `data/own-meanings.tsv`, marked `source = 'nebokrai'`) | CC BY-SA 4.0 | Ours to license; kept under Wiktionary's licence so the dictionary stays one dataset | Sources page; "From Nebokrai's own writing" on each such word page, with "not yet checked by a person" until someone has |
 | Wikimedia Commons audio | per file, mostly CC BY-SA or public domain | Credit the author of each file | Link to the file's Commons page beside the play button |
 | The letters' recordings on the alphabet page (32 files by Tabrus, Wikimedia Commons, 2023) | CC BY-SA 4.0 | Credit the author, link to the licence, say what was changed, share the changed files under the same licence | The line under the letters on `/alphabet` (author, licence, "cut down to the letter and cleaned of noise"); each letter's original on Commons beside its play button; Sources page. The files are `static/audio/letters/*.mp3`, made with their list (`src/lib/alphabet/recordings.ts`) by `data/letter_recordings.py`, and are CC BY-SA 4.0 themselves |
 | Tatoeba | CC BY 2.0 FR | Credit the author of each sentence; say if changed | Link each sentence to `tatoeba.org/sentences/show/<id>` (`tatoeba_id` is stored); a sentence corrected by `data/tatoeba-corrections.tsv` is credited "Tatoeba #id, adapted" |

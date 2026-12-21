@@ -1,7 +1,8 @@
 # English meanings for common Ukrainian words that Wiktionary has no page for, written for Nebokrai.
 # This is Nebokrai's own writing, under CC BY-SA 4.0 with the rest of nebokrai.db.
 # Nothing of VESUM's (its forms, tags or word lists) is copied into it: VESUM is CC BY-NC-SA 4.0 and stays in
-# vesum.db. It only helped choose which words to write up, by how often they are met in film subtitles.
+# vesum.db. It only helped choose which words to write up: by how often they are met in film subtitles, and,
+# from 2026-12-20, by readers' asks and the stories on /read, among words with no entry yet.
 # Each headword's stress was compared with the academic dictionary (СУМ) and follows it; none of its text is here.
 # import_wiktionary.py --own-meanings reads this file; a row whose spelling already has an entry is skipped.
 # Columns, tab-separated:
@@ -11,6 +12,9 @@
 #   glosses   the English meanings, "; " between two meanings: to leave (alone), to stop; to give up
 #   note      for the reader of this file; a verb's aspect (perfective, imperfective) or a noun's gender
 #             written here becomes the entry's tags, and nothing else of it is stored
+#   checked   `person` once a person has read the row and found it right; empty until then, and the
+#             word page then says the meaning is not yet checked. Rows from before this column have
+#             five cells and count as unchecked: no record says which of them a person read.
 же	же	particle	(emphatic) after all, really, do (ти ж знаєш “you do know”); (identity) the same, very (той же “the same one”); (contrastive) but, and, whereas	
 лиш	лиш	particle	only, just; as soon as (лиш... як)	
 супер	су́пер	adv	(colloquial) super, great	
@@ -4065,3 +4069,62 @@
 зачути	зачу́ти	verb	to hear, to catch the sound of	perfective
 замишляти	замишля́ти	verb	to plot, to scheme	imperfective
 розтринькати	розтри́нькати	verb	to squander, to blow (money)	perfective
+# Batch 1 of 2026-12-20: words readers asked for or opened, and words in the stories on /read, that had no entry
+твань	твань	noun	bog, quagmire, mire; (figurative, derogatory) scum, a vile milieu	feminine	
+непроханий	непро́ханий	adj	uninvited, unbidden (непроханий гість “an uninvited guest”)		
+розвісити	розві́сити	verb	to hang (out, up) (розвісити білизну “to hang out the washing”); (colloquial) розвісити вуха “to listen open-mouthed”	perfective	
+гомоніти	гомоні́ти	verb	to talk, to chatter (of many voices); to hum, to murmur (of a crowd, a forest, water)	imperfective	
+зотліти	зотлі́ти	verb	to rot away, to moulder; to smoulder away	perfective	
+манівці	манівці́	noun	roundabout ways, byways (піти манівцями “to take a roundabout way”); (figurative) a wrong path (звести на манівці “to lead astray”)	plural	
+вечорниці	вечорни́ці	noun	an evening gathering of village youth, with songs, games and handwork (traditional)	plural	
+хмільний	хмільни́й	adj	drunk, tipsy; intoxicating, heady		
+отоді	отоді́	adv	(emphatic) then, at that very time; only then (отоді й побачиш “only then will you see”)		
+широкополий	широкопо́лий	adj	wide-brimmed (of a hat); (poetic) vast, boundless (of fields)		
+потурити	потури́ти	verb	(colloquial) to drive out, to chase away; to shove, to push	perfective	
+плескач	плеска́ч	noun	a flat round cake or loaf; a folk dance with clapping; (colloquial) a slap	masculine	
+вкусити	вкуси́ти	verb	(a variant of укусити) to bite (once), to give a bite	perfective	
+закликальник	заклика́льник	noun	a tout, a caller (who calls out a bus's route to passengers); one who calls others to come	masculine	
+бджолиний	бджоли́ний	adj	bee, bees' (бджолиний віск “beeswax”)		
+насінинка	насіни́нка	noun	a (single, little) seed	feminine	
+тужитися	ту́житися	verb	to strain, to exert oneself; to bear down, to push (in labour)	imperfective	
+маніок	маніо́к	noun	cassava, manioc	masculine	
+пропихатися	пропиха́тися	verb	to push one's way through, to squeeze through	imperfective	
+рознощик	розно́щик	noun	a pedlar, a hawker; a delivery boy (рознощик газет “a newspaper boy”)	masculine	
+здувати	здува́ти	verb	to blow off, to blow away (dust, leaves)	imperfective	
+звечоріти	звечорі́ти	verb	(impersonal) to get dark, for evening to come (звечоріло “evening came”)	perfective	
+долинати	долина́ти	verb	to reach, to carry (of a sound or smell coming from afar)	imperfective	
+пригнічено	пригні́чено	adv	dejectedly, gloomily, in low spirits		
+удалині	удалині́	adv	(a variant of вдалині) in the distance, far off		
+позамітати	позаміта́ти	verb	to sweep (everything, everywhere); to cover with drifts (of snow)	perfective	
+попрати	попра́ти	verb	to wash (a lot of clothes, all of them) (попери мої речі “wash my things”); (bookish, a different verb) to trample on, to violate (rights)	perfective	
+чимдуж	чимду́ж	adv	as fast as one can, with all one's might (бігти чимдуж “to run as fast as one can”)		
+слинка	сли́нка	noun	saliva, spit (слинка тече “one's mouth waters”)	feminine	
+прутик	пру́тик	noun	a twig, a thin switch; a thin rod	masculine	
+заквітчати	заквітча́ти	verb	to deck with flowers, to adorn	perfective	
+живопліт	живоплі́т	noun	a hedge, a hedgerow	masculine	
+спілий	спі́лий	adj	ripe		
+защіпнути	защіпну́ти	verb	(a variant of защепнути) to fasten, to button up, to clasp	perfective	
+розпушувати	розпу́шувати	verb	to loosen (soil); to fluff up (hair, feathers)	imperfective	
+вузенький	вузе́нький	adj	narrow, quite narrow (diminutive of вузький)		
+воротарка	ворота́рка	noun	a goalkeeper (a woman or girl)	feminine	
+дриблінг	дри́блінг	noun	dribbling (in football, basketball)	masculine	
+зригнути	зригну́ти	verb	to burp, to belch; to bring up (food)	perfective	
+викашляти	ви́кашляти	verb	to cough up, to cough out	perfective	
+пір'їна	пір'ї́на	noun	a feather (one feather)	feminine	
+розхитатися	розхита́тися	verb	to work loose, to become wobbly (of a tooth, a post); to start swaying	perfective	
+сам-самісінький	сам-самі́сінький	adj	all alone, all by oneself		
+іскорка	і́скорка	noun	a little spark; (figurative) a spark, a glimmer (of hope, of joy)	feminine	
+обнятися	обня́тися	verb	(a variant of обійнятися) to embrace (each other), to hug	perfective	
+оселятися	оселя́тися	verb	to settle (in a place), to take up residence	imperfective	
+рано-вранці	ра́но-вра́нці	adv	early in the morning		
+потомитися	потоми́тися	verb	to tire, to get tired (after a while, or of many)	perfective	
+жовто-синій	жо́вто-си́ній	adj	yellow and blue (the colours of the Ukrainian flag)		
+осліпнути	ослі́пнути	verb	to go blind; to be blinded (by light)	perfective	
+погойдуватися	пого́йдуватися	verb	to sway gently, to rock (now and then)	imperfective	
+втішати	втіша́ти	verb	(a variant of утішати) to comfort, to console; to please, to delight	imperfective	
+старенький	старе́нький	adj	old (affectionate: старенька бабуся “dear old granny”); (as a noun) an old man		
+саджанець	са́джанець	noun	a seedling, a sapling (for planting out)	masculine	
+надкусити	надкуси́ти	verb	to take a bite of, to bite into	perfective	
+жити-бути	жи́ти-бу́ти	verb	(in fairy tales) to live (жили-були “once upon a time there lived”)	imperfective	
+закликання	заклика́ння	noun	calling (to come), calling out (закликання пасажирів “calling out for passengers”); (in folk rites) calling in (закликання весни “calling in the spring”)	neuter	
+защепнути	защепну́ти	verb	to fasten, to button up, to clasp, to buckle	perfective	

@@ -8,7 +8,7 @@
        й ц у к е н г ш щ з х ї
         ф і в а п р о л д ж є          (half a key in on each side)
        ⇧  я ч с м и т ь б ю  ⌫
-       '  ⌨  [     space    ]  ´
+       '  ⌨  [   space   ] ґ  ´
 
      Phonetic: xkb "Ukrainian (homophonic)", based on the national
      romanisation. Each key shows the Latin key it sits on.
@@ -20,8 +20,11 @@
      ґ (standard layout): computer layouts put it on a key outside the letter
      rows (backslash on Linux and macOS, the extra key left of Z on Windows
      "Ukrainian (Enhanced)"), and Windows also types it with AltGr + г. Phone
-     keyboards type it by holding г. There is no outer key here, so holding г
-     types ґ, and the г key shows a small ґ in its corner, as keycaps do.
+     keyboards type it by holding г, and so does this one: the г key shows a
+     small ґ in its corner, as keycaps do. ґ also has a key of its own, beside
+     the space bar, since 2026-12-21: a hold cannot be made with Enter or
+     Space, so a keyboard, switch or screen reader could not type ґ at all,
+     and in the alphabet drill one touch of г is already an answer.
      The apostrophe's real key is top left (left of 1); without a number row,
      the nearest free place is bottom left. Source: xkeyboard-config symbols/ua.
 
@@ -87,6 +90,13 @@
 		{ kind: 'space', id: 'space', col: 7, span: 15 },
 		{ kind: 'stress', id: 'stress', col: 22, span: 3 }
 	];
+	// The standard layout's: ґ where the space bar ended, on the key a computer gives it (backslash)
+	const standardBottom: Key[] = [
+		...bottomRow.slice(0, 2),
+		{ kind: 'space', id: 'space', col: 7, span: 12 },
+		{ kind: 'letter', id: 'Backslash', letter: 'ґ', code: 'Backslash', col: 19, span: 3 },
+		bottomRow[3]
+	];
 
 	const STANDARD: Key[][] = [
 		row(
@@ -115,7 +125,7 @@
 			),
 			backspaceKey
 		],
-		bottomRow
+		standardBottom
 	];
 
 	const PHONETIC: Key[][] = [
@@ -218,6 +228,14 @@
 		}, HOLD_MS);
 	}
 
+	// A key pressed with Enter or Space (a click with no pointer, detail 0)
+	// keeps the focus once the box has taken it back to set its caret: it went
+	// to the search box, and a keyboard had to Tab past forty keys again for
+	// each letter. Pointer presses never take the focus (down() above).
+	function keepFocus(button: HTMLElement) {
+		setTimeout(() => button.focus());
+	}
+
 	function up() {
 		clearTimeout(timer);
 		clearInterval(repeat);
@@ -280,8 +298,8 @@
 			// ґ: AltGr + г (Windows), or its own key (Linux, macOS, Windows Enhanced).
 			if (altGr && event.code === 'KeyU') letter = 'ґ';
 			else if (altGr) return;
-			if (event.code === 'Backslash' || event.code === 'IntlBackslash') {
-				key = byCode.get('KeyU');
+			if (event.code === 'IntlBackslash') {
+				key = byCode.get('Backslash');
 				letter = 'ґ';
 			}
 		} else if (altGr) {
@@ -300,7 +318,7 @@
 		const id =
 			SPECIAL_CODES[event.code] ??
 			(event.code === 'Backquote' && pressed.stress ? 'stress' : undefined) ??
-			(event.code === 'Backslash' || event.code === 'IntlBackslash' ? 'KeyU' : undefined) ??
+			(event.code === 'IntlBackslash' ? 'Backslash' : undefined) ??
 			byCode.get(event.code)?.id;
 		if (id) pressed[id] = false;
 		if (event.code === 'Backquote') pressed.Backquote = false;
@@ -343,7 +361,10 @@
 				onpointerleave={up}
 				onpointercancel={up}
 				oncontextmenu={(event) => event.preventDefault()}
-				onclick={() => press(key)}
+				onclick={(event) => {
+					press(key);
+					if (event.detail === 0) keepFocus(event.currentTarget);
+				}}
 			>
 				{#if key.kind === 'letter'}
 					{cased(held === key && key.alt ? key.alt : key.letter)}

@@ -161,6 +161,7 @@
 				class="search"
 				class:away={onSearchPage}
 				aria-label={m.quick.open}
+				title={m.quick.open}
 				onclick={() => (quick.open = true)}
 			>
 				<Icon name="search" size={18} />

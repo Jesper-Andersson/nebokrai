@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { differOnlyByStress, stressedSyllables, stressMoved, stressShift } from '../src/lib/stress.ts';
+import { differOnlyByStress, stressedSyllables, stressMoved, stressShift, unstressed } from '../src/lib/stress.ts';
 
 test('the stressed syllable', () => {
 	assert.deepEqual(stressedSyllables('рука́'), [1]);
@@ -43,4 +43,11 @@ test('spelled alike, stressed apart', () => {
 	assert.ok(!differOnlyByStress('за́мок', 'за́мки'));
 	assert.ok(!differOnlyByStress('Рома́н', 'рома́н')); // the capital is a different spelling
 	assert.ok(!differOnlyByStress('замок', 'замо́к')); // one of them cannot be told
+});
+
+test('copied text without its stress marks', () => {
+	assert.equal(unstressed('Дайте, будь ласка, склянку води́.'), 'Дайте, будь ласка, склянку води.');
+	assert.equal(unstressed('по́ми́лка'), 'помилка');
+	// The romanisation's á is a letter of its own, not a mark
+	assert.equal(unstressed('vodá'), 'vodá');
 });

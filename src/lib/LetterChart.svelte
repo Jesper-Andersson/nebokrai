@@ -64,7 +64,8 @@
 				>
 					{group.name}
 				</button>
-				<span class="known">{m.alphabet.known(knownAmong(progress, letters), letters.length)}</span>
+				<!-- Left out at none known: a first visit read "0 of 7 known" six times over -->
+				{#if knownAmong(progress, letters)}<span class="known">{m.alphabet.known(knownAmong(progress, letters), letters.length)}</span>{/if}
 			</h3>
 			<span class="mark" aria-hidden="true">{#if on}<Icon name="check" size={14} />{/if}</span>
 			<p class="note">{group.note}</p>
@@ -102,7 +103,7 @@
 							<!-- The recording this one was cut from: its author and licence are on its Commons page -->
 							<a class="more" href={recording.page}>{m.word.recording}</a>
 						{/if}
-						<button type="button" class="ui-icon-btn close" aria-label={m.alphabet.details.close} onclick={() => (open = null)}>
+						<button type="button" class="ui-icon-btn close" aria-label={m.alphabet.details.close} title={m.alphabet.details.close} onclick={() => (open = null)}>
 							<Icon name="x" size={18} />
 						</button>
 					</div>

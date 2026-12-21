@@ -8,7 +8,7 @@
 	import { Command, Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import { searchReporter } from '#lib/hit.ts';
-	import { messagesFor } from '#lib/i18n.ts';
+	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
@@ -112,6 +112,12 @@
 	// other Ukrainian words offered beside it that have a page of their own
 	const answers = (entry: Entry) =>
 		'through' in entry && entry.through?.kind === 'nonstandard' ? entry.through : undefined;
+	// Two meanings, each rude one with its mark before it as on the word's page: (vulgar) bitch
+	const meanings = (entry: Entry) =>
+		entry.glosses.slice(0, 2).map((gloss, i) => {
+			const mark = 'rude' in entry ? entry.rude?.[i] : null;
+			return mark ? `(${tagLabel(m, settings.lang, mark)}) ${gloss}` : gloss;
+		}).join('; ');
 	const plainWord = (word: string) => word.replace(/\u0301/g, '');
 	const others = (entry: Entry) =>
 		'use' in entry && entry.use ? entry.use.filter((u) => u.has_entry && plainWord(u.word) !== entry.word) : [];
@@ -124,7 +130,7 @@
 	<Command.Item class="ui-quick-item" value={key(entry)} onSelect={() => go(entry)}>
 		<Headword text={entry.headword} size="sm" />
 		<Grammar pos={entry.pos} inline />
-		<span class="ui-quick-gloss">{noMeaning ? ('kind' in entry && entry.kind ? m.card.kind[entry.kind] : m.card.noEntry) : entry.glosses.slice(0, 2).join('; ')}</span>
+		<span class="ui-quick-gloss">{noMeaning ? ('kind' in entry && entry.kind ? m.card.kind[entry.kind] : m.card.noEntry) : meanings(entry)}</span>
 	</Command.Item>
 {/snippet}
 
@@ -173,6 +179,7 @@
 							type="button"
 							class="ui-icon-btn"
 							aria-label={m.home.clear}
+							title={m.home.clear}
 							onclick={() => {
 								quick.query = '';
 								input?.focus();
@@ -186,14 +193,23 @@
 				     (WCAG 4.1.2), so while there are no rows the list is hidden and the
 				     hint or "no matches" stands beside it, where a screen reader reads
 				     it out. The list stays in the page: the box points at it. -->
+				<!-- What came back, said to a screen reader as the rows arrive: they
+				     came in silence, and the note below was put in the page already
+				     holding its words, which a screen reader often does not read.
+				     Always here, so a change in it is read, as on the search page. -->
+				<p class="ui-sr-only" role="status">
+					{#if failed}{m.home.failed}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
+							? m.home.count(found.results.length + found.suggestions.length)
+							: m.home.noMatches(found.query)}{/if}
+				</p>
 				{#if failed || !found || !hasRows}
-					<div class="ui-quick-list" role="status">
+					<div class="ui-quick-list">
 						<p class="ui-quick-note">
 							{failed ? m.home.failed : !found ? m.quick.hint : m.home.noMatches(found.query)}
 						</p>
 					</div>
 				{/if}
-				<Command.List class="ui-quick-list" hidden={failed || !hasRows}>
+				<Command.List class="ui-quick-list" hidden={failed || !hasRows} aria-label={m.quick.results}>
 					<Command.Viewport>
 						{#if found}
 							{#each found.results as entry (key(entry))}

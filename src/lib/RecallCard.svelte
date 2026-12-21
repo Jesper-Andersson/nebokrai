@@ -225,7 +225,7 @@
 			<Headword text={info.headword} size="md" />
 			{#if step === 'done' && info.audio_url}
 				{@const url = info.audio_url}
-				<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => onplay(url)}>
+				<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => onplay(url)}>
 					<Icon name="speaker" />
 				</button>
 			{/if}

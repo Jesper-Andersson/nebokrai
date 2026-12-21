@@ -24,6 +24,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
+	import PracticeTip from '#lib/PracticeTip.svelte';
 	import RuleCard from '#lib/RuleCard.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -32,6 +33,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { pointOf, type Point } from '#lib/practice/points.ts';
 	import { cut, endingOf, split, type Gap, type Outcome } from '#lib/practice/round.ts';
+	import { tipFor } from '#lib/practice/tips.ts';
 	import { partnerOf, whereAnswer, type WhereAnswer } from '#lib/practice/where.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -45,7 +47,7 @@
 	}: {
 		gap: Gap;
 		point: Point;
-		/** The rule is met here for the first time (who-whom only): its card opens over the sentence. */
+		/** The rule is met here for the first time (who-whom only): its tip stands over the sentence. */
 		first?: boolean;
 		/** Null until the sentence has been answered; `given` is the answer picked. */
 		result: { outcome: Outcome; given: string } | null;
@@ -62,6 +64,9 @@
 	const QUESTION: Record<WhereAnswer, string> = { where: 'де?', whereTo: 'куди?' };
 	const SHOWN: Record<WhereAnswer, string> = { where: 'Де?', whereTo: 'Куди?' };
 	const isWhere = (pick: Pick): pick is WhereAnswer => pick === 'where' || pick === 'whereTo';
+
+	/** A rule met for the first time is met with its short tip (tips.ts), and its card stays shut. */
+	let tip = $derived(first ? tipFor(point.id, gap.word) : undefined);
 
 	/** A who item's verb and the noun that does it; null for a where item. */
 	let who = $derived(gap.kind === 'who' && gap.roles ? gap.roles : null);
@@ -190,8 +195,10 @@
 
 <article class="ui-card card" bind:this={card} style:min-height={fill ? `${fill}px` : undefined}>
 	<!-- The rule's card would answer for the learner: it is there only
-	     afterwards, or over the first sentence of a rule never met, to teach it -->
-	{#if result || first}<RuleCard {point} {gap} {first} onpeek={() => {}} />{/if}
+	     afterwards, or over the first sentence of a rule never met that has
+	     no tip, to teach it -->
+	{#if result || (first && !tip)}<RuleCard {point} {gap} first={first && !tip} onpeek={() => {}} />{/if}
+	{#if tip}<PracticeTip {...tip} />{/if}
 	<div class="mid">
 		<p class="ask">{who ? m.practice.who.ask[who.verb] : m.practice.where.ask}</p>
 

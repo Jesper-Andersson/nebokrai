@@ -772,7 +772,7 @@
 
 <svelte:window {onkeydown} />
 
-<PageMeta title="{m.pageTitle.review} · Nebokrai" description={m.meta.review} />
+<PageMeta title="{m.pageTitle.review} · {m.meta.site}" description={m.meta.review} />
 
 <div class="ui-page page" class:wide={!started} class:round={started && !!current}>
 	<header>
@@ -882,7 +882,7 @@
 							{/if}
 						</div>
 						<DropdownMenu.Root>
-							<DropdownMenu.Trigger class="ui-icon-btn more" aria-label={m.review.deckMenu(deckName(deck))}>
+							<DropdownMenu.Trigger class="ui-icon-btn more" aria-label={m.review.deckMenu(deckName(deck))} title={m.review.deckMenu(deckName(deck))}>
 								<Icon name="more" size={18} />
 							</DropdownMenu.Trigger>
 							<DropdownMenu.Portal>
@@ -1123,7 +1123,7 @@
 					     centred together and the word stood left of the card's middle -->
 					{#if info.audio_url}
 						{@const url = info.audio_url}
-						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} onclick={() => play(url)}>
+						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url)}>
 							<Icon name="speaker" />
 						</button>
 					{/if}

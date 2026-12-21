@@ -1,9 +1,10 @@
 // The tip over the first question of a rule never met: one easy sentence and
 // one line of rule, in place of the rule's whole card (RuleCard.svelte), whose
 // table of endings is a lot to read before the first thing to do. The card is
-// still behind the "?". The user's pick of 2026-12-17 ("C"), on trial in three
-// lessons: where, for-about and gov-dat. A rule with no tip opens its card, as
-// before.
+// still behind the "?". The user's pick of 2026-12-17 ("C"), tried first in
+// three lessons (where, for-about, gov-dat) and given to every lesson the same
+// day, before the trial had any figures. A rule with no tip would open its
+// card, as before.
 //
 // The sentences are written by hand: present tense or no verb, the commonest
 // words, the ending that changes in [ ], and nouns that change nothing else
@@ -15,6 +16,7 @@
 // Nothing here imports from Svelte, so `npm test` runs it.
 
 import { plain } from '../search/normalize.ts';
+import { pointOf } from './points.ts';
 
 export interface TipExample {
 	/** The ending in [ ], as markedParts (intros.ts) reads it: Мама в магазин[і]. */
@@ -38,12 +40,16 @@ const example = (uk: string, en: string, word: string): TipExample => ({ uk, en,
  */
 export const EASY_MARK = ':easy';
 
-/** The points of a round as they are asked for: those with a tip and no card yet are asked easy. */
-export const askEasy = (points: readonly string[], known: (point: string) => boolean): string[] =>
-	points.map((point) => (TIPS[point] && !known(point) ? point + EASY_MARK : point));
+/**
+ * Whether a rule just met is asked in its easiest sentences: one with a tip
+ * whose sentences are found in Tatoeba. Those made from a frame (the numbers,
+ * who does what to whom) are short and plain already.
+ */
+export const asksEasy = (point: string): boolean => Boolean(TIPS[point]) && pointOf(point)?.source === 'cloze';
 
-/** The lessons on trial: every rule of theirs has a tip. */
-export const TIP_LESSONS: readonly string[] = ['where', 'for-about', 'gov-dat'];
+/** The points of a round as they are asked for: those asked easy with no card yet get EASY_MARK. */
+export const askEasy = (points: readonly string[], known: (point: string) => boolean): string[] =>
+	points.map((point) => (asksEasy(point) && !known(point) ? point + EASY_MARK : point));
 
 export const TIPS: Readonly<Record<string, Tip>> = {
 	'u-loc': {
@@ -69,7 +75,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 	},
 	'bez-gen': {
 		examples: [
-			example('Чай без лимон[у].', 'Tea without lemon.', 'лимон'),
+			example('Чай без мед[у].', 'Tea without honey.', 'мед'),
 			example('Кава без молок[а].', 'Coffee without milk.', 'молоко')
 		],
 		rule: 'After {без} (without), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
@@ -129,6 +135,496 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Я допомагаю мам[і].', 'I am helping Mum.', 'мама')
 		],
 		rule: 'The person you help takes {[-і]} for a woman, {[-ові]} or {[-еві]} for a man.'
+	},
+	'u-acc': {
+		examples: [
+			example('Я йду в школ[у].', 'I am going to school.', 'школа'),
+			example('Ми їдемо в Україн[у].', 'We are going to Ukraine.', 'Україна')
+		],
+		rule: 'To say where to, after {у} (or {в}) {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'na-acc': {
+		examples: [
+			example('Я йду на робот[у].', 'I am going to work.', 'робота'),
+			example('Ми йдемо на пошт[у].', 'We are going to the post office.', 'пошта')
+		],
+		rule: 'To say where to, after {на} {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'do-gen': {
+		examples: [
+			example('Я йду до мам[и].', 'I am going to Mum’s.', 'мама'),
+			example('Я йду до лікар[я].', 'I am going to the doctor.', 'лікар')
+		],
+		rule: 'After {до} (to), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'who-acc': {
+		examples: [
+			example('Я бачу мам[у].', 'I see Mum.', 'мама'),
+			example('Кіт бачить собак[у].', 'The cat sees the dog.', 'собака')
+		],
+		rule: 'The one the action is done to changes: {-а} becomes {[-у]}, {-я} becomes {[-ю]}, and a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'nemaie-gen': {
+		examples: [
+			example('Тут немає вод[и].', 'There is no water here.', 'вода'),
+			example('У мене немає брат[а].', 'I have no brother.', 'брат')
+		],
+		rule: 'After {немає} (there is no), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'z-ins': {
+		examples: [
+			example('Кава з молок[ом].', 'Coffee with milk.', 'молоко'),
+			example('Я гуляю з собак[ою].', 'I am walking with the dog.', 'собака')
+		],
+		rule: 'After {з} (with), {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'z-gen': {
+		examples: [
+			example('Я з Україн[и].', 'I am from Ukraine.', 'Україна'),
+			example('Він іде з робот[и].', 'He is coming from work.', 'робота')
+		],
+		rule: 'After {з} (out of, from), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'vid-gen': {
+		examples: [
+			example('Це лист від мам[и].', 'This is a letter from Mum.', 'мама'),
+			example('Подарунок від брат[а].', 'A present from my brother.', 'брат')
+		],
+		rule: 'After {від} (from), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'one-nom': {
+		examples: [
+			example('У мене 1 сестр[а].', 'I have one sister.', 'сестра'),
+			example('У мене 21 книг[а].', 'I have 21 books.', 'книга')
+		],
+		rule: 'After 1, 21, 31 and so on, the noun stays as the dictionary has it.'
+	},
+	'few-nom': {
+		examples: [
+			example('У мене 2 брат[и].', 'I have two brothers.', 'брат'),
+			example('У мене 3 сестр[и].', 'I have three sisters.', 'сестра')
+		],
+		rule: 'After 2, 3 and 4, and 22, 23, 24 and so on, the noun is plural, mostly in {[-и]} or {[-і]}.'
+	},
+	'many-gen': {
+		examples: [
+			example('У групі 12 студент[ів].', 'The group has 12 students.', 'студент'),
+			example('У мене 5 зошит[ів].', 'I have five notebooks.', 'зошит')
+		],
+		rule: 'From 5 to 20, and 25, 26 and so on, most nouns in a consonant take {[-ів]}, and most in {-а} drop it.'
+	},
+	'pislia-gen': {
+		examples: [
+			example('Після школ[и] я вдома.', 'After school I am at home.', 'школа'),
+			example('Чай після обід[у].', 'Tea after lunch.', 'обід')
+		],
+		rule: 'After {після} (after), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'pered-ins': {
+		examples: [
+			example('Я стою перед школ[ою].', 'I am standing in front of the school.', 'школа'),
+			example('Машина перед магазин[ом].', 'The car is in front of the shop.', 'магазин')
+		],
+		rule: 'After {перед} (in front of, before), {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'cherez-acc': {
+		examples: [
+			example('Автобус через годин[у].', 'The bus comes in an hour.', 'година'),
+			example('Я йду через вулиц[ю].', 'I am crossing the street.', 'вулиця')
+		],
+		rule: 'After {через} (across, in so much time), {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'bilia-gen': {
+		examples: [
+			example('Кафе біля парк[у].', 'The café is by the park.', 'парк'),
+			example('Аптека біля школ[и].', 'The chemist’s is by the school.', 'школа')
+		],
+		rule: 'After {біля} (by, near), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'za-ins': {
+		examples: [
+			example('Дача за міст[ом].', 'The dacha is out of town.', 'місто'),
+			example('Сад за хат[ою].', 'The garden is behind the house.', 'хата')
+		],
+		rule: 'After {за} for where (behind, beyond), {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'mizh-ins': {
+		examples: [
+			example('Між мам[ою] і братом.', 'Between Mum and my brother.', 'мама'),
+			example('Між кав[ою] і чаєм.', 'Between coffee and tea.', 'кава')
+		],
+		rule: 'After {між} (between), {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'sered-gen': {
+		examples: [
+			example('Я серед студент[ів].', 'I am among the students.', 'студент'),
+			example('Вона серед лікар[ів].', 'She is among the doctors.', 'лікар')
+		],
+		rule: 'After {серед} (among), the noun is mostly plural: many take {[-ів]}, and most in {-а} drop it.'
+	},
+	'po-loc': {
+		examples: [
+			example('Я йду по вулиц[і].', 'I am walking along the street.', 'вулиця'),
+			example('Ми гуляємо по парк[у].', 'We are walking around the park.', 'парк')
+		],
+		rule: 'After {по} (around, along), most nouns end in {[-і]}, as after {у} and {на}. Many that end in {-к} take {[-у]}.'
+	},
+	'nad-ins': {
+		examples: [
+			example('Лампа над ліжк[ом].', 'The lamp is above the bed.', 'ліжко'),
+			example('Птах над мор[ем].', 'A bird above the sea.', 'море')
+		],
+		rule: 'After {над} (above), {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'pid-ins': {
+		examples: [
+			example('Кіт під машин[ою].', 'The cat is under the car.', 'машина'),
+			example('Книга під газет[ою].', 'The book is under the newspaper.', 'газета')
+		],
+		rule: 'After {під} for where (under), {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'pid-acc': {
+		examples: [
+			example('Кіт лізе під машин[у].', 'The cat crawls under the car.', 'машина'),
+			example('Я кладу ключ під книг[у].', 'I put the key under the book.', 'книга')
+		],
+		rule: 'After {під} for where to, {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'proty-gen': {
+		examples: [
+			example('Я проти план[у].', 'I am against the plan.', 'план'),
+			example('Ми граємо проти Польщ[і].', 'We are playing against Poland.', 'Польща')
+		],
+		rule: 'After {проти} (against), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'dyvytysia-na-acc': {
+		examples: [
+			example('Я дивлюся на мам[у].', 'I am looking at Mum.', 'мама'),
+			example('Він дивиться на сестр[у].', 'He is looking at his sister.', 'сестра')
+		],
+		rule: 'What you look at, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'chekaty-na-acc': {
+		examples: [
+			example('Я чекаю на подруг[у].', 'I am waiting for my friend.', 'подруга'),
+			example('Ми чекаємо на брат[а].', 'We are waiting for my brother.', 'брат')
+		],
+		rule: 'What you wait for, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'spodivatysia-na-acc': {
+		examples: [
+			example('Я сподіваюся на допомог[у].', 'I am hoping for help.', 'допомога'),
+			example('Ми сподіваємося на перемог[у].', 'We are hoping for victory.', 'перемога')
+		],
+		rule: 'What you hope for, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'vidpovidaty-na-acc': {
+		examples: [
+			example('Я відповідаю на пропозиці[ю].', 'I am answering the offer.', 'пропозиція'),
+			example('Він відповідає на критик[у].', 'He is answering the criticism.', 'критика')
+		],
+		rule: 'What you answer, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'rozrakhovuvaty-na-acc': {
+		examples: [
+			example('Я розраховую на брат[а].', 'I am counting on my brother.', 'брат'),
+			example('Ми розраховуємо на допомог[у].', 'We are counting on help.', 'допомога')
+		],
+		rule: 'What you count on, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'khvority-na-acc': {
+		examples: [
+			example('Він хворіє на застуд[у].', 'He has a cold.', 'застуда'),
+			example('Вона хворіє на ангін[у].', 'She has tonsillitis.', 'ангіна')
+		],
+		rule: 'An illness, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'pratsiuvaty-ins': {
+		examples: [
+			example('Я працюю лікар[ем].', 'I work as a doctor.', 'лікар'),
+			example('Вона працює медсестр[ою].', 'She works as a nurse.', 'медсестра')
+		],
+		rule: 'The job you work as: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'yikhaty-ins': {
+		examples: [
+			example('Я їду автобус[ом].', 'I am going by bus.', 'автобус'),
+			example('Ми їдемо машин[ою].', 'We are going by car.', 'машина')
+		],
+		rule: 'What you go by: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'zaimatysia-ins': {
+		examples: [
+			example('Я займаюся музик[ою].', 'I do music.', 'музика'),
+			example('Він займається спорт[ом].', 'He does sport.', 'спорт')
+		],
+		rule: 'What you do: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'pyshatysia-ins': {
+		examples: [
+			example('Я пишаюся сестр[ою].', 'I am proud of my sister.', 'сестра'),
+			example('Мама пишається син[ом].', 'Mum is proud of her son.', 'син')
+		],
+		rule: 'What you are proud of: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'korystuvatysia-ins': {
+		examples: [
+			example('Я користуюся словник[ом].', 'I use a dictionary.', 'словник'),
+			example('Він користується карт[ою].', 'He uses a map.', 'карта')
+		],
+		rule: 'What you use: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'tsikavytysia-ins': {
+		examples: [
+			example('Я цікавлюся історі[єю].', 'I am interested in history.', 'історія'),
+			example('Він цікавиться політик[ою].', 'He is interested in politics.', 'політика')
+		],
+		rule: 'What you are interested in: {-а} becomes {[-ою]}, {-я} becomes {[-ею]} or {[-єю]}, others {[-ом]} or {[-ем]}.'
+	},
+	'boiatysia-gen': {
+		examples: [
+			example('Я боюся собак[и].', 'I am afraid of the dog.', 'собака'),
+			example('Дитина боїться темряв[и].', 'The child is afraid of the dark.', 'темрява')
+		],
+		rule: 'What you are afraid of: {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'vymahaty-gen': {
+		examples: [
+			example('Робота вимагає час[у].', 'The work takes time.', 'час'),
+			example('Це вимагає уваг[и].', 'This needs attention.', 'увага')
+		],
+		rule: 'What something demands: {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'potrebuvaty-gen': {
+		examples: [
+			example('Я потребую допомог[и].', 'I need help.', 'допомога'),
+			example('Квітка потребує вод[и].', 'The flower needs water.', 'вода')
+		],
+		rule: 'What you need: {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'dotrymuvatysia-gen': {
+		examples: [
+			example('Я дотримуюся дієт[и].', 'I am keeping to a diet.', 'дієта'),
+			example('Ми дотримуємося план[у].', 'We are keeping to the plan.', 'план')
+		],
+		rule: 'What you keep to: {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'unykaty-gen': {
+		examples: [
+			example('Я уникаю кав[и].', 'I avoid coffee.', 'кава'),
+			example('Він уникає сестр[и].', 'He avoids his sister.', 'сестра')
+		],
+		rule: 'What you avoid: {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'dosiahaty-gen': {
+		examples: [
+			example('Ми досягаємо мет[и].', 'We are reaching our goal.', 'мета'),
+			example('Він досягає успіх[у].', 'He achieves success.', 'успіх')
+		],
+		rule: 'What you reach: {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'doviriaty-dat': {
+		examples: [
+			example('Я довіряю брат[ові].', 'I trust my brother.', 'брат'),
+			example('Я довіряю сестр[і].', 'I trust my sister.', 'сестра')
+		],
+		rule: 'The person you trust takes {[-і]} for a woman, {[-ові]} or {[-еві]} for a man.'
+	},
+	'vdiachnyi-dat': {
+		examples: [
+			example('Я вдячний мам[і].', 'I am grateful to Mum.', 'мама'),
+			example('Я вдячна брат[ові].', 'I am grateful to my brother.', 'брат')
+		],
+		rule: 'The person you are grateful to takes {[-і]} for a woman, {[-ові]} or {[-еві]} for a man.'
+	},
+	'zavazhaty-dat': {
+		examples: [
+			example('Музика заважає сестр[і].', 'The music disturbs my sister.', 'сестра'),
+			example('Собака заважає сусід[ові].', 'The dog disturbs the neighbour.', 'сусід')
+		],
+		rule: 'The person something disturbs takes {[-і]} for a woman, {[-ові]} or {[-еві]} for a man.'
+	},
+	'telefonuvaty-dat': {
+		examples: [
+			example('Я телефоную мам[і].', 'I am phoning Mum.', 'мама'),
+			example('Він телефонує друг[ові].', 'He is phoning his friend.', 'друг')
+		],
+		rule: 'The person you phone takes {[-і]} for a woman, {[-ові]} or {[-еві]} for a man.'
+	},
+	'radity-dat': {
+		examples: [
+			example('Діти радіють сніг[у].', 'The children are happy about the snow.', 'сніг'),
+			example('Мама радіє весн[і].', 'Mum is happy about the spring.', 'весна')
+		],
+		rule: 'What you are happy about: {-а} becomes {[-і]}, and most others take {[-у]} or {[-ові]}.'
+	},
+	'zazdryty-dat': {
+		examples: [
+			example('Я заздрю брат[ові].', 'I envy my brother.', 'брат'),
+			example('Вона заздрить сестр[і].', 'She envies her sister.', 'сестра')
+		],
+		rule: 'The person you envy takes {[-і]} for a woman, {[-ові]} or {[-еві]} for a man.'
+	},
+	'diakuvaty-za-acc': {
+		examples: [
+			example('Дякую за квітк[у].', 'Thank you for the flower.', 'квітка'),
+			example('Дякую за вечер[ю].', 'Thank you for dinner.', 'вечеря')
+		],
+		rule: 'What you thank for, after {за}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'khvyliuvatysia-za-acc': {
+		examples: [
+			example('Я хвилююся за брат[а].', 'I am worried about my brother.', 'брат'),
+			example('Мама хвилюється за дочк[у].', 'Mum is worried about her daughter.', 'дочка')
+		],
+		rule: 'The person you worry about, after {за}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'platyty-za-acc': {
+		examples: [
+			example('Я плачу за кав[у].', 'I am paying for the coffee.', 'кава'),
+			example('Ми платимо за квартир[у].', 'We pay for the flat.', 'квартира')
+		],
+		rule: 'What you pay for, after {за}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'holosuvaty-za-acc': {
+		examples: [
+			example('Я голосую за парті[ю].', 'I am voting for the party.', 'партія'),
+			example('Ми голосуємо за кандидат[а].', 'We are voting for the candidate.', 'кандидат')
+		],
+		rule: 'What you vote for, after {за}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'viryty-u-acc': {
+		examples: [
+			example('Я вірю в дружб[у].', 'I believe in friendship.', 'дружба'),
+			example('Вона вірить у дол[ю].', 'She believes in fate.', 'доля')
+		],
+		rule: 'What you believe in, after {у} (or {в}): {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other words for things mostly stay as they are.'
+	},
+	'hraty-u-acc': {
+		examples: [
+			example('Ми граємо в гр[у].', 'We are playing a game.', 'гра'),
+			example('Я граю в лотере[ю].', 'I play the lottery.', 'лотерея')
+		],
+		rule: 'A game, after {у} (or {в}): {-а} becomes {[-у]}, and most games stay as they are.'
+	},
+	'hraty-na-loc': {
+		examples: [
+			example('Я граю на гітар[і].', 'I play the guitar.', 'гітара'),
+			example('Він грає на бандур[і].', 'He plays the bandura.', 'бандура')
+		],
+		rule: 'An instrument, after {на}: most end in {[-і]}.'
+	},
+	'zoseredzhuvatysia-na-loc': {
+		examples: [
+			example('Я зосереджуюся на робот[і].', 'I am concentrating on work.', 'робота'),
+			example('Він зосереджується на мет[і].', 'He concentrates on the goal.', 'мета')
+		],
+		rule: 'What you concentrate on, after {на}: most nouns end in {[-і]}.'
+	},
+	'napoliahaty-na-loc': {
+		examples: [
+			example('Я наполягаю на зустріч[і].', 'I insist on a meeting.', 'зустріч'),
+			example('Лікар наполягає на дієт[і].', 'The doctor insists on a diet.', 'дієта')
+		],
+		rule: 'What you insist on, after {на}: most nouns end in {[-і]}.'
+	},
+	'skhozhyi-na-acc': {
+		examples: [
+			example('Я схожий на брат[а].', 'I look like my brother.', 'брат'),
+			example('Вона схожа на мам[у].', 'She looks like her mum.', 'мама')
+		],
+		rule: 'The one you look like, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'serdytysia-na-acc': {
+		examples: [
+			example('Я серджуся на сестр[у].', 'I am angry with my sister.', 'сестра'),
+			example('Мама сердиться на син[а].', 'Mum is angry with her son.', 'син')
+		],
+		rule: 'The one you are angry with, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'skarzhytysia-na-acc': {
+		examples: [
+			example('Він скаржиться на погод[у].', 'He complains about the weather.', 'погода'),
+			example('Я скаржуся на сусід[а].', 'I complain about the neighbour.', 'сусід')
+		],
+		rule: 'What you complain about, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'obrazhatysia-na-acc': {
+		examples: [
+			example('Я ображаюся на подруг[у].', 'I am hurt by my friend.', 'подруга'),
+			example('Він ображається на брат[а].', 'He is hurt by his brother.', 'брат')
+		],
+		rule: 'The one who hurt you, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'pokladatysia-na-acc': {
+		examples: [
+			example('Я покладаюся на друг[а].', 'I rely on my friend.', 'друг'),
+			example('Ми покладаємося на мам[у].', 'We rely on Mum.', 'мама')
+		],
+		rule: 'The one you rely on, after {на}: {-а} becomes {[-у]} and {-я} becomes {[-ю]}; a man or an animal takes {[-а]} or {[-я]}.'
+	},
+	'rozmovliaty-z-ins': {
+		examples: [
+			example('Я розмовляю з мам[ою].', 'I am talking to Mum.', 'мама'),
+			example('Він розмовляє з брат[ом].', 'He is talking to his brother.', 'брат')
+		],
+		rule: 'The one you talk to, after {з}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'zustrichatysia-z-ins': {
+		examples: [
+			example('Я зустрічаюся з подруг[ою].', 'I am meeting my friend.', 'подруга'),
+			example('Він зустрічається з друг[ом].', 'He is meeting his friend.', 'друг')
+		],
+		rule: 'The one you meet, after {з}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'pohodzhuvatysia-z-ins': {
+		examples: [
+			example('Я погоджуюся з учител[ем].', 'I agree with the teacher.', 'учитель'),
+			example('Він погоджується з сестр[ою].', 'He agrees with his sister.', 'сестра')
+		],
+		rule: 'The one you agree with, after {з}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'svarytysia-z-ins': {
+		examples: [
+			example('Я сварюся з брат[ом].', 'I am quarrelling with my brother.', 'брат'),
+			example('Він свариться з сестр[ою].', 'He quarrels with his sister.', 'сестра')
+		],
+		rule: 'The one you quarrel with, after {з}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'proshchatysia-z-ins': {
+		examples: [
+			example('Я прощаюся з мам[ою].', 'I am saying goodbye to Mum.', 'мама'),
+			example('Ми прощаємося з учител[ем].', 'We say goodbye to the teacher.', 'учитель')
+		],
+		rule: 'The one you say goodbye to, after {з}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'znaiomytysia-z-ins': {
+		examples: [
+			example('Я знайомлюся з сусід[ом].', 'I am meeting the neighbour.', 'сусід'),
+			example('Він знайомиться з дівчин[ою].', 'He is getting to know a girl.', 'дівчина')
+		],
+		rule: 'The one you get to know, after {з}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'sumuvaty-za-ins': {
+		examples: [
+			example('Я сумую за мам[ою].', 'I miss Mum.', 'мама'),
+			example('Він сумує за Україн[ою].', 'He misses Ukraine.', 'Україна')
+		],
+		rule: 'What you miss, after {за}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'stezhyty-za-ins': {
+		examples: [
+			example('Я стежу за погод[ою].', 'I keep an eye on the weather.', 'погода'),
+			example('Мама стежить за дитин[ою].', 'Mum keeps an eye on the child.', 'дитина')
+		],
+		rule: 'What you keep an eye on, after {за}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
+	},
+	'nahliadaty-za-ins': {
+		examples: [
+			example('Я наглядаю за собак[ою].', 'I look after the dog.', 'собака'),
+			example('Бабуся наглядає за онук[ом].', 'Grandma looks after her grandson.', 'онук')
+		],
+		rule: 'The one you look after, after {за}: {-а} becomes {[-ою]}, {-я} becomes {[-ею]}, and most others take {[-ом]} or {[-ем]}.'
 	}
 };
 

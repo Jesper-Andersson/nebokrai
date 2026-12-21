@@ -53,6 +53,12 @@ export interface Intro {
 	id: string;
 	/** The page's heading: what the lesson lets you say. */
 	title: string;
+	/**
+	 * The same in Ukrainian, for the Ukrainian interface (2026-12-21): the
+	 * text stays English, but a Ukrainian page that named its lessons in
+	 * English read as untranslated, in lists, links and buttons alike.
+	 */
+	titleUk: string;
 	/** The pattern in a line, as the index of grammar points lists it. */
 	pattern: string;
 	/** A short example for the index, marked as the text is. */
@@ -98,6 +104,8 @@ const SOURCES = {
 	'ul-acc': { title: 'Ukrainian Lessons: The accusative case', url: 'https://www.ukrainianlessons.com/accusativecase/' },
 	'ru7-4': { title: 'Read Ukrainian! 7.4: The accusative', url: 'https://ukrainianlanguage.org.uk/read/unit07/page7-4.htm' },
 	'ul-prep': { title: 'Ukrainian Lessons: Prepositions and cases', url: 'https://www.ukrainianlessons.com/prepositions-cases/' },
+	'ul-gen': { title: 'Ukrainian Lessons: 10 uses of the genitive case', url: 'https://www.ukrainianlessons.com/genitive-case/' },
+	'wikt-nemaie': { title: 'Wiktionary: немає', url: 'https://en.wiktionary.org/wiki/немає' },
 	'wp-grammar': { title: 'Wikipedia: Ukrainian grammar', url: 'https://en.wikipedia.org/wiki/Ukrainian_grammar' },
 	'ul-money': { title: 'Ukrainian Lessons: гривня, гривні, гривень', url: 'https://www.ukrainianlessons.com/ukrainian-currency/' },
 	'ru16-4': { title: 'Read Ukrainian! 16.4: Cases with prepositions (1)', url: 'https://ukrainianlanguage.org.uk/read/unit16/page16-4.htm' },
@@ -123,6 +131,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'A1',
 		sources: [SOURCES['euphony'], SOURCES['wikt-u']],
 		title: 'Where something is: у and на',
+		titleUk: 'Де щось є: у і на',
 		pattern: 'у / на + locative',
 		example: '{у міст[і]}, {на стол[і]}',
 		lead: 'To say where something is, use у (в) or на with the locative case: {у міст[і]}, {на стол[і]}. Use у for inside something, and на for on a surface, and for open places and events.',
@@ -143,6 +152,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'до + genitive: A2.',
 		sources: [SOURCES['ru16-6'], SOURCES['ul-acc']],
 		title: 'Where something goes: у, на and до',
+		titleUk: 'Куди щось рухається: у, на і до',
 		pattern: 'у / на + accusative; до + genitive',
 		example: '{у школ[у]}, {до школ[и]}',
 		lead: 'To say where something goes, use у (в) or на with the accusative case: {у школ[у]}, {на робот[у]}. до takes the genitive and means to, as far as, or to a person: {до школ[и]}, {до Києв[а]}, {до лікар[я]}.',
@@ -162,6 +172,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'A1',
 		sources: [SOURCES['ru7-4'], SOURCES['ul-acc']],
 		title: 'Who does what to whom',
+		titleUk: 'Хто що робить і кому',
 		pattern: 'the one acted on takes the accusative',
 		example: '{собак[у] бачить кіт}',
 		lead: 'Ukrainian word order is free, so the ending shows who does what, not the order. The one the action is done to takes the accusative: {Собак[у] бачить кіт} means the cat sees the dog.',
@@ -173,11 +184,32 @@ export const INTROS: readonly Intro[] = [
 		]
 	},
 	{
+		id: 'there-is-no',
+		// The Standard names sentences with немає at B1 (4.4.1.1), though its A2
+		// list already has one as an example of між
+		level: 'B1',
+		levelNote: 'Used in an A2 example: {Між друзями немає таємниць}.',
+		sources: [SOURCES['ul-gen'], SOURCES['wikt-nemaie']],
+		title: 'What is not there: немає',
+		titleUk: 'Чого немає: родовий',
+		pattern: 'немає + genitive',
+		example: '{немає час[у]}',
+		lead: 'To say that something is not there, or that you have none, use немає with the genitive case: {Тут немає вод[и]}, {У мене немає брат[а]}. With є (there is) the noun stays as the dictionary has it: {У мене є брат}.',
+		notes: [
+			note('нема', 'нема means the same and is a little more casual: {Нема час[у]}.'),
+			note(
+				'More than one',
+				'Things that come in many take the genitive plural, as after 5 and up in the lesson on counting: {немає грош[ей]} (no money).'
+			)
+		]
+	},
+	{
 		id: 'with-from',
 		level: 'A2',
 		levelNote: 'від + genitive: B1.',
 		sources: [SOURCES['ul-prep'], SOURCES['euphony']],
 		title: 'With and from: з and від',
+		titleUk: 'З ким і звідки: з і від',
 		pattern: 'з + instrumental or genitive; від + genitive',
 		example: '{з друг[ом]}, {від мам[и]}',
 		lead: 'з (із, зі) with the instrumental means together with: {з друг[ом]}. With the genitive it means out of or down from: {з міст[а]}. від takes the genitive for from a person or a starting point: {від мам[и]}.',
@@ -193,6 +225,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'A2',
 		sources: [SOURCES['wp-grammar'], SOURCES['ul-money']],
 		title: 'Counting things',
+		titleUk: 'Лічба',
 		pattern: '1 · 2–4 · 5 and up decide the noun’s form',
 		example: '{2 книг[и]}, {5 книг}',
 		lead: 'The number decides the form of the noun. 1, 21, 31… take the dictionary form: {1 книга}. 2, 3 and 4 take the plural: {2 книг[и]}. 5 and above take the genitive plural: {5 книг}.',
@@ -209,6 +242,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'про: A1; без, and за + accusative: B1.',
 		sources: [SOURCES['ru16-4'], SOURCES['ul-prep']],
 		title: 'For, without and about',
+		titleUk: 'Для, без і про',
 		pattern: 'для, без + genitive; про, за + accusative',
 		example: '{без цукр[у]}, {про книг[у]}',
 		lead: 'для (for) and без (without) take the genitive: {для теб[е]}, {без цукр[у]}. про (about) and за (for, in exchange for) take the accusative: {про книг[у]}, {за кав[у]}.',
@@ -225,6 +259,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'через: B1; після is not listed in the Standard.',
 		sources: [SOURCES['ul-prep'], SOURCES['ru16-4']],
 		title: 'Before, after and across',
+		titleUk: 'До, після й через',
 		pattern: 'після + genitive; перед + instrumental; через + accusative',
 		example: '{після робот[и]}',
 		lead: 'після (after) takes the genitive: {після робот[и]}. перед (before, in front of) takes the instrumental: {перед дом[ом]}. через takes the accusative and means across, or in so much time: {через міст}, {через годин[у]}.',
@@ -236,6 +271,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'серед: B1.',
 		sources: [SOURCES['ul-prep'], SOURCES['wp-loc']],
 		title: 'What is nearby',
+		titleUk: 'Що поруч',
 		pattern: 'біля, серед + genitive; за, між + instrumental; по + locative',
 		example: '{біля дом[у]}',
 		lead: 'біля (by) and серед (among) take the genitive: {біля дом[у]}, {серед друз[ів]}. за (behind, beyond) and між (between) take the instrumental: {за міст[ом]} (out of town), {між нам[и]}. по (around, along) takes the locative: {по вулиц[і]}.',
@@ -247,6 +283,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'під + accusative of motion: B2; проти is not listed in the Standard.',
 		sources: [SOURCES['ru16-5'], SOURCES['ul-prep']],
 		title: 'Above, below and against',
+		titleUk: 'Над, під і проти',
 		pattern: 'над, під + instrumental; проти + genitive',
 		example: '{під стол[ом]}',
 		lead: 'над (above) and під (under) take the instrumental for where something is: {над стол[ом]}, {під стол[ом]}. проти (against) takes the genitive: {проти вітр[у]}.',
@@ -263,6 +300,7 @@ export const INTROS: readonly Intro[] = [
 		levelEstimated: true,
 		sources: [SOURCES['wikt-chekaty'], SOURCES['wikt-na']],
 		title: 'Looking, waiting, hoping: на + accusative',
+		titleUk: 'Дивитися, чекати, сподіватися: на + знахідний',
 		pattern: 'verb + на що? на кого?',
 		example: '{дивлюся на мор[е]}',
 		lead: 'Some verbs need на with the accusative where English says at, for or on: {дивлюся на мор[е]}, {чекаю на автобус}, {сподіваюся на допомог[у]}. Learn each verb together with its question, на що? or на кого?',
@@ -273,6 +311,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'A2',
 		sources: [SOURCES['ru14-7'], SOURCES['wikt-korystuvatysia']],
 		title: 'Jobs, transport, hobbies: the instrumental',
+		titleUk: 'Робота, транспорт, захоплення: орудний',
 		pattern: 'verb + чим? ким?',
 		example: '{працюю лікар[ем]}',
 		lead: 'These verbs take a noun in the instrumental with no preposition: {працюю лікар[ем]}, {їду автобус[ом]}, {користуюся телефон[ом]}. English needs as or by here, or nothing at all (use a phone); Ukrainian says it with the ending alone.',
@@ -284,6 +323,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'боятися, уникати and досягати are not listed in the Standard.',
 		sources: [SOURCES['ru14-7']],
 		title: 'Fear, need, avoiding: the genitive',
+		titleUk: 'Страх, потреба, уникання: родовий',
 		pattern: 'verb + чого? кого?',
 		example: '{боюся темряв[и]}',
 		lead: 'These verbs take the genitive: {боюся темряв[и]}, {потребую допомог[и]}, {уникаю конфлікт[у]}. English mostly puts the noun straight after the verb (need help, avoid conflict), so the case is easy to miss.',
@@ -294,6 +334,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'A2',
 		sources: [SOURCES['wikt-diakuvaty'], SOURCES['ru7-5']],
 		title: 'Thanking, helping, liking: the dative',
+		titleUk: 'Дякувати, допомагати, подобатися: давальний',
 		pattern: 'verb + кому?',
 		example: '{дякую мам[і]}',
 		lead: 'These verbs take the dative, the case for the person something is given or said to: {дякую мам[і]}, {допомагаю сусід[ові]}, {пишу брат[ові]}.',
@@ -310,6 +351,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'B1',
 		sources: [SOURCES['ru16-5']],
 		title: 'Thanking and paying for: за + accusative',
+		titleUk: 'Дякувати й платити за щось: за + знахідний',
 		pattern: 'verb + за що? за кого?',
 		example: '{дякую за допомог[у]}',
 		lead: 'за with the accusative follows verbs of thanking, paying, voting and worrying: {дякую за допомог[у]}, {плачу за квиток}, {хвилююся за син[а]}.',
@@ -321,6 +363,7 @@ export const INTROS: readonly Intro[] = [
 		levelEstimated: true,
 		sources: [SOURCES['wikt-hraty'], SOURCES['ru16-5']],
 		title: 'Believing and playing: у and на',
+		titleUk: 'Вірити й грати: у і на',
 		pattern: 'вірити у + accusative; грати у + accusative, на + locative',
 		example: '{граю на гітар[і]}',
 		lead: 'To believe in something, use вірити у (в) and the accusative: {вірю в перемог[у]}. To play a game, use грати у and the accusative: {граю у футбол}. To play an instrument, use грати на and the locative: {граю на гітар[і]}.',
@@ -332,6 +375,7 @@ export const INTROS: readonly Intro[] = [
 		levelEstimated: true,
 		sources: [SOURCES['ru16-5'], SOURCES['ru7-4']],
 		title: 'Feelings towards someone: на + accusative',
+		titleUk: 'Почуття до когось: на + знахідний',
 		pattern: 'verb + на кого?',
 		example: '{серджуся на брат[а]}',
 		lead: 'на with the accusative also follows verbs of feeling towards someone: {серджуся на брат[а]}, {ображаюся на друг[а]}, {скаржуся на шум}. Masculine people take -а or -я here.',
@@ -343,6 +387,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'погоджуватися з: B1.',
 		sources: [SOURCES['wikt-zustrichatysia'], SOURCES['ul-prep']],
 		title: 'Doing things with someone: з + instrumental',
+		titleUk: 'Разом із кимось: з + орудний',
 		pattern: 'verb + з ким?',
 		example: '{розмовляю з мам[ою]}',
 		lead: 'Some verbs say what you do with someone. They take з and the instrumental: {розмовляю з мам[ою]}, {зустрічаюся з друг[ом]}, {погоджуюся з брат[ом]}.',
@@ -354,6 +399,7 @@ export const INTROS: readonly Intro[] = [
 		levelEstimated: true,
 		sources: [SOURCES['ru14-7'], SOURCES['ru7-5']],
 		title: 'Trusting, phoning, envying: more of the dative',
+		titleUk: 'Довіряти, дзвонити, заздрити: ще про давальний',
 		pattern: 'verb + кому?',
 		example: '{телефоную мам[і]}',
 		lead: 'More verbs that take the dative: {довіряю лікар[еві]}, {телефоную мам[і]}, {заважаю сусід[ові]}. English says phone someone; Ukrainian phones to someone.',
@@ -365,6 +411,7 @@ export const INTROS: readonly Intro[] = [
 		levelEstimated: true,
 		sources: [SOURCES['wikt-sumuvaty'], SOURCES['wikt-stezhyty']],
 		title: 'Missing and watching: за + instrumental',
+		titleUk: 'Сумувати й стежити: за + орудний',
 		pattern: 'verb + за ким? за чим?',
 		example: '{сумую за дом[ом]}',
 		lead: 'за with the instrumental follows verbs of missing and watching over: {сумую за дом[ом]}, {стежу за погод[ою]}, {наглядаю за дитин[ою]}.',
@@ -377,6 +424,7 @@ export const INTROS: readonly Intro[] = [
 		sources: [SOURCES['ru10-3'], SOURCES['ru10-4']],
 		notesFirst: 2,
 		title: 'The present tense',
+		titleUk: 'Теперішній час',
 		pattern: 'stem + -ю, -єш / -иш…',
 		example: '{я чита[ю]}, {ти говор[иш]}',
 		lead: 'A Ukrainian verb changes its ending to say who does it: {я чита[ю]}, {ти чита[єш]}. There are two sets of endings. Most verbs ending in -ати take the first set, and most verbs ending in -ити take the second.',
@@ -405,14 +453,20 @@ const BY_ID = new Map(INTROS.map((intro) => [intro.id, intro]));
 
 export const introOf = (id: string): Intro | undefined => BY_ID.get(id);
 
+/** A lesson's page title in the interface language. */
+export const introTitle = (intro: Intro, lang: 'en' | 'uk'): string => (lang === 'uk' ? intro.titleUk : intro.title);
+
 /**
  * A lesson's name where there is room for only a few words: its page's title
  * up to the colon, which says what it lets you say ("Looking, waiting,
  * hoping"); the form after the colon is shown beside it as the lesson's
  * words (на що? на кого?). One name for a lesson everywhere (user,
- * 2026-11-18), in English as the pages are.
+ * 2026-11-18), in the interface language since 2026-12-21.
  */
-export const lessonName = (id: string): string => introOf(id)?.title.split(':')[0] ?? id;
+export const lessonName = (id: string, lang: 'en' | 'uk' = 'en'): string => {
+	const intro = introOf(id);
+	return intro ? introTitle(intro, lang).split(':')[0] : id;
+};
 
 /** The address of a grammar-point page. */
 export const introPath = (id: string): string => `/grammar/${id}`;
@@ -477,10 +531,10 @@ const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
 	{
 		id: 'prepositions',
-		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'numbers'].includes(lesson.id))
+		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))
 			.map((lesson) => lesson.id)
 	},
-	{ id: 'sentences', points: ['who-whom'] },
+	{ id: 'sentences', points: ['who-whom', 'there-is-no'] },
 	{ id: 'numbers', points: ['numbers'] }
 ];
 

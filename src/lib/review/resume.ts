@@ -32,6 +32,8 @@ export interface RoundPlace {
 	/** The card that was on show, and whether its answer was. */
 	word: string | null;
 	flipped: boolean;
+	/** "Can't listen now" was pressed: the round goes on without its sound. */
+	hushed: boolean;
 }
 
 export const ROUND_KEY = 'review-round';
@@ -61,7 +63,7 @@ export function roundPlace(raw: string | null, now: number, search: string): Rou
 		return null;
 	}
 	if (!value || typeof value !== 'object') return null;
-	const { at, given, capped, newAnyway, shown, met, recent, flipped } = value as Record<string, unknown>;
+	const { at, given, capped, newAnyway, shown, met, recent, flipped, hushed } = value as Record<string, unknown>;
 	const place = value as Record<string, unknown>;
 	if (typeof at !== 'number' || at > now || now - at >= ROUND_WAITS || place.search !== search) return null;
 	if (!Array.isArray(given) || given.length > 10_000 || !Array.isArray(met) || !Array.isArray(recent)) return null;
@@ -75,6 +77,6 @@ export function roundPlace(raw: string | null, now: number, search: string): Rou
 		given: given.map((g) => ({ word: g.word, good: g.good })),
 		capped: capped === true, newAnyway: newAnyway === true,
 		met: met.map((pair) => [pair[0], pair[1]]),
-		word: place.word as string | null, flipped: flipped === true
+		word: place.word as string | null, flipped: flipped === true, hushed: hushed === true
 	};
 }

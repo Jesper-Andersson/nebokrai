@@ -796,6 +796,7 @@ const en = {
 				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner. Words learnt together are spread over nearby days, so that they do not all come back at once.'] },
 				{ heading: 'When many are waiting', body: ['They come in rounds of 20, the ones you most likely still remember first. New words wait while more than 50 cards are due. Every answer is kept, so you can stop at any time.'] },
 				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
+				{ heading: 'Listening', body: ['A new word plays as it appears. A word you have known for weeks is sometimes asked by sound alone: listen, recall the meaning, then show the answer. “Can’t listen now” brings the written words back until you stop the round; the loudspeaker over the card turns sound off for good. Words without a recording are asked as before.'] },
 				{ heading: 'Decks', body: ['A tick on a deck says where new words come from. Words you have started keep coming back, ticked or not; pause a deck from its menu to stop them.'] },
 				{ heading: 'Where your reviews are kept', body: ['In this browser, and in your account when you are signed in.'] }
 			],
@@ -876,7 +877,9 @@ const en = {
 			days: (n: number) => (n === 1 ? '1 day a week' : `${n} days a week`),
 			noGoal: 'No weekly goal',
 			typingOn: 'typing on',
-			typingOff: 'typing off'
+			typingOff: 'typing off',
+			soundOn: 'sound on',
+			soundOff: 'sound off'
 		},
 		savedScope: {
 			heading: 'Which saved words',
@@ -983,6 +986,14 @@ const en = {
 			chooseFour: 'Choose from four',
 			pick: 'Pick the word',
 			startsWith: (letter: string) => `It starts with ${letter}`
+		},
+		/** Words heard on the cards (review/sound.ts). */
+		sound: {
+			label: 'Sound',
+			setting: 'Play the words',
+			settingNote: 'New words play as they appear, and words you know well are sometimes asked by sound alone.',
+			ask: 'Listen. What does it mean?',
+			notNow: 'Can’t listen now'
 		},
 		left: (n: number) => `${n} left`,
 		end: 'Stop',
@@ -2604,6 +2615,7 @@ const uk: Messages = {
 				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше. Слова, вивчені разом, розподіляються між сусідніми днями, щоб не повертатися всі одразу.'] },
 				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20, спершу ті, які ви найімовірніше ще пам’ятаєте. Поки на повторення чекає понад 50 карток, нові слова не з’являються. Кожна відповідь зберігається, тож зупинитися можна будь-коли.'] },
 				{ heading: 'Введення відповіді', body: ['Добре знане слово перевіряється навпаки: ви бачите значення і вводите слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
+				{ heading: 'На слух', body: ['Нове слово звучить, щойно з’являється. Слово, яке ви знаєте вже кілька тижнів, іноді перевіряється лише на слух: послухайте, згадайте значення і покажіть відповідь. Кнопка «Зараз без звуку» повертає написані слова, доки ви не зупините раунд, а гучномовець над карткою вимикає звук зовсім. Слова без запису перевіряються, як і раніше.'] },
 				{ heading: 'Колоди', body: ['Позначка біля колоди каже, звідки беруться нові слова. Розпочаті слова повертаються й далі, позначено колоду чи ні; щоб їх зупинити, призупиніть колоду в її меню.'] },
 				{ heading: 'Де зберігаються ваші повторення', body: ['У цьому браузері, а якщо ви ввійшли, то й у вашому обліковому записі.'] }
 			],
@@ -2673,7 +2685,9 @@ const uk: Messages = {
 			days: (n) => `${n} дн. на тиждень`,
 			noGoal: 'Без мети на тиждень',
 			typingOn: 'введення слів увімкнено',
-			typingOff: 'введення слів вимкнено'
+			typingOff: 'введення слів вимкнено',
+			soundOn: 'звук увімкнено',
+			soundOff: 'звук вимкнено'
 		},
 		savedScope: {
 			heading: 'Які збережені слова',
@@ -2769,7 +2783,14 @@ const uk: Messages = {
 			pick: 'Виберіть слово',
 			startsWith: (letter) => `Починається на ${letter}`
 		},
-		left: (n) => `залишилося ${n}`,
+		sound: {
+			label: 'Звук',
+			setting: 'Озвучувати слова',
+			settingNote: 'Нове слово звучить, щойно з’являється, а добре знане іноді перевіряється лише на слух.',
+			ask: 'Послухайте. Що це означає?',
+			notNow: 'Зараз без звуку'
+		},
+		left: (n) => `ще ${n}`,
 		end: 'Зупинити',
 		loading: 'Завантаження карток…',
 		loadFailed: 'Не вдалося завантажити картки. Перевірте з’єднання і спробуйте ще раз.',

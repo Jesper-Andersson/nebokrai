@@ -160,6 +160,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-flashcard-sound',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Hear the words on your flashcards', uk: 'Слухайте слова на картках' },
+		body: {
+			en: 'A new word plays as it appears, and one you know well is sometimes asked by sound alone. The loudspeaker over the card turns it off.',
+			uk: 'Нове слово звучить, щойно з’являється, а добре знане іноді перевіряється лише на слух. Гучномовець над карткою вимикає звук.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-21-saved-practice',
 		date: '2026-12-21',
 		kind: 'changed',

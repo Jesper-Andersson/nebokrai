@@ -93,7 +93,8 @@
 		<h2>Інші сайти</h2>
 		<p>
 			Дещо завантажується з інших сайтів, які бачать ваш запит так само, як будь-який сайт: записи
-			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення, фото профілю на сторінці
+			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли картка сама озвучує слово
+			(звук карток можна вимкнути), фото профілю на сторінці
 			<a href="/about">Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
 			яка відрізняє людину від програми, — з Cloudflare (Turnstile).
 		</p>
@@ -202,7 +203,8 @@
 		<h2>Other sites</h2>
 		<p>
 			Three things are loaded from other sites, which see the request as any site would: recordings
-			come from Wikimedia Commons when you press play, the profile picture on the
+			come from Wikimedia Commons when you press play or when a flashcard plays its word by itself
+			(the sound of the flashcards can be turned off), the profile picture on the
 			<a href="/about">About</a> page comes from GitHub, and the check on the report page that
 			tells a person from a program comes from Cloudflare (Turnstile).
 		</p>

@@ -149,6 +149,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-saved-practice',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'See how well you know your saved words', uk: 'Дізнайтеся, як добре ви знаєте збережені слова' },
+		body: {
+			en: 'The Saved page opens on practice and marks each word as new, learning or known. You can also search your words and remove several at once.',
+			uk: 'Сторінка збережених слів починається з тренування й показує, які слова нові, які вивчаються, а які засвоєні. Слова можна шукати й прибирати по кілька за раз.'
+		},
+		href: '/saved'
+	},
+	{
 		id: '2026-12-21-start-on-search',
 		date: '2026-12-21',
 		kind: 'new',
@@ -438,8 +449,8 @@ export const UPDATES: Update[] = [
 		date: '2026-12-17',
 		kind: 'fixes',
 		body: {
-			en: 'Flashcards learnt on one day are spread over nearby days, not all back at once. Links in text are underlined, an undo stays for 15 seconds, and some twenty Ukrainian wordings are corrected.',
-			uk: 'Картки, вивчені в один день, розходяться по сусідніх днях. Посилання в тексті підкреслено, на скасування дії є 15 секунд, виправлено зо два десятки українських формулювань.'
+			en: 'Typed flashcards follow your spelling settings, words learnt on one day come back on different days, links in text are underlined, undo stays for 15 seconds, and some Ukrainian wordings are corrected.',
+			uk: 'Картки з введенням відповіді зважають на налаштування запису слів, вивчене за один день розходиться по сусідніх днях, посилання підкреслено, на скасування є 15 секунд, виправлено низку формулювань.'
 		},
 		href: '/review'
 	},

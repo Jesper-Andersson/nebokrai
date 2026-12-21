@@ -89,6 +89,24 @@ const en = {
 		undo: 'Undo',
 		dismiss: 'Dismiss'
 	},
+	/** The Saved page: practice, progress and what can be done to the words. */
+	savedPage: {
+		due: (n: number) => `${n.toLocaleString('en-GB')} to review`,
+		fresh: (n: number) => `${n.toLocaleString('en-GB')}\u00a0new`,
+		/** The chips that show only the words that have got so far. */
+		filter: 'Show words by progress',
+		progress: { new: 'New', learning: 'Learning', known: 'Known' } as Record<string, string>,
+		/** One word's mark, for its tooltip and a screen reader. */
+		state: { new: 'new', learning: 'learning', known: 'known' } as Record<string, string>,
+		find: 'Find a saved word',
+		found: (n: number) => (n === 1 ? '1 word' : `${n.toLocaleString('en-GB')} words`),
+		noMatch: 'None of these words match.',
+		showAll: 'Show them all',
+		remove: 'Remove from saved',
+		removed: (n: number) => (n === 1 ? '1 word removed from saved' : `${n.toLocaleString('en-GB')} words removed from saved`),
+		notRestored: 'Could not bring the words back. Try again later.',
+		transfer: 'Export or import'
+	},
 	/** Downloading the saved words as a file (the Saved page). */
 	export: {
 		button: 'Export',
@@ -1916,6 +1934,21 @@ const uk: Messages = {
 		notCopied: 'Не вдалося скопіювати посилання',
 		undo: 'Скасувати',
 		dismiss: 'Закрити'
+	},
+	savedPage: {
+		due: (n) => `Повторити: ${n}`,
+		fresh: (n) => `нових:\u00a0${n}`,
+		filter: 'Показати слова за рівнем засвоєння',
+		progress: { new: 'Нові', learning: 'Вивчаються', known: 'Засвоєні' },
+		state: { new: 'нове', learning: 'вивчається', known: 'засвоєне' },
+		find: 'Знайти збережене слово',
+		found: (n) => counted(n, 'слово', 'слова', 'слів'),
+		noMatch: 'Серед цих слів нічого не знайдено.',
+		showAll: 'Показати всі',
+		remove: 'Прибрати зі збереженого',
+		removed: (n) => `Прибрано зі збереженого: ${counted(n, 'слово', 'слова', 'слів')}`,
+		notRestored: 'Не вдалося повернути слова. Спробуйте пізніше.',
+		transfer: 'Експорт та імпорт'
 	},
 	export: {
 		button: 'Експортувати',

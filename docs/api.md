@@ -968,6 +968,7 @@ them into named [lists](#lists).
 | `GET /api/saved` | yes | The account's saved words, exported marks and lists: `{ "words": [...], "exported": {...}, "lists": [...] }`. |
 | `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"] }` also puts it in those lists. |
 | `DELETE /api/saved/<word>` | yes | Remove one word, and take it out of every list. `{ "ok": true }`, also when it was not saved. |
+| `POST /api/saved/remove` | yes | Remove the words in `{ "words": ["книга"] }`, at most 5,000, and take them out of every list. `{ "ok": true }`; words that were not saved are skipped. |
 | `POST /api/saved/merge` | yes | Add a browser's saved words and lists to the account. |
 | `POST /api/saved/exported` | yes | Mark words as exported just now. `{ "ok": true }`. |
 | `PUT /api/lists/<id>` | yes | Create a list, or rename it. `{ "ok": true }`. |
@@ -1000,8 +1001,9 @@ type from an extension got that check's `403` before the site's ran.
 
 ### `POST /api/saved/merge`
 
-Called once, on the first page load after signing in, with the words saved in
-this browser while signed out and the lists they were sorted into.
+Called on the first page load after signing in, with the words saved in this
+browser while signed out and the lists they were sorted into. The import page
+sends its words here too, and so does Undo after several words were removed.
 
 Body: `{ "words": [{ "word": "книга", "saved_at": 1794400000000 }], "exported": { "книга": 1794400500000 }, "lists": [...] }`.
 `exported` and `lists` are optional; `lists` has the shape described under

@@ -236,7 +236,9 @@
 			{#if step === 'done'}
 				<p class="grammar">
 					<Grammar pos={info.pos} tags={info.tags} inline />
-					{#if info.ipa}<span class="ipa">{info.ipa}</span>{/if}
+					<!-- By the same two settings as a card that is turned over -->
+					{#if settings.roman === 'on' && info.roman}<span class="roman">{info.roman}</span>{/if}
+					{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 				</p>
 				<p class="meaning small" lang="en">{glosses.join('; ')}</p>
 			{/if}

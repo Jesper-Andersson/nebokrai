@@ -2190,8 +2190,10 @@
 		opacity: 0.8;
 	}
 
-	/* Muted already: faded as well, it fell to 3.6:1 */
-	.again .when {
+	/* Muted already: faded as well, it fell to 3.6:1. Not on the filled
+	   button, which Again is when the typed answer was wrong: grey on blue
+	   was 1.1:1, so there it takes the button's own ink. */
+	.again:not(:global(.ui-btn-primary)) .when {
 		color: var(--muted);
 		opacity: 1;
 	}

@@ -40,7 +40,7 @@
 	import ReferenceTiles from '#lib/learn/ReferenceTiles.svelte';
 	import TodayCard from '#lib/learn/TodayCard.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
-	import { isNewcomer, parseChoice, showsPath, showsToday, type PathChoice } from '#lib/learn/start.ts';
+	import { FOLLOW_KEY, isNewcomer, parseChoice, showsPath, showsToday, type PathChoice } from '#lib/learn/start.ts';
 	import { atStart, learnerInput, pathOf, workingStage } from '#lib/path.ts';
 	import { POINTS, cardKey, isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
@@ -63,7 +63,6 @@
 	let now = $state(Date.now());
 
 	/** Whether the learner asked for the levelled path, or to hide it: kept in this browser alone. */
-	const FOLLOW_KEY = 'path-follow';
 	let pathChoice = $state<PathChoice>(null);
 	/** The whole dashboard was asked for while today's list would do. */
 	const EVERYTHING_KEY = 'learn-everything';

@@ -1,3 +1,6 @@
+import { sayingWords, type CommonWord } from '#lib/browse.ts';
+import { FIRST_TO_SAY } from '#lib/review/decks.ts';
+import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 import type { LookupResult } from '#lib/search/suggest.ts';
@@ -23,6 +26,27 @@ async function dayWord(): Promise<WordOfDay | null> {
 	return kept.entry;
 }
 
+/** How many words "Words to start with" lists under the word of the day. */
+const FIRST_WORDS = 8;
+
+/**
+ * The first of the words a beginner meets first (decks.ts FIRST_TO_SAY:
+ * привіт, дякую, так, ні…), as /common-words lists them: the stressed
+ * headword, its parts of speech and its meanings, the one said to someone
+ * first (browse.ts sayingWords: так is "yes; so, thus"). The same for
+ * everyone, so kept in Cloudflare's cache like that page's list.
+ */
+async function firstWords(origin: string): Promise<CommonWord[]> {
+	try {
+		return await cachedJson(`${origin}/cache/first-words`, async () => {
+			return (await sayingWords((await getDatabases()).db, FIRST_TO_SAY)).slice(0, FIRST_WORDS);
+		});
+	} catch {
+		// As for the day's word: the page opens without them
+		return [];
+	}
+}
+
 // /?q=kava opens the page with the search already made, so a search has an
 // address: one to send to someone, to keep as a bookmark, or to give to a
 // browser's address bar (static/opensearch.xml) or a reading tool as "look
@@ -43,7 +67,7 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 		}
 	};
 
-	const [entry, found] = await Promise.all([dayWord(), search()]);
+	const [entry, found, first] = await Promise.all([dayWord(), search(), firstWords(url.origin)]);
 	// With no answer the page says so, and asks again from the browser
-	return { wordOfDay: entry, query, found, failed: Boolean(query) && !found };
+	return { wordOfDay: entry, firstWords: first, query, found, failed: Boolean(query) && !found };
 };

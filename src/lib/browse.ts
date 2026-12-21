@@ -356,3 +356,31 @@ export async function commonWords(db: Db): Promise<CommonWord[]> {
 	return list.map(({ id, word, headword, pos }) => (
 		{ word, headword, pos, gloss: glossOf.get(id) ?? first.get(id) ?? '' }));
 }
+
+/**
+ * Words to say, as "Words to start with" on the search page lists them
+ * (decks.ts FIRST_TO_SAY), in the order given. Like commonWords, but with a
+ * meaning from each of the spelling's ranked entries, the interjection's
+ * first: by the commonest entry alone так is "so, thus", привіт "greeting"
+ * and добре "well", where said to someone they are "yes", "hello" and "OK"
+ * (user, 2026-12-21). A word with no ranked entry is left out.
+ */
+export async function sayingWords(db: Db, words: readonly string[]): Promise<CommonWord[]> {
+	const entries = (await db.all<{ id: number; word: string; headword: string; pos: string }>(
+		`SELECT id, word, headword, pos FROM entries
+		 WHERE word IN (SELECT value FROM json_each(?)) AND freq_rank IS NOT NULL
+		 ORDER BY freq_rank, id`, [JSON.stringify(words)])).filter((e) => isListWord(e.word, e.pos));
+	const senses = await db.all<{ entry_id: number; gloss: string }>(
+		'SELECT entry_id, gloss FROM senses WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n',
+		[JSON.stringify(entries.map((e) => e.id))]);
+	const glossOf = new Map<number, string>();
+	for (const { entry_id, gloss } of senses) if (!glossOf.has(entry_id) && listGloss(gloss)) glossOf.set(entry_id, listGloss(gloss));
+	return words.flatMap((word) => {
+		// Sorting keeps the rank order among the rest
+		const own = entries.filter((e) => e.word === word)
+			.sort((a, b) => Number(b.pos === 'intj') - Number(a.pos === 'intj'));
+		if (!own.length) return [];
+		const glosses = own.flatMap((e) => glossOf.get(e.id) ?? []);
+		return [{ word, headword: own[0].headword, pos: [...new Set(own.map((e) => e.pos))], gloss: [...new Set(glosses)].join('; ') }];
+	});
+}

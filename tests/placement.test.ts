@@ -97,15 +97,15 @@ test('false alarms are taken off each band, and over 40% of them is not reliable
 	assert.equal(sizeRange(0), null);
 });
 
-test('part 2 asks two rules of each preposition lesson and one of each verbs’ lesson, 28 in all', () => {
+test('part 2 asks two rules of each preposition lesson and one of each verbs’ lesson, 30 in all', () => {
 	const offered = PLACEMENT_LESSONS.flatMap((lesson) => lesson.points);
 	const asks = grammarAsks(offered, seeded(5));
-	assert.equal(asks.length, 19);
+	assert.equal(asks.length, 20);
 	assert.equal(asks.flatMap((a) => a.points).length, GRAMMAR_ITEMS);
-	assert.equal(GRAMMAR_ITEMS, 28);
+	assert.equal(GRAMMAR_ITEMS, 30);
 	assert.deepEqual(asks.map((a) => a.lesson), PLACEMENT_LESSONS.map((l) => l.id));
 	// The prepositions first, then the verbs
-	assert.deepEqual([asks[8].lesson, asks[9].lesson], ['above-below', 'gov-na-acc']);
+	assert.deepEqual([asks[9].lesson, asks[10].lesson], ['above-below', 'gov-na-acc']);
 	for (const ask of asks) {
 		const lesson = PLACEMENT_LESSONS.find((l) => l.id === ask.lesson)!;
 		assert.ok(ask.points.every((p) => lesson.points.includes(p)));
@@ -183,7 +183,7 @@ test('a test drawn from the database, and scored against it', { skip: skipDb }, 
 test('the count of part 2 never goes back, and a group that stops shortens what is left', () => {
 	const lessons = PLACEMENT_LESSONS.flatMap((lesson) => Array<string>(ITEMS_PER_LESSON[lesson.group]).fill(lesson.id));
 	const verbs = lessons.filter((id) => PLACEMENT_LESSONS.find((lesson) => lesson.id === id)!.group === 'government').length;
-	assert.deepEqual(grammarPlace([], false, lessons.slice(1)), { number: 1, total: 28 });
+	assert.deepEqual(grammarPlace([], false, lessons.slice(1)), { number: 1, total: 30 });
 	// Two lessons missed: the third question is the last about prepositions
 	const missed = [{ lesson: lessons[0], right: [false, true] }, { lesson: lessons[2], right: [false] }];
 	assert.deepEqual(grammarPlace(missed, true, lessons.slice(3)), { number: 3, total: 3 + verbs });

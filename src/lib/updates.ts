@@ -54,6 +54,17 @@ export const UPDATES: Update[] = [
 		href: '/practice'
 	},
 	{
+		id: '2026-12-21-nemaie-lesson',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Say what is not there, with немає', uk: 'Новий урок: немає + родовий відмінок' },
+		body: {
+			en: 'A new grammar lesson teaches немає with the genitive: У мене немає брата, Тут немає води. Every lesson now introduces a new rule with one short sentence.',
+			uk: 'Новий урок граматики вчить казати, чого немає: У мене немає брата, Тут немає води. Кожен урок тепер знайомить із новим правилом одним коротким реченням.'
+		},
+		href: '/practice'
+	},
+	{
 		id: '2026-12-21-start-on-search',
 		date: '2026-12-21',
 		kind: 'new',

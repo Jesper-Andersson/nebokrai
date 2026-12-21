@@ -1342,11 +1342,11 @@ Response `200`:
   2,001–3,000 and 3,001–5,000, as `/common-words` counts them) and 20 made-up
   words that look Ukrainian. Which is which is not said; the learner answers
   each "I know it" or "Not sure".
-- `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings: the nine about
-  cases after prepositions (`where` … `above-below`), then the ten of verbs'
+- `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings: the ten about
+  cases after prepositions and немає (`where` … `above-below`), then the ten of verbs'
   patterns (`gov-na-acc` … `gov-za-ins`). A preposition lesson has two
   sentences of its own rules (a lesson of one rule has it twice), a verbs'
-  lesson one: 28 in all, as `GET /api/practice` gives them (a verb's sentence
+  lesson one: 30 in all, as `GET /api/practice` gives them (a verb's sentence
   with `cue_start` and `cue_length`). Each is answered by choosing among
   `choices`, or, for a who item, between its two nouns. A lesson is placed
   out when all its sentences are right. The two groups stop apart: after two
@@ -1422,6 +1422,10 @@ the first set), `present-uvaty` (працювати, whose -ва- drops out) and
 `present-yty` (говорити, the second set). They ask for a verb in the form of
 its subject, and for no case. Their sentences are made too, from the phrases
 in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
+
+The point `nemaie-gen` is немає with the genitive singular (there is no, I
+have none). Its sentences are made the same way, from the nouns and frames in
+`src/lib/practice/absence.ts`: `У мене немає брата.`, `tatoeba_id` `0`.
 
 #### `GET /api/practice?points=<point>,<point>,…`
 

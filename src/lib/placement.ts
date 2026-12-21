@@ -15,7 +15,7 @@
 // for each lesson about cases after prepositions, then one for each lesson of
 // verbs' patterns (дякувати + кому?), each in the lessons' order. A lesson is
 // placed out when all its items are right. Each group stops after two failed
-// lessons in a row, so a beginner is not walked through all 28.
+// lessons in a row, so a beginner is not walked through all 30.
 //
 // Pure: GET and POST /api/placement draw and score with it, and the browser
 // works out the lessons placed out with it. No SvelteKit imports.
@@ -51,7 +51,7 @@ export const MIN_PSEUDO_ANSWERS = 10;
 export const MAX_START = COMMON_DECKS[COMMON_DECKS.length - 1].to + 1;
 
 /**
- * The lessons part 2 asks about, in order: the nine about cases after
+ * The lessons part 2 asks about, in order: the ten about cases after
  * prepositions, then the ten of verbs' patterns. The verbs' endings are not
  * asked about: the patterns' sentences already have a verb in each.
  */
@@ -62,7 +62,7 @@ export const PLACEMENT_LESSONS: readonly Lesson[] = [
 /**
  * Items a lesson is asked with: two for a preposition's (у місті, на столі are
  * two rules a learner can half know), one for a verbs' pattern, whose lesson
- * is one question (кому?) over several verbs. 9 × 2 + 10 × 1 = 28. The verbs'
+ * is one question (кому?) over several verbs. 10 × 2 + 10 × 1 = 30. The verbs'
  * endings are not in the test.
  */
 export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, government: 1 };
@@ -195,7 +195,7 @@ export interface GrammarAsk {
 /**
  * The rules part 2 asks for each placement lesson that has sentences
  * (`offered`, the rules that do), in the lessons' order: ITEMS_PER_LESSON of
- * its rules drawn at random, a rule again where it has fewer. 28 in all.
+ * its rules drawn at random, a rule again where it has fewer. 30 in all.
  */
 export function grammarAsks(offered: readonly string[], random: Random): GrammarAsk[] {
 	return PLACEMENT_LESSONS.flatMap((lesson) => {

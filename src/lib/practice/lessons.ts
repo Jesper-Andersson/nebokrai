@@ -40,6 +40,7 @@ export const LESSONS: readonly Lesson[] = [
 	// Early, as a sentence of one's own needs a verb; its page was there before it (intros.ts)
 	{ id: PRESENT_TENSE, group: 'endings', points: ['present-aty', 'present-uvaty', 'present-yty'] },
 	cases('who-whom', ['who-acc']),
+	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),
 	cases('for-about', ['dlia-gen', 'bez-gen', 'pro-acc', 'za-acc']),

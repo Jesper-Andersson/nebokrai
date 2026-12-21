@@ -105,7 +105,7 @@
 	let tail = $derived(cueParts(gap, gap.start + gap.length, gap.uk.length));
 	let meaning = $derived(meaningOfPoint(m.practice.meaning, point, settings.lang));
 	let right = $derived(plain(gap.answer));
-	/** A rule on trial is met with a short tip over its first sentence, and its card stays shut. */
+	/** A rule is met with a short tip over its first sentence (tips.ts), and its card stays shut. */
 	let tip = $derived(first ? tipFor(point.id, gap.word) : undefined);
 
 	/** The answer as stem and ending: цу́кр + у. */

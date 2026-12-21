@@ -12,6 +12,7 @@ import { withAdapted, withColumn } from '../search/word.ts';
 import { byKey, easeKey, easeOf } from './ease.ts';
 import { drawEndings, endingsCount, endingsGap, isEndingsPoint, type EndingsAsked, type EndingsDraw } from './endings.ts';
 import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
+import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
 import { POINTS, type PointCase } from './points.ts';
 import type { Gap, Random } from './round.ts';
@@ -59,6 +60,7 @@ export async function pointCounts(db: Db): Promise<Record<string, number>> {
 	for (const point of ['one-nom', 'few-nom', 'many-gen']) counts[point] = numberCount(point);
 	counts[ROLES_POINT] = rolesCount();
 	for (const { id } of POINTS) if (isEndingsPoint(id)) counts[id] = endingsCount(id);
+	counts[ABSENCE_POINT] = absenceCount();
 	return counts;
 }
 
@@ -162,9 +164,11 @@ export async function drawGaps(
 ): Promise<Gap[]> {
 	const asked = points.slice(0, MAX_GAPS);
 	// The meta row is read only where a preposition is asked for: a round of numbers needs no sentences
-	const made = (point: string) => isNumberPoint(point) || isRolesPoint(point) || isEndingsPoint(point);
+	const made = (point: string) =>
+		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point);
 	const counts = asked.some((point) => !made(point)) ? await clozeCounts(db) : {};
-	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | EndingsDraw)[] = [];
+	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw | EndingsDraw)[] = [];
+	const absent = new Set<number>();
 	const taken = new Set<string>();
 	const counted = new Set<number>();
 	const beings = new Set<string>();
@@ -184,6 +188,10 @@ export async function drawGaps(
 		if (isEndingsPoint(point)) {
 			const draw = drawEndings(point, random, verbs);
 			if (draw) drawn.push(draw);
+			continue;
+		}
+		if (isAbsencePoint(point)) {
+			drawn.push(drawAbsence(random, absent));
 			continue;
 		}
 		if (isNumberPoint(point)) {
@@ -234,7 +242,7 @@ export async function drawGaps(
 	const foundWhere = new Map(whereRows.map((row) => [`${row.point} ${row.tatoeba_id}`, row]));
 	rows.push(...whereRows);
 
-	// The nouns counted, and those of a who item: a word can have two entries
+	// The nouns counted or missing, and those of a who item: a word can have two entries
 	// (стіл, собака), tried in the dictionary's order
 	const words = [
 		...new Set(
@@ -307,7 +315,9 @@ export async function drawGaps(
 			continue;
 		}
 		for (const noun of nouns.filter((entry) => entry.word === draw.noun.word)) {
-			const gap = numberGap(draw, noun, forms.get(noun.id) ?? [], random);
+			const gap = 'absent' in draw
+				? absenceGap(draw, noun, forms.get(noun.id) ?? [], random)
+				: numberGap(draw, noun, forms.get(noun.id) ?? [], random);
 			if (gap) {
 				gaps.push(gap);
 				break;

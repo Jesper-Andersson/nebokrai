@@ -37,6 +37,7 @@ export const LESSONS: readonly Lesson[] = [
 	cases('where', ['u-loc', 'na-loc']),
 	cases('where-to', ['u-acc', 'na-acc', 'do-gen']),
 	cases('who-whom', ['who-acc']),
+	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),
 	cases('for-about', ['dlia-gen', 'bez-gen', 'pro-acc', 'za-acc']),

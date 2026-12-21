@@ -43,14 +43,15 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
-		id: '2026-12-21-sentences-left-out',
+		id: '2026-12-21-nemaie-lesson',
 		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'No sentences about suicide or drugs', uk: 'Без речень про самогубство й наркотики' },
+		kind: 'new',
+		title: { en: 'Say what is not there, with немає', uk: 'Новий урок: немає + родовий відмінок' },
 		body: {
-			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
-			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
-		}
+			en: 'A new grammar lesson teaches немає with the genitive: У мене немає брата, Тут немає води. Every lesson now introduces a new rule with one short sentence.',
+			uk: 'Новий урок граматики вчить казати, чого немає: У мене немає брата, Тут немає води. Кожен урок тепер знайомить із новим правилом одним коротким реченням.'
+		},
+		href: '/practice'
 	},
 	{
 		id: '2026-12-21-russian-words',
@@ -70,6 +71,16 @@ export const UPDATES: Update[] = [
 		body: {
 			en: 'About 60 words with no meaning now have one, among them манівці, вечорниці and words from the Stories. A meaning Nebokrai wrote that no person has checked yet says so at the foot of its page.',
 			uk: 'Близько 60 слів без значення тепер його мають, серед них манівці, вечорниці й слова з «Оповідань». Значення, яке написав Небокрай і якого ще не перевірила людина, позначено внизу сторінки.'
+		}
+	},
+	{
+		id: '2026-12-21-sentences-left-out',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'No sentences about suicide or drugs', uk: 'Без речень про самогубство й наркотики' },
+		body: {
+			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
+			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
 		}
 	},
 	{

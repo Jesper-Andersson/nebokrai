@@ -10,7 +10,7 @@
        │ я   читаю   говорю                 │
        └────────────────────────────────────┘
        Examples · notes · See also
-       [Next: Verbs + на що? →]  Skip to practice
+       [Start practising →]  Next: Looking, waiting, hoping
 
      The explanations are English in either interface language (user,
      2026-11-18); the interface around them follows the language setting.
@@ -44,7 +44,7 @@
 	let intro = $derived(introOf(data.id)!);
 	let present = $derived(data.id === PRESENT_TENSE);
 	let lesson = $derived(LESSONS.find((each) => each.id === data.id));
-	let group = $derived(present ? 'government' : lesson?.group);
+	let group = $derived(lesson?.group);
 	/** The index's group the point is listed in: Prepositions, Sentences… */
 	let topic = $derived(TOPICS.find((each) => each.points.includes(data.id))?.id);
 	let points = $derived((lesson?.points ?? []).map(pointOf).filter((point): point is Point => point !== undefined));
@@ -55,13 +55,13 @@
 		verbLessons.find((each) => each.id === page.url.searchParams.get('next')) ?? verbLessons[0]);
 
 	const caseName = (point: Point) =>
-		m.grammar.terms[point.case].name + (point.number ? ` ${m.practice.ofNumber[point.number]}` : '');
+		!point.case ? '' : m.grammar.terms[point.case].name + (point.number ? ` ${m.practice.ofNumber[point.number]}` : '');
 
 	/** A table of endings for each case the lesson's rules ask for, once each (a number's has its own). */
 	let tables = $derived.by(() => {
 		const out = new Map<string, { label: string; rows: readonly EndingRow[] }>();
 		for (const point of points) {
-			const key = point.kind === 'number' ? point.id : point.kind === 'roles' ? 'roles' : point.case;
+			const key = point.kind === 'number' ? point.id : point.kind === 'roles' ? 'roles' : (point.case ?? point.id);
 			const rows = endingsOf(point);
 			if (!out.has(key) && rows.length) out.set(key, { label: point.kind === 'number' ? point.cue : caseName(point), rows });
 		}
@@ -85,7 +85,7 @@
 				{ href: wordPath('читати'), text: m.intro.allForms('читати') }
 			];
 		}
-		const links = [...new Set(points.map((point) => point.case))].map((kase) =>
+		const links = [...new Set(points.flatMap((point) => point.case ?? []))].map((kase) =>
 			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
 		if (group === 'government') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
 		const following = lesson ? LESSONS[LESSONS.indexOf(lesson) + 1] : undefined;
@@ -238,16 +238,10 @@
 	{@render notes(after)}
 
 	<div class="go">
-		{#if present}
-			<a class="ui-btn ui-btn-primary" href={introPath(next.id)}>
-				{m.intro.next(lessonName(next.id, settings.lang))} <Icon name="arrow-right" size={16} />
-			</a>
-			<a class="skip" href="/practice?lesson={next.id}">{m.intro.skip}</a>
-		{:else}
-			<a class="ui-btn ui-btn-primary" href="/practice?lesson={data.id}">
-				{m.intro.start} <Icon name="arrow-right" size={16} />
-			</a>
-		{/if}
+		<a class="ui-btn ui-btn-primary" href="/practice?lesson={data.id}">
+			{m.intro.start} <Icon name="arrow-right" size={16} />
+		</a>
+		{#if present}<a class="skip" href={introPath(next.id)}>{m.intro.next(lessonName(next.id, settings.lang))}</a>{/if}
 	</div>
 
 	<h2>{m.intro.seeAlso}</h2>

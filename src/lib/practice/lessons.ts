@@ -14,15 +14,16 @@
 // Nothing here imports from Svelte, so `npm test` can run it.
 
 import { GOVERNMENT_LESSONS } from './government.ts';
+import { PRESENT_TENSE } from './present.ts';
 import { isNumber, pointOf, type Point } from './points.ts';
 import type { PointState } from './round.ts';
 
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
- * and who-whom), or the verbs' patterns (government.ts), which /learn and
- * /practice list under a heading of their own.
+ * and who-whom), the verbs' own endings (endings.ts), or the verbs' patterns
+ * (government.ts). /practice lists each under a heading of its own.
  */
-export type LessonGroup = 'preposition' | 'government';
+export type LessonGroup = 'preposition' | 'endings' | 'government';
 
 export interface Lesson {
 	id: string;
@@ -36,6 +37,8 @@ const cases = (id: string, points: readonly string[]): Lesson => ({ id, group: '
 export const LESSONS: readonly Lesson[] = [
 	cases('where', ['u-loc', 'na-loc']),
 	cases('where-to', ['u-acc', 'na-acc', 'do-gen']),
+	// Early, as a sentence of one's own needs a verb; its page was there before it (intros.ts)
+	{ id: PRESENT_TENSE, group: 'endings', points: ['present-aty', 'present-uvaty', 'present-yty'] },
 	cases('who-whom', ['who-acc']),
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),

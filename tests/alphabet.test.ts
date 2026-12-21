@@ -12,7 +12,7 @@ import {
 	readable, stateOf
 } from '../src/lib/alphabet/drill.ts';
 import {
-	ALPHABET_LETTERS, APOSTROPHE, GROUP_IDS, LETTERS, countLetters, isSign, letterInfo, lettersOf, pair
+	ALPHABET_LETTERS, APOSTROPHE, GROUP_IDS, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair
 } from '../src/lib/alphabet/letters.ts';
 import { RECORDINGS } from '../src/lib/alphabet/recordings.ts';
 import { ALPHABET } from '../src/lib/browse.ts';
@@ -50,6 +50,14 @@ test('33 letters are counted, the apostrophe still drilled but not counted as on
 	assert.ok(lettersOf([...GROUP_IDS]).includes(APOSTROPHE), 'the apostrophe is still asked');
 	assert.equal(countLetters(lettersOf([...GROUP_IDS])), 33);
 	assert.equal(countLetters(lettersOf(['signs'])), 1);
+});
+
+test('only a false friend is said to look like a Latin letter, and never the one it reads as', () => {
+	for (const [letter, latin] of Object.entries(LOOKS_LIKE)) {
+		const info = letterInfo(letter)!;
+		assert.equal(info.group, 'false-friends', letter);
+		assert.notEqual(info.latin.toUpperCase(), latin, letter);
+	}
 });
 
 test('every letter is in one group, and the groups come to all of them', () => {

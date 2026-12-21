@@ -13,7 +13,7 @@ import { STATS_USER_IDS, TURNSTILE_SECRET, TURNSTILE_SITE_KEY as OTHER_SITE_KEY 
 import type { Comment } from '#lib/comments.ts';
 import { TURNSTILE_SITE_KEY } from '#lib/report.ts';
 import { drawExamples } from '#lib/practice/gaps.ts';
-import { introOf, seededRandom, type Example } from '#lib/practice/intros.ts';
+import { PRESENT_TENSE, introOf, seededRandom, type Example } from '#lib/practice/intros.ts';
 import { LESSONS } from '#lib/practice/lessons.ts';
 import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
@@ -27,7 +27,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	if (!intro) error(404, 'No such grammar point.');
 	const lesson = LESSONS.find((each) => each.id === intro.id);
 	let examples: Example[] = [];
-	if (lesson) {
+	// The present tense has its examples written on the page (PRESENT_EXAMPLES)
+	if (lesson && lesson.id !== PRESENT_TENSE) {
 		examples = await cachedJson(`${url.origin}/cache/grammar/${intro.id}`, async () => {
 			const { db } = await getDatabases();
 			return drawExamples(db, lesson.points, seededRandom(intro.id));

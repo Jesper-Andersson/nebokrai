@@ -333,6 +333,8 @@ const en = {
 		cases: 'Cases',
 		/** Over the second list of lessons: which case a verb asks for (дякувати + кому?). */
 		verbPatterns: 'Verb patterns',
+		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
+		verbEndings: 'Verb endings',
 		/** Each lesson in a word or two, in the list beside the open one. */
 		rulesKnown: (n: number, total: number) => `${n} of ${total} rules known`,
 		practise: 'Practise',
@@ -1031,12 +1033,17 @@ const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read the Ukrainian letters, a few at a time. Start with the ones chosen, or choose other groups below.',
+		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; its tile is coloured in once you know it.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
-		chosen: (n: number) => (n === 1 ? '1 letter chosen' : `${n} letters chosen`),
-		known: (n: number, total: number) => `${n} of ${total} known`,
-		start: 'Start',
+		/** Starts a round of the groups chosen. */
+		start: (n: number) => (n === 1 ? 'Practise 1 letter' : `Practise ${n} letters`),
+		/** Over the six groups, which are chosen among. */
+		choose: 'Letters to practise',
+		/** What a tile's colour and ring mean; a count follows each. */
+		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
+		/** Of a letter that is taken for a Latin one with another sound: В is v, not B. */
+		looksLike: (latin: string) => `Looks like the Latin ${latin}`,
 		kept: 'Your progress is kept in this browser, and in your account when you are signed in.',
 		/** Then the speaker's name and the licence, as links, and `commons`. */
 		recordings: 'The letters are read by',
@@ -1090,10 +1097,7 @@ const en = {
 		canRead: 'You can now read',
 		/** Goes on to the next group of letters, named. */
 		nextLetters: (group: string) => `Next letters: ${group}`,
-		right: 'Right',
-		wrong: 'Wrong',
-		streak: 'In a row',
-		stop: 'Stop',
+		stop: 'Stop the round',
 		ask: {
 			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
@@ -1151,6 +1155,9 @@ const en = {
 			'z-ins': 'with, together with',
 			'do-gen': 'to, up to, until',
 			'who-acc': 'who does it is the dictionary form; who it is done to, the accusative',
+			'present-aty': 'first set of endings: -ти comes off, the rest stays',
+			'present-uvaty': 'first set of endings: -ва- drops out',
+			'present-yty': 'second set of endings: all of -ити comes off',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1181,10 +1188,21 @@ const en = {
 		plural: 'plural',
 		/** Choosing among four: shows the rule before choosing. */
 		hint: 'Show the case',
+		/** The same for a verb, which has endings and no case. */
+		hintEndings: 'Show the endings',
 		/** Typing: each press shows one more hint, the ending to change and then the rule. */
 		hintMore: 'Hint',
 		/** A typed answer that is the right word in another form: the ending to change is shown under it. */
 		nudge: 'Right word, wrong ending.',
+		/**
+		 * A verb typed with an ending its rule does not have (читаиш,
+		 * працюваєш), by the rule: no such word exists, so it is no typing slip.
+		 */
+		mistaken: {
+			'present-aty': 'This verb takes the first set of endings: -ю, -єш, -є…',
+			'present-uvaty': 'Here -ва- drops out and the first set follows: -ю, -єш, -є…',
+			'present-yty': 'This verb takes the second set of endings: -ю, -иш, -ить…'
+		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
 		/** A Latin answer near the word: spelled another way, or not finished. */
@@ -1401,7 +1419,6 @@ const en = {
 		sources: 'Sources:',
 		start: 'Start practising',
 		next: (name: string) => `Next: ${name}`,
-		skip: 'Skip to practice',
 		allForms: (word: string) => `${word}, all forms`,
 		glossary: (term: string) => `${term} (glossary)`,
 		/** The index on /grammar */
@@ -2158,6 +2175,7 @@ const uk: Messages = {
 			'яку ви зрозумієте.',
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
+		verbEndings: 'Закінчення дієслів',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
 		practise: 'Тренувати',
@@ -2773,12 +2791,13 @@ const uk: Messages = {
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} для повторення`
 	},
 	alphabet: {
-		lead: 'Навчіться читати українські літери, по кілька за раз. Почніть з уже обраних або оберіть інші групи нижче.',
+		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
-		chosen: (n) => `Обрано ${counted(n, 'літеру', 'літери', 'літер')}`,
-		known: (n, total) => `Вивчено ${n} з ${total}`,
-		start: 'Почати',
+		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,
+		choose: 'Які літери тренувати',
+		legend: { known: 'Вивчені', learning: 'Вивчаються', round: 'У цьому раунді' },
+		looksLike: (latin) => `Схожа на латинську ${latin}`,
 		kept: 'Ваш поступ зберігається в цьому браузері, а після входу — і в обліковому записі.',
 		recordings: 'Літери читає',
 		commons: 'на Вікісховищі',
@@ -2823,10 +2842,7 @@ const uk: Messages = {
 		count: (n, total) => `${n} з ${total}`,
 		canRead: 'Тепер ви можете прочитати',
 		nextLetters: (group) => `Далі: ${group}`,
-		right: 'Правильно',
-		wrong: 'Хибно',
-		streak: 'Поспіль',
-		stop: 'Зупинити',
+		stop: 'Зупинити раунд',
 		ask: {
 			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',
@@ -2875,6 +2891,9 @@ const uk: Messages = {
 			'z-ins': 'разом із кимось або чимось',
 			'do-gen': 'напрямок або межа: куди? до якого часу?',
 			'who-acc': 'хто діє — називний відмінок; на кого спрямована дія — знахідний',
+			'present-aty': 'перша дієвідміна: відпадає лише -ти',
+			'present-uvaty': 'перша дієвідміна: -ва- випадає',
+			'present-yty': 'друга дієвідміна: відпадає все -ити',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -2903,8 +2922,14 @@ const uk: Messages = {
 		ask: { choice: 'Яка форма пасує до пропуску?', type: 'Наберіть слово у формі, що пасує до пропуску' },
 		plural: 'множина',
 		hint: 'Показати відмінок',
+		hintEndings: 'Показати закінчення',
 		hintMore: 'Підказка',
 		nudge: 'Слово правильне, а закінчення ні.',
+		mistaken: {
+			'present-aty': 'Це дієслово першої дієвідміни: -ю, -єш, -є…',
+			'present-uvaty': 'Тут -ва- випадає, а далі закінчення першої дієвідміни: -ю, -єш, -є…',
+			'present-yty': 'Це дієслово другої дієвідміни: -ю, -иш, -ить…'
+		},
 		notAForm: 'Це не форма слова',
 		close: 'Майже. Перевірте написання і спробуйте ще раз.',
 		notes: {
@@ -3093,7 +3118,6 @@ const uk: Messages = {
 		sources: 'Джерела:',
 		start: 'Почати тренування',
 		next: (name: string) => `Далі: ${name}`,
-		skip: 'Одразу до тренування',
 		allForms: (word: string) => `${word}: усі форми`,
 		glossary: (term: string) => `${term} (словничок)`,
 		points: 'Граматичні теми',

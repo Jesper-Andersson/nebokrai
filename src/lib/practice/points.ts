@@ -11,6 +11,10 @@
 // (numbers.ts). What each point says is interface text, in i18n.ts
 // (`practice.meaning`).
 //
+// Three are the present tense's endings (endings.ts): the form a verb takes
+// for its subject, я читаю, ти говориш. They ask for no case; `endings` stands
+// where the others name one.
+//
 // The last group is case government (government.ts): a verb with the case
 // it asks of its noun, дякувати + кому? (дякую мамі). Its sentences are in
 // the same table, found and made by add_government.
@@ -23,20 +27,23 @@ export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'i
 
 /**
  * What a point is about: the case after a preposition, the form a number
- * asks of its noun, which of two nouns does what (roles.ts), or the case
- * after немає (absence.ts).
+ * asks of its noun, which of two nouns does what (roles.ts), the case after
+ * немає (absence.ts), or the ending a verb takes for its subject (endings.ts).
  */
-export type PointKind = 'preposition' | 'number' | 'roles' | 'absence' | 'government';
+export type PointKind = 'preposition' | 'number' | 'roles' | 'absence' | 'endings' | 'government';
 
 export interface Point {
 	id: string;
 	kind: PointKind;
 	/** What is followed by the case, as it is printed: every spelling of the preposition, or the numbers. */
 	cue: string;
-	case: PointCase;
+	/** The case asked for; none for a verb's endings. */
+	case?: PointCase;
+	/** For a verb's endings: the first few, as a list of rules prints them (-ю, -єш, -є…). */
+	endings?: string;
 	/** For a number: whether it counts the noun as one or as many. A preposition takes either. */
 	number?: 'singular' | 'plural';
-	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts, absence.ts). */
+	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts, roles.ts, absence.ts, endings.ts). */
 	source: 'cloze' | 'frames';
 	/** A short phrase that shows the rule at work, as /learn's table of a lesson prints it: без цукру. */
 	example: string;
@@ -52,6 +59,8 @@ const number = (id: string, cue: string, kase: PointCase, counts: 'singular' | '
 	({ id, kind: 'number', cue, case: kase, number: counts, source: 'frames', example });
 const roles = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'roles', cue, case: kase, source: 'frames', example });
+const endings = (id: string, cue: string, list: string, example: string): Point =>
+	({ id, kind: 'endings', cue, endings: list, source: 'frames', example });
 const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'absence', cue, case: kase, source: 'frames', example });
 
@@ -91,6 +100,9 @@ export const POINTS: readonly Point[] = [
 	preposition('u-acc', 'у / в', 'accusative', 'у місто'),
 	preposition('na-acc', 'на', 'accusative', 'на стіл'),
 	preposition('do-gen', 'до', 'genitive', 'до школи'),
+	endings('present-aty', '-ати / -яти', '-ю, -єш, -є…', 'я читаю'),
+	endings('present-uvaty', '-увати / -ювати', '-ю, -єш, -є…', 'я працюю'),
+	endings('present-yty', '-ити', '-ю, -иш, -ить…', 'ти говориш'),
 	roles('who-acc', 'хто кого', 'accusative', 'собаку бачить кіт'),
 	absence('nemaie-gen', 'немає', 'genitive', 'немає часу'),
 	preposition('z-ins', 'з / із / зі', 'instrumental', 'з другом'),

@@ -97,6 +97,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-verb-endings',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Practise the endings of verbs', uk: 'Тренуйте закінчення дієслів' },
+		body: {
+			en: 'Grammar practice has a lesson on the present tense: put читати, працювати or говорити in the form for я, ти or вони.',
+			uk: 'У граматичних вправах є урок про теперішній час: поставте читати, працювати чи говорити у форму для я, ти або вони.'
+		},
+		href: '/practice'
+	},
+	{
 		id: '2026-12-21-nemaie-lesson',
 		date: '2026-12-21',
 		kind: 'new',
@@ -106,6 +117,17 @@ export const UPDATES: Update[] = [
 			uk: 'Новий урок граматики вчить казати, чого немає: У мене немає брата, Тут немає води. Кожен урок тепер знайомить із новим правилом одним коротким реченням.'
 		},
 		href: '/practice'
+	},
+	{
+		id: '2026-12-21-alphabet-chart',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Watch the alphabet fill with colour', uk: 'Дивіться, як абетка наповнюється кольором' },
+		body: {
+			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; its tile is coloured in as you learn it, and practice shows it large.',
+			uk: 'Усі 33 літери тепер на одній таблиці, у своєму порядку. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою, а у вправі літеру показано великою.'
+		},
+		href: '/alphabet'
 	},
 	{
 		id: '2026-12-21-russian-words',

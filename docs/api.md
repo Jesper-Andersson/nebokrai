@@ -1342,7 +1342,7 @@ Response `200`:
   2,001–3,000 and 3,001–5,000, as `/common-words` counts them) and 20 made-up
   words that look Ukrainian. Which is which is not said; the learner answers
   each "I know it" or "Not sure".
-- `grammar`: part 2, every lesson of `/practice` in order: the ten about
+- `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings: the ten about
   cases after prepositions and немає (`where` … `above-below`), then the ten of verbs'
   patterns (`gov-na-acc` … `gov-za-ins`). A preposition lesson has two
   sentences of its own rules (a lesson of one rule has it twice), a verbs'
@@ -1416,6 +1416,12 @@ nominative plural, 22 роки) and `many-gen` (5 to 20, 25: the genitive
 plural, 25 років). Their sentences are not found but made, from a list of
 nouns and short frames in `src/lib/practice/numbers.ts` and the forms the
 dictionary has: `У мене 5 книг.`
+
+Three points are the endings of the present tense: `present-aty` (читати,
+the first set), `present-uvaty` (працювати, whose -ва- drops out) and
+`present-yty` (говорити, the second set). They ask for a verb in the form of
+its subject, and for no case. Their sentences are made too, from the phrases
+in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
 
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in
@@ -1577,11 +1583,42 @@ in `src/lib/practice/roles.ts`, the doer first or last at random:
   whom?"). `choices` is empty: the page offers the two nouns as `кіт →
   собака` and `собака → кіт`, the first right.
 
+A verb's ending (`present-aty`, `present-uvaty`, `present-yty`) has the shape
+of a number's sentence, with the verb in place of the noun:
+
+```json
+{
+  "point": "present-yty",
+  "uk": "Ти говориш українською?",
+  "en": "Do you speak Ukrainian?",
+  "start": 3, "length": 7,
+  "answer": "гово́риш", "also": [],
+  "number": "singular",
+  "word": "говорити", "headword": "говори́ти",
+  "choices": ["гово́рять", "гово́риш", "говорю́", "гово́рить"],
+  "forms": ["говорити", "говорю", "говориш", "…"],
+  "tatoeba_id": 0,
+  "cue_start": 0, "cue_length": 2,
+  "stem": 5,
+  "mistaken": ["говорєш", "говореш", "…"]
+}
+```
+
+- `cue_start` and `cue_length` say where the subject stands: it decides the
+  ending.
+- `also` has the shorter ми form where that is asked (читаєм beside читаємо).
+- `choices` are the verb's forms for other persons, never a form that does
+  not exist.
+- `stem` is how many letters of `answer` come before its ending.
+- `mistaken` are forms that do not exist but that the other set of endings,
+  or a -ва- left in, would give (читаиш, працюваєш). Typed, they count as the
+  right verb with the wrong ending, not as a typing slip.
+
 Sent with `Cache-Control: no-store`: asking again must give other sentences.
 `400` with `{ "error": "bad_points", "max": 20 }` when `points` is missing,
 empty or names more than 20. An empty `gaps` for a preposition's point means
 the dictionary was built before the sentences were (`data/README.md`,
-"Sentences with a gap"); the numbers' points need only the dictionary.
+"Sentences with a gap"); the points of the numbers and of the verbs' endings need only the dictionary.
 
 A point's schedule is a review card whose `word` is `grammar:<point>`
 (`"word": "grammar:bez-gen"`). It is worked out in the browser as a

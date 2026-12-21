@@ -1,6 +1,7 @@
 <!-- Grammar practice: real sentences with a noun left out after a
      preposition, to be put in the case the preposition asks for (без цукру,
-     на столі), and nouns to be put in the form a number asks for. A round is
+     на столі), nouns to be put in the form a number asks for, and verbs to
+     be given the ending of their subject (я читаю, ти читаєш). A round is
      ten sentences (PracticeRound.svelte) over a few rules: those whose day
      has come, and up to two not met before.
 
@@ -79,10 +80,11 @@
 
 	let lessons = $derived(lessonRows(offered, held, review.placedLessons));
 	let open = $derived(openLesson(lessons, chosen));
-	/** The two lists, each under its heading: the cases after prepositions, and the verbs' patterns (дякувати + кому?). */
+	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, and their patterns (дякувати + кому?). */
 	let groups = $derived(
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
+			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
 			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') }
 		].filter((group) => group.rows.length)
 	);
@@ -93,9 +95,12 @@
 		rememberOpenLesson(id);
 	}
 
+	/** What a rule asks for: the case of the noun, or a verb's endings. */
 	const takes = (point: Point) =>
-		m.grammar.terms[point.case].name.toLocaleLowerCase(settings.lang)
-		+ (point.number ? ` ${m.practice.ofNumber[point.number]}` : '');
+		point.case
+			? m.grammar.terms[point.case].name.toLocaleLowerCase(settings.lang)
+				+ (point.number ? ` ${m.practice.ofNumber[point.number]}` : '')
+			: point.endings;
 
 	// --- A round ---
 
@@ -225,8 +230,8 @@
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'government' ? m.learn.column.verb : m.learn.column.after}</th>
-										<th>{m.learn.column.takes}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : m.learn.column.verb}</th>
+										<th>{lesson.group === 'endings' ? m.practice.rule.endings : m.learn.column.takes}</th>
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>
@@ -237,7 +242,7 @@
 									{#each lesson.points as { point, state } (point.id)}
 										<tr>
 											<td class="cue" lang="uk">{ruleOf(point)}</td>
-											<td>{takes(point)}</td>
+											<td lang={point.endings ? 'uk' : undefined}>{takes(point)}</td>
 											<td>{meaning(point)}</td>
 											<td class="example" lang="uk">{point.example}</td>
 											<td><span class="state" data-state={state}><i></i>{m.learn.state[state]}</span></td>
@@ -269,7 +274,7 @@
 										>
 											<span class="cue" lang="uk">{ruleOf(point)}</span>
 											<span class="mid">
-												<span>{takes(point)}</span>
+												<span lang={point.endings ? 'uk' : undefined}>{takes(point)}</span>
 												<small>
 													{#if meaning(point)}{meaning(point)}{' · '}{/if}<b lang="uk">{point.example}</b>
 												</small>

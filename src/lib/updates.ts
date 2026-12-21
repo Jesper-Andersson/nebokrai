@@ -86,6 +86,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-verb-endings',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Practise the endings of verbs', uk: 'Тренуйте закінчення дієслів' },
+		body: {
+			en: 'Grammar practice has a lesson on the present tense: put читати, працювати or говорити in the form for я, ти or вони.',
+			uk: 'У граматичних вправах є урок про теперішній час: поставте читати, працювати чи говорити у форму для я, ти або вони.'
+		},
+		href: '/practice'
+	},
+	{
 		id: '2026-12-21-nemaie-lesson',
 		date: '2026-12-21',
 		kind: 'new',

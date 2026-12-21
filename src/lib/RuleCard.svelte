@@ -28,6 +28,7 @@
 	import Translation from '#lib/Translation.svelte';
 	import { HINTS } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { endingRows } from '#lib/practice/endings.ts';
 	import { introPath, lessonOfPoint } from '#lib/practice/intros.ts';
 	import { meaningOfPoint, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { split, type Gap } from '#lib/practice/round.ts';
@@ -114,17 +115,22 @@
 
 			{#if first}<p class="ui-rule-new">{t.new}</p>{/if}
 			<Dialog.Title class="ui-rule-title">
-				{#if point.ask}
+				{#if point.endings}
+					<!-- A verb's endings: -ати / -яти, the endings themselves in the table below -->
+					<b lang="uk">{point.cue}</b>
+				{:else if point.ask}
 					<!-- A verb's pattern: дякувати + кому?, its case named in the line under the meaning -->
 					<b lang="uk">{ruleOf(point)}</b>
 				{:else}
 					<b lang="uk">{point.cue}</b>
 					<Icon name="arrow-right" size={16} />
-					<Term id={point.case} />{#if point.number}&nbsp;{m.practice.ofNumber[point.number]}{/if}
+					{#if point.case}<Term id={point.case} />{/if}{#if point.number}&nbsp;{m.practice.ofNumber[point.number]}{/if}
 				{/if}
 			</Dialog.Title>
 			<Dialog.Description class="ui-rule-meaning">{meaningOfPoint(m.practice.meaning, point, settings.lang)}</Dialog.Description>
-			{#if point.ask}
+			{#if !point.case}
+				<!-- A verb asks for no case -->
+			{:else if point.ask}
 				<p class="ui-rule-question"><Term id={point.case} /></p>
 			{:else if HINTS[point.case]}
 				<p class="ui-rule-question">
@@ -134,7 +140,19 @@
 				</p>
 			{/if}
 
-			{#if endings.length}
+			{#if point.endings}
+				<table class="ui-rule-endings">
+					<caption class="ui-sr-only">{t.endings}</caption>
+					<tbody>
+						{#each endingRows(point.id) as { person, stem, ending } (person)}
+							<tr>
+								<th scope="row" lang="uk">{person}</th>
+								<td lang="uk">{stem}<b class="ui-rule-end">{ending}</b></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			{:else if endings.length}
 				<table class="ui-rule-endings">
 					<caption class="ui-sr-only">{t.endings}</caption>
 					<tbody>
@@ -154,7 +172,8 @@
 			<!-- Their room is kept while they come, so the button does not move under the thumb -->
 			<div class="ui-rule-examples" aria-busy={examples === null}>
 				{#if examples?.length}
-					<p class="ui-rule-label">{t.examples}</p>
+					<!-- A verb's sentences are made here (endings.ts), so they are not called real -->
+					<p class="ui-rule-label">{point.endings ? m.intro.examples : t.examples}</p>
 					<ul>
 						{#each examples as example (example.uk)}
 							{@const parts = split(example)}
@@ -306,6 +325,10 @@
 		:global(.ui-rule-endings td[lang='uk']) {
 			white-space: normal;
 		}
+	}
+
+	:global(.ui-rule-end) {
+		color: var(--accent);
 	}
 
 	:global(.ui-rule-kind),

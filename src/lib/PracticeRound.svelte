@@ -186,14 +186,17 @@
 				{#each missed as [point, sentences] (point.id)}
 					<li>
 						<p class="takes">
-							{#if point.ask}
+							{#if point.endings}
+								<!-- A verb's endings: -ати / -яти → -ю, -єш, -є… -->
+								<b lang="uk">{point.cue}</b> <Icon name="arrow-right" size={14} /> <span lang="uk">{point.endings}</span>
+							{:else if point.ask}
 								<!-- A verb's pattern: дякувати + кому?, and its case -->
-								<b lang="uk">{ruleOf(point)}</b> <Term id={point.case} />
+								<b lang="uk">{ruleOf(point)}</b> {#if point.case}<Term id={point.case} />{/if}
 							{:else}
-								<b lang="uk">{point.cue}</b> + <Term id={point.case} />
+								<b lang="uk">{point.cue}</b> + {#if point.case}<Term id={point.case} />{/if}
 								{#if point.number}{m.practice.ofNumber[point.number]}{/if}
 							{/if}
-							{#if HINTS[point.case] && !point.ask}<span class="question" lang="uk">{HINTS[point.case]}</span>{/if}
+							{#if point.case && HINTS[point.case] && !point.ask}<span class="question" lang="uk">{HINTS[point.case]}</span>{/if}
 						</p>
 						{#each sentences as g (g.tatoeba_id + ':' + g.start + ':' + g.uk)}
 							{#if g.kind === 'who' && g.roles}

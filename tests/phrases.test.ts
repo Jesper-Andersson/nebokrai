@@ -5,7 +5,8 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, groupPath, isGroup, latin, newRound, nextGroup, parseDone, phraseSounds
+	GAPS, GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, latin, newRound,
+	nextGroup, parseProgress, phraseSounds, practised, type Progress
 } from '../src/lib/phrases.ts';
 import { openLocal } from './local-db.ts';
 
@@ -77,11 +78,31 @@ test('the groups: their addresses, what was stored, and the next one', () => {
 	assert.equal(groupPath('hello'), '/phrases');
 	assert.equal(groupPath('thanks'), '/phrases/thanks');
 	assert.ok(isGroup('yes-no') && !isGroup('toString'));
-	assert.deepEqual(parseDone('["thanks","hello","gone"]'), ['hello', 'thanks']);
-	for (const bad of [null, '', '{', '{}', 'null']) assert.deepEqual(parseDone(bad), []);
-	assert.equal(nextGroup([]), 'hello');
-	assert.equal(nextGroup(['hello', 'yes-no']), 'thanks');
-	assert.equal(nextGroup(GROUP_IDS), null);
+	const day = 20_000;
+	const hello = { times: 2, day };
+	assert.deepEqual(parseProgress(JSON.stringify({ hello, gone: hello, thanks: { times: 0, day }, meeting: 3 })), { hello });
+	for (const bad of [null, '', '{', '{}', 'null', '["hello"]']) assert.deepEqual(parseProgress(bad), {});
+	assert.equal(nextGroup({}), 'hello');
+	assert.equal(nextGroup({ hello, 'yes-no': hello }), 'thanks');
+	assert.equal(nextGroup(Object.fromEntries(GROUP_IDS.map((id) => [id, hello]))), null);
+});
+
+test('a practised group comes back after each gap, and then no more', () => {
+	let day = 20_000;
+	let progress: Progress = practised({}, 'thanks', day);
+	assert.equal(daysLeft(progress, 'hello', day), null);
+	for (const gap of GAPS) {
+		assert.equal(daysLeft(progress, 'thanks', day), gap);
+		assert.deepEqual(dueGroups(progress, day + gap - 1), []);
+		assert.equal(practised(progress, 'thanks', day + gap - 1), progress, 'a round before its day moves nothing');
+		// Two days late: the next gap is counted from the day it was done
+		day += gap + 2;
+		assert.deepEqual(dueGroups(progress, day), ['thanks']);
+		progress = practised(progress, 'thanks', day);
+	}
+	assert.equal(daysLeft(progress, 'thanks', day), null);
+	assert.deepEqual(dueGroups(progress, day + 1000), []);
+	assert.equal(practised(progress, 'thanks', day + 1000), progress);
 });
 
 test('the dictionary stresses each phrase as the list does', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {

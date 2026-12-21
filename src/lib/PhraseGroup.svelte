@@ -11,7 +11,11 @@
 
      The practice is one round (PhraseRound.svelte) in place of the list; then
      the next group. Nothing is locked: every group is a link under the list.
-     Which groups have been practised is kept in this browser alone. -->
+
+     A practised group comes back on later days (phrases.ts GAPS). On such a
+     day its practice is offered above the list: trying to remember first does
+     more than hearing them all again. What was practised, and when, is kept in
+     this browser alone. -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -22,11 +26,12 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		DONE_KEY, GROUP_IDS, PHRASES, answered, groupPath, latin, newRound, parseDone,
-		type GroupId, type Phrase, type Round
+		GROUP_IDS, PHRASES, PROGRESS_KEY, answered, daysLeft, dueGroups, groupPath, latin, newRound, nextGroup, parseProgress,
+		practised, type GroupId, type Phrase, type Progress, type Round
 	} from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { withStartDeck } from '#lib/review/decks.ts';
+	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -46,16 +51,23 @@
 
 	let phrases = $derived(PHRASES[id]);
 	let place = $derived(GROUP_IDS.indexOf(id));
-	let following = $derived<GroupId | undefined>(GROUP_IDS[place + 1]);
 	let voiced = $derived(phrases.some(({ word }) => !sounds[word]));
 
-	let done = $state.raw<GroupId[]>([]);
+	let progress = $state.raw<Progress>({});
+	// Set in the browser: until then nothing is due
+	let today = $state(0);
+	let due = $derived(today ? dueGroups(progress, today) : []);
+	/** After a round: another group to practise again today, or the first not practised yet. */
+	let following = $derived(due.find((group) => group !== id) ?? nextGroup(progress));
+	let left = $derived(daysLeft(progress, id, today));
+
 	onMount(() => {
 		alphabet.load();
+		today = dayNumber(Date.now());
 		try {
-			done = parseDone(localStorage.getItem(DONE_KEY));
+			progress = parseProgress(localStorage.getItem(PROGRESS_KEY));
 		} catch {
-			// Storage blocked: no ticks
+			// Storage blocked: no ticks, and nothing comes back
 		}
 		return hush;
 	});
@@ -137,11 +149,14 @@
 		if (!round) return;
 		round = answered(round, right);
 		if (round.queue.length) return;
-		done = GROUP_IDS.filter((group) => group === id || done.includes(group));
+		// The page may have been open since yesterday, or another tab have practised
+		today = dayNumber(Date.now());
 		try {
-			localStorage.setItem(DONE_KEY, JSON.stringify(done));
+			progress = practised(parseProgress(localStorage.getItem(PROGRESS_KEY)), id, today);
+			localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 		} catch {
 			// Kept for this visit only
+			progress = practised(progress, id, today);
 		}
 	}
 
@@ -168,7 +183,7 @@
 	}
 </script>
 
-<PageMeta title="{m.phrases.group[id]} · {m.pageTitle.phrases} · Nebokrai" description={m.meta.phrases} />
+<PageMeta title="{m.phrases.group[id]} · {m.pageTitle.phrases} · {m.meta.site}" description={m.meta.phrases} />
 
 {#snippet onward(primary: boolean)}
 	{#if alphabet.skipped}
@@ -194,10 +209,18 @@
 	<header>
 		<p class="place">{m.phrases.place(place + 1, GROUP_IDS.length)}</p>
 		<h1 class="ui-title">{m.phrases.group[id]}</h1>
-		{#if !round}<p class="lead">{m.phrases.lead}</p>{/if}
+		{#if !round && !due.includes(id)}<p class="lead">{m.phrases.lead}</p>{/if}
 	</header>
 
 	{#if !round}
+		{#if due.includes(id)}
+			<section class="ui-card again">
+				<p>{m.phrases.again}</p>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>
+					{m.phrases.practise(phrases.length)}
+				</button>
+			</section>
+		{/if}
 		<ul class="list">
 			{#each phrases as phrase (phrase.word)}
 				<li>
@@ -218,7 +241,7 @@
 				<Icon name={running ? 'stop' : 'play'} size={16} />
 				{running ? m.phrases.stopAll : m.phrases.playAll}
 			</button>
-			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>
+			<button type="button" class={['ui-btn', { 'ui-btn-primary': !due.includes(id) }]} onclick={practise} {@attach takeBack}>
 				{m.phrases.practise(phrases.length)}
 			</button>
 		</div>
@@ -231,10 +254,11 @@
 					<li>
 						<a href={groupPath(group)} aria-current={group === id ? 'page' : undefined}>
 							{m.phrases.group[group]}
-							{#if done.includes(group)}
+							{#if progress[group]}
 								<Icon name="check" size={16} /><span class="ui-sr-only">, {m.phrases.practised}</span>
 							{/if}
 						</a>
+						{#if due.includes(group)}<span class="small">{m.phrases.dueMark}</span>{/if}
 					</li>
 				{/each}
 			</ol>
@@ -245,7 +269,7 @@
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
 		<section class="ui-card end">
-			<h2 tabindex="-1" aria-describedby="phrase-score" {@attach (heading) => heading.focus()}>{m.alphabet.done}</h2>
+			<h2 tabindex="-1" aria-describedby="phrase-score phrase-return" {@attach (heading) => heading.focus()}>{m.alphabet.done}</h2>
 			<p id="phrase-score">{m.phrases.score(round.total - round.missed.length, round.total)}</p>
 			{#if round.missed.length}
 				<h3 class="ui-label">{m.alphabet.missed}</h3>
@@ -259,6 +283,7 @@
 					{/each}
 				</ul>
 			{/if}
+			<p id="phrase-return">{left === null ? m.phrases.finished : m.phrases.returns(left)}</p>
 			<div class="buttons">
 				<button type="button" class="ui-btn" onclick={backToList}>{m.phrases.back}</button>
 				<button type="button" class="ui-btn" onclick={practise}>{m.alphabet.again}</button>
@@ -347,6 +372,23 @@
 	.sounding {
 		background: var(--accent-soft);
 		color: var(--accent);
+	}
+
+	/* A day to practise again: the words, and the button beside or under them */
+	.again {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		padding: 1rem;
+	}
+
+	.again p {
+		flex: 1 1 14rem;
+	}
+
+	.again .ui-btn {
+		min-height: 2.75rem;
 	}
 
 	.buttons {

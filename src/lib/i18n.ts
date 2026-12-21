@@ -1017,7 +1017,15 @@ const en = {
 		ask: 'What does this mean?',
 		back: 'Back to the list',
 		score: (right: number, total: number) => `${right} of ${total} right the first time.`,
-		next: (group: string) => `Next: ${group}`
+		next: (group: string) => `Next: ${group}`,
+		/** Coming back to a group on a later day */
+		again: 'Time to practise these again. See what you remember before you listen.',
+		dueMark: 'practise again',
+		returns: (days: number) =>
+			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn and search pages.`,
+		finished: 'That was the last repeat. Come back to these whenever you like.',
+		remind: 'Practise your first phrases again',
+		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
@@ -2734,7 +2742,14 @@ const uk: Messages = {
 		ask: 'Що це означає?',
 		back: 'Назад до списку',
 		score: (right, total) => `З першого разу правильно: ${right} з ${total}.`,
-		next: (group) => `Далі: ${group}`
+		next: (group) => `Далі: ${group}`,
+		again: 'Час потренувати ці фрази ще раз. Перш ніж слухати, перевірте, що ви пам’ятаєте.',
+		dueMark: 'потренувати ще раз',
+		returns: (days) =>
+			`Потренуйте ці фрази знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання та на сторінці пошуку.`,
+		finished: 'Це було останнє повторення. Повертайтеся до цих фраз, коли захочете.',
+		remind: 'Потренуйте перші фрази ще раз',
+		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} для повторення`
 	},
 	alphabet: {
 		lead: 'Навчіться читати українські літери, по кілька за раз. Почніть з уже обраних або оберіть інші групи нижче.',

@@ -49,7 +49,7 @@
 	import { dayKey } from '#lib/review/days.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
-	import { DONE_KEY, groupPath, nextGroup, parseDone, type GroupId } from '#lib/phrases.ts';
+	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -70,8 +70,9 @@
 	/** The whole dashboard was asked for while today's list would do. */
 	const EVERYTHING_KEY = 'learn-everything';
 	let everything = $state(false);
-	/** The groups of first phrases practised already. */
-	let phrasesDone = $state.raw<GroupId[]>([]);
+	/** The groups of first phrases practised already, and those to practise again today. */
+	let phrases = $state.raw<Progress>({});
+	let phrasesDue = $derived(dueGroups(phrases, dayNumber(now)));
 
 	onMount(() => {
 		void review.load();
@@ -81,7 +82,7 @@
 		try {
 			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 			everything = localStorage.getItem(EVERYTHING_KEY) === '1';
-			phrasesDone = parseDone(localStorage.getItem(DONE_KEY));
+			phrases = parseProgress(localStorage.getItem(PROGRESS_KEY));
 		} catch {
 			// Storage blocked: the path stays away, and can be shown for this visit
 		}
@@ -189,7 +190,7 @@
 
 	/** The first phrases not practised yet, and once all have been, `then`. */
 	const phrasesFirst = (then: string) => {
-		const group = nextGroup(phrasesDone);
+		const group = nextGroup(phrases);
 		return group ? groupPath(group) : then;
 	};
 
@@ -219,6 +220,20 @@
 	{/if}
 {/snippet}
 
+<!-- First phrases practised on an earlier day, to be practised again today -->
+{#snippet phrasesAgain()}
+	{#if phrasesDue.length}
+		<a class="choice again" href={groupPath(phrasesDue[0])}>
+			<span class="mark" aria-hidden="true"><Icon name="speaker" size={22} /></span>
+			<span class="choice-text">
+				<b>{m.phrases.remind}</b>
+				<span>{phrasesDue.map((id) => m.phrases.group[id]).join(' · ')}</span>
+			</span>
+			<Icon name="arrow-right" size={22} />
+		</a>
+	{/if}
+{/snippet}
+
 <!-- One answer to "where are you starting from?": the whole row is the link -->
 {#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list', onclick?: () => void)}
 	<li>
@@ -238,6 +253,7 @@
 <div class={['ui-page page', { waiting: !ready, newcomer: !started || calm }]}>
 	{#if !started}
 		<div class="main start">
+			{@render phrasesAgain()}
 			<div>
 				<h1 class="title">{m.learn.start.title}</h1>
 				<p class="lead">{m.learn.start.lead}</p>
@@ -263,6 +279,7 @@
 		<div class="main calm">
 			<h1 class="ui-sr-only">{m.pageTitle.learn}</h1>
 			<GoalCard {now} {ready} />
+			{@render phrasesAgain()}
 			<PathCard {now} {ready} {offered} letters={pathLetters} title={m.learn.today.title}>
 				<TodayCard
 					{met} known={letters.known} total={ALPHABET.length}
@@ -292,6 +309,7 @@
 		</aside>
 
 		<div class="main">
+			{@render phrasesAgain()}
 			{#if following}
 				<div class="path-slot">
 					<PathCard {now} {ready} {offered} letters={pathLetters}
@@ -586,6 +604,7 @@
 			order: -3;
 		}
 
+		.again,
 		.path-slot,
 		.vocab-slot,
 		.grammar-slot {
@@ -604,6 +623,8 @@
 			order: 2;
 		}
 
+		.start .again,
+		.calm .again,
 		.start .kept,
 		.calm .kept {
 			order: 0;

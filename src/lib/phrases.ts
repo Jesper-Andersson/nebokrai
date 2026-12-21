@@ -1,7 +1,8 @@
 // The first phrases (/phrases): what to say on a first day, to be heard and
 // said before anything is asked. Five groups, each a list to listen to and
 // one round of practice (the owner's pick, "B", 2026-12-21). They are not
-// flashcards and do not come back in later reviews.
+// flashcards: a whole group comes back for another round on a few later days,
+// with a reminder on /learn and the search page (the owner, the same day).
 //
 // Picked by hand from the dictionary's entries, most of them in Wiktionary's
 // Ukrainian phrasebook or Wikivoyage's. The English is the site's own and says
@@ -91,22 +92,62 @@ export const isGroup = (id: string): id is GroupId => (GROUP_IDS as readonly str
 /** The first group is the page's own address, so /phrases opens on something to hear. */
 export const groupPath = (id: GroupId): string => (id === GROUP_IDS[0] ? '/phrases' : `/phrases/${id}`);
 
-// --- Which groups have been practised, kept in this browser ---
+// --- Which groups have been practised, and when each comes back: kept in this browser ---
 
-export const DONE_KEY = 'phrases-done';
+export const PROGRESS_KEY = 'phrases';
 
-/** The groups named in what was stored; anything else in it is passed over. */
-export function parseDone(stored: string | null): GroupId[] {
+/**
+ * Days from one round of a group to its next: five rounds over a month, then
+ * it is left alone. One session with no return fades; that the returns be
+ * days apart, and the gaps longer the longer it is to be kept, is well shown
+ * (https://pubmed.ncbi.nlm.nih.gov/19076480). These very numbers, and that
+ * four returns are enough, are the site's own guess.
+ */
+export const GAPS: readonly number[] = [1, 3, 7, 21];
+
+/** Rounds that counted, and the day of the last one (review/fsrs.ts dayNumber). */
+export interface Practised {
+	times: number;
+	day: number;
+}
+export type Progress = Readonly<Partial<Record<GroupId, Practised>>>;
+
+const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) > 0;
+
+/** What was stored of the groups there are; anything else in it is passed over. */
+export function parseProgress(stored: string | null): Progress {
+	const progress: Partial<Record<GroupId, Practised>> = {};
 	try {
-		const ids: unknown = JSON.parse(stored ?? '[]');
-		return Array.isArray(ids) ? GROUP_IDS.filter((id) => ids.includes(id)) : [];
+		const all = JSON.parse(stored ?? '{}');
+		for (const id of GROUP_IDS) {
+			const { times, day } = all?.[id] ?? {};
+			if (isCount(times) && isCount(day)) progress[id] = { times, day };
+		}
 	} catch {
-		return [];
+		// Not ours, or cut short: as if nothing had been practised
 	}
+	return progress;
+}
+
+/** Days until a group is to be practised again, 0 or less when it is time; null for one never practised or finished with. */
+export function daysLeft(progress: Progress, id: GroupId, today: number): number | null {
+	const last = progress[id];
+	const gap = last && GAPS[last.times - 1];
+	return last && gap ? last.day + gap - today : null;
+}
+
+/** The groups to practise again today. */
+export const dueGroups = (progress: Progress, today: number): GroupId[] =>
+	GROUP_IDS.filter((id) => (daysLeft(progress, id, today) ?? 1) <= 0);
+
+/** After a finished round. One done before its day is extra: the group still comes back when it would have. */
+export function practised(progress: Progress, id: GroupId, today: number): Progress {
+	if (progress[id] && !dueGroups(progress, today).includes(id)) return progress;
+	return { ...progress, [id]: { times: (progress[id]?.times ?? 0) + 1, day: today } };
 }
 
 /** The first group not practised yet, or null once all have been. */
-export const nextGroup = (done: readonly GroupId[]): GroupId | null => GROUP_IDS.find((id) => !done.includes(id)) ?? null;
+export const nextGroup = (progress: Progress): GroupId | null => GROUP_IDS.find((id) => !progress[id]) ?? null;
 
 // --- A round: every phrase of a group, a missed one again until it is right ---
 

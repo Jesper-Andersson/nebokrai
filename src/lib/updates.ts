@@ -48,8 +48,8 @@ export const UPDATES: Update[] = [
 		kind: 'new',
 		title: { en: 'Hear and say your first phrases', uk: 'Слухайте й повторюйте перші фрази' },
 		body: {
-			en: 'New to Ukrainian? Start with 39 phrases in five groups, from привіт to як справи: listen first, then practise each group when you are ready.',
-			uk: 'Лише починаєте? Ось 39 фраз у п’яти групах, від «привіт» до «як справи»: спершу слухайте, а тоді тренуйте кожну групу, коли будете готові.'
+			en: 'New to Ukrainian? Start with 39 phrases in five groups: listen first, then practise when you are ready. Each group comes back on a few later days, with a reminder on Learn.',
+			uk: 'Лише починаєте? Ось 39 фраз у п’яти групах: спершу слухайте, а тоді тренуйте кожну групу, коли будете готові. Згодом кожна кілька разів повернеться, а сторінка навчання нагадає.'
 		},
 		href: '/phrases'
 	},

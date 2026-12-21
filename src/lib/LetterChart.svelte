@@ -103,7 +103,7 @@
 							<!-- The recording this one was cut from: its author and licence are on its Commons page -->
 							<a class="more" href={recording.page}>{m.word.recording}</a>
 						{/if}
-						<button type="button" class="ui-icon-btn close" aria-label={m.alphabet.details.close} onclick={() => (open = null)}>
+						<button type="button" class="ui-icon-btn close" aria-label={m.alphabet.details.close} title={m.alphabet.details.close} onclick={() => (open = null)}>
 							<Icon name="x" size={18} />
 						</button>
 					</div>

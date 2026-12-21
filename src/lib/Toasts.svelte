@@ -41,7 +41,7 @@
 					{m.toast.undo}
 				</button>
 			{/if}
-			<button {...toast.close} type="button" class="ui-icon-btn" aria-label={m.toast.dismiss}>
+			<button {...toast.close} type="button" class="ui-icon-btn" aria-label={m.toast.dismiss} title={m.toast.dismiss}>
 				<Icon name="x" size={16} />
 			</button>
 		</div>

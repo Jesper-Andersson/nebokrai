@@ -179,6 +179,7 @@
 							type="button"
 							class="ui-icon-btn"
 							aria-label={m.home.clear}
+							title={m.home.clear}
 							onclick={() => {
 								quick.query = '';
 								input?.focus();
@@ -192,14 +193,23 @@
 				     (WCAG 4.1.2), so while there are no rows the list is hidden and the
 				     hint or "no matches" stands beside it, where a screen reader reads
 				     it out. The list stays in the page: the box points at it. -->
+				<!-- What came back, said to a screen reader as the rows arrive: they
+				     came in silence, and the note below was put in the page already
+				     holding its words, which a screen reader often does not read.
+				     Always here, so a change in it is read, as on the search page. -->
+				<p class="ui-sr-only" role="status">
+					{#if failed}{m.home.failed}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
+							? m.home.count(found.results.length + found.suggestions.length)
+							: m.home.noMatches(found.query)}{/if}
+				</p>
 				{#if failed || !found || !hasRows}
-					<div class="ui-quick-list" role="status">
+					<div class="ui-quick-list">
 						<p class="ui-quick-note">
 							{failed ? m.home.failed : !found ? m.quick.hint : m.home.noMatches(found.query)}
 						</p>
 					</div>
 				{/if}
-				<Command.List class="ui-quick-list" hidden={failed || !hasRows}>
+				<Command.List class="ui-quick-list" hidden={failed || !hasRows} aria-label={m.quick.results}>
 					<Command.Viewport>
 						{#if found}
 							{#each found.results as entry (key(entry))}

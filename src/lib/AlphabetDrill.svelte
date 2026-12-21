@@ -202,10 +202,8 @@
 			<button type="submit" class="ui-btn" disabled={result !== null || !typed.trim()}>{m.alphabet.check}</button>
 		</form>
 		{#if write && !result}
-			<!-- Ґ has no key of its own: it is under Г, held down. Only the key's
-			     name for a screen reader said so, and one touch of Г is taken as
-			     the answer, so the one letter asked for could not be typed by
-			     someone who did not know. Said whenever the answer is ґ. -->
+			<!-- Ґ's key stands apart from the letters, beside the space bar, and one
+			     touch of Г is taken as the answer: said whenever the answer is ґ. -->
 			{#if prompt.kind === 'letter' && right.toLowerCase() === 'ґ'}
 				<p class="muted hold">{m.alphabet.holdForG}</p>
 			{/if}
@@ -252,7 +250,7 @@
 				</span>
 				{#if sound}
 					{@const url = sound}
-					<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => onplay(url)}>
+					<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => onplay(url)}>
 						<Icon name="speaker" />
 					</button>
 				{/if}

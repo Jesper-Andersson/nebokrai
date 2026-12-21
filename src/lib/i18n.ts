@@ -69,6 +69,8 @@ const en = {
 		open: 'Search',
 		title: 'Quick search',
 		hint: 'Type a word in Ukrainian or English.',
+		/** The list of answers, for a screen reader */
+		results: 'Results',
 		navigate: 'to move',
 		select: 'to open',
 		close: 'to close'
@@ -1057,7 +1059,7 @@ const en = {
 		},
 		yourAnswer: 'Your answer',
 		/** Over the on-screen keyboard when the letter to type is ґ, which has no key of its own */
-		holdForG: 'On the keyboard below, hold Г down for Ґ.',
+		holdForG: 'Ґ is on the bottom row of the keyboard below, beside the space bar.',
 		check: 'Check',
 		next: 'Next',
 		correct: 'Right',
@@ -1861,6 +1863,7 @@ const uk: Messages = {
 		open: 'Пошук',
 		title: 'Швидкий пошук',
 		hint: 'Введіть слово українською чи англійською.',
+		results: 'Результати',
 		navigate: 'вибрати',
 		select: 'відкрити',
 		close: 'закрити'
@@ -2730,7 +2733,7 @@ const uk: Messages = {
 			writeType: 'Наберіть українську літеру'
 		},
 		yourAnswer: 'Ваша відповідь',
-		holdForG: 'На клавіатурі внизу утримуйте Г, щоб набрати Ґ.',
+		holdForG: 'Ґ — у нижньому ряду клавіатури, поруч із пробілом.',
 		check: 'Перевірити',
 		next: 'Далі',
 		correct: 'Правильно',

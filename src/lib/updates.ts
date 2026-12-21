@@ -53,6 +53,16 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-keyboard-and-readers',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'A ґ key, and more said to screen readers', uk: 'Клавіша ґ і більше підказок для читачів екрана' },
+		body: {
+			en: 'The on-screen keyboard has its own ґ key and keeps focus where you were. Icon buttons have captions, and quick search and saved words say what changed.',
+			uk: 'Екранна клавіатура має окрему клавішу ґ і не губить фокус. Кнопки-значки мають підписи, а швидкий пошук і збережені слова повідомляють про зміни.'
+		}
+	},
+	{
 		id: '2026-12-21-show-once',
 		date: '2026-12-21',
 		kind: 'changed',

@@ -442,6 +442,22 @@ const en = {
 		pickUp: 'Pick up where you left off',
 		savedCount: (n: number) => (n === 1 ? '1 word' : `${n.toLocaleString('en-GB')} words`),
 		savedGo: 'Open',
+		/** For a newcomer in place of "Pick up where you left off": /learn's three ways in (PickUp.svelte) */
+		newHere: 'New here? Start with',
+		start: {
+			letters: 'The alphabet',
+			lettersText: (n: number) => `The ${n} letters and how they sound`,
+			lettersGo: 'Start',
+			words: 'First words',
+			wordsText: 'The 500 commonest, as flashcards',
+			wordsGo: 'Learn',
+			placement: 'Placement test',
+			placementText: 'Know some already? Find your level',
+			placementGo: 'Take it'
+		},
+		/** The list under them for everyone (FirstWords.svelte) */
+		firstWords: 'Words to start with',
+		firstWordsAll: (n: number) => `The ${n.toLocaleString('en-GB')} commonest`,
 		clear: 'Clear search',
 		failed: 'Search isn’t working right now. Try again in a moment.',
 		didYouMean: 'Did you mean:',
@@ -2149,6 +2165,20 @@ const uk: Messages = {
 		pickUp: 'Продовжити з того, на чому зупинилися',
 		savedCount: (n) => counted(n, 'слово', 'слова', 'слів'),
 		savedGo: 'Відкрити',
+		newHere: 'Уперше тут? Почніть із',
+		start: {
+			letters: 'Абетка',
+			lettersText: (n) => `${counted(n, 'літера', 'літери', 'літер')} і як вони звучать`,
+			lettersGo: 'Почати',
+			words: 'Перші слова',
+			wordsText: '500 найуживаніших, на картках',
+			wordsGo: 'Вчити',
+			placement: 'Тест на рівень',
+			placementText: 'Уже трохи знаєте? Визначте свій рівень',
+			placementGo: 'Пройти'
+		},
+		firstWords: 'Слова для початку',
+		firstWordsAll: (n) => `${n.toLocaleString('uk-UA')} найуживаніших`,
 		clear: 'Очистити пошук',
 		failed: 'Пошук зараз не працює. Спробуйте ще раз за хвилину.',
 		didYouMean: 'Можливо, ви мали на увазі:',

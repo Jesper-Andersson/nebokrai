@@ -30,7 +30,7 @@
 	import { POINTS, pointOf } from '#lib/practice/points.ts';
 	import type { Gap, Outcome } from '#lib/practice/round.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
-	import { addResult, undoResult, type PlacementResult } from '#lib/review/progress.ts';
+	import { addResult, textsRead, undoResult, type PlacementResult } from '#lib/review/progress.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -38,7 +38,7 @@
 
 	const settings = useSettings();
 	const review = useReview();
-	const alphabet = new Alphabet();
+	const alphabet = new Alphabet(review);
 	let m = $derived(messagesFor(settings.lang));
 	const number = (n: number) => (settings.lang === 'uk' ? String(n) : n.toLocaleString('en'));
 
@@ -196,7 +196,8 @@
 	});
 	let path = $derived(pathOf(learnerInput({
 		cards: review.cards, common: review.common, frequency: review.frequency, letters, start: review.start,
-		offered, placed: review.placedLessons, now: Date.now()
+		offered, placed: review.placedLessons,
+		texts: data.stories ? textsRead(review.progress.reading) : null, now: Date.now()
 	})));
 	let working = $derived(workingStage(path));
 	let reachedCount = $derived(path.stages.filter((s) => s.reached).length);

@@ -3,14 +3,18 @@
      /read?level=2 is a level's own address, which the learning path links to.
      Under each story, once the visitor has cards, the share of its words
      they know, from the cards in this browser (knownShare in texts.ts):
-     nothing about the visitor is sent for it. -->
+     nothing about the visitor is sent for it. A story marked as read at its
+     end says so, with a tick. -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { coverOf } from '#lib/covers.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { percent } from '#lib/coverage.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { isRead } from '#lib/review/progress.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
 	import { knownShare } from '#lib/texts.ts';
@@ -20,6 +24,9 @@
 	const settings = useSettings();
 	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
+
+	// The account may know of stories read on another device
+	onMount(() => void review.load());
 
 	const LEVELS = [1, 2, 3, 4, 5];
 	let asked = $derived(Number(page.url.searchParams.get('level')));
@@ -72,6 +79,9 @@
 						<b lang="uk"><Stressed text={text.title} /></b>
 						<span class="english">{text.title_en}</span>
 					</a>
+					{#if isRead(review.progress.reading, text.slug)}
+						<span class="read"><Icon name="check" size={14} /> {m.read.isRead}</span>
+					{/if}
 					<span class="facts">
 						{#if share !== undefined}
 							<span class="meter" aria-hidden="true"><span style:width="{share}%"></span></span>
@@ -165,6 +175,15 @@
 		gap: var(--gap-inline);
 		font-size: var(--text-sm);
 		color: var(--ink-2);
+	}
+
+	.read {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--gap-tight);
+		color: var(--right);
+		font-size: var(--text-sm);
+		font-weight: 600;
 	}
 
 	.meter {

@@ -11,6 +11,7 @@
        ▶ Две́рі його до́му були́ занизькі.
        …
        [Add the 9 new words to “Дуже високий чоловік”]
+       [Mark as read]
        About this story: the full credits.
 
      The player holds under the header while the story scrolls. It plays the
@@ -19,7 +20,11 @@
      not shown. The English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
      more and none of the entries it may be is known (stateOf): before that,
-     every word would be. -->
+     every word would be.
+
+     A story counts on the learning path once the reader says it is read, with
+     the button at its end (the owner's pick, 2026-12-21). Not by scrolling:
+     the shortest stories end on the first screen. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { coverOf } from '#lib/covers.ts';
@@ -29,6 +34,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { isRead, withText } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
@@ -78,6 +84,13 @@
 		return [...out];
 	});
 	let adding = $state(false);
+
+	let read = $derived(isRead(review.progress.reading, text.slug));
+
+	/** Say that the story is read, or take that back. One without a level counts as the easiest. */
+	function toggleRead() {
+		review.changeProgress('reading', withText(review.progress.reading, text.slug, text.level ?? 1, !read, Date.now()));
+	}
 
 	async function addWords() {
 		adding = true;
@@ -132,6 +145,8 @@
 
 	onMount(() => {
 		live = true;
+		// The account may know the story as read on another device
+		void review.load();
 		const bar = document.querySelector('header');
 		const measure = () => (header = bar?.getBoundingClientRect().height ?? 0);
 		measure();
@@ -265,6 +280,15 @@
 			{:else}
 				<span class="muted">{m.read.allSaved}</span>
 			{/if}
+		</p>
+		<!-- One button either way, so the focus stays on it when it is pressed -->
+		<p class="end mark">
+			<button type="button" class={['ui-btn', { 'ui-btn-primary': !read }]} onclick={toggleRead}>
+				{read ? m.read.unmark : m.read.mark}
+			</button>
+			<span class="done" role="status">
+				{#if read}<Icon name="check" size={16} /> {m.read.marked}{/if}
+			</span>
 		</p>
 	{/if}
 
@@ -528,6 +552,21 @@
 
 	.end {
 		margin: var(--gap-block) 0;
+	}
+
+	.mark {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--gap-inline) var(--gap-stack);
+	}
+
+	.done {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--gap-tight);
+		color: var(--right);
+		font-size: var(--text-sm);
 	}
 
 	.colophon {

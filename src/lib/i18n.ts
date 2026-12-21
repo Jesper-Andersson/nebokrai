@@ -985,7 +985,7 @@ const en = {
 		chosen: (n: number) => (n === 1 ? '1 letter chosen' : `${n} letters chosen`),
 		known: (n: number, total: number) => `${n} of ${total} known`,
 		start: 'Start',
-		kept: 'Your progress is kept in this browser.',
+		kept: 'Your progress is kept in this browser, and in your account when you are signed in.',
 		/** Then the speaker's name and the licence, as links, and `commons`. */
 		recordings: 'The letters are read by',
 		commons: 'on Wikimedia Commons',
@@ -1415,7 +1415,11 @@ const en = {
 				if (upTo === 'all') return 'Every lesson on cases';
 				return upTo === '1' ? 'Lesson 1' : `Lessons 1–${upTo}`;
 			}
-			if (kind === 'texts') return need === 1 ? 'Read one story' : `Read ${need} stories`;
+			if (kind === 'texts') {
+				const what = need === 1 ? 'Read one story' : `Read ${need} stories`;
+				// From level 1 up is any story at all
+				return key === '1' ? what : `${what} at level ${key} or above`;
+			}
 			return `Your words cover ${need}% of everyday Ukrainian`;
 		},
 		/** An open lesson step, as a link: "Lesson 4: For & About". */
@@ -1428,7 +1432,7 @@ const en = {
 			if (kind === 'deck') {
 				return key === 'common-500' ? 'the commonest 500 words' : key === 'common-1000' ? 'words 501–1,000' : 'words 1,001–2,000';
 			}
-			if (kind === 'texts') return 'read a story';
+			if (kind === 'texts') return key === '1' ? 'read a story' : `read a level ${key} story`;
 			return 'review your words';
 		},
 		goLesson: (n: number, name: string) => `lesson ${n} · ${name}`,
@@ -1524,6 +1528,12 @@ const en = {
 		addFailed: 'The words could not be saved. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
 		allSaved: 'Every word of this story is known or saved.',
+		/** The button at a story's end, the same button once pressed, and what stands beside it then. */
+		mark: 'Mark as read',
+		unmark: 'Mark as not read',
+		marked: 'You have read this story. It counts on your path.',
+		/** On the list, after a tick. */
+		isRead: 'Read',
 		/** The credits, as the story's own colophon names each part. */
 		role: {
 			'Written by': 'written by',
@@ -2651,7 +2661,7 @@ const uk: Messages = {
 		chosen: (n) => `Обрано ${counted(n, 'літеру', 'літери', 'літер')}`,
 		known: (n, total) => `Вивчено ${n} з ${total}`,
 		start: 'Почати',
-		kept: 'Ваш поступ зберігається в цьому браузері.',
+		kept: 'Ваш поступ зберігається в цьому браузері, а після входу — і в обліковому записі.',
 		recordings: 'Літери читає',
 		commons: 'на Вікісховищі',
 		recordingsCut: 'Кожен запис обрізано до самої літери й очищено від шуму.',
@@ -3024,7 +3034,8 @@ const uk: Messages = {
 				return upTo === '1' ? 'Урок 1' : `Уроки 1–${upTo}`;
 			}
 			if (kind === 'texts') {
-				return need === 1 ? 'Прочитати одне оповідання' : `Прочитати ${counted(need, 'оповідання', 'оповідання', 'оповідань')}`;
+				const what = need === 1 ? 'Прочитати одне оповідання' : `Прочитати ${counted(need, 'оповідання', 'оповідання', 'оповідань')}`;
+				return key === '1' ? what : `${what} рівня ${key} або вище`;
 			}
 			return `Ваші слова охоплюють ${need}% повсякденної української`;
 		},
@@ -3036,7 +3047,7 @@ const uk: Messages = {
 			if (kind === 'deck') {
 				return key === 'common-500' ? '500 найуживаніших слів' : key === 'common-1000' ? 'слова 501–1000' : 'слова 1001–2000';
 			}
-			if (kind === 'texts') return 'прочитати оповідання';
+			if (kind === 'texts') return key === '1' ? 'прочитати оповідання' : `прочитати оповідання рівня ${key}`;
 			return 'повторювати слова';
 		},
 		goLesson: (n, name) => `урок ${n} · ${name}`,
@@ -3111,6 +3122,10 @@ const uk: Messages = {
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
 		addFailed: 'Не вдалося зберегти слова. Спробуйте ще раз за хвилину.',
 		allSaved: 'Усі слова цього оповідання ви вже знаєте або зберегли.',
+		mark: 'Позначити прочитаним',
+		unmark: 'Позначити непрочитаним',
+		marked: 'Ви прочитали це оповідання. Його зараховано на вашому шляху.',
+		isRead: 'Прочитано',
 		role: {
 			'Written by': 'текст:',
 			'Illustrated by': 'малюнки:',

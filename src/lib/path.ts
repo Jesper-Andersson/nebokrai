@@ -2,16 +2,16 @@
 // things to have done, worked out from what the learner already has: the
 // letters (alphabet/drill.ts), the decks of common words (review/decks.ts),
 // the grammar lessons (practice/lessons.ts), the coverage figure
-// (coverage.ts) and, once there are stories, the texts read.
+// (coverage.ts) and the stories marked as read (review/progress.ts).
 //
 // Nothing is ever locked: a stage is a summary and a next step, not a gate.
 // A placement test (placement.ts) moves where the learner starts, never what
 // they have: a start of 1,001 counts the first thousand words of the decks as
 // had for the stages, without making a card for any of them.
 //
-// An input that is missing drops its criterion, so the path works before a
-// feature it reads has shipped: without `texts` the stories are left out and
-// every stage can still be reached. A stage once reached stays reached
+// An input that is missing drops its criterion, so the path works on a
+// database without the stories' tables: without `texts` the stories are left
+// out and every stage can still be reached. A stage once reached stays reached
 // (`reached`, kept by the caller): a card that slips shows as needing review,
 // it does not take the stage away.
 //
@@ -315,18 +315,21 @@ export interface LearnerState {
 	/** The grammar rules that have sentences. */
 	offered: readonly string[];
 	placed: ReadonlySet<string>;
+	/** The stories read, or null on a site that has none: they are then not asked for. */
+	texts: readonly TextRead[] | null;
 	now: number;
 }
 
-/** The path's input from what /learn and /placement hold. Texts are left out until there are stories. */
+/** The path's input from what /learn and /placement hold. */
 export function learnerInput(state: LearnerState): PathInput {
-	const { cards, common, frequency, letters, start, offered, placed, now } = state;
+	const { cards, common, frequency, letters, start, offered, placed, texts, now } = state;
 	const held = (point: Point) => pointState(cards.get(cardKey(point.id)), now);
 	return {
 		letters,
 		decks: deckCounts(cards, common, now),
 		start,
 		lessons: lessonRows(offered, held, placed),
+		...(texts ? { texts } : {}),
 		...(frequency
 			? {
 					coverage: pathCoverage(

@@ -53,6 +53,16 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-show-once',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'One “Show the English” to a page', uk: 'Одне «Показати переклад» на сторінку' },
+		body: {
+			en: 'The words stand on the first blurred translation of a page only, and the word of the day no longer calls a word such as однаково an adjective.',
+			uk: 'Напис стоїть лише на першому розмитому перекладі сторінки, а слово дня більше не називає прикметником слова на зразок «однаково».'
+		}
+	},
+	{
 		id: '2026-12-21-lesson-names',
 		date: '2026-12-21',
 		kind: 'changed',

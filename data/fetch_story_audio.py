@@ -63,6 +63,7 @@ if __name__ == "__main__":
     db = sqlite3.connect(args.database)
     pages = db.execute(
         "SELECT t.source_id, p.page, p.audio, p.audio_url FROM text_pages p JOIN texts t ON t.id = p.text_id"
+        " WHERE p.audio_url != ''"
         " ORDER BY t.source_id, p.page").fetchall()
     if not pages:
         sys.exit("No pages in text_pages: run import_stories.py first.")

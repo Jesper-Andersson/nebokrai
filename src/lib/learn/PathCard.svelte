@@ -19,7 +19,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { goText, openText, stepText } from '#lib/learn/path-text.ts';
-	import { STAGE_IDS, learnerInput, pathOf, reachedStages, workingStage, type PathInput } from '#lib/path.ts';
+	import { STAGE_IDS, learnerInput, pathOf, reachedStages, workingStage, type PathInput, type TextRead } from '#lib/path.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -28,6 +28,7 @@
 		ready,
 		offered,
 		letters,
+		texts,
 		onskipletters,
 		onhide,
 		title,
@@ -38,6 +39,8 @@
 		/** The grammar rules that have sentences. */
 		offered: readonly string[];
 		letters: PathInput['letters'];
+		/** The stories read, or null where there are none to read. */
+		texts: readonly TextRead[] | null;
 		/** The learner reads the letters already (Alphabet.skip). */
 		onskipletters?: () => void;
 		/** Puts the path away for good: /learn shows it when asked for, and at the first two stages until hidden. */
@@ -74,7 +77,7 @@
 
 	let input = $derived(learnerInput({
 		cards: review.cards, common: review.common, frequency: review.frequency, letters, start: review.start,
-		offered, placed: review.placedLessons, now
+		offered, placed: review.placedLessons, texts, now
 	}));
 	let path = $derived(pathOf(input, kept));
 	let working = $derived(workingStage(path));

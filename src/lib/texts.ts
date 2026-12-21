@@ -168,6 +168,16 @@ function summary(row: TextRow, vocab: Vocab): TextSummary {
 	};
 }
 
+/** How many texts there are: 0 on a database without their tables (data/import_stories.py not yet run on it). */
+export async function countTexts(db: Db): Promise<number> {
+	try {
+		const [row] = await db.all<{ n: number }>('SELECT count(*) AS n FROM texts');
+		return row?.n ?? 0;
+	} catch {
+		return 0;
+	}
+}
+
 /** Every text, easiest first: by level (none last), then length, then title. */
 export async function listTexts(db: Db): Promise<TextSummary[]> {
 	const rows = await db.all<TextRow>(`SELECT ${COLUMNS} FROM texts`);

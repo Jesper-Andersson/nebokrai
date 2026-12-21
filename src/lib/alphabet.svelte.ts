@@ -1,89 +1,92 @@
-// What the alphabet trainer (/alphabet) remembers, in the browser: which box
-// each letter is in, and the learner's choices for the drill. The rules are in
-// src/lib/alphabet/drill.ts; this file only keeps their results.
+// What the alphabet trainer (/alphabet) remembers: which box each letter is
+// in, whether the learner reads Cyrillic already, and their choices for the
+// drill. The rules are in src/lib/alphabet/drill.ts; this file only keeps
+// their results.
 //
-// Kept in this browser's localStorage and nowhere else. An account holds the
-// flashcards (review.svelte.ts) because a schedule of months is worth carrying
-// from one device to another; the alphabet is learnt in a few sittings.
+// The letters are one of the progress records kept beside the flashcards
+// (review.svelte.ts, review/progress.ts): in this browser, and in the account
+// when signed in, so letters learnt on a phone are known on the laptop. Until
+// 2026-12-21 they stayed in the browser, and a learner who signed in on
+// another device was sent back to the first letter. The choices for the drill
+// still do: how loud a recording plays is a matter of the device.
 //
-// Made by the page that uses it, not shared through context: nothing else
-// reads it. (Never a module variable: on the server one module serves every
-// visitor.)
-import { DEFAULT_OPTIONS, parseOptions, parseProgress, type Options, type Progress } from './alphabet/drill.ts';
+// Made by the page that uses it, not shared through context. (Never a module
+// variable: on the server one module serves every visitor.)
+import { DEFAULT_OPTIONS, parseOptions, type Options, type Progress } from './alphabet/drill.ts';
+import type { Review } from './review.svelte.ts';
+import { withLetters, withSkipped, withoutLetters } from './review/progress.ts';
 
-/** By letter: `{ "ж": { "box": 2, "seen": 5, "right": 4 } }`. */
-const PROGRESS_KEY = 'alphabet';
 const OPTIONS_KEY = 'alphabet-options';
-/** `true` once the learner has said the letters are known already; absent otherwise. */
-const SKIPPED_KEY = 'alphabet-skipped';
 
-function read(key: string): unknown {
+function readOptions(): Options {
 	try {
-		return JSON.parse(localStorage.getItem(key) ?? 'null');
+		return parseOptions(JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? 'null'));
 	} catch {
-		return null; // storage blocked, or not JSON
+		return DEFAULT_OPTIONS; // storage blocked, or not JSON
 	}
 }
 
-function store(key: string, value: unknown): void {
-	try {
-		if (value === null) localStorage.removeItem(key);
-		else localStorage.setItem(key, JSON.stringify(value));
-	} catch {
-		// Storage blocked or full: the trainer still works until the page is closed.
-	}
-}
+const NONE: Progress = {};
 
 export class Alphabet {
-	/** Replaced, never changed in place. */
-	progress = $state.raw<Progress>({});
+	#review: Review;
 	options = $state.raw<Options>(DEFAULT_OPTIONS);
+	/** False until the browser's copy has been read. */
+	ready = $state(false);
+
+	constructor(review: Review) {
+		this.#review = review;
+	}
+
+	/** Replaced, never changed in place. */
+	get progress(): Progress {
+		return this.#review.progress.alphabet?.letters ?? NONE;
+	}
+
 	/**
 	 * The learner reads Cyrillic already and has said so on /learn, which then
 	 * stops counting the letters as something still to do. The drill is not
 	 * changed by it, and what it has recorded is kept.
 	 */
-	skipped = $state(false);
-	/** False until the browser's copy has been read. */
-	ready = $state(false);
+	get skipped(): boolean {
+		return this.#review.progress.alphabet?.skipped ?? false;
+	}
 
 	/** Browser only: read what this browser holds. A second call does nothing. */
 	load(): void {
 		if (this.ready) return;
-		this.progress = parseProgress(read(PROGRESS_KEY));
-		this.options = parseOptions(read(OPTIONS_KEY));
-		this.skipped = read(SKIPPED_KEY) === true;
-		// Another tab practised, or changed the choices.
+		this.#review.peek();
+		this.options = readOptions();
+		// Another tab changed the choices.
 		addEventListener('storage', (event) => {
-			if (event.key === SKIPPED_KEY) this.skipped = read(SKIPPED_KEY) === true;
-			if (event.key === PROGRESS_KEY) this.progress = parseProgress(read(PROGRESS_KEY));
-			if (event.key === OPTIONS_KEY) this.options = parseOptions(read(OPTIONS_KEY));
+			if (event.key === OPTIONS_KEY) this.options = readOptions();
 		});
 		this.ready = true;
 	}
 
-	/** The progress after an answer (drill.ts `grade`). */
+	/** The progress after an answer (drill.ts `grade`). Sent to the account with the round's end, or when the page is left. */
 	remember(progress: Progress): void {
 		if (progress === this.progress) return;
-		this.progress = progress;
-		store(PROGRESS_KEY, progress);
+		this.#review.changeProgress('alphabet', withLetters(this.#review.progress.alphabet, progress, Date.now()), false);
 	}
 
 	change(part: Partial<Options>): void {
 		// Through the same reading as storage, so nothing that cannot be is ever kept
 		this.options = parseOptions({ ...this.options, ...part });
-		store(OPTIONS_KEY, this.options);
+		try {
+			localStorage.setItem(OPTIONS_KEY, JSON.stringify(this.options));
+		} catch {
+			// Storage blocked or full: the choices hold until the page is closed.
+		}
 	}
 
-	/** Say that the letters are known already, or take that back. */
-	skip(on: boolean): void {
-		this.skipped = on;
-		store(SKIPPED_KEY, on ? true : null);
+	/** Say that the letters are known already. */
+	skip(): void {
+		this.#review.changeProgress('alphabet', withSkipped(this.#review.progress.alphabet, Date.now()));
 	}
 
-	/** Forget every letter, as if the page had never been opened. The choices stay. */
+	/** Forget every letter, here and in the account, as if the page had never been opened. The choices stay. */
 	forget(): void {
-		this.progress = {};
-		store(PROGRESS_KEY, null);
+		this.#review.changeProgress('alphabet', withoutLetters(this.#review.progress.alphabet, Date.now()));
 	}
 }

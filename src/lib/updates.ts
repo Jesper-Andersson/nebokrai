@@ -124,8 +124,8 @@ export const UPDATES: Update[] = [
 		kind: 'changed',
 		title: { en: 'Watch the alphabet fill with colour', uk: 'Дивіться, як абетка наповнюється кольором' },
 		body: {
-			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; its tile is coloured in as you learn it, and practice shows it large.',
-			uk: 'Усі 33 літери тепер на одній таблиці, у своєму порядку. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою, а у вправі літеру показано великою.'
+			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; its tile is coloured in as you learn it, and practice shows it large. Buttons in grammar practice are now blue too.',
+			uk: 'Усі 33 літери тепер на одній таблиці. Натисніть літеру, щоб почути її; плитка вивченої стає кольоровою, а у вправі літеру показано великою. Кнопки у вправах із граматики тепер теж сині.'
 		},
 		href: '/alphabet'
 	},

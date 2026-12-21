@@ -132,7 +132,7 @@
 
 <PageMeta title="{m.pageTitle.practice} · {m.meta.site}" description={m.meta.practice} />
 
-<div class="ui-page page" class:in-round={round}>
+<div class="ui-page page">
 	<h1 class="ui-title" class:playing={round}>{m.pageTitle.practice}</h1>
 
 	{#if !offered.length}
@@ -325,22 +325,6 @@
 			overflow: hidden;
 			clip-path: inset(50%);
 			white-space: nowrap;
-		}
-	}
-
-	/* In a round, what goes on and what is chosen are in the flag's yellow
-	   (--flag in app.css); before one, Start is the
-	   Learn page's blue */
-	.page.in-round :global(.ui-btn.ui-btn-primary) {
-		border-color: var(--flag-line);
-		background: var(--flag);
-		color: var(--flag-ink);
-	}
-
-	@media (hover: hover) {
-		.page.in-round :global(.ui-btn.ui-btn-primary:hover:not(:disabled)) {
-			border-color: var(--flag-line);
-			background: color-mix(in srgb, var(--flag) 86%, var(--flag-ink));
 		}
 	}
 

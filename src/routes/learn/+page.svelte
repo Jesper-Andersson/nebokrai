@@ -40,7 +40,7 @@
 	import ReferenceTiles from '#lib/learn/ReferenceTiles.svelte';
 	import TodayCard from '#lib/learn/TodayCard.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
-	import { isNewcomer, parseChoice, showsPath, showsToday, type PathChoice } from '#lib/learn/start.ts';
+	import { FOLLOW_KEY, isNewcomer, parseChoice, showsPath, showsToday, type PathChoice } from '#lib/learn/start.ts';
 	import { atStart, learnerInput, pathOf, workingStage } from '#lib/path.ts';
 	import { POINTS, cardKey, isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
@@ -63,7 +63,6 @@
 	let now = $state(Date.now());
 
 	/** Whether the learner asked for the levelled path, or to hide it: kept in this browser alone. */
-	const FOLLOW_KEY = 'path-follow';
 	let pathChoice = $state<PathChoice>(null);
 	/** The whole dashboard was asked for while today's list would do. */
 	const EVERYTHING_KEY = 'learn-everything';
@@ -159,8 +158,12 @@
 	// --- Today's short list, while the letters are being learnt ---
 
 	let wordCards = $derived([...review.cards.values()].filter((card) => !isPointKey(card.word)));
+	// A test that placed the learner at the very start, as one who knew none of
+	// its words, moved nothing: they keep today's short list, not a page of
+	// noughts (2026-12-21)
+	let placedAhead = $derived(placed && (review.start > 1 || review.placedLessons.size > 0));
 	const todayFor = (all: boolean) => started && path !== null && showsToday({
-		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed, choice: pathChoice, everything: all
+		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed: placedAhead, choice: pathChoice, everything: all
 	});
 	let calm = $derived(todayFor(everything));
 	/** The whole page stands where the list could: a way back to it. */
@@ -186,7 +189,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.learn} · Nebokrai" description={m.meta.learn} />
+<PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
 <!-- Where the reviews are kept, and the Log in button that keeps them in an
      account (user, 2026-11-16). Where accounts are not set up there is no

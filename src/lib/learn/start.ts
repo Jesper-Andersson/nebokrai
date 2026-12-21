@@ -34,6 +34,9 @@ export const isNewcomer = (begun: Begun): boolean =>
  */
 export type PathChoice = 'on' | 'off' | null;
 
+/** Where that word is kept in localStorage: read by /learn, written there and by the home page's ways in (PickUp.svelte). */
+export const FOLLOW_KEY = 'path-follow';
+
 export const parseChoice = (value: string | null): PathChoice => (value === 'on' || value === 'off' ? value : null);
 
 /**

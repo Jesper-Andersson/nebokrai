@@ -14,8 +14,9 @@ const ALL_COMMON = Math.max(...COMMON_DECKS.map((d) => d.to));
 export const GET: RequestHandler = async ({ params, url }) => {
 	const deck = COMMON_DECKS.find((d) => d.id === params.deck);
 	if (!deck) return Response.json({ error: 'not_found', deck: params.deck }, { status: 404 });
-	// "v2" since kin and minor came in: an answer cached before has neither
-	return cached(`${url.origin}/api/review/deck/${deck.id}?v2`, async () => {
+	// "v2" since kin and minor came in: an answer cached before has neither.
+	// "v3" since kin took in aspect pairs and words that look or mean alike.
+	return cached(`${url.origin}/api/review/deck/${deck.id}?v3`, async () => {
 		const { db } = await getDatabases();
 		const words = await commonRange(db, deck.from, deck.to);
 		const { kin, minor } = await commonKin(db, ALL_COMMON);

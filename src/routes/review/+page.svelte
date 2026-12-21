@@ -44,7 +44,8 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
-	import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
+	import { ROUND_KEY, roundPlace, type RoundPlace } from '#lib/review/resume.ts';
+	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -105,6 +106,8 @@
 	let leaving = $state<'left' | 'right' | null>(null);
 	/** Counts the cards shown, so that each new one comes up afresh. */
 	let shown = $state(0);
+	/** The words of the cards shown last: a card's kin is kept away from them (nextUp). No state: nothing is drawn from it. */
+	let recent: string[] = [];
 	/**
 	 * New words shown with their meaning and not yet asked, and the card (by
 	 * `shown`) to ask each on. Nothing is stored for them: a word is a card
@@ -313,6 +316,54 @@
 	// Once only: stopping the round must not start it again. The button there
 	// says "Learn 5 new words", so they come however many cards are due.
 	let begin = page.url.searchParams.has('start');
+
+	// A round left for another page, "Open in the dictionary" above all, is
+	// gone on with on coming back (review/resume.ts). It waits for the cards
+	// and the decks: until the card that was on show is among today's, or every
+	// deck has come and it is not.
+	let pending = $state.raw<RoundPlace | null>(null);
+	onMount(() => {
+		try {
+			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search);
+			if (!pending) sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked: the round starts anew, as it always did
+		}
+		// The round was begun by that address once; it is not begun a second time over itself
+		if (pending) begin = false;
+	});
+	/** The card of a word that is among today's, as it stands now. */
+	function cardToday(word: string | null): ReviewCard | null {
+		if (!word) return null;
+		return today.learning.find((card) => card.word === word) ?? today.due.find((card) => card.word === word)
+			?? (today.fresh.includes(word) ? newCard(word, now) : null);
+	}
+	$effect(() => {
+		if (!pending || started || !ready) return;
+		const place = pending;
+		const decksHere = COMMON_DECKS.every((deck) => review.common.has(deck.id));
+		if (!untrack(() => { newAnyway = place.newAnyway; return cardToday(place.word); }) && !(decksHere && left)) {
+			// Nothing of it is left once the decks are all here: the start screen stays
+			if (decksHere) pending = null;
+			return;
+		}
+		pending = null;
+		untrack(() => resume(place));
+	});
+	$effect(() => {
+		if (!started) return;
+		// Between rounds and at the day's end there is no place to keep
+		const place: RoundPlace | null = current && {
+			at: Date.now(), search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
+			word: current.word, flipped
+		};
+		try {
+			if (place) sessionStorage.setItem(ROUND_KEY, JSON.stringify(place));
+			else sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked or full: the round is not kept
+		}
+	});
 	$effect(() => {
 		if (!begin || !ready || !(left || today.held) || started) return;
 		begin = false;
@@ -377,9 +428,10 @@
 	function advance() {
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
+		if (current) recent = [...recent.slice(1 - KIN_APART), current.word];
 		current = roundOver ? null : nextUp(today, now, {
 			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1,
-			after: current?.word, kin: review.related.kin
+			recent, kin: review.related.kin
 		});
 		flipped = false;
 		recalled = null;
@@ -392,11 +444,36 @@
 		// Start goes, as does "Another round" at a round's end: the card's first button takes their focus
 		refocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body;
 		started = true;
+		pending = null;
 		given = [];
 		ticks = 0;
 		capped = left >= ROUND;
 		last = null;
 		advance();
+	}
+
+	/** Go on with a round left for another page, on the card it was left at if that card is still to come. */
+	function resume(place: RoundPlace) {
+		started = true;
+		given = place.given;
+		ticks = 0;
+		capped = place.capped;
+		newAnyway = place.newAnyway;
+		last = null;
+		met = new Map(place.met);
+		shown = place.shown;
+		recent = place.recent;
+		now = Date.now();
+		const card = cardToday(place.word);
+		if (!card) return advance();
+		current = card;
+		roundOver = false;
+		// A typed card is typed again: what was typed went with the page
+		flipped = place.flipped && !typingOn;
+		recalled = null;
+		recallStep = 'word';
+		leaving = null;
+		shown += 1;
 	}
 
 	/** Start with the new words that wait behind a long pile of reviews. */
@@ -407,6 +484,12 @@
 
 	function stop() {
 		started = false;
+		pending = null;
+		try {
+			sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked: there was nothing kept
+		}
 		newAnyway = false;
 		met = new Map();
 		changing = null;
@@ -689,7 +772,7 @@
 
 <svelte:window {onkeydown} />
 
-<PageMeta title="{m.pageTitle.review} · Nebokrai" description={m.meta.review} />
+<PageMeta title="{m.pageTitle.review} · {m.meta.site}" description={m.meta.review} />
 
 <div class="ui-page page" class:wide={!started} class:round={started && !!current}>
 	<header>
@@ -799,7 +882,7 @@
 							{/if}
 						</div>
 						<DropdownMenu.Root>
-							<DropdownMenu.Trigger class="ui-icon-btn more" aria-label={m.review.deckMenu(deckName(deck))}>
+							<DropdownMenu.Trigger class="ui-icon-btn more" aria-label={m.review.deckMenu(deckName(deck))} title={m.review.deckMenu(deckName(deck))}>
 								<Icon name="more" size={18} />
 							</DropdownMenu.Trigger>
 							<DropdownMenu.Portal>
@@ -1035,13 +1118,15 @@
 					{:else}
 					<div class="front">
 						<Headword text={info.headword} size="lg" tag="span" />
-						{#if info.audio_url}
-							{@const url = info.audio_url}
-							<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => play(url)}>
-								<Icon name="speaker" />
-							</button>
-						{/if}
 					</div>
+					<!-- In the card's corner, not beside the word: beside it, the two were
+					     centred together and the word stood left of the card's middle -->
+					{#if info.audio_url}
+						{@const url = info.audio_url}
+						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url)}>
+							<Icon name="speaker" />
+						</button>
+					{/if}
 					{#if flipped || meeting}
 						<div class="back">
 							<p class="grammar">
@@ -1998,12 +2083,20 @@
 	}
 
 	/* The numbers stay with their lines, which are centred */
+	/* The answer itself: heavier than the example under it, which it read as one with */
 	.glosses {
 		display: grid;
 		gap: 0.25rem;
 		padding-left: 0;
 		list-style-position: inside;
 		font-size: var(--text-lg);
+		font-weight: 600;
+	}
+
+	.listen {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.5rem;
 	}
 
 	/* One meaning needs no number */
@@ -2011,13 +2104,53 @@
 		list-style: none;
 	}
 
+	/* Several meanings are a list: its numbers in a column of their own and the
+	   lines beginning together, the whole of it in the card's middle. Centred
+	   line by line, each number wandered with the length of its meaning and a
+	   meaning's second line stood under its number. */
+	.glosses:has(li + li) {
+		max-width: 100%;
+		padding-left: 1.6em;
+		list-style-position: outside;
+		text-align: left;
+	}
+
+	.glosses:has(li + li) li::marker {
+		color: var(--muted);
+		font-weight: 400;
+	}
+
+	/* A short rule over it, as the one under the word: the meaning ends here */
 	.example {
 		display: grid;
 		gap: 0.15rem;
+		justify-self: stretch;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--border);
 	}
 
+	/* An outline alone, as quiet as a button's edge: a way out of the card, not one of its answers */
 	.more {
+		padding: 0.35rem 0.9rem;
+		/* Down into the card's bottom padding, level with the speaker in the corner */
+		margin-bottom: -1.4rem;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-pill);
+		color: var(--ink);
 		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+
+	/* The card's word in its sentence: bold alone was lost among the serif's
+	   other words, and a frame round it was too loud. A thin line under it, in
+	   the red of the stress mark */
+	.example :global(b) {
+		text-decoration: underline 1px var(--stress);
+		text-underline-offset: 0.2em;
+	}
+
+	.more:hover {
+		text-decoration: underline;
 	}
 
 	/* Side by side; one under the other only when the text is made large */

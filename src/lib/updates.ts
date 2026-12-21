@@ -43,14 +43,159 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
-		id: '2026-12-20-own-meanings',
-		date: '2026-12-20',
+		id: '2026-12-21-sentences-left-out',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'No sentences about suicide or drugs', uk: 'Без речень про самогубство й наркотики' },
+		body: {
+			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
+			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
+		}
+	},
+	{
+		id: '2026-12-21-russian-words',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Type a Russian word to find the Ukrainian one', uk: 'Введіть російське слово й знайдіть українське' },
+		body: {
+			en: 'Some forty everyday Russian words, such as кот or пожалуйста, lead to their Ukrainian word, кіт or будь ласка, with a note that they are not Ukrainian.',
+			uk: 'Близько сорока повсякденних російських слів, як-от «кот» чи «пожалуйста», ведуть до українського відповідника, «кіт» чи «будь ласка», з приміткою, що це не українське слово.'
+		}
+	},
+	{
+		id: '2026-12-21-own-meanings',
+		date: '2026-12-21',
 		kind: 'new',
 		title: { en: 'Meanings for words readers looked for', uk: 'Значення слів, які шукали читачі' },
 		body: {
 			en: 'About 60 words with no meaning now have one, among them манівці, вечорниці and words from the Stories. A meaning Nebokrai wrote that no person has checked yet says so at the foot of its page.',
 			uk: 'Близько 60 слів без значення тепер його мають, серед них манівці, вечорниці й слова з «Оповідань». Значення, яке написав Небокрай і якого ще не перевірила людина, позначено внизу сторінки.'
 		}
+	},
+	{
+		id: '2026-12-21-start-on-search',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'First words to say, on the search page', uk: 'Перші слова для розмови на сторінці пошуку' },
+		body: {
+			en: 'Under the word of the day: eight words to start with, such as привіт and так, and on a first visit the ways to begin learning.',
+			uk: 'Під словом дня: вісім слів для початку, як-от привіт і так, а під час першого візиту — способи почати навчання.'
+		}
+	},
+	{
+		id: '2026-12-21-keyboard-and-readers',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'A ґ key, and more said to screen readers', uk: 'Клавіша ґ і більше підказок для читачів екрана' },
+		body: {
+			en: 'The on-screen keyboard has its own ґ key and keeps focus where you were. Icon buttons have captions, and quick search and saved words say what changed.',
+			uk: 'Екранна клавіатура має окрему клавішу ґ і не губить фокус. Кнопки-значки мають підписи, а швидкий пошук і збережені слова повідомляють про зміни.'
+		}
+	},
+	{
+		id: '2026-12-21-show-once',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'One “Show the English” to a page', uk: 'Одне «Показати переклад» на сторінку' },
+		body: {
+			en: 'The words stand on the first blurred translation of a page only, and the word of the day no longer calls a word such as однаково an adjective.',
+			uk: 'Напис стоїть лише на першому розмитому перекладі сторінки, а слово дня більше не називає прикметником слова на зразок «однаково».'
+		}
+	},
+	{
+		id: '2026-12-21-lesson-names',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Grammar lessons named in Ukrainian', uk: 'Уроки граматики названо українською' },
+		body: {
+			en: 'In the Ukrainian interface every grammar lesson has a Ukrainian name, on its page and in every list; the explanations stay in English.',
+			uk: 'В українському інтерфейсі кожен урок граматики має українську назву на своїй сторінці й у всіх списках; пояснення лишаються англійською.'
+		},
+		href: '/grammar'
+	},
+	{
+		id: '2026-12-21-sources-in-ukrainian',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Read where the words come from in Ukrainian', uk: 'Читайте про джерела словника українською' },
+		body: {
+			en: 'The page of sources and licences has a Ukrainian version, and the Ukrainian interface calls the site Небокрай throughout.',
+			uk: 'Сторінка джерел і ліцензій тепер має українську версію, а український інтерфейс усюди називає сайт Небокраєм.'
+		},
+		href: '/sources'
+	},
+	{
+		id: '2026-12-21-first-day',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'A gentler first day of learning', uk: 'Лагідніший перший день навчання' },
+		body: {
+			en: 'The placement test can end early for someone who knows no words yet, and Learn no longer greets a first day with noughts.',
+			uk: 'Тест на рівень можна завершити раніше, якщо слова ще незнайомі, а «Навчання» більше не вітає першого дня нулями.'
+		},
+		href: '/learn'
+	},
+	{
+		id: '2026-12-21-rude-in-search',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'See which meanings are rude in search results', uk: 'Грубі значення позначено й у пошуку' },
+		body: {
+			en: 'A vulgar, derogatory or highly offensive meaning says so in the search results and the quick search, as it does on the word’s page.',
+			uk: 'Вульгарне, зневажливе чи вкрай образливе значення позначено в результатах пошуку й у швидкому пошуку так само, як на сторінці слова.'
+		}
+	},
+	{
+		id: '2026-12-21-copy-unstressed',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Copy Ukrainian without the stress marks', uk: 'Копіюйте українські слова без наголосів' },
+		body: {
+			en: 'Words and sentences copied off a page leave their stress marks behind, so they can be pasted into a message or another search as Ukrainian is written.',
+			uk: 'Слова й речення, скопійовані зі сторінки, втрачають знаки наголосу, тож їх можна вставити в повідомлення чи інший пошук так, як пишуть українською.'
+		}
+	},
+	{
+		id: '2026-12-21-search-forms',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Find кіт for “cat”, and a word by any of its forms', uk: 'Знаходьте «кіт» за словом cat, а слово — за будь-якою формою' },
+		body: {
+			en: 'A word Wiktionary gives as “male cat” or “female cat” now counts as “cat”, so кіт and кішка come first, and an address such as /word/котом goes on to кіт.',
+			uk: 'Слово, яке Вікісловник подає як «male cat» чи «female cat», тепер відповідає запиту cat, тож «кіт» і «кішка» йдуть першими, а адреса на зразок /word/котом веде до слова «кіт».'
+		}
+	},
+	{
+		id: '2026-12-21-why-no-meaning',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Ask why a word has no meaning', uk: 'Дізнайтеся, чому слово не має значення' },
+		body: {
+			en: 'The page of a word listed with its forms but no meaning has a button that says where the word comes from and why its meaning is not written yet.',
+			uk: 'На сторінці слова, яке подано з формами, але без значення, є кнопка, що пояснює, звідки це слово взято й чому його значення ще не написано.'
+		}
+	},
+	{
+		id: '2026-12-20-round-kept',
+		date: '2026-12-20',
+		kind: 'changed',
+		title: { en: 'Look a word up and go on with your round', uk: 'Подивіться слово в словнику й продовжуйте раунд' },
+		body: {
+			en: 'A round of flashcards left for the dictionary or another page is taken up on the same card when you come back within the hour, not started again from its first.',
+			uk: 'Якщо вийти з раунду карток до словника чи на іншу сторінку й повернутися протягом години, раунд продовжиться з тієї самої картки, а не почнеться спочатку.'
+		},
+		href: '/review'
+	},
+	{
+		id: '2026-12-20-alike-apart',
+		date: '2026-12-20',
+		kind: 'changed',
+		title: { en: 'Words alike no longer come one after another', uk: 'Схожі слова більше не йдуть одне за одним' },
+		body: {
+			en: 'Flashcards now keep ten cards between words that look or mean alike: verb pairs such as вирішувати and вирішити, вчити and вчитися, вона and вони, донька and дочка, великий and малий.',
+			uk: 'Картки тепер тримають десять карток між словами, схожими на вигляд чи за значенням: видовими парами, як-от вирішувати й вирішити, вчити й вчитися, вона й вони, донька й дочка, великий і малий.'
+		},
+		href: '/review'
 	},
 	{
 		id: '2026-12-20-first-words',
@@ -124,6 +269,17 @@ export const UPDATES: Update[] = [
 			en: 'A wrong address now opens a page in your language with ways on; for a word that is not in the dictionary, it offers to search for it.',
 			uk: 'За хибною адресою тепер відкривається сторінка вашою мовою з подальшими кроками, а для слова, якого немає в словнику, вона пропонує пошук.'
 		}
+	},
+	{
+		id: '2026-12-20-card-layout',
+		date: '2026-12-20',
+		kind: 'changed',
+		title: { en: 'A flashcard with its word in the middle', uk: 'Картка, де слово стоїть посередині' },
+		body: {
+			en: 'The speaker button has moved to the card’s corner, so the word is centred; the meaning is in heavier type, a line parts it from the example, where the word is underlined in red.',
+			uk: 'Кнопку звуку перенесено в кут картки, тож слово стоїть рівно посередині; значення набрано жирнішим шрифтом, від прикладу його відділяє лінія, а саме слово в прикладі підкреслено червоним.'
+		},
+		href: '/review'
 	},
 	{
 		id: '2026-12-17-day-progress',

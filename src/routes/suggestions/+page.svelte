@@ -75,7 +75,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.suggestions} · Nebokrai" description={m.meta.suggestions} />
+<PageMeta title="{m.pageTitle.suggestions} · {m.meta.site}" description={m.meta.suggestions} />
 
 <div class="ui-page">
 	<h1 class="ui-title">{m.pageTitle.suggestions}</h1>

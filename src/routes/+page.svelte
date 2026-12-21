@@ -11,6 +11,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import WordCard from '#lib/WordCard.svelte';
 	import PickUp from '#lib/PickUp.svelte';
+	import FirstWords from '#lib/FirstWords.svelte';
 	import WordOfDay from '#lib/WordOfDay.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
@@ -253,7 +254,7 @@
 				onkeydown={onInputKeydown}
 			/>
 			{#if query}
-				<button type="button" class="ui-icon-btn" aria-label={m.home.clear} onclick={() => fill('')}>
+				<button type="button" class="ui-icon-btn" aria-label={m.home.clear} title={m.home.clear} onclick={() => fill('')}>
 					<Icon name="x" />
 				</button>
 			{:else}
@@ -300,7 +301,10 @@
 		<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>
 	{/if}
 	<!-- Not while the on-screen keyboard is open: it is there to type with -->
-	{#if !keyboard.open}<PickUp />{/if}
+	{#if !keyboard.open}
+		<PickUp />
+		{#if data.firstWords.length}<FirstWords words={data.firstWords} />{/if}
+	{/if}
 {:else if failed}
 	<p class="note">{m.home.failed}</p>
 {:else if found}

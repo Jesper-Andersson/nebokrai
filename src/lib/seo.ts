@@ -31,7 +31,7 @@ function facts(entry: WordEntry): WordFacts {
 
 /** книга: meaning in English, stress and declension · Nebokrai */
 export function wordTitle(m: Messages, entry: WordEntry): string {
-	return `${m.meta.wordTitle(entry.word, facts(entry))} · Nebokrai`;
+	return `${m.meta.wordTitle(entry.word, facts(entry))} · ${m.meta.site}`;
 }
 
 /**
@@ -56,7 +56,7 @@ const tableOf = (word: VesumWord): WordFacts['table'] =>
  * are kept out of search engines (noindex) until the word has a meaning.
  */
 export function vesumTitle(m: Messages, word: VesumWord): string {
-	return `${m.meta.vesumTitle(word.word, tableOf(word))} · Nebokrai`;
+	return `${m.meta.vesumTitle(word.word, tableOf(word))} · ${m.meta.site}`;
 }
 
 export function vesumDescription(m: Messages, word: VesumWord): string {

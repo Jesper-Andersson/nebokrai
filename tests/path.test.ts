@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import { coverageTable, milestones } from '../src/lib/coverage.ts';
 import {
-	STAGE_IDS, STAGE_NEEDS, deckCounts, lessonDone, pathCoverage, pathOf, reachedStages, type PathInput
+	STAGE_IDS, STAGE_NEEDS, deckCounts, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, type PathInput
 } from '../src/lib/path.ts';
 import { LESSONS, lessonRows } from '../src/lib/practice/lessons.ts';
 import type { PointState } from '../src/lib/practice/round.ts';
@@ -111,6 +111,20 @@ test('an input left out drops its criteria, and every stage can still be reached
 	// A lesson missing from the database (no sentences) is not asked for
 	assert.equal(pathOf({ ...everything, lessons: lessons({ preposition: 99 }).filter((l) => l.group !== 'government') })
 		.current, 'reading');
+});
+
+test('stories read are asked for where the site has stories, and left out where it has none', () => {
+	const state = {
+		cards: new Map<string, ReviewCard>(), common: new Map<string, string[]>(), frequency: null, letters: NOBODY.letters,
+		start: 1, offered: ALL_POINTS, placed: new Set<string>(), now: NOW
+	};
+	const asked = (texts: { level: number }[] | null) =>
+		pathOf(learnerInput({ ...state, texts })).stages.flatMap((stage) => stage.criteria.filter((c) => c.kind === 'texts'));
+	assert.deepEqual(asked(null), []);
+	assert.deepEqual(asked([]).map((c) => [c.key, c.have, c.need]), [['1', 0, 1], ['1', 0, 3], ['3', 0, 3], ['4', 0, 3]]);
+	assert.deepEqual(asked([{ level: 1 }, { level: 3 }]).map((c) => c.have), [1, 2, 1, 0]);
+	// Each story step opens the list at its own level
+	assert.deepEqual(asked([]).map((c) => c.href), ['/read?level=1', '/read?level=1', '/read?level=3', '/read?level=4']);
 });
 
 test('a placement past the end of the decks counts every deck as had, without cards', () => {

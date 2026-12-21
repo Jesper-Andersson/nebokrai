@@ -21,8 +21,8 @@
 // each joined with the account's copy rather than replaced by it.
 // The days a round of the letters was finished on are kept beside the
 // counts, never in them (review/days.ts DayList): they add a day practised
-// to the weekly goal, not a review. Like the letters themselves
-// (alphabet.svelte.ts) they stay in this browser: they are never sent, so the
+// to the weekly goal, not a review. Unlike the letters themselves, which are
+// a progress record, they stay in this browser: they are never sent, so the
 // account cannot lose or double them, and another browser does not see them.
 //
 // Reviews brought in from Anki (the Import page) are counted the same way,
@@ -38,7 +38,7 @@ import { COMMON_DECKS, DEFAULT_SETTINGS, parseSettings, type ReviewSettings } fr
 import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
 import { DAY, type ReviewCard } from './review/fsrs.ts';
 import {
-	mergeRecords, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
+	mergeRecords, oldLetters, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
 } from './review/progress.ts';
 
 const CARDS_KEY = 'review';
@@ -59,6 +59,9 @@ const UNSENT_DAYS_KEY = 'review-days-unsent';
 const PROGRESS_KEY = 'review-progress';
 /** `true` while the account has not been sent the latest progress records. */
 const UNSENT_PROGRESS_KEY = 'review-progress-unsent';
+/** Where the alphabet trainer kept its letters, and "I read Cyrillic already", until 2026-12-21 (oldLetters). */
+const OLD_LETTERS_KEY = 'alphabet';
+const OLD_SKIPPED_KEY = 'alphabet-skipped';
 /** Days a round of the letters was finished on in this browser: `["2026-12-17"]`. Never sent, never dropped. */
 const LETTER_DAYS_KEY = 'alphabet-days';
 /** A random name for this browser, under which the account keeps its day counts. */
@@ -167,6 +170,19 @@ export class Review {
 		store(UNSENT_PROGRESS_KEY, on ? true : null);
 	}
 
+	/**
+	 * Take the letters out of the trainer's old entries and into the progress
+	 * records, once. After the account has been looked at, not before: the old
+	 * letters were nobody's copy, so signing out must not drop them unseen.
+	 */
+	#takeOldLetters(): void {
+		const old = oldLetters(read(OLD_LETTERS_KEY), read(OLD_SKIPPED_KEY));
+		if (!old) return;
+		this.#setProgress(mergeRecords(this.progress, { alphabet: old }));
+		if (this.#userId) this.#setUnsentProgress(true);
+		for (const key of [OLD_LETTERS_KEY, OLD_SKIPPED_KEY]) store(key, null);
+	}
+
 	/** One review more, or with -1 one fewer, on the day of `ms`. */
 	#count(ms: number, by: number): void {
 		const day = dayKey(ms);
@@ -263,7 +279,7 @@ export class Review {
 		});
 		// Leaving the page: send what was answered, while there is still time to.
 		addEventListener('visibilitychange', () => {
-			if (document.visibilityState === 'hidden' && this.#unsent.size) void this.sync();
+			if (document.visibilityState === 'hidden' && (this.#unsent.size || this.#unsentProgress)) void this.sync();
 		});
 
 		this.settings = parseSettings(read(SETTINGS_KEY)) ?? DEFAULT_SETTINGS;
@@ -284,6 +300,7 @@ export class Review {
 				this.#dropDays();
 				this.#dropSettings();
 			} else this.cards = local;
+			this.#takeOldLetters();
 			this.ready = true;
 			return;
 		}
@@ -315,6 +332,7 @@ export class Review {
 		const device = read(DEVICE_KEY);
 		this.#device = typeof device === 'string' ? device : crypto.randomUUID();
 		store(DEVICE_KEY, this.#device);
+		this.#takeOldLetters();
 		this.ready = true;
 	}
 
@@ -387,12 +405,14 @@ export class Review {
 	/**
 	 * Keep a progress record as it now stands (a placement result taken or
 	 * undone, review/progress.ts addResult and undoResult; letters learnt; a
-	 * text read), and send it to the account.
+	 * text read), and send it to the account. With `send` false it waits for
+	 * the next exchange, at the latest when the page is left: a letter is
+	 * answered every second or two, and each needs no request of its own.
 	 */
-	changeProgress<K extends ProgressKind>(kind: K, record: NonNullable<ProgressRecords[K]>): void {
+	changeProgress<K extends ProgressKind>(kind: K, record: NonNullable<ProgressRecords[K]>, send = true): void {
 		this.#setProgress({ ...this.progress, [kind]: record });
 		if (this.#userId) this.#setUnsentProgress(true);
-		void this.sync();
+		if (send) void this.sync();
 	}
 
 	/** Send the account what it has not had, and take in what changed elsewhere. Does nothing signed out. */

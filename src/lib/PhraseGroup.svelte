@@ -46,7 +46,7 @@
 	const settings = useSettings();
 	const radio = useRadio();
 	const review = useReview();
-	const alphabet = new Alphabet();
+	const alphabet = new Alphabet(review);
 	let m = $derived(messagesFor(settings.lang));
 
 	let phrases = $derived(PHRASES[id]);

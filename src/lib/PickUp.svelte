@@ -105,9 +105,9 @@
 	 */
 	async function firstWords(event: MouseEvent) {
 		event.preventDefault();
-		const alphabet = new Alphabet();
+		const alphabet = new Alphabet(review);
 		alphabet.load();
-		alphabet.skip(true);
+		alphabet.skip();
 		follow();
 		await review.load();
 		const decks = withStartDeck(review.settings, review.start);

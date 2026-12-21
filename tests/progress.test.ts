@@ -5,8 +5,8 @@ import { test } from 'node:test';
 
 import { MAX_START } from '../src/lib/placement.ts';
 import {
-	PLACEMENT_KEPT, addResult, mergeAlphabet, mergeReading, mergeRecords, parseAlphabet, parsePlacement, parseReading,
-	parseRecords, placedOf, startOf, undoResult, type AlphabetRecord, type PlacementResult
+	PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergeReading, mergeRecords, oldLetters, parseAlphabet, parsePlacement,
+	parseReading, parseRecords, placedOf, startOf, textsRead, undoResult, withLetters, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
 } from '../src/lib/review/progress.ts';
 
 const T0 = 1_800_000_000_000;
@@ -85,16 +85,51 @@ test('letters are joined letter by letter, the copy asked more often winning, an
 		alphabet({ ж: { box: 4, seen: 2, right: 2 } }, T0));
 });
 
-test('texts read are a union, each with its first reading', () => {
-	const a = { texts: { 'kit-i-mysha': { band: 500, at: T0 + 5 } }, updated_at: T0 + 5 };
-	const b = { texts: { 'kit-i-mysha': { band: 500, at: T0 }, 'u-misti': { band: 1000, at: T0 + 1 } }, updated_at: T0 + 1 };
-	assert.deepEqual(mergeReading(a, b), {
-		texts: { 'kit-i-mysha': { band: 500, at: T0 }, 'u-misti': { band: 1000, at: T0 + 1 } }, updated_at: T0 + 5
-	});
-	assert.deepEqual(
-		parseReading({ texts: { 'Bad Id': { band: 500, at: T0 }, ok: { band: 700, at: T0 }, fine: { band: 2000, at: T0 } } }, T0),
-		{ texts: { fine: { band: 2000, at: T0 } }, updated_at: 0 });
+test('stories marked are a union, the later mark of each winning, so taking one back carries too', () => {
+	const cat = (at: number, read = true) => ({ level: 1, at, read });
+	const a = { texts: { 'kit-i-mysha': cat(T0) }, updated_at: T0 };
+	const b = { texts: { 'kit-i-mysha': cat(T0 + 5, false), 'u-misti': { level: 4, at: T0 + 1, read: true } }, updated_at: T0 + 5 };
+	assert.deepEqual(mergeReading(a, b).texts, { 'kit-i-mysha': cat(T0 + 5, false), 'u-misti': { level: 4, at: T0 + 1, read: true } });
+	assert.deepEqual(mergeReading(b, a), mergeReading(a, b));
+	assert.deepEqual(textsRead(mergeReading(a, b)).map((mark) => mark.level), [4]);
+
+	// Only slugs, only the levels there are; a mark that does not say it is read is not
+	const sent = { 'Bad Id': cat(T0), none: { band: 500, at: T0 }, six: { level: 6, at: T0, read: true }, fine: { level: 5, at: T0 + 9, read: true }, vague: { level: 2, at: T0 } };
+	assert.deepEqual(parseReading({ texts: sent }, T0),
+		{ texts: { fine: { level: 5, at: T0, read: true }, vague: { level: 2, at: T0, read: false } }, updated_at: 0 });
 	assert.deepEqual(parseRecords({ placement: 1, alphabet: null, reading: { texts: {} } }, T0),
 		{ reading: { texts: {}, updated_at: 0 } });
 	assert.deepEqual(parseRecords('nothing', T0), {});
+});
+
+test('a story marked, taken back and marked again, even on a device whose clock is behind', () => {
+	const read = withText(undefined, 'vohon', 2, true, T0);
+	assert.deepEqual([isRead(read, 'vohon'), isRead(read, 'other'), isRead(undefined, 'vohon')], [true, false, false]);
+	const back = withText(read, 'vohon', 2, false, T0 - 1000);
+	assert.equal(isRead(mergeReading(read, back), 'vohon'), false);
+	assert.equal(isRead(mergeReading(back, withText(back, 'vohon', 2, true, T0 - 900)), 'vohon'), true);
+});
+
+test('letters kept before they had an account join it, unless they were forgotten there since', () => {
+	const mark = { box: 4, seen: 9, right: 8 };
+	assert.equal(oldLetters(null, null), null);
+	assert.equal(oldLetters({ w: mark }, false), null);
+	const old = oldLetters({ ж: mark }, true)!;
+	assert.deepEqual([old.letters, old.skipped], [{ ж: mark }, true]);
+
+	const account = withLetters(undefined, { ш: mark }, T0);
+	const joined = mergeAlphabet(account, old);
+	assert.deepEqual(joined, { letters: { ш: mark, ж: mark }, skipped: true, cleared_at: 0, updated_at: T0 });
+	assert.deepEqual(mergeAlphabet(old, account).letters, joined.letters);
+	// As the browser stores it and the server reads it back
+	assert.deepEqual(parseAlphabet(JSON.parse(JSON.stringify(old)), T0), old);
+
+	// Started over on a device whose clock is behind: the copies elsewhere lose their letters, "I read Cyrillic" stays
+	const cleared = withoutLetters(joined, T0 - 1000);
+	for (const copy of [joined, account, old]) assert.deepEqual(mergeAlphabet(copy, cleared).letters, {});
+	assert.equal(cleared.skipped, true);
+	// What is learnt after it is kept
+	const again = withLetters(cleared, { ф: mark }, T0 - 900);
+	assert.deepEqual(mergeAlphabet(cleared, again).letters, { ф: mark });
+	assert.equal(withSkipped(undefined, T0).skipped, true);
 });

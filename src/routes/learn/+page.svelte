@@ -51,6 +51,7 @@
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
 	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { textsRead } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -59,8 +60,7 @@
 	const settings = useSettings();
 	const saved = useSaved();
 	const review = useReview();
-	// This page's own: the alphabet's progress is shared through no context
-	const alphabet = new Alphabet();
+	const alphabet = new Alphabet(review);
 	let m = $derived(messagesFor(settings.lang));
 
 	let now = $state(Date.now());
@@ -149,6 +149,8 @@
 
 	// --- The path ---
 
+	/** The stories read; null where /read has none, which leaves them out of the path. */
+	let texts = $derived(data.stories ? textsRead(review.progress.reading) : null);
 	let pathLetters = $derived({ known: letters.known, total: ALPHABET.length, skipped: alphabet.skipped });
 	let decksHere = $derived(COMMON_DECKS.every((deck) => review.common.has(deck.id)));
 	// At the letters or the first words the path leads, unless the learner hid it.
@@ -156,7 +158,7 @@
 	let path = $derived(ready
 		? pathOf(learnerInput({
 			cards: review.cards, common: review.common, frequency: review.frequency, letters: pathLetters,
-			start: review.start, offered, placed: review.placedLessons, now
+			start: review.start, offered, placed: review.placedLessons, texts, now
 		}))
 		: null);
 	let early = $derived(path !== null && atStart(path) && (path.current === null || decksHere));
@@ -196,7 +198,7 @@
 
 	/** The second answer: the letters are read already, so the first words come after the phrases. */
 	function readsCyrillic() {
-		alphabet.skip(true);
+		alphabet.skip();
 		follow(true);
 		firstWords();
 	}
@@ -280,7 +282,7 @@
 			<h1 class="ui-sr-only">{m.pageTitle.learn}</h1>
 			<GoalCard {now} {ready} />
 			{@render phrasesAgain()}
-			<PathCard {now} {ready} {offered} letters={pathLetters} title={m.learn.today.title}>
+			<PathCard {now} {ready} {offered} {texts} letters={pathLetters} title={m.learn.today.title}>
 				<TodayCard
 					{met} known={letters.known} total={ALPHABET.length}
 					lettersToday={review.letterDays.includes(dayKey(now))}
@@ -292,7 +294,7 @@
 			</PathCard>
 			<p class="ways">
 				<button type="button" class="quiet" onclick={() => showEverything(true)}>{m.learn.today.everything}</button>
-				<button type="button" class="quiet" onclick={() => alphabet.skip(true)}>{m.learn.start.reads.name}</button>
+				<button type="button" class="quiet" onclick={() => alphabet.skip()}>{m.learn.start.reads.name}</button>
 			</p>
 			{@render keptHere()}
 		</div>
@@ -312,8 +314,8 @@
 			{@render phrasesAgain()}
 			{#if following}
 				<div class="path-slot">
-					<PathCard {now} {ready} {offered} letters={pathLetters}
-						onskipletters={() => alphabet.skip(true)} onhide={() => follow(false)} />
+					<PathCard {now} {ready} {offered} {texts} letters={pathLetters}
+						onskipletters={() => alphabet.skip()} onhide={() => follow(false)} />
 					{#if couldBeCalm}
 						<button type="button" class="quiet back" onclick={() => showEverything(false)}>{m.learn.today.onlyToday}</button>
 					{/if}

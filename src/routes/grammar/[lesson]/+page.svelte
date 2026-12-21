@@ -28,7 +28,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
 		FIRST_SET, LEVEL_SOURCE, PERSONS, POINTS_PATH, PRESENT_EXAMPLES, PRESENT_HOW, PRESENT_TENSE, SECOND_SET, TOPICS,
-		endingStart, introOf, introPath, lessonName, markedParts, parts, withTerms, type Example, type Part
+		endingStart, introOf, introPath, introTitle, lessonName, markedParts, parts, withTerms, type Example, type Part
 	} from '#lib/practice/intros.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
@@ -80,17 +80,17 @@
 	let seeAlso = $derived.by(() => {
 		if (present) {
 			return [
-				{ href: introPath(next.id), text: introOf(next.id)!.title },
+				{ href: introPath(next.id), text: introTitle(introOf(next.id)!, settings.lang) },
 				{ href: '/grammar#conjugation', text: m.intro.glossary(m.grammar.terms.conjugation.name) },
 				{ href: wordPath('читати'), text: m.intro.allForms('читати') }
 			];
 		}
 		const links = [...new Set(points.map((point) => point.case))].map((kase) =>
 			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
-		if (group === 'government') links.push({ href: introPath(PRESENT_TENSE), text: introOf(PRESENT_TENSE)!.title });
+		if (group === 'government') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
 		const following = lesson ? LESSONS[LESSONS.indexOf(lesson) + 1] : undefined;
 		if (following && following.group === group) {
-			links.push({ href: introPath(following.id), text: introOf(following.id)!.title });
+			links.push({ href: introPath(following.id), text: introTitle(introOf(following.id)!, settings.lang) });
 		}
 		return links;
 	});
@@ -128,7 +128,7 @@
 	<PointList current={data.id} variant="panel" />
 {/snippet}
 
-<TextPage title={intro.title} description={m.meta.grammarPoint(intro.title)} {aside}>
+<TextPage title={introTitle(intro, settings.lang)} description={m.meta.grammarPoint(introTitle(intro, settings.lang))} {aside}>
 	<!-- One line under the title (user's pick, 2026-11-18): where the point is
 	     listed, its level (linked to where the level comes from) and a later
 	     part's own level -->
@@ -240,7 +240,7 @@
 	<div class="go">
 		{#if present}
 			<a class="ui-btn ui-btn-primary" href={introPath(next.id)}>
-				{m.intro.next(lessonName(next.id))} <Icon name="arrow-right" size={16} />
+				{m.intro.next(lessonName(next.id, settings.lang))} <Icon name="arrow-right" size={16} />
 			</a>
 			<a class="skip" href="/practice?lesson={next.id}">{m.intro.skip}</a>
 		{:else}
@@ -260,12 +260,12 @@
 		<nav class="neighbours" aria-label={m.intro.topics[topic]}>
 			{#if neighbours.previous}
 				<a class="prev" href={introPath(neighbours.previous.id)}>
-					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span lang="en">{neighbours.previous.title}</span>
+					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span>{introTitle(neighbours.previous, settings.lang)}</span>
 				</a>
 			{/if}
 			{#if neighbours.next}
 				<a class="next" href={introPath(neighbours.next.id)}>
-					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span lang="en">{neighbours.next.title}</span>
+					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span>{introTitle(neighbours.next, settings.lang)}</span>
 				</a>
 			{/if}
 		</nav>

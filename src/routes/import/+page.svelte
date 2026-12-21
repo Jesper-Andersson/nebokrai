@@ -386,7 +386,7 @@
 	const fmt = (n: number) => n.toLocaleString(settings.lang === 'uk' ? 'uk' : 'en');
 </script>
 
-<PageMeta title="{m.pageTitle.import} · Nebokrai" description={m.meta.import} />
+<PageMeta title="{m.pageTitle.import} · {m.meta.site}" description={m.meta.import} />
 
 <div class="ui-page import" class:wide={stage === 'preview' || stage === 'importing'}>
 	<header>

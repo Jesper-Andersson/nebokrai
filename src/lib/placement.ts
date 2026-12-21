@@ -163,6 +163,18 @@ export function scoreWords(
 	return { bands, pseudo, size: reliable ? size : 0, start, reliable };
 }
 
+/**
+ * After this many words all answered "Not sure", the test offers to end
+ * there. A learner on their first day sat through all eighty words and then
+ * the grammar to be told they start at the beginning, which the first fifteen
+ * had already said: fifteen words reach every band at least once, about.
+ */
+export const NONE_AFTER = 15;
+
+/** Whether the words so far say the learner knows none yet: then the test may end with no more asked. */
+export const knowsNoneSoFar = (answers: readonly WordAnswer[]): boolean =>
+	answers.length >= NONE_AFTER && answers.every((answer) => !answer.yes);
+
 /** A size as the range of the band it falls in, for the result: 1,240 is 1,001–2,000. Below 1, null. */
 export function sizeRange(size: number): { from: number; to: number } | null {
 	if (size < 1) return null;

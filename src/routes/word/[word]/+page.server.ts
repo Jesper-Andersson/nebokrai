@@ -5,9 +5,9 @@ import { getDatabases, type Databases } from '#lib/server/db.ts';
 import { TURNSTILE_SITE_KEY } from '#lib/report.ts';
 import { MAX_WORD_LENGTH } from '#lib/saved.ts';
 import type { Db } from '#lib/search/db.ts';
-import { wordSlug } from '#lib/search/slug.ts';
+import { wordPath, wordSlug } from '#lib/search/slug.ts';
 import { vesumFormsFor, vesumWords, vesumWordsBySlug, type VesumWord } from '#lib/search/vesum-word.ts';
-import { isThin, wordDetails, wordDetailsBySlug, type WordEntry } from '#lib/search/word.ts';
+import { formAtSlug, isThin, wordDetails, wordDetailsBySlug, type FormAt, type WordEntry } from '#lib/search/word.ts';
 import type { PageServerLoad } from './$types';
 
 // /word/shvetsiia is the address; /word/Швеція still works and redirects to
@@ -18,6 +18,11 @@ import type { PageServerLoad } from './$types';
 // the address alone, so a word read again costs no database read. An empty
 // answer is kept too: asking again for a word that is not here is free as well.
 // The redirects and the 404 are decided outside, from the address and the answer.
+//
+// An address that is no word but a form of one (/word/vody, води) goes on to
+// its word, or to the search when it is a form of several (води is вода́ and
+// води́ти): what it is a form of is kept with the empty answer. The redirect is
+// a temporary one, since a form may get an entry of its own one day.
 // `turnstile` is the site key of the bot check for a suggested correction
 // (SuggestEdit.svelte), or null when the server has no secret to check a token
 // with, as on /report.
@@ -35,6 +40,8 @@ interface WordPage {
 	entries: WordEntry[];
 	vesum: VesumWord[];
 	borrowed: number[];
+	/** Only when there is nothing to show: the words the address is a form of */
+	formOf?: FormAt | null;
 }
 
 async function withVesum(
@@ -72,8 +79,15 @@ export const load: PageServerLoad = async ({ params, url }) => {
 
 	// Encoded, because the address can hold anything: /word/A%3Fb must not redirect to /word/a?b.
 	if (asked !== asked.toLowerCase()) redirect(301, `/word/${encodeURIComponent(asked.toLowerCase())}`);
-	const page = await pageFor(async (dbs) =>
-		withVesum(dbs, await wordDetailsBySlug(dbs.db, asked), (db, vesum) => vesumWordsBySlug(db, vesum, asked)));
-	if (!found(page)) error(404, `No dictionary entry for “${asked}”.`);
+	const { formOf, ...page } = await pageFor(async (dbs) => {
+		const page = await withVesum(
+			dbs, await wordDetailsBySlug(dbs.db, asked), (db, vesum) => vesumWordsBySlug(db, vesum, asked));
+		return found(page) ? page : { ...page, formOf: await formAtSlug(dbs.db, asked) };
+	});
+	if (!found(page)) {
+		if (formOf?.words.length === 1) redirect(302, wordPath(formOf.words[0]));
+		if (formOf) redirect(302, `/?q=${encodeURIComponent(formOf.form)}`);
+		error(404, `No dictionary entry for “${asked}”.`);
+	}
 	return { ...page, turnstile: turnstile() };
 };

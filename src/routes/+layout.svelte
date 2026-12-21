@@ -18,9 +18,11 @@
 	import RadioPlayer from '#lib/RadioPlayer.svelte';
 	import { provideQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { provideRevealHint } from '#lib/reveal-hint.svelte.ts';
 	import { provideReview } from '#lib/review.svelte.ts';
 	import { provideSaved } from '#lib/saved.svelte.ts';
 	import { provideSettings } from '#lib/settings.ts';
+	import { unstressed } from '#lib/stress.ts';
 	import Toasts from '#lib/Toasts.svelte';
 	import { provideToasts } from '#lib/toasts.ts';
 	import type { LayoutProps } from './$types';
@@ -53,6 +55,7 @@
 	onMount(() => radio.load());
 
 	provideToasts();
+	provideRevealHint();
 
 	// Count each page shown (src/lib/hit.ts): the first one, and each one
 	// reached by a link or Back, which is a later page of the visit and so a
@@ -69,6 +72,19 @@
 		const noMeaning = page.route.id === '/word/[word]' && page.status === 200 && page.data.entries?.length === 0;
 		countPage(page.status === 404 ? NOT_FOUND : location.pathname, entered, noMeaning);
 	});
+
+	// Words copied off a page lose their stress marks (stress.ts, unstressed).
+	// Not in a text box: what the visitor typed there, a stress mark from the
+	// on-screen keyboard included, is theirs to copy as it is.
+	function copy(event: ClipboardEvent) {
+		const target = event.target;
+		if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+		const text = getSelection()?.toString() ?? '';
+		const plain = unstressed(text);
+		if (plain === text || !event.clipboardData) return;
+		event.clipboardData.setData('text/plain', plain);
+		event.preventDefault();
+	}
 
 	// The quick search lives in the header, and a page can open it too.
 	provideQuickSearch();
@@ -93,12 +109,12 @@
 	<link rel="icon" href={logoIcon} type="image/svg+xml" />
 	<!-- Each page sets its own title and description (PageMeta.svelte); this
 	     title is what an error page falls back to. -->
-	<title>Nebokrai</title>
+	<title>{m.meta.site}</title>
 	<!-- The one address a page is known by: without whatever parameters a
 	     link to it carried, so search engines do not list it twice. -->
 	<link rel="canonical" href={address} />
 	<meta property="og:url" content={address} />
-	<meta property="og:site_name" content="Nebokrai" />
+	<meta property="og:site_name" content={m.meta.site} />
 	<meta property="og:type" content="website" />
 	<!-- The picture a chat or a social network puts beside a link: one for the
 	     whole site (scripts/og-image.ts draws it), with its full address,
@@ -111,6 +127,8 @@
 	<meta property="og:image:alt" content={m.meta.picture} />
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
+
+<svelte:document oncopy={copy} />
 
 <Tooltip.Provider delayDuration={350}>
 	<div class="frame">

@@ -138,7 +138,7 @@
 	);
 </script>
 
-<PageMeta title="{m.pageTitle.stats} · Nebokrai" description={m.meta.stats} />
+<PageMeta title="{m.pageTitle.stats} · {m.meta.site}" description={m.meta.stats} />
 
 {#snippet pageCell(row: Ranked)}
 	{#if row.key.startsWith('/')}<a href={row.key}>{readablePath(row.key)}</a>

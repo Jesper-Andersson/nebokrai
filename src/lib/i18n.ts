@@ -69,6 +69,8 @@ const en = {
 		open: 'Search',
 		title: 'Quick search',
 		hint: 'Type a word in Ukrainian or English.',
+		/** The list of answers, for a screen reader */
+		results: 'Results',
 		navigate: 'to move',
 		select: 'to open',
 		close: 'to close'
@@ -312,6 +314,8 @@ const en = {
 		reference: 'Look things up',
 		/** After the large figure of words known: "9 of 3,051 words known". */
 		wordsKnown: (total: string) => `of ${total} words known`,
+		/** In place of a large 0 before the line above, for one who knows none yet */
+		noWordsKnown: (total: string) => `None of the ${total} words known yet`,
 		learning: (n: number) => `${n} learning`,
 		/**
 		 * Under the words known: the share of everyday speech they make up
@@ -337,7 +341,7 @@ const en = {
 		/** The tiles of the pages for reading, at the foot. */
 		tile: {
 			alphabet: 'Alphabet (Cyrillic)',
-			letters: (n: number, total: number) => `${n} of ${total} letters`,
+			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
 			common: 'Common vocabulary',
 			commonNote: (n: string) => `${n} words`,
 			grammar: 'Grammar syllabus',
@@ -378,7 +382,7 @@ const en = {
 		today: {
 			title: 'Today',
 			letters: 'Next letters',
-			met: (n: number, total: number) => `${n} of ${total} letters met`,
+			met: (n: number, total: number) => (n ? `${n} of ${total} letters met` : `${total} letters to meet`),
 			known: (n: number, total: number) => `${n} of ${total} letters known`,
 			firstWords: (n: number) => (n === 1 ? 'Your first word' : `Your first ${n} words`),
 			newWords: (n: number) => (n === 1 ? '1 new word' : `${n} new words`),
@@ -790,6 +794,8 @@ const en = {
 				n >= goal ? `This week: ${n === 1 ? '1 day' : `${n} days`}, goal of ${goal} met` : `This week: ${n} of ${goal} days`,
 			practised: 'Days practised',
 			thisMonth: 'practised this month',
+			/** In place of "0 days practised this month" */
+			noneThisMonth: 'No days practised yet this month',
 			set: 'Set a weekly goal',
 			settings: 'Goal settings'
 		},
@@ -1053,12 +1059,15 @@ const en = {
 		},
 		yourAnswer: 'Your answer',
 		/** Over the on-screen keyboard when the letter to type is ґ, which has no key of its own */
-		holdForG: 'On the keyboard below, hold Г down for Ґ.',
+		holdForG: 'Ґ is on the bottom row of the keyboard below, beside the space bar.',
 		check: 'Check',
 		next: 'Next',
 		correct: 'Right',
 		incorrect: 'Not quite',
 		answerIs: 'The answer is',
+		/** After a wrong answer, beside "Not quite" */
+		youChose: (given: string) => `you chose “${given}”`,
+		youTyped: (given: string) => `you typed “${given}”`,
 		keys: 'Keys 1 to 4 choose an answer; Enter goes on.',
 		done: 'Round finished',
 		score: (right: number, total: number) => `${right} of ${total} right.`,
@@ -1449,7 +1458,7 @@ const en = {
 	/** The placement test (/placement, src/lib/placement.ts). */
 	placement: {
 		title: 'Find your starting point',
-		lead: 'You’ll see 80 words, one at a time. Say whether you know each. Some are made up, so answer honestly. Then a few short grammar questions.',
+		lead: 'You’ll see 80 words, one at a time. Say whether you know each. Some are made up, so answer honestly. Then grammar questions, which end early once they get too hard.',
 		note: 'About 5–7 minutes. Nothing is added to your reviews; it only moves where your decks and lessons start.',
 		start: 'Start',
 		notNow: 'Not now',
@@ -1460,16 +1469,22 @@ const en = {
 		/** Over the words, and over the grammar. */
 		wordCount: (n: number, of: number) => `Word ${n} of ${of}`,
 		grammarCount: (n: number, of: number) => `Question ${n} of ${of}`,
-		grammarLead: 'Now a few grammar questions. Choose the form that fits.',
+		grammarLead: 'Now the grammar. Choose the form that fits.',
 		know: 'I know it',
 		notSure: 'Not sure',
 		stop: 'Stop',
+		/** After fifteen words all answered "Not sure": ends the test, placed at the beginning */
+		knowNone: 'I don’t know these words yet: finish here',
 		scoring: 'Working out your result…',
 		/** The result: the size of the learner's vocabulary, as a range. */
 		knowRange: (from: string, to: string) => `You probably know ${from}–${to} words`,
-		knowFew: 'You are starting from the first words',
-		startsFrom: (n: string) => `Decks start from word ${n}`,
-		startsAtFirst: 'Decks start from the first word',
+		knowUnder: (to: string) => `You probably know fewer than ${to} words`,
+		/** The test reads only the commonest 5,000 words, so no more can be said */
+		knowOver: (from: string) => `You probably know more than ${from} words`,
+		knowFew: 'You are starting at the beginning',
+		/** Where new words in the flashcards begin, `n` being the commonest words skipped */
+		startsFrom: (n: string) => `New flashcards skip the ${n} commonest words`,
+		startsAtFirst: 'New flashcards start with the commonest words',
 		lessonsKnown: (n: number) => (n === 1 ? '1 lesson marked “Known from test”' : `${n} lessons marked “Known from test”`),
 		goLearn: 'Go to Learn',
 		undo: 'Undo this result',
@@ -1481,6 +1496,7 @@ const en = {
 		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different grammar words explained',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
+		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar points'
@@ -1540,6 +1556,10 @@ const en = {
 		changes: 'Nebokrai added the stress marks and split the pages into sentences.'
 	},
 	meta: {
+		/** The site's name, after each page's title: "Learn Ukrainian · Nebokrai" */
+		site: 'Nebokrai',
+		/** Which language these messages are, for text written outside them (lesson titles) */
+		lang: 'en' as 'en' | 'uk',
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
@@ -1552,6 +1572,7 @@ const en = {
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, the grammar words explained, and grammar practice.',
 		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and a few grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',
+		sources: 'Where Nebokrai’s words, frequency ranks, example sentences and recordings come from, and the licence of each source.',
 		privacy: 'What Nebokrai keeps and what it does not: no ads and no third-party trackers, cookies only for signing in and settings, and what an account or a report stores.',
 		stats: 'Visits, searches and accounts on Nebokrai, counted without cookies. For the site’s owner only.',
 		suggestions: 'Corrections to the dictionary that readers have suggested, for review. For the site’s owner only.',
@@ -1843,6 +1864,7 @@ const uk: Messages = {
 		open: 'Пошук',
 		title: 'Швидкий пошук',
 		hint: 'Введіть слово українською чи англійською.',
+		results: 'Результати',
 		navigate: 'вибрати',
 		select: 'відкрити',
 		close: 'закрити'
@@ -1886,7 +1908,7 @@ const uk: Messages = {
 			deck: 'Колода',
 			deckHint: 'Назва, якої в Anki ще немає, створить нову колоду. Пишіть :: для колоди всередині іншої: Мови::Українська.',
 			noteType: 'Тип нотатки',
-			own: 'Nebokrai (створений для цих слів)',
+			own: 'Небокрай (створений для цих слів)',
 			fields: 'Що йде в кожне поле',
 			values: { none: 'Нічого', word: 'Слово', meaning: 'Значення', details: 'Подробиці', both: 'Значення й подробиці' },
 			problem: {
@@ -2039,7 +2061,7 @@ const uk: Messages = {
 		discord: 'Discord'
 	},
 	updates: {
-		intro: 'Що додано на Nebokrai і що змінилося, від найновішого.',
+		intro: 'Що додано в Небокраї і що змінилося, від найновішого.',
 		kinds: { new: 'Нове', changed: 'Змінено' },
 		fixes: 'Дрібні виправлення'
 	},
@@ -2060,6 +2082,7 @@ const uk: Messages = {
 		grammar: 'Граматика',
 		reference: 'Довідка',
 		wordsKnown: (total) => `з ${total} слів засвоєно`,
+		noWordsKnown: (total) => `Із ${total} слів ще жодного не засвоєно`,
 		learning: (n) => `вивчається: ${n}`,
 		coverage: (percent) => `Ваші засвоєні слова охоплюють ~${percent}% повсякденної української`,
 		coverageLearning: (percent) => `+${percent}%, коли закріпляться слова, які ви вивчаєте`,
@@ -2076,7 +2099,7 @@ const uk: Messages = {
 		state: { new: 'Не розпочато', weak: 'Потребує практики', learning: 'Вивчається', known: 'Засвоєно' },
 		tile: {
 			alphabet: 'Абетка (кирилиця)',
-			letters: (n, total) => `${n} з ${total} літер`,
+			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
 			common: 'Найуживаніші слова',
 			commonNote: (n) => `${n} слів`,
 			grammar: 'Граматичні терміни',
@@ -2108,7 +2131,7 @@ const uk: Messages = {
 		today: {
 			title: 'Сьогодні',
 			letters: 'Наступні літери',
-			met: (n, total) => `переглянуто ${n} з ${total} літер`,
+			met: (n, total) => (n ? `переглянуто ${n} з ${total} літер` : `${counted(total, 'літера', 'літери', 'літер')} попереду`),
 			known: (n, total) => `вивчено ${n} з ${total} літер`,
 			firstWords: (n) => (n === 1 ? 'Ваше перше слово' : `Ваші перші ${counted(n, 'слово', 'слова', 'слів')}`),
 			newWords: (n) => counted(n, 'нове слово', 'нові слова', 'нових слів'),
@@ -2484,6 +2507,7 @@ const uk: Messages = {
 					: `Цього тижня: ${n} з ${counted(goal, 'дня', 'днів', 'днів')}`,
 			practised: 'Дні занять',
 			thisMonth: 'із заняттями цього місяця',
+			noneThisMonth: 'Цього місяця занять ще не було',
 			set: 'Поставити мету на тиждень',
 			settings: 'Налаштування мети'
 		},
@@ -2710,12 +2734,14 @@ const uk: Messages = {
 			writeType: 'Наберіть українську літеру'
 		},
 		yourAnswer: 'Ваша відповідь',
-		holdForG: 'На клавіатурі внизу утримуйте Г, щоб набрати Ґ.',
+		holdForG: 'Ґ — у нижньому ряду клавіатури, поруч із пробілом.',
 		check: 'Перевірити',
 		next: 'Далі',
 		correct: 'Правильно',
 		incorrect: 'Не зовсім',
 		answerIs: 'Правильна відповідь:',
+		youChose: (given) => `ви обрали «${given}»`,
+		youTyped: (given) => `ви ввели «${given}»`,
 		keys: 'Клавіші 1–4 обирають відповідь; Enter веде далі.',
 		done: 'Раунд завершено',
 		score: (right, total) => `Правильно: ${right} з ${total}.`,
@@ -3053,7 +3079,7 @@ const uk: Messages = {
 	},
 	placement: {
 		title: 'З’ясуйте, з чого почати',
-		lead: 'Ви побачите 80 слів, по одному. Скажіть, чи знаєте кожне. Деякі з них вигадані, тож відповідайте чесно. Потім буде кілька коротких запитань з граматики.',
+		lead: 'Ви побачите 80 слів, по одному. Скажіть, чи знаєте кожне. Деякі з них вигадані, тож відповідайте чесно. Потім будуть запитання з граматики; коли стане надто складно, вони закінчаться раніше.',
 		note: 'Приблизно 5–7 хвилин. До ваших повторень нічого не додається: тест лише змінює, звідки починаються колоди й уроки.',
 		start: 'Почати',
 		notNow: 'Не зараз',
@@ -3063,15 +3089,18 @@ const uk: Messages = {
 		retry: 'Спробувати ще раз',
 		wordCount: (n, of) => `Слово ${n} з ${of}`,
 		grammarCount: (n, of) => `Запитання ${n} з ${of}`,
-		grammarLead: 'Тепер кілька запитань з граматики. Виберіть форму, яка пасує.',
+		grammarLead: 'Тепер граматика. Виберіть форму, яка пасує.',
 		know: 'Знаю',
 		notSure: 'Не знаю напевно',
 		stop: 'Зупинити',
+		knowNone: 'Я ще не знаю цих слів: завершити',
 		scoring: 'Рахуємо результат…',
 		knowRange: (from, to) => `Ви, найпевніше, знаєте ${from}–${to} слів`,
-		knowFew: 'Ви починаєте з перших слів',
-		startsFrom: (n) => `Колоди починаються зі слова ${n}`,
-		startsAtFirst: 'Колоди починаються з першого слова',
+		knowUnder: (to) => `Ви, найпевніше, знаєте менше ніж ${to} слів`,
+		knowOver: (from) => `Ви, найпевніше, знаєте понад ${from} слів`,
+		knowFew: 'Ви починаєте з самого початку',
+		startsFrom: (n) => `Нові картки пропустять ${n} найуживаніших слів`,
+		startsAtFirst: 'Нові картки почнуться з найуживаніших слів',
 		lessonsKnown: (n) => `${counted(n, 'урок позначено', 'уроки позначено', 'уроків позначено')} «Відомо з тесту»`,
 		goLearn: 'До навчання',
 		undo: 'Скасувати цей результат',
@@ -3083,7 +3112,8 @@ const uk: Messages = {
 		resources: 'Ресурси', saved: 'Збережені слова', about: 'Про проєкт', grammar: 'Граматичні терміни',
 		review: 'Картки', alphabet: 'Українська абетка', practice: 'Вправи з граматики', learn: 'Вчимо українську', read: 'Оповідання',
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
-		extension: 'Nebokrai у вашому браузері', placement: 'Тест на рівень',
+		sources: 'Джерела й ліцензії',
+		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
 		'grammar/points': 'Граматичні теми'
 	},
 	read: {
@@ -3125,18 +3155,21 @@ const uk: Messages = {
 		changes: 'Наголоси додав Небокрай, і він же поділив сторінки на речення.'
 	},
 	meta: {
-		homeTitle: 'Nebokrai: українсько-англійський словник з наголосами та відмінюванням',
-		searchTitle: (query: string) => `${query}: пошук · Nebokrai`,
+		site: 'Небокрай',
+		lang: 'uk',
+		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
+		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
-		about: 'Що таке Nebokrai, що тут можна робити, звідки взято слова й хто його створює.',
+		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками для тих, хто вивчає мову: їх читають уголос україномовні читачі, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		readStory: (title, english, level) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; його читають уголос, а кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
 		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, з чого почати картки й уроки граматики.',
 		extension: 'Безплатне розширення для Chrome, Firefox та Edge: двічі клацніть українське слово на будь-якій сторінці, щоб побачити його значення, наголос і форму та зберегти до своїх списків.',
-		privacy: 'Що Nebokrai зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
-		stats: 'Відвідування, пошуки й облікові записи Nebokrai, пораховані без файлів cookie. Лише для власника сайту.',
+		sources: 'Звідки в Небокраї слова, частотність, приклади речень і записи вимови та за якою ліцензією кожне джерело.',
+		privacy: 'Що Небокрай зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
+		stats: 'Відвідування, пошуки й облікові записи Небокраю, пораховані без файлів cookie. Лише для власника сайту.',
 		suggestions: 'Виправлення до словника, які запропонували читачі, на розгляд. Лише для власника сайту.',
 		grammarPoints: 'Граматичні теми української для тих, хто вчить мову, кожна на сторінці: схема, закінчення й приклади для дієслів, прийменників, відмінків і чисел.',
 		grammarPoint: (title: string) => `${title}: схема, закінчення, приклади з живих українських речень і типові помилки. А потім тренування.`,
@@ -3154,8 +3187,8 @@ const uk: Messages = {
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
-		updates: 'Що нового на Nebokrai: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
-		picture: 'Nebokrai, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
+		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
+		picture: 'Небокрай, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
 		wordTitle: (word, has) =>
 			`${word}: ${listOf([
 				'значення англійською', has.stress && 'наголос',
@@ -3221,7 +3254,7 @@ const uk: Messages = {
 	error: {
 		missingTitle: 'Такої сторінки немає',
 		failedTitle: 'Щось пішло не так',
-		description: 'За цією адресою на Nebokrai немає сторінки.',
+		description: 'За цією адресою в Небокраї немає сторінки.',
 		missing: 'Можливо, в адресі помилка або сторінку перенесено.',
 		noWord: (word: string) => `У словнику немає сторінки для «${word}». Пошук може знайти це слово в іншому написанні.`,
 		failed: 'Не вдалося показати сторінку. Спробуйте ще раз за хвилину.',

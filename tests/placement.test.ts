@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { commonRange } from '../src/lib/browse.ts';
 import {
 	BANDS, GRAMMAR_ITEMS, ITEMS_PER_LESSON, MAX_START, PLACEMENT_LESSONS, PSEUDO_COUNT, TEST_WORDS, WORDS_PER_BAND, WORD_ITEMS,
-	bandOf, drawWords, grammarAsks, grammarPlace, placeLessons, scoreWords, sizeRange, type WordAnswer
+	NONE_AFTER, bandOf, drawWords, grammarAsks, grammarPlace, knowsNoneSoFar, placeLessons, scoreWords, sizeRange, type WordAnswer
 } from '../src/lib/placement.ts';
 import { pointCounts } from '../src/lib/practice/gaps.ts';
 import { drawTest, pseudoWords, scoreTest, unknownToVesum } from '../src/lib/server/placement.ts';
@@ -190,4 +190,12 @@ test('the count of part 2 never goes back, and a group that stops shortens what 
 	// The next one shown is the first of the verbs
 	const next = lessons.length - verbs;
 	assert.deepEqual(grammarPlace(missed, false, lessons.slice(next + 1)), { number: 4, total: 3 + verbs });
+});
+
+test('a learner who knows none of the words may end the test early', () => {
+	const no = (n: number): WordAnswer[] => Array.from({ length: n }, (_, i) => ({ word: `w${i}`, yes: false }));
+	assert.equal(knowsNoneSoFar(no(NONE_AFTER - 1)), false);
+	assert.equal(knowsNoneSoFar(no(NONE_AFTER)), true);
+	// One word known, and the test goes on
+	assert.equal(knowsNoneSoFar([...no(NONE_AFTER), { word: 'так', yes: true }]), false);
 });

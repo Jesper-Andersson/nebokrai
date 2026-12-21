@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-21-start-on-search',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'First words to say, on the search page', uk: 'Перші слова для розмови на сторінці пошуку' },
+		body: {
+			en: 'Under the word of the day: eight words to start with, such as привіт and так, and on a first visit the ways to begin learning.',
+			uk: 'Під словом дня: вісім слів для початку, як-от привіт і так, а під час першого візиту — способи почати навчання.'
+		}
+	},
+	{
 		id: '2026-12-21-why-no-meaning',
 		date: '2026-12-21',
 		kind: 'new',

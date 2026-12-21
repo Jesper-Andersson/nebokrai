@@ -253,8 +253,8 @@ b[lang='uk'] {
 	--accent-soft: #e4edfb;
 	--link-hover: #0d3f7a;
 	--gold: #d9b755;
-	/* The flag's two colours, as in the logo: what is chosen and what starts a
-	   round on the alphabet page. `--flag` is the yellow, as a fill, and
+	/* The flag's two colours, as in the logo: what is chosen and what goes on
+	   in a round of grammar practice. `--flag` is the yellow, as a fill, and
 	   `--flag-ink` the blue, for what is written or drawn on it (a tick, a
 	   switch's knob, "Start"); `--flag-line` is an edge or a word that still
 	   shows on the page (the pure yellow all but vanishes on white);
@@ -263,6 +263,12 @@ b[lang='uk'] {
 	--flag-ink: #005bbb;
 	--flag-line: #a37a00;
 	--flag-soft: #fff5c7;
+	/* A letter of the alphabet chart: known, being learnt, and the edge of both.
+	   Two strengths of the links' blue. They were the flag's yellow with blue on
+	   it until 2026-12-21, and the two glared at each other over a whole chart. */
+	--known: #bccfec;
+	--known-soft: #e9f0fb;
+	--known-line: #8fafdf;
 	--scrim: rgb(22 24 29 / 0.4);
 	--wash-top: rgb(247 246 242 / 0.25);
 	--wash-bottom: rgb(247 246 242 / 0.5);
@@ -317,6 +323,9 @@ b[lang='uk'] {
 	--flag-ink: #005bbb;
 	--flag-line: #ffd500;
 	--flag-soft: #2f2808;
+	--known: #304b78;
+	--known-soft: #1f2b40;
+	--known-line: #5678ae;
 	--scrim: rgb(0 0 0 / 0.6);
 	--wash-top: rgb(19 18 17 / 0.5);
 	--wash-bottom: rgb(19 18 17 / 0.72);
@@ -362,6 +371,9 @@ b[lang='uk'] {
 		--flag-ink: #005bbb;
 		--flag-line: #ffd500;
 		--flag-soft: #2f2808;
+		--known: #304b78;
+		--known-soft: #1f2b40;
+		--known-line: #5678ae;
 		--scrim: rgb(0 0 0 / 0.6);
 		--wash-top: rgb(19 18 17 / 0.5);
 		--wash-bottom: rgb(19 18 17 / 0.72);
@@ -412,6 +424,9 @@ b[lang='uk'] {
 	--flag-ink: #005bbb;
 	--flag-line: #8a6400;
 	--flag-soft: #f3dc8e;
+	--known: #a9bdd3;
+	--known-soft: #d0d8d8;
+	--known-line: #7f98b5;
 	--scrim: rgb(59 47 32 / 0.4);
 	--wash-top: rgb(227 213 184 / 0.3);
 	--wash-bottom: rgb(227 213 184 / 0.55);

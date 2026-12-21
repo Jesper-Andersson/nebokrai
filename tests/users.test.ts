@@ -10,7 +10,7 @@ import {
 	SESSION_MS, accountStats, addToLists, createSession, deleteList, deleteSession, deleteUser, findOrCreateUser, getProgress,
 	getReviewSettings,
 	hasList, learnerActivity, listExported, listLists, listReviewCards, listReviewDays, listSaved, markExported, mergeLists, mergeSaved,
-	parseExportedMarks, parseExportedWords, parseSavedWords, parseWords, putList, removeFromList, removeWord,
+	parseExportedMarks, parseExportedWords, parseSavedWords, parseWords, putList, removeFromList, removeWord, removeWords,
 	saveProgress, saveReviewCards, saveReviewDays, saveReviewSettings, saveWord, validateSession
 } from '../src/lib/server/users.ts';
 import { openMemoryUsers } from './local-db.ts';
@@ -324,6 +324,30 @@ test('lists of saved words', async () => {
 	assert.deepEqual((await listLists(db, user)).map((l) => l.id), ['list-verb']);
 	assert.equal((await listSaved(db, user)).length, 3);
 	assert.deepEqual(await db.all('SELECT 1 FROM list_words WHERE user_id = ? AND list_id = ?', [user, 'list-food']), []);
+});
+
+test('many words are removed at once, from one account only', async () => {
+	const db = openMemoryUsers();
+	const user = await findOrCreateUser(db, 'github', '42', null);
+	const other = await findOrCreateUser(db, 'github', '43', null);
+	// More words than D1 allows bound parameters
+	const many = Array.from({ length: 300 }, (_, i) => ({ word: `слово${i}`, saved_at: T0 + i }));
+	await mergeSaved(db, user, many);
+	await mergeSaved(db, other, many);
+	const food = { id: 'list-food', name: 'Їжа', created_at: T0, words: ['слово0', 'слово299'] };
+	await mergeLists(db, user, [food]);
+
+	await removeWords(db, user, []);
+	await removeWords(db, user, [...many.slice(0, 299).map((w) => w.word), 'незбережене']);
+	assert.deepEqual(await listSaved(db, user), [many[299]]);
+	assert.deepEqual((await listLists(db, user)).map((l) => l.words), [['слово299']]);
+	assert.equal((await listSaved(db, other)).length, 300);
+
+	// Undo is a merge: the words come back with their dates and into their lists
+	await mergeSaved(db, user, many.slice(0, 299));
+	await mergeLists(db, user, [food]);
+	assert.deepEqual(await listSaved(db, user), many.toReversed());
+	assert.deepEqual((await listLists(db, user)).map((l) => l.words.toSorted()), [['слово0', 'слово299']]);
 });
 
 test('lists stop at the limit', async () => {

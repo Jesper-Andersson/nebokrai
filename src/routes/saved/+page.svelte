@@ -6,10 +6,14 @@
      /api/words/cards. The same menu sends them straight into Anki through
      AnkiConnect (src/lib/anki-connect.ts). With lists (src/lib/lists.ts), a
      row of chips above the words shows one list at a time, and the export
-     then takes its words from the list in view. -->
+     then takes its words from the list in view.
+     On top is the way into practice, with how far the words have got: it stood
+     under the rows until 2026-12-21, and with 200 words saved that was 25
+     screens down on a phone. Its three counts are also a filter, and a box
+     finds a word by its letters or its meaning (src/lib/saved-view.ts). -->
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -30,6 +34,9 @@
 	import SaveButton from '#lib/SaveButton.svelte';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
+	import { plan } from '#lib/review/cards.ts';
+	import { useReview } from '#lib/review.svelte.ts';
+	import { PROGRESS, finds, progressOf, type Progress } from '#lib/saved-view.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import type { WordCard, WordSummary } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -37,6 +44,7 @@
 
 	const settings = useSettings();
 	const saved = useSaved();
+	const review = useReview();
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
 	let uk = $derived(settings.lang === 'uk');
@@ -74,11 +82,59 @@
 	// list deleted in another tab falls back to all the words.
 	let filter = $derived(page.url.searchParams.get('list'));
 	let current = $derived(saved.lists.find((list) => list.id === filter) ?? null);
-	// The words on the page: everything below (ticks, the export) works on these.
-	let shown = $derived.by(() => {
+	// The words of the list in view: practice, the counts and the export work on these.
+	let inView = $derived.by(() => {
 		if (!current) return saved.items;
 		const inList = new Set(current.words);
 		return saved.items.filter((item) => inList.has(item.word));
+	});
+
+	// How far each word has got, from the flashcards. The time is taken once:
+	// a word does not change its state while the page is read.
+	const now = Date.now();
+	onMount(() => void review.load());
+	let progress = $derived(
+		new Map(inView.map((item) => [item.word, progressOf(review.cards.get(item.word), now)] as const)));
+	let counts = $derived.by(() => {
+		const n: Record<Progress, number> = { new: 0, learning: 0, known: 0 };
+		for (const state of progress.values()) n[state] += 1;
+		return n;
+	});
+	/** A share of the bar in per cent; a single word still shows as a sliver. */
+	const share = (n: number) => (n ? Math.max(1.5, (n / inView.length) * 100) : 0);
+	// What the button leads to: the review of these words alone, planned as /review plans it
+	let today = $derived(
+		plan(review.cards, inView.map((item) => item.word), review.settings.new_per_day, now, undefined, true, review.related));
+	let due = $derived(today.learning.length + today.due.length);
+
+	// The rows can be narrowed to one state and to what is typed. The ticks
+	// work on `shown`, so a word out of sight is never removed by a tick on it.
+	let only = $state<Progress | null>(null);
+	let query = $state('');
+	/** With this few words the eye is faster than a search box. */
+	const SEARCH_FROM = 10;
+	let narrowed = $derived(only !== null || query.trim() !== '');
+	let shown = $derived(
+		narrowed
+			? inView.filter((item) =>
+				(only === null || progress.get(item.word) === only)
+				&& finds(query, item.word, summaries.get(item.word)?.glosses))
+			: inView);
+
+	function showAll() {
+		only = null;
+		query = '';
+	}
+
+	// The bar for the ticked words stays in sight under the site's own header,
+	// whose height differs with the width.
+	let header = $state(0);
+	onMount(() => {
+		const bar = document.querySelector('header');
+		if (!bar) return;
+		const measure = new ResizeObserver(() => (header = bar.offsetHeight));
+		measure.observe(bar);
+		return () => measure.disconnect();
 	});
 
 	// The rows are put on the page a few at a time. Each has a tooltip and a
@@ -86,10 +142,12 @@
 	// for two seconds. The first batch fills a screen and more; the next comes
 	// only when the visitor scrolls near the end of the rows, since many never
 	// read that far. Only the rows wait: the counts, the ticks and the export
-	// work on `shown`. A change of list starts again from the first batch.
+	// work on every word. A change of list or search starts again from the first batch.
 	const ROW_BATCH = 50;
 	let rowCount = $derived.by(() => {
 		void filter;
+		void only;
+		void query;
 		return ROW_BATCH;
 	});
 	let rows = $derived(shown.length > rowCount ? shown.slice(0, rowCount) : shown);
@@ -117,19 +175,41 @@
 	const ticked = new SvelteSet<string>();
 	// From the words shown, so a word removed while ticked is not counted
 	let selected = $derived(shown.filter((item) => ticked.has(item.word)));
-	let fresh = $derived(shown.filter((item) => saved.exportedAt(item.word) === undefined));
-	const inScope = (s: Scope) => (s === 'selected' ? selected : s === 'fresh' ? fresh : shown);
+	let fresh = $derived(inView.filter((item) => saved.exportedAt(item.word) === undefined));
+	const inScope = (s: Scope) => (s === 'selected' ? selected : s === 'fresh' ? fresh : inView);
 
 	// The likeliest wish each time the menu opens: the ticked words if there
 	// are any, else what is new since the last export, else everything.
 	function onMenuOpen(open: boolean) {
 		if (!open) return;
-		scope = selected.length ? 'selected' : fresh.length && fresh.length < shown.length ? 'fresh' : 'all';
+		scope = selected.length ? 'selected' : fresh.length && fresh.length < inView.length ? 'fresh' : 'all';
 	}
 
 	function tickAll(all: boolean) {
 		if (all) for (const item of shown) ticked.add(item.word);
 		else ticked.clear();
+	}
+
+	// The ticked words leave together, with one message that brings them all back
+	function removeSelected() {
+		const { removed, answer } = saved.removeWords(selected.map((item) => item.word));
+		if (!removed.items.length) return;
+		for (const { word } of removed.items) ticked.delete(word);
+		const shown = toaster.addToast({
+			closeDelay: UNDO_DELAY,
+			data: {
+				title: m.savedPage.removed(removed.items.length),
+				undo: () => void saved.restoreWords(removed).then((ok) => {
+					if (!ok) toaster.addToast({ data: { title: m.savedPage.notRestored } });
+				})
+			}
+		});
+		// The account refused and the words are back: take back "removed"
+		void answer.then((ok) => {
+			if (ok) return;
+			toaster.removeToast(shown.id);
+			toaster.addToast({ data: { title: m.toast.notRemoved } });
+		});
 	}
 
 	let renaming = $state(false);
@@ -147,6 +227,7 @@
 		untrack(() => {
 			ticked.clear();
 			renaming = false;
+			showAll();
 		});
 	});
 
@@ -367,121 +448,15 @@
 	<header>
 		<h1 class="ui-title">{m.pageTitle.saved}</h1>
 		{#if saved.ready && saved.items.length}<span class="ui-badge">{saved.items.length}</span>{/if}
-	</header>
-
-	{#if loginFailed}
-		<p class="notice" role="alert">
-			{uk ? 'Не вдалося увійти. Спробуйте ще раз.' : 'Signing in didn’t work. Please try again.'}
-		</p>
-	{/if}
-
-	{#if saved.ready && !saved.items.length}
-		<div class="empty">
-			<Icon name="bookmark" size={28} />
-			<p>
-				{uk
-					? 'Поки нічого не збережено. Натисніть закладку біля слова, щоб зберегти його.'
-					: 'Nothing is saved yet. Press the bookmark on a word to save it.'}
-			</p>
-			<a class="ui-btn" href="/">{m.nav.dictionary}</a>
-		</div>
-	{:else if saved.ready}
-		{#if saved.lists.length}
-			<div class="lists" role="group" aria-label={m.lists.heading}>
-				<button type="button" class="ui-chip" aria-pressed={!current} onclick={() => view(null)}>
-					{m.lists.all} <span class="count">{saved.items.length}</span>
-				</button>
-				{#each saved.lists as list (list.id)}
-					<button type="button" class="ui-chip" aria-pressed={current?.id === list.id} onclick={() => view(list.id)}>
-						{list.name} <span class="count">{list.words.length}</span>
-					</button>
-				{/each}
-			</div>
-		{/if}
-		{#if current && renaming}
-			<form class="list-tools" onsubmit={rename}>
-				<input
-					class="ui-field"
-					type="text"
-					maxlength={MAX_LIST_NAME}
-					autocomplete="off"
-					aria-label={m.lists.name}
-					bind:value={newName}
-					oninput={() => (nameTaken = false)}
-					use:focusAll
-				/>
-				<button type="submit" class="ui-btn ui-btn-primary" disabled={!newName.trim()}>{m.lists.save}</button>
-				<button type="button" class="ui-btn" onclick={() => (renaming = false)}>{m.lists.cancel}</button>
-				{#if nameTaken}<p class="problem" role="alert">{m.lists.taken}</p>{/if}
-			</form>
-		{:else if current}
-			<div class="list-tools">
-				<button type="button" class="ui-btn" onclick={startRenaming}>{m.lists.rename}</button>
-				<button type="button" class="ui-btn" onclick={deleteCurrent}>{m.lists.delete}</button>
-			</div>
-		{/if}
-
-		{#if !shown.length}
-			<p class="no-words">{m.lists.empty}</p>
-		{:else}
-			<div class="toolbar">
-				<label class="select-all">
-					<input
-						type="checkbox"
-						checked={selected.length === shown.length}
-						indeterminate={selected.length > 0 && selected.length < shown.length}
-						onchange={(event) => tickAll(event.currentTarget.checked)}
-					/>
-					{m.export.selectAll}
-					{#if selected.length}<span>· {m.export.selectedCount(selected.length)}</span>{/if}
-				</label>
-				{#if selected.length}<ListPicker variant="button" words={selected.map((item) => item.word)} />{/if}
-			</div>
-			<ul class="ui-card list">
-				{#each rows as item (item.word)}
-					{@const summary = summaries.get(item.word)}
-					{@const exportedAt = saved.exportedAt(item.word)}
-					<li>
-						<input
-							type="checkbox"
-							aria-label={m.export.select(item.word)}
-							checked={ticked.has(item.word)}
-							onchange={(event) => (event.currentTarget.checked ? ticked.add(item.word) : ticked.delete(item.word))}
-						/>
-						<Headword text={summary?.headword ?? item.word} size="sm" href={wordPath(item.word)} />
-						<!-- As a dictionary runs an entry on: the word, what it is, what it means -->
-						<span class="glosses">
-							{#if summary}<Grammar pos={summary.pos} inline /> {summary.glosses.join('; ')}{/if}
-							<!-- Its lists, other than the one in view -->
-							{#each saved.listsOf(item.word) as list (list.id)}
-								{#if list.id !== current?.id}<span class="ui-badge">{list.name}</span>{/if}
-							{/each}
-						</span>
-						<span class="end">
-							{#if exportedAt !== undefined}
-								<span class="exported" title={m.export.exportedOn(dateFormat.format(exportedAt))}>
-									<Icon name="check" size={16} />
-									<span class="ui-sr-only">{m.export.exported}</span>
-								</span>
-							{/if}
-							<SaveButton word={item.word} headword={summary?.headword ?? item.word} />
-						</span>
-					</li>
-				{/each}
-			</ul>
-			{#if rows.length < shown.length}
-				{#key rowCount}<div class="more-rows" use:moreRows></div>{/key}
-			{/if}
-		{/if}
-
-		<div class="actions">
+		<!-- Files and Anki: needed now and then, so out of the way of the words -->
+		{#if saved.ready && saved.items.length}
 			<DropdownMenu.Root onOpenChange={onMenuOpen}>
-				<DropdownMenu.Trigger class="ui-btn" disabled={exporting || !shown.length}>
+				<DropdownMenu.Trigger class="ui-btn transfer" disabled={exporting} aria-label={m.savedPage.transfer} title={m.savedPage.transfer}>
 					<Icon name="download" size={16} />
-					{exporting ? m.export.working : m.export.button}
+					<span class="name">{exporting ? m.export.working : m.savedPage.transfer}</span>
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Portal>
-					<DropdownMenu.Content class="ui-popover ui-menu" align="start" sideOffset={6} collisionPadding={8}>
+					<DropdownMenu.Content class="ui-popover ui-menu" align="end" sideOffset={6} collisionPadding={8}>
 						<DropdownMenu.RadioGroup value={scope} onValueChange={(value) => (scope = value as Scope)}>
 							<DropdownMenu.GroupHeading class="ui-menu-heading">
 								{current ? m.lists.whichIn(current.name) : m.export.which}
@@ -520,13 +495,35 @@
 								<span class="ui-menu-note">{m.export.ankiSettings.deck}: {ankiSettings.deck}</span>
 							</DropdownMenu.Item>
 						</DropdownMenu.Group>
+						<DropdownMenu.Separator class="ui-menu-separator" />
+						<DropdownMenu.Item class="ui-menu-item">
+							{#snippet child({ props })}
+								<a {...props} href="/import?to=list">{m.review.imports.list}</a>
+							{/snippet}
+						</DropdownMenu.Item>
 					</DropdownMenu.Content>
 				</DropdownMenu.Portal>
 			</DropdownMenu.Root>
-			<a class="ui-btn" href="/import?to=list">{m.review.imports.list}</a>
-			<!-- From a list, the review is of that list alone -->
-			<a class="ui-btn" href={current ? `/review?list=${current.id}` : '/review'}>{m.review.practise}</a>
+		{/if}
+	</header>
+
+	{#if loginFailed}
+		<p class="notice" role="alert">
+			{uk ? 'Не вдалося увійти. Спробуйте ще раз.' : 'Signing in didn’t work. Please try again.'}
+		</p>
+	{/if}
+
+	{#if saved.ready && !saved.items.length}
+		<div class="empty">
+			<Icon name="bookmark" size={28} />
+			<p>
+				{uk
+					? 'Поки нічого не збережено. Натисніть закладку біля слова, щоб зберегти його.'
+					: 'Nothing is saved yet. Press the bookmark on a word to save it.'}
+			</p>
+			<a class="ui-btn" href="/">{m.nav.dictionary}</a>
 		</div>
+	{:else if saved.ready}
 		{#if notice}
 			<div class="anki-note" data-tone={notice.tone} role="status">
 				<span class="mark"><Icon name={notice.tone === 'error' ? 'x' : 'check'} size={14} /></span>
@@ -566,6 +563,163 @@
 				</div>
 			</div>
 		{/if}
+		{#if saved.lists.length}
+			<div class="lists" role="group" aria-label={m.lists.heading}>
+				<button type="button" class="ui-chip" aria-pressed={!current} onclick={() => view(null)}>
+					{m.lists.all} <span class="count">{saved.items.length}</span>
+				</button>
+				{#each saved.lists as list (list.id)}
+					<button type="button" class="ui-chip" aria-pressed={current?.id === list.id} onclick={() => view(list.id)}>
+						{list.name} <span class="count">{list.words.length}</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
+		{#if current && renaming}
+			<form class="list-tools" onsubmit={rename}>
+				<input
+					class="ui-field"
+					type="text"
+					maxlength={MAX_LIST_NAME}
+					autocomplete="off"
+					aria-label={m.lists.name}
+					bind:value={newName}
+					oninput={() => (nameTaken = false)}
+					use:focusAll
+				/>
+				<button type="submit" class="ui-btn ui-btn-primary" disabled={!newName.trim()}>{m.lists.save}</button>
+				<button type="button" class="ui-btn" onclick={() => (renaming = false)}>{m.lists.cancel}</button>
+				{#if nameTaken}<p class="problem" role="alert">{m.lists.taken}</p>{/if}
+			</form>
+		{:else if current}
+			<div class="list-tools">
+				<button type="button" class="ui-btn" onclick={startRenaming}>{m.lists.rename}</button>
+				<button type="button" class="ui-btn" onclick={deleteCurrent}>{m.lists.delete}</button>
+			</div>
+		{/if}
+
+		{#if !inView.length}
+			<p class="no-words">{m.lists.empty}</p>
+		{:else}
+			<section class="ui-card practice" aria-busy={!review.ready}>
+				<p class="today">
+					{#if !review.ready}
+						–
+					{:else if due || today.fresh.length}
+						{[due && m.savedPage.due(due), today.fresh.length && m.savedPage.fresh(today.fresh.length)].filter(Boolean).join(' · ')}
+					{:else}
+						{m.review.nothingToday}
+					{/if}
+				</p>
+				<!-- These words alone: /review with no address goes through the common words too -->
+				<a class="ui-btn ui-btn-primary" href={current ? `/review?list=${current.id}` : '/review?deck=saved'}>
+					{m.review.practise}
+				</a>
+				<div class="bar" aria-hidden="true">
+					<i class="known" style:width="{share(counts.known)}%"></i>
+					<i class="learning" style:width="{share(counts.learning)}%"></i>
+				</div>
+				<!-- What the bar counts, and a press shows only those words -->
+				<div class="states" role="group" aria-label={m.savedPage.filter}>
+					{#each PROGRESS as state (state)}
+						<button
+							type="button"
+							class="ui-chip"
+							aria-pressed={only === state}
+							disabled={!counts[state] && only !== state}
+							onclick={() => (only = only === state ? null : state)}
+						>
+							{@render mark(state)}
+							{m.savedPage.progress[state]} <span class="count">{counts[state]}</span>
+						</button>
+					{/each}
+				</div>
+			</section>
+
+			{#if inView.length > SEARCH_FROM || query}
+				<div class="find">
+					<Icon name="search" size={16} />
+					<input
+						class="ui-field"
+						type="search"
+						autocomplete="off"
+						autocapitalize="off"
+						spellcheck="false"
+						placeholder={m.savedPage.find}
+						aria-label={m.savedPage.find}
+						bind:value={query}
+					/>
+				</div>
+			{/if}
+			<!-- Always there, so that a change in it is read out -->
+			<p class="found" class:ui-sr-only={!narrowed} role="status">
+				{#if narrowed}{shown.length ? m.savedPage.found(shown.length) : m.savedPage.noMatch}{/if}
+			</p>
+			{#if narrowed}<button type="button" class="all" onclick={showAll}>{m.savedPage.showAll}</button>{/if}
+		{/if}
+		{#if shown.length}
+			<div class="toolbar" class:active={selected.length > 0} style:top="{header}px">
+				<label class="select-all">
+					<input
+						type="checkbox"
+						checked={selected.length === shown.length}
+						indeterminate={selected.length > 0 && selected.length < shown.length}
+						onchange={(event) => tickAll(event.currentTarget.checked)}
+					/>
+					{m.export.selectAll}
+					{#if selected.length}<span>· {m.export.selectedCount(selected.length)}</span>{/if}
+				</label>
+				{#if selected.length}
+					<span class="chosen">
+						<ListPicker variant="button" words={selected.map((item) => item.word)} />
+						<button type="button" class="ui-btn" onclick={removeSelected}>{m.savedPage.remove}</button>
+					</span>
+				{/if}
+			</div>
+			<ul class="ui-card list">
+				{#each rows as item (item.word)}
+					{@const summary = summaries.get(item.word)}
+					{@const exportedAt = saved.exportedAt(item.word)}
+					<li>
+						<input
+							type="checkbox"
+							aria-label={m.export.select(item.word)}
+							checked={ticked.has(item.word)}
+							onchange={(event) => (event.currentTarget.checked ? ticked.add(item.word) : ticked.delete(item.word))}
+						/>
+						<Headword text={summary?.headword ?? item.word} size="sm" href={wordPath(item.word)} />
+						<!-- As a dictionary runs an entry on: the word, what it is, what it means -->
+						<span class="glosses">
+							{#if summary}<Grammar pos={summary.pos} inline /> {summary.glosses.join('; ')}{/if}
+							<!-- Its lists, other than the one in view -->
+							{#each saved.listsOf(item.word) as list (list.id)}
+								{#if list.id !== current?.id}<span class="ui-badge">{list.name}</span>{/if}
+							{/each}
+						</span>
+						<span class="end">
+							{#if review.ready}
+								{@const state = progress.get(item.word) ?? 'new'}
+								<span class="state" title={m.savedPage.state[state]}>
+									{@render mark(state)}
+									<span class="ui-sr-only">{m.savedPage.state[state]}</span>
+								</span>
+							{/if}
+							{#if exportedAt !== undefined}
+								<span class="exported" title={m.export.exportedOn(dateFormat.format(exportedAt))}>
+									<Icon name="check" size={16} />
+									<span class="ui-sr-only">{m.export.exported}</span>
+								</span>
+							{/if}
+							<SaveButton word={item.word} headword={summary?.headword ?? item.word} />
+						</span>
+					</li>
+				{/each}
+			</ul>
+			{#if rows.length < shown.length}
+				{#key rowCount}<div class="more-rows" use:moreRows></div>{/key}
+			{/if}
+		{/if}
+
 	{/if}
 
 	<AnkiSettingsDialog bind:open={settingsOpen} settings={ankiSettings} onsave={saveAnkiSettings} />
@@ -581,6 +735,14 @@
 		<AccountPanel />
 	</section>
 </div>
+
+<!-- A ring that fills: new, learning, known. Told apart by shape, not by colour alone. -->
+{#snippet mark(state: Progress)}
+	<svg class="ring" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+		<circle cx="6" cy="6" r="4.75" fill={state === 'known' ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" />
+		{#if state === 'learning'}<path d="M6 1.25a4.75 4.75 0 0 0 0 9.5z" fill="currentColor" />{/if}
+	</svg>
+{/snippet}
 
 <style>
 	.page {
@@ -601,6 +763,10 @@
 		align-items: center;
 		gap: 0.6rem;
 		margin-bottom: 1rem;
+	}
+
+	header :global(.transfer) {
+		margin-left: auto;
 	}
 
 	p {
@@ -702,7 +868,23 @@
 		justify-content: space-between;
 		gap: 0.4rem 1rem;
 		min-height: 2.3rem;
-		margin-bottom: 0.5rem;
+		margin-block: 0.4rem 0.5rem;
+	}
+
+	/* With words ticked it comes along down the rows, so that what can be done
+	   to them is never a scroll away */
+	.toolbar.active {
+		position: sticky;
+		z-index: 10;
+		padding: 0.4rem 0.5rem 0.4rem 0;
+		border-radius: var(--radius-md);
+		background: var(--panel);
+	}
+
+	.chosen {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
 	}
 
 	.glosses .ui-badge {
@@ -746,14 +928,100 @@
 		color: var(--ink-2);
 	}
 
-	.actions {
+	/* The way into practice, over everything that can be done to the words */
+	.practice {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		margin-bottom: 0.9rem;
+		padding: 0.9rem 1.1rem;
+	}
+
+	.today {
+		font-size: var(--text-lg);
+		font-weight: 700;
+	}
+
+	.bar,
+	.states {
+		grid-column: 1 / -1;
+	}
+
+	/* As the decks' bars on /review */
+	.bar {
+		display: flex;
+		height: 0.4rem;
+		overflow: hidden;
+		border-radius: var(--radius-pill);
+		background: color-mix(in srgb, var(--ink) 12%, transparent);
+	}
+
+	.known {
+		background: var(--accent);
+	}
+
+	.learning {
+		background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+	}
+
+	.states {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem;
-		margin-top: 1rem;
+		gap: 0.4rem;
+	}
+
+	.states .ui-chip {
+		gap: 0.4rem;
+	}
+
+	.states .ui-chip:disabled {
+		color: var(--muted);
+		cursor: default;
+	}
+
+	.ring {
+		flex: none;
+	}
+
+	.state {
+		display: inline-flex;
+		padding: 0.25rem;
+		color: var(--accent);
+	}
+
+	.find {
+		position: relative;
+		max-width: 24rem;
+		color: var(--muted);
+	}
+
+	.find > :global(svg) {
+		position: absolute;
+		top: 50%;
+		left: 0.75rem;
+		translate: 0 -50%;
+		pointer-events: none;
+	}
+
+	.find .ui-field {
+		padding-left: 2.3rem;
+	}
+
+	.found {
+		display: inline-block;
+		margin-top: 0.6rem;
 		color: var(--on-page);
-		font-size: var(--text-sm);
+	}
+
+	.all {
+		min-height: 1.5rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--accent);
+		text-decoration: underline;
+		cursor: pointer;
 	}
 
 	/* What came of an Anki export: a card with a coloured edge and a round mark */
@@ -761,7 +1029,7 @@
 		display: flex;
 		gap: 0.75rem;
 		max-width: 38rem;
-		margin-top: 0.9rem;
+		margin-bottom: 0.9rem;
 		padding: 0.85rem 1rem;
 		border: 1px solid var(--border);
 		border-left: 3px solid var(--accent);
@@ -839,6 +1107,33 @@
 
 	/* Phones: the meanings go under the word */
 	@media (max-width: 600px) {
+		header :global(.transfer .name) {
+			display: none;
+		}
+
+		/* Three chips on one line, and the two buttons for the ticked words */
+		.practice {
+			padding-inline: 0.8rem;
+		}
+
+		.states {
+			gap: 0.3rem;
+		}
+
+		.states .ui-chip {
+			gap: 0.3rem;
+			padding-inline: 0.5rem;
+		}
+
+		.toolbar.active {
+			padding-right: 0;
+		}
+
+		.chosen :global(.ui-btn) {
+			padding-inline: 0.5rem;
+			font-size: var(--text-sm);
+		}
+
 		.list li {
 			grid-template-columns: auto minmax(0, 1fr) auto;
 			column-gap: 0.75rem;

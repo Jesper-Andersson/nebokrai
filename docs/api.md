@@ -60,7 +60,7 @@ Response `200`:
 | `word` | Plain spelling. Link to its Details page with `wordPath(word)` from `slug.ts`: `/word/kalyna`. |
 | `headword` | Spelling with the stress mark (U+0301 after the stressed vowel). About 6% of entries have no stress mark. |
 | `pos` | Part of speech: `noun`, `verb`, `adj`, `adv`, `name`, `pron`, `num`, `prep`, `conj`, `particle`, `intj`, `phrase`, and a few rare ones. |
-| `tags` | Grammar labels for the word itself: gender and animacy for nouns, aspect for verbs. Can be empty. |
+| `tags` | Grammar labels for the word itself: gender and animacy for nouns, aspect for verbs. Can be empty. One tag is not grammar: `unchecked` marks a meaning Nebokrai wrote that no person has read yet (спі́лий, "ripe"). |
 | `head_forms` | Key forms to show beside the headword: genitive for nouns, the aspect partner for verbs, comparative for adjectives. Zero to about seven. |
 | `glosses` | English meanings, most important first. One to dozens. |
 | `freq_rank` | 1 = most common word. `null` = too rare to rank. |
@@ -812,10 +812,10 @@ at `/read`.
 |---|---|
 | `slug` | The title in national transliteration; `-2` is added when two titles give the same one. The story is `/api/texts/<slug>`. |
 | `title` | With a stress mark on each word whose stress the dictionary knows for certain (see `uk` below). |
-| `level` | The story's level on Storybooks, 1 (easiest) to 5. It follows length and sentences, not vocabulary: there is no frequency band, since the stories of every level needed the same one. How hard a story is for one reader is the share of its words they know, `knownShare(vocab, cards)` in `texts.ts`, summed in the browser. |
+| `level` | The story's level on Storybooks, 1 (easiest) to 5; a tale's is set by hand on the same scale. It follows length and sentences, not vocabulary: there is no frequency band, since the stories of every level needed the same one. How hard a story is for one reader is the share of its words they know, `knownShare(vocab, cards)` in `texts.ts`, summed in the browser. |
 | `tokens`, `unknown` | Words in the story, and how many of them the dictionary does not know (mostly names: Калай). |
 | `pages` | Pages, the title page included. |
-| `url`, `licence`, `licence_url`, `credits`, `origin` | Who made the story and under what licence: to be shown with it. `origin` is where Storybooks took it from, or `null`. Only CC BY stories are included. |
+| `url`, `licence`, `licence_url`, `credits`, `origin` | Who made the story and under what licence: to be shown with it. `origin` is where Storybooks took it from, or `null`. Only CC BY and public-domain stories are included (`licence` is then `Public domain`). |
 | `vocab` | The story's known words, counted by what they may be: `[lemmas, count]`, where `lemmas` are the `word`s of the entries a word is or is a form of (води: `["вода", "водити"]`). `knownShare(vocab, cards, now)` in `texts.ts` gives the share the visitor knows. |
 
 ## `GET /api/texts/<slug>`
@@ -850,12 +850,12 @@ One story. The fields of `/api/texts` (inside `text`), and:
 
 | Field | Meaning |
 |---|---|
-| `cover_url` | The first page's illustration, on Storybooks. |
+| `cover_url` | The first page's illustration, on Storybooks; `null` for a tale. |
 | `bare` | The share of words of two or more syllables left without a stress mark. |
 | `contents` | The pages in order. Page 1 is the title page, and its one sentence is the title. |
 | `en` | The English of the whole page; it is not split into sentences. |
-| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. |
-| `uk` | The sentence with stress marks (U+0301) added where the dictionary gives one stressed spelling only: `його` stays bare because it may be його́ or йо́го. Nothing else is changed. |
+| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. `""` for a tale, which nobody reads. |
+| `uk` | The sentence with stress marks (U+0301) added where the dictionary gives one stressed spelling only: `його` stays bare because it may be його́ or йо́го. Nothing else is changed. In a tale a sentence that begins a new line (a speaker, or the telling after one) has a `\n` before it, here and in `uk_source`. |
 | `uk_source` | The sentence as the story has it. |
 | `lemmas` | For each word of the sentence, in order (the words `tokens()` in `src/lib/sentence.ts` finds in `uk`), the entry `word`s it may be, most frequent first; `[]` for a word the dictionary does not know. |
 
@@ -873,7 +873,7 @@ The answers carry dictionary data, and each source keeps its own licence
 | Results with `vesum_only: true`, their `kind`, `use` past Nebokrai's own suggestions, and `through` on a result with `match: "form"` | VESUM and dict_uk, CC BY-NC-SA 4.0: no commercial use |
 | `through` on a result with `match: "head"` | Wiktionary, CC BY-SA 4.0: it is read from the entry's head line |
 | `freq_rank` | FrequencyWords, CC BY-SA 4.0 |
-| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
+| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
 
 A result with `match: "form"` and an empty `matched_forms` was found with
 VESUM's help, but everything in it apart from `through` is the Wiktionary entry.

@@ -1,0 +1,46 @@
+title: Червона курочка
+title_en: The little red hen
+level: 2
+source: Баю-баю/Червона курочка
+---
+Ходила червона курочка по дворі і водила за собою своїх курчаток. Знайшла вона пшеничне зернятко.
+= A little red hen was walking about the yard with her chicks behind her. She found a grain of wheat.
+
+— Хто посадить зернятко? — спитала вона.
+= “Who will plant the grain?” she asked.
+
+— Не я! — сказала гуска. — Не я! — сказала качечка.
+= “Not I!” said the goose. “Not I!” said the duck.
+
+— То я його посаджу, — відповіла курочка і посадила.
+= “Then I will plant it,” answered the hen, and she did.
+
+Як пшениця поспіла, вона спитала: — Хто повезе зернятко до млина?
+= When the wheat was ripe, she asked, “Who will take the grain to the mill?”
+
+— Не я! — сказала гуска. — Не я! — сказала качечка.
+= “Not I!” said the goose. “Not I!” said the duck.
+
+— То я повезу, — сказала курочка і повезла.
+= “Then I will take it,” said the hen, and she did.
+
+Привезла курочка з млина борошно та й питає: — Хто спече хліб з цього борошна?
+= The hen brought flour back from the mill and asked, “Who will bake bread from this flour?”
+
+— Не я! — сказала гуска. — Не я! — сказала качечка.
+= “Not I!” said the goose. “Not I!” said the duck.
+
+— То я спечу! — сказала курочка і спекла хліб.
+= “Then I will bake it!” said the hen, and she baked the bread.
+
+Як хліб був готовий, то знов спитала курочка: — А хто буде цей хліб їсти?
+= When the bread was ready, the hen asked again, “And who will eat this bread?”
+
+— Я! — сказала гуска. — І я! — сказала качечка.
+= “I will!” said the goose. “So will I!” said the duck.
+
+Але курочка їм відповіла: — Ні, бо я вам, ледачим, не дам. Я сама з'їм.
+= But the hen answered them, “No, because I will not give any to you lazy ones. I will eat it myself.”
+
+І покликала своїх діток помагати.
+= And she called her children to help.

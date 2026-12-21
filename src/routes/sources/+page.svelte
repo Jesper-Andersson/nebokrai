@@ -35,7 +35,9 @@
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">Creative Commons Attribution-ShareAlike 4.0</a>.
 				Авторів кожної статті видно в історії її сторінки у Вікісловнику.
 				Близько п’ятдесяти поширених скорочень, яких у Вікісловнику немає (км, англ., ЗМІ), написано для
-				Небокраю; вони мають ту саму ліцензію, а на їхніх сторінках джерелом зазначено Небокрай. Близько
+				Небокраю; вони мають ту саму ліцензію, а на їхніх сторінках джерелом зазначено Небокрай. Так
+				само й близько 4100 поширених слів, для яких у Вікісловнику ще немає статті: їхні англійські
+				значення написано для Небокраю, а якщо значення ще не перевірила людина, сторінка про це каже. Близько
 				13 000 слів, яким там ще немає статті, показано зі значеннями, які Вікісловник дає їм у таблицях
 				перекладів англійських слів (шериф — під «sheriff»); їхні сторінки про це кажуть і ведуть до
 				пошуку, що перелічує ці англійські сторінки.
@@ -66,13 +68,17 @@
 
 			<dt>Оповідання</dt>
 			<dd>
-				29 оповідань у розділі <a href="/read">«Оповідання»</a> — це українські оповідання
+				29 текстів у розділі <a href="/read">«Оповідання»</a> — це українські оповідання
 				<a href="https://storybookscanada.ca/">Storybooks Canada</a> (Global Storybooks) за ліцензіями
 				<a href="https://creativecommons.org/licenses/by/3.0/" lang="en">CC BY 3.0</a> або
 				<a href="https://creativecommons.org/licenses/by/4.0/" lang="en">CC BY 4.0</a>; ті, що мають
 				некомерційну ліцензію, не взято. На сторінці кожного оповідання названо автора, ілюстратора,
 				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси й
-				поділив сторінки на речення.
+				поділив сторінки на речення. Ще десять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
+				уклав О. Білоусенко (Олександр Лотоцький) і видано в Києві 1918 року; вона є суспільним надбанням, а
+				її текст подає
+				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українська Вікіджерела</a>.
+				Небокрай подав їх сучасним правописом, місцями скоротив, переклав англійською й намалював обкладинки.
 			</dd>
 
 			<dt>Частотність слів</dt>
@@ -218,7 +224,9 @@
 				licence. The authors of each entry are listed in its Wiktionary page history.
 				About fifty common abbreviations that Wiktionary has no page for (<span lang="uk">км</span>,
 				<span lang="uk">англ.</span>, <span lang="uk">ЗМІ</span>) were written for Nebokrai and are
-				under the same licence; their pages name Nebokrai as the source. About 13,000 words that have
+				under the same licence; their pages name Nebokrai as the source. So do about 4,100
+				common words Wiktionary has no page for yet, whose English meanings were written for Nebokrai;
+				a page says when no person has checked its meaning yet. About 13,000 words that have
 				no entry there yet are shown with the meanings Wiktionary gives them in the translation tables
 				of English words (<span lang="uk">шериф</span> under “sheriff”); their pages say so and link to
 				a search that lists those English pages.
@@ -250,12 +258,17 @@
 
 			<dt>Stories</dt>
 			<dd>
-				The 29 stories on <a href="/read">Stories</a> are the Ukrainian stories of
+				29 of the stories on <a href="/read">Stories</a> are the Ukrainian stories of
 				<a href="https://storybookscanada.ca/">Storybooks Canada</a> (Global Storybooks) that are under
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
 				licence are left out. Each story's page names its writer, illustrator, translator and reader and links
-				its source and licence. Nebokrai added the stress marks and split the pages into sentences.
+				its source and licence. Nebokrai added the stress marks and split the pages into sentences. The other ten
+				are from «Баю-баю», a reader for small children compiled by О. Білоусенко (Oleksandr Lototsky) and
+				published in Kyiv in 1918, which is in the public domain, as
+				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
+				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English and
+				their covers.
 			</dd>
 
 			<dt>Word frequency</dt>

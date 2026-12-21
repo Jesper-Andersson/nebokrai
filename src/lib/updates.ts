@@ -54,6 +54,27 @@ export const UPDATES: Update[] = [
 		href: '/phrases'
 	},
 	{
+		id: '2026-12-21-folk-tales',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Read the tales Ukrainians grow up with', uk: 'Читайте казки, на яких виростають українці' },
+		body: {
+			en: 'Stories has ten more, from a Kyiv children’s book of 1918: The mitten, The straw bull, Telesyk and others, each with its English and a meaning for every word you tap.',
+			uk: 'В «Оповіданнях» додалося десять текстів із київської дитячої книжки 1918 року: «Рукавичка», «Солом’яний бичок», «Телесик» та інші, з англійським перекладом.'
+		},
+		href: '/read'
+	},
+	{
+		id: '2026-12-21-everyday-meaning-first',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'The everyday meaning comes first', uk: 'Спершу найуживаніше значення' },
+		body: {
+			en: 'Some fifty common words, such as тут, як, голова and хліб, now lead with their usual meaning in practice, flashcards and lists: тут is “here”, not “mulberry”.',
+			uk: 'Близько п’ятдесяти поширених слів, як-от тут, як, голова чи хліб, у вправах, картках і списках тепер починаються з найуживанішого значення: тут — це “here”, а не “mulberry”.'
+		}
+	},
+	{
 		id: '2026-12-21-nemaie-lesson',
 		date: '2026-12-21',
 		kind: 'new',
@@ -63,6 +84,36 @@ export const UPDATES: Update[] = [
 			uk: 'Новий урок граматики вчить казати, чого немає: У мене немає брата, Тут немає води. Кожен урок тепер знайомить із новим правилом одним коротким реченням.'
 		},
 		href: '/practice'
+	},
+	{
+		id: '2026-12-21-russian-words',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Type a Russian word to find the Ukrainian one', uk: 'Введіть російське слово й знайдіть українське' },
+		body: {
+			en: 'Some forty everyday Russian words, such as кот or пожалуйста, lead to their Ukrainian word, кіт or будь ласка, with a note that they are not Ukrainian.',
+			uk: 'Близько сорока повсякденних російських слів, як-от «кот» чи «пожалуйста», ведуть до українського відповідника, «кіт» чи «будь ласка», з приміткою, що це не українське слово.'
+		}
+	},
+	{
+		id: '2026-12-21-own-meanings',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Meanings for words readers looked for', uk: 'Значення слів, які шукали читачі' },
+		body: {
+			en: 'About 60 words with no meaning now have one, among them манівці, вечорниці and words from the Stories. A meaning Nebokrai wrote that no person has checked yet says so at the foot of its page.',
+			uk: 'Близько 60 слів без значення тепер його мають, серед них манівці, вечорниці й слова з «Оповідань». Значення, яке написав Небокрай і якого ще не перевірила людина, позначено внизу сторінки.'
+		}
+	},
+	{
+		id: '2026-12-21-sentences-left-out',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'No sentences about suicide or drugs', uk: 'Без речень про самогубство й наркотики' },
+		body: {
+			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
+			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
+		}
 	},
 	{
 		id: '2026-12-21-start-on-search',

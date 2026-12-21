@@ -43,6 +43,28 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-21-stories-count',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Stories you read count on your path', uk: 'Прочитані оповідання зараховуються на вашому шляху' },
+		body: {
+			en: 'Mark a story as read at its end: it gets a tick in the list, and the stages of your path on the Learn page now ask for stories too.',
+			uk: 'Позначте оповідання прочитаним у його кінці: у списку з’явиться позначка, а етапи вашого шляху на сторінці навчання тепер враховують і оповідання.'
+		},
+		href: '/read'
+	},
+	{
+		id: '2026-12-21-letters-follow',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Your letters follow you to every device', uk: 'Вивчені літери тепер на всіх ваших пристроях' },
+		body: {
+			en: 'Signed in, the letters you have learnt are kept in your account with your flashcards, and those already in this browser join them.',
+			uk: 'Після входу вивчені літери зберігаються у вашому обліковому записі разом із картками, і ті, що вже є в цьому браузері, додаються до них.'
+		},
+		href: '/alphabet'
+	},
+	{
 		id: '2026-12-21-folk-tales',
 		date: '2026-12-21',
 		kind: 'new',

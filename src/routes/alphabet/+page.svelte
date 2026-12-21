@@ -5,7 +5,8 @@
      in Latin letters by choosing or by typing, or a letter the other way
      round. A letter missed comes back two prompts later and is asked oftener
      until it is known. The rules are in src/lib/alphabet/drill.ts; what is
-     remembered stays in this browser (alphabet.svelte.ts).
+     remembered is kept with the flashcards, in this browser and in the
+     account when signed in (alphabet.svelte.ts).
 
      The words are the 1,000 commonest, from the decks of the flashcards
      (/api/review/deck); a word's stress, meaning and recording come from
@@ -40,18 +41,30 @@
 	const settings = useSettings();
 	const review = useReview();
 	const radio = useRadio();
-	const alphabet = new Alphabet();
+	const alphabet = new Alphabet(review);
 	let m = $derived(messagesFor(settings.lang));
 
 	// The words to read: the flashcards' decks of common words up to the
 	// thousandth, which the review page fetches too and the server caches.
 	const WORD_DECKS = COMMON_DECKS.filter((deck) => deck.to <= 1000).map((deck) => deck.id as string);
 
+	/** How long ?next waits for the account before it starts with what this browser knows. */
+	const ACCOUNT_WAIT_MS = 1500;
+	let here = true;
+
 	onMount(() => {
 		alphabet.load();
 		review.fetchDecks(WORD_DECKS);
-		// From today's list on /learn: straight to the letters that come next
-		if (page.url.searchParams.has('next')) startNext();
+		// The account may know letters learnt on another device
+		const loaded = review.load();
+		// From today's list on /learn: straight to the letters that come next. Which
+		// those are depends on the account's, so they are waited for, but not for long.
+		if (page.url.searchParams.has('next')) {
+			void Promise.race([loaded, new Promise((done) => setTimeout(done, ACCOUNT_WAIT_MS))]).then(() => {
+				if (here && stage === 'setup') startNext();
+			});
+		}
+		return () => (here = false);
 	});
 
 	/** Commonest first; null until every deck has come. */
@@ -141,6 +154,7 @@
 
 	function stop() {
 		clearTimeout(timer);
+		void review.sync();
 		stage = 'setup';
 		prompt = null;
 		result = null;
@@ -198,6 +212,8 @@
 			canNow = wordsToRead(alphabet.progress, pool.letters, Math.random);
 			stage = 'summary';
 			sendFinished('alphabet');
+			// The round's letters go to the account
+			void review.sync();
 			prompt = null;
 			result = null;
 		} else ask();

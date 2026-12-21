@@ -77,7 +77,7 @@
 	}
 </script>
 
-<PageMeta title="{title} · Nebokrai" {description} />
+<PageMeta title="{title} · {m.meta.site}" {description} />
 
 <svelte:window onscroll={mark} />
 

@@ -136,6 +136,16 @@ NOT_OFFERED = frozenset(["лолікон", "сьотакон", "хентай", "
 RUDE = frozenset(["vulgar", "offensive", "highly-offensive", "derogatory", "slur"])
 
 
+def rude_marks(senses, offensive):
+    """What a result's card says before each meaning that is rude, one to a
+    meaning and None for the plain ones; None when no meaning is. The word
+    page said "(vulgar)" before су́ка's "bitch, fucker", and its search row
+    said nothing. A word marked highly offensive says so before each."""
+    marks = [("highly-offensive" if offensive else next((t for t in tags if t in RUDE), None))
+             for _, tags in senses]
+    return marks if any(marks) else None
+
+
 def unfit(word, senses, offensive):
     """True when a word is not to be offered unasked: its main meaning is
     tagged UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED."""
@@ -189,7 +199,8 @@ def exact_parts(gloss):
     list, and only its first item counts: one with an item of more than four
     words, or one that places something ("a neighbourhood of Kyiv, Ukraine",
     "landowner in Poland, Ukraine, Belarus") is no meaning "Ukraine" is. Each
-    part comes as (part, first), first being True for the first of its list."""
+    part comes as (part, first), first being True for the first of its list;
+    "male cat" comes as "cat" as well."""
     found = []
     # "Croatia (a country in Europe (capital Zagreb))": brackets inside brackets
     bare = None
@@ -198,7 +209,17 @@ def exact_parts(gloss):
     for segment in gloss.split(";"):
         items = [p.strip() for p in segment.split(",")]
         listed = not PLACING.search(segment) and all(len(p.removeprefix("to ").split()) <= 4 for p in items)
-        found += [(p.lower().rstrip(".…!?").strip(), i == 0) for i, p in enumerate(items if listed else items[:1])]
+        for i, p in enumerate(items if listed else items[:1]):
+            part = p.lower().rstrip(".…!?").strip()
+            # "male cat, tomcat" is кіт and "female cat" кі́шка: Wiktionary says
+            # which of a pair a word is, and whoever types "cat" means either.
+            # Without this кіт was only a mention of "cat", fifth, behind
+            # котя́чий and a form of ча́та. The plain word goes first, so that
+            # it counts as the first of its list.
+            sexless = re.sub(r"^(?:fe)?male\s+", "", part)
+            if sexless != part:
+                found.append((sexless, i == 0))
+            found.append((part, i == 0))
     return found
 
 # What a head-line word is to the entry that lists it, from Wiktionary's tags,
@@ -630,6 +651,9 @@ def search(db, query, limit=20, vesum=None):
                       glosses=glosses, freq_rank=freq_rank, match=KIND[rank])
         if label:
             result["old"] = label
+        rude = rude_marks(senses, offensive)
+        if rude:
+            result["rude"] = rude
         if rank in (RANK["form"], RANK["latin_form"]):
             result["matched_forms"] = matched_forms(db, eid, key, cyrillic)
         if eid in through and rank == RANK["form"]:

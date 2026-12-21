@@ -15,10 +15,14 @@
 <script lang="ts">
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { LEVELS, LEVEL_SOURCE, TOPICS, introOf, introPath, parts, prepositionIndex, type Intro, type Level } from '#lib/practice/intros.ts';
+	import { LEVELS, LEVEL_SOURCE, TOPICS, introOf, introPath, introTitle, parts, prepositionIndex, type Intro, type Level } from '#lib/practice/intros.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
+	const lessonTitle = (id: string) => {
+		const intro = introOf(id);
+		return intro && introTitle(intro, settings.lang);
+	};
 	let m = $derived(messagesFor(settings.lang));
 
 	const topics = TOPICS.map((topic) => ({
@@ -51,12 +55,12 @@
 		<span class="label">{m.intro.byWord}</span>
 		{#each words as entry (entry.word)}
 			{#if entry.lessons.length === 1}
-				<a class="word" href={introPath(entry.lessons[0])} lang="uk" title={introOf(entry.lessons[0])?.title}>{entry.word}</a>
+				<a class="word" href={introPath(entry.lessons[0])} lang="uk" title={lessonTitle(entry.lessons[0])}>{entry.word}</a>
 			{:else}
 				<details class="word-choice">
 					<summary class="word" lang="uk">{entry.word}</summary>
 					<span class="menu">
-						{#each entry.lessons as lesson (lesson)}<a href={introPath(lesson)} lang="en">{introOf(lesson)?.title}</a>{/each}
+						{#each entry.lessons as lesson (lesson)}<a href={introPath(lesson)}>{lessonTitle(lesson)}</a>{/each}
 					</span>
 				</details>
 			{/if}
@@ -89,7 +93,7 @@
 					{#each topic.points as point (point.id)}
 						<tr>
 							<th scope="row">
-								<a href={introPath(point.id)} lang="en">{point.title}</a>
+								<a href={introPath(point.id)}>{introTitle(point, settings.lang)}</a>
 								<span class="under" lang="en">{point.pattern}</span>
 							</th>
 							<td><span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span></td>

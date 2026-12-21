@@ -117,6 +117,11 @@
 	const ticked = new SvelteSet<string>();
 	// From the words shown, so a word removed while ticked is not counted
 	let selected = $derived(shown.filter((item) => ticked.has(item.word)));
+	// Silent until the first tick, then "0 selected" too when the last is unticked
+	let everTicked = $state(false);
+	$effect(() => {
+		if (ticked.size) everTicked = true;
+	});
 	let fresh = $derived(shown.filter((item) => saved.exportedAt(item.word) === undefined));
 	const inScope = (s: Scope) => (s === 'selected' ? selected : s === 'fresh' ? fresh : shown);
 
@@ -361,7 +366,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.saved} · Nebokrai" description={m.meta.saved} />
+<PageMeta title="{m.pageTitle.saved} · {m.meta.site}" description={m.meta.saved} />
 
 <div class="ui-page page">
 	<header>
@@ -437,6 +442,8 @@
 				</label>
 				{#if selected.length}<ListPicker variant="button" words={selected.map((item) => item.word)} />{/if}
 			</div>
+			<!-- A ticked box says only "checked"; this says how many are now chosen -->
+			<p class="ui-sr-only" role="status">{everTicked ? m.export.selectedCount(selected.length) : ''}</p>
 			<ul class="ui-card list">
 				{#each rows as item (item.word)}
 					{@const summary = summaries.get(item.word)}
@@ -527,45 +534,48 @@
 			<!-- From a list, the review is of that list alone -->
 			<a class="ui-btn" href={current ? `/review?list=${current.id}` : '/review'}>{m.review.practise}</a>
 		</div>
-		{#if notice}
-			<div class="anki-note" data-tone={notice.tone} role="status">
-				<span class="mark"><Icon name={notice.tone === 'error' ? 'x' : 'check'} size={14} /></span>
-				<div>
-					<p class="title">{notice.title}</p>
-					{#if notice.body}<p>{notice.body}</p>{/if}
-					{#if notice.steps}
-						<ol>
-							{#each notice.steps as step (step)}<li>{step}</li>{/each}
-						</ol>
-					{/if}
-					{#if notice.next}
-						<div class="note-actions">
-							<button type="button" class="ui-btn primary" disabled={exporting} onclick={nextReadlangPart}>
-								<Icon name="download" size={16} />
-								{notice.next}
-							</button>
-						</div>
-					{/if}
-					{#if notice.tone === 'error'}
-						<div class="note-actions">
-							{#if notice.addon}
-								<a class="ui-btn primary" href={ANKI_CONNECT_PAGE} target="_blank" rel="noopener noreferrer">
-									{m.export.ankiGet} <span aria-hidden="true">↗</span>
-								</a>
-							{/if}
-							{#if notice.settings}
-								<button type="button" class="ui-btn primary" onclick={() => (settingsOpen = true)}>
-									{m.export.ankiSettings.title}
+		<!-- Mounted from the start: a status region that appears along with its text is often not read out -->
+		<div role="status">
+			{#if notice}
+				<div class="anki-note" data-tone={notice.tone}>
+					<span class="mark"><Icon name={notice.tone === 'error' ? 'x' : 'check'} size={14} /></span>
+					<div>
+						<p class="title">{notice.title}</p>
+						{#if notice.body}<p>{notice.body}</p>{/if}
+						{#if notice.steps}
+							<ol>
+								{#each notice.steps as step (step)}<li>{step}</li>{/each}
+							</ol>
+						{/if}
+						{#if notice.next}
+							<div class="note-actions">
+								<button type="button" class="ui-btn primary" disabled={exporting} onclick={nextReadlangPart}>
+									<Icon name="download" size={16} />
+									{notice.next}
 								</button>
-							{/if}
-							<button type="button" class="ui-btn" disabled={exporting} onclick={sendToAnkiApp}>
-								{m.export.ankiRetry}
-							</button>
-						</div>
-					{/if}
+							</div>
+						{/if}
+						{#if notice.tone === 'error'}
+							<div class="note-actions">
+								{#if notice.addon}
+									<a class="ui-btn primary" href={ANKI_CONNECT_PAGE} target="_blank" rel="noopener noreferrer">
+										{m.export.ankiGet} <span aria-hidden="true">↗</span>
+									</a>
+								{/if}
+								{#if notice.settings}
+									<button type="button" class="ui-btn primary" onclick={() => (settingsOpen = true)}>
+										{m.export.ankiSettings.title}
+									</button>
+								{/if}
+								<button type="button" class="ui-btn" disabled={exporting} onclick={sendToAnkiApp}>
+									{m.export.ankiRetry}
+								</button>
+							</div>
+						{/if}
+					</div>
 				</div>
-			</div>
-		{/if}
+			{/if}
+		</div>
 	{/if}
 
 	<AnkiSettingsDialog bind:open={settingsOpen} settings={ankiSettings} onsave={saveAnkiSettings} />

@@ -348,6 +348,33 @@ async function bestEntries(db: Db, words: string[]): Promise<Map<string, BestEnt
 	return best;
 }
 
+/** An inflected form typed as an address, and the words it is a form of. */
+export interface FormAt {
+	/** The form in Ukrainian letters, without stress: води */
+	form: string;
+	/** The words it belongs to, the commonest first: вода, водити */
+	words: string[];
+}
+
+/**
+ * The words that have a form at the address `slug`, for an address with no
+ * word of its own: /word/vody, or /word/води, which redirects to it, is a form
+ * of вода́, and it answered "There is no page here" to a learner who had
+ * copied the word out of a sentence. As in `wordDetailsBySlug`, the loose
+ * romanisation finds the candidates and the exact slug picks among them.
+ * Null when no word has such a form.
+ */
+export async function formAtSlug(db: Db, slug: string): Promise<FormAt | null> {
+	const rows = await db.all<{ word: string; plain: string }>(
+		`SELECT DISTINCT e.word, f.plain FROM search_keys k
+		 JOIN entries e ON e.id = k.entry_id JOIN forms f ON f.entry_id = k.entry_id
+		 WHERE k.key = ? AND k.kind = 'latin_form'
+		 ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id`, [looseLatin(slug)]);
+	const fitting = rows.filter((r) => wordSlug(r.plain) === slug);
+	if (!fitting.length) return null;
+	return { form: fitting[0].plain, words: [...new Set(fitting.map((r) => r.word))] };
+}
+
 /**
  * Details for every word whose page address is `slug` (see slug.ts). The
  * "latin" search key is the loose form of the same romanisation, so it finds

@@ -5,6 +5,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import { messagesFor } from '#lib/i18n.ts';
+	import { useSettings } from '#lib/settings.ts';
 
 	let {
 		title,
@@ -13,9 +15,12 @@
 		description,
 		children
 	}: { title: string; metaTitle?: string; description: string; children: Snippet } = $props();
+
+	const settings = useSettings();
+	let m = $derived(messagesFor(settings.lang));
 </script>
 
-<PageMeta title="{metaTitle} · Nebokrai" {description} />
+<PageMeta title="{metaTitle} · {m.meta.site}" {description} />
 
 <article class="ui-card">
 	<h1 class="ui-title">{title}</h1>

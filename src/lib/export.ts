@@ -6,6 +6,7 @@
 // Tatoeba (CC BY 2.0 FR). Each card links back to its word page, which carries
 // the credits.
 
+import { grammarTags } from './labels.ts';
 import { wordPath } from './search/slug.ts';
 import type { WordCard } from './search/word.ts';
 
@@ -90,7 +91,7 @@ export function ankiFields(card: WordCard, posName: (pos: string) => string): An
 	const meaning = card.glosses.length === 1
 		? escapeHtml(card.glosses[0])
 		: `<ol>${card.glosses.map((g) => `<li>${escapeHtml(g)}</li>`).join('')}</ol>`;
-	const grammar = [posName(card.pos), card.tags.join(', ')].filter(Boolean).join(' · ');
+	const grammar = [posName(card.pos), grammarTags(card.tags).join(', ')].filter(Boolean).join(' · ');
 	const details = [
 		`<div>${escapeHtml(grammar)}</div>`,
 		card.ipa && `<div>${escapeHtml(card.ipa)}</div>`,
@@ -116,7 +117,7 @@ export function csv(cards: ExportCard[]): string {
 	// quotes: the suffix -а would show as #NAME?. A leading ' keeps it text.
 	const quote = (text: string) => `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
 	const rows = cards.map((card) => [
-		card.word, card.headword, card.pos, card.tags.join(', '), card.ipa ?? '', card.glosses.join('; '),
+		card.word, card.headword, card.pos, grammarTags(card.tags).join(', '), card.ipa ?? '', card.glosses.join('; '),
 		card.example?.uk ?? '', card.example?.en ?? '', wordUrl(card.word), new Date(card.saved_at).toISOString()
 	]);
 	return '﻿' + [CSV_COLUMNS, ...rows].map((row) => row.map(quote).join(',') + '\r\n').join('');

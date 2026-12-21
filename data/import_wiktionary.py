@@ -1398,6 +1398,60 @@ def gloss_corrections(path=GLOSS_CORRECTIONS):
     return fixes
 
 
+FIRST_ENTRIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "first-entries.tsv")
+
+
+def first_entries(path=FIRST_ENTRIES):
+    """Which entry of a spelling comes first, chosen by hand: [(word, pos, start of a meaning)]."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 4 or not all(cols):
+                raise ValueError(f"{path}:{n}: want word, pos, meaning and source, tab-separated")
+            rows.append(tuple(cols[:3]))
+    return rows
+
+
+def put_first(db, rows):
+    """Give the entry each row names the best rank among the entries of its spelling.
+
+    The list counts spellings, so entries that share one share its count, and
+    what is left to order them says nothing of how common each is: тут the
+    mulberry came before тут "here" on the few counts of its case forms, як the
+    yak before як "how", and entries that decline alike (голова́ the chairman and
+    голова́ the head) stood in Wiktionary's order. A flashcard, the alphabet's
+    words and the list of common words show the first entry alone, so a learner
+    was told that тут means "mulberry" (2026-12-21).
+
+    Only the entries of one spelling change places, handing their counts and
+    ranks round among themselves: no other word moves, and the spelling's total
+    stays. A row that names no ranked entry, or several, changes nothing.
+    Returns how many rows named one entry, and the words of those that did not.
+    """
+    placed, unmatched = 0, []
+    for word, pos, meaning in rows:
+        ranked = db.execute("SELECT id, freq, freq_rank FROM entries WHERE word = ? AND freq_rank IS NOT NULL"
+                            " ORDER BY freq_rank", (word,)).fetchall()
+        senses = db.execute("SELECT e.id, s.gloss FROM entries e JOIN senses s ON s.entry_id = e.id"
+                            " WHERE e.word = ? AND e.pos = ? AND e.freq_rank IS NOT NULL", (word, pos)).fetchall()
+        # The whole meaning before the start of one: "music" is му́зика, not музи́ка "musician"
+        named = ({eid for eid, gloss in senses if gloss == meaning}
+                 or {eid for eid, gloss in senses if gloss.startswith(meaning)})
+        first = [eid for eid, _, _ in ranked if eid in named]
+        if len(first) != 1:
+            unmatched.append(word)
+            continue
+        placed += 1
+        order = first + [eid for eid, _, _ in ranked if eid not in named]
+        db.executemany("UPDATE entries SET freq = ?, freq_rank = ? WHERE id = ?",
+                       [(freq, rank, eid) for eid, (_, freq, rank) in zip(order, ranked)])
+    return placed, unmatched
+
+
 CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tatoeba-corrections.tsv")
 
 
@@ -2403,6 +2457,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             reference = ukrainian_counts(tatoeba) if tatoeba else None
             thin = {eid for (eid,) in db.execute("SELECT id FROM entries WHERE source IN (?, ?)", THIN_SOURCES)}
             stats.update(add_frequency(db, index, freq, reference, unranked=thin))
+            stats["first_entries_placed"], stats["first_entries_unmatched"] = put_first(db, first_entries())
         if tatoeba:
             pairs = tatoeba_pairs(tatoeba)
             ratings = load_ratings()

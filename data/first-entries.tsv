@@ -1,0 +1,66 @@
+# Which entry of a spelling comes first, when Wiktionary has several for it and
+# the frequency list cannot tell them apart: the list counts тут, not тут "here"
+# and тут "mulberry". Applied whenever nebokrai.db is built (import_wiktionary.py,
+# put_first()).
+#
+# One line per spelling, four columns separated by tabs:
+#   word      the spelling without stress marks
+#   pos       the part of speech of the entry to put first (noun, verb, adv, ...)
+#   meaning   how one of that entry's meanings begins, enough to tell it from the others
+#   source    what the choice rests on, and when
+#
+# "UD" is how often the spelling has that part of speech in the hand-tagged
+# UD Ukrainian-IU corpus; "Tatoeba" how many translated sentences with the word
+# have that English word. The commoner meaning of the two goes first, not the
+# more basic one. Spellings where the counts were split or few were left as they
+# are (коло, захід, рація, здатися). All spellings among the first 4,000 ranks
+# with several entries were read on 2026-12-21. Lines starting with # are comments.
+як	adv	how	UD 0 noun of 546; Tatoeba "how" 1870, "yak" 0, 2026-12-21
+тут	adv	here	UD 109 of 109; Tatoeba "here" 2221, "mulberry" 0, 2026-12-21
+під	prep	under	UD 194 of 194, 2026-12-21
+о	prep	[with locative] at	UD preposition 8, the letter 0, 2026-12-21
+перед	prep	just before	UD 66 of 67; Tatoeba "before" 174, "front" 48, 2026-12-21
+ніж	conj	than	UD 67 of 74; Tatoeba "than" 802, "knife" 93, 2026-12-21
+чи	conj	or	UD conjunction 164, particle 58, 2026-12-21
+треба	adj	used to express necessity	Tatoeba "must, need" 591, "rite" 0, 2026-12-21
+гаразд	intj	okay	Tatoeba "okay" 225, "happiness" 0, 2026-12-21
+привіт	intj	hello	Tatoeba "hello" 92, "greeting" 8, 2026-12-21
+гей	intj	hey!	Tatoeba "hey" 70, "gay" 2, 2026-12-21
+досить	adv	enough	UD 24 of 24; Tatoeba "enough, quite" 233, "stop" 35, 2026-12-21
+рано	adv	early	UD 7 of 7; Tatoeba "early" 240, "morning" 29, 2026-12-21
+поза	prep	outside	UD 13 of 13; Tatoeba "outside" 10, "pose" 1, 2026-12-21
+шкода	adj	it's a pity	Tatoeba "pity, sorry" 162, "damage" 1, "rascal" 0, 2026-12-21
+важко	adj	hard, difficult	Tatoeba "hard, difficult" 259, "heavily" 0, 2026-12-21
+легко	adj	easy	Tatoeba "easy, easily" 153, "lightly" 1, 2026-12-21
+тихо	adv	quietly	UD 8 of 8, 2026-12-21
+оскільки	conj	inasmuch as	UD 30 of 31; Tatoeba "because, since" 32, 2026-12-21
+молодець	intj	well done!	Tatoeba "well done" 2, "bachelor" 0, 2026-12-21
+страх	noun	fear	Tatoeba "fear" 26, "monster" 0, 2026-12-21
+наречений	noun	groom	Tatoeba "groom, fiancé" 7, "in-law" 0, 2026-12-21
+ласка	noun	caress	by hand: the ласка of будь ласка, not the weasel, 2026-12-21
+голова	noun	head	Tatoeba "head" 36, "chairman" 2, 2026-12-21
+дружина	noun	wife	Tatoeba "wife" 235, "troop" 0, 2026-12-21
+повірити	verb	to believe	Tatoeba "believe" 167, "confide" 0, 2026-12-21
+город	noun	vegetable garden	Tatoeba "garden" 10, "town" 0, 2026-12-21
+вина	noun	guilt	Tatoeba "guilt, fault" 6, "veena" 0, 2026-12-21
+музика	noun	music	Tatoeba "music" 85, "musician" 2, 2026-12-21
+вернути	verb	to return	by hand, 2026-12-21
+вік	noun	age	Tatoeba "age" 21, "century" 2, 2026-12-21
+стан	noun	condition	Tatoeba "condition, state" 5, the others 0, 2026-12-21
+образ	noun	image	by hand: the icon is the rarer sense, 2026-12-21
+тьма	noun	darkness	by hand: "ten thousand" is a set phrase, 2026-12-21
+схід	noun	east	Tatoeba "east, sunrise" 19, "stairs" 0, 2026-12-21
+чек	noun	cheque	Tatoeba "cheque" 12, "paddy" 0, 2026-12-21
+свиня	noun	swine, pig	Tatoeba "pig" 15, "swine" 0, 2026-12-21
+бар	noun	bar (business	Tatoeba "bar, pub" 6, "pressure" 0, 2026-12-21
+стиль	noun	style	Tatoeba "style" 9, "stylus" 0, 2026-12-21
+хліб	noun	bread	Tatoeba "bread" 101, "cereal" 0, 2026-12-21
+банка	noun	jar	Tatoeba "jar" 2, "thwart" 0, 2026-12-21
+доводитися	verb	to have to	by hand, 2026-12-21
+загін	noun	unit	by hand, 2026-12-21
+німець	noun	German (male person)	by hand: Wiktionary has the dog and the car first, 2026-12-21
+файл	noun	file	Tatoeba "file" 30, "pocket" 0, 2026-12-21
+зуб	noun	tooth	Tatoeba "tooth" 23, the cog 0, 2026-12-21
+рак	noun	cancer	Tatoeba "cancer" 34, "crayfish" 0, 2026-12-21
+замок	noun	castle	Tatoeba "castle" 41, "lock" 7, 2026-12-21
+очко	noun	point	Tatoeba "point" 6, "peephole" 0, 2026-12-21

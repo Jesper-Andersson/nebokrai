@@ -985,12 +985,17 @@ const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read the Ukrainian letters, a few at a time. Start with the ones chosen, or choose other groups below.',
+		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; once you know it, it turns yellow.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
-		chosen: (n: number) => (n === 1 ? '1 letter chosen' : `${n} letters chosen`),
-		known: (n: number, total: number) => `${n} of ${total} known`,
-		start: 'Start',
+		/** Starts a round of the groups chosen. */
+		start: (n: number) => (n === 1 ? 'Practise 1 letter' : `Practise ${n} letters`),
+		/** Over the six groups, which are chosen among. */
+		choose: 'Letters to practise',
+		/** What a tile's colour and ring mean; a count follows each. */
+		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
+		/** Of a letter that is taken for a Latin one with another sound: В is v, not B. */
+		looksLike: (latin: string) => `Looks like the Latin ${latin}`,
 		kept: 'Your progress is kept in this browser.',
 		/** Then the speaker's name and the licence, as links, and `commons`. */
 		recordings: 'The letters are read by',
@@ -1044,10 +1049,7 @@ const en = {
 		canRead: 'You can now read',
 		/** Goes on to the next group of letters, named. */
 		nextLetters: (group: string) => `Next letters: ${group}`,
-		right: 'Right',
-		wrong: 'Wrong',
-		streak: 'In a row',
-		stop: 'Stop',
+		stop: 'Stop the round',
 		ask: {
 			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
@@ -2670,12 +2672,13 @@ const uk: Messages = {
 		}
 	},
 	alphabet: {
-		lead: 'Навчіться читати українські літери, по кілька за раз. Почніть з уже обраних або оберіть інші групи нижче.',
+		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; вивчена літера стає жовтою.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
-		chosen: (n) => `Обрано ${counted(n, 'літеру', 'літери', 'літер')}`,
-		known: (n, total) => `Вивчено ${n} з ${total}`,
-		start: 'Почати',
+		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,
+		choose: 'Які літери тренувати',
+		legend: { known: 'Вивчені', learning: 'Вивчаються', round: 'У цьому раунді' },
+		looksLike: (latin) => `Схожа на латинську ${latin}`,
 		kept: 'Ваш поступ зберігається в цьому браузері.',
 		recordings: 'Літери читає',
 		commons: 'на Вікісховищі',
@@ -2720,10 +2723,7 @@ const uk: Messages = {
 		count: (n, total) => `${n} з ${total}`,
 		canRead: 'Тепер ви можете прочитати',
 		nextLetters: (group) => `Далі: ${group}`,
-		right: 'Правильно',
-		wrong: 'Хибно',
-		streak: 'Поспіль',
-		stop: 'Зупинити',
+		stop: 'Зупинити раунд',
 		ask: {
 			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',

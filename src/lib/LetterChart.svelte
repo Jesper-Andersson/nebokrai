@@ -1,21 +1,21 @@
-<!-- The alphabet as the trainer (/alphabet) sets it out: six groups, each a
-     card with the group's name, what makes it a group, and its letters as
-     tiles. Pressing a card anywhere but on a letter takes the group into the
-     practice or out of it; a card that is in is tinted and ticked. A tile
-     shows the letter, its Latin and how far the learner has got with it;
-     pressed, it opens what there is to know of the letter under the tiles:
-     name, sound, a word to meet it in, and its recording.
+<!-- The alphabet as the trainer (/alphabet) sets it out: a wall chart, all 33
+     letters in their own order, then the apostrophe. A tile shows the letter,
+     its Latin and a word to meet it in, and fills with the flag's yellow as
+     the letter is learnt: pale while it is being learnt, full once it is
+     known. Pressed, it is heard, and what there is to know of it opens in the
+     chart, under the tile's own row.
 
-     The cards are kept low on purpose: on a desktop they stand in two columns
-     of three and the whole alphabet is in sight without scrolling.
-
-     The card is not itself a button (it holds buttons): the group's name is,
-     and it is stretched over the card, with the tiles lying on top of it. -->
+     Over the chart stand the six groups, as chips to practise by; the letters
+     of the groups chosen are ringed. Until 2026-12-21 each group was a card
+     holding its letters: six boxes of one weight, the letters small in them,
+     and the alphabet's own order nowhere to be seen. -->
 <script lang="ts">
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
-	import { knownAmong, stateOf, type Progress } from '#lib/alphabet/drill.ts';
-	import { GROUP_IDS, isSign, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
+	import { knownAmong, metAmong, stateOf, type Progress } from '#lib/alphabet/drill.ts';
+	import {
+		ALPHABET_LETTERS, GROUP_IDS, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair, type GroupId
+	} from '#lib/alphabet/letters.ts';
 	import { RECORDINGS } from '#lib/alphabet/recordings.ts';
 	import { letterPath } from '#lib/browse.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -29,7 +29,7 @@
 		ontoggle,
 		onplay
 	}: {
-		/** What the cards are together, for a screen reader: "The letters". */
+		/** What the tiles are together, for a screen reader: "The letters". */
 		label: string;
 		progress: Progress;
 		/** The groups being practised. The last one cannot be taken out. */
@@ -45,371 +45,369 @@
 	/** The letter whose details are open, if any. */
 	let open = $state<string | null>(null);
 	let info = $derived(open === null ? undefined : letterInfo(open));
+
+	function press(letter: string) {
+		open = open === letter ? null : letter;
+		const recording = RECORDINGS[letter];
+		if (open && recording) onplay(recording.src);
+	}
+
+	// Counted as the rest of the page counts: the apostrophe is no letter
+	const ALL = ALPHABET_LETTERS.map(({ letter }) => letter);
+	let known = $derived(knownAmong(progress, ALL));
+	let learning = $derived(metAmong(progress, ALL) - known);
+	let inRound = $derived(countLetters(lettersOf(chosen)));
 </script>
 
-<section class="groups" aria-label={label}>
-	{#each GROUP_IDS as id (id)}
-		{@const letters = lettersOf([id])}
-		{@const group = m.alphabet.group[id]}
-		{@const on = chosen.includes(id)}
-		<div class="ui-card group" class:on>
-			<h3>
-				<button
-					type="button"
-					class="pick"
-					id="group-{id}"
-					aria-pressed={on}
-					disabled={on && chosen.length === 1}
-					onclick={() => ontoggle(id, !on)}
-				>
-					{group.name}
-				</button>
-				<!-- Left out at none known: a first visit read "0 of 7 known" six times over -->
-				{#if knownAmong(progress, letters)}<span class="known">{m.alphabet.known(knownAmong(progress, letters), letters.length)}</span>{/if}
-			</h3>
-			<span class="mark" aria-hidden="true">{#if on}<Icon name="check" size={14} />{/if}</span>
-			<p class="note">{group.note}</p>
+<div class="groups">
+	<h2 id="letter-groups">{m.alphabet.choose}</h2>
+	<div class="ui-scroll-row chips" role="group" aria-labelledby="letter-groups">
+		{#each GROUP_IDS as id (id)}
+			{@const on = chosen.includes(id)}
+			<button
+				type="button"
+				class="ui-chip"
+				aria-pressed={on}
+				disabled={on && chosen.length === 1}
+				onclick={() => ontoggle(id, !on)}
+			>
+				{m.alphabet.group[id].name}
+			</button>
+		{/each}
+	</div>
+	<!-- What makes the group a group: there is room to say it of one, not of six -->
+	{#if chosen.length === 1}<p class="note">{m.alphabet.group[chosen[0]].note}</p>{/if}
+</div>
 
-			<ul class="tiles" aria-labelledby="group-{id}">
-				{#each letters as letter (letter)}
-					{@const one = letterInfo(letter)!}
-					{@const state = stateOf(progress[letter])}
-					<li>
-						<button
-							type="button"
-							class="tile"
-							data-state={state}
-							aria-expanded={open === letter}
-							aria-controls="letter-details"
-							onclick={() => (open = open === letter ? null : letter)}
-						>
-							<span class="glyph" lang="uk">{one.upper}{letter}</span>
-							<span class="latin">{one.latin || m.alphabet.sign[letter]}</span>
-							<span class="ui-sr-only">, {m.alphabet.state[state]}</span>
-						</button>
-					</li>
-				{/each}
-			</ul>
+<!-- What the yellow and the ring mean. A number only once there is one to tell -->
+<p class="legend">
+	<span><i class="swatch known"></i>{m.alphabet.legend.known}{#if known}{' '}<b>{known}</b>{/if}</span>
+	<span><i class="swatch learning"></i>{m.alphabet.legend.learning}{#if learning}{' '}<b>{learning}</b>{/if}</span>
+	<span><i class="swatch ringed"></i>{m.alphabet.legend.round} <b>{inRound}</b></span>
+</p>
 
-			{#if info && info.group === id}
-				<div class="details" id="letter-details">
-					<div class="head">
-						<span class="big" lang="uk">{pair(info.letter)}</span>
-						{#if RECORDINGS[info.letter]}
-							{@const recording = RECORDINGS[info.letter]}
-							<button type="button" class="ui-icon-btn" aria-label={m.alphabet.details.listen} title={m.alphabet.details.listen} onclick={() => onplay(recording.src)}>
-								<Icon name="speaker" />
-							</button>
-							<!-- The recording this one was cut from: its author and licence are on its Commons page -->
-							<a class="more" href={recording.page}>{m.word.recording}</a>
-						{/if}
-						<button type="button" class="ui-icon-btn close" aria-label={m.alphabet.details.close} title={m.alphabet.details.close} onclick={() => (open = null)}>
-							<Icon name="x" size={18} />
+<ul class="chart" aria-label={label}>
+	{#each LETTERS as { letter, group, upper, latin, example } (letter)}
+		{@const state = stateOf(progress[letter])}
+		{@const picked = chosen.includes(group)}
+		<li class:sign={!upper}>
+			<button
+				type="button"
+				class="tile"
+				class:picked
+				data-state={state}
+				aria-expanded={open === letter}
+				aria-controls="letter-details"
+				onclick={() => press(letter)}
+			>
+				<span class="glyph" lang="uk">{upper}{letter}</span>
+				<span class="latin" class:name={!latin}>{latin || m.alphabet.sign[letter]}</span>
+				<span class="word" lang="uk">{example}</span>
+				<span class="ui-sr-only">, {m.alphabet.state[state]}{#if picked}, {m.alphabet.legend.round}{/if}</span>
+			</button>
+		</li>
+
+		{#if info && open === letter}
+			{@const recording = RECORDINGS[letter]}
+			<li class="ui-card details" id="letter-details">
+				<div class="head">
+					<span class="big" lang="uk">{pair(letter)}</span>
+					{#if recording}
+						<button type="button" class="ui-icon-btn play" aria-label={m.alphabet.details.listen} title={m.alphabet.details.listen} onclick={() => onplay(recording.src)}>
+							<Icon name="speaker" />
 						</button>
-					</div>
-					<dl>
-						{#if info.latin}
-							<div><dt>{m.alphabet.details.latin}</dt><dd class="strong">{info.latin}</dd></div>
-						{/if}
-						<div><dt>{m.alphabet.details.name}</dt><dd lang="uk">{info.name}</dd></div>
-						<div>
-							<dt>{m.alphabet.details.sound}</dt>
-							<dd>
-								{#if info.ipa}<span class="ipa">/{info.ipa}/</span>{/if}
-								<!-- English only, as the dictionary's meanings are -->
-								<span lang="en">{info.hint}</span>
-							</dd>
-						</div>
-						<div>
-							<dt>{m.alphabet.details.example}</dt>
-							<dd>
-								<Headword text={info.example} size="sm" href={wordPath(info.example)} />
-								<span class="muted" lang="en">{info.meaning}</span>
-								{#if !isSign(info.letter)}
-									<a class="more" href={letterPath(info.letter)}>{m.alphabet.details.words(info.upper)}</a>
-								{/if}
-							</dd>
-						</div>
-					</dl>
+					{/if}
 				</div>
-			{/if}
-		</div>
+				<dl>
+					{#if latin}
+						<div>
+							<dt>{m.alphabet.details.latin}</dt>
+							<dd><b>{latin}</b>{#if LOOKS_LIKE[letter]}<span>{m.alphabet.looksLike(LOOKS_LIKE[letter])}</span>{/if}</dd>
+						</div>
+					{/if}
+					<div><dt>{m.alphabet.details.name}</dt><dd lang="uk">{info.name}</dd></div>
+					<div>
+						<dt>{m.alphabet.details.sound}</dt>
+						<dd>
+							{#if info.ipa}<span class="ipa">/{info.ipa}/</span>{/if}
+							<!-- English only, as the dictionary's meanings are -->
+							<span lang="en">{info.hint}</span>
+							<!-- The recording this one was cut from: its author and licence are on its Commons page -->
+							{#if recording}<a class="more" href={recording.page}>{m.word.recording}</a>{/if}
+						</dd>
+					</div>
+					<div>
+						<dt>{m.alphabet.details.example}</dt>
+						<dd>
+							<Headword text={example} size="sm" href={wordPath(example)} />
+							<span class="muted" lang="en">{info.meaning}</span>
+							{#if !isSign(letter)}
+								<a class="more" href={letterPath(letter)}>{m.alphabet.details.words(upper)}</a>
+							{/if}
+						</dd>
+					</div>
+				</dl>
+				<button type="button" class="ui-icon-btn close" aria-label={m.alphabet.details.close} title={m.alphabet.details.close} onclick={() => (open = null)}>
+					<Icon name="x" size={18} />
+				</button>
+			</li>
+		{/if}
 	{/each}
-</section>
+</ul>
 
 <style>
-	.groups {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.6rem;
-	}
-
-	/* On a desktop the six stand three and three, the first three down the
-	   left and the rest down the right. The page is 50rem at its widest
-	   (--page), which gives a card 23rem: the eight letters of the longest
-	   group, on one line. */
-	@media (min-width: 52rem) {
-		.groups {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			grid-template-rows: repeat(3, auto);
-			grid-auto-flow: column;
-			gap: 0.75rem;
-		}
-	}
-
-	/* A group: its name and its tick on a line, what makes it a group, then
-	   its letters. A letter's details open under them. */
-	.group {
-		position: relative;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas:
-			'name mark'
-			'note note'
-			'tiles tiles'
-			'details details';
-		align-content: start;
-		align-items: center;
-		gap: 0.15rem 0.75rem;
-		padding: 0.6rem 0.75rem 0.7rem;
-	}
-
-	/* In the practice: tinted with the flag's yellow, the logo's (--flag in app.css) */
-	.group.on {
-		border-color: var(--flag-line);
-		background: var(--flag-soft);
-	}
-
-	@media (hover: hover) {
-		.group:has(.pick:hover:not(:disabled)) {
-			border-color: var(--border-strong);
-		}
-
-		.group.on:has(.pick:hover:not(:disabled)) {
-			border-color: var(--flag-line);
-			box-shadow: 0 0 0 1px var(--flag-line);
-		}
-	}
-
-	h3 {
-		grid-area: name;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.5rem;
-		margin: 0;
-		font-family: var(--font-heading);
-		font-size: 1rem;
-		line-height: 1.25;
-	}
-
-	/* The name is the button; it reaches over the whole card, so pressing the
-	   card anywhere that is not a letter presses it */
-	.pick {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
-	}
-
-	.pick::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-	}
-
-	/* The last group in the practice stays in */
-	.pick:disabled {
-		cursor: default;
-	}
-
-	.pick:focus-visible {
-		outline: none;
-	}
-
-	.pick:focus-visible::after {
-		outline: 2px solid var(--flag-line);
-		outline-offset: 2px;
-	}
-
-	.known {
-		color: var(--muted);
-		font-family: var(--font-text);
-		font-size: var(--text-xs);
-		font-weight: 400;
-	}
-
-	/* A ring that fills and takes a tick when the group is in */
-	.mark {
-		grid-area: mark;
-		display: grid;
-		place-items: center;
-		width: 1.25rem;
-		height: 1.25rem;
-		border: 1.5px solid var(--border-strong);
-		border-radius: 50%;
-		color: var(--flag-ink);
-	}
-
-	.on .mark {
-		border-color: var(--flag-line);
-		background: var(--flag);
-	}
-
+	h2,
 	p,
 	dl,
 	dd {
 		margin: 0;
 	}
 
+	.groups {
+		display: grid;
+		/* Or the row of chips, which scrolls on a phone, would widen the page */
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+		/* What .ui-scroll-row takes back at the edges: the page's own padding on a phone */
+		--sheet-pad: 0.75rem;
+	}
+
+	h2 {
+		color: var(--on-page);
+		font-family: var(--font-text);
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.chips {
+		gap: 0.5rem;
+		padding-block: 3px; /* the focus ring, which a row that scrolls would cut */
+	}
+
+	/* The last group in the practice stays in */
+	.ui-chip:disabled {
+		cursor: default;
+	}
+
 	.note {
-		grid-area: note;
-		color: var(--muted);
-		font-size: var(--text-xs);
-		line-height: 1.35;
-	}
-
-	.on .note,
-	.on .known {
-		color: var(--ink-2);
-	}
-
-	.muted {
-		color: var(--muted);
+		color: var(--on-page);
 		font-size: var(--text-sm);
 	}
 
-	/* Over the stretched button; the room between the tiles still presses the card */
-	.tiles {
-		grid-area: tiles;
-		position: relative;
-		z-index: 1;
+	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem;
-		margin: 0.35rem 0 0;
+		gap: 0.25rem 1.1rem;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.swatch {
+		box-sizing: border-box;
+		width: 1.1rem;
+		height: 1.1rem;
+		border: 1px solid var(--flag-line);
+		border-radius: var(--radius-sm);
+	}
+
+	.swatch.known {
+		background: var(--flag);
+	}
+
+	.swatch.learning {
+		background: var(--flag-soft);
+	}
+
+	.swatch.ringed {
+		border: 3px solid var(--accent);
+		background: var(--surface);
+	}
+
+	/* As many tiles to a row as the screen and the reader's text size allow:
+	   four on a phone. `dense` is what lets the details stand right after
+	   their letter for the keyboard and a screen reader, and yet under its
+	   whole row: the letters that follow fill the row up before them. */
+	.chart {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr));
+		grid-auto-flow: row dense;
+		gap: 0.4rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
-		pointer-events: none;
 	}
 
 	.tile {
-		position: relative;
 		display: grid;
 		justify-items: center;
-		min-width: 2.5rem;
-		padding: 0.3rem 0.15rem 0.2rem;
+		align-content: center;
+		gap: 0.1rem;
+		box-sizing: border-box;
+		width: 100%;
+		height: 100%;
+		padding: 0.6rem 0.1rem 0.55rem;
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-md);
 		background: var(--surface);
 		color: var(--ink);
 		cursor: pointer;
-		pointer-events: auto;
-	}
-
-	/* Fingers need a taller target than a mouse pointer does */
-	@media (pointer: coarse) {
-		.tile {
-			padding-block: 0.5rem 0.4rem;
-		}
 	}
 
 	@media (hover: hover) {
 		.tile:hover {
-			background: var(--surface-2);
+			border-color: var(--ink-2);
 		}
 	}
 
-	/* Open: a doubled edge, which shows on a tinted card as on a plain one */
-	.tile[aria-expanded='true'] {
+	.tile[data-state='learning'] {
 		border-color: var(--flag-line);
-		box-shadow: 0 0 0 1px var(--flag-line);
+		background: var(--flag-soft);
 	}
 
-	/* How far the learner has got: no mark for a new letter, a ring for one
-	   being learnt, a full dot for one that is known */
-	.tile::after {
-		content: '';
-		position: absolute;
-		top: 0.2rem;
-		right: 0.2rem;
-		width: 0.4rem;
-		height: 0.4rem;
-		border-radius: 50%;
+	/* The flag's two colours, on the letter's sound and word too: 4.5:1 in
+	   every theme, where the dark theme's own ink would vanish on yellow */
+	.tile[data-state='known'] {
+		border-color: var(--flag-line);
+		background: var(--flag);
+		color: var(--flag-ink);
 	}
 
-	.tile[data-state='learning']::after {
-		border: 1.5px solid var(--flag-line);
+	/* In the round. Drawn inside, so that the ring moves nothing */
+	.tile.picked {
+		border-color: var(--accent);
+		box-shadow: inset 0 0 0 2px var(--accent);
 	}
 
-	.tile[data-state='known']::after {
-		background: var(--flag-line);
+	/* Its details are open: joined to them by an edge of ink */
+	.tile[aria-expanded='true'] {
+		outline: 2px solid var(--ink);
+		outline-offset: 1px;
+	}
+
+	.tile:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.glyph {
 		font-family: var(--font-headword);
-		font-size: 1.1rem;
+		font-size: 1.9rem;
 		font-weight: 800;
-		line-height: 1.2;
+		line-height: 1.15;
+		white-space: nowrap;
 	}
 
 	.latin {
-		color: var(--muted);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		line-height: 1.2;
+		font-weight: 700;
+		line-height: 1.3;
 	}
 
-	/* On a phone a group's letters still go on one line: eight of them in 21rem */
-	@media (max-width: 42rem) {
+	/* "apostrophe", in a tile made for "shch" */
+	.latin.name {
+		font-size: var(--text-xs);
+		line-height: 1.65;
+	}
+
+	.word {
+		color: var(--ink-2);
+		font-size: var(--text-xs);
+	}
+
+	.tile[data-state='known'] .word {
+		color: inherit;
+	}
+
+	/* Room for the whole alphabet at once: three rows of eleven, and the
+	   apostrophe, which is no letter, lying under the last three */
+	@media (min-width: 62rem) {
+		.chart {
+			grid-template-columns: repeat(11, minmax(0, 1fr));
+			gap: 0.5rem;
+		}
+
 		.tile {
-			min-width: 2.3rem;
-			padding-inline: 0.1rem;
+			padding-block: 0.85rem 0.75rem;
 		}
 
 		.glyph {
-			font-size: 1.05rem;
+			font-size: 2.3rem;
+		}
+
+		.sign {
+			grid-column: -4 / -1;
+		}
+
+		.sign .tile {
+			grid-auto-flow: column;
+			align-items: center;
+			justify-content: center;
+			gap: 0.75rem;
+			padding-block: 0.3rem;
+		}
+
+		.sign .glyph {
+			height: 1.6rem;
 		}
 	}
 
 	.details {
-		grid-area: details;
 		position: relative;
-		z-index: 1;
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.45rem;
-		padding: 0.6rem 0.9rem 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--surface);
+		grid-column: 1 / -1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 2rem;
+		padding: 1rem 1.25rem;
 	}
 
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 1rem;
 	}
 
 	.big {
 		font-family: var(--font-headword);
-		font-size: var(--headword-md);
+		font-size: 3.6rem;
 		font-weight: 800;
 		line-height: 1.1;
 		white-space: nowrap;
 	}
 
+	.play {
+		width: 3rem;
+		height: 3rem;
+		border: 1px solid var(--flag-line);
+		border-radius: 50%;
+		background: var(--flag);
+		color: var(--flag-ink);
+	}
+
+	@media (hover: hover) {
+		.play:hover {
+			background: color-mix(in srgb, var(--flag) 86%, var(--flag-ink));
+			color: var(--flag-ink);
+		}
+	}
+
 	.close {
-		margin-left: auto;
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
 	}
 
 	dl {
 		display: grid;
+		flex: 1 1 18rem;
 		gap: 0.25rem;
+		min-width: 0;
 	}
 
 	dl div {
@@ -419,7 +417,8 @@
 		gap: 0.75rem;
 	}
 
-	dt {
+	dt,
+	.muted {
 		color: var(--muted);
 		font-size: var(--text-sm);
 	}
@@ -431,15 +430,13 @@
 		gap: 0.15rem 0.6rem;
 	}
 
-	.strong {
-		font-weight: 700;
-	}
-
 	.ipa {
 		font-family: var(--font-ipa);
 	}
 
 	.more {
 		font-size: var(--text-sm);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 </style>

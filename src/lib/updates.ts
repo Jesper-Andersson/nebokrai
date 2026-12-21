@@ -54,6 +54,17 @@ export const UPDATES: Update[] = [
 		href: '/practice'
 	},
 	{
+		id: '2026-12-21-alphabet-chart',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Watch the alphabet fill with yellow', uk: 'Дивіться, як абетка стає жовтою' },
+		body: {
+			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; a letter turns yellow as you learn it, and practice shows it large.',
+			uk: 'Усі 33 літери тепер на одній таблиці, у своєму порядку. Натисніть літеру, щоб почути її; вивчена літера жовтіє, а у вправі її показано великою.'
+		},
+		href: '/alphabet'
+	},
+	{
 		id: '2026-12-21-start-on-search',
 		date: '2026-12-21',
 		kind: 'new',

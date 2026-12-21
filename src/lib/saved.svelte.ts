@@ -83,6 +83,12 @@ function store(key: string, value: string | null): void {
 	}
 }
 
+/** Words removed together, and what each of their lists held of them: what Undo needs. */
+export interface RemovedWords {
+	items: SavedWord[];
+	lists: WordList[];
+}
+
 export class SavedWords {
 	/** Newest first. */
 	items = $state.raw<SavedWord[]>([]);
@@ -348,6 +354,72 @@ export class SavedWords {
 		if (!this.has(word)) this.#set([...this.items, before].sort((a, b) => b.saved_at - a.saved_at));
 		this.#setLists(ids.reduce((lists, id) => withWords(lists, id, [word]), this.lists));
 		return false;
+	}
+
+	/**
+	 * Remove many words in one request, which also takes them out of their
+	 * lists. Returns what was removed, for restoreWords(), and whether the
+	 * account took it; if it refused, the words are back already.
+	 */
+	removeWords(words: string[]): { removed: RemovedWords; answer: Promise<boolean> } {
+		const gone = new Set(words);
+		const removed: RemovedWords = {
+			items: this.items.filter((i) => gone.has(i.word)),
+			lists: this.lists.flatMap((l) => {
+				const had = l.words.filter((w) => gone.has(w));
+				return had.length ? [{ ...l, words: had }] : [];
+			})
+		};
+		this.#set(this.items.filter((i) => !gone.has(i.word)));
+		this.#setLists(withoutWords(this.lists, null, words));
+		const answer = this.#sendWords(removed.items.map((i) => [i.word, null]), '/api/saved/remove', {
+			words: removed.items.map((i) => i.word)
+		}).then((ok) => {
+			if (!ok) this.#putBack(removed);
+			return ok;
+		});
+		return { removed, answer };
+	}
+
+	/**
+	 * Undo removeWords(): the words come back where they stood, with the dates
+	 * they were saved on, and into those of their lists that are still there.
+	 * False if the account refused.
+	 */
+	async restoreWords(removed: RemovedWords): Promise<boolean> {
+		const back = this.#putBack(removed);
+		const ok = await this.#sendWords(back.items.map((i) => [i.word, i]), '/api/saved/merge', {
+			words: back.items, lists: back.lists
+		});
+		if (ok) return true;
+		const words = back.items.map((i) => i.word);
+		this.#set(this.items.filter((i) => !words.includes(i.word)));
+		this.#setLists(withoutWords(this.lists, null, words));
+		return false;
+	}
+
+	/** Lay removed words back over the list as it is now. Returns those that were put back. */
+	#putBack({ items, lists }: RemovedWords): RemovedWords {
+		// One saved again in the meantime stays as it is
+		const room = Math.max(0, MAX_SAVED - this.items.length);
+		const back = items.filter((i) => !this.has(i.word)).slice(0, room);
+		const words = new Set(back.map((i) => i.word));
+		const into = lists
+			.filter((l) => this.lists.some((now) => now.id === l.id))
+			.map((l) => ({ ...l, words: l.words.filter((w) => words.has(w)) }));
+		this.#set([...this.items, ...back].sort((a, b) => b.saved_at - a.saved_at));
+		this.#setLists(into.reduce((now, l) => withWords(now, l.id, l.words), this.lists));
+		return { items: back, lists: into };
+	}
+
+	/** Send a change to many words, each laid over any list that arrives until the account answers (#sendWord). */
+	async #sendWords(changes: [word: string, item: SavedWord | null][], url: string, body: unknown): Promise<boolean> {
+		if (!changes.length) return true;
+		const marks = changes.map(([word, item]) => [word, { item }] as const);
+		for (const [word, mark] of marks) this.#pending.set(word, mark);
+		const ok = await this.#send('POST', url, body);
+		for (const [word, mark] of marks) if (this.#pending.get(word) === mark) this.#pending.delete(word);
+		return ok;
 	}
 
 	/**

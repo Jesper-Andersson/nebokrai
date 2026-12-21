@@ -286,6 +286,15 @@ export async function removeWord(db: UserDb, userId: string, word: string): Prom
 	await db.run('DELETE FROM saved_words WHERE user_id = ? AND word = ?', [userId, word]);
 }
 
+/** Remove many words at once, as removeWord() removes one. */
+export async function removeWords(db: UserDb, userId: string, words: string[]): Promise<void> {
+	if (!words.length) return;
+	// One JSON parameter for all of them: D1 binds at most 100.
+	const sent = JSON.stringify(words);
+	await db.run('DELETE FROM list_words WHERE user_id = ? AND word IN (SELECT value FROM json_each(?))', [userId, sent]);
+	await db.run('DELETE FROM saved_words WHERE user_id = ? AND word IN (SELECT value FROM json_each(?))', [userId, sent]);
+}
+
 /**
  * Add a browser's list to the account and return the whole list. A word already
  * in the account keeps its date; words beyond MAX_SAVED are left out.

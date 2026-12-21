@@ -95,16 +95,6 @@ export const UPDATES: Update[] = [
 		href: '/sources'
 	},
 	{
-		id: '2026-12-21-sentences-left-out',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'No sentences about suicide or drugs', uk: 'Без речень про самогубство й наркотики' },
-		body: {
-			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
-			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
-		}
-	},
-	{
 		id: '2026-12-21-first-day',
 		date: '2026-12-21',
 		kind: 'changed',
@@ -114,16 +104,6 @@ export const UPDATES: Update[] = [
 			uk: 'Тест на рівень можна завершити раніше, якщо слова ще незнайомі, а «Навчання» більше не вітає першого дня нулями.'
 		},
 		href: '/learn'
-	},
-	{
-		id: '2026-12-21-russian-words',
-		date: '2026-12-21',
-		kind: 'new',
-		title: { en: 'Type a Russian word to find the Ukrainian one', uk: 'Введіть російське слово й знайдіть українське' },
-		body: {
-			en: 'Some forty everyday Russian words, such as кот or пожалуйста, lead to their Ukrainian word, кіт or будь ласка, with a note that they are not Ukrainian.',
-			uk: 'Близько сорока повсякденних російських слів, як-от «кот» чи «пожалуйста», ведуть до українського відповідника, «кіт» чи «будь ласка», з приміткою, що це не українське слово.'
-		}
 	},
 	{
 		id: '2026-12-21-rude-in-search',
@@ -151,8 +131,8 @@ export const UPDATES: Update[] = [
 		kind: 'changed',
 		title: { en: 'Find кіт for “cat”, and a word by any of its forms', uk: 'Знаходьте «кіт» за словом cat, а слово — за будь-якою формою' },
 		body: {
-			en: 'A word Wiktionary gives as “male cat” or “female guest” now comes first for “cat” and “guest”, and an address such as /word/котом goes on to кіт.',
-			uk: 'Слово, яке Вікісловник подає як «male cat» чи «female guest», тепер іде першим на запит cat чи guest, а адреса на зразок /word/котом веде до слова «кіт».'
+			en: 'A word Wiktionary gives as “male cat” or “female cat” now counts as “cat”, so кіт and кішка come first, and an address such as /word/котом goes on to кіт.',
+			uk: 'Слово, яке Вікісловник подає як «male cat» чи «female cat», тепер відповідає запиту cat, тож «кіт» і «кішка» йдуть першими, а адреса на зразок /word/котом веде до слова «кіт».'
 		}
 	},
 	{

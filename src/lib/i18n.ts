@@ -588,6 +588,10 @@ const en = {
 		recording: 'Recording on Wikimedia Commons',
 		// The page of a word only VESUM knows (книжечка): what it lacks, said once above the table
 		noMeaning: 'No meaning yet. Nebokrai has not written one for this word; its forms are from VESUM, and its stress is not known yet.',
+		// Behind a button beside it: a visitor may wonder why a word is listed with nothing to say about it
+		whyNoMeaning: 'Why is there no meaning?',
+		whyNoMeaningText: 'Nebokrai knows this word from VESUM, a list of Ukrainian words with all their forms and no translations. Our meanings come from Wiktionary and from our own editing, and neither has reached this word yet. So this page can show how the word is spelled and how it changes, which lets a form you meet in a text be found, but not what it means.',
+		whyNoMeaningAdd: 'If you know what it means, you can add a meaning.',
 		// VESUM, the big list of Ukrainian words and forms that the tables of such words come from
 		vesum: 'VESUM',
 		// Before the VESUM credit on an entry of our own whose table is VESUM's
@@ -2255,6 +2259,9 @@ const uk: Messages = {
 		takes: 'вимагає',
 		recording: 'Запис на Вікісховищі',
 		noMeaning: 'Значення ще немає. Небокрай ще не написав його для цього слова; форми взято з ВЕСУМ, а наголос поки невідомий.',
+		whyNoMeaning: 'Чому немає значення?',
+		whyNoMeaningText: 'Небокрай знає це слово з ВЕСУМ — словника українських слів з усіма їхніми формами, але без перекладів. Значення ми беремо з Вікісловника й додаємо самі, і до цього слова ще не дійшли. Тому сторінка показує, як слово пишеться і як змінюється, щоб форму з тексту можна було знайти, але не що воно означає.',
+		whyNoMeaningAdd: 'Якщо ви знаєте, що воно означає, додайте значення.',
 		vesum: 'ВЕСУМ',
 		tableFrom: 'Таблиця:',
 		sayInstead: 'Кажіть натомість:',

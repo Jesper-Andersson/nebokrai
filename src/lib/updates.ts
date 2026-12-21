@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-21-why-no-meaning',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Ask why a word has no meaning', uk: 'Дізнайтеся, чому слово не має значення' },
+		body: {
+			en: 'The page of a word listed with its forms but no meaning has a button that says where the word comes from and why its meaning is not written yet.',
+			uk: 'На сторінці слова, яке подано з формами, але без значення, є кнопка, що пояснює, звідки це слово взято й чому його значення ще не написано.'
+		}
+	},
+	{
 		id: '2026-12-20-round-kept',
 		date: '2026-12-20',
 		kind: 'changed',

@@ -53,6 +53,16 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-sentences-left-out',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'No sentences about suicide or drugs', uk: 'Без речень про самогубство й наркотики' },
+		body: {
+			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
+			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
+		}
+	},
+	{
 		id: '2026-12-21-first-day',
 		date: '2026-12-21',
 		kind: 'changed',

@@ -191,6 +191,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: 'Used in an A2 example: {Між друзями немає таємниць}.',
 		sources: [SOURCES['ul-gen'], SOURCES['wikt-nemaie']],
 		title: 'What is not there: немає',
+		titleUk: 'Чого немає: родовий',
 		pattern: 'немає + genitive',
 		example: '{немає час[у]}',
 		lead: 'To say that something is not there, or that you have none, use немає with the genitive case: {Тут немає вод[и]}, {У мене немає брат[а]}. With є (there is) the noun stays as the dictionary has it: {У мене є брат}.',

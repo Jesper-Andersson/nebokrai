@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import {
 	ALPHABET, COMMON_WORDS, OTHER, WORDS_PER_PAGE,
-	commonKin, commonPath, commonWords, guideWords, kinByLook, letterOf, letterPath, listGloss, sortWords, wordsUnder
+	commonKin, commonPath, commonWords, guideWords, kinByLook, letterOf, letterPath, listGloss, sayingWords, sortWords, wordsUnder
 } from '../src/lib/browse.ts';
 import { openLocal } from './local-db.ts';
 
@@ -163,4 +163,13 @@ test('the common words that are one word to a learner, or nearly', { skip }, asy
 	assert.ok(minor.has('із') && !minor.has('з'));
 	// Every link points both ways
 	for (const [word, others] of kin) for (const other of others) assert.ok(kin.get(other)?.includes(word), `${word} ${other}`);
+});
+
+test('words to say lead with the meaning said to someone', { skip }, async () => {
+	const words = await sayingWords(openLocal('nebokrai.db'), ['так', 'привіт', 'дякую', 'немаєтакогослова']);
+	assert.deepEqual(words.map((w) => w.word), ['так', 'привіт', 'дякую']);
+	// так is an adverb first by rank, "so, thus"; to a beginner it is "yes"
+	assert.match(words[0].gloss, /^yes; /);
+	assert.equal(words[0].pos[0], 'intj');
+	assert.match(words[1].gloss, /^hello/);
 });

@@ -1,11 +1,12 @@
 <!-- "Words to start with", under the word of the day on the search page: the
      first of the words a beginner meets first (decks.ts FIRST_TO_SAY), each
-     with its stress, part of speech and first meaning, and the way on to the
-     thousand commonest (user, 2026-12-21).
+     with its stress, parts of speech and meanings, the one said to someone
+     first (browse.ts sayingWords), and the way on to the thousand commonest
+     (user, 2026-12-21).
 
-       Words to start with ─────────────── The 1,000 commonest →
-       приві́т  interjection  hello          ні     particle   no
-       дя́кую   interjection  thank you      добре  adverb     well, fine
+       Words to start with                         The 1,000 commonest →
+       приві́т  interjection, noun  hello; greeting   до́бре  …  OK, all right; well
+       дя́кую   interjection        thank you         …
        …
 
      For every visitor, newcomer or not, and as /common-words writes its rows:

@@ -1,4 +1,4 @@
-import { commonWords, type CommonWord } from '#lib/browse.ts';
+import { sayingWords, type CommonWord } from '#lib/browse.ts';
 import { FIRST_TO_SAY } from '#lib/review/decks.ts';
 import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
@@ -32,14 +32,14 @@ const FIRST_WORDS = 8;
 /**
  * The first of the words a beginner meets first (decks.ts FIRST_TO_SAY:
  * привіт, дякую, так, ні…), as /common-words lists them: the stressed
- * headword, its parts of speech and its first meaning. The same for everyone,
- * so kept in Cloudflare's cache like that page's list.
+ * headword, its parts of speech and its meanings, the one said to someone
+ * first (browse.ts sayingWords: так is "yes; so, thus"). The same for
+ * everyone, so kept in Cloudflare's cache like that page's list.
  */
 async function firstWords(origin: string): Promise<CommonWord[]> {
 	try {
 		return await cachedJson(`${origin}/cache/first-words`, async () => {
-			const common = new Map((await commonWords((await getDatabases()).db)).map((entry) => [entry.word, entry]));
-			return FIRST_TO_SAY.flatMap((word) => common.get(word) ?? []).slice(0, FIRST_WORDS);
+			return (await sayingWords((await getDatabases()).db, FIRST_TO_SAY)).slice(0, FIRST_WORDS);
 		});
 	} catch {
 		// As for the day's word: the page opens without them

@@ -4,9 +4,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span } from '../src/lib/review/cards.ts';
 import {
-	DEFAULT_SETTINGS, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
+	ASK_AFTER, KIN_APART, KIN_DAYS, NEW_HOLD, ROUND, answersLeft, mergeCards, nextUp, parseCards, plan, roundResult, span, type Related
+} from '../src/lib/review/cards.ts';
+import {
+	DEFAULT_SETTINGS, FIRST_TO_SAY, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
 	withStartDeck, wordsOfDeck
 } from '../src/lib/review/decks.ts';
 import {
@@ -413,4 +415,83 @@ test('"Learn new words" switches on the deck the start is in, so that there are 
 		{ decks: ['common-1000'], paused: ['saved'] });
 	// Past the last deck there is none to switch on
 	assert.equal(withStartDeck(none, 2001), null);
+});
+
+/** люди and людина, вже and уже: kin both ways, and уже the minor spelling. */
+const related: Related = {
+	kin: new Map([['люди', ['людина']], ['людина', ['люди']], ['вже', ['уже']], ['уже', ['вже']]]),
+	minor: new Set(['уже'])
+};
+
+test('a new word waits while its kin settles, and the next word takes its place', () => {
+	const deck = ['людина', 'люди', 'вода', 'уже', 'хліб'];
+	// Not two of one word on one day, and never the minor spelling
+	assert.deepEqual(plan(new Map(), deck, 3, T0, deck, true, related).fresh, ['людина', 'вода', 'хліб']);
+	// Begun yesterday and still being learnt, or answered but begun under KIN_DAYS ago: still waits
+	const learning = { ...newCard('людина', T0 - DAY), state: 1 as const };
+	assert.deepEqual(plan(byWord([learning]), deck, 1, T0, deck, true, related).fresh, ['вода']);
+	const young = reviewed('людина', [GOOD, GOOD], T0 - (KIN_DAYS - 1) * DAY);
+	assert.equal(young.state, REVIEW);
+	assert.deepEqual(plan(byWord([young]), deck, 1, T0, deck, true, related).fresh, ['вода']);
+	// Once it has settled, its kin comes in its deck place
+	const settled = reviewed('людина', [GOOD, GOOD], T0 - KIN_DAYS * DAY);
+	assert.deepEqual(plan(byWord([settled]), deck, 1, T0, deck, true, related).fresh, ['люди']);
+	// Without the links, the deck order alone
+	assert.deepEqual(plan(new Map(), deck, 2, T0).fresh, ['людина', 'люди']);
+	// A card already begun for a minor spelling is still reviewed
+	const old = { ...reviewed('уже', [GOOD, GOOD], T0 - 30 * DAY), due: T0 - DAY };
+	assert.deepEqual(plan(byWord([old]), deck, 0, T0, deck, true, related).due.map((c) => c.word), ['уже']);
+});
+
+test('a review does not follow its kin, when another is there to come between', () => {
+	const due = [reviewed('люди', [GOOD, GOOD]), reviewed('вода', [GOOD, GOOD])].map((c) => ({ ...c, due: T0 - DAY }));
+	const today = { learning: [], due, fresh: [] };
+	assert.equal(nextUp(today, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { recent: ['хліб'], kin: related.kin })?.word, 'люди');
+	// The only card left comes all the same
+	assert.equal(nextUp({ ...today, due: due.slice(0, 1) }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
+});
+
+test('kin stay half a round apart, not one card', () => {
+	const due = [reviewed('люди', [GOOD, GOOD]), reviewed('вода', [GOOD, GOOD])].map((c) => ({ ...c, due: T0 - DAY }));
+	const today = { learning: [], due, fresh: [] };
+	const since = (n: number) => ['людина', ...Array.from({ length: n }, (_, i) => `слово${i}`)];
+	// One card between them was a pair still: вирішувати, another word, вирішити
+	assert.equal(nextUp(today, T0, { recent: since(1), kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { recent: since(KIN_APART - 1), kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(today, T0, { recent: since(KIN_APART), kin: related.kin })?.word, 'люди');
+	// A new word waits for its kin's review to pass as well, while another new word is there
+	const fresh = { learning: [], due: [], fresh: ['люди', 'вода'] };
+	assert.equal(nextUp(fresh, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp({ ...fresh, fresh: ['люди'] }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
+	// A new word looked at and waiting to be asked: its kin's review waits too,
+	// and it is not asked straight after its kin
+	const met = new Map([['люди', 3]]);
+	const held = { learning: [], due: [...due].reverse().map((c) => ({ ...c, word: c.word === 'люди' ? 'людина' : c.word })), fresh: ['люди'] };
+	assert.deepEqual(held.due.map((c) => c.word), ['вода', 'людина']);
+	assert.equal(nextUp({ ...held, due: held.due.slice(1) }, T0, { met, turn: 1, kin: related.kin })?.word, 'людина'); // nothing else to show
+	assert.equal(nextUp({ ...held, due: [...held.due].reverse() }, T0, { met, turn: 1, kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(held, T0, { met, turn: 3, recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(held, T0, { met, turn: 4, recent: ['людина', 'вода'], kin: related.kin })?.word, 'люди');
+	assert.equal(nextUp({ ...held, due: [] }, T0, { met, turn: 3, recent: ['людина'], kin: related.kin })?.word, 'люди');
+	// A learning step keeps its minute: it lets one card between, and no more
+	const step = { ...reviewed('люди', [GOOD]), due: T0 - 1 };
+	const learning = { learning: [step], due: due.slice(1), fresh: [] };
+	assert.equal(nextUp(learning, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(learning, T0, { recent: ['людина', 'вода'], kin: related.kin })?.word, 'люди');
+	assert.equal(nextUp({ ...learning, due: [] }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
+});
+
+test('a beginner’s first deck opens with words to say, and holds the same words', () => {
+	const deck = ['я', 'не', 'ти', 'в', 'так', 'ні', 'дякую', 'привіт', 'що'];
+	const common = new Map([['common-500', deck]]);
+	const on = { decks: ['common-500'], paused: [] };
+	const met = newWords(on, [], [], common);
+	assert.deepEqual(met, ['привіт', 'дякую', 'так', 'ні', 'я', 'ти', 'що', 'не', 'в']);
+	assert.deepEqual([...met].sort(), [...deck].sort());
+	// Placed past the start by the test: the count's own order, from that word on
+	assert.deepEqual(newWords(on, [], [], common, 3), ['ти', 'в', 'так', 'ні', 'дякую', 'привіт', 'що']);
+	// Every word of the list is one spelling, written once
+	assert.equal(new Set(FIRST_TO_SAY).size, FIRST_TO_SAY.length);
+	assert.ok(FIRST_TO_SAY.every((word) => /^[а-яіїєґ']+$/.test(word)));
 });

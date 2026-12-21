@@ -336,7 +336,7 @@
 						>{#if result.outcome === 'missed' && ending.ending}{@const word = cut(parts.word, ending.letters)}{word.stem}<span
 								class="end">{word.ending}</span
 							>{:else}{parts.word}{/if}</b
-					>{:else if choice}<span class="blank" style:--letters={gap.length} aria-label={m.practice.yourAnswer}></span
+					>{:else if choice}<span class="blank" style:--letters={gap.length}><span class="ui-sr-only" lang={settings.lang}>{m.practice.yourAnswer}</span></span
 					>{:else}<input
 						bind:this={field}
 						bind:value={typed}
@@ -421,6 +421,7 @@
 						data-is={result ? (plain(option) === right ? 'right' : option === result.given ? 'wrong' : undefined) : undefined}
 						disabled={result !== null}
 						onclick={() => choose(option)}
+						{@attach i === 0 && !result && focus}
 					>
 						<kbd class="ui-kbd">{i + 1}</kbd>
 						<span><Stressed text={asInGap(gap, option)} /></span>

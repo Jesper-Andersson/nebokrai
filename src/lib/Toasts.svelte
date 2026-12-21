@@ -15,7 +15,9 @@
 
 <div {...toaster.root} class="toasts" class:above-radio={settings.radio === 'on'}>
 	{#each toaster.toasts as toast (toast.id)}
-		<div {...toast.content} class="toast">
+		<!-- Held open while the keyboard is on it, as it is under a pointer:
+		     the message used to go with the focus still on its Undo -->
+		<div {...toast.content} class="toast" onfocusin={() => toast.pause()} onfocusout={() => toast.resume()}>
 			<p>
 				<span {...toast.title}>
 					{toast.data.title}

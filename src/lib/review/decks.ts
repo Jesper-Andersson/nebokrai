@@ -71,12 +71,36 @@ export function reviewWords(
 }
 
 /**
+ * The words a beginner meets first, ahead of the count: a greeting, thanks,
+ * yes and no, then people and things to point at. By frequency alone the
+ * first ten cards were я, не, ти, в, це, ми, бути, що, ви, він: nothing to
+ * say to anyone that evening, and в with a definition of two cases (seen by
+ * a reader of eleven, 2026-12). Twenty words, two days at ten a day; all are
+ * among the 500 commonest, so the deck holds the same words as before and
+ * only its opening changes. A word the deck does not have is passed over.
+ */
+export const FIRST_TO_SAY: readonly string[] = [
+	'привіт', 'дякую', 'так', 'ні', 'добре', 'вибачте', 'я', 'ти', 'мама', 'тато',
+	'друг', 'день', 'ніч', 'вода', 'дім', "ім'я", 'як', 'де', 'хто', 'що'
+];
+
+/** `words` with those of FIRST_TO_SAY it holds moved to the front, in that list's order. */
+function sayableFirst(words: string[]): string[] {
+	const has = new Set(words);
+	const first = FIRST_TO_SAY.filter((word) => has.has(word));
+	if (!first.length) return words;
+	const moved = new Set(first);
+	return [...first, ...words.filter((word) => !moved.has(word))];
+}
+
+/**
  * The words new cards come from, in the order they are met: the decks ticked
  * and not paused. `start` is where the common words begin, from the placement
  * test (review/progress.ts startOf): with 1,001 the first two decks give no
  * new words, and the third starts at its first word. Saved words are never
  * skipped, and nor is a review: a card begun before the test keeps coming
- * (reviewWords).
+ * (reviewWords). The first deck of common words, met from its start, opens
+ * with FIRST_TO_SAY; someone the test placed further on has those already.
  */
 export function newWords(
 	settings: DeckSettings, saved: string[], lists: Pick<WordList, 'id' | 'words'>[], common: ReadonlyMap<string, string[]>,
@@ -86,7 +110,8 @@ export function newWords(
 		.flatMap((deck) => {
 			const words = wordsOfDeck(deck, saved, lists, common);
 			const range = COMMON_DECKS.find((d) => d.id === deck);
-			return range && start > range.from ? words.slice(start - range.from) : words;
+			if (range && start > range.from) return words.slice(start - range.from);
+			return range?.from === 1 ? sayableFirst(words) : words;
 		});
 }
 

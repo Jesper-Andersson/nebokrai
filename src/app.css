@@ -388,7 +388,9 @@ b[lang='uk'] {
 /* Sepia: between the two, like the yellowed page of an old dictionary, with
    brown ink. Cards are a shade lighter than the page and never white, which
    is what takes the glare off. Text colours keep 4.5:1 on the page colour,
-   so they are darker than their light-theme counterparts. */
+   so they are darker than their light-theme counterparts; --muted keeps it
+   on --surface-2 too, where the examples of the grammar page and the
+   segmented controls stand (it was #655740, 4.3:1 there). */
 :root[data-theme='sepia'] {
 	--bg: #e3d5b8;
 	--surface: #ecdfc6;
@@ -399,7 +401,7 @@ b[lang='uk'] {
 	--border-field: #7f6c47;
 	--ink: #3b2f20;
 	--ink-2: #54452f;
-	--muted: #655740;
+	--muted: #62533c;
 	--faint: #6b5c44;
 	--accent: #2b4a7a;
 	--accent-ink: #ffffff;
@@ -1473,5 +1475,51 @@ select {
 @keyframes ui-fade {
 	from {
 		opacity: 0;
+	}
+}
+
+/* Windows' high-contrast colours ("forced colours"). The browser then paints
+   every background in the system's own page colour, and what was said by a
+   fill alone is no longer said: a switch that was on, the chosen half of a
+   segmented control, a pressed chip and a ticked deck all looked the same as
+   their opposites (seen 2026-12, on the settings menu and the flashcards
+   page). Here each takes the system's own colours for a thing selected,
+   which the reader chose to be able to see. */
+@media (forced-colors: active) {
+	.ui-switch,
+	.ui-switch-thumb,
+	.ui-segment[data-state='checked'],
+	.ui-chip[aria-pressed='true'],
+	.ui-btn[aria-pressed='true'],
+	.ui-icon-btn[aria-pressed='true'] {
+		forced-color-adjust: none;
+	}
+
+	.ui-switch {
+		border-color: ButtonText;
+		background: Canvas;
+	}
+
+	.ui-switch-thumb {
+		background: ButtonText;
+	}
+
+	.ui-switch[data-state='checked'] {
+		border-color: Highlight;
+		background: Highlight;
+	}
+
+	.ui-switch-thumb[data-state='checked'] {
+		background: HighlightText;
+	}
+
+	.ui-segment[data-state='checked'],
+	.ui-chip[aria-pressed='true'],
+	.ui-btn[aria-pressed='true'],
+	.ui-icon-btn[aria-pressed='true'] {
+		border-color: Highlight;
+		background: Highlight;
+		box-shadow: none;
+		color: HighlightText;
 	}
 }

@@ -234,9 +234,13 @@
 			<i style:width="{progress * 100}%"></i>
 		</div>
 		<p class="muted count">{m.placement.wordCount(at + 1, words.length)}</p>
-		<p class="word" lang="uk">{words[at]}</p>
+		<!-- Read out as it changes: until 2026-12 the eighty words went by in
+		     silence for a screen reader, and Start left the focus on nothing.
+		     The paragraph stays in the page from word to word, so each new word
+		     is said; the first answer takes the focus Start had. -->
+		<p class="word" lang="uk" aria-live="polite" aria-atomic="true">{words[at]}</p>
 		<div class="answers">
-			<button type="button" class="ui-btn ui-btn-primary" onclick={() => sayWord(true)}>
+			<button type="button" class="ui-btn ui-btn-primary" onclick={() => sayWord(true)} {@attach (node) => node.focus({ preventScroll: true })}>
 				{m.placement.know} <kbd class="ui-kbd">J</kbd>
 			</button>
 			<button type="button" class="ui-btn" onclick={() => sayWord(false)}>

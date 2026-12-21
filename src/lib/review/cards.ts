@@ -80,6 +80,32 @@ export function span(ms: number): { n: number; unit: 'min' | 'h' | 'd' | 'mo' | 
 	return { n: Math.round(days / 36.5) / 10, unit: 'y' };
 }
 
+/**
+ * Common words a learner takes for one: люди and людина, вже and уже, її and
+ * вона, вирішувати and вирішити (browse.ts commonKin). Met one after the other they are confused with
+ * each other ("interference", the first enemy in SuperMemo's rules of
+ * learning, and the reason Anki keeps a note's sibling cards a day apart), so
+ * the second is begun once the first has had time to settle, and two such
+ * cards are shown KIN_APART cards apart where the day's cards allow it.
+ */
+export interface Related {
+	/** Each word's kin, both ways. */
+	kin: ReadonlyMap<string, readonly string[]>;
+	/** Words not begun as new at all, for their commoner spelling is taught: уже beside вже. */
+	minor: ReadonlySet<string>;
+}
+
+/** How many days after a word is begun its kin waits, if it is not still on its learning steps. */
+export const KIN_DAYS = 3;
+
+/**
+ * How many cards pass before the kin of a card comes up. One card between
+ * them, as it was until 2026-12-20, still read as a pair: вирішувати, one
+ * other word, вирішити, and the second was answered from the first. Half a
+ * round of 20 is far enough for the first to have left the mind.
+ */
+export const KIN_APART = 10;
+
 /** What there is to review today. */
 export interface Plan {
 	/** Cards on a learning step, soonest first. They come back within minutes. */
@@ -106,10 +132,15 @@ export interface Plan {
  * whether it waits another day or not. Only the order is chosen here: no
  * card's memory or due date changes. `holdNew` off gives new words however
  * many cards are due, for a visitor who asks for them.
+ *
+ * `related` holds back a new word whose kin was begun less than KIN_DAYS ago,
+ * is still being learnt, or is among today's new words; the next word in the
+ * deck takes its place, and it comes on a later day. A minor spelling is never
+ * begun.
  */
 export function plan(
 	cards: ReadonlyMap<string, ReviewCard>, words: string[], newPerDay: number, now: number, newFrom: string[] = words,
-	holdNew = true
+	holdNew = true, related?: Related
 ): Plan {
 	const today = dayNumber(now);
 	const learning: ReviewCard[] = [];
@@ -127,7 +158,18 @@ export function plan(
 	const byDue = (a: ReviewCard, b: ReviewCard) => a.due - b.due;
 	// Worked out once for each card: a sort would ask for it many times over
 	const recall = new Map(due.map((card) => [card, retrievability(card, now)]));
-	const fresh = unseen.slice(0, Math.max(0, newPerDay - metToday));
+	const room = Math.max(0, newPerDay - metToday);
+	const fresh: string[] = [];
+	const settling = (word: string) => {
+		if (fresh.includes(word)) return true;
+		const card = cards.get(word);
+		return !!card && (card.state !== REVIEW || today - dayNumber(card.added_at) < KIN_DAYS);
+	};
+	for (const word of unseen) {
+		if (fresh.length >= room) break;
+		if (related?.minor.has(word) || related?.kin.get(word)?.some(settling)) continue;
+		fresh.push(word);
+	}
 	const hold = holdNew && due.length > NEW_HOLD;
 	return {
 		learning: learning.sort(byDue),
@@ -151,14 +193,35 @@ export function plan(
  */
 export function nextUp(
 	{ learning, due, fresh }: Pick<Plan, 'learning' | 'due' | 'fresh'>, now: number,
-	{ newFirst = false, met = new Map(), turn = 0 }: { newFirst?: boolean; met?: ReadonlyMap<string, number>; turn?: number } = {}
+	{ newFirst = false, met = new Map(), turn = 0, recent = [], kin }: {
+		newFirst?: boolean; met?: ReadonlyMap<string, number>; turn?: number;
+		/**
+		 * The words of the cards shown last, the latest at the end, and each
+		 * word's kin (Related). A review or a new word waits while its kin is
+		 * among the last KIN_APART; a learning step, which has its minute to
+		 * keep, waits only for the card after its kin.
+		 */
+		recent?: readonly string[]; kin?: Related['kin'];
+	} = {}
 ): ReviewCard | null {
-	if (learning.length && learning[0].due <= now) return learning[0];
+	const last = recent.at(-1);
+	// A new word looked at and not yet asked is in mind as much as a card just
+	// shown: відчути was met, відчувати came up for review, and відчути was
+	// asked straight after it (a visitor's cards, 2026-12-21).
+	const near = new Set([...recent.slice(-KIN_APART), ...met.keys()].flatMap((word) => kin?.get(word) ?? []));
+	const follows = (word: string) => !!last && !!kin?.get(last)?.includes(word);
+	const ready = learning.filter((card) => card.due <= now);
+	// With every ready step the kin of the card just shown, another card goes
+	// between; if there is none, the last line shows the step all the same.
+	const step = ready.find((card) => !follows(card.word));
+	if (step) return step;
 	const waiting = fresh.filter((word) => met.has(word)).sort((a, b) => met.get(a)! - met.get(b)!);
-	if (waiting.length && met.get(waiting[0])! <= turn) return newCard(waiting[0], now);
-	const unmet = fresh.find((word) => !met.has(word));
+	// Asked a card later than its turn, if the card before it was its kin
+	const asked = waiting.find((word) => met.get(word)! <= turn && !follows(word));
+	if (asked !== undefined) return newCard(asked, now);
+	const unmet = fresh.find((word) => !met.has(word) && !near.has(word)) ?? fresh.find((word) => !met.has(word));
 	if (newFirst && unmet !== undefined) return newCard(unmet, now);
-	if (due.length) return due[0];
+	if (due.length) return due.find((card) => !near.has(card.word)) ?? due[0];
 	const next = unmet ?? waiting[0];
 	if (next !== undefined) return newCard(next, now);
 	return learning[0] ?? null;

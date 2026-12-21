@@ -10,6 +10,7 @@
      the grammar line, a band saying there is no meaning yet, and the table
      at full width (option A, 2026-11-18). -->
 <script lang="ts">
+	import { withoutTree } from '#lib/etymology.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { mergeProps } from 'bits-ui';
 	import AddWord from '#lib/AddWord.svelte';
@@ -154,6 +155,8 @@
 	let wide = $derived(data.entries.some(hasSide) || data.vesum.some((w) => w.forms.length > 0));
 	const VESUM_LICENCE = 'https://creativecommons.org/licenses/by-nc-sa/4.0/';
 	const VESUM_SITE = 'https://vesum.nlp.net.ua/';
+	/** Which word of the page has its "why is there no meaning" open, by its place. */
+	let whyOpen = $state<number | null>(null);
 	// A distorted word (таможня) gets no "Add a meaning": it should not get an entry.
 	const askable = (w: VesumWord) => w.kind !== 'distorted' && canAddWord(w.word);
 
@@ -446,10 +449,10 @@
 							<details class="etymology">
 								<summary>
 									<h2 class="ui-label">{m.word.etymology}</h2>
-									<span class="hint">{etymologyHint(entry.etymology)}</span>
+									<span class="hint">{etymologyHint(withoutTree(entry.etymology))}</span>
 									<span class="chevron"><Icon name="chevron-right" size={16} /></span>
 								</summary>
-								<p>{entry.etymology}</p>
+								<p>{withoutTree(entry.etymology)}</p>
 							</details>
 						{/if}
 					</div>
@@ -503,6 +506,23 @@
 					{/if}
 				</p>
 				{#if askable(word)}<AddWord word={word.word} label={m.addWord.addMeaning} />{/if}
+				<!-- A word listed with nothing said of it looks like a fault. The
+				     reason is a paragraph, so it waits behind a button -->
+				{#if !word.kind}
+					<button
+						type="button"
+						class="ui-chip why"
+						aria-expanded={whyOpen === i}
+						aria-controls="why-no-meaning-{i}"
+						onclick={() => (whyOpen = whyOpen === i ? null : i)}
+					>
+						{m.word.whyNoMeaning}
+					</button>
+					<p class="why-text" id="why-no-meaning-{i}" hidden={whyOpen !== i}>
+						{m.word.whyNoMeaningText}
+						{#if askable(word)}{m.word.whyNoMeaningAdd}{/if}
+					</p>
+				{/if}
 			</div>
 
 			{#if tables.length || other.length}
@@ -950,6 +970,16 @@
 
 	/* A word only VESUM knows: what it lacks, once, quietly, between the
 	   grammar line and the table (option A, 2026-11-18) */
+	/* The whole width of the band, under what is beside the button */
+	.why-text {
+		flex: 0 0 100%;
+		box-sizing: border-box;
+		/* A line of its own, and no longer than reads well */
+		padding-right: max(0px, calc(100% - 44rem));
+		margin: 0;
+		line-height: 1.5;
+	}
+
 	.band {
 		display: flex;
 		flex-wrap: wrap;

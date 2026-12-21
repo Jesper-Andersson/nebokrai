@@ -296,7 +296,7 @@ def edits_apart(a, b):
 def is_form_of(entry):
     """True for pages that only say 'genitive singular of X'."""
     senses = entry.get("senses") or []
-    return bool(senses) and all("form_of" in s or "alt_of" in s for s in senses)
+    return bool(senses) and all("form_of" in s or "alt_of" in s or names_a_cell(s) for s in senses)
 
 
 # Tags that say a "form of" page names one cell of another word's table:
@@ -306,6 +306,33 @@ INFLECTION_TAGS = {"nominative", "genitive", "dative", "accusative", "instrument
                    "singular", "plural", "first-person", "second-person", "third-person",
                    "present", "past", "future", "imperative", "infinitive", "participle", "adverbial",
                    "short-form"}  # not "impersonal": немає is impersonal and no cell of a table
+
+
+# Words of such a gloss that are no tag of ours: "neuter nominative/ac/vocative
+# singular", "first-person plural synthetic future indicative imperfective".
+CELL_WORDS = INFLECTION_TAGS | {"ac", "masculine", "feminine", "neuter", "animate", "inanimate", "synthetic",
+                                "indicative", "imperfective", "perfective", "short"}
+CELL_GLOSS = re.compile(r"([a-z/ -]+) of [Ѐ-ӿ́'ʼ’ -]+(?: (?:m|f|n|pl|pf|impf))*(?: \([^()]*\))?")
+
+
+def names_a_cell(sense):
+    """True for a meaning that names one cell of another word's table where
+    Wiktionary's extract did not mark it "form_of".
+
+    The extract misses a gloss with a slash in it or a term it does not know:
+    "genitive/vocative singular of шлях", "short infinitive of мити", "first-
+    person plural synthetic future indicative imperfective of робити". 471
+    such pages were kept as words (2026-12), each with that line as its only
+    meaning, and the common ones stood above the real word in a search: дуже,
+    "neuter singular of дужий", shared the top of the page with дуже, "very".
+    Their spellings are found through the word's own table all the same.
+    """
+    glosses = sense.get("glosses") or []
+    found = CELL_GLOSS.fullmatch(glosses[0]) if len(glosses) == 1 else None
+    if not found:
+        return False
+    words = set(re.split(r"[ /]", found.group(1)))
+    return words <= CELL_WORDS and bool(words & INFLECTION_TAGS)
 
 
 def is_word_like(entry):
@@ -326,9 +353,9 @@ def is_word_like(entry):
         return False
     if any(f.get("source") in ("declension", "conjugation") for f in entry.get("forms") or []):
         return True
-    if entry.get("pos") == "verb" and any("form_of" in s for s in entry.get("senses") or []):
+    if entry.get("pos") == "verb" and any("form_of" in s or names_a_cell(s) for s in entry.get("senses") or []):
         return False  # немає, an alternative form of нема, is no such stray and is kept
-    return not any(INFLECTION_TAGS & set(s.get("tags") or []) for s in entry.get("senses") or [])
+    return not any(INFLECTION_TAGS & set(s.get("tags") or []) or names_a_cell(s) for s in entry.get("senses") or [])
 
 
 # "comparative degree of вели́кий (velýkyj)": the romanisation after the word
@@ -938,6 +965,23 @@ def own_rows(word, table):
     own = {row(f) for f in table
            if plain(f.get("form", "")) == key and {"personal", "pronoun"} <= set(f.get("tags", []))}
     return [f for f in table if row(f) in own] if own else table
+
+
+def is_own_table(word, table):
+    """Whether a table of forms is the word's own: one of its forms is the word.
+
+    A whole table always holds the word itself, as the nominative or the
+    infinitive. Some Wiktionary pages call the template with another word:
+    домо́влений's page declines спрямо́ваний, рясний's черво́ний, озимина's
+    ма́ма, сода's ро́дій, and some a different spelling (бизнес declines бі́знес,
+    Прищепа Прише́па). Such a table would show and find another word's forms,
+    so the entry gets none. A bound stem keeps its own (тикати is -тика́ти), and
+    so does a table with a secondary stress (а̀втостра́да).
+    """
+    def bare(text):
+        return unicodedata.normalize("NFC", plain(text).replace("\u0300", "")).strip("-")
+    key = bare(word)
+    return any(bare(f.get("form", "")) == key for f in table)
 
 
 def form_index(db):
@@ -2150,7 +2194,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
                      "DROP TABLE IF EXISTS meta; DROP TABLE IF EXISTS entries;")
     db.executescript(SCHEMA + CLOZE_SCHEMA)
     stats = dict(lines=0, skipped_form_of=0, kept_form_of=0, entries=0, senses=0, forms=0,
-                 with_table=0, with_audio=0, with_examples=0, latin_script_skipped=0, glosses_corrected=0)
+                 with_table=0, other_words_table=0, with_audio=0, with_examples=0, latin_script_skipped=0, glosses_corrected=0)
     gloss_fixes = gloss_corrections()
     kept_kinds = collections.Counter()
     kept_links = []  # (entry id, plain spelling of the word its page points at)
@@ -2273,6 +2317,9 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
 
         table = own_rows(word, [f for f in forms if f.get("source") in ("declension", "conjugation")
                                 and not (set(f.get("tags", [])) & SKIP_FORM_TAGS)])
+        if table and not is_own_table(word, table):
+            stats["other_words_table"] += 1
+            table = []
         stats["with_table"] += bool(table)
         for f in table:
             form = unicodedata.normalize("NFC", f["form"])

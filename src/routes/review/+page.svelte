@@ -44,7 +44,8 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
-	import { ASK_AFTER, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
+	import { ROUND_KEY, roundPlace, type RoundPlace } from '#lib/review/resume.ts';
+	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -105,6 +106,8 @@
 	let leaving = $state<'left' | 'right' | null>(null);
 	/** Counts the cards shown, so that each new one comes up afresh. */
 	let shown = $state(0);
+	/** The words of the cards shown last: a card's kin is kept away from them (nextUp). No state: nothing is drawn from it. */
+	let recent: string[] = [];
 	/**
 	 * New words shown with their meaning and not yet asked, and the card (by
 	 * `shown`) to ask each on. Nothing is stored for them: a word is a card
@@ -116,6 +119,8 @@
 	/** Counts the answers "Good", each of which shows a tick; 0 shows none. */
 	let ticks = $state(0);
 	const LEAVE_MS = 260;
+	/** The most pieces the day's bar is cut into (dayPieces). */
+	const DAY_PIECES = 12;
 
 	// A screen reader is not told that a card has turned or another has come:
 	// the button pressed goes, and the focus with it. So the answers' row keeps
@@ -234,7 +239,7 @@
 	// words, whatever the day's number is. Without it the number stands again.
 	let few = $derived(Number(page.url.searchParams.get('start')) || Infinity);
 	let today = $derived(
-		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway));
+		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway, review.related));
 	let estimate = $derived(reviewEstimate(review.settings.new_per_day));
 
 	// Your pace: how often the visitor has practised lately, and where the
@@ -265,6 +270,31 @@
 	let nextRound = $derived(Math.min(left, ROUND));
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	let ready = $derived(review.ready && saved.ready);
+	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
+	let doneToday = $derived.by(() => {
+		const day = dayNumber(now);
+		let n = 0;
+		for (const word of new Set(words)) {
+			const card = review.cards.get(word);
+			if (card && card.last_review > 0 && dayNumber(card.last_review) === day) n += 1;
+		}
+		return n;
+	});
+	/** Minutes for every card still to come today, at ten seconds an answer. */
+	let dayMinutes = $derived(Math.max(1, Math.round(answersLeft(today) / 6)));
+	/**
+	 * The day in pieces of a round each, how full each is, from 0 to 1: the
+	 * rounds read as a count, and the one under way fills as it goes. Past
+	 * DAY_PIECES rounds a piece stands for more than one, or a long day's
+	 * pieces would be too thin to see on a phone.
+	 */
+	let dayPieces = $derived.by(() => {
+		const total = doneToday + left;
+		if (!total) return [];
+		const n = Math.min(DAY_PIECES, Math.ceil(total / ROUND));
+		const size = total / n;
+		return Array.from({ length: n }, (_, i) => Math.min(1, Math.max(0, (doneToday - i * size) / size)));
+	});
 	let info = $derived(current ? content.get(current.word) : undefined);
 	// An entry can give the same meaning for several senses (вони: "they" three
 	// times over): on a card it is said once.
@@ -286,6 +316,54 @@
 	// Once only: stopping the round must not start it again. The button there
 	// says "Learn 5 new words", so they come however many cards are due.
 	let begin = page.url.searchParams.has('start');
+
+	// A round left for another page, "Open in the dictionary" above all, is
+	// gone on with on coming back (review/resume.ts). It waits for the cards
+	// and the decks: until the card that was on show is among today's, or every
+	// deck has come and it is not.
+	let pending = $state.raw<RoundPlace | null>(null);
+	onMount(() => {
+		try {
+			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search);
+			if (!pending) sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked: the round starts anew, as it always did
+		}
+		// The round was begun by that address once; it is not begun a second time over itself
+		if (pending) begin = false;
+	});
+	/** The card of a word that is among today's, as it stands now. */
+	function cardToday(word: string | null): ReviewCard | null {
+		if (!word) return null;
+		return today.learning.find((card) => card.word === word) ?? today.due.find((card) => card.word === word)
+			?? (today.fresh.includes(word) ? newCard(word, now) : null);
+	}
+	$effect(() => {
+		if (!pending || started || !ready) return;
+		const place = pending;
+		const decksHere = COMMON_DECKS.every((deck) => review.common.has(deck.id));
+		if (!untrack(() => { newAnyway = place.newAnyway; return cardToday(place.word); }) && !(decksHere && left)) {
+			// Nothing of it is left once the decks are all here: the start screen stays
+			if (decksHere) pending = null;
+			return;
+		}
+		pending = null;
+		untrack(() => resume(place));
+	});
+	$effect(() => {
+		if (!started) return;
+		// Between rounds and at the day's end there is no place to keep
+		const place: RoundPlace | null = current && {
+			at: Date.now(), search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
+			word: current.word, flipped
+		};
+		try {
+			if (place) sessionStorage.setItem(ROUND_KEY, JSON.stringify(place));
+			else sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked or full: the round is not kept
+		}
+	});
 	$effect(() => {
 		if (!begin || !ready || !(left || today.held) || started) return;
 		begin = false;
@@ -350,8 +428,10 @@
 	function advance() {
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
+		if (current) recent = [...recent.slice(1 - KIN_APART), current.word];
 		current = roundOver ? null : nextUp(today, now, {
-			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1
+			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1,
+			recent, kin: review.related.kin
 		});
 		flipped = false;
 		recalled = null;
@@ -364,11 +444,36 @@
 		// Start goes, as does "Another round" at a round's end: the card's first button takes their focus
 		refocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body;
 		started = true;
+		pending = null;
 		given = [];
 		ticks = 0;
 		capped = left >= ROUND;
 		last = null;
 		advance();
+	}
+
+	/** Go on with a round left for another page, on the card it was left at if that card is still to come. */
+	function resume(place: RoundPlace) {
+		started = true;
+		given = place.given;
+		ticks = 0;
+		capped = place.capped;
+		newAnyway = place.newAnyway;
+		last = null;
+		met = new Map(place.met);
+		shown = place.shown;
+		recent = place.recent;
+		now = Date.now();
+		const card = cardToday(place.word);
+		if (!card) return advance();
+		current = card;
+		roundOver = false;
+		// A typed card is typed again: what was typed went with the page
+		flipped = place.flipped && !typingOn;
+		recalled = null;
+		recallStep = 'word';
+		leaving = null;
+		shown += 1;
 	}
 
 	/** Start with the new words that wait behind a long pile of reviews. */
@@ -379,6 +484,12 @@
 
 	function stop() {
 		started = false;
+		pending = null;
+		try {
+			sessionStorage.removeItem(ROUND_KEY);
+		} catch {
+			// storage blocked: there was nothing kept
+		}
 		newAnyway = false;
 		met = new Map();
 		changing = null;
@@ -447,9 +558,16 @@
 	// short of that it springs back. Up and down still scroll the page.
 	/** How far the card has been dragged sideways, in pixels. */
 	let drag = $state(0);
+	/** How near the drag is to answering, from 0 to 1: the card's tint and mark grow with it. */
+	let pull = $state(0);
+	/** Which way the card is going: the way it is dragged, or the way an answer sends it. */
+	const toward = $derived(leaving ?? (drag < 0 ? 'left' : drag > 0 ? 'right' : null));
 	/** When a tap last turned the card (an event's timeStamp), and how long its clicks are kept from the answer. */
 	let turnedAt = -Infinity;
 	const TURN_GUARD_MS = 400;
+
+	/** How far a card must be dragged for letting go to answer: a quarter of its width, at most 110px. */
+	const reach = (node: HTMLElement) => Math.min(110, node.offsetWidth / 4);
 
 	function swipe(node: HTMLElement) {
 		let pointer = -1;
@@ -458,12 +576,21 @@
 		let moved = false;
 		const down = (event: PointerEvent) => {
 			if (event.pointerType === 'mouse' || leaving) return;
-			// Links, the play button and the fields to type in keep their own taps.
-			if (event.target instanceof Element && event.target.closest('a, button, input')) return;
+			// The play button and the fields to type in keep their own touches. A
+			// link does not: a swipe may start on one (a form in the grammar line,
+			// "Open the word"), and a tap still opens it, since only a swipe moves.
+			// Nor does a button that opens a little card, as every word of the
+			// example is (GlossWord.svelte): it opens on the click a tap ends in.
+			const keeps = 'button:not([data-popover-trigger]), input, textarea, select, label';
+			if (event.target instanceof Element && event.target.closest(keeps)) return;
 			pointer = event.pointerId;
 			startX = event.clientX;
 			startY = event.clientY;
 			moved = false;
+			// While the finger is down the phone must not start selecting the text
+			// under it or open a link's long-press menu: either takes the touch
+			// away from the card, and the swipe ends without an answer.
+			node.dataset.touching = '';
 		};
 		const move = (event: PointerEvent) => {
 			if (event.pointerId !== pointer || !flipped) return;
@@ -475,10 +602,12 @@
 				node.setPointerCapture(pointer);
 			}
 			drag = dx;
+			pull = Math.min(1, Math.abs(dx) / reach(node));
 		};
 		const up = (event: PointerEvent) => {
 			if (event.pointerId !== pointer) return;
 			pointer = -1;
+			delete node.dataset.touching;
 			if (!moved) {
 				// A card to type is turned by its answer, not by a tap
 				if (!flipped && !typing && !meeting && Math.abs(event.clientX - startX) < 12 && Math.abs(event.clientY - startY) < 12) {
@@ -488,14 +617,19 @@
 				}
 				return;
 			}
-			const far = Math.abs(drag) > Math.min(110, node.offsetWidth / 4);
+			const far = Math.abs(drag) > reach(node);
 			const grade = drag < 0 ? AGAIN : GOOD;
 			drag = 0;
+			pull = 0;
+			// A swipe that began on a link must not open it when the finger lifts
+			turnedAt = event.timeStamp;
 			if (far) give(grade);
 		};
 		const cancel = () => {
 			pointer = -1;
 			drag = 0;
+			pull = 0;
+			delete node.dataset.touching;
 		};
 		// The tap that turns the card ends in a click, and by then the answer is
 		// under the finger: the click would open its link or a word of the
@@ -807,9 +941,14 @@
 						<div class="next">
 							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
+								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
 								<p class="muted">
-									{m.review.aboutMinutes(nextMinutes)}
-									{#if left > nextRound}· {m.review.inAll(left)}{/if}
+									{#if doneToday}
+										{m.review.doneToday(doneToday, left)} · {m.review.aboutMinutes(dayMinutes)}
+									{:else}
+										{m.review.aboutMinutes(dayMinutes)}
+										{#if left > nextRound}· {m.review.inAll(left)}{/if}
+									{/if}
 									{#if today.fresh.length}· {m.review.newAmong(today.fresh.length)}{/if}
 								</p>
 							{:else if ready && nextDue < Infinity && nextDue > now}
@@ -953,10 +1092,15 @@
 					class="ui-card card"
 					class:dragged={drag !== 0}
 					data-leaving={leaving}
-					data-toward={drag < 0 ? 'left' : drag > 0 ? 'right' : undefined}
+					data-toward={toward ?? undefined}
+					style:--pull={leaving ? 1 : pull}
 					style:transform={drag ? `translateX(${drag}px) rotate(${drag / 30}deg)` : undefined}
 					{@attach swipe}
 				>
+					{#if toward}
+						<!-- Which answer the swipe gives: a tick for Good, Again's arrow -->
+						<span class="mark" aria-hidden="true"><Icon name={toward === 'left' ? 'arrow-left' : 'check'} size={64} /></span>
+					{/if}
 					{#if meeting}<p class="ui-badge meet">{m.review.newWord}</p>{/if}
 					{#if typing && info.recall}
 						<RecallCard
@@ -974,18 +1118,25 @@
 					{:else}
 					<div class="front">
 						<Headword text={info.headword} size="lg" tag="span" />
-						{#if info.audio_url}
-							{@const url = info.audio_url}
-							<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => play(url)}>
-								<Icon name="speaker" />
-							</button>
-						{/if}
 					</div>
+					<!-- In the card's corner, not beside the word: beside it, the two were
+					     centred together and the word stood left of the card's middle -->
+					{#if info.audio_url}
+						{@const url = info.audio_url}
+						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} onclick={() => play(url)}>
+							<Icon name="speaker" />
+						</button>
+					{/if}
 					{#if flipped || meeting}
 						<div class="back">
 							<p class="grammar">
 								<Grammar pos={info.pos} tags={info.tags} inline />
-								{#if info.ipa}<span class="ipa">{info.ipa}</span>{/if}
+								<!-- As on the word's own page, by the same two settings: Latin
+								     letters unless turned off, the phonetic alphabet only when
+								     asked for. The card showed [ja] to everyone, which an
+								     English reader says as "jah" -->
+								{#if settings.roman === 'on' && info.roman}<span class="roman">{info.roman}</span>{/if}
+								{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 							</p>
 							<ol class="glosses">
 								{#each glosses as gloss, i (i)}<li>{gloss}</li>{/each}
@@ -993,7 +1144,7 @@
 							{#if info.example}
 								<p class="example">
 									<Sentence text={info.example.uk} own={new Set(info.recall?.forms ?? [plain(info.word)])} />
-									<span class="muted">{info.example.en}</span>
+									<span class="muted" lang="en">{info.example.en}</span>
 								</p>
 							{/if}
 							<a class="more" href={wordPath(info.word)}>{m.review.openWord}</a>
@@ -1027,7 +1178,7 @@
 					onclick={() => give(AGAIN)}
 					{@attach suggestion === 'again' && first}
 				>
-					<span class="when">{label(ahead.again - now)}</span>
+					<span class="when">{m.review.backIn(label(ahead.again - now))}</span>
 					<span class="what"><Icon name="arrow-left" size={16} />{m.review.again} <kbd class="ui-kbd">{keyLabel(keys.again)}</kbd></span>
 				</button>
 				<button
@@ -1037,7 +1188,7 @@
 					onclick={() => give(GOOD)}
 					{@attach suggestion === 'good' && first}
 				>
-					<span class="when">{label(ahead.good - now)}</span>
+					<span class="when">{m.review.backIn(label(ahead.good - now))}</span>
 					<span class="what">{m.review.good} <kbd class="ui-kbd">{keyLabel(keys.good)}</kbd><Icon name="arrow-right" size={16} /></span>
 				</button>
 			</div>
@@ -1078,9 +1229,9 @@
 			{/if}
 		</section>
 	{:else if roundOver}
-		{@render roundEnd(m.review.leftToday(left))}
+		{@render roundEnd(`${m.review.doneToday(doneToday, left)} · ${m.review.aboutMinutes(dayMinutes)}`)}
 	{:else}
-		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.next(label(nextDue - now)) : '')}
+		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.nextAfterRound(label(nextDue - now)) : '')}
 	{/if}
 
 	<!-- What changes on the card, said to a screen reader: the word as a card
@@ -1094,10 +1245,10 @@
 		{#key shown}
 			{#if started && current && info && !typing}
 				{#if meeting}{m.review.newWord}{': '}{/if}<span lang="uk">{plain(info.headword)}</span
-				>{#if flipped || meeting}{': '}{glosses.join('; ')}{/if}
+				>{#if flipped || meeting}{': '}<span lang="en">{glosses.join('; ')}</span>{/if}
 			{:else if started && !current}
 				{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}
-				{#if roundOver}{' '}{m.review.leftToday(left)}{/if}
+				{#if roundOver}{' '}{m.review.doneToday(doneToday, left)}.{/if}
 			{/if}
 		{/key}
 	</p>
@@ -1106,6 +1257,15 @@
 <!-- How the round went, then what is left or when the next card comes. The
      missed words open their small card here, so the round is not left for it.
      The page's live region reads out the heading and the line under it. -->
+<!-- The day so far: a piece for each round of ROUND cards, filled as it is
+     done, the one under way partly. The line under it says the same in words,
+     so the bar is not read out. -->
+{#snippet dayBar()}
+	<div class="day" aria-hidden="true">
+		{#each dayPieces as full, i (i)}<span style:--full={full}></span>{/each}
+	</div>
+{/snippet}
+
 {#snippet roundEnd(after: string)}
 	<section class="ui-card end">
 		<h2>{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}</h2>
@@ -1117,6 +1277,7 @@
 				</p>
 			</div>
 		{/if}
+		{#if dayPieces.length > 1}{@render dayBar()}{/if}
 		{#if after}<p class="muted">{after}</p>{/if}
 		<div class="answers">
 			{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
@@ -1126,6 +1287,9 @@
 					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
 				</button>
 			{:else}
+				<!-- A way on beside the way back: the round's end was the one page
+				     of the path that led nowhere but to the decks it came from -->
+				<a class="ui-btn" href="/learn">{m.nav.learn}</a>
 				<button type="button" class="ui-btn ui-btn-primary" onclick={stop} {@attach takeFocus}>{m.review.backToDecks}</button>
 			{/if}
 		</div>
@@ -1140,8 +1304,12 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Underlined: the colour alone is no sign to an eye that does not tell
+	   the blue from the grey around it */
 	.placement-note a {
 		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.page {
@@ -1371,6 +1539,22 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* The day so far (dayBar): as the bar over a round's card, a piece a round */
+	/* A width of its own: the card at a round's end centres what it holds */
+	.day {
+		display: flex;
+		width: min(100%, 22rem);
+		gap: 4px;
+		margin: 0.6rem 0 0.4rem;
+	}
+
+	.day span {
+		flex: 1;
+		height: 0.4rem;
+		border-radius: 999px;
+		background: linear-gradient(to right, var(--accent) calc(var(--full) * 100%), var(--surface-2) 0);
+	}
+
 	.options ul {
 		display: grid;
 		gap: 0.75rem;
@@ -1423,6 +1607,25 @@
 		background: var(--accent-ink);
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
 			center / contain no-repeat;
+	}
+
+	/* Windows' high-contrast colours paint over the fill that said "ticked"
+	   (app.css, at the end): the box takes the system's colours for it */
+	@media (forced-colors: active) {
+		.decks input {
+			forced-color-adjust: none;
+			border-color: ButtonText;
+			background: Canvas;
+		}
+
+		.decks input:checked {
+			border-color: Highlight;
+			background: Highlight;
+		}
+
+		.decks input:checked::after {
+			background: HighlightText;
+		}
 	}
 
 	.decks input:focus-visible {
@@ -1764,18 +1967,48 @@
 		touch-action: pan-y;
 	}
 
+	/* Its children too: the example's words ask for `user-select: text` themselves */
+	.card[data-touching],
+	.card[data-touching] :global(*) {
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+
 	.card.dragged {
 		transition: none;
 		cursor: grabbing;
 	}
 
+	/* While a swipe goes one way the card washes towards that answer, blue for
+	   Good and grey for Again, more the nearer letting go is to answering, with
+	   the answer's mark over it. --pull runs from 0 to 1. */
 	.card[data-toward='right'] {
 		border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent-soft) calc(var(--pull) * 100%), var(--panel));
 	}
 
 	.card[data-toward='left'] {
 		border-style: dashed;
 		border-color: var(--border-strong);
+		background: color-mix(in srgb, var(--muted) calc(var(--pull) * 18%), var(--panel));
+	}
+
+	.mark {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		opacity: var(--pull);
+		pointer-events: none;
+	}
+
+	.card[data-toward='right'] .mark {
+		color: var(--accent);
+	}
+
+	.card[data-toward='left'] .mark {
+		color: var(--muted);
 	}
 
 	.card[data-leaving='left'] {
@@ -1850,12 +2083,20 @@
 	}
 
 	/* The numbers stay with their lines, which are centred */
+	/* The answer itself: heavier than the example under it, which it read as one with */
 	.glosses {
 		display: grid;
 		gap: 0.25rem;
 		padding-left: 0;
 		list-style-position: inside;
 		font-size: var(--text-lg);
+		font-weight: 600;
+	}
+
+	.listen {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.5rem;
 	}
 
 	/* One meaning needs no number */
@@ -1863,13 +2104,53 @@
 		list-style: none;
 	}
 
+	/* Several meanings are a list: its numbers in a column of their own and the
+	   lines beginning together, the whole of it in the card's middle. Centred
+	   line by line, each number wandered with the length of its meaning and a
+	   meaning's second line stood under its number. */
+	.glosses:has(li + li) {
+		max-width: 100%;
+		padding-left: 1.6em;
+		list-style-position: outside;
+		text-align: left;
+	}
+
+	.glosses:has(li + li) li::marker {
+		color: var(--muted);
+		font-weight: 400;
+	}
+
+	/* A short rule over it, as the one under the word: the meaning ends here */
 	.example {
 		display: grid;
 		gap: 0.15rem;
+		justify-self: stretch;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--border);
 	}
 
+	/* An outline alone, as quiet as a button's edge: a way out of the card, not one of its answers */
 	.more {
+		padding: 0.35rem 0.9rem;
+		/* Down into the card's bottom padding, level with the speaker in the corner */
+		margin-bottom: -1.4rem;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-pill);
+		color: var(--ink);
 		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+
+	/* The card's word in its sentence: bold alone was lost among the serif's
+	   other words, and a frame round it was too loud. A thin line under it, in
+	   the red of the stress mark */
+	.example :global(b) {
+		text-decoration: underline 1px var(--stress);
+		text-underline-offset: 0.2em;
+	}
+
+	.more:hover {
+		text-decoration: underline;
 	}
 
 	/* Side by side; one under the other only when the text is made large */

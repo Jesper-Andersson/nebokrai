@@ -218,6 +218,15 @@
 	// A segment's value is one of the choices' own; alphabet.change reads it as it reads storage.
 	const set = (name: 'answer' | 'direction' | 'content') => (value: string) =>
 		alphabet.change({ [name]: value } as Partial<Options>);
+
+	// The choices are folded away until asked for; closed, their line says how they are set.
+	let optionsOpen = $state(false);
+	let setAs = $derived(
+		[
+			m.alphabet.answer[options.answer],
+			options.direction === 'read' ? m.alphabet.content[options.content] : m.alphabet.direction.write,
+			m.alphabet.soundIs[options.sound && !options.muted ? 'on' : 'off']
+		].join(' · '));
 </script>
 
 <PageMeta title="{m.pageTitle.alphabet} · Nebokrai" description={m.meta.alphabet} />
@@ -271,76 +280,100 @@
 			<span class="onward">{m.alphabet.onward} <a href="/common-words">{m.alphabet.onwardGo}</a>.</span>
 		</p>
 
-		<!-- One card for everything chosen before a round, so that the letters are on the first screen -->
-		<section class="ui-card setup" aria-busy={!alphabet.ready}>
-			<div class="choices">
-				<div class="choice">
-					<h2 class="name" id="alphabet-answer">{m.alphabet.answerLabel}</h2>
-					<RadioGroup.Root
-						class="ui-segmented"
-						orientation="horizontal"
-						aria-labelledby="alphabet-answer"
-						value={options.answer}
-						onValueChange={set('answer')}
-					>
-						<RadioGroup.Item class="ui-segment" value="choice">{m.alphabet.answer.choice}</RadioGroup.Item>
-						<RadioGroup.Item class="ui-segment" value="type">{m.alphabet.answer.type}</RadioGroup.Item>
-					</RadioGroup.Root>
-				</div>
-				<div class="choice">
-					<h2 class="name" id="alphabet-direction">{m.alphabet.directionLabel}</h2>
-					<RadioGroup.Root
-						class="ui-segmented"
-						orientation="horizontal"
-						aria-labelledby="alphabet-direction"
-						value={options.direction}
-						onValueChange={set('direction')}
-					>
-						<RadioGroup.Item class="ui-segment" value="read">{m.alphabet.direction.read}</RadioGroup.Item>
-						<RadioGroup.Item class="ui-segment" value="write">{m.alphabet.direction.write}</RadioGroup.Item>
-					</RadioGroup.Root>
-				</div>
-				{#if options.direction === 'read'}
+		<!-- Start first, under the lead: until 2026-12-18 it stood at the bottom
+		     of the card below, after three choices and the volume, and a learner
+		     on a first day had to read "Cyrillic" and "Latin" before anything
+		     could be tried. The choices as they are set suit a first round. -->
+		<div class="begin">
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready} onclick={start}>
+				{m.alphabet.start}
+			</button>
+			<span class="muted count">
+				{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
+			</span>
+		</div>
+		<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained.
+		     Beside Start, not in the fold, where it would go unread. -->
+		{#if options.direction === 'read' && options.content !== 'letters' && canRead !== null && canRead < MIN_WORDS}
+			<p class="muted" role="status">{m.alphabet.wordsTooFew(canRead)}</p>
+		{/if}
+
+		<!-- How a round is asked folds away under a line that says how it is
+		     set, as the goal does on /review: the letters are on the first screen -->
+		<section class="ui-card setup" class:open={optionsOpen} aria-busy={!alphabet.ready}>
+			<button
+				type="button"
+				class="fold"
+				aria-expanded={optionsOpen}
+				aria-controls="alphabet-options"
+				onclick={() => (optionsOpen = !optionsOpen)}
+			>
+				<span>
+					<b>{m.alphabet.options}</b>
+					<span class="muted">{setAs}</span>
+				</span>
+				<Icon name="chevron-down" size={18} />
+			</button>
+			<div class="body" id="alphabet-options">
+				<div class="choices">
 					<div class="choice">
-						<h2 class="name" id="alphabet-content">{m.alphabet.contentLabel}</h2>
+						<h2 class="name" id="alphabet-answer">{m.alphabet.answerLabel}</h2>
 						<RadioGroup.Root
 							class="ui-segmented"
 							orientation="horizontal"
-							aria-labelledby="alphabet-content"
-							value={options.content}
-							onValueChange={set('content')}
+							aria-labelledby="alphabet-answer"
+							value={options.answer}
+							onValueChange={set('answer')}
 						>
-							<RadioGroup.Item class="ui-segment" value="letters">{m.alphabet.content.letters}</RadioGroup.Item>
-							<RadioGroup.Item class="ui-segment" value="words">{m.alphabet.content.words}</RadioGroup.Item>
-							<RadioGroup.Item class="ui-segment" value="both">{m.alphabet.content.both}</RadioGroup.Item>
+							<RadioGroup.Item class="ui-segment" value="choice">{m.alphabet.answer.choice}</RadioGroup.Item>
+							<RadioGroup.Item class="ui-segment" value="type">{m.alphabet.answer.type}</RadioGroup.Item>
 						</RadioGroup.Root>
 					</div>
-				{/if}
-			</div>
-			<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained -->
-			{#if options.direction === 'read' && options.content !== 'letters' && canRead !== null && canRead < MIN_WORDS}
-				<p class="muted" role="status">{m.alphabet.wordsTooFew(canRead)}</p>
-			{/if}
+					<div class="choice">
+						<h2 class="name" id="alphabet-direction">{m.alphabet.directionLabel}</h2>
+						<RadioGroup.Root
+							class="ui-segmented"
+							orientation="horizontal"
+							aria-labelledby="alphabet-direction"
+							value={options.direction}
+							onValueChange={set('direction')}
+						>
+							<RadioGroup.Item class="ui-segment" value="read">{m.alphabet.direction.read}</RadioGroup.Item>
+							<RadioGroup.Item class="ui-segment" value="write">{m.alphabet.direction.write}</RadioGroup.Item>
+						</RadioGroup.Root>
+					</div>
+					{#if options.direction === 'read'}
+						<div class="choice">
+							<h2 class="name" id="alphabet-content">{m.alphabet.contentLabel}</h2>
+							<RadioGroup.Root
+								class="ui-segmented"
+								orientation="horizontal"
+								aria-labelledby="alphabet-content"
+								value={options.content}
+								onValueChange={set('content')}
+							>
+								<RadioGroup.Item class="ui-segment" value="letters">{m.alphabet.content.letters}</RadioGroup.Item>
+								<RadioGroup.Item class="ui-segment" value="words">{m.alphabet.content.words}</RadioGroup.Item>
+								<RadioGroup.Item class="ui-segment" value="both">{m.alphabet.content.both}</RadioGroup.Item>
+							</RadioGroup.Root>
+						</div>
+					{/if}
+				</div>
 
-			<div class="go">
-				<label class="switch">
-					<Switch.Root
-						class="ui-switch"
-						aria-labelledby="alphabet-sound"
-						checked={options.sound}
-						onCheckedChange={(sound) => alphabet.change({ sound })}
-					>
-						<Switch.Thumb class="ui-switch-thumb" />
-					</Switch.Root>
-					<span id="alphabet-sound">{m.alphabet.sound}</span>
-				</label>
-				{@render volume()}
-				<span class="muted count">
-					{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
-				</span>
-				<button type="button" class="ui-btn ui-btn-primary" disabled={!alphabet.ready} onclick={start}>
-					{m.alphabet.start}
-				</button>
+				<div class="go">
+					<label class="switch">
+						<Switch.Root
+							class="ui-switch"
+							aria-labelledby="alphabet-sound"
+							checked={options.sound}
+							onCheckedChange={(sound) => alphabet.change({ sound })}
+						>
+							<Switch.Thumb class="ui-switch-thumb" />
+						</Switch.Root>
+						<span id="alphabet-sound">{m.alphabet.sound}</span>
+					</label>
+					{@render volume()}
+				</div>
 			</div>
 		</section>
 
@@ -519,9 +552,38 @@
 		text-underline-offset: 3px;
 	}
 
+	/* The recordings' reader and licence are links: without a line under them
+	   nothing said so, since they take the colour of the words around them */
+	.muted a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
 	.muted {
 		color: var(--muted);
 		font-size: var(--text-sm);
+	}
+
+	/* Start, large enough to be the first thing seen and pressed, and beside
+	   it what a round will ask; on a phone it takes the line and the count goes under it */
+	.begin {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+	}
+
+	.start {
+		flex: 0 1 14rem;
+		justify-content: center;
+		padding: 0.7rem 2rem;
+		font-size: var(--text-lg);
+	}
+
+	@media (max-width: 30rem) {
+		.start {
+			flex-basis: 100%;
+		}
 	}
 
 	.setup,
@@ -529,6 +591,49 @@
 		display: grid;
 		gap: 0.75rem;
 		padding: 1rem 1.25rem;
+	}
+
+	/* The choices: folded under a line that says how they are set, drawn as /review's fold is */
+	.setup .body {
+		display: none;
+	}
+
+	.setup.open .body {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.fold {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+
+	.fold > span {
+		display: grid;
+		gap: 0.1rem;
+	}
+
+	.fold b {
+		font-weight: 600;
+	}
+
+	.fold :global(svg) {
+		flex: none;
+		color: var(--muted);
+		transition: transform var(--duration);
+	}
+
+	.setup.open .fold :global(svg) {
+		transform: rotate(180deg);
 	}
 
 	.end {
@@ -580,7 +685,7 @@
 		font-weight: 700;
 	}
 
-	/* The sound's switch on the left; what is chosen and Start on the right */
+	/* The sound's switch, then how loud it is */
 	.go {
 		display: flex;
 		flex-wrap: wrap;
@@ -629,9 +734,6 @@
 		opacity: 0.4;
 	}
 
-	.count {
-		margin-left: auto;
-	}
 
 	.kept {
 		color: var(--on-page);

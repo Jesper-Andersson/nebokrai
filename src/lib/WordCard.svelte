@@ -63,7 +63,11 @@
 	let vesumOnly = $derived('vesum_only' in entry && entry.vesum_only === true);
 	// Present when the query was an inflected form of this word. Empty when
 	// only VESUM knew that: it tells the word, not which of its forms.
-	let matched = $derived('matched_forms' in entry && entry.matched_forms ? groupMatched(entry.matched_forms) : null);
+	let matched = $derived(
+		'matched_forms' in entry && entry.matched_forms
+			? groupMatched(entry.matched_forms, 4, settings.lang === 'en' ? undefined : (tag) => tagLabel(m, settings.lang, tag))
+			: null
+	);
 
 	// The word that was searched for, when it led here without being one of
 	// this word's forms: a reflexive verb, a word on this word's head line, or
@@ -142,7 +146,7 @@
 			     to a line -->
 			<ol class="ui-senses">
 				{#each shown as gloss, i (i)}
-					<li>{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+					<li lang="en">{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}
@@ -152,13 +156,17 @@
 	</div>
 
 	{#if !vesumOnly}
-		<div class="freq"><FrequencyMeter rank={entry.freq_rank} /></div>
+		<!-- One group on a phone, where the two go under a long word together;
+		     on a wide screen it is no box at all and each has its place in the grid -->
+		<div class="side">
+			<div class="freq"><FrequencyMeter rank={entry.freq_rank} /></div>
 
-		<div class="actions">
-			<SaveButton word={entry.word} headword={entry.headword} size={20} />
-			<a class="ui-icon-btn" href={wordPath(entry.word)} aria-label={m.card.details} title={m.card.details}>
-				<Icon name="chevron-right" size={20} />
-			</a>
+			<div class="actions">
+				<SaveButton word={entry.word} headword={entry.headword} size={20} />
+				<a class="ui-icon-btn" href={wordPath(entry.word)} aria-label={m.card.details} title={m.card.details}>
+					<Icon name="chevron-right" size={20} />
+				</a>
+			</div>
 		</div>
 	{/if}
 
@@ -314,6 +322,10 @@
 	   right edge as the arrow above it. As wide as the longest rank (#16,580):
 	   every card's last column is then the same width, and the ranks of a list
 	   of results line up like a column of figures. */
+	.side {
+		display: contents;
+	}
+
 	.freq {
 		grid-area: freq;
 		display: flex;
@@ -369,17 +381,47 @@
 	   was cut short there: with a phone's text set larger, трáвма left room
 	   for "noun · fe" only. On a line of its own it wraps if it must. The rank
 	   (#233) is left to the word's page; the bars say enough here. The form
-	   found keeps to one line. */
-	@media (max-width: 600px) {
+	   found keeps to one line.
+
+	   In em (600px at the usual 16px), which a media query measures in the
+	   browser's own text size: with that set to 24px, the three columns stayed
+	   on an 820px tablet and the bookmark and the rank were printed over the
+	   meanings (2026-12). Such a reader now gets this layout up to 900px. */
+	@media (max-width: 37.5em) {
+		/* The word, then its meter and buttons on the same line where they fit
+		   and on the next where they do not. In a grid the word had the room the
+		   buttons left it, and однаково, eight letters, was broken as "однаков"
+		   and "о" (a visitor's phone, 2026-12-21). A word is broken only when it
+		   is longer than the card is wide. */
 		article {
-			grid-template-columns: minmax(0, 1fr) auto auto;
-			grid-template-areas:
-				'word freq actions'
-				'meta meta meta'
-				'glosses glosses glosses'
-				'found found found';
+			display: flex;
+			flex-wrap: wrap;
 			gap: 0 0.5rem;
 			padding: 0.4rem 0.3rem 0.55rem 0.8rem;
+		}
+
+		/* A line is filled by what its things would like to be, so the group
+		   goes under before the word is asked to give way */
+		.word {
+			order: 1;
+			flex: 1 1 auto;
+			max-width: 100%;
+		}
+
+		.side {
+			order: 2;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			margin-left: auto;
+		}
+
+		.meta,
+		.glosses,
+		.found {
+			order: 4;
+			flex: 0 0 100%;
+			min-width: 0;
 		}
 
 		.meta {

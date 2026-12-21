@@ -71,6 +71,7 @@
 		     as under the radio's panel. With a mouse the page still scrolls
 		     under the open menu. -->
 		<Popover.Content
+			aria-label={m.settings.open}
 			class="ui-popover ui-settings"
 			align="end"
 			sideOffset={10}

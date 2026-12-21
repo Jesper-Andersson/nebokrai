@@ -13,6 +13,16 @@ export interface ToastData {
 	undo?: () => void;
 }
 
+/**
+ * How long a message with Undo on it stays. The four seconds of the others
+ * were gone before a slow reader, or a hand that is not steady, reached the
+ * button, and for a word taken out of the saved list by a slip of the finger
+ * Undo is the only way back. WCAG 2.2.1 asks that a time limit can be
+ * stretched to ten times its length; a pointer resting on the message already
+ * holds it open.
+ */
+export const UNDO_DELAY = 15_000;
+
 const KEY = Symbol('toasts');
 
 export function provideToasts(): Toaster<ToastData> {

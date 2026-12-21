@@ -202,6 +202,13 @@
 			<button type="submit" class="ui-btn" disabled={result !== null || !typed.trim()}>{m.alphabet.check}</button>
 		</form>
 		{#if write && !result}
+			<!-- Ґ has no key of its own: it is under Г, held down. Only the key's
+			     name for a screen reader said so, and one touch of Г is taken as
+			     the answer, so the one letter asked for could not be typed by
+			     someone who did not know. Said whenever the answer is ґ. -->
+			{#if prompt.kind === 'letter' && right.toLowerCase() === 'ґ'}
+				<p class="muted hold">{m.alphabet.holdForG}</p>
+			{/if}
 			<UkrainianKeyboard
 				id="alphabet-keyboard"
 				input={field}
@@ -431,8 +438,9 @@
 		font-weight: 700;
 	}
 
+	/* The green made for a right answer, 5.4:1; the flag's gold was 3.9:1 as text */
 	.feedback[data-correct='true'] .verdict {
-		color: var(--flag-line);
+		color: var(--right);
 	}
 
 	.feedback[data-correct='false'] .verdict {

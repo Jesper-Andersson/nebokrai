@@ -439,7 +439,9 @@ def add_own_meanings(db, path):
     entry is left alone, so a row stops counting once Wiktionary gets the
     page. The note column says what a reader of the file should know; of it
     only the grammar a translation would carry (GRAMMAR_TAGS: a verb's aspect,
-    a noun's gender) is stored, as the entry's tags.
+    a noun's gender) is stored, as the entry's tags. The checked column is
+    `person` when a person has read the row; a row nobody has read yet gets
+    the entry tag UNCHECKED, which the word page shows as a muted note.
     Returns how many entries were added and how many meanings they have.
     """
     added = senses = 0
@@ -448,13 +450,23 @@ def add_own_meanings(db, path):
             line = line.rstrip("\n")
             if not line or line.startswith("#"):
                 continue
-            word, headword, pos, glosses, note = (cell.strip() for cell in line.split("\t"))
+            cells = [cell.strip() for cell in line.split("\t")]
+            # Rows written before the checked column came in have five cells
+            if len(cells) == 5:
+                cells.append("")
+            if len(cells) != 6:
+                raise ValueError(f"{path}:{number}: {len(cells)} columns, not 6")
+            word, headword, pos, glosses, note, checked = cells
+            if checked not in CHECKED:
+                raise ValueError(f"{path}:{number}: checked is {checked!r}, not one of {sorted(CHECKED)}")
             # A headword that is not the word with stress marks is a typing slip.
             if plain(headword) != plain(word):
                 raise ValueError(f"{path}:{number}: headword {headword} is not {word}")
             if db.execute("SELECT 1 FROM search_keys WHERE key=? AND kind='word'", (plain(word),)).fetchone():
                 continue
             tags = sorted(set(re.findall(r"[a-z]+", note)) & GRAMMAR_TAGS.get(pos, set()))
+            if checked != "person":
+                tags.append(UNCHECKED)
             eid = db.execute(
                 "INSERT INTO entries(word, headword, pos, tags, head_forms, source) VALUES (?,?,?,?,'[]','nebokrai')",
                 (word, headword, pos, json.dumps(tags))).lastrowid
@@ -472,6 +484,11 @@ def add_own_meanings(db, path):
     return added, senses
 
 
+# own-meanings.tsv's checked column: empty until a person has read the row
+CHECKED = {"", "person"}
+# The entry tag on an own meaning no person has checked yet. It is not grammar:
+# grammar.ts entryParts() leaves it out, and the word page says it in words.
+UNCHECKED = "unchecked"
 ENGLISH_WORD = re.compile(r"[a-z]+(?:[-'][a-z]+)*")
 # Words that say nothing about a meaning, so two words sharing one of them do
 # not share a meaning: "to go out" and "to put out"

@@ -37,14 +37,14 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 
 | Table | One row per | Rows (Dec 2026) |
 |---|---|---|
-| `entries` | dictionary word + part of speech | 50,608 |
-| `senses` | English meaning of an entry | 70,318 |
+| `entries` | dictionary word + part of speech | 50,666 |
+| `senses` | English meaning of an entry | 70,401 |
 | `forms` | inflected form (declension / conjugation cell) | 571,853 |
-| `relations` | other word an entry names: synonym, antonym, derived or related | 87,925 |
-| `examples` | Tatoeba sentence with English translation | 26,935 |
-| `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,616 |
-| `search_keys` | normalised lookup key pointing at an entry | 1,830,456 |
-| `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
+| `relations` | other word an entry names: synonym, antonym, derived or related | 87,936 |
+| `examples` | Tatoeba sentence with English translation | 26,897 |
+| `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,599 |
+| `search_keys` | normalised lookup key pointing at an entry | 1,831,356 |
+| `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 195 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 39 |
 | `text_pages` | page of a story: its English and its recording | 574 |
 | `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 1,496 |
@@ -83,10 +83,13 @@ rebuild. An abbreviation written with a full stop is found without it too:
 `ст` finds `ст.`.
 
 `data/own-meanings.tsv` holds English meanings written for Nebokrai for common
-words that Wiktionary has no page for (`облишити`, `класний`, `подалі`; 4,054 rows
-in November 2026), with the stressed headword and part of speech. The words were
+words that Wiktionary has no page for (`облишити`, `класний`, `подалі`; 4,112 rows
+in December 2026), with the stressed headword and part of speech. The first 4,054 words were
 chosen by how often they occur in the FrequencyWords list, with VESUM used only
-to find the dictionary form while drafting; nothing of VESUM's is in the file.
+to find the dictionary form while drafting; the 58 added on 2026-12-20 are words readers asked for or met
+in the stories with no entry. Nothing of VESUM's is in the file. A sixth column, `checked`, is `person`
+once a person has read the row; any other row gets the entry tag `unchecked`, which the word page shows
+as "not yet checked by a person".
 `--own-meanings` turns each row into an entry with `entries.source` set to
 `nebokrai`, one meaning per `; `-separated gloss, English search keys from the
 glosses (not from what stands in brackets), and the verb's aspect from the note

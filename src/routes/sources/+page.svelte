@@ -35,7 +35,9 @@
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">Creative Commons Attribution-ShareAlike 4.0</a>.
 				Авторів кожної статті видно в історії її сторінки у Вікісловнику.
 				Близько п’ятдесяти поширених скорочень, яких у Вікісловнику немає (км, англ., ЗМІ), написано для
-				Небокраю; вони мають ту саму ліцензію, а на їхніх сторінках джерелом зазначено Небокрай. Близько
+				Небокраю; вони мають ту саму ліцензію, а на їхніх сторінках джерелом зазначено Небокрай. Так
+				само й близько 4100 поширених слів, для яких у Вікісловнику ще немає статті: їхні англійські
+				значення написано для Небокраю, а якщо значення ще не перевірила людина, сторінка про це каже. Близько
 				13 000 слів, яким там ще немає статті, показано зі значеннями, які Вікісловник дає їм у таблицях
 				перекладів англійських слів (шериф — під «sheriff»); їхні сторінки про це кажуть і ведуть до
 				пошуку, що перелічує ці англійські сторінки.
@@ -222,7 +224,9 @@
 				licence. The authors of each entry are listed in its Wiktionary page history.
 				About fifty common abbreviations that Wiktionary has no page for (<span lang="uk">км</span>,
 				<span lang="uk">англ.</span>, <span lang="uk">ЗМІ</span>) were written for Nebokrai and are
-				under the same licence; their pages name Nebokrai as the source. About 13,000 words that have
+				under the same licence; their pages name Nebokrai as the source. So do about 4,100
+				common words Wiktionary has no page for yet, whose English meanings were written for Nebokrai;
+				a page says when no person has checked its meaning yet. About 13,000 words that have
 				no entry there yet are shown with the meanings Wiktionary gives them in the translation tables
 				of English words (<span lang="uk">шериф</span> under “sheriff”); their pages say so and link to
 				a search that lists those English pages.

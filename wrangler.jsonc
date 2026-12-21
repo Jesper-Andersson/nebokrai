@@ -34,8 +34,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "nebokrai-dict-20261217",
-			"database_id": "78a30954-dd55-42dd-861e-ac6be0ba8b37"
+			"database_name": "nebokrai-dict-20261220",
+			"database_id": "a0f8e93f-cad9-416d-92a5-339e50ebb9db"
 		},
 		{
 			"binding": "VESUM",

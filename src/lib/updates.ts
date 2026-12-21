@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-21-folk-tales',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Read the tales Ukrainians grow up with', uk: 'Читайте казки, на яких виростають українці' },
+		body: {
+			en: 'Stories has ten more, from a Kyiv children’s book of 1918: The mitten, The straw bull, Telesyk and others, each with its English and a meaning for every word you tap.',
+			uk: 'В «Оповіданнях» додалося десять текстів із київської дитячої книжки 1918 року: «Рукавичка», «Солом’яний бичок», «Телесик» та інші, з англійським перекладом.'
+		},
+		href: '/read'
+	},
+	{
 		id: '2026-12-21-everyday-meaning-first',
 		date: '2026-12-21',
 		kind: 'changed',

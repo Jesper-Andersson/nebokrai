@@ -285,7 +285,7 @@
 {/if}
 
 <style>
-	/* Straight on the page, not on a card: the yellow plate is what to look at */
+	/* Straight on the page, not on a card: the coloured plate is what to look at */
 	.card {
 		display: grid;
 		gap: 1.25rem;
@@ -332,7 +332,7 @@
 		text-align: center;
 	}
 
-	/* What is asked, in the flag's colours: the tile of the chart, taken down
+	/* What is asked, in a known letter's colour: the tile of the chart, taken down
 	   from the wall. A letter's is as large as leaves the choices and Next on a
 	   phone's screen; a word's is as wide as the word. */
 	.plate {
@@ -343,8 +343,8 @@
 		min-height: 7rem;
 		padding: 1rem 2rem;
 		border-radius: 1.5rem;
-		background: var(--flag);
-		color: var(--flag-ink);
+		background: var(--known);
+		color: var(--ink);
 	}
 
 	.letter-plate {
@@ -492,16 +492,16 @@
 	.play {
 		width: 3.25rem;
 		height: 3.25rem;
-		border: 1px solid var(--flag-line);
+		border: 0;
 		border-radius: 50%;
-		background: var(--flag);
-		color: var(--flag-ink);
+		background: var(--accent);
+		color: var(--accent-ink);
 	}
 
 	@media (hover: hover) {
 		.play:hover {
-			background: color-mix(in srgb, var(--flag) 86%, var(--flag-ink));
-			color: var(--flag-ink);
+			background: var(--link-hover);
+			color: var(--accent-ink);
 		}
 	}
 

@@ -985,7 +985,7 @@ const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; once you know it, it turns yellow.',
+		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; its tile is coloured in once you know it.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
 		/** Starts a round of the groups chosen. */
@@ -2672,7 +2672,7 @@ const uk: Messages = {
 		}
 	},
 	alphabet: {
-		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; вивчена літера стає жовтою.',
+		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
 		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,

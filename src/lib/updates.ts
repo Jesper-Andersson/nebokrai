@@ -57,10 +57,10 @@ export const UPDATES: Update[] = [
 		id: '2026-12-21-alphabet-chart',
 		date: '2026-12-21',
 		kind: 'changed',
-		title: { en: 'Watch the alphabet fill with yellow', uk: 'Дивіться, як абетка стає жовтою' },
+		title: { en: 'Watch the alphabet fill with colour', uk: 'Дивіться, як абетка наповнюється кольором' },
 		body: {
-			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; a letter turns yellow as you learn it, and practice shows it large.',
-			uk: 'Усі 33 літери тепер на одній таблиці, у своєму порядку. Натисніть літеру, щоб почути її; вивчена літера жовтіє, а у вправі її показано великою.'
+			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; its tile is coloured in as you learn it, and practice shows it large.',
+			uk: 'Усі 33 літери тепер на одній таблиці, у своєму порядку. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою, а у вправі літеру показано великою.'
 		},
 		href: '/alphabet'
 	},

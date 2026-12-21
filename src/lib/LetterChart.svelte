@@ -1,8 +1,8 @@
 <!-- The alphabet as the trainer (/alphabet) sets it out: a wall chart, all 33
      letters in their own order, then the apostrophe. A tile shows the letter,
-     its Latin and a word to meet it in, and fills with the flag's yellow as
-     the letter is learnt: pale while it is being learnt, full once it is
-     known. Pressed, it is heard, and what there is to know of it opens in the
+     its Latin and a word to meet it in, and is coloured in, in the site's
+     blue, as the letter is learnt: faintly while it is being learnt, plainly
+     once it is known. Pressed, it is heard, and what there is to know of it opens in the
      chart, under the tile's own row.
 
      Over the chart stand the six groups, as chips to practise by; the letters
@@ -79,7 +79,7 @@
 	{#if chosen.length === 1}<p class="note">{m.alphabet.group[chosen[0]].note}</p>{/if}
 </div>
 
-<!-- What the yellow and the ring mean. A number only once there is one to tell -->
+<!-- What the colour and the ring mean. A number only once there is one to tell -->
 <p class="legend">
 	<span><i class="swatch known"></i>{m.alphabet.legend.known}{#if known}{' '}<b>{known}</b>{/if}</span>
 	<span><i class="swatch learning"></i>{m.alphabet.legend.learning}{#if learning}{' '}<b>{learning}</b>{/if}</span>
@@ -213,16 +213,16 @@
 		box-sizing: border-box;
 		width: 1.1rem;
 		height: 1.1rem;
-		border: 1px solid var(--flag-line);
+		border: 1px solid var(--known-line);
 		border-radius: var(--radius-sm);
 	}
 
 	.swatch.known {
-		background: var(--flag);
+		background: var(--known);
 	}
 
 	.swatch.learning {
-		background: var(--flag-soft);
+		background: var(--known-soft);
 	}
 
 	.swatch.ringed {
@@ -267,16 +267,13 @@
 	}
 
 	.tile[data-state='learning'] {
-		border-color: var(--flag-line);
-		background: var(--flag-soft);
+		border-color: var(--known-line);
+		background: var(--known-soft);
 	}
 
-	/* The flag's two colours, on the letter's sound and word too: 4.5:1 in
-	   every theme, where the dark theme's own ink would vanish on yellow */
 	.tile[data-state='known'] {
-		border-color: var(--flag-line);
-		background: var(--flag);
-		color: var(--flag-ink);
+		border-color: var(--known-line);
+		background: var(--known);
 	}
 
 	/* In the round. Drawn inside, so that the ring moves nothing */
@@ -384,16 +381,16 @@
 	.play {
 		width: 3rem;
 		height: 3rem;
-		border: 1px solid var(--flag-line);
+		border: 0;
 		border-radius: 50%;
-		background: var(--flag);
-		color: var(--flag-ink);
+		background: var(--accent);
+		color: var(--accent-ink);
 	}
 
 	@media (hover: hover) {
 		.play:hover {
-			background: color-mix(in srgb, var(--flag) 86%, var(--flag-ink));
-			color: var(--flag-ink);
+			background: var(--link-hover);
+			color: var(--accent-ink);
 		}
 	}
 

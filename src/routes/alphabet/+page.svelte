@@ -486,37 +486,6 @@
 		max-width: var(--frame-width);
 	}
 
-	/* What is switched on and what starts a round are in the flag's yellow,
-	   the logo's (--flag in app.css), not the blue of a link. The buttons and
-	   the switch are drawn by global classes, here and in the drill. */
-	.page :global(.ui-btn.ui-btn-primary) {
-		border-color: var(--flag-line);
-		background: var(--flag);
-		color: var(--flag-ink);
-	}
-
-	@media (hover: hover) {
-		.page :global(.ui-btn.ui-btn-primary:hover:not(:disabled)) {
-			border-color: var(--flag-line);
-			background: color-mix(in srgb, var(--flag) 86%, var(--flag-ink));
-		}
-	}
-
-	.page :global(.ui-switch[data-state='checked']) {
-		border-color: var(--flag-line);
-		background: var(--flag);
-	}
-
-	.page :global(.ui-switch-thumb[data-state='checked']) {
-		background: var(--flag-ink);
-	}
-
-	/* The choice made in each of the three, as Start is */
-	.setup :global(.ui-segment[data-state='checked']) {
-		background: var(--flag);
-		color: var(--flag-ink);
-	}
-
 	/* Over a round: stop, how far it has come, how loud it is */
 	.bar {
 		display: flex;
@@ -538,7 +507,7 @@
 	.progress span {
 		display: block;
 		height: 100%;
-		background: var(--flag);
+		background: var(--accent);
 		transition: width 0.3s;
 	}
 
@@ -716,7 +685,7 @@
 		width: 6.5rem;
 		height: 2.25rem;
 		margin: 0;
-		accent-color: var(--flag);
+		accent-color: var(--accent);
 	}
 
 	@media (pointer: coarse) {

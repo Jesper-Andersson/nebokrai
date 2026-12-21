@@ -205,14 +205,20 @@ export function nextUp(
 	} = {}
 ): ReviewCard | null {
 	const last = recent.at(-1);
-	const near = new Set(recent.slice(-KIN_APART).flatMap((word) => kin?.get(word) ?? []));
+	// A new word looked at and not yet asked is in mind as much as a card just
+	// shown: відчути was met, відчувати came up for review, and відчути was
+	// asked straight after it (a visitor's cards, 2026-12-21).
+	const near = new Set([...recent.slice(-KIN_APART), ...met.keys()].flatMap((word) => kin?.get(word) ?? []));
+	const follows = (word: string) => !!last && !!kin?.get(last)?.includes(word);
 	const ready = learning.filter((card) => card.due <= now);
 	// With every ready step the kin of the card just shown, another card goes
 	// between; if there is none, the last line shows the step all the same.
-	const step = ready.find((card) => !(last && kin?.get(last)?.includes(card.word)));
+	const step = ready.find((card) => !follows(card.word));
 	if (step) return step;
 	const waiting = fresh.filter((word) => met.has(word)).sort((a, b) => met.get(a)! - met.get(b)!);
-	if (waiting.length && met.get(waiting[0])! <= turn) return newCard(waiting[0], now);
+	// Asked a card later than its turn, if the card before it was its kin
+	const asked = waiting.find((word) => met.get(word)! <= turn && !follows(word));
+	if (asked !== undefined) return newCard(asked, now);
 	const unmet = fresh.find((word) => !met.has(word) && !near.has(word)) ?? fresh.find((word) => !met.has(word));
 	if (newFirst && unmet !== undefined) return newCard(unmet, now);
 	if (due.length) return due.find((card) => !near.has(card.word)) ?? due[0];

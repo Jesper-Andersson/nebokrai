@@ -464,6 +464,16 @@ test('kin stay half a round apart, not one card', () => {
 	const fresh = { learning: [], due: [], fresh: ['люди', 'вода'] };
 	assert.equal(nextUp(fresh, T0, { recent: ['людина'], kin: related.kin })?.word, 'вода');
 	assert.equal(nextUp({ ...fresh, fresh: ['люди'] }, T0, { recent: ['людина'], kin: related.kin })?.word, 'люди');
+	// A new word looked at and waiting to be asked: its kin's review waits too,
+	// and it is not asked straight after its kin
+	const met = new Map([['люди', 3]]);
+	const held = { learning: [], due: [...due].reverse().map((c) => ({ ...c, word: c.word === 'люди' ? 'людина' : c.word })), fresh: ['люди'] };
+	assert.deepEqual(held.due.map((c) => c.word), ['вода', 'людина']);
+	assert.equal(nextUp({ ...held, due: held.due.slice(1) }, T0, { met, turn: 1, kin: related.kin })?.word, 'людина'); // nothing else to show
+	assert.equal(nextUp({ ...held, due: [...held.due].reverse() }, T0, { met, turn: 1, kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(held, T0, { met, turn: 3, recent: ['людина'], kin: related.kin })?.word, 'вода');
+	assert.equal(nextUp(held, T0, { met, turn: 4, recent: ['людина', 'вода'], kin: related.kin })?.word, 'люди');
+	assert.equal(nextUp({ ...held, due: [] }, T0, { met, turn: 3, recent: ['людина'], kin: related.kin })?.word, 'люди');
 	// A learning step keeps its minute: it lets one card between, and no more
 	const step = { ...reviewed('люди', [GOOD]), due: T0 - 1 };
 	const learning = { learning: [step], due: due.slice(1), fresh: [] };

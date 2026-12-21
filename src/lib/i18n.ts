@@ -350,6 +350,8 @@ const en = {
 		cases: 'Cases',
 		/** Over the second list of lessons: which case a verb asks for (дякувати + кому?). */
 		verbPatterns: 'Verb patterns',
+		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
+		verbEndings: 'Verb endings',
 		/** Each lesson in a word or two, in the list beside the open one. */
 		rulesKnown: (n: number, total: number) => `${n} of ${total} rules known`,
 		practise: 'Practise',
@@ -1127,6 +1129,9 @@ const en = {
 			'z-ins': 'with, together with',
 			'do-gen': 'to, up to, until',
 			'who-acc': 'who does it is the dictionary form; who it is done to, the accusative',
+			'present-aty': 'first set of endings: -ти comes off, the rest stays',
+			'present-uvaty': 'first set of endings: -ва- drops out',
+			'present-yty': 'second set of endings: all of -ити comes off',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1157,10 +1162,21 @@ const en = {
 		plural: 'plural',
 		/** Choosing among four: shows the rule before choosing. */
 		hint: 'Show the case',
+		/** The same for a verb, which has endings and no case. */
+		hintEndings: 'Show the endings',
 		/** Typing: each press shows one more hint, the ending to change and then the rule. */
 		hintMore: 'Hint',
 		/** A typed answer that is the right word in another form: the ending to change is shown under it. */
 		nudge: 'Right word, wrong ending.',
+		/**
+		 * A verb typed with an ending its rule does not have (читаиш,
+		 * працюваєш), by the rule: no such word exists, so it is no typing slip.
+		 */
+		mistaken: {
+			'present-aty': 'This verb takes the first set of endings: -ю, -єш, -є…',
+			'present-uvaty': 'Here -ва- drops out and the first set follows: -ю, -єш, -є…',
+			'present-yty': 'This verb takes the second set of endings: -ю, -иш, -ить…'
+		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
 		/** A Latin answer near the word: spelled another way, or not finished. */
@@ -1377,7 +1393,6 @@ const en = {
 		sources: 'Sources:',
 		start: 'Start practising',
 		next: (name: string) => `Next: ${name}`,
-		skip: 'Skip to practice',
 		allForms: (word: string) => `${word}, all forms`,
 		glossary: (term: string) => `${term} (glossary)`,
 		/** The index on /grammar */
@@ -2147,6 +2162,7 @@ const uk: Messages = {
 			'яку ви зрозумієте.',
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
+		verbEndings: 'Закінчення дієслів',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
 		practise: 'Тренувати',
@@ -2826,6 +2842,9 @@ const uk: Messages = {
 			'z-ins': 'разом із кимось або чимось',
 			'do-gen': 'напрямок або межа: куди? до якого часу?',
 			'who-acc': 'хто діє — називний відмінок; на кого спрямована дія — знахідний',
+			'present-aty': 'перша дієвідміна: відпадає лише -ти',
+			'present-uvaty': 'перша дієвідміна: -ва- випадає',
+			'present-yty': 'друга дієвідміна: відпадає все -ити',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -2854,8 +2873,14 @@ const uk: Messages = {
 		ask: { choice: 'Яка форма пасує до пропуску?', type: 'Наберіть слово у формі, що пасує до пропуску' },
 		plural: 'множина',
 		hint: 'Показати відмінок',
+		hintEndings: 'Показати закінчення',
 		hintMore: 'Підказка',
 		nudge: 'Слово правильне, а закінчення ні.',
+		mistaken: {
+			'present-aty': 'Це дієслово першої дієвідміни: -ю, -єш, -є…',
+			'present-uvaty': 'Тут -ва- випадає, а далі закінчення першої дієвідміни: -ю, -єш, -є…',
+			'present-yty': 'Це дієслово другої дієвідміни: -ю, -иш, -ить…'
+		},
 		notAForm: 'Це не форма слова',
 		close: 'Майже. Перевірте написання і спробуйте ще раз.',
 		notes: {
@@ -3044,7 +3069,6 @@ const uk: Messages = {
 		sources: 'Джерела:',
 		start: 'Почати тренування',
 		next: (name: string) => `Далі: ${name}`,
-		skip: 'Одразу до тренування',
 		allForms: (word: string) => `${word}: усі форми`,
 		glossary: (term: string) => `${term} (словничок)`,
 		points: 'Граматичні теми',

@@ -2,17 +2,19 @@
 // the forms to choose among. A preposition's sentences are in the `cloze`
 // table (data/import_wiktionary.py, add_cloze); a number's are made from a
 // list of nouns (numbers.ts) and the forms the dictionary has for them, and
-// so are the "who does what to whom" sentences (roles.ts). Runs
+// so are the "who does what to whom" sentences (roles.ts) and those of the
+// verbs' endings (endings.ts). Runs
 // on D1 and on a local SQLite file alike (search/db.ts), so `npm test` checks
 // it against the real sentences.
 import type { Db } from '../search/db.ts';
 import { plain } from '../search/normalize.ts';
 import { withAdapted, withColumn } from '../search/word.ts';
 import { byKey, easeKey, easeOf } from './ease.ts';
+import { drawEndings, endingsCount, endingsGap, isEndingsPoint, type EndingsAsked, type EndingsDraw } from './endings.ts';
 import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
-import type { PointCase } from './points.ts';
+import { POINTS, type PointCase } from './points.ts';
 import type { Gap, Random } from './round.ts';
 import { ROLES_POINT, drawRoles, isRolesPoint, rolesCount, rolesGap, type RolesDraw } from './roles.ts';
 import { EASY_MARK } from './tips.ts';
@@ -57,6 +59,7 @@ export async function pointCounts(db: Db): Promise<Record<string, number>> {
 	const counts = await clozeCounts(db);
 	for (const point of ['one-nom', 'few-nom', 'many-gen']) counts[point] = numberCount(point);
 	counts[ROLES_POINT] = rolesCount();
+	for (const { id } of POINTS) if (isEndingsPoint(id)) counts[id] = endingsCount(id);
 	counts[ABSENCE_POINT] = absenceCount();
 	return counts;
 }
@@ -161,13 +164,15 @@ export async function drawGaps(
 ): Promise<Gap[]> {
 	const asked = points.slice(0, MAX_GAPS);
 	// The meta row is read only where a preposition is asked for: a round of numbers needs no sentences
-	const made = (point: string) => isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point);
+	const made = (point: string) =>
+		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point);
 	const counts = asked.some((point) => !made(point)) ? await clozeCounts(db) : {};
-	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw)[] = [];
+	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw | EndingsDraw)[] = [];
 	const absent = new Set<number>();
 	const taken = new Set<string>();
 	const counted = new Set<number>();
 	const beings = new Set<string>();
+	const verbs: EndingsAsked = new Map();
 	for (const named of asked) {
 		const where = named.endsWith(WHERE_MARK) ? named.slice(0, -WHERE_MARK.length) : null;
 		if (where !== null && isWherePoint(where)) {
@@ -178,6 +183,11 @@ export async function drawGaps(
 		const point = where ?? named;
 		if (isRolesPoint(point)) {
 			drawn.push(drawRoles(random, beings));
+			continue;
+		}
+		if (isEndingsPoint(point)) {
+			const draw = drawEndings(point, random, verbs);
+			if (draw) drawn.push(draw);
 			continue;
 		}
 		if (isAbsencePoint(point)) {
@@ -249,8 +259,19 @@ export async function drawGaps(
 			)
 		: [];
 
+	const conjugated = [...new Set(drawn.flatMap((draw) => ('phrase' in draw ? [draw.phrase.verb] : [])))];
+	const verbEntries = conjugated.length
+		? await db.all<{ id: number; word: string; headword: string }>(
+				`SELECT id, word, headword FROM entries
+				 WHERE pos = 'verb' AND word IN (SELECT value FROM json_each(?)) ORDER BY id`,
+				[JSON.stringify(conjugated)]
+			)
+		: [];
+
 	const forms = new Map<number, FormRow[]>();
-	const ids = [...new Set([...rows.map((row) => row.entry_id), ...nouns.map((noun) => noun.id)])];
+	const ids = [
+		...new Set([...rows.map((row) => row.entry_id), ...[...nouns, ...verbEntries].map((entry) => entry.id)])
+	];
 	for (const form of await db.all<FormRow>(
 		'SELECT entry_id, form, plain, tags FROM forms WHERE entry_id IN (SELECT value FROM json_each(?))',
 		[JSON.stringify(ids)]
@@ -281,6 +302,14 @@ export async function drawGaps(
 				nouns.filter((entry) => entry.word === word).map((entry) => ({ ...entry, forms: forms.get(entry.id) ?? [] }));
 			const gap = entries(draw.doer.word)
 				.flatMap((doer) => entries(draw.done.word).map((done) => rolesGap(draw, doer, done)))
+				.find((made) => made !== null);
+			if (gap) gaps.push(gap);
+			continue;
+		}
+		if ('phrase' in draw) {
+			const gap = verbEntries
+				.filter((entry) => entry.word === draw.phrase.verb)
+				.map((entry) => endingsGap(draw, entry, forms.get(entry.id) ?? [], random))
 				.find((made) => made !== null);
 			if (gap) gaps.push(gap);
 			continue;

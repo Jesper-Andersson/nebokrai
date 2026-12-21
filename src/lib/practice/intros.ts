@@ -19,6 +19,7 @@
 
 import { byKey, easeKey, textEase, type Ease } from './ease.ts';
 import { LESSONS, type LessonGroup } from './lessons.ts';
+import { PRESENT_TENSE } from './present.ts';
 import { POINTS, type PointCase } from './points.ts';
 import type { PointState } from './round.ts';
 
@@ -49,7 +50,7 @@ export interface Note {
 }
 
 export interface Intro {
-	/** The lesson's id (lessons.ts), or `present-tense`. */
+	/** The lesson's id (lessons.ts). */
 	id: string;
 	/** The page's heading: what the lesson lets you say. */
 	title: string;
@@ -81,8 +82,8 @@ export interface Intro {
 	notesFirst?: number;
 }
 
-/** The page before the verbs' lessons, which is not a lesson of its own. */
-export const PRESENT_TENSE = 'present-tense';
+/** The page before the verbs' patterns, with a lesson of its own (endings.ts). */
+export { PRESENT_TENSE };
 
 const note = (title: string, body: string): Note => ({ title, body });
 
@@ -487,7 +488,7 @@ export function prepositionCases(word: string): { case: PointCase; lesson: strin
 	for (const point of POINTS) {
 		if (point.kind !== 'preposition' || !point.cue.split(' / ').includes(spelling)) continue;
 		const lesson = lessonOfPoint(point.id);
-		if (lesson && !out.some((each) => each.case === point.case)) out.push({ case: point.case, lesson });
+		if (lesson && point.case && !out.some((each) => each.case === point.case)) out.push({ case: point.case, lesson });
 	}
 	return out;
 }

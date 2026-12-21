@@ -7,6 +7,7 @@ import { SHORT, wordsOf } from '../src/lib/practice/ease.ts';
 import { drawGaps, drawRound } from '../src/lib/practice/gaps.ts';
 import { markedParts, parts, seededRandom } from '../src/lib/practice/intros.ts';
 import { LESSONS } from '../src/lib/practice/lessons.ts';
+import { endingRows, isEndingsPoint } from '../src/lib/practice/endings.ts';
 import { pointOf } from '../src/lib/practice/points.ts';
 import { EASY_MARK, TIPS, askEasy, asksEasy, spoken, tipFor } from '../src/lib/practice/tips.ts';
 import { WHERE } from '../src/lib/practice/where.ts';
@@ -25,6 +26,7 @@ const PLURAL = new Set(['few-nom', 'many-gen', 'sered-gen']);
 test('the word marked in a tip is its noun in the case the rule asks for', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
 	for (const [id, tip] of Object.entries(TIPS)) {
+		if (isEndingsPoint(id)) continue;
 		const point = pointOf(id)!;
 		const number = PLURAL.has(id) ? 'plural' : 'singular';
 		for (const { uk, word } of tip.examples) {
@@ -35,8 +37,36 @@ test('the word marked in a tip is its noun in the case the rule asks for', { ski
 				[word, marked]
 			);
 			const tags = rows.map((row) => JSON.parse(row.tags) as string[]);
-			assert.ok(tags.some((t) => t.includes(point.case) && t.includes(number)), `${id}: ${uk} (${word} ${point.case} ${number})`);
+			assert.ok(tags.some((t) => t.includes(point.case!) && t.includes(number)), `${id}: ${uk} (${word} ${point.case} ${number})`);
 		}
+	}
+});
+
+/** The tags of the form a pronoun asks for, in the order of endingRows. */
+const PERSON: Readonly<Record<string, [row: number, tags: string[]]>> = {
+	Я: [0, ['first-person', 'singular']],
+	Він: [2, ['third-person', 'singular']],
+	Вона: [2, ['third-person', 'singular']]
+};
+
+test('the verb marked in a tip is in the form its subject asks for', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
+	const db = openLocal('nebokrai.db');
+	const ids = Object.keys(TIPS).filter(isEndingsPoint);
+	assert.equal(ids.length, 3);
+	for (const id of ids) {
+		for (const { uk, word } of TIPS[id].examples) {
+			const [subject, verb] = uk.split(' ');
+			const [row, wanted] = PERSON[subject];
+			assert.equal(/\[(.+)\]/.exec(verb)![1], endingRows(id)[row].ending, uk);
+			const rows = await db.all<{ tags: string }>(
+				"SELECT f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.pos = 'verb' AND e.word = ? AND f.plain = ?",
+				[word, plain(verb.replace(/[[\]]/g, ''))]
+			);
+			const tags = rows.map((found) => JSON.parse(found.tags) as string[]);
+			assert.ok(tags.some((t) => ['present', ...wanted].every((tag) => t.includes(tag))), `${id}: ${uk}`);
+		}
+		// The line of rule has all six
+		for (const { ending } of endingRows(id)) assert.ok(TIPS[id].rule.includes(`[-${ending}]`), `${id}: -${ending}`);
 	}
 });
 

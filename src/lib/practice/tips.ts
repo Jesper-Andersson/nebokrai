@@ -10,7 +10,8 @@
 // words, the ending that changes in [ ], and nouns that change nothing else
 // (not стіл → столі). Each rule has two, about different nouns, so that the
 // one shown is never about the noun being asked for. The line of rule names
-// no noun for the same reason. Explanations are English in either interface
+// no noun for the same reason. The endings of verbs are met the same way, with
+// two verbs for the two nouns and all six endings in the line. Explanations are English in either interface
 // language (user, 2026-11-18).
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
@@ -22,7 +23,7 @@ export interface TipExample {
 	/** The ending in [ ], as markedParts (intros.ts) reads it: Мама в магазин[і]. */
 	uk: string;
 	en: string;
-	/** The dictionary form of the noun whose ending is marked. */
+	/** The dictionary form of the word whose ending is marked: a noun, or a verb for the endings of verbs. */
 	word: string;
 }
 
@@ -43,7 +44,7 @@ export const EASY_MARK = ':easy';
 /**
  * Whether a rule just met is asked in its easiest sentences: one with a tip
  * whose sentences are found in Tatoeba. Those made from a frame (the numbers,
- * who does what to whom) are short and plain already.
+ * who does what to whom, немає, the endings of verbs) are short and plain already.
  */
 export const asksEasy = (point: string): boolean => Boolean(TIPS[point]) && pointOf(point)?.source === 'cloze';
 
@@ -156,6 +157,27 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Я йду до лікар[я].', 'I am going to the doctor.', 'лікар')
 		],
 		rule: 'After {до} (to), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}) and {-я} becomes {[-і]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
+	},
+	'present-aty': {
+		examples: [
+			example('Я чита[ю] книжку.', 'I am reading a book.', 'читати'),
+			example('Вона зна[є] відповідь.', 'She knows the answer.', 'знати')
+		],
+		rule: 'Take off {-ти}, then add {[-ю]} ({я}), {[-єш]} ({ти}), {[-є]} (he, she), {[-ємо]} ({ми}), {[-єте]} ({ви}), {[-ють]} ({вони}).'
+	},
+	'present-uvaty': {
+		examples: [
+			example('Вона працю[є] в школі.', 'She works at a school.', 'працювати'),
+			example('Я дяку[ю] мамі.', 'I am thanking Mum.', 'дякувати')
+		],
+		rule: 'Take off all of {-вати}, then add {[-ю]} ({я}), {[-єш]} ({ти}), {[-є]} (he, she), {[-ємо]} ({ми}), {[-єте]} ({ви}), {[-ють]} ({вони}).'
+	},
+	'present-yty': {
+		examples: [
+			example('Він говор[ить] українською.', 'He speaks Ukrainian.', 'говорити'),
+			example('Я дзвон[ю] мамі.', 'I am calling Mum.', 'дзвонити')
+		],
+		rule: 'Take off {-ити}, then add {[-ю]} ({я}), {[-иш]} ({ти}), {[-ить]} (he, she), {[-имо]} ({ми}), {[-ите]} ({ви}), {[-ять]} ({вони}).'
 	},
 	'who-acc': {
 		examples: [

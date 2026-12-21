@@ -9,7 +9,7 @@ import type { Criterion, PathLesson } from '../path.ts';
 function lessonOf(m: Messages, criterion: Criterion, lessons: readonly PathLesson[]) {
 	const lesson = criterion.lesson ? lessons.find((l) => l.id === criterion.lesson) : undefined;
 	if (!lesson) return null;
-	return { n: lesson.n, name: lessonName(lesson.id), verb: lesson.group === 'government' };
+	return { n: lesson.n, name: lessonName(lesson.id, m.meta.lang), verb: lesson.group === 'government' };
 }
 
 /** What a step asks for, as the stage list says it. */

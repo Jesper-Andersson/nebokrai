@@ -32,7 +32,7 @@
 	// What a card needs of an entry: a search result, a guess, or the word of
 	// the day all have it
 	type CardEntry = Pick<SearchResult, 'word' | 'headword' | 'pos' | 'tags' | 'head_forms' | 'glosses' | 'freq_rank'> &
-		Partial<Pick<SearchResult, 'vesum_only' | 'matched_forms'>>;
+		Partial<Pick<SearchResult, 'vesum_only' | 'matched_forms' | 'rude'>>;
 
 	let {
 		entry,
@@ -59,6 +59,9 @@
 	const SHOWN = 2;
 	let shown = $derived(entry.glosses.slice(0, SHOWN));
 	let more = $derived(entry.glosses.length - shown.length);
+	// "(vulgar)" before a rude meaning, as the word's page says it: without it
+	// су́ка's "bitch, fucker" stood in a search row like any other meaning
+	let rude = $derived('rude' in entry ? entry.rude : undefined);
 	// A VESUM-only word has no entry, so nothing to save; its page has its forms and no meaning.
 	let vesumOnly = $derived('vesum_only' in entry && entry.vesum_only === true);
 	// Present when the query was an inflected form of this word. Empty when
@@ -146,7 +149,7 @@
 			     to a line -->
 			<ol class="ui-senses">
 				{#each shown as gloss, i (i)}
-					<li lang="en">{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+					<li lang="en">{#if rude?.[i]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[i]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}
@@ -194,6 +197,10 @@
 </article>
 
 <style>
+	.rude {
+		color: var(--muted);
+	}
+
 	article {
 		display: grid;
 		/* 18rem: кавалерійський with its play button fits on one line */

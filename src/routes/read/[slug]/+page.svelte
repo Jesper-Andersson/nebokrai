@@ -178,7 +178,7 @@
 	}
 </script>
 
-<PageMeta title="{title} · {m.read.title} · Nebokrai" description={m.meta.readStory(title, text.title_en, text.level)} />
+<PageMeta title="{title} · {m.read.title} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level)} />
 
 <article class="ui-page page">
 	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
@@ -211,7 +211,7 @@
 
 	<div class="player" class:bare={!hasAudio} style:top="{header}px">
 		{#if hasAudio}
-			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play}>
+			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play} title={playing ? m.read.pause : m.read.play}>
 				<Icon name={playing ? 'stop' : 'play'} size={18} filled />
 			</button>
 			<span class="where">
@@ -239,6 +239,7 @@
 						class="ui-icon-btn page-play"
 						onclick={() => playPage(i)}
 						aria-label={playing && current === i ? m.read.stopPage(i + 1) : m.read.playPage(i + 1)}
+						title={playing && current === i ? m.read.stopPage(i + 1) : m.read.playPage(i + 1)}
 					>
 						<Icon name={playing && current === i ? 'stop' : 'play'} size={14} filled />
 					</button>

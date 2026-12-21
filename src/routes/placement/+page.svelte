@@ -25,7 +25,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { STAGE_IDS, learnerInput, pathOf, workingStage } from '#lib/path.ts';
-	import { grammarPlace, placeLessons, sizeRange, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
+	import { TEST_WORDS, grammarPlace, knowsNoneSoFar, placeLessons, sizeRange, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { POINTS, pointOf } from '#lib/practice/points.ts';
 	import type { Gap, Outcome } from '#lib/practice/round.ts';
@@ -179,6 +179,21 @@
 		stage = 'result';
 	}
 
+	/**
+	 * Ends the test where it stands, for one who has known none of the words
+	 * (knowsNoneSoFar): they start at the beginning, as all eighty would have
+	 * said, and the grammar would have been asked of them only to fail. No
+	 * score is asked of the server, as none is needed: no word known is a
+	 * size of 0 and a start at the first word whatever the made-up words said.
+	 */
+	function finishNone() {
+		drawn += 1;
+		const now = Date.now();
+		result = { at: now, size: 0, start: 1, reliable: true, placed: [] };
+		review.changeProgress('placement', addResult(review.progress.placement, result, now));
+		stage = 'result';
+	}
+
 	function undo() {
 		const record = review.progress.placement;
 		if (record?.results.length) review.changeProgress('placement', undoResult(record, Date.now()));
@@ -211,7 +226,7 @@
 
 <svelte:window {onkeydown} />
 
-<PageMeta title="{m.pageTitle.placement} · Nebokrai" description={m.meta.placement} />
+<PageMeta title="{m.pageTitle.placement} · {m.meta.site}" description={m.meta.placement} />
 
 <div class="ui-page page">
 	{#if stage === 'start' || stage === 'loading' || stage === 'failed' || stage === 'unavailable'}
@@ -247,6 +262,9 @@
 				{m.placement.notSure} <kbd class="ui-kbd">F</kbd>
 			</button>
 		</div>
+		{#if knowsNoneSoFar(answers)}
+			<button type="button" class="ui-btn none" onclick={finishNone}>{m.placement.knowNone}</button>
+		{/if}
 		<button type="button" class="link stop" onclick={stop}>{m.placement.stop}</button>
 	{:else if stage === 'grammar' && item}
 		{@const point = pointOf(item.gap.point)}
@@ -270,11 +288,19 @@
 	{:else if stage === 'result' && result}
 		<h1 class="ui-sr-only">{m.pageTitle.placement}</h1>
 		<section class="ui-card result" role="status">
-			<p class="muted">{range ? m.placement.knowRange(number(range.from), number(range.to)) : m.placement.knowFew}</p>
+			<!-- The size as words, not a band's two ends: "1–500" read as an
+			     exact count, and the last band's "3,001–5,000" told a fluent
+			     reader they know no more, where the test reads no further -->
+			<p class="muted">
+				{#if !range}{m.placement.knowFew}
+				{:else if range.from === 1}{m.placement.knowUnder(number(range.to))}
+				{:else if range.to === TEST_WORDS}{m.placement.knowOver(number(range.from - 1))}
+				{:else}{m.placement.knowRange(number(range.from - 1), number(range.to))}{/if}
+			</p>
 			<p class="stage">{m.path.stage[working.id]}</p>
 			<StageBar reached={reachedCount} stages={STAGE_IDS.length} label={m.path.stage[working.id]} />
 			<ul class="changes">
-				<li>{result.start > 1 ? m.placement.startsFrom(number(result.start)) : m.placement.startsAtFirst}</li>
+				<li>{result.start > 1 ? m.placement.startsFrom(number(result.start - 1)) : m.placement.startsAtFirst}</li>
 				{#if result.placed.length}<li>{m.placement.lessonsKnown(result.placed.length)}</li>{/if}
 			</ul>
 		</section>
@@ -337,8 +363,12 @@
 		cursor: pointer;
 	}
 
+	.none,
 	.stop {
 		justify-self: center;
+	}
+
+	.stop {
 		color: var(--muted);
 	}
 

@@ -105,9 +105,15 @@
 		<div class="known">
 			<div class="sum">
 				<p>
-					<span class="figure">{ready ? counts.known : '–'}</span>
-					{#if ready}
-						<span class="muted">{m.learn.wordsKnown(number(counts.total))} · {m.learn.learning(counts.learning)}</span>
+					<!-- No large 0 for one who has learnt none yet: "0 of 2,000 words
+					     known · 0 learning" greeted a first day with two noughts -->
+					{#if ready && counts.known === 0}
+						<span class="muted">{m.learn.noWordsKnown(number(counts.total))}{#if counts.learning}{' · '}{m.learn.learning(counts.learning)}{/if}</span>
+					{:else}
+						<span class="figure">{ready ? counts.known : '–'}</span>
+						{#if ready}
+							<span class="muted">{m.learn.wordsKnown(number(counts.total))} · {m.learn.learning(counts.learning)}</span>
+						{/if}
 					{/if}
 				</p>
 				<span class="bar" aria-hidden="true">

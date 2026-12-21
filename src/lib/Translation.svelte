@@ -6,17 +6,20 @@
        Дайте, будь ласка, склянку води.
        ░░░░░ ░░░░ ░░ ░ ░░░░░ ░░ ░░░░░░      → Please give me a glass of water.
 
-     Until a visitor has pressed one, each blurred line carries the words
-     "Show the English" on it: a child on a phone took the grey smear under
-     the word of the day for a fault (2026-12), since the tooltip that says
-     what it is never shows without a pointer. After the first press the
-     words are gone for good (settings.revealed).
+     Until a visitor has pressed one, the first blurred line of a page carries
+     the words "Show the English" on it: a child on a phone took the grey
+     smear under the word of the day for a fault (2026-12), since the tooltip
+     that says what it is never shows without a pointer. Only the first
+     (reveal-hint.svelte.ts): on every line, the word of the day said it four
+     times. After the first press the words are gone for good
+     (settings.revealed).
 
      Until it is shown, a screen reader hears "Show the English" rather than
      the translation, as the eye sees only the blur. The word of the day's
      meanings use it too, in the ink of the meanings (`muted={false}`). -->
 <script lang="ts">
 	import { messagesFor } from '#lib/i18n.ts';
+	import { useRevealHint } from '#lib/reveal-hint.svelte.ts';
 	import { applySetting, useSettings } from '#lib/settings.ts';
 
 	let { text, muted = true }: { text: string; muted?: boolean } = $props();
@@ -24,6 +27,7 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 	let shown = $state(false);
+	const first = useRevealHint();
 
 	function press() {
 		shown = !shown;
@@ -44,7 +48,7 @@
 		aria-label={shown ? undefined : m.word.reveal}
 		title={shown ? undefined : m.word.reveal}
 		onclick={press}
-		><span class="text" lang="en">{text}</span>{#if settings.revealed === 'off' && !shown}<span class="hint" aria-hidden="true">{m.word.reveal}</span>{/if}</button
+		><span class="text" lang="en">{text}</span>{#if settings.revealed === 'off' && !shown && first()}<span class="hint" aria-hidden="true">{m.word.reveal}</span>{/if}</button
 	>
 {:else}
 	<span class="en" class:muted lang="en">{text}</span>

@@ -66,7 +66,7 @@
 			<span class="mark" aria-hidden="true"><Icon name="book" size={24} /></span>
 			<div class="next-text">
 				<p class="label">{m.learn.points.next}</p>
-				<h3><a href={introPath(next.id)}>{lessonName(next.id)}</a></h3>
+				<h3><a href={introPath(next.id)}>{lessonName(next.id, settings.lang)}</a></h3>
 				<p class="muted">
 					{ready ? m.learn.rulesKnown(next.known, next.points.length) : ''}
 					{#if ready && next.placed}· {m.path.knownFromTest}{/if}
@@ -88,7 +88,7 @@
 					<li>
 						<a class="point" href={introPath(point.id)}>
 							<span class="name">
-								<b lang="en">{lessonName(point.id)}</b>
+								<b>{lessonName(point.id, settings.lang)}</b>
 								<span class="pattern" lang="en">{point.pattern}</span>
 							</span>
 							<span class="example">{@render example(point.example)}</span>

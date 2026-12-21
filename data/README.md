@@ -387,7 +387,7 @@ them to a built database without new entry ids.
 No native speaker reads the sentences first, so a person decides each one: praise
 of a regime (Путін у новорічну ніч подякував росіянам...), slurs and sweeping
 claims about a people or a faith, insults aimed at a named politician, contested
-claims put as fact, profanity. Neutral, factual and critical sentences stay
+claims put as fact, profanity, and since 2026-12 suicide and drug taking. Neutral, factual and critical sentences stay
 (Росія вторглася в Україну). `tatoeba_pairs` drops the listed ids, so they are
 gone from `examples` and `cloze` and are never sent for rating. To add one:
 
@@ -396,8 +396,8 @@ gone from `examples` and `cloze` and are never sent for rating. To add one:
    `python3 data/rate_sentences.py screen data/raw --db nebokrai.db` (or `--all`).
    A keyword only finds a sentence for a person to judge; it excludes nothing.
 2. Add a line to `excluded-sentences.tsv`: the id, the group (`russia`,
-   `ukraine-war`, `soviet`, `politicians`, `faith-people`, `extremism` or
-   `other`) and the reason with who decided and when, tab-separated.
+   `ukraine-war`, `soviet`, `politicians`, `faith-people`, `extremism`,
+   `suicide`, `drugs` or `other`) and the reason with who decided and when, tab-separated.
 3. Run `python3 data/add_examples.py nebokrai.db data/raw` and
    `python3 data/add_cloze.py nebokrai.db data/raw` (no new entry ids, so the
    search cases stay), then `npm test`: `tests/excluded.test.ts` fails while a

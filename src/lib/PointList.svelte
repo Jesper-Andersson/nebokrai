@@ -16,7 +16,7 @@
 <script lang="ts">
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { LEVELS, POINTS_PATH, TOPICS, introOf, introPath, type Intro, type Level } from '#lib/practice/intros.ts';
+	import { LEVELS, POINTS_PATH, TOPICS, introOf, introPath, introTitle, type Intro, type Level } from '#lib/practice/intros.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { current, variant }: { current?: string; variant: 'side' | 'panel' } = $props();
@@ -50,8 +50,8 @@
 		<ul>
 			{#each topic.points as point (point.id)}
 				<li>
-					<a href={introPath(point.id)} class={{ here: point.id === current }} aria-current={point.id === current ? 'page' : undefined} lang="en">
-						<span>{point.title}</span>
+					<a href={introPath(point.id)} class={{ here: point.id === current }} aria-current={point.id === current ? 'page' : undefined}>
+						<span>{introTitle(point, settings.lang)}</span>
 						<span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span>
 					</a>
 				</li>

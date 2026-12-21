@@ -109,7 +109,7 @@
 				if (refocus?.()) event.preventDefault();
 			}}
 		>
-			<Dialog.Close class="ui-icon-btn ui-rule-x" aria-label={t.close}>
+			<Dialog.Close class="ui-icon-btn ui-rule-x" aria-label={t.close} title={t.close}>
 				<Icon name="x" size={18} />
 			</Dialog.Close>
 

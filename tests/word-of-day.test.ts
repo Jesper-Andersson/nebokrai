@@ -58,6 +58,8 @@ test('the entry for a day', { skip }, async () => {
 		for (const { tags } of all) assert.ok(!rude.some((tag) => tags.includes(`"${tag}"`)), found.word);
 		// nor one whose main meaning is out of use
 		assert.ok(!old.some((tag) => found.senses[0].tags.includes(tag)), found.word);
+		// nor an "adjective" that is a word said of a state (однаково, "all the same")
+		assert.ok(!(found.pos === 'adj' && found.senses[0].tags.includes('predicative')), found.word);
 	}
 	assert.equal(words.size, 30);
 

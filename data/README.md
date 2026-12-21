@@ -366,6 +366,16 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
   shares only with its lower-case twin (Україна and україна, Віра and віра).
   222 spellings were taken from names this way in December 2026.
 
+- **Which entry of a spelling comes first.** The list counts тут, not тут
+  "here" and тут "mulberry", so entries that share a spelling come out level,
+  and a few counts of a noun's case forms put the mulberry first. A flashcard,
+  the alphabet's words and /common-words show the first entry alone.
+  `data/first-entries.tsv` names the entry to put first for 49 spellings, each
+  with what the choice rests on, and `put_first` hands the ranks round among
+  the entries of that spelling; no other word moves. A row that no longer
+  names one entry, as when Wiktionary rewords it, changes nothing and is
+  listed as `first_entries_unmatched` in `meta.stats`.
+
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities
 remain where Wiktionary's own tables are wrong.

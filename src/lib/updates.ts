@@ -54,6 +54,16 @@ export const UPDATES: Update[] = [
 		href: '/read'
 	},
 	{
+		id: '2026-12-21-everyday-meaning-first',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'The everyday meaning comes first', uk: 'Спершу найуживаніше значення' },
+		body: {
+			en: 'Some fifty common words, such as тут, як, голова and хліб, now lead with their usual meaning in practice, flashcards and lists: тут is “here”, not “mulberry”.',
+			uk: 'Близько п’ятдесяти поширених слів, як-от тут, як, голова чи хліб, у вправах, картках і списках тепер починаються з найуживанішого значення: тут — це “here”, а не “mulberry”.'
+		}
+	},
+	{
 		id: '2026-12-21-nemaie-lesson',
 		date: '2026-12-21',
 		kind: 'new',

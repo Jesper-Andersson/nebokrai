@@ -124,6 +124,13 @@ const BY_LETTER = new Map(LETTERS.map((letter) => [letter.letter, letter]));
 /** The entry of a letter (lower case), or undefined for anything else. */
 export const letterInfo = (letter: string): Letter | undefined => BY_LETTER.get(letter);
 
+/**
+ * The Latin capital a false friend is taken for, said beside its true sound: в
+ * looks like B and is v. A beginner's own alphabet gets in the way of exactly
+ * these letters. И is left out: it is like no Latin letter the right way round.
+ */
+export const LOOKS_LIKE: Readonly<Record<string, string>> = { в: 'B', н: 'H', р: 'P', с: 'C', у: 'Y', х: 'X' };
+
 /** A sign has no Latin letter: the soft sign and the apostrophe. */
 export const isSign = (letter: string): boolean => BY_LETTER.get(letter)?.latin === '';
 

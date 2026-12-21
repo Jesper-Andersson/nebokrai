@@ -1,6 +1,6 @@
 <!-- The alphabet trainer: learning to read Ukrainian letters. The letters stand
-     in six groups (LetterChart.svelte); the learner switches on the groups to
-     practise and starts a round of twenty prompts (AlphabetDrill.svelte): a
+     on a wall chart (LetterChart.svelte); the learner switches on groups of them
+     to practise and starts a round of twenty prompts (AlphabetDrill.svelte): a
      letter, or a common word spelt with those letters alone, to be answered
      in Latin letters by choosing or by typing, or a letter the other way
      round. A letter missed comes back two prompts later and is asked oftener
@@ -23,11 +23,11 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { reading } from '#lib/alphabet/answers.ts';
 	import {
-		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, nextGroups, poolFor, readable,
+		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, newRound, next, nextGroups, poolFor, readable,
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
-	import { ALPHABET_LETTERS, countLetters, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
+	import { countLetters, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -229,8 +229,6 @@
 		if (confirm(m.alphabet.forgetConfirm)) alphabet.forget();
 	}
 
-	// The 33 letters, as /learn counts them: the apostrophe is drilled but is no letter
-	const ALL = ALPHABET_LETTERS.map((letter) => letter.letter);
 	// A segment's value is one of the choices' own; alphabet.change reads it as it reads storage.
 	const set = (name: 'answer' | 'direction' | 'content') => (value: string) =>
 		alphabet.change({ [name]: value } as Partial<Options>);
@@ -279,16 +277,31 @@
 {/snippet}
 
 <div class="ui-page page" class:wide={stage === 'setup'}>
-	<header>
+	{#if stage === 'drill'}
+		<!-- One line over the round. It had the page's title, a count, and three
+		     counters that began at nought; the bar says how far, and the score
+		     is given when the round ends. -->
+		<h1 class="ui-sr-only">{m.pageTitle.alphabet}</h1>
+		<div class="bar">
+			<button type="button" class="ui-icon-btn" aria-label={m.alphabet.stop} title={m.alphabet.stop} onclick={stop}>
+				<Icon name="x" />
+			</button>
+			<div
+				class="progress"
+				role="progressbar"
+				aria-label={m.pageTitle.alphabet}
+				aria-valuemin="0"
+				aria-valuemax={ROUND}
+				aria-valuenow={round.asked}
+				aria-valuetext={m.alphabet.count(round.asked, ROUND)}
+			>
+				<span style:width="{(round.asked / ROUND) * 100}%"></span>
+			</div>
+			{@render volume()}
+		</div>
+	{:else}
 		<h1 class="ui-title">{m.pageTitle.alphabet}</h1>
-		{#if stage === 'drill'}
-			<span class="ui-badge">{m.alphabet.count(result ? round.asked : round.asked + 1, ROUND)}</span>
-			<span class="session">
-				{@render volume()}
-				<button type="button" class="ui-btn" onclick={stop}>{m.alphabet.stop}</button>
-			</span>
-		{/if}
-	</header>
+	{/if}
 
 	{#if stage === 'setup'}
 		<p class="lead">
@@ -296,17 +309,29 @@
 			<span class="onward">{m.alphabet.onward} <a href="/common-words">{m.alphabet.onwardGo}</a>.</span>
 		</p>
 
-		<!-- Start first, under the lead: until 2026-12-18 it stood at the bottom
-		     of the card below, after three choices and the volume, and a learner
-		     on a first day had to read "Cyrillic" and "Latin" before anything
-		     could be tried. The choices as they are set suit a first round. -->
+		<!-- Start first, under the lead: until 2026-12-18 it stood after three
+		     choices and the volume, and a learner on a first day had to read
+		     "Cyrillic" and "Latin" before anything could be tried. The choices as
+		     they are set suit a first round, so beside it they are folded away
+		     under a button that says how they stand. -->
 		<div class="begin">
 			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready} onclick={start}>
-				{m.alphabet.start}
+				{m.alphabet.start(countLetters(letters))}
 			</button>
-			<span class="muted count">
-				{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready && knownAmong(alphabet.progress, ALL)}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
-			</span>
+			<button
+				type="button"
+				class="fold"
+				class:open={optionsOpen}
+				aria-expanded={optionsOpen}
+				aria-controls="alphabet-options"
+				onclick={() => (optionsOpen = !optionsOpen)}
+			>
+				<span>
+					<b>{m.alphabet.options}</b>
+					<span class="set">{setAs}</span>
+				</span>
+				<Icon name="chevron-down" size={18} />
+			</button>
 		</div>
 		<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained.
 		     Beside Start, not in the fold, where it would go unread. -->
@@ -314,82 +339,65 @@
 			<p class="muted" role="status">{m.alphabet.wordsTooFew(canRead)}</p>
 		{/if}
 
-		<!-- How a round is asked folds away under a line that says how it is
-		     set, as the goal does on /review: the letters are on the first screen -->
-		<section class="ui-card setup" class:open={optionsOpen} aria-busy={!alphabet.ready}>
-			<button
-				type="button"
-				class="fold"
-				aria-expanded={optionsOpen}
-				aria-controls="alphabet-options"
-				onclick={() => (optionsOpen = !optionsOpen)}
-			>
-				<span>
-					<b>{m.alphabet.options}</b>
-					<span class="muted">{setAs}</span>
-				</span>
-				<Icon name="chevron-down" size={18} />
-			</button>
-			<div class="body" id="alphabet-options">
-				<div class="choices">
-					<div class="choice">
-						<h2 class="name" id="alphabet-answer">{m.alphabet.answerLabel}</h2>
-						<RadioGroup.Root
-							class="ui-segmented"
-							orientation="horizontal"
-							aria-labelledby="alphabet-answer"
-							value={options.answer}
-							onValueChange={set('answer')}
-						>
-							<RadioGroup.Item class="ui-segment" value="choice">{m.alphabet.answer.choice}</RadioGroup.Item>
-							<RadioGroup.Item class="ui-segment" value="type">{m.alphabet.answer.type}</RadioGroup.Item>
-						</RadioGroup.Root>
-					</div>
-					<div class="choice">
-						<h2 class="name" id="alphabet-direction">{m.alphabet.directionLabel}</h2>
-						<RadioGroup.Root
-							class="ui-segmented"
-							orientation="horizontal"
-							aria-labelledby="alphabet-direction"
-							value={options.direction}
-							onValueChange={set('direction')}
-						>
-							<RadioGroup.Item class="ui-segment" value="read">{m.alphabet.direction.read}</RadioGroup.Item>
-							<RadioGroup.Item class="ui-segment" value="write">{m.alphabet.direction.write}</RadioGroup.Item>
-						</RadioGroup.Root>
-					</div>
-					{#if options.direction === 'read'}
-						<div class="choice">
-							<h2 class="name" id="alphabet-content">{m.alphabet.contentLabel}</h2>
-							<RadioGroup.Root
-								class="ui-segmented"
-								orientation="horizontal"
-								aria-labelledby="alphabet-content"
-								value={options.content}
-								onValueChange={set('content')}
-							>
-								<RadioGroup.Item class="ui-segment" value="letters">{m.alphabet.content.letters}</RadioGroup.Item>
-								<RadioGroup.Item class="ui-segment" value="words">{m.alphabet.content.words}</RadioGroup.Item>
-								<RadioGroup.Item class="ui-segment" value="both">{m.alphabet.content.both}</RadioGroup.Item>
-							</RadioGroup.Root>
-						</div>
-					{/if}
+		<section class="ui-card setup" id="alphabet-options" aria-label={m.alphabet.options} hidden={!optionsOpen}>
+			<div class="choices">
+				<div class="choice">
+					<h2 class="name" id="alphabet-answer">{m.alphabet.answerLabel}</h2>
+					<RadioGroup.Root
+						class="ui-segmented"
+						orientation="horizontal"
+						aria-labelledby="alphabet-answer"
+						value={options.answer}
+						onValueChange={set('answer')}
+					>
+						<RadioGroup.Item class="ui-segment" value="choice">{m.alphabet.answer.choice}</RadioGroup.Item>
+						<RadioGroup.Item class="ui-segment" value="type">{m.alphabet.answer.type}</RadioGroup.Item>
+					</RadioGroup.Root>
 				</div>
+				<div class="choice">
+					<h2 class="name" id="alphabet-direction">{m.alphabet.directionLabel}</h2>
+					<RadioGroup.Root
+						class="ui-segmented"
+						orientation="horizontal"
+						aria-labelledby="alphabet-direction"
+						value={options.direction}
+						onValueChange={set('direction')}
+					>
+						<RadioGroup.Item class="ui-segment" value="read">{m.alphabet.direction.read}</RadioGroup.Item>
+						<RadioGroup.Item class="ui-segment" value="write">{m.alphabet.direction.write}</RadioGroup.Item>
+					</RadioGroup.Root>
+				</div>
+				{#if options.direction === 'read'}
+					<div class="choice">
+						<h2 class="name" id="alphabet-content">{m.alphabet.contentLabel}</h2>
+						<RadioGroup.Root
+							class="ui-segmented"
+							orientation="horizontal"
+							aria-labelledby="alphabet-content"
+							value={options.content}
+							onValueChange={set('content')}
+						>
+							<RadioGroup.Item class="ui-segment" value="letters">{m.alphabet.content.letters}</RadioGroup.Item>
+							<RadioGroup.Item class="ui-segment" value="words">{m.alphabet.content.words}</RadioGroup.Item>
+							<RadioGroup.Item class="ui-segment" value="both">{m.alphabet.content.both}</RadioGroup.Item>
+						</RadioGroup.Root>
+					</div>
+				{/if}
+			</div>
 
-				<div class="go">
-					<label class="switch">
-						<Switch.Root
-							class="ui-switch"
-							aria-labelledby="alphabet-sound"
-							checked={options.sound}
-							onCheckedChange={(sound) => alphabet.change({ sound })}
-						>
-							<Switch.Thumb class="ui-switch-thumb" />
-						</Switch.Root>
-						<span id="alphabet-sound">{m.alphabet.sound}</span>
-					</label>
-					{@render volume()}
-				</div>
+			<div class="go">
+				<label class="switch">
+					<Switch.Root
+						class="ui-switch"
+						aria-labelledby="alphabet-sound"
+						checked={options.sound}
+						onCheckedChange={(sound) => alphabet.change({ sound })}
+					>
+						<Switch.Thumb class="ui-switch-thumb" />
+					</Switch.Root>
+					<span id="alphabet-sound">{m.alphabet.sound}</span>
+				</label>
+				{@render volume()}
 			</div>
 		</section>
 
@@ -412,12 +420,6 @@
 			{/if}
 		</p>
 	{:else if stage === 'drill' && prompt}
-		<dl class="score">
-			<div><dt>{m.alphabet.right}</dt><dd>{round.right}</dd></div>
-			<div><dt>{m.alphabet.wrong}</dt><dd>{round.wrong}</dd></div>
-			<div><dt>{m.alphabet.streak}</dt><dd>{round.streak}</dd></div>
-		</dl>
-
 		{#key shown}
 			<AlphabetDrill
 				{prompt}
@@ -500,59 +502,40 @@
 		max-width: var(--frame-width);
 	}
 
-	/* What is switched on and what starts a round are in the flag's yellow,
-	   the logo's (--flag in app.css), not the blue of a link. The buttons and
-	   the switch are drawn by global classes, here and in the drill. */
-	.page :global(.ui-btn.ui-btn-primary) {
-		border-color: var(--flag-line);
-		background: var(--flag);
-		color: var(--flag-ink);
-	}
-
-	@media (hover: hover) {
-		.page :global(.ui-btn.ui-btn-primary:hover:not(:disabled)) {
-			border-color: var(--flag-line);
-			background: color-mix(in srgb, var(--flag) 86%, var(--flag-ink));
-		}
-	}
-
-	.page :global(.ui-switch[data-state='checked']) {
-		border-color: var(--flag-line);
-		background: var(--flag);
-	}
-
-	.page :global(.ui-switch-thumb[data-state='checked']) {
-		background: var(--flag-ink);
-	}
-
-	/* The choice made in each of the three, as Start is */
-	.setup :global(.ui-segment[data-state='checked']) {
-		background: var(--flag);
-		color: var(--flag-ink);
-	}
-
-	/* On a phone the title, the count and Stop do not fit on one line: Stop goes to the right of a second */
-	header {
+	/* Over a round: stop, how far it has come, how loud it is */
+	.bar {
 		display: flex;
+		/* With the text made large the volume goes under the bar, which it squeezed to nothing */
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.6rem;
+		gap: 0.75rem;
 	}
 
-	/* With the text made large, Stop goes under the volume rather than off the edge */
-	.session {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.5rem;
-		margin-left: auto;
+	.progress {
+		flex: 1 1 7rem;
+		height: 0.6rem;
+		overflow: hidden;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-pill);
+		background: var(--surface);
+	}
+
+	.progress span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+		transition: width 0.3s;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.progress span {
+			transition: none;
+		}
 	}
 
 	p,
 	h2,
 	h3,
-	dl,
-	dd,
 	ul {
 		margin: 0;
 	}
@@ -581,7 +564,7 @@
 	}
 
 	/* Start, large enough to be the first thing seen and pressed, and beside
-	   it what a round will ask; on a phone it takes the line and the count goes under it */
+	   it how a round is asked; on a phone it takes the line and that goes under it */
 	.begin {
 		display: flex;
 		flex-wrap: wrap;
@@ -590,7 +573,7 @@
 	}
 
 	.start {
-		flex: 0 1 14rem;
+		flex: 0 1 17rem;
 		justify-content: center;
 		padding: 0.7rem 2rem;
 		font-size: var(--text-lg);
@@ -609,21 +592,16 @@
 		padding: 1rem 1.25rem;
 	}
 
-	/* The choices: folded under a line that says how they are set, drawn as /review's fold is */
-	.setup .body {
+	/* `display: grid` above would show what `hidden` hides */
+	.setup[hidden] {
 		display: none;
-	}
-
-	.setup.open .body {
-		display: grid;
-		gap: 0.75rem;
 	}
 
 	.fold {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.75rem;
+		min-height: 2.75rem;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -642,13 +620,18 @@
 		font-weight: 600;
 	}
 
+	.fold .set {
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
 	.fold :global(svg) {
 		flex: none;
-		color: var(--muted);
+		color: var(--on-page);
 		transition: transform var(--duration);
 	}
 
-	.setup.open .fold :global(svg) {
+	.fold.open :global(svg) {
 		transform: rotate(180deg);
 	}
 
@@ -657,24 +640,6 @@
 		padding: 1.25rem;
 		justify-items: center;
 		text-align: center;
-	}
-
-	/* Wraps only when the text is made large */
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 2rem;
-	}
-
-	dt {
-		color: var(--muted);
-		font-size: var(--text-sm);
-	}
-
-	dd {
-		font-family: var(--font-heading);
-		font-size: var(--title);
-		font-variant-numeric: tabular-nums;
 	}
 
 	/* The three choices side by side, each under its name; on a phone they wrap */
@@ -736,7 +701,7 @@
 		width: 6.5rem;
 		height: 2.25rem;
 		margin: 0;
-		accent-color: var(--flag);
+		accent-color: var(--accent);
 	}
 
 	@media (pointer: coarse) {
@@ -763,17 +728,6 @@
 		font: inherit;
 		text-decoration: underline;
 		cursor: pointer;
-	}
-
-	/* The round so far, over the card */
-	.score {
-		justify-content: center;
-		text-align: center;
-	}
-
-	.score dd {
-		font-size: var(--text-lg);
-		font-weight: 700;
 	}
 
 	/* Focused by the page, not by the reader's Tab: no ring around a title */

@@ -13,7 +13,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import { answerOf, type Options, type Prompt } from '#lib/alphabet/drill.ts';
-	import { isSign, letterInfo, pair } from '#lib/alphabet/letters.ts';
+	import { LOOKS_LIKE, isSign, letterInfo, pair } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
@@ -139,12 +139,12 @@
 
 <svelte:window {onkeydown} />
 
-<article class="ui-card card">
+<article class="card">
 	<p class="ask" id="{uid}-ask">{ask}</p>
 
 	{#if prompt.kind === 'letter' && info && write}
 		<p class="shown" id="{uid}-shown">
-			<span class="glyph latin">{info.latin}</span>
+			<span class="plate letter-plate"><span class="glyph latin">{info.latin}</span></span>
 			<span class="about">
 				{#if info.ipa}<span class="ipa">/{info.ipa}/</span>{/if}
 				<span lang="en">{info.hint}</span>
@@ -152,8 +152,8 @@
 		</p>
 	{:else}
 		<p class="shown" id="{uid}-shown">
-			<span class="glyph" lang="uk">
-				{prompt.kind === 'letter' ? pair(prompt.item) : prompt.item}
+			<span class="plate" class:letter-plate={prompt.kind === 'letter'}>
+				<span class="glyph" lang="uk">{prompt.kind === 'letter' ? (info?.upper ?? '') + prompt.item : prompt.item}</span>
 			</span>
 		</p>
 	{/if}
@@ -226,43 +226,46 @@
 			     letter asked about stood between the words and the answer, and
 			     what was chosen showed only as a struck-out choice, which a
 			     screen reader does not read. -->
-			<p class="verdict" id="{uid}-verdict">
-				<Icon name={result.correct ? 'check' : 'x'} size={18} />
-				{#if result.correct}{m.alphabet.correct}{:else}{m.alphabet.incorrect}<span class="chose"
-						>{' · '}{choice ? m.alphabet.youChose(label(result.given)) : m.alphabet.youTyped(result.given.trim())}</span
-					>{/if}
-			</p>
-			<p class="answer">
-				<!-- The answer without the play button's name, for Next's description -->
-				<span class="said" id="{uid}-answer">
-					{#if !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
-					{#if info && write}
-						<span class="letter" lang="uk">{pair(info.letter)}</span>
-						<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
-					{:else if info}
-						<!-- Read: the answer is the reading, and the letter what it reads -->
-						<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
-						<span class="letter of" lang="uk">{pair(info.letter)}</span>
-					{:else}
-						<span class="reading">{right}</span>
-						<Headword text={card?.headword ?? prompt.item} size="sm" href={wordPath(prompt.item)} />
-					{/if}
-				</span>
-				{#if sound}
-					{@const url = sound}
-					<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => onplay(url)}>
-						<Icon name="speaker" />
-					</button>
-				{/if}
-			</p>
-			{#if info}
-				<p class="muted" id="{uid}-more">
-					<span lang="uk">{info.name}</span>
-					{#if info.ipa}{' · '}<span class="ipa">/{info.ipa}/</span>{/if}
-					{' · '}<span lang="en">{info.hint}</span>
+			<div class="told">
+				<p class="verdict" id="{uid}-verdict">
+					<Icon name={result.correct ? 'check' : 'x'} size={18} />
+					{#if result.correct}{m.alphabet.correct}{:else}{m.alphabet.incorrect}<span class="chose"
+							>{' · '}{choice ? m.alphabet.youChose(label(result.given)) : m.alphabet.youTyped(result.given.trim())}</span
+						>{/if}
 				</p>
-			{:else if card?.glosses[0]}
-				<p class="muted" lang="en" id="{uid}-more">{card.glosses[0]}</p>
+				<p class="answer">
+					<!-- The answer without the play button's name, for Next's description -->
+					<span class="said" id="{uid}-answer">
+						{#if !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
+						{#if info && write}
+							<span class="letter" lang="uk">{pair(info.letter)}</span>
+							<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
+						{:else if info}
+							<!-- Read: the answer is the reading, and the letter what it reads -->
+							<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
+							<span class="letter of" lang="uk">{pair(info.letter)}</span>
+						{:else}
+							<span class="reading">{right}</span>
+							<Headword text={card?.headword ?? prompt.item} size="sm" href={wordPath(prompt.item)} />
+						{/if}
+					</span>
+				</p>
+				{#if info}
+					<p class="muted" id="{uid}-more">
+						{#if !result.correct && LOOKS_LIKE[info.letter]}{m.alphabet.looksLike(LOOKS_LIKE[info.letter])}{' · '}{/if}
+						<span lang="uk">{info.name}</span>
+						{#if info.ipa}{' · '}<span class="ipa">/{info.ipa}/</span>{/if}
+						{' · '}<span lang="en">{info.hint}</span>
+					</p>
+				{:else if card?.glosses[0]}
+					<p class="muted" lang="en" id="{uid}-more">{card.glosses[0]}</p>
+				{/if}
+			</div>
+			{#if sound}
+				{@const url = sound}
+				<button type="button" class="ui-icon-btn play" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => onplay(url)}>
+					<Icon name="speaker" />
+				</button>
 			{/if}
 			<button
 				type="button"
@@ -282,12 +285,20 @@
 {/if}
 
 <style>
+	/* Straight on the page, not on a card: the coloured plate is what to look at */
 	.card {
 		display: grid;
 		gap: 1.25rem;
 		justify-items: center;
-		padding: 1.5rem 1.25rem;
+		padding-block: 0.5rem;
 		animation: come-up 0.24s ease-out both;
+	}
+
+	/* Over a photo the words need a surface under them */
+	:global(:root[data-bg]) .card {
+		padding: 1.25rem;
+		border-radius: var(--radius-lg);
+		background: var(--panel);
 	}
 
 	@keyframes come-up {
@@ -316,10 +327,29 @@
 	.shown {
 		display: grid;
 		justify-items: center;
-		gap: 0.4rem;
-		min-height: 5rem;
-		align-content: center;
+		gap: 0.6rem;
+		width: 100%;
 		text-align: center;
+	}
+
+	/* What is asked, in a known letter's colour: the tile of the chart, taken down
+	   from the wall. A letter's is as large as leaves the choices and Next on a
+	   phone's screen; a word's is as wide as the word. */
+	.plate {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		max-width: 100%;
+		min-height: 7rem;
+		padding: 1rem 2rem;
+		border-radius: 1.5rem;
+		background: var(--known);
+		color: var(--ink);
+	}
+
+	.letter-plate {
+		min-width: 13rem;
+		min-height: 11rem;
 	}
 
 	.glyph {
@@ -328,6 +358,11 @@
 		font-weight: 800;
 		line-height: 1.15;
 		overflow-wrap: anywhere;
+	}
+
+	.letter-plate .glyph {
+		font-size: 6rem;
+		line-height: 1;
 	}
 
 	/* Latin shown to be written in Cyrillic: in the text face, so it is not taken for a Ukrainian letter */
@@ -366,9 +401,9 @@
 	.option {
 		position: relative;
 		justify-content: center;
-		min-height: 3.25rem;
+		min-height: 3.75rem;
 		padding: 0.6rem 2rem;
-		font-size: var(--text-lg);
+		font-size: var(--text-xl);
 		overflow-wrap: anywhere;
 	}
 
@@ -382,13 +417,15 @@
 	/* Answered: the right choice stays in full, the wrong one pressed is struck out */
 	.option:disabled {
 		opacity: 1;
+		background: var(--surface);
 		color: var(--muted);
 		cursor: default;
 	}
 
 	.option[data-is='right'] {
-		border-color: var(--flag-line);
-		background: var(--flag-soft);
+		border-color: var(--right);
+		box-shadow: inset 0 0 0 1px var(--right);
+		background: var(--right-soft);
 		color: var(--ink);
 	}
 
@@ -428,7 +465,7 @@
 	}
 
 	.typing input[data-is='right'] {
-		border-color: var(--flag-line);
+		border-color: var(--right);
 	}
 
 	.typing input[data-is='wrong'] {
@@ -437,19 +474,35 @@
 		text-decoration: line-through;
 	}
 
-	/* Only there to be named in Next's description: its parts stand as before */
-	.said {
-		display: contents;
-	}
-
+	/* What was right on the left, its sound on the right, Next under both */
 	.feedback {
 		display: grid;
-		justify-items: center;
-		gap: 0.5rem;
-		width: 100%;
-		padding-top: 1rem;
-		border-top: 1px solid var(--border);
-		text-align: center;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.9rem 1rem;
+		width: min(100%, 24rem);
+	}
+
+	.told {
+		display: grid;
+		gap: 0.3rem;
+	}
+
+	/* A sound to hear again, large enough for a thumb */
+	.play {
+		width: 3.25rem;
+		height: 3.25rem;
+		border: 0;
+		border-radius: 50%;
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+
+	@media (hover: hover) {
+		.play:hover {
+			background: var(--link-hover);
+			color: var(--accent-ink);
+		}
 	}
 
 	.verdict {
@@ -468,11 +521,10 @@
 		color: var(--stress);
 	}
 
-	.answer {
+	.said {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
+		align-items: baseline;
 		gap: 0.25rem 0.6rem;
 	}
 
@@ -488,7 +540,10 @@
 	}
 
 	.next {
-		margin-top: 0.5rem;
+		grid-column: 1 / -1;
+		justify-content: center;
+		padding-block: 0.7rem;
+		font-size: var(--text-lg);
 	}
 
 	.keys {

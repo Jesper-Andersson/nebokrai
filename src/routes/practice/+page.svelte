@@ -328,8 +328,8 @@
 		}
 	}
 
-	/* In a round, what goes on and what is chosen are in the flag's yellow, as
-	   on the alphabet page (--flag in app.css); before one, Start is the
+	/* In a round, what goes on and what is chosen are in the flag's yellow
+	   (--flag in app.css); before one, Start is the
 	   Learn page's blue */
 	.page.in-round :global(.ui-btn.ui-btn-primary) {
 		border-color: var(--flag-line);

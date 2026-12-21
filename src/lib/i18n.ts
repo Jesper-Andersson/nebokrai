@@ -303,7 +303,7 @@ const en = {
 			rulesNone: 'No rules to practise today',
 			rulesGo: 'Practise',
 			/** The stories' door: how many there are, then its button. */
-			stories: (n: number) => `${n} stories, read aloud`
+			stories: (n: number) => `${n} stories to read`
 		},
 		activity: 'Activity',
 		/** Beside "Activity": the reviews of the fourteen days its bars show. */
@@ -1513,7 +1513,7 @@ const en = {
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
-		lead: 'Short illustrated stories, read aloud. Tap a word for its meaning.',
+		lead: 'Short illustrated stories, most of them read aloud. Tap a word for its meaning.',
 		/** The tabs over the list: all stories, or one level. */
 		levels: 'Levels',
 		all: 'All',
@@ -1550,14 +1550,22 @@ const en = {
 			'Written by': 'written by',
 			'Illustrated by': 'illustrated by',
 			'Translated by': 'translated by',
-			'Read by': 'read by'
+			'Read by': 'read by',
+			// The tales of data/folk-tales/
+			'From the book': 'from the book',
+			'Compiled by': 'compiled by',
+			'English by': 'English by'
 		} as Record<string, string>,
 		colophon: 'About this story',
 		/** Storybooks Canada, CC BY 3.0 */
 		from: 'From',
 		/** Followed by the site's name, a link: First published as “A very tall man” by African Storybook. */
 		origin: (title: string) => `First published as “${title}” by`,
-		changes: 'Nebokrai added the stress marks and split the pages into sentences.'
+		changes: 'Nebokrai added the stress marks and split the pages into sentences.',
+		/** The same line for a tale from the 1918 reader. */
+		changesTale:
+			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks, the English and the cover.',
+		publicDomain: 'public domain'
 	},
 	meta: {
 		/** The site's name, after each page's title: "Learn Ukrainian · Nebokrai" */
@@ -1569,10 +1577,10 @@ const en = {
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
-		read: 'Short illustrated Ukrainian stories for learners, read aloud by Ukrainian speakers, with every word explained in English and the share of words you already know.',
+		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		/** One story's page: its title, English title and level. */
-		readStory: (title: string, english: string, level: number | null) =>
-			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''}, read aloud, with every word explained in English.`,
+		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
+			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, the grammar words explained, and grammar practice.',
 		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and a few grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',
@@ -2078,7 +2086,7 @@ const uk: Messages = {
 			rulesDue: (n) => `${counted(n, 'правило', 'правила', 'правил')} на повторення`,
 			rulesNone: 'Сьогодні правил на повторення немає',
 			rulesGo: 'Тренувати',
-			stories: (n) => `${counted(n, 'оповідання', 'оповідання', 'оповідань')} з озвученням`
+			stories: (n) => `${counted(n, 'оповідання', 'оповідання', 'оповідань')} для читання`
 		},
 		activity: 'Активність',
 		inDays: (n) => `${n} за 14 днів`,
@@ -3121,7 +3129,7 @@ const uk: Messages = {
 	},
 	read: {
 		title: 'Оповідання',
-		lead: 'Короткі оповідання з малюнками, прочитані вголос. Натисніть на слово, щоб побачити його значення.',
+		lead: 'Короткі оповідання й казки з малюнками, більшість із них прочитано вголос. Натисніть на слово, щоб побачити його значення.',
 		levels: 'Рівні',
 		all: 'Усі',
 		level: (n) => `Рівень ${n}`,
@@ -3150,12 +3158,17 @@ const uk: Messages = {
 			'Written by': 'текст:',
 			'Illustrated by': 'малюнки:',
 			'Translated by': 'переклад:',
-			'Read by': 'читає'
+			'Read by': 'читає',
+			'From the book': 'із книги',
+			'Compiled by': 'упорядкував',
+			'English by': 'англійський переклад:'
 		},
 		colophon: 'Про це оповідання',
 		from: 'Джерело',
 		origin: (title) => `Уперше опубліковано як «${title}» на сайті`,
-		changes: 'Наголоси додав Небокрай, і він же поділив сторінки на речення.'
+		changes: 'Наголоси додав Небокрай, і він же поділив сторінки на речення.',
+		changesTale: 'Небокрай подав текст сучасним правописом, місцями скоротив його, додав наголоси, англійський переклад і обкладинку.',
+		publicDomain: 'суспільне надбання'
 	},
 	meta: {
 		site: 'Небокрай',
@@ -3164,9 +3177,9 @@ const uk: Messages = {
 		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
-		read: 'Короткі українські оповідання з малюнками для тих, хто вивчає мову: їх читають уголос україномовні читачі, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
-		readStory: (title, english, level) =>
-			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; його читають уголос, а кожне слово пояснено англійською.`,
+		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
+		readStory: (title, english, level, aloud) =>
+			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
 		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, з чого почати картки й уроки граматики.',
 		extension: 'Безплатне розширення для Chrome, Firefox та Edge: двічі клацніть українське слово на будь-якій сторінці, щоб побачити його значення, наголос і форму та зберегти до своїх списків.',

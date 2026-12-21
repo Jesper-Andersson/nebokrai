@@ -43,6 +43,27 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-21-folk-tales',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Read the tales Ukrainians grow up with', uk: 'Читайте казки, на яких виростають українці' },
+		body: {
+			en: 'Stories has ten more, from a Kyiv children’s book of 1918: The mitten, The straw bull, Telesyk and others, each with its English and a meaning for every word you tap.',
+			uk: 'В «Оповіданнях» додалося десять текстів із київської дитячої книжки 1918 року: «Рукавичка», «Солом’яний бичок», «Телесик» та інші, з англійським перекладом.'
+		},
+		href: '/read'
+	},
+	{
+		id: '2026-12-21-everyday-meaning-first',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'The everyday meaning comes first', uk: 'Спершу найуживаніше значення' },
+		body: {
+			en: 'Some fifty common words, such as тут, як, голова and хліб, now lead with their usual meaning in practice, flashcards and lists: тут is “here”, not “mulberry”.',
+			uk: 'Близько п’ятдесяти поширених слів, як-от тут, як, голова чи хліб, у вправах, картках і списках тепер починаються з найуживанішого значення: тут — це “here”, а не “mulberry”.'
+		}
+	},
+	{
 		id: '2026-12-21-nemaie-lesson',
 		date: '2026-12-21',
 		kind: 'new',

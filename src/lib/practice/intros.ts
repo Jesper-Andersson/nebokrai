@@ -104,6 +104,8 @@ const SOURCES = {
 	'ul-acc': { title: 'Ukrainian Lessons: The accusative case', url: 'https://www.ukrainianlessons.com/accusativecase/' },
 	'ru7-4': { title: 'Read Ukrainian! 7.4: The accusative', url: 'https://ukrainianlanguage.org.uk/read/unit07/page7-4.htm' },
 	'ul-prep': { title: 'Ukrainian Lessons: Prepositions and cases', url: 'https://www.ukrainianlessons.com/prepositions-cases/' },
+	'ul-gen': { title: 'Ukrainian Lessons: 10 uses of the genitive case', url: 'https://www.ukrainianlessons.com/genitive-case/' },
+	'wikt-nemaie': { title: 'Wiktionary: немає', url: 'https://en.wiktionary.org/wiki/немає' },
 	'wp-grammar': { title: 'Wikipedia: Ukrainian grammar', url: 'https://en.wikipedia.org/wiki/Ukrainian_grammar' },
 	'ul-money': { title: 'Ukrainian Lessons: гривня, гривні, гривень', url: 'https://www.ukrainianlessons.com/ukrainian-currency/' },
 	'ru16-4': { title: 'Read Ukrainian! 16.4: Cases with prepositions (1)', url: 'https://ukrainianlanguage.org.uk/read/unit16/page16-4.htm' },
@@ -178,6 +180,26 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Which words change',
 				'Feminine words in -а or -я change: {мама → мам[у]}. Masculine living beings take -а or -я: {кіт → кот[а]}. Masculine things keep their form: {стіл}.'
+			)
+		]
+	},
+	{
+		id: 'there-is-no',
+		// The Standard names sentences with немає at B1 (4.4.1.1), though its A2
+		// list already has one as an example of між
+		level: 'B1',
+		levelNote: 'Used in an A2 example: {Між друзями немає таємниць}.',
+		sources: [SOURCES['ul-gen'], SOURCES['wikt-nemaie']],
+		title: 'What is not there: немає',
+		titleUk: 'Чого немає: родовий',
+		pattern: 'немає + genitive',
+		example: '{немає час[у]}',
+		lead: 'To say that something is not there, or that you have none, use немає with the genitive case: {Тут немає вод[и]}, {У мене немає брат[а]}. With є (there is) the noun stays as the dictionary has it: {У мене є брат}.',
+		notes: [
+			note('нема', 'нема means the same and is a little more casual: {Нема час[у]}.'),
+			note(
+				'More than one',
+				'Things that come in many take the genitive plural, as after 5 and up in the lesson on counting: {немає грош[ей]} (no money).'
 			)
 		]
 	},
@@ -509,10 +531,10 @@ const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
 	{
 		id: 'prepositions',
-		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'numbers'].includes(lesson.id))
+		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))
 			.map((lesson) => lesson.id)
 	},
-	{ id: 'sentences', points: ['who-whom'] },
+	{ id: 'sentences', points: ['who-whom', 'there-is-no'] },
 	{ id: 'numbers', points: ['numbers'] }
 ];
 

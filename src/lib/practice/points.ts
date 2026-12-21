@@ -23,9 +23,10 @@ export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'i
 
 /**
  * What a point is about: the case after a preposition, the form a number
- * asks of its noun, or which of two nouns does what (roles.ts).
+ * asks of its noun, which of two nouns does what (roles.ts), or the case
+ * after немає (absence.ts).
  */
-export type PointKind = 'preposition' | 'number' | 'roles' | 'government';
+export type PointKind = 'preposition' | 'number' | 'roles' | 'absence' | 'government';
 
 export interface Point {
 	id: string;
@@ -35,7 +36,7 @@ export interface Point {
 	case: PointCase;
 	/** For a number: whether it counts the noun as one or as many. A preposition takes either. */
 	number?: 'singular' | 'plural';
-	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts). */
+	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts, absence.ts). */
 	source: 'cloze' | 'frames';
 	/** A short phrase that shows the rule at work, as /learn's table of a lesson prints it: без цукру. */
 	example: string;
@@ -51,6 +52,8 @@ const number = (id: string, cue: string, kase: PointCase, counts: 'singular' | '
 	({ id, kind: 'number', cue, case: kase, number: counts, source: 'frames', example });
 const roles = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'roles', cue, case: kase, source: 'frames', example });
+const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
+	({ id, kind: 'absence', cue, case: kase, source: 'frames', example });
 
 const CASE_NAMES: Record<GovernmentCase, PointCase> = {
 	gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative'
@@ -89,6 +92,7 @@ export const POINTS: readonly Point[] = [
 	preposition('na-acc', 'на', 'accusative', 'на стіл'),
 	preposition('do-gen', 'до', 'genitive', 'до школи'),
 	roles('who-acc', 'хто кого', 'accusative', 'собаку бачить кіт'),
+	absence('nemaie-gen', 'немає', 'genitive', 'немає часу'),
 	preposition('z-ins', 'з / із / зі', 'instrumental', 'з другом'),
 	preposition('z-gen', 'з / із / зі', 'genitive', 'з міста'),
 	preposition('vid-gen', 'від', 'genitive', 'від мами'),

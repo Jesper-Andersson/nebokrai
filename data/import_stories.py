@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Add the Ukrainian Storybooks stories to a dictionary database, for /read.
+"""Add the stories to read to a dictionary database, for /read: the Ukrainian
+Storybooks stories, and the tales of data/folk-tales/.
 
 Usage:
     python3 data/import_stories.py nebokrai.db [--raw data/raw/storybooks] [--fetch]
@@ -9,7 +10,7 @@ Usage:
               a page already there is not fetched again
     --check   read the tables back and stop with an error if a lemma does not
               resolve, a stress mark is not the only one the dictionary gives,
-              or a page has no audio
+              or a page of a story that names its reader has no audio
 
 Global Storybooks (here its Storybooks Canada site) has 40 illustrated
 children's stories in Ukrainian, each read aloud page by page by a person. 29
@@ -17,7 +18,12 @@ are CC BY (3.0 or 4.0) and are kept; the other 11 are CC BY-NC and skipped, so
 nothing here limits how the dictionary may be used beyond attribution. Every
 row keeps its own licence, URL and credits, as Tatoeba rows do.
 
-What the script changes in a story, and so what the reader page credits: a
+data/folk-tales/ has ten Ukrainian texts from a children's reader of 1918, in the
+public domain, with an English of Nebokrai's own; its README says where they are
+from and what was changed. They have no recording: `audio` and `audio_url` are
+empty, and the reader page then shows no player.
+
+What the script changes in a Storybooks story, and so what the reader page credits: a
 stress mark (U+0301) is added to a word only when the dictionary knows exactly
 one stressed spelling for it (вода́ stays вода́, but води has води́ and во́ди
 and stays bare), and each page is split into sentences. Nothing else.
@@ -55,6 +61,7 @@ import time
 import unicodedata
 import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 
 from import_wiktionary import STRESS, TOKEN, form_index, national_translit, plain, strip_stress
 
@@ -63,6 +70,14 @@ LIST = f"{SITE}/stories/uk/"
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; dictionary-data-import/1.0)"}
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "storybooks"
+TALES = ROOT / "data" / "folk-tales"
+WIKISOURCE = "https://uk.wikisource.org/wiki/"
+PUBLIC_DOMAIN = "https://creativecommons.org/publicdomain/mark/1.0/"
+TALE_CREDITS = [
+    {"role": "From the book", "name": "«Баю-баю», Київ, 1918"},
+    {"role": "Compiled by", "name": "О. Білоусенко (Олександр Лотоцький)"},
+    {"role": "English by", "name": "Nebokrai"},
+]
 # Where fetch_story_audio.py puts a page's recording, and the page plays it from.
 AUDIO = "/audio/texts/{slug}/{page:02d}.mp3"
 
@@ -72,16 +87,16 @@ TEXTS_SCHEMA = """
 CREATE TABLE texts (
     id           INTEGER PRIMARY KEY,
     slug         TEXT NOT NULL UNIQUE,  -- national transliteration of the title: duzhe-vysokyi-cholovik
-    source_id    TEXT NOT NULL,         -- the Storybooks number: 0001
+    source_id    TEXT NOT NULL,         -- the Storybooks number, 0001, or the tale's file: 05-rukavychka
     title        TEXT NOT NULL,         -- with stress marks, as the sentences have them
     title_en     TEXT NOT NULL,
-    level        INTEGER,               -- the Storybooks level, 1 to 5
+    level        INTEGER,               -- the Storybooks level, 1 to 5; a tale's is set in its file on the same scale
     tokens       INTEGER NOT NULL,      -- words in the story
     unknown      INTEGER NOT NULL,      -- words the dictionary does not know
     bare         REAL NOT NULL,         -- share of words of 2+ syllables left without a stress mark
     pages        INTEGER NOT NULL,
-    url          TEXT NOT NULL,         -- the story on Storybooks, for attribution
-    licence      TEXT NOT NULL,         -- CC BY 3.0 | CC BY 4.0
+    url          TEXT NOT NULL,         -- the story on Storybooks or Wikisource, for attribution
+    licence      TEXT NOT NULL,         -- CC BY 3.0 | CC BY 4.0 | Public domain
     licence_url  TEXT NOT NULL,
     credits      TEXT NOT NULL,         -- JSON list of {"role","name"}: [{"role":"Written by","name":"…"}]
     origin       TEXT,                  -- JSON {"title","url","site","site_url"}: where Storybooks took it from
@@ -91,7 +106,7 @@ CREATE TABLE text_pages (
     text_id    INTEGER NOT NULL REFERENCES texts(id),
     page       INTEGER NOT NULL,        -- 1 is the title page; its sentence is the title
     en         TEXT NOT NULL,           -- the English of the whole page (not split)
-    audio      TEXT NOT NULL,           -- the page's recording on this site: /audio/texts/<slug>/02.mp3
+    audio      TEXT NOT NULL,           -- the page's recording on this site, /audio/texts/<slug>/02.mp3; '' when nobody reads it
     audio_url  TEXT NOT NULL,           -- the same recording on Storybooks, where fetch_story_audio.py gets it
     PRIMARY KEY (text_id, page)
 );
@@ -125,16 +140,24 @@ def fetch(raw):
     if not listing.exists():
         listing.write_bytes(get(LIST))
     ids = story_ids(listing.read_text(encoding="utf-8"))
-    fetched = 0
+    fetched, busy = 0, []
     for sid in ids:
         target = raw / sid / "index.html"
         if target.exists():
             continue
         target.parent.mkdir(exist_ok=True)
-        target.write_bytes(get(f"{SITE}/stories/uk/{sid}/"))
+        page = get(f"{SITE}/stories/uk/{sid}/")
+        time.sleep(2)
+        # A busy site answers 200 with "One moment, please..." and no story:
+        # kept, it would never be asked for again
+        if b'id="text01"' not in page:
+            busy.append(sid)
+            continue
+        target.write_bytes(page)
         fetched += 1
-        time.sleep(0.5)
     print(f"{len(ids)} stories listed, {fetched} fetched now, the rest already in {raw}")
+    if busy:
+        sys.exit(f"No story in the answer for {', '.join(busy)}: run again in a while.")
 
 
 # ---------------------------------------------------------------- parsing
@@ -198,7 +221,9 @@ def parse_story(sid, page):
 
 
 def licence_name(url):
-    """CC BY 3.0 for .../licenses/by/3.0/; None for anything that is not plain CC BY."""
+    """CC BY 3.0 for .../licenses/by/3.0/; None for anything but plain CC BY and the public domain."""
+    if url == PUBLIC_DOMAIN:
+        return "Public domain"
     m = re.search(r"creativecommons\.org/licenses/by/(\d\.\d)/?$", url)
     return f"CC BY {m.group(1)}" if m else None
 
@@ -209,8 +234,21 @@ def licence_name(url):
 SENTENCE_END = re.compile(r'([.!?…]+[»"”)]*)\s+(?=[«"“„(–—-]?\s*[А-ЯІЇЄҐA-Z0-9])')
 
 
-def sentences(text):
-    return [s.strip() for s in SENTENCE_END.sub("\\1\n", text).split("\n") if s.strip()]
+# In a tale a sentence that begins a line of its own keeps a line break before it
+# (the reader page shows it): a speaker's first, after the colon that announces
+# them (питає: — А хто?) as well, and the one after " / " in data/folk-tales/,
+# where the telling goes on. A dash alone does not say which of the two it is.
+SPEAKER = re.compile(r":\s+(?=— [А-ЯІЇЄҐ])")
+
+
+def sentences(text, tale=False):
+    if not tale:
+        return [s.strip() for s in SENTENCE_END.sub("\\1\n", text).split("\n") if s.strip()]
+    out = []
+    for part in text.split(" / "):
+        lines = sentences(SPEAKER.sub(":\n", part))
+        out += [("\n" if (out if i == 0 else s.startswith("— ")) else "") + s for i, s in enumerate(lines)]
+    return out
 
 
 # ---------------------------------------------------------------- words
@@ -322,6 +360,31 @@ def load(raw):
     return stories
 
 
+def load_tales(folder=TALES):
+    """The tales of data/folk-tales/, in the shape parse_story gives. Its README has the format."""
+    tales = []
+    for path in sorted(folder.glob("*.txt")):
+        head, _, body = path.read_text(encoding="utf-8").partition("\n---\n")
+        meta = dict(line.split(": ", 1) for line in head.splitlines())
+        pages = [{"page": 1, "uk": meta["title"], "en": meta["title_en"], "audio_url": None}]
+        for block in body.strip().split("\n\n"):
+            uk, en = block.split("\n= ")
+            pages.append({"page": len(pages) + 1, "uk": text_of(uk), "en": en.strip(), "audio_url": None})
+        tales.append({
+            "source_id": path.stem,
+            "title": meta["title"],
+            "title_en": meta["title_en"],
+            "level": int(meta["level"]),
+            "url": WIKISOURCE + quote(meta["source"].replace(" ", "_")),
+            "licence_url": PUBLIC_DOMAIN,
+            "credits": TALE_CREDITS,
+            "origin": None,
+            "cover_url": None,
+            "pages": pages,
+        })
+    return tales
+
+
 def build(db, stories):
     words = Words(db)
     db.executescript("DROP TABLE IF EXISTS text_sentences; DROP TABLE IF EXISTS text_pages;"
@@ -336,7 +399,7 @@ def build(db, stories):
         rows = []
         tokens = unknown = long_words = bare = 0
         for page in story["pages"]:
-            for n, source in enumerate(sentences(page["uk"]), 1):
+            for n, source in enumerate(sentences(page["uk"], licence == "Public domain"), 1):
                 uk, long_here, bare_here = stress_text(words, source)
                 long_words += long_here
                 bare += bare_here
@@ -360,7 +423,8 @@ def build(db, stories):
         text_id = cur.lastrowid
         for page in story["pages"]:
             db.execute("INSERT INTO text_pages VALUES (?,?,?,?,?)",
-                       (text_id, page["page"], page["en"], AUDIO.format(slug=slug, page=page["page"]),
+                       (text_id, page["page"], page["en"],
+                        AUDIO.format(slug=slug, page=page["page"]) if page["audio_url"] else "",
                         page["audio_url"] or ""))
         db.executemany("INSERT INTO text_sentences VALUES (?,?,?,?,?,?)", [(text_id, *r) for r in rows])
         kept.append((story["source_id"], slug, licence, story["level"], tokens, unknown, share))
@@ -374,7 +438,7 @@ def check(db):
     problems = []
     known = {w for (w,) in db.execute("SELECT DISTINCT word FROM entries")}
     for (sid, licence) in db.execute("SELECT source_id, licence FROM texts"):
-        if not licence.startswith("CC BY ") or "NC" in licence:
+        if licence != "Public domain" and not re.fullmatch(r"CC BY \d\.\d", licence):
             problems.append(f"{sid}: licence {licence}")
     for (sid, credits) in db.execute("SELECT source_id, credits FROM texts"):
         if not json.loads(credits):
@@ -395,13 +459,14 @@ def check(db):
             marked = m.group(0)
             if len(words.stressed(strip_stress(marked))) != 1:
                 problems.append(f"text {text_id} page {page}.{n}: {marked} is not the only stressed spelling")
-    for text_id, page, audio, url in db.execute("SELECT text_id, page, audio, audio_url FROM text_pages"):
-        if not audio or not url:
-            problems.append(f"text {text_id} page {page}: no audio")
+    for text_id, page, audio, url, credits in db.execute(
+            "SELECT text_id, page, audio, audio_url, credits FROM text_pages JOIN texts ON texts.id = text_id"):
+        if any(c["role"] == "Read by" for c in json.loads(credits)) != bool(audio and url):
+            problems.append(f"text {text_id} page {page}: its recording and its credits disagree")
     for (text_id,) in db.execute(
             "SELECT id FROM texts t WHERE pages != (SELECT COUNT(*) FROM text_pages p WHERE p.text_id = t.id)"):
         problems.append(f"text {text_id}: page count differs from its pages")
-    files = [ROOT / "static" / a.lstrip("/") for (a,) in db.execute("SELECT audio FROM text_pages")]
+    files = [ROOT / "static" / a.lstrip("/") for (a,) in db.execute("SELECT audio FROM text_pages WHERE audio != ''")]
     present = sum(f.exists() for f in files)
     print(f"{present} of {len(files)} recordings are in static/ (fetch_story_audio.py makes them)")
     return problems
@@ -425,10 +490,10 @@ if __name__ == "__main__":
 
     if args.fetch:
         fetch(args.raw)
-    kept, skipped = build(db, load(args.raw))
-    print(f"{'id':>4} {'slug':<40} {'licence':<10} lvl {'words':>5} {'unkn':>4} bare")
+    kept, skipped = build(db, load(args.raw) + load_tales())
+    print(f"{'id':<22} {'slug':<40} {'licence':<10} lvl {'words':>5} {'unkn':>4} bare")
     for sid, slug, licence, level, tokens, unknown, share in kept:
-        print(f"{sid:>4} {slug:<40} {licence:<10} {level or '-':>3} {tokens:>5} {unknown:>4} {share:.0%}")
+        print(f"{sid:<22} {slug:<40} {licence:<10} {level or '-':>3} {tokens:>5} {unknown:>4} {share:.0%}")
     print(f"kept {len(kept)}, skipped {len(skipped)}:")
     for sid, url in skipped:
         print(f"  {sid} {url}")

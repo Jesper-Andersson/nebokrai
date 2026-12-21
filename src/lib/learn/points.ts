@@ -1,13 +1,14 @@
 // Which grammar points /learn lists, and how many it leaves to the points
-// page (user's pick in Figma, "B4a", 2026-11-18): the first few of the two
-// groups a learner meets first, the prepositions and then the verbs with
-// their cases, each from the easiest level up, as /grammar/points orders
+// page (user's pick in Figma, "B4a", 2026-11-18): the first few of the
+// groups a learner meets first, the prepositions, the verbs' own forms and
+// then the verbs with their cases, each from the easiest level up, as /grammar/points orders
 // them; the rest is one link away.
 import { INTROS, TOPICS, introOf, type Intro, type TopicId } from '../practice/intros.ts';
 
 /** Prepositions first: у and на come before any verb's pattern. */
 export const SHOWN: readonly (readonly [TopicId, number])[] = [
 	['prepositions', 4],
+	['verbs', 1],
 	['verb-cases', 3]
 ];
 

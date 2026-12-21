@@ -142,7 +142,7 @@
 <svelte:window {onkeydown} />
 
 <!-- на + accusative → куди? -->
-{#snippet takes(kase: Point['case'], answer: WhereAnswer, example?: string)}
+{#snippet takes(kase: Point['case'] & string, answer: WhereAnswer, example?: string)}
 	<p class="takes">
 		<b lang="uk">{preposition}</b> + <Term id={kase} />
 		<Icon name="arrow-right" size={14} />
@@ -219,8 +219,8 @@
 						{#if who}
 							{@render roles(who.doer.headword)}
 						{:else if isWhere(right)}
-							{@render takes(point.case, right)}
-							{#if partner}{@render takes(partner.case, right === 'where' ? 'whereTo' : 'where', gap.partner)}{/if}
+							{@render takes(point.case!, right)}
+							{#if partner}{@render takes(partner.case!, right === 'where' ? 'whereTo' : 'where', gap.partner)}{/if}
 						{/if}
 					</div>
 				{/if}
@@ -230,8 +230,8 @@
 						{#if who}
 							{@render roles(who.doer.headword)}
 						{:else}
-							{@render takes(point.case, 'where')}
-							{@render takes(point.case, 'where', gap.partner)}
+							{@render takes(point.case!, 'where')}
+							{@render takes(point.case!, 'where', gap.partner)}
 						{/if}
 					</div>
 				</div>

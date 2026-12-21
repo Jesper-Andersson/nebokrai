@@ -52,7 +52,8 @@ export const MAX_START = COMMON_DECKS[COMMON_DECKS.length - 1].to + 1;
 
 /**
  * The lessons part 2 asks about, in order: the nine about cases after
- * prepositions, then the ten of verbs' patterns. Every lesson there is.
+ * prepositions, then the ten of verbs' patterns. The verbs' endings are not
+ * asked about: the patterns' sentences already have a verb in each.
  */
 export const PLACEMENT_LESSONS: readonly Lesson[] = [
 	...LESSONS.filter((lesson) => lesson.group === 'preposition'),
@@ -61,10 +62,11 @@ export const PLACEMENT_LESSONS: readonly Lesson[] = [
 /**
  * Items a lesson is asked with: two for a preposition's (у місті, на столі are
  * two rules a learner can half know), one for a verbs' pattern, whose lesson
- * is one question (кому?) over several verbs. 9 × 2 + 10 × 1 = 28.
+ * is one question (кому?) over several verbs. 9 × 2 + 10 × 1 = 28. The verbs'
+ * endings are not in the test.
  */
-export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, government: 1 };
-const GROUP_OF = new Map(LESSONS.map((lesson) => [lesson.id, lesson.group]));
+export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, government: 1 };
+const GROUP_OF = new Map(PLACEMENT_LESSONS.map((lesson) => [lesson.id, lesson.group]));
 /** Items part 2 holds with every lesson's sentences in the dictionary. */
 export const GRAMMAR_ITEMS = PLACEMENT_LESSONS.reduce((sum, lesson) => sum + ITEMS_PER_LESSON[lesson.group], 0);
 

@@ -13,6 +13,12 @@
        У мене 5 _____ .        книга
        5–20, 25… → genitive plural
 
+     A verb's ending is asked the same way, its subject in bold, and its rule
+     is the whole set of endings (practice/endings.ts):
+
+       Ти _____ українською?    говорити
+       -ити   я -ю  ти -иш  він, вона -ить …
+
      A typed answer that will not do climbs a ladder of hints, one step a try:
      first the ending to change, then the rule, then the answer itself with
      its ending marked and, where there is one, a note on that ending.
@@ -57,9 +63,10 @@
 	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import { HINTS } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { endingRows } from '#lib/practice/endings.ts';
 	import { isNumber, meaningOfPoint, ruleOf, type Point } from '#lib/practice/points.ts';
 	import {
-		asInGap, checkAnswer, climb, cueParts, cut, endingOf, hintStep, noteKey, split, struckEnding, type Gap, type Outcome,
+		asInGap, checkAnswer, climb, cueParts, cut, endingOf, hintStep, isMistaken, noteKey, split, struckEnding, type Gap, type Outcome,
 		type Step
 	} from '#lib/practice/round.ts';
 	import { tipFor } from '#lib/practice/tips.ts';
@@ -126,6 +133,9 @@
 		field.focus({ preventScroll: true });
 		return true;
 	}
+
+	/** What a verb's own rule says of a try it does not allow (читаиш), in place of "wrong ending". */
+	let mistaken = $derived(last && isMistaken(gap, last.given) ? m.practice.mistaken[gap.point] : undefined);
 
 	/** The first step's line: the try with its ending struck out (цук~~ор~~), when it was a form of the noun. */
 	let struck = $derived(last?.found === 'form' ? struckEnding(last.given, ending) : null);
@@ -244,23 +254,32 @@
      Genitive answers кого? чого? -->
 {#snippet rule()}
 	<div class="rule">
-		{#if point.ask}
+		{#if point.endings}
+			<!-- A verb's endings: -ати / -яти, and each ending with who it is for -->
+			<p class="takes">
+				<b lang="uk">{point.cue}</b>
+				<span class="meaning">({meaning})</span>
+			</p>
+			<p class="persons" lang="uk">
+				{#each endingRows(point.id) as { person, ending } (person)}<span>{person} <b>-{ending}</b></span>{/each}
+			</p>
+		{:else if point.ask}
 			<!-- A verb's pattern: дякувати + кому?, its case named under it -->
 			<p class="takes">
 				<b lang="uk">{ruleOf(point)}</b>
 				{#if meaning}<span class="meaning">({meaning})</span>{/if}
 			</p>
-			<p class="question"><Term id={point.case} /></p>
+			{#if point.case}<p class="question"><Term id={point.case} /></p>{/if}
 		{:else}
 		<p class="takes">
 			<b lang="uk">{point.cue}</b>
 			{#if meaning}<span class="meaning">({meaning})</span>{/if}
 			<Icon name="arrow-right" size={14} />
-			<Term id={point.case} />
+			{#if point.case}<Term id={point.case} />{/if}
 			{#if point.number}{m.practice.ofNumber[point.number]}{/if}
 		</p>
 		{/if}
-		{#if HINTS[point.case] && !point.ask}
+		{#if point.case && HINTS[point.case] && !point.ask}
 			<p class="question">
 				{m.grammar.terms[point.case].name}
 				{m.practice.answers}
@@ -301,9 +320,10 @@
 	<div class="ladder">
 		<!-- Only the first step says what was wrong; at the second the rule says the rest -->
 		<p class="nudge" class:unseen={shown && step !== 1}>
-			{#if !shown || last?.found === 'close'}{m.practice.close}
+			{#if !shown}{m.practice.mistaken[gap.point] ?? m.practice.close}
+			{:else if last?.found === 'close'}{m.practice.close}
 			{:else if last?.found === 'wrong'}{m.practice.notAForm} <b lang="uk">{gap.word}</b>.
-			{:else if last}{m.practice.nudge}{/if}
+			{:else if last}{mistaken ?? m.practice.nudge}{/if}
 		</p>
 		<p class="line" lang="uk">
 			{#if struck?.struck}
@@ -357,7 +377,7 @@
 			<div class="english" lang="en"><Translation text={gap.en} /></div>
 			<p class="cue">
 				<Headword text={gap.headword} size="sm" />
-				{#if gap.number === 'plural' && !isNumber(point)}<span class="ui-badge">{m.practice.plural}</span>{/if}
+				{#if gap.number === 'plural' && !isNumber(point) && !point.endings}<span class="ui-badge">{m.practice.plural}</span>{/if}
 			</p>
 		</div>
 
@@ -399,7 +419,7 @@
 					{#if step >= 2 || (result && !inDock)}
 						{@render rule()}
 					{:else}
-						<button type="button" class="link" onclick={hint}>{choice ? m.practice.hint : m.practice.hintMore}</button>
+						<button type="button" class="link" onclick={hint}>{!choice ? m.practice.hintMore : point.endings ? m.practice.hintEndings : m.practice.hint}</button>
 						<div class="ghost" aria-hidden="true" inert>{@render rule()}</div>
 					{/if}
 				</div>
@@ -750,6 +770,23 @@
 	.question {
 		color: var(--ink-2);
 		font-weight: 400;
+	}
+
+	/* я -ю  ти -єш  він, вона -є: each kept whole as the line wraps */
+	.persons {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.1rem 0.75rem;
+		color: var(--ink-2);
+	}
+
+	.persons span {
+		white-space: nowrap;
+	}
+
+	.persons b {
+		color: var(--ink);
 	}
 
 	.nudge {

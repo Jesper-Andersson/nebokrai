@@ -105,7 +105,7 @@ const ROLES: readonly EndingRow[] = [
 /** The endings a rule's card shows: by the number rule's id, or by the case its preposition asks for. */
 export function endingsOf(point: Point): readonly EndingRow[] {
 	if (point.kind === 'roles') return ROLES;
-	return (point.kind === 'number' ? NUMBERS[point.id] : CASES[point.case]) ?? [];
+	return (point.kind === 'number' ? NUMBERS[point.id] : point.case && CASES[point.case]) || [];
 }
 
 /** How many real sentences a rule's card shows. */

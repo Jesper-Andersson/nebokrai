@@ -68,6 +68,10 @@ export interface Gap {
 	/** For a verb's pattern (government.ts): where the verb stands in `uk`, shown in bold (дякую мамі). */
 	cue_start?: number;
 	cue_length?: number;
+	/** For a verb's endings (endings.ts): how many letters its stem has, чита in читаю. */
+	stem?: number;
+	/** For a verb's endings: forms that do not exist but the rule half known gives, читаиш and працюваєш. */
+	mistaken?: string[];
 }
 
 /**
@@ -211,11 +215,17 @@ function apart(points: string[], before: string | undefined): string[] {
  * (the right word, the wrong ending), close to one of them, or none of these.
  * A second spelling of the same case is as right as the one the sentence
  * has. The marking itself is the flashcards' too (review/recall.ts), so a
- * typed answer counts alike on both pages.
+ * typed answer counts alike on both pages. Only a verb with another rule's
+ * ending is told apart first: читаиш is a letter from читаєш and would pass
+ * for a typing slip, when it is the very mistake the rule is about.
  */
 export function checkAnswer(gap: Gap, given: string): Typed {
+	if (isMistaken(gap, given)) return 'form';
 	return checkTyped(gap.answer, gap.also, gap.forms, given);
 }
+
+/** Whether a typed answer is the verb with an ending its rule does not have: читаиш, працюваєш. */
+export const isMistaken = (gap: Gap, given: string): boolean => gap.mistaken?.includes(plain(given.trim())) ?? false;
 
 /**
  * How one sentence went: answered rightly unaided, rightly with help (a hint
@@ -271,12 +281,14 @@ export function cut(text: string, letters: number): { stem: string; ending: stri
  * dictionary's (сніг after на, день after у) has no ending, though день's
  * other forms would cut it д + ень. Over the 7,845 sentences of November 2026
  * this gives цукр|у, гітар|і, рук|ах; where a consonant changes before the
- * ending it is counted in (вечір|ці), which is what changes.
+ * ending it is counted in (вечір|ці), which is what changes. A verb's stem
+ * comes with it: by its other forms говорить would be говори + ть.
  */
 export function endingOf(gap: Gap): Ending {
 	const wanted = plain(gap.answer);
 	let letters = [...wanted].length;
-	if (wanted !== plain(gap.word)) {
+	if (gap.stem !== undefined) letters = gap.stem;
+	else if (wanted !== plain(gap.word)) {
 		const counts = new Map<number, number>();
 		for (const form of gap.forms) {
 			if (form === wanted || gap.also.includes(form)) continue;
@@ -333,6 +345,7 @@ export function hintStep(step: Step, ending: Ending): Step {
  * endings have none, and then nothing is shown.
  */
 export function noteKey(point: Point, gap: Gap, ending: Ending): string {
+	if (!point.case) return '';
 	return `${point.case}:${gap.number}:${plain(ending.ending)}`;
 }
 

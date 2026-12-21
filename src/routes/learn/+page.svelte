@@ -3,8 +3,10 @@
 
      A newcomer, who has reviewed nothing and taken no placement test, is
      asked where they start from: three answers, each a whole row that leads
-     where that learner should begin (the letters, the first words, the
-     placement test).
+     where that learner should begin. The first two begin with the first
+     phrases (/phrases, the owner's pick, 2026-12-21), to be heard and said
+     before anything is asked, and go on from there to the letters or the first
+     words; the third is the placement test.
 
      The dashboard: a narrow rail for what is about the learner (the week
      and the last fortnight's reviews), and a wide column for what to do.
@@ -47,6 +49,7 @@
 	import { dayKey } from '#lib/review/days.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
+	import { DONE_KEY, groupPath, nextGroup, parseDone, type GroupId } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -67,6 +70,8 @@
 	/** The whole dashboard was asked for while today's list would do. */
 	const EVERYTHING_KEY = 'learn-everything';
 	let everything = $state(false);
+	/** The groups of first phrases practised already. */
+	let phrasesDone = $state.raw<GroupId[]>([]);
 
 	onMount(() => {
 		void review.load();
@@ -76,6 +81,7 @@
 		try {
 			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 			everything = localStorage.getItem(EVERYTHING_KEY) === '1';
+			phrasesDone = parseDone(localStorage.getItem(DONE_KEY));
 		} catch {
 			// Storage blocked: the path stays away, and can be shown for this visit
 		}
@@ -181,7 +187,13 @@
 		if (decks) review.change(decks);
 	}
 
-	/** The second answer: the letters are read already, so straight to the first words. */
+	/** The first phrases not practised yet, and once all have been, `then`. */
+	const phrasesFirst = (then: string) => {
+		const group = nextGroup(phrasesDone);
+		return group ? groupPath(group) : then;
+	};
+
+	/** The second answer: the letters are read already, so the first words come after the phrases. */
 	function readsCyrillic() {
 		alphabet.skip(true);
 		follow(true);
@@ -233,8 +245,8 @@
 			<ul class="choices">
 				<!-- Each answer turns the path on before the link is followed: the learner said where they start -->
 				{@render choice(
-					'/alphabet', m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
-				{@render choice('/review?start', m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
+					phrasesFirst('/alphabet'), m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
+				{@render choice(phrasesFirst('/review?start'), m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
 				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list', () => follow(true))}
 			</ul>
 			<p class="browse">

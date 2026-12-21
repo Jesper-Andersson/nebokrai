@@ -8,10 +8,11 @@
 
      For someone who has been here before: a line is shown once its part has
      been begun. A newcomer, as /learn counts one (learn/start.ts isNewcomer),
-     gets the three ways in that /learn asks them to choose between, in the
-     same lines (user, 2026-12-21):
+     gets the ways in, in the same lines (user, 2026-12-21): the first phrases,
+     which ask nothing, then the three that /learn leads to:
 
        New here? Start with
+       First phrases     Hello, thank you and more           Listen →
        The alphabet      The 33 letters and how they sound   Start →
        First words       The 500 commonest, as flashcards    Learn →
        Placement test    Know some already? Find your level  Take it →
@@ -140,6 +141,13 @@
 	<section class="ui-page" aria-labelledby="start-here">
 		<h2 class="ui-label" id="start-here">{m.home.newHere}</h2>
 		<ul>
+			<li>
+				<a href="/phrases" onclick={follow}>
+					<b>{m.home.start.phrases}</b>
+					<span class="waits">{m.home.start.phrasesText}</span>
+					<span class="go">{m.home.start.phrasesGo} <Icon name="arrow-right" size={16} /></span>
+				</a>
+			</li>
 			<li>
 				<a href="/alphabet" onclick={follow}>
 					<b>{m.home.start.letters}</b>

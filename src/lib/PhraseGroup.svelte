@@ -1,0 +1,444 @@
+<!-- One group of the first phrases (/phrases, phrases.ts), as the owner picked
+     it ("B", 2026-12-21): the whole list first, each phrase with its meaning in
+     the open and a button to hear it, and practice only when asked for.
+
+       First phrases · 1 of 5
+       Hello and goodbye
+       (play)  приві́т        hi, hello (to a friend)
+               pryvít
+       …
+       [Play all]  [Practise these 9]
+
+     The practice is one round (PhraseRound.svelte) in place of the list; then
+     the next group. Nothing is locked: every group is a link under the list.
+     Which groups have been practised is kept in this browser alone. -->
+<script lang="ts">
+	import { onMount, tick } from 'svelte';
+	import { goto } from '$app/navigation';
+	import Headword from '#lib/Headword.svelte';
+	import Icon from '#lib/Icon.svelte';
+	import PageMeta from '#lib/PageMeta.svelte';
+	import PhraseRound from '#lib/PhraseRound.svelte';
+	import { Alphabet } from '#lib/alphabet.svelte.ts';
+	import { messagesFor } from '#lib/i18n.ts';
+	import {
+		DONE_KEY, GROUP_IDS, PHRASES, answered, groupPath, latin, newRound, parseDone,
+		type GroupId, type Phrase, type Round
+	} from '#lib/phrases.ts';
+	import { useRadio } from '#lib/radio.svelte.ts';
+	import { withStartDeck } from '#lib/review/decks.ts';
+	import { useReview } from '#lib/review.svelte.ts';
+	import { wordPath } from '#lib/search/slug.ts';
+	import { useSettings } from '#lib/settings.ts';
+	import { play } from '#lib/speak.ts';
+
+	let { id, sounds }: {
+		id: GroupId;
+		/** By phrase: its recording, null for none; a phrase the dictionary lacks is not there. */
+		sounds: Record<string, string | null>;
+	} = $props();
+
+	const settings = useSettings();
+	const radio = useRadio();
+	const review = useReview();
+	const alphabet = new Alphabet();
+	let m = $derived(messagesFor(settings.lang));
+
+	let phrases = $derived(PHRASES[id]);
+	let place = $derived(GROUP_IDS.indexOf(id));
+	let following = $derived<GroupId | undefined>(GROUP_IDS[place + 1]);
+	let voiced = $derived(phrases.some(({ word }) => !sounds[word]));
+
+	let done = $state.raw<GroupId[]>([]);
+	onMount(() => {
+		alphabet.load();
+		try {
+			done = parseDone(localStorage.getItem(DONE_KEY));
+		} catch {
+			// Storage blocked: no ticks
+		}
+		return hush;
+	});
+
+	// --- Hearing them ---
+
+	/** The phrase sounding now, by `word`. */
+	let sounding = $state<string | null>(null);
+	/** "Play all" is going through the list. */
+	let running = $state(false);
+	let stopSound = () => {};
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	/**
+	 * Between two phrases: a moment's wait, then time to say the one just heard.
+	 * Saying a new word at once was found to get in the way of learning its
+	 * sounds, and saying it two to four seconds later was not
+	 * (https://medicalxpress.com/news/2023-01-words-loud-isnt.pdf).
+	 */
+	const BETWEEN_MS = 4000;
+	/** Some browsers never say that a voice has ended: the longest phrase takes under three seconds. */
+	const LONGEST_MS = 8000;
+
+	function hush() {
+		clearTimeout(timer);
+		running = false;
+		stopSound();
+		stopSound = () => {};
+	}
+
+	function sound(phrase: Phrase, then: () => void = () => {}) {
+		const unduck = radio.duck();
+		sounding = phrase.word;
+		const stop = play(phrase.word, sounds[phrase.word], () => {
+			unduck();
+			clearTimeout(guard);
+			if (sounding === phrase.word) sounding = null;
+			then();
+		});
+		const guard = setTimeout(() => stop(), LONGEST_MS);
+		stopSound = stop;
+	}
+
+	function hear(phrase: Phrase) {
+		hush();
+		sound(phrase);
+	}
+
+	function playAll() {
+		hush();
+		running = true;
+		const from = (i: number) => {
+			sound(phrases[i], () => {
+				if (!running) return;
+				if (i + 1 === phrases.length) running = false;
+				else timer = setTimeout(() => from(i + 1), BETWEEN_MS);
+			});
+		};
+		from(0);
+	}
+
+	// --- The round ---
+
+	let round = $state.raw<Round | null>(null);
+	let over = $derived(round !== null && round.queue.length === 0);
+	/** Back from a round, the button that began it takes the focus again. */
+	let returned = false;
+
+	async function practise() {
+		hush();
+		round = newRound(id, Math.random);
+		// The button stands under a list longer than the round: on a phone the
+		// page stayed scrolled down, with the phrase asked hidden by the header
+		await tick();
+		scrollTo({ top: 0, behavior: 'instant' });
+	}
+
+	function answer(right: boolean) {
+		if (!round) return;
+		round = answered(round, right);
+		if (round.queue.length) return;
+		done = GROUP_IDS.filter((group) => group === id || done.includes(group));
+		try {
+			localStorage.setItem(DONE_KEY, JSON.stringify(done));
+		} catch {
+			// Kept for this visit only
+		}
+	}
+
+	function backToList() {
+		hush();
+		returned = true;
+		round = null;
+	}
+
+	const takeBack = (button: HTMLElement) => {
+		if (returned) button.focus();
+		returned = false;
+	};
+
+	// --- The way on: the letters, or for one who reads them the first words ---
+
+	/** As the home page's "First words" does (PickUp.svelte): the deck they are in is switched on first. */
+	async function firstWords(event: MouseEvent) {
+		event.preventDefault();
+		await review.load();
+		const decks = withStartDeck(review.settings, review.start);
+		if (decks) review.change(decks);
+		await goto('/review?start');
+	}
+</script>
+
+<PageMeta title="{m.phrases.group[id]} · {m.pageTitle.phrases} · Nebokrai" description={m.meta.phrases} />
+
+{#snippet onward(primary: boolean)}
+	{#if alphabet.skipped}
+		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href="/review?start" onclick={firstWords}>{m.phrases.words} <Icon name="arrow-right" size={16} /></a>
+	{:else}
+		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href="/alphabet">{m.phrases.letters} <Icon name="arrow-right" size={16} /></a>
+	{/if}
+{/snippet}
+
+{#snippet listen(phrase: Phrase, label: string)}
+	<button
+		type="button"
+		class={['ui-icon-btn', { sounding: sounding === phrase.word }]}
+		aria-label={sounds[phrase.word] ? m.word.playRecording : m.word.playVoice}
+		aria-describedby={label}
+		onclick={() => hear(phrase)}
+	>
+		<Icon name="speaker" size={18} />
+	</button>
+{/snippet}
+
+<div class="ui-page page">
+	<header>
+		<p class="place">{m.phrases.place(place + 1, GROUP_IDS.length)}</p>
+		<h1 class="ui-title">{m.phrases.group[id]}</h1>
+		{#if !round}<p class="lead">{m.phrases.lead}</p>{/if}
+	</header>
+
+	{#if !round}
+		<ul class="list">
+			{#each phrases as phrase (phrase.word)}
+				<li>
+					{@render listen(phrase, `phrase-${phrases.indexOf(phrase)}`)}
+					<div class="phrase">
+						<span id="phrase-{phrases.indexOf(phrase)}">
+							<Headword text={phrase.text} size="sm" href={phrase.word in sounds ? wordPath(phrase.word) : undefined} />
+						</span>
+						{#if settings.roman === 'on'}<span class="roman">{latin(phrase.text)}</span>{/if}
+					</div>
+					<span class="meaning" lang="en">{phrase.meaning}</span>
+				</li>
+			{/each}
+		</ul>
+
+		<div class="buttons">
+			<button type="button" class="ui-btn" onclick={() => (running ? hush() : playAll())}>
+				<Icon name={running ? 'stop' : 'play'} size={16} />
+				{running ? m.phrases.stopAll : m.phrases.playAll}
+			</button>
+			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>
+				{m.phrases.practise(phrases.length)}
+			</button>
+		</div>
+		{#if voiced}<p class="small">{m.phrases.voice}</p>{/if}
+
+		<nav aria-labelledby="phrase-groups">
+			<h2 class="ui-label" id="phrase-groups">{m.phrases.groups}</h2>
+			<ol>
+				{#each GROUP_IDS as group (group)}
+					<li>
+						<a href={groupPath(group)} aria-current={group === id ? 'page' : undefined}>
+							{m.phrases.group[group]}
+							{#if done.includes(group)}
+								<Icon name="check" size={16} /><span class="ui-sr-only">, {m.phrases.practised}</span>
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ol>
+		</nav>
+		<p class="onward">{m.phrases.onward} {@render onward(false)}</p>
+	{:else if !over}
+		<PhraseRound {id} {round} {listen} onanswer={answer} onstop={backToList} />
+	{:else}
+		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
+		<section class="ui-card end">
+			<h2 tabindex="-1" aria-describedby="phrase-score" {@attach (heading) => heading.focus()}>{m.alphabet.done}</h2>
+			<p id="phrase-score">{m.phrases.score(round.total - round.missed.length, round.total)}</p>
+			{#if round.missed.length}
+				<h3 class="ui-label">{m.alphabet.missed}</h3>
+				<ul class="missed">
+					{#each round.missed as phrase, i (phrase.word)}
+						<li>
+							{@render listen(phrase, `missed-${i}`)}
+							<span id="missed-{i}"><Headword text={phrase.text} size="sm" /></span>
+							<span class="meaning" lang="en">{phrase.meaning}</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<div class="buttons">
+				<button type="button" class="ui-btn" onclick={backToList}>{m.phrases.back}</button>
+				<button type="button" class="ui-btn" onclick={practise}>{m.alphabet.again}</button>
+				{#if following}
+					<a class="ui-btn ui-btn-primary" href={groupPath(following)}>
+						{m.phrases.next(m.phrases.group[following])} <Icon name="arrow-right" size={16} />
+					</a>
+				{:else}
+					{@render onward(true)}
+				{/if}
+			</div>
+		</section>
+	{/if}
+</div>
+
+<style>
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		max-width: var(--prose);
+		padding-block: 1.75rem 2rem;
+	}
+
+	p,
+	h2,
+	h3,
+	ul,
+	ol {
+		margin: 0;
+	}
+
+	ul,
+	ol {
+		padding: 0;
+		list-style: none;
+	}
+
+	.place,
+	.small {
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.lead {
+		margin-top: 0.3rem;
+		color: var(--on-page);
+	}
+
+	/* The button, the phrase over its Latin letters, the meaning in a column
+	   of its own; on a phone the meaning goes under the phrase */
+	.list li {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+		align-items: center;
+		gap: 0 0.75rem;
+		padding: 0.55rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.phrase {
+		display: grid;
+		min-width: 0;
+	}
+
+	/* On the page and not on a card: full ink over a background photo */
+	.roman {
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.meaning {
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 600px) {
+		.list li {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+
+		.list .meaning {
+			grid-column: 2;
+		}
+	}
+
+	.sounding {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.buttons .ui-btn {
+		min-height: 2.75rem;
+	}
+
+	a.ui-btn {
+		text-decoration: none;
+	}
+
+	nav {
+		display: grid;
+		gap: 0.4rem;
+		margin-top: 1rem;
+	}
+
+	nav ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+	}
+
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-height: 2.25rem;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	nav a[aria-current] {
+		color: var(--ink);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.onward {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.9rem;
+		color: var(--on-page);
+	}
+
+	.end {
+		display: grid;
+		justify-items: center;
+		gap: 1rem;
+		padding: 1.25rem;
+		text-align: center;
+	}
+
+	.end h2 {
+		font-family: var(--font-heading);
+		font-size: var(--text-lg);
+	}
+
+	/* Focused by the page, not by the reader's Tab: no ring around a title */
+	.end h2:focus {
+		outline: none;
+	}
+
+	.end .ui-label {
+		width: 100%;
+	}
+
+	.missed {
+		display: grid;
+		gap: 0.25rem;
+		text-align: start;
+	}
+
+	.missed li {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: 0 0.6rem;
+	}
+
+	.missed .meaning {
+		grid-column: 2;
+	}
+
+	.end .buttons {
+		justify-content: center;
+	}
+</style>

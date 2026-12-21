@@ -73,3 +73,13 @@ export function differOnlyByStress(a: string, b: string): boolean {
 	const y = stressedSyllables(b);
 	return x.length > 0 && y.length > 0 && !x.some((s) => y.includes(s));
 }
+
+/**
+ * Text as it is copied off a page: without stress marks. Ukrainian is written
+ * without them, and a learner who copied вода́ into a message, a search box or
+ * another dictionary got a word with a stray accent that matched nothing.
+ * Only the combining mark goes; the romanisation's precomposed á is a letter.
+ */
+export function unstressed(text: string): string {
+	return text.replaceAll(STRESS, '');
+}

@@ -16,8 +16,8 @@
 
      The player holds under the header while the story scrolls. It plays the
      human recordings page by page (one file per page, data/fetch_story_audio.py),
-     never the browser's voice; until the recordings are on the site it is
-     not shown. The English title and the English of each page show only with
+     never the browser's voice; a story nobody reads (the tales of
+     data/folk-tales/) has none and shows no player. The English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
      more and none of the entries it may be is known (stateOf): before that,
      every word would be.
@@ -39,7 +39,7 @@
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { knownShare } from '#lib/texts.ts';
+	import { isReadAloud, knownShare, siteOf } from '#lib/texts.ts';
 	import { useToasts } from '#lib/toasts.ts';
 
 	let { data } = $props();
@@ -63,6 +63,7 @@
 	/** "written by Cornelius Gulere", in the page's language; a role the colophon names otherwise stays as it is. */
 	const credit = (c: { role: string; name: string }) => `${m.read.role[c.role] ?? c.role.toLowerCase()} ${c.name}`;
 	const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+	let licence = $derived(text.licence === 'Public domain' ? m.read.publicDomain : text.licence);
 	let credits = $derived(capital(text.credits.map(credit).join(', ')));
 
 	let english = $state(false);
@@ -154,9 +155,10 @@
 		if (bar) watch.observe(bar);
 
 		// The recordings may not be on the site yet: ask for the first page's
-		// before showing the player at all.
+		// before showing the player at all. A story nobody reads has '' for an
+		// address, which would ask for this page itself and be answered.
 		let gone = false;
-		if (pages.length) {
+		if (pages.length && pages[0].audio) {
 			void fetch(pages[0].audio, { method: 'HEAD' })
 				.then((r) => {
 					if (gone || !r.ok) return;
@@ -193,7 +195,7 @@
 	}
 </script>
 
-<PageMeta title="{title} · {m.read.title} · Nebokrai" description={m.meta.readStory(title, text.title_en, text.level)} />
+<PageMeta title="{title} · {m.read.title} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level, isReadAloud(text))} />
 
 <article class="ui-page page">
 	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
@@ -220,13 +222,13 @@
 		</div>
 	</header>
 	<p class="credit">
-		{credits} · <a href={text.url} rel="noopener">Storybooks Canada</a>,
-		<a href={text.licence_url} rel="license noopener">{text.licence}</a>
+		{credits} · <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
+		<a href={text.licence_url} rel="license noopener">{licence}</a>
 	</p>
 
 	<div class="player" class:bare={!hasAudio} style:top="{header}px">
 		{#if hasAudio}
-			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play}>
+			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play} title={playing ? m.read.pause : m.read.play}>
 				<Icon name={playing ? 'stop' : 'play'} size={18} filled />
 			</button>
 			<span class="where">
@@ -254,14 +256,17 @@
 						class="ui-icon-btn page-play"
 						onclick={() => playPage(i)}
 						aria-label={playing && current === i ? m.read.stopPage(i + 1) : m.read.playPage(i + 1)}
+						title={playing && current === i ? m.read.stopPage(i + 1) : m.read.playPage(i + 1)}
 					>
 						<Icon name={playing && current === i ? 'stop' : 'play'} size={14} filled />
 					</button>
 				{/if}
 				<div class="text">
+					<!-- A speaker begins on a new line, as in a Ukrainian book: run together,
+					     "А ти хто? — Жабка. — Іди!" does not say who speaks -->
 					<p class="uk">
-						{#each page.sentences as sentence, n (sentence.n)}{#if n}{' '}{/if}<Sentence
-								text={sentence.uk}
+						{#each page.sentences as sentence, n (sentence.n)}{#if n}{#if sentence.uk.startsWith('\n')}<br />{:else}{' '}{/if}{/if}<Sentence
+								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
 							/>{/each}
 					</p>
@@ -305,8 +310,8 @@
 			</p>
 		{/if}
 		<p>
-			{m.read.from}: <a href={text.url} rel="noopener">Storybooks Canada</a>,
-			<a href={text.licence_url} rel="license noopener">{text.licence}</a>. {m.read.changes}
+			{m.read.from}: <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
+			<a href={text.licence_url} rel="license noopener">{licence}</a>. {isReadAloud(text) ? m.read.changes : m.read.changesTale}
 		</p>
 	</footer>
 </article>

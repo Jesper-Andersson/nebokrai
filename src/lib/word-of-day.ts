@@ -58,6 +58,13 @@ const NOT_FOR_THE_FRONT_PAGE = ['vulgar', 'offensive', 'highly-offensive', 'dero
 const NOT_IN_USE_NOW = ['archaic', 'obsolete', 'dated', 'rare', 'dialectal']
 	.map((tag) => `tags LIKE '%"${tag}"%'`).join(' OR ');
 
+// однаково was the word of the day as an "adjective": Wiktionary files the
+// word said of a state (однаково, чудово, шкода: "it is all the same") as a
+// predicative adjective, and the sentences went to that entry, not to the
+// adverb beside it. Neither label suits a learner's first look at the word,
+// so an adjective whose main meaning is predicative is left to its page.
+const PREDICATIVE = `tags LIKE '%"predicative"%'`;
+
 /**
  * The entry for `day`: the first noun, verb, adjective or adverb at or after
  * the day's rank that has a Tatoeba sentence to show, is fit for the front
@@ -70,6 +77,7 @@ export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> 
 		   AND EXISTS (SELECT 1 FROM examples WHERE entry_id = entries.id)
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND (${NOT_FOR_THE_FRONT_PAGE}))
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND n = 1 AND (${NOT_IN_USE_NOW}))
+		   AND NOT (pos = 'adj' AND EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND n = 1 AND ${PREDICATIVE}))
 		 ORDER BY freq_rank LIMIT 1`, [rankForDay(day)]);
 	if (!found) return null;
 	// A spelling can have several entries (стан has six); the day's is the ranked one.

@@ -118,3 +118,10 @@ test('file names and types', () => {
 	// An empty list still gives a file that opens
 	assert.equal(exportFile('csv', [], posName, now).text.split('\r\n').length, 2);
 });
+
+test('an unchecked meaning is not grammar in the Anki details or the CSV', () => {
+	const ripe: ExportCard = { ...kalyna, word: 'спілий', headword: 'спі́лий', pos: 'adj', tags: ['unchecked'], ipa: null };
+	const details = ankiText([ripe], posName).split('\n')[5].split('\t')[3];
+	assert.ok(!details.includes('unchecked'));
+	assert.ok(!csv([ripe]).includes('unchecked'));
+});

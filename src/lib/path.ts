@@ -129,13 +129,15 @@ export const STAGE_NEEDS: Readonly<Record<StageId, readonly Need[]>> = {
 	],
 	everyday: [
 		{ kind: 'deck', deck: 'common-500', share: 0.6 },
-		{ kind: 'lessons', group: 'preposition', upTo: 4 },
+		// Up to with and from: where, where to, who-whom, немає (there is no), з and від
+		{ kind: 'lessons', group: 'preposition', upTo: 5 },
 		{ kind: 'texts', level: 1, count: 1 }
 	],
 	'getting-around': [
 		{ kind: 'deck', deck: 'common-500', share: 0.85 },
 		{ kind: 'deck', deck: 'common-1000', share: 0.5 },
-		{ kind: 'lessons', group: 'preposition', upTo: 6 },
+		// Up to for and about, as before немає was put in at lesson 4
+		{ kind: 'lessons', group: 'preposition', upTo: 7 },
 		{ kind: 'lessons', group: 'government', upTo: 1 },
 		// Three stories of any level, the easiest included
 		{ kind: 'texts', level: 1, count: 3 },

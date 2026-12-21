@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { formTables } from '../src/lib/forms.ts';
+import { grammarTags } from '../src/lib/labels.ts';
 import {
 	entryParts, EXAMPLES, GROUPS, headFormLabel, HINTS, otherFormLabel, pronounFor, remarkTags, termOf, termOfLabel,
 	TERMS
@@ -153,7 +154,7 @@ test('the dictionary’s own tags are all named', { skip: !hasDb }, async () => 
 	// Every tag on an entry's own line has a term to explain it
 	const unnamed = new Set<string>();
 	for (const entry of entries) {
-		for (const tag of JSON.parse(entry.tags) as string[]) if (!termOf(tag)) unnamed.add(tag);
+		for (const tag of grammarTags(JSON.parse(entry.tags))) if (!termOf(tag)) unnamed.add(tag);
 	}
 	assert.deepEqual([...unnamed], []);
 
@@ -199,4 +200,11 @@ test('a slur reads as one remark, and a marked word leaves the badge to say how 
 	assert.deepEqual(remarkTags(['ethnic']), ['ethnic']);
 	assert.equal(tagLabel(messagesFor('uk'), 'uk', 'ethnic-slur'), 'етнічна образа');
 	assert.equal(tagLabel(messagesFor('en'), 'en', 'ethnic-slur'), 'ethnic slur');
+});
+
+test('the unchecked tag is not grammar, so it is never a part', () => {
+	assert.deepEqual(
+		entryParts(['perfective', 'unchecked']).map((part) => part.tag),
+		['perfective']
+	);
 });

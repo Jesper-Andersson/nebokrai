@@ -37,17 +37,17 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 
 | Table | One row per | Rows (Dec 2026) |
 |---|---|---|
-| `entries` | dictionary word + part of speech | 50,608 |
-| `senses` | English meaning of an entry | 70,318 |
+| `entries` | dictionary word + part of speech | 50,666 |
+| `senses` | English meaning of an entry | 70,401 |
 | `forms` | inflected form (declension / conjugation cell) | 571,853 |
-| `relations` | other word an entry names: synonym, antonym, derived or related | 87,925 |
-| `examples` | Tatoeba sentence with English translation | 26,935 |
-| `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,616 |
-| `search_keys` | normalised lookup key pointing at an entry | 1,830,456 |
-| `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
-| `texts` | story to read, with its licence and credits (`import_stories.py`) | 29 |
-| `text_pages` | page of a story: its English and its recording | 368 |
-| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 915 |
+| `relations` | other word an entry names: synonym, antonym, derived or related | 87,936 |
+| `examples` | Tatoeba sentence with English translation | 26,897 |
+| `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,599 |
+| `search_keys` | normalised lookup key pointing at an entry | 1,831,356 |
+| `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 195 words |
+| `texts` | story to read, with its licence and credits (`import_stories.py`) | 39 |
+| `text_pages` | page of a story: its English and its recording | 574 |
+| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 1,496 |
 
 Pages that only say "genitive singular of X" are skipped (26,760), because the
 same forms are already in X's own table.
@@ -83,10 +83,13 @@ rebuild. An abbreviation written with a full stop is found without it too:
 `ст` finds `ст.`.
 
 `data/own-meanings.tsv` holds English meanings written for Nebokrai for common
-words that Wiktionary has no page for (`облишити`, `класний`, `подалі`; 4,054 rows
-in November 2026), with the stressed headword and part of speech. The words were
+words that Wiktionary has no page for (`облишити`, `класний`, `подалі`; 4,112 rows
+in December 2026), with the stressed headword and part of speech. The first 4,054 words were
 chosen by how often they occur in the FrequencyWords list, with VESUM used only
-to find the dictionary form while drafting; nothing of VESUM's is in the file.
+to find the dictionary form while drafting; the 58 added on 2026-12-20 are words readers asked for or met
+in the stories with no entry. Nothing of VESUM's is in the file. A sixth column, `checked`, is `person`
+once a person has read the row; any other row gets the entry tag `unchecked`, which the word page shows
+as "not yet checked by a person".
 `--own-meanings` turns each row into an entry with `entries.source` set to
 `nebokrai`, one meaning per `; `-separated gloss, English search keys from the
 glosses (not from what stands in brackets), and the verb's aspect from the note
@@ -363,6 +366,16 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
   shares only with its lower-case twin (Україна and україна, Віра and віра).
   222 spellings were taken from names this way in December 2026.
 
+- **Which entry of a spelling comes first.** The list counts тут, not тут
+  "here" and тут "mulberry", so entries that share a spelling come out level,
+  and a few counts of a noun's case forms put the mulberry first. A flashcard,
+  the alphabet's words and /common-words show the first entry alone.
+  `data/first-entries.tsv` names the entry to put first for 49 spellings, each
+  with what the choice rests on, and `put_first` hands the ranks round among
+  the entries of that spelling; no other word moves. A row that no longer
+  names one entry, as when Wiktionary rewords it, changes nothing and is
+  listed as `first_entries_unmatched` in `meta.stats`.
+
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities
 remain where Wiktionary's own tables are wrong.
@@ -387,7 +400,7 @@ them to a built database without new entry ids.
 No native speaker reads the sentences first, so a person decides each one: praise
 of a regime (Путін у новорічну ніч подякував росіянам...), slurs and sweeping
 claims about a people or a faith, insults aimed at a named politician, contested
-claims put as fact, profanity. Neutral, factual and critical sentences stay
+claims put as fact, profanity, and since 2026-12 suicide and drug taking. Neutral, factual and critical sentences stay
 (Росія вторглася в Україну). `tatoeba_pairs` drops the listed ids, so they are
 gone from `examples` and `cloze` and are never sent for rating. To add one:
 
@@ -396,8 +409,8 @@ gone from `examples` and `cloze` and are never sent for rating. To add one:
    `python3 data/rate_sentences.py screen data/raw --db nebokrai.db` (or `--all`).
    A keyword only finds a sentence for a person to judge; it excludes nothing.
 2. Add a line to `excluded-sentences.tsv`: the id, the group (`russia`,
-   `ukraine-war`, `soviet`, `politicians`, `faith-people`, `extremism` or
-   `other`) and the reason with who decided and when, tab-separated.
+   `ukraine-war`, `soviet`, `politicians`, `faith-people`, `extremism`,
+   `suicide`, `drugs` or `other`) and the reason with who decided and when, tab-separated.
 3. Run `python3 data/add_examples.py nebokrai.db data/raw` and
    `python3 data/add_cloze.py nebokrai.db data/raw` (no new entry ids, so the
    search cases stay), then `npm test`: `tests/excluded.test.ts` fails while a
@@ -625,13 +638,20 @@ credits.
     python3 data/import_stories.py nebokrai.db           # again, offline
     python3 data/import_stories.py nebokrai.db --check
 
+Ten more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
+`data/folk-tales/`, whose README says what was changed. They are read from the
+repository, have no recordings, and their covers are drawn, not fetched. They
+are there because the Storybooks stories come from Africa and none is one a
+Ukrainian grew up with, and because a tale repeats its words: Рукавичка names
+the mouse six times.
+
 The script makes the three tables again on every run and prints, per story,
 its level, word count, unknown words, and the share left without a stress mark. `--check` stops with an error if a lemma has no entry, a stress mark is
 not the dictionary's only stressed spelling, a sentence differs from the
 original by more than stress, or a page has no recording.
 
 - **Sentences:** each page is split after `.`, `!`, `?` or `…` (and any closing
-  quote) when a capital follows. Page 1 is the title page; its one sentence is
+  quote) when a capital follows; in a tale also where a speaker begins. Page 1 is the title page; its one sentence is
   the title.
 - **Stress:** a word gets U+0301 only when the entries it may be give exactly
   one stressed spelling for it. `води` stays bare (води́ of вода, во́ди the
@@ -650,6 +670,7 @@ original by more than stress, or a page has no recording.
   reader is shown the share of a story's words they know instead.
 - **Totals (November 2026):** 7,266 words, 454 of them unknown to the
   dictionary (mostly names), in 915 sentences on 368 pages.
+  The ten tales (December 2026) add 3,974 words in 581 sentences on 206 pages.
 
 `import_wiktionary.py` leaves these tables alone, but a rebuild gives the
 entries new forms and ranks: run `import_stories.py` again after one.

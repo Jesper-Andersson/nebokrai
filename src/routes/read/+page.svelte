@@ -46,7 +46,7 @@
 	);
 </script>
 
-<PageMeta title="{m.pageTitle.read} · Nebokrai" description={m.meta.read} />
+<PageMeta title="{m.pageTitle.read} · {m.meta.site}" description={m.meta.read} />
 
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>

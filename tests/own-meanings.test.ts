@@ -55,11 +55,33 @@ test('a word Wiktionary has is skipped, one it lacks gets an entry of ours', () 
 	assert.equal(ours.word, 'облишити');
 	assert.equal(ours.headword, 'обли́шити');
 	assert.equal(ours.source, 'nebokrai');
-	assert.deepEqual(ours.tags, ['perfective']);
+	// A row of five cells is from before the checked column: nobody has read it
+	assert.deepEqual(ours.tags, ['perfective', 'unchecked']);
 	assert.deepEqual(ours.senses, ['to leave (alone), to stop', 'to give up']);
 	// What stands in brackets is not a meaning of its own
 	assert.ok(ours.keys.includes('stop') && ours.keys.includes('give'));
 	assert.ok(!ours.keys.includes('alone'));
+});
+
+test('a row a person has checked loses the unchecked tag', () => {
+	const result = run(
+		'облишити\tобли́шити\tverb\tto leave (alone)\tperfective\tperson\n' +
+			'гомоніти\tгомоні́ти\tverb\tto chatter\timperfective\t\n' +
+			'спілий\tспі́лий\tadj\tripe\t\t\n'
+	);
+	assert.deepEqual(
+		result.entries.slice(1).map((e: { word: string; tags: string[] }) => [e.word, e.tags]),
+		[
+			['облишити', ['perfective']],
+			['гомоніти', ['imperfective', 'unchecked']],
+			['спілий', ['unchecked']]
+		]
+	);
+});
+
+test('a checked value other than person, or a seventh column, is refused', () => {
+	assert.throws(() => run('спілий\tспі́лий\tadj\tripe\t\tyes\n'), /checked/);
+	assert.throws(() => run('спілий\tспі́лий\tadj\tripe\t\tperson\textra\n'), /columns/);
 });
 
 test('a headword that is not the word with stress marks is refused', () => {

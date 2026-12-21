@@ -82,7 +82,7 @@
 	</ol>
 
 	<p class="month">
-		{#if ready}<b>{m.review.heatmap.days(progress.month)}</b> {m.review.goal.thisMonth}{:else}–{/if}
+		{#if !ready}–{:else if progress.month}<b>{m.review.heatmap.days(progress.month)}</b> {m.review.goal.thisMonth}{:else}{m.review.goal.noneThisMonth}{/if}
 		{#if !goal}<br /><a href="/review#weekly-goal">{m.review.goal.set} →</a>{/if}
 	</p>
 

@@ -25,7 +25,7 @@
 		const url = location.origin + path;
 		if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
 			// Closing the sheet without choosing rejects the promise: not an error
-			await navigator.share({ title: `${headword} · Nebokrai`, url }).catch(() => {});
+			await navigator.share({ title: `${headword} · ${m.meta.site}`, url }).catch(() => {});
 			return;
 		}
 		try {

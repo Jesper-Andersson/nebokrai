@@ -439,7 +439,9 @@ def add_own_meanings(db, path):
     entry is left alone, so a row stops counting once Wiktionary gets the
     page. The note column says what a reader of the file should know; of it
     only the grammar a translation would carry (GRAMMAR_TAGS: a verb's aspect,
-    a noun's gender) is stored, as the entry's tags.
+    a noun's gender) is stored, as the entry's tags. The checked column is
+    `person` when a person has read the row; a row nobody has read yet gets
+    the entry tag UNCHECKED, which the word page shows as a muted note.
     Returns how many entries were added and how many meanings they have.
     """
     added = senses = 0
@@ -448,13 +450,23 @@ def add_own_meanings(db, path):
             line = line.rstrip("\n")
             if not line or line.startswith("#"):
                 continue
-            word, headword, pos, glosses, note = (cell.strip() for cell in line.split("\t"))
+            cells = [cell.strip() for cell in line.split("\t")]
+            # Rows written before the checked column came in have five cells
+            if len(cells) == 5:
+                cells.append("")
+            if len(cells) != 6:
+                raise ValueError(f"{path}:{number}: {len(cells)} columns, not 6")
+            word, headword, pos, glosses, note, checked = cells
+            if checked not in CHECKED:
+                raise ValueError(f"{path}:{number}: checked is {checked!r}, not one of {sorted(CHECKED)}")
             # A headword that is not the word with stress marks is a typing slip.
             if plain(headword) != plain(word):
                 raise ValueError(f"{path}:{number}: headword {headword} is not {word}")
             if db.execute("SELECT 1 FROM search_keys WHERE key=? AND kind='word'", (plain(word),)).fetchone():
                 continue
             tags = sorted(set(re.findall(r"[a-z]+", note)) & GRAMMAR_TAGS.get(pos, set()))
+            if checked != "person":
+                tags.append(UNCHECKED)
             eid = db.execute(
                 "INSERT INTO entries(word, headword, pos, tags, head_forms, source) VALUES (?,?,?,?,'[]','nebokrai')",
                 (word, headword, pos, json.dumps(tags))).lastrowid
@@ -472,6 +484,11 @@ def add_own_meanings(db, path):
     return added, senses
 
 
+# own-meanings.tsv's checked column: empty until a person has read the row
+CHECKED = {"", "person"}
+# The entry tag on an own meaning no person has checked yet. It is not grammar:
+# grammar.ts entryParts() leaves it out, and the word page says it in words.
+UNCHECKED = "unchecked"
 ENGLISH_WORD = re.compile(r"[a-z]+(?:[-'][a-z]+)*")
 # Words that say nothing about a meaning, so two words sharing one of them do
 # not share a meaning: "to go out" and "to put out"
@@ -1379,6 +1396,60 @@ def gloss_corrections(path=GLOSS_CORRECTIONS):
             word, pos, wrong, right, _source = cols
             fixes[(word, pos)].append((wrong, right))
     return fixes
+
+
+FIRST_ENTRIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "first-entries.tsv")
+
+
+def first_entries(path=FIRST_ENTRIES):
+    """Which entry of a spelling comes first, chosen by hand: [(word, pos, start of a meaning)]."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 4 or not all(cols):
+                raise ValueError(f"{path}:{n}: want word, pos, meaning and source, tab-separated")
+            rows.append(tuple(cols[:3]))
+    return rows
+
+
+def put_first(db, rows):
+    """Give the entry each row names the best rank among the entries of its spelling.
+
+    The list counts spellings, so entries that share one share its count, and
+    what is left to order them says nothing of how common each is: тут the
+    mulberry came before тут "here" on the few counts of its case forms, як the
+    yak before як "how", and entries that decline alike (голова́ the chairman and
+    голова́ the head) stood in Wiktionary's order. A flashcard, the alphabet's
+    words and the list of common words show the first entry alone, so a learner
+    was told that тут means "mulberry" (2026-12-21).
+
+    Only the entries of one spelling change places, handing their counts and
+    ranks round among themselves: no other word moves, and the spelling's total
+    stays. A row that names no ranked entry, or several, changes nothing.
+    Returns how many rows named one entry, and the words of those that did not.
+    """
+    placed, unmatched = 0, []
+    for word, pos, meaning in rows:
+        ranked = db.execute("SELECT id, freq, freq_rank FROM entries WHERE word = ? AND freq_rank IS NOT NULL"
+                            " ORDER BY freq_rank", (word,)).fetchall()
+        senses = db.execute("SELECT e.id, s.gloss FROM entries e JOIN senses s ON s.entry_id = e.id"
+                            " WHERE e.word = ? AND e.pos = ? AND e.freq_rank IS NOT NULL", (word, pos)).fetchall()
+        # The whole meaning before the start of one: "music" is му́зика, not музи́ка "musician"
+        named = ({eid for eid, gloss in senses if gloss == meaning}
+                 or {eid for eid, gloss in senses if gloss.startswith(meaning)})
+        first = [eid for eid, _, _ in ranked if eid in named]
+        if len(first) != 1:
+            unmatched.append(word)
+            continue
+        placed += 1
+        order = first + [eid for eid, _, _ in ranked if eid not in named]
+        db.executemany("UPDATE entries SET freq = ?, freq_rank = ? WHERE id = ?",
+                       [(freq, rank, eid) for eid, (_, freq, rank) in zip(order, ranked)])
+    return placed, unmatched
 
 
 CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tatoeba-corrections.tsv")
@@ -2386,6 +2457,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             reference = ukrainian_counts(tatoeba) if tatoeba else None
             thin = {eid for (eid,) in db.execute("SELECT id FROM entries WHERE source IN (?, ?)", THIN_SOURCES)}
             stats.update(add_frequency(db, index, freq, reference, unranked=thin))
+            stats["first_entries_placed"], stats["first_entries_unmatched"] = put_first(db, first_entries())
         if tatoeba:
             pairs = tatoeba_pairs(tatoeba)
             ratings = load_ratings()

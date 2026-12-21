@@ -1,7 +1,8 @@
 // Stories to read (/read): the texts, their pages and sentences, and how much
 // of a text a learner already knows. The rows are made by
-// data/import_stories.py from the CC BY stories of Global Storybooks; each
-// keeps its own licence, link and credits. Runs on D1 and on a local SQLite
+// data/import_stories.py from the CC BY stories of Global Storybooks and the
+// public-domain tales of data/folk-tales/; each keeps its own licence, link
+// and credits. Runs on D1 and on a local SQLite
 // file alike (search/db.ts), so `npm test` checks it against the real rows.
 //
 // A text's difficulty is its Storybooks level, and what the reader is told
@@ -25,7 +26,7 @@ const SLUG = /^[a-z0-9-]{1,100}$/;
 export type Vocab = [lemmas: string[], count: number][];
 
 export interface Credit {
-	/** As the story's colophon has it: "Written by", "Illustrated by", "Translated by", "Read by". */
+	/** As the story's colophon has it: "Written by", "Illustrated by", "Translated by", "Read by"; a tale's are "From the book", "Compiled by", "English by". */
 	role: string;
 	name: string;
 }
@@ -41,7 +42,7 @@ export interface TextSummary {
 	tokens: number;
 	unknown: number;
 	pages: number;
-	/** The story on Storybooks, its licence, and who made it: to be shown with it. */
+	/** The story on Storybooks or Wikisource (siteOf), its licence, and who made it: to be shown with it. */
 	url: string;
 	licence: string;
 	licence_url: string;
@@ -53,7 +54,7 @@ export interface TextSummary {
 
 export interface TextSentence {
 	n: number;
-	/** With stress marks added. */
+	/** With stress marks added. In a tale, a leading "\n" says that the sentence begins a new line: a speaker, or the telling after one. */
 	uk: string;
 	/** As the story has it. */
 	uk_source: string;
@@ -70,7 +71,7 @@ export interface TextPage {
 	page: number;
 	/** The English of the whole page. */
 	en: string;
-	/** The human recording of the page, on this site: /audio/texts/<slug>/02.mp3. */
+	/** The human recording of the page, on this site: /audio/texts/<slug>/02.mp3. '' for a story nobody reads. */
 	audio: string;
 	sentences: TextSentence[];
 }
@@ -103,6 +104,16 @@ interface TextRow {
 
 const COLUMNS =
 	'id, slug, title, title_en, level, tokens, unknown, bare, pages, url, licence, licence_url, credits, origin, cover_url';
+
+/** The name of the site a story's `url` is on, for the link that credits it. */
+export function siteOf(url: string): string {
+	return new URL(url).hostname === 'uk.wikisource.org' ? 'Ukrainian Wikisource' : 'Storybooks Canada';
+}
+
+/** Whether a person reads the story aloud: the tales have no recording. */
+export function isReadAloud(text: Pick<TextSummary, 'credits'>): boolean {
+	return text.credits.some((c) => c.role === 'Read by');
+}
 
 /** The words of a text counted by what they may be, most frequent first. */
 export function vocabOf(sentences: readonly (readonly (readonly string[])[])[]): Vocab {

@@ -36,6 +36,7 @@
 		RELATED_HEAD_FORMS, RELATED_ROW_TERMS, headFormLabel, headFormPlace, otherFormLabel, remarkTags, termOf, type TermId
 	} from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
+	import { UNCHECKED } from '#lib/labels.ts';
 	import { lastSearch } from '#lib/last-search.ts';
 	import { askOf, governmentOf } from '#lib/practice/government.ts';
 	import { PRESENT_TENSE, introPath, prepositionCases } from '#lib/practice/intros.ts';
@@ -471,6 +472,9 @@
 						{m.word.from} <a href={wiktionary(entry.word)}>{m.word.wiktionary}</a>
 					{/if}
 					(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)
+					{#if entry.source === 'nebokrai' && entry.tags.includes(UNCHECKED)}
+						· {m.word.unchecked}
+					{/if}
 					{#if entry.audio_url}
 						· <a href={commonsPage(entry.audio_url)}>{m.word.recording}</a>
 					{/if}

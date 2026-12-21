@@ -202,10 +202,8 @@
 			<button type="submit" class="ui-btn" disabled={result !== null || !typed.trim()}>{m.alphabet.check}</button>
 		</form>
 		{#if write && !result}
-			<!-- Ґ has no key of its own: it is under Г, held down. Only the key's
-			     name for a screen reader said so, and one touch of Г is taken as
-			     the answer, so the one letter asked for could not be typed by
-			     someone who did not know. Said whenever the answer is ґ. -->
+			<!-- Ґ's key stands apart from the letters, beside the space bar, and one
+			     touch of Г is taken as the answer: said whenever the answer is ґ. -->
 			{#if prompt.kind === 'letter' && right.toLowerCase() === 'ґ'}
 				<p class="muted hold">{m.alphabet.holdForG}</p>
 			{/if}
@@ -223,25 +221,36 @@
 		<!-- Not a live region: Next takes the focus at once, and a screen reader
 		     reads this as Next's description, once (aria-describedby) -->
 		<div class="feedback" data-correct={result.correct}>
+			<!-- After a wrong answer, what was chosen is said in words, then the
+			     answer, then what it answers. It said "The answer is А а a": the
+			     letter asked about stood between the words and the answer, and
+			     what was chosen showed only as a struck-out choice, which a
+			     screen reader does not read. -->
 			<p class="verdict" id="{uid}-verdict">
 				<Icon name={result.correct ? 'check' : 'x'} size={18} />
-				{result.correct ? m.alphabet.correct : m.alphabet.incorrect}
+				{#if result.correct}{m.alphabet.correct}{:else}{m.alphabet.incorrect}<span class="chose"
+						>{' · '}{choice ? m.alphabet.youChose(label(result.given)) : m.alphabet.youTyped(result.given.trim())}</span
+					>{/if}
 			</p>
 			<p class="answer">
 				<!-- The answer without the play button's name, for Next's description -->
 				<span class="said" id="{uid}-answer">
 					{#if !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
-					{#if info}
+					{#if info && write}
 						<span class="letter" lang="uk">{pair(info.letter)}</span>
 						<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
+					{:else if info}
+						<!-- Read: the answer is the reading, and the letter what it reads -->
+						<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
+						<span class="letter of" lang="uk">{pair(info.letter)}</span>
 					{:else}
-						<Headword text={card?.headword ?? prompt.item} size="sm" href={wordPath(prompt.item)} />
 						<span class="reading">{right}</span>
+						<Headword text={card?.headword ?? prompt.item} size="sm" href={wordPath(prompt.item)} />
 					{/if}
 				</span>
 				{#if sound}
 					{@const url = sound}
-					<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} onclick={() => onplay(url)}>
+					<button type="button" class="ui-icon-btn" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => onplay(url)}>
 						<Icon name="speaker" />
 					</button>
 				{/if}
@@ -387,6 +396,18 @@
 		border-color: var(--stress);
 		color: var(--stress);
 		text-decoration: line-through;
+	}
+
+	/* "Not quite · you chose e": what was chosen, after the verdict */
+	.chose {
+		color: var(--ink-2);
+		font-weight: 400;
+	}
+
+	/* The letter a reading answers, after the reading: the lesser of the two */
+	.letter.of {
+		color: var(--ink-2);
+		font-size: var(--text-lg);
 	}
 
 	/* The field takes what Check leaves. With the text made large it would

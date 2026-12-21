@@ -245,7 +245,7 @@
 		].join(' · '));
 </script>
 
-<PageMeta title="{m.pageTitle.alphabet} · Nebokrai" description={m.meta.alphabet} />
+<PageMeta title="{m.pageTitle.alphabet} · {m.meta.site}" description={m.meta.alphabet} />
 
 <!-- How loud the recordings are played: beside the choices, and again over a
      round, where a recording too loud or too quiet is noticed. In steps of a
@@ -305,7 +305,7 @@
 				{m.alphabet.start}
 			</button>
 			<span class="muted count">
-				{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
+				{m.alphabet.chosen(countLetters(letters))}{#if alphabet.ready && knownAmong(alphabet.progress, ALL)}{' · '}{m.alphabet.known(knownAmong(alphabet.progress, ALL), ALL.length)}{/if}
 			</span>
 		</div>
 		<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained.

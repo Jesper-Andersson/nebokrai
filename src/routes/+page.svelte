@@ -254,7 +254,7 @@
 				onkeydown={onInputKeydown}
 			/>
 			{#if query}
-				<button type="button" class="ui-icon-btn" aria-label={m.home.clear} onclick={() => fill('')}>
+				<button type="button" class="ui-icon-btn" aria-label={m.home.clear} title={m.home.clear} onclick={() => fill('')}>
 					<Icon name="x" />
 				</button>
 			{:else}

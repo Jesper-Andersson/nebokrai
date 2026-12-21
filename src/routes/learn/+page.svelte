@@ -160,8 +160,12 @@
 	// --- Today's short list, while the letters are being learnt ---
 
 	let wordCards = $derived([...review.cards.values()].filter((card) => !isPointKey(card.word)));
+	// A test that placed the learner at the very start, as one who knew none of
+	// its words, moved nothing: they keep today's short list, not a page of
+	// noughts (2026-12-21)
+	let placedAhead = $derived(placed && (review.start > 1 || review.placedLessons.size > 0));
 	const todayFor = (all: boolean) => started && path !== null && showsToday({
-		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed, choice: pathChoice, everything: all
+		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed: placedAhead, choice: pathChoice, everything: all
 	});
 	let calm = $derived(todayFor(everything));
 	/** The whole page stands where the list could: a way back to it. */
@@ -187,7 +191,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.learn} · Nebokrai" description={m.meta.learn} />
+<PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
 <!-- Where the reviews are kept, and the Log in button that keeps them in an
      account (user, 2026-11-16). Where accounts are not set up there is no

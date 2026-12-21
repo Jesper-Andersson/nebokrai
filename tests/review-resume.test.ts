@@ -6,7 +6,7 @@ import { ROUND_WAITS, roundPlace, type RoundPlace } from '../src/lib/review/resu
 const T0 = Date.UTC(2026, 11, 20, 12);
 const place: RoundPlace = {
 	at: T0, search: '', given: [{ word: 'вода', good: true }, { word: 'хліб', good: false }], capped: true, newAnyway: false,
-	shown: 5, met: [['кіт', 7]], recent: ['вода', 'хліб'], word: 'вечірка', flipped: true
+	shown: 5, met: [['кіт', 7]], recent: ['вода', 'хліб'], word: 'вечірка', flipped: true, hushed: true
 };
 const raw = (over: object = {}) => JSON.stringify({ ...place, ...over });
 

@@ -23,7 +23,11 @@
      A word that has held for a week is answered by typing instead (RecallCard.svelte):
      its meaning is shown, the Ukrainian word typed, then its form in the
      card's sentence; the answer it suggests comes first. The visitor can
-     switch typing off under the decks. -->
+     switch typing off under the decks.
+     Where the dictionary has a recording, a new word is heard as it appears,
+     and every other time a word known for three weeks is asked by its sound
+     alone (review/sound.ts). The sound is switched off under the decks or by
+     the loudspeaker over the card; "Can't listen now" does it for the round. -->
 <script lang="ts">
 	import { DropdownMenu, RadioGroup, Switch } from 'bits-ui';
 	import { onMount, untrack } from 'svelte';
@@ -59,6 +63,7 @@
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
 	} from '#lib/review/keys.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
+	import { askedByEar, wordPlayer } from '#lib/review/sound.ts';
 	import { dueByDay, spread } from '#lib/review/spread.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { SUMMARY_MAX } from '#lib/saved.ts';
@@ -169,6 +174,55 @@
 		} catch {
 			// storage blocked: the choice lasts until the page is closed
 		}
+	}
+
+	// The sound: whether words play by themselves and are asked by ear. Kept
+	// in this browser only, as a phone on a bus and a laptop at home differ.
+	const SOUND_KEY = 'review-sound';
+	let soundKept = $state(true);
+	/** "Can't listen now": quiet until the round is stopped, whatever is kept. */
+	let hushed = $state(false);
+	let soundOn = $derived(soundKept && !hushed);
+	/**
+	 * The card on show may be asked by ear. Settled as it comes up: sound
+	 * switched on over a word already seen must not hide it again, and
+	 * switched off after the answer must not ask for it a second time, typed.
+	 */
+	let hearing = $state(false);
+	/** The radio may be playing: it is turned down while a word sounds. */
+	const player = wordPlayer(() => radio.duck());
+
+	onMount(() => {
+		try {
+			soundKept = localStorage.getItem(SOUND_KEY) !== '0';
+		} catch {
+			// storage blocked: the sound stays on
+		}
+		return () => player.stop();
+	});
+
+	/** Quiet from now on: a card asked by ear and not yet answered shows its word instead. */
+	function quiet() {
+		player.stop();
+		if (!flipped) hearing = false;
+	}
+
+	function setSound(on: boolean) {
+		soundKept = on;
+		hushed = false;
+		if (!on) quiet();
+		try {
+			if (on) localStorage.removeItem(SOUND_KEY);
+			else localStorage.setItem(SOUND_KEY, '0');
+		} catch {
+			// storage blocked: the choice lasts until the page is closed
+		}
+	}
+
+	function hush() {
+		noteFocus();
+		hushed = true;
+		quiet();
 	}
 
 	onMount(() => {
@@ -305,7 +359,9 @@
 	/** When the card would come back after each answer, as it will be stored */
 	let ahead = $derived(current ? { again: answered(current, AGAIN, now).due, good: answered(current, GOOD, now).due } : null);
 	let canUndo = $derived(last !== null && review.canUndo(last.word));
-	let typing = $derived(typingOn && typable(current) && !!info?.recall);
+	/** The card's word is heard, and shown only with the answer. */
+	let byEar = $derived(hearing && !!info?.audio_url && askedByEar(current));
+	let typing = $derived(typingOn && !byEar && typable(current) && !!info?.recall);
 	/** The words loaded for today, to offer beside a word that is to be picked out from four. */
 	let others = $derived([...content.values()]);
 	/** The answer offered first: what the typing suggests, or Good as ever. */
@@ -355,7 +411,7 @@
 		// Between rounds and at the day's end there is no place to keep
 		const place: RoundPlace | null = current && {
 			at: Date.now(), search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
-			word: current.word, flipped
+			word: current.word, flipped, hushed
 		};
 		try {
 			if (place) sessionStorage.setItem(ROUND_KEY, JSON.stringify(place));
@@ -425,6 +481,27 @@
 		}
 	}
 
+	/** A card has come up: its word to the front, with nothing answered or heard yet. */
+	function comeUp() {
+		player.stop();
+		flipped = false;
+		recalled = null;
+		recallStep = 'word';
+		leaving = null;
+		hearing = soundOn;
+		shown += 1;
+	}
+
+	// A new word is heard as it appears, and a word asked by ear as it is
+	// asked: once for each card, when what it shows has come.
+	let sounded = -1;
+	$effect(() => {
+		const url = info?.audio_url;
+		if (!started || !url || !soundOn || sounded === shown || !(meeting || (byEar && !flipped))) return;
+		sounded = shown;
+		untrack(() => void play(url));
+	});
+
 	function advance() {
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
@@ -433,11 +510,7 @@
 			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1,
 			recent, kin: review.related.kin
 		});
-		flipped = false;
-		recalled = null;
-		recallStep = 'word';
-		leaving = null;
-		shown += 1;
+		comeUp();
 	}
 
 	function start() {
@@ -449,6 +522,7 @@
 		ticks = 0;
 		capped = left >= ROUND;
 		last = null;
+		player.ready();
 		advance();
 	}
 
@@ -463,17 +537,15 @@
 		met = new Map(place.met);
 		shown = place.shown;
 		recent = place.recent;
+		hushed = place.hushed;
 		now = Date.now();
 		const card = cardToday(place.word);
 		if (!card) return advance();
 		current = card;
 		roundOver = false;
+		comeUp();
 		// A typed card is typed again: what was typed went with the page
 		flipped = place.flipped && !typingOn;
-		recalled = null;
-		recallStep = 'word';
-		leaving = null;
-		shown += 1;
 	}
 
 	/** Start with the new words that wait behind a long pile of reviews. */
@@ -491,6 +563,8 @@
 			// storage blocked: there was nothing kept
 		}
 		newAnyway = false;
+		player.stop();
+		hushed = false;
 		met = new Map();
 		changing = null;
 		current = null;
@@ -543,11 +617,7 @@
 		roundOver = false;
 		now = Date.now();
 		current = last.before ?? newCard(last.word, now);
-		flipped = false;
-		recalled = null;
-		recallStep = 'word';
-		leaving = null;
-		shown += 1;
+		comeUp();
 		last = null;
 		toaster.addToast({ data: { title: m.review.undone } });
 	}
@@ -654,13 +724,11 @@
 		};
 	}
 
-	// The radio may be playing: it is turned down while the word sounds.
-	function play(url: string) {
-		const done = radio.duck();
-		const audio = new Audio(url);
-		audio.addEventListener('ended', done);
-		audio.addEventListener('error', done);
-		audio.play().catch(done);
+	/** A card that is asked by ear and cannot be heard, offline or its file gone, shows its word instead. */
+	async function play(url: string) {
+		const card = shown;
+		const went = await player.play(url);
+		if (went === 'failed' && card === shown && !flipped) hearing = false;
 	}
 
 	// The keys are Anki's (qt/aqt/reviewer.py) until the visitor changes them
@@ -785,6 +853,20 @@
 			</span>
 			<!-- Always there, so that Stop does not move when it comes and goes -->
 			<span class="session">
+				<button
+					type="button"
+					class="ui-icon-btn"
+					aria-pressed={soundOn}
+					aria-label={m.review.sound.label}
+					title={soundOn ? m.review.habit.soundOn : m.review.habit.soundOff}
+					onclick={(event) => {
+						setSound(!soundOn);
+						// Clicked, not pressed by a key: it would keep the focus and take the Space meant for the card
+						if (event.detail) event.currentTarget.blur();
+					}}
+				>
+					<Icon name={soundOn ? 'speaker' : 'speaker-off'} />
+				</button>
 				<button type="button" class="ui-btn" disabled={!canUndo} onclick={undo}>{m.review.undo}</button>
 				<button type="button" class="ui-btn" onclick={stop}>{m.review.end}</button>
 			</span>
@@ -1020,6 +1102,7 @@
 							<span class="muted">
 								{review.settings.goal_days ? m.review.habit.days(review.settings.goal_days) : m.review.habit.noGoal}
 								· {typingOn ? m.review.habit.typingOn : m.review.habit.typingOff}
+								· {soundOn ? m.review.habit.soundOn : m.review.habit.soundOff}
 							</span>
 						</span>
 						<Icon name="chevron-down" size={18} />
@@ -1054,10 +1137,17 @@
 						<p class="muted hint">{m.review.goal.planHint}</p>
 
 						<h3 class="ui-label">{m.review.recall.heading}</h3>
-						<div class="typing">
+						<div class="switched">
 							<span class="name" id="typing">{m.review.recall.setting}</span>
 							<span class="muted">{m.review.recall.settingNote}</span>
 							<Switch.Root class="ui-switch" aria-labelledby="typing" checked={typingOn} onCheckedChange={setTyping}>
+								<Switch.Thumb class="ui-switch-thumb" />
+							</Switch.Root>
+						</div>
+						<div class="switched">
+							<span class="name" id="sound">{m.review.sound.setting}</span>
+							<span class="muted">{m.review.sound.settingNote}</span>
+							<Switch.Root class="ui-switch" aria-labelledby="sound" checked={soundOn} onCheckedChange={setSound}>
 								<Switch.Thumb class="ui-switch-thumb" />
 							</Switch.Root>
 						</div>
@@ -1115,6 +1205,15 @@
 							}}
 							onplay={play}
 						/>
+					{:else if byEar && !flipped && info.audio_url}
+						{@const url = info.audio_url}
+						<!-- Asked by ear: the word is not shown, nor said to a screen reader -->
+						<div class="ear">
+							<button type="button" class="again-listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url)}>
+								<Icon name="speaker" size={40} />
+							</button>
+							<p>{m.review.sound.ask}</p>
+						</div>
 					{:else}
 					<div class="front">
 						<Headword text={info.headword} size="lg" tag="span" />
@@ -1204,6 +1303,9 @@
 			</div>
 		{:else}
 			<div class="answers">
+				{#if byEar}
+					<button type="button" class="ui-btn" onclick={hush}>{m.review.sound.notNow}</button>
+				{/if}
 				<button type="button" class="ui-btn ui-btn-primary show" onclick={turn} {@attach takeFocus}>
 					{m.review.show}
 				</button>
@@ -1244,8 +1346,8 @@
 	<p class="ui-sr-only" aria-live="polite">
 		{#key shown}
 			{#if started && current && info && !typing}
-				{#if meeting}{m.review.newWord}{': '}{/if}<span lang="uk">{plain(info.headword)}</span
-				>{#if flipped || meeting}{': '}<span lang="en">{glosses.join('; ')}</span>{/if}
+				{#if byEar && !flipped}{m.review.sound.ask}{:else}{#if meeting}{m.review.newWord}{': '}{/if}<span lang="uk">{plain(info.headword)}</span
+				>{#if flipped || meeting}{': '}<span lang="en">{glosses.join('; ')}</span>{/if}{/if}
 			{:else if started && !current}
 				{result.words ? m.review.remembered(result.remembered, result.words) : m.review.done}
 				{#if roundOver}{' '}{m.review.doneToday(doneToday, left)}.{/if}
@@ -1810,19 +1912,19 @@
 	}
 
 
-	/* The typing switch: its name and what it does, the switch beside them */
-	.typing {
+	/* Typing and sound: the name and what it does, the switch beside them */
+	.switched {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: center;
 		column-gap: 0.75rem;
 	}
 
-	.typing .muted {
+	.switched .muted {
 		grid-row: 2;
 	}
 
-	.typing :global(.ui-switch) {
+	.switched :global(.ui-switch) {
 		grid-row: 1 / span 2;
 		grid-column: 2;
 	}
@@ -2059,6 +2161,27 @@
 		container-type: inline-size;
 	}
 
+	/* A word asked by ear: the button that plays it stands where the word would */
+	.ear {
+		display: grid;
+		justify-items: center;
+		gap: 1rem;
+		color: var(--ink-2);
+		text-align: center;
+	}
+
+	.again-listen {
+		display: grid;
+		place-items: center;
+		width: 5.5rem;
+		height: 5.5rem;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		background: var(--surface-2);
+		color: var(--accent);
+		cursor: pointer;
+	}
+
 	/* The answer sits under the word, centred like it */
 	.back {
 		display: grid;
@@ -2238,14 +2361,18 @@
 			white-space: nowrap;
 		}
 
-		/* A little closer, so the Ukrainian (залишилося 12, Скасувати, Зупинити)
-		   stays on one line at 390px; narrower, it wraps and the round still fits */
+		/* A little closer, so the Ukrainian (3 з 20, the loudspeaker, Скасувати,
+		   Зупинити) stays on one line at 390px; narrower, it wraps and the round still fits */
 		.round header {
 			column-gap: 0.35rem;
 		}
 
 		.round .session {
 			gap: 0.35rem;
+		}
+
+		.round .session .ui-btn {
+			padding-inline: 0.7rem;
 		}
 
 		.round {

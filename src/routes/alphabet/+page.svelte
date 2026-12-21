@@ -229,7 +229,7 @@
 		].join(' · '));
 </script>
 
-<PageMeta title="{m.pageTitle.alphabet} · Nebokrai" description={m.meta.alphabet} />
+<PageMeta title="{m.pageTitle.alphabet} · {m.meta.site}" description={m.meta.alphabet} />
 
 <!-- How loud the recordings are played: beside the choices, and again over a
      round, where a recording too loud or too quiet is noticed. In steps of a

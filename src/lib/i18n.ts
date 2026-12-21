@@ -1493,6 +1493,7 @@ const en = {
 		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different grammar words explained',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
+		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar points'
@@ -1552,6 +1553,8 @@ const en = {
 		changes: 'Nebokrai added the stress marks and split the pages into sentences.'
 	},
 	meta: {
+		/** The site's name, after each page's title: "Learn Ukrainian · Nebokrai" */
+		site: 'Nebokrai',
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
@@ -1564,6 +1567,7 @@ const en = {
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, the grammar words explained, and grammar practice.',
 		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and a few grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',
+		sources: 'Where Nebokrai’s words, frequency ranks, example sentences and recordings come from, and the licence of each source.',
 		privacy: 'What Nebokrai keeps and what it does not: no ads and no third-party trackers, cookies only for signing in and settings, and what an account or a report stores.',
 		stats: 'Visits, searches and accounts on Nebokrai, counted without cookies. For the site’s owner only.',
 		suggestions: 'Corrections to the dictionary that readers have suggested, for review. For the site’s owner only.',
@@ -1898,7 +1902,7 @@ const uk: Messages = {
 			deck: 'Колода',
 			deckHint: 'Назва, якої в Anki ще немає, створить нову колоду. Пишіть :: для колоди всередині іншої: Мови::Українська.',
 			noteType: 'Тип нотатки',
-			own: 'Nebokrai (створений для цих слів)',
+			own: 'Небокрай (створений для цих слів)',
 			fields: 'Що йде в кожне поле',
 			values: { none: 'Нічого', word: 'Слово', meaning: 'Значення', details: 'Подробиці', both: 'Значення й подробиці' },
 			problem: {
@@ -2051,7 +2055,7 @@ const uk: Messages = {
 		discord: 'Discord'
 	},
 	updates: {
-		intro: 'Що додано на Nebokrai і що змінилося, від найновішого.',
+		intro: 'Що додано в Небокраї і що змінилося, від найновішого.',
 		kinds: { new: 'Нове', changed: 'Змінено' },
 		fixes: 'Дрібні виправлення'
 	},
@@ -3101,7 +3105,8 @@ const uk: Messages = {
 		resources: 'Ресурси', saved: 'Збережені слова', about: 'Про проєкт', grammar: 'Граматичні терміни',
 		review: 'Картки', alphabet: 'Українська абетка', practice: 'Вправи з граматики', learn: 'Вчимо українську', read: 'Оповідання',
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
-		extension: 'Nebokrai у вашому браузері', placement: 'Тест на рівень',
+		sources: 'Джерела й ліцензії',
+		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
 		'grammar/points': 'Граматичні теми'
 	},
 	read: {
@@ -3143,18 +3148,20 @@ const uk: Messages = {
 		changes: 'Наголоси додав Небокрай, і він же поділив сторінки на речення.'
 	},
 	meta: {
-		homeTitle: 'Nebokrai: українсько-англійський словник з наголосами та відмінюванням',
-		searchTitle: (query: string) => `${query}: пошук · Nebokrai`,
+		site: 'Небокрай',
+		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
+		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
-		about: 'Що таке Nebokrai, що тут можна робити, звідки взято слова й хто його створює.',
+		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками для тих, хто вивчає мову: їх читають уголос україномовні читачі, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		readStory: (title, english, level) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; його читають уголос, а кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
 		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, з чого почати картки й уроки граматики.',
 		extension: 'Безплатне розширення для Chrome, Firefox та Edge: двічі клацніть українське слово на будь-якій сторінці, щоб побачити його значення, наголос і форму та зберегти до своїх списків.',
-		privacy: 'Що Nebokrai зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
-		stats: 'Відвідування, пошуки й облікові записи Nebokrai, пораховані без файлів cookie. Лише для власника сайту.',
+		sources: 'Звідки в Небокраї слова, частотність, приклади речень і записи вимови та за якою ліцензією кожне джерело.',
+		privacy: 'Що Небокрай зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
+		stats: 'Відвідування, пошуки й облікові записи Небокраю, пораховані без файлів cookie. Лише для власника сайту.',
 		suggestions: 'Виправлення до словника, які запропонували читачі, на розгляд. Лише для власника сайту.',
 		grammarPoints: 'Граматичні теми української для тих, хто вчить мову, кожна на сторінці: схема, закінчення й приклади для дієслів, прийменників, відмінків і чисел.',
 		grammarPoint: (title: string) => `${title}: схема, закінчення, приклади з живих українських речень і типові помилки. А потім тренування.`,
@@ -3172,8 +3179,8 @@ const uk: Messages = {
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
-		updates: 'Що нового на Nebokrai: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
-		picture: 'Nebokrai, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
+		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
+		picture: 'Небокрай, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
 		wordTitle: (word, has) =>
 			`${word}: ${listOf([
 				'значення англійською', has.stress && 'наголос',
@@ -3239,7 +3246,7 @@ const uk: Messages = {
 	error: {
 		missingTitle: 'Такої сторінки немає',
 		failedTitle: 'Щось пішло не так',
-		description: 'За цією адресою на Nebokrai немає сторінки.',
+		description: 'За цією адресою в Небокраї немає сторінки.',
 		missing: 'Можливо, в адресі помилка або сторінку перенесено.',
 		noWord: (word: string) => `У словнику немає сторінки для «${word}». Пошук може знайти це слово в іншому написанні.`,
 		failed: 'Не вдалося показати сторінку. Спробуйте ще раз за хвилину.',

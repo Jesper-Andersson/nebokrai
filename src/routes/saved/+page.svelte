@@ -361,7 +361,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.saved} · Nebokrai" description={m.meta.saved} />
+<PageMeta title="{m.pageTitle.saved} · {m.meta.site}" description={m.meta.saved} />
 
 <div class="ui-page page">
 	<header>

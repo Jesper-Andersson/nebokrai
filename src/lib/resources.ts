@@ -256,7 +256,7 @@ export const RESOURCES: Resource[] = [
 		url: 'https://en.wiktionary.org/wiki/Category:Ukrainian_language',
 		logo: 'resources/wiktionary.png',
 		en: 'The source of Nebokrai’s entries, with etymology and usage notes.',
-		uk: 'Джерело статей Nebokrai, з етимологією та поясненнями вживання.',
+		uk: 'Джерело статей Небокраю, з етимологією та поясненнями вживання.',
 		kind: 'dictionary',
 		levels: ALL,
 		cost: 'free',

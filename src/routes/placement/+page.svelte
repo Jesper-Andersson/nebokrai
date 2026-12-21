@@ -226,7 +226,7 @@
 
 <svelte:window {onkeydown} />
 
-<PageMeta title="{m.pageTitle.placement} · Nebokrai" description={m.meta.placement} />
+<PageMeta title="{m.pageTitle.placement} · {m.meta.site}" description={m.meta.placement} />
 
 <div class="ui-page page">
 	{#if stage === 'start' || stage === 'loading' || stage === 'failed' || stage === 'unavailable'}

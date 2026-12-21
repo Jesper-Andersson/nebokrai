@@ -772,7 +772,7 @@
 
 <svelte:window {onkeydown} />
 
-<PageMeta title="{m.pageTitle.review} · Nebokrai" description={m.meta.review} />
+<PageMeta title="{m.pageTitle.review} · {m.meta.site}" description={m.meta.review} />
 
 <div class="ui-page page" class:wide={!started} class:round={started && !!current}>
 	<header>

@@ -189,7 +189,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.learn} · Nebokrai" description={m.meta.learn} />
+<PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
 <!-- Where the reviews are kept, and the Log in button that keeps them in an
      account (user, 2026-11-16). Where accounts are not set up there is no

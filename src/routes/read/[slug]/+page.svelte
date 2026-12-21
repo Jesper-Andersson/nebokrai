@@ -178,7 +178,7 @@
 	}
 </script>
 
-<PageMeta title="{title} · {m.read.title} · Nebokrai" description={m.meta.readStory(title, text.title_en, text.level)} />
+<PageMeta title="{title} · {m.read.title} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level)} />
 
 <article class="ui-page page">
 	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>

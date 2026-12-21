@@ -17,13 +17,13 @@ test('a word page says what it has, and no more', { skip: !hasDb }, async () => 
 	const db = openLocal('nebokrai.db');
 	const [knyha] = await wordDetails(db, 'книга');
 	assert.equal(wordTitle(en, knyha), 'книга: meaning in English, stress and declension · Nebokrai');
-	assert.equal(wordTitle(uk, knyha), 'книга: значення англійською, наголос і відмінювання · Nebokrai');
+	assert.equal(wordTitle(uk, knyha), 'книга: значення англійською, наголос і відмінювання · Небокрай');
 	assert.match(wordDescription(en, knyha), /^кни́га \(noun\): book/);
 	assert.match(wordDescription(en, knyha), /a full declension table/);
 
 	const [chytaty] = await wordDetails(db, 'читати');
 	assert.match(wordTitle(en, chytaty), /stress and conjugation · Nebokrai$/);
-	assert.match(wordTitle(uk, chytaty), /наголос і дієвідмінювання · Nebokrai$/);
+	assert.match(wordTitle(uk, chytaty), /наголос і дієвідмінювання · Небокрай$/);
 
 	// A word that does not inflect promises no table: і ("and") is a conjunction.
 	const [i] = await wordDetails(db, 'і');

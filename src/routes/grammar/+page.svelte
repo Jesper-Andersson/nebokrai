@@ -38,7 +38,7 @@
 		GROUPS[group].map((id) => m.grammar.terms[id].name.toLocaleLowerCase(settings.lang)).join(', '));
 </script>
 
-<PageMeta title="{m.pageTitle.grammar} · Nebokrai" description={m.meta.grammar} />
+<PageMeta title="{m.pageTitle.grammar} · {m.meta.site}" description={m.meta.grammar} />
 
 <div class="ui-page guide">
 	<header id="sections" class="ui-card sheet">

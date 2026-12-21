@@ -53,6 +53,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-sources-in-ukrainian',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Read where the words come from in Ukrainian', uk: 'Читайте про джерела словника українською' },
+		body: {
+			en: 'The page of sources and licences has a Ukrainian version, and the Ukrainian interface calls the site Небокрай throughout.',
+			uk: 'Сторінка джерел і ліцензій тепер має українську версію, а український інтерфейс усюди називає сайт Небокраєм.'
+		},
+		href: '/sources'
+	},
+	{
 		id: '2026-12-21-sentences-left-out',
 		date: '2026-12-21',
 		kind: 'changed',

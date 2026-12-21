@@ -109,12 +109,12 @@
 	<link rel="icon" href={logoIcon} type="image/svg+xml" />
 	<!-- Each page sets its own title and description (PageMeta.svelte); this
 	     title is what an error page falls back to. -->
-	<title>Nebokrai</title>
+	<title>{m.meta.site}</title>
 	<!-- The one address a page is known by: without whatever parameters a
 	     link to it carried, so search engines do not list it twice. -->
 	<link rel="canonical" href={address} />
 	<meta property="og:url" content={address} />
-	<meta property="og:site_name" content="Nebokrai" />
+	<meta property="og:site_name" content={m.meta.site} />
 	<meta property="og:type" content="website" />
 	<!-- The picture a chat or a social network puts beside a link: one for the
 	     whole site (scripts/og-image.ts draws it), with its full address,

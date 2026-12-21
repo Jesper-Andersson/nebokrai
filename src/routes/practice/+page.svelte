@@ -125,7 +125,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.practice} · Nebokrai" description={m.meta.practice} />
+<PageMeta title="{m.pageTitle.practice} · {m.meta.site}" description={m.meta.practice} />
 
 <div class="ui-page page" class:in-round={round}>
 	<h1 class="ui-title" class:playing={round}>{m.pageTitle.practice}</h1>

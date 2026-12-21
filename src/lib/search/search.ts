@@ -68,6 +68,12 @@ const NOT_OFFERED = new Set(['лолікон', 'сьотакон', 'хентай
 // goes after every plain result: RUDE in search.py.
 const RUDE = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory', 'slur']);
 
+/** What a card says before each rude meaning: rude_marks() in search.py, which says why. */
+function rudeMarks(senses: { tags: string[] }[], offensive: unknown): (string | null)[] | undefined {
+	const marks = senses.map((s) => (offensive ? 'highly-offensive' : s.tags.find((t) => RUDE.has(t)) ?? null));
+	return marks.some(Boolean) ? marks : undefined;
+}
+
 /**
  * True when a word is not to be offered unasked: its main meaning is tagged
  * UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED.
@@ -207,6 +213,11 @@ export interface SearchResult {
 	 * Empty when only VESUM knew the form; absent on VESUM-only results.
 	 */
 	matched_forms?: HeadForm[];
+	/**
+	 * Set when a meaning is rude: for each of `glosses`, the tag to say before
+	 * it (vulgar, derogatory, highly-offensive…), or null for a plain one.
+	 */
+	rude?: (string | null)[];
 	/** True when there is no dictionary entry, only a known spelling. */
 	vesum_only?: true;
 	/** On a VESUM-only result, what the word is, when VESUM says: a surname, an abbreviation. */
@@ -664,6 +675,8 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			tags: JSON.parse(e.tags), head_forms: JSON.parse(e.head_forms),
 			glosses, freq_rank: e.freq_rank, match: KIND[rank]
 		};
+		const rude = rudeMarks(senses, e.offensive);
+		if (rude) result.rude = rude;
 		const led = through.get(e.id);
 		if (led && rank === RANK.form) {
 			result.through = led.kind === 'head' ? headThrough(result.head_forms, led.word) : { word: led.word, kind: led.kind };

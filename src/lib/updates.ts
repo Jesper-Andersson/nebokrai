@@ -53,6 +53,26 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-21-russian-words',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Type a Russian word to find the Ukrainian one', uk: 'Введіть російське слово й знайдіть українське' },
+		body: {
+			en: 'Some forty everyday Russian words, such as кот or пожалуйста, lead to their Ukrainian word, кіт or будь ласка, with a note that they are not Ukrainian.',
+			uk: 'Близько сорока повсякденних російських слів, як-от «кот» чи «пожалуйста», ведуть до українського відповідника, «кіт» чи «будь ласка», з приміткою, що це не українське слово.'
+		}
+	},
+	{
+		id: '2026-12-21-rude-in-search',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'See which meanings are rude in search results', uk: 'Грубі значення позначено й у пошуку' },
+		body: {
+			en: 'A vulgar, derogatory or highly offensive meaning says so in the search results and the quick search, as it does on the word’s page.',
+			uk: 'Вульгарне, зневажливе чи вкрай образливе значення позначено в результатах пошуку й у швидкому пошуку так само, як на сторінці слова.'
+		}
+	},
+	{
 		id: '2026-12-21-copy-unstressed',
 		date: '2026-12-21',
 		kind: 'changed',

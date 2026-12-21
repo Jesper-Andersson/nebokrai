@@ -136,6 +136,16 @@ NOT_OFFERED = frozenset(["лолікон", "сьотакон", "хентай", "
 RUDE = frozenset(["vulgar", "offensive", "highly-offensive", "derogatory", "slur"])
 
 
+def rude_marks(senses, offensive):
+    """What a result's card says before each meaning that is rude, one to a
+    meaning and None for the plain ones; None when no meaning is. The word
+    page said "(vulgar)" before су́ка's "bitch, fucker", and its search row
+    said nothing. A word marked highly offensive says so before each."""
+    marks = [("highly-offensive" if offensive else next((t for t in tags if t in RUDE), None))
+             for _, tags in senses]
+    return marks if any(marks) else None
+
+
 def unfit(word, senses, offensive):
     """True when a word is not to be offered unasked: its main meaning is
     tagged UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED."""
@@ -641,6 +651,9 @@ def search(db, query, limit=20, vesum=None):
                       glosses=glosses, freq_rank=freq_rank, match=KIND[rank])
         if label:
             result["old"] = label
+        rude = rude_marks(senses, offensive)
+        if rude:
+            result["rude"] = rude
         if rank in (RANK["form"], RANK["latin_form"]):
             result["matched_forms"] = matched_forms(db, eid, key, cyrillic)
         if eid in through and rank == RANK["form"]:

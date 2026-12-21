@@ -201,6 +201,11 @@ test('words that are not standard Ukrainian point to Ukrainian ones', { skip }, 
 	// ... and without VESUM at all, for the spelling itself
 	const [alone] = await search(db, 'криша');
 	assert.deepEqual([alone.word, alone.through?.kind], ['дах', 'nonstandard']);
+	// An everyday Russian word a learner types, ahead of the words it begins
+	const [cat] = await search(db, 'кот', { vesum });
+	assert.deepEqual([cat.word, cat.through?.word], ['кіт', 'кот']);
+	const [please] = await search(db, 'пожалуйста', { vesum });
+	assert.equal(please.word, 'будь ласка');
 	// таракан is a surname too, but the Russian word comes first
 	const [cockroach] = await search(db, 'таракан', { vesum });
 	assert.equal(cockroach.word, 'тарган');
@@ -492,4 +497,17 @@ test('word cards', { skip }, async () => {
 	assert.ok(got.every((c) => c.example === null || c.example.tatoeba_id > 0));
 	assert.deepEqual(await wordCards(db, []), []);
 	assert.deepEqual(await wordCards(db, ['qqqq']), []);
+});
+
+test('a rude meaning says so on its search row', { skip: existsSync('nebokrai.db') ? false : 'nebokrai.db is missing' }, async () => {
+	const db = openLocal('nebokrai.db');
+	const [noun] = await search(db, 'сука');
+	assert.equal(noun.rude?.[0], 'vulgar');
+	assert.equal(noun.rude?.length, noun.glosses.length);
+	// A word marked highly offensive, on every meaning
+	const [slur] = await search(db, 'жид');
+	assert.ok(slur.rude?.every((mark) => mark === 'highly-offensive'));
+	// A plain word carries nothing
+	const [water] = await search(db, 'вода');
+	assert.equal(water.rude, undefined);
 });

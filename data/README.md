@@ -45,9 +45,9 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 | `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,616 |
 | `search_keys` | normalised lookup key pointing at an entry | 1,830,456 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 156 words |
-| `texts` | story to read, with its licence and credits (`import_stories.py`) | 29 |
-| `text_pages` | page of a story: its English and its recording | 368 |
-| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 915 |
+| `texts` | story to read, with its licence and credits (`import_stories.py`) | 39 |
+| `text_pages` | page of a story: its English and its recording | 574 |
+| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 1,496 |
 
 Pages that only say "genitive singular of X" are skipped (26,760), because the
 same forms are already in X's own table.
@@ -625,13 +625,20 @@ credits.
     python3 data/import_stories.py nebokrai.db           # again, offline
     python3 data/import_stories.py nebokrai.db --check
 
+Ten more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
+`data/folk-tales/`, whose README says what was changed. They are read from the
+repository, have no recordings, and their covers are drawn, not fetched. They
+are there because the Storybooks stories come from Africa and none is one a
+Ukrainian grew up with, and because a tale repeats its words: Рукавичка names
+the mouse six times.
+
 The script makes the three tables again on every run and prints, per story,
 its level, word count, unknown words, and the share left without a stress mark. `--check` stops with an error if a lemma has no entry, a stress mark is
 not the dictionary's only stressed spelling, a sentence differs from the
 original by more than stress, or a page has no recording.
 
 - **Sentences:** each page is split after `.`, `!`, `?` or `…` (and any closing
-  quote) when a capital follows. Page 1 is the title page; its one sentence is
+  quote) when a capital follows; in a tale also where a speaker begins. Page 1 is the title page; its one sentence is
   the title.
 - **Stress:** a word gets U+0301 only when the entries it may be give exactly
   one stressed spelling for it. `води` stays bare (води́ of вода, во́ди the
@@ -650,6 +657,7 @@ original by more than stress, or a page has no recording.
   reader is shown the share of a story's words they know instead.
 - **Totals (November 2026):** 7,266 words, 454 of them unknown to the
   dictionary (mostly names), in 915 sentences on 368 pages.
+  The ten tales (December 2026) add 3,974 words in 581 sentences on 206 pages.
 
 `import_wiktionary.py` leaves these tables alone, but a rebuild gives the
 entries new forms and ranks: run `import_stories.py` again after one.

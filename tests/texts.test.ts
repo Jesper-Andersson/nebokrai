@@ -1,12 +1,12 @@
 // Stories to read (src/lib/texts.ts): how much of a text a learner knows, and
 // the rows data/import_stories.py makes.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, LEARNING, REVIEW, type CardState, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { tokens } from '../src/lib/sentence.ts';
-import { knownShare, listTexts, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
+import { isReadAloud, knownShare, listTexts, siteOf, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
 import { openLocal } from './local-db.ts';
 
 const NOW = Date.UTC(2026, 10, 17);
@@ -38,6 +38,30 @@ test('knownShare counts a word as known when one of its entries is known', () =>
 	assert.equal(knownShare([], cards, NOW), 0);
 });
 
+test('a story credits the site it is from', () => {
+	assert.equal(siteOf('https://storybookscanada.ca/stories/uk/0001/'), 'Storybooks Canada');
+	assert.equal(siteOf('https://uk.wikisource.org/wiki/X'), 'Ukrainian Wikisource');
+});
+
+// Wikisource's own copies mix Latin i and e into Ukrainian words, which the
+// dictionary then does not find, so a tale is checked letter by letter.
+test('every page of a tale has clean Ukrainian and its English', () => {
+	const folder = new URL('../data/folk-tales/', import.meta.url);
+	const files = readdirSync(folder).filter((f) => f.endsWith('.txt'));
+	assert.ok(files.length >= 10);
+	for (const file of files) {
+		const [head, body] = readFileSync(new URL(file, folder), 'utf8').split('\n---\n');
+		for (const key of ['title', 'title_en', 'level', 'source']) assert.match(head, new RegExp(`^${key}: \\S`, 'm'), `${file}: ${key}`);
+		for (const page of body.trim().split('\n\n')) {
+			const lines = page.split('\n');
+			assert.equal(lines.length, 2, `${file}: ${lines[0]}`);
+			assert.match(lines[0], /[а-яіїєґ]/i, file);
+			assert.doesNotMatch(lines[0], /[a-zыэъё]/i, `${file}: ${lines[0]}`);
+			assert.match(lines[1], /^= [^а-яіїєґ]+$/i, `${file}: ${lines[1]}`);
+		}
+	}
+});
+
 const path = 'nebokrai.db';
 function hasTexts() {
 	if (!existsSync(path)) return false;
@@ -48,14 +72,15 @@ function hasTexts() {
 }
 const skip = hasTexts() ? false : 'nebokrai.db is missing, or has no texts (run data/import_stories.py)';
 
-test('only CC BY stories, each with its credits and link', { skip }, async () => {
+test('only CC BY and public-domain stories, each with its credits and link', { skip }, async () => {
 	const texts = await listTexts(openLocal(path));
 	assert.ok(texts.length >= 20, `${texts.length} texts`);
 	for (const t of texts) {
-		assert.match(t.licence, /^CC BY \d\.\d$/, t.slug);
-		assert.match(t.licence_url, /^https:\/\/creativecommons\.org\/licenses\/by\/\d\.\d\/$/, t.slug);
+		assert.match(t.licence, /^(CC BY \d\.\d|Public domain)$/, t.slug);
+		assert.match(t.licence_url, /^https:\/\/creativecommons\.org\/(licenses\/by\/\d\.\d|publicdomain\/mark\/1\.0)\/$/, t.slug);
 		assert.ok(t.credits.length > 0 && t.credits.every((c) => c.role && c.name), t.slug);
-		assert.ok(t.credits.some((c) => c.role === 'Read by'), `${t.slug} names who reads it`);
+		// A Storybooks story names who reads it; a tale has no recording
+		assert.equal(isReadAloud(t), t.licence !== 'Public domain', t.slug);
 		assert.match(t.url, /^https:\/\//);
 		assert.ok(t.vocab.length > 0, t.slug);
 	}
@@ -83,7 +108,7 @@ test('every text has its pages, recordings and a lemma list for every word', { s
 		assert.equal(text.contents[0].page, 1, slug);
 		let words = 0;
 		for (const page of text.contents) {
-			assert.equal(page.audio, `/audio/texts/${slug}/${String(page.page).padStart(2, '0')}.mp3`);
+			assert.equal(page.audio, isReadAloud(text) ? `/audio/texts/${slug}/${String(page.page).padStart(2, '0')}.mp3` : '');
 			assert.ok(page.sentences.length > 0, `${slug} page ${page.page}`);
 			for (const s of page.sentences) {
 				assert.equal(s.uk.normalize('NFC').replaceAll('́', ''), s.uk_source.normalize('NFC'));

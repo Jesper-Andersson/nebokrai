@@ -1,6 +1,7 @@
 import { pointCounts } from '#lib/practice/gaps.ts';
 import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
+import { countTexts } from '#lib/texts.ts';
 import type { PageServerLoad } from './$types';
 
 // Which grammar points have sentences: a rule with none is never asked, so
@@ -15,11 +16,7 @@ export const load: PageServerLoad = async ({ url }) => ({
 		return pointCounts(db);
 	}),
 	stories: await cachedJson(`${url.origin}/cache/read-count`, async () => {
-		try {
-			const [row] = await (await getDatabases()).db.all<{ n: number }>('SELECT count(*) AS n FROM texts');
-			return row?.n ?? 0;
-		} catch {
-			return 0;
-		}
+		const { db } = await getDatabases();
+		return countTexts(db);
 	})
 });

@@ -101,7 +101,7 @@ test('deleting an account removes everything', async () => {
 		await saveReviewSettings(db, who, { new_per_day: 5, decks: ['saved'], paused: [], goal_days: 0, plan: '', updated_at: T0 });
 		await putList(db, who, 'list-read', 'Читання');
 		await addToLists(db, who, [['list-read', 'книга']]);
-		await saveProgress(db, who, { reading: { texts: { 'kit-i-mysha': { band: 500, at: T0 } }, updated_at: T0 } }, T0);
+		await saveProgress(db, who, { reading: { texts: { 'kit-i-mysha': { level: 1, at: T0, read: true } }, updated_at: T0 } }, T0);
 	}
 
 	await deleteUser(db, user);

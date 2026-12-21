@@ -1277,11 +1277,11 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     "cleared_at": 0, "updated_at": 1794400000000 }`. The alphabet trainer's letters, as `/alphabet`
     keeps them. Joined letter by letter, the copy asked more often (`seen`) winning; a copy last changed
     before the other's `cleared_at` (every letter forgotten) loses its letters. `skipped` (the learner
-    reads Cyrillic already) comes from the copy changed later.
-  - `reading`: `{ "texts": { "kit-i-mysha": { "band": 500, "at": 1794400000000 } }, "updated_at": … }`.
-    The texts read to the end, by id (lower-case letters, digits and `-`), each with its band (500,
-    1000, 2000 or 5000) and when it was first read. Joined as a union, the earlier `at` kept; at most
-    2,000. Nothing writes it yet: it waits for graded reading.
+    reads Cyrillic already) is true when it is in either copy.
+  - `reading`: `{ "texts": { "kit-i-mysha": { "level": 1, "at": 1794400000000, "read": true } }, "updated_at": … }`.
+    The stories marked as read with the button at their end, by slug (lower-case letters, digits and
+    `-`), each with its level (1 to 5) and when it was last marked; `read` is `false` once the mark
+    was taken back. Joined as a union, the mark with the later `at` kept; at most 2,000.
 
 A card stays when its word is removed from the saved list, as an exported
 mark does.

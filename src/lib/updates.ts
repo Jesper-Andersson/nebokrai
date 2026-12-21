@@ -43,15 +43,26 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
-		id: '2026-12-21-saved-practice',
+		id: '2026-12-21-stories-count',
+		date: '2026-12-21',
+		kind: 'new',
+		title: { en: 'Stories you read count on your path', uk: 'Прочитані оповідання зараховуються на вашому шляху' },
+		body: {
+			en: 'Mark a story as read at its end: it gets a tick in the list, and the stages of your path on the Learn page now ask for stories too.',
+			uk: 'Позначте оповідання прочитаним у його кінці: у списку з’явиться позначка, а етапи вашого шляху на сторінці навчання тепер враховують і оповідання.'
+		},
+		href: '/read'
+	},
+	{
+		id: '2026-12-21-letters-follow',
 		date: '2026-12-21',
 		kind: 'changed',
-		title: { en: 'See how well you know your saved words', uk: 'Дізнайтеся, як добре ви знаєте збережені слова' },
+		title: { en: 'Your letters follow you to every device', uk: 'Вивчені літери тепер на всіх ваших пристроях' },
 		body: {
-			en: 'The Saved page opens on practice and marks each word as new, learning or known. You can also search your words and remove several at once.',
-			uk: 'Сторінка збережених слів починається з тренування й показує, які слова нові, які вивчаються, а які засвоєні. Слова можна шукати й прибирати по кілька за раз.'
+			en: 'Signed in, the letters you have learnt are kept in your account with your flashcards, and those already in this browser join them.',
+			uk: 'Після входу вивчені літери зберігаються у вашому обліковому записі разом із картками, і ті, що вже є в цьому браузері, додаються до них.'
 		},
-		href: '/saved'
+		href: '/alphabet'
 	},
 	{
 		id: '2026-12-21-folk-tales',
@@ -86,6 +97,17 @@ export const UPDATES: Update[] = [
 		href: '/practice'
 	},
 	{
+		id: '2026-12-21-alphabet-chart',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'Watch the alphabet fill with colour', uk: 'Дивіться, як абетка наповнюється кольором' },
+		body: {
+			en: 'All 33 letters now stand on one chart, in their own order. Press one to hear it; its tile is coloured in as you learn it, and practice shows it large.',
+			uk: 'Усі 33 літери тепер на одній таблиці, у своєму порядку. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою, а у вправі літеру показано великою.'
+		},
+		href: '/alphabet'
+	},
+	{
 		id: '2026-12-21-russian-words',
 		date: '2026-12-21',
 		kind: 'new',
@@ -114,6 +136,17 @@ export const UPDATES: Update[] = [
 			en: 'Some 140 example sentences about suicide or taking drugs are left out of grammar practice, flashcards and word pages.',
 			uk: 'Близько 140 прикладів про самогубство чи вживання наркотиків прибрано з вправ із граматики, карток і сторінок слів.'
 		}
+	},
+	{
+		id: '2026-12-21-saved-practice',
+		date: '2026-12-21',
+		kind: 'changed',
+		title: { en: 'See how well you know your saved words', uk: 'Дізнайтеся, як добре ви знаєте збережені слова' },
+		body: {
+			en: 'The Saved page opens on practice and marks each word as new, learning or known. You can also search your words and remove several at once.',
+			uk: 'Сторінка збережених слів починається з тренування й показує, які слова нові, які вивчаються, а які засвоєні. Слова можна шукати й прибирати по кілька за раз.'
+		},
+		href: '/saved'
 	},
 	{
 		id: '2026-12-21-start-on-search',

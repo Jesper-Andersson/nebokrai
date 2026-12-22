@@ -101,6 +101,19 @@
 		countPage(page.status === 404 ? NOT_FOUND : pagePath(), entered, noMeaning);
 	});
 
+	// Paper is white whatever the screen is: printed from the dark theme, a
+	// lesson came out pale grey on nothing, or a black sheet (December 2026).
+	// The rest of printing is in app.css.
+	let screenTheme: string | null = null;
+	function toPaper() {
+		screenTheme = document.documentElement.getAttribute('data-theme');
+		document.documentElement.setAttribute('data-theme', 'light');
+	}
+	function fromPaper() {
+		if (screenTheme) document.documentElement.setAttribute('data-theme', screenTheme);
+		else document.documentElement.removeAttribute('data-theme');
+	}
+
 	// Words copied off a page lose their stress marks (stress.ts, unstressed).
 	// Not in a text box: what the visitor typed there, a stress mark from the
 	// on-screen keyboard included, is theirs to copy as it is.
@@ -164,6 +177,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
+<svelte:window onbeforeprint={toPaper} onafterprint={fromPaper} />
 <svelte:document oncopy={copy} />
 
 <Tooltip.Provider delayDuration={350}>

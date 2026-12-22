@@ -325,7 +325,7 @@
 		     "Cyrillic" and "Latin" before anything could be tried. The choices as
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
-		<div class="begin">
+		<div class="begin no-print">
 			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready} onclick={start}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
@@ -350,7 +350,7 @@
 			<p class="muted" role="status">{m.alphabet.wordsTooFew(canRead)}</p>
 		{/if}
 
-		<section class="ui-card setup" id="alphabet-options" aria-label={m.alphabet.options} hidden={!optionsOpen}>
+		<section class="ui-card setup no-print" id="alphabet-options" aria-label={m.alphabet.options} hidden={!optionsOpen}>
 			<div class="choices">
 				<div class="choice">
 					<h2 class="name" id="alphabet-answer">{m.alphabet.answerLabel}</h2>
@@ -455,7 +455,7 @@
 		{/key}
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
-		<section class="ui-card end">
+		<section class="ui-card end no-print">
 			<h2 tabindex="-1" aria-describedby="alphabet-score" {@attach (heading) => heading.focus()}>{m.alphabet.done}</h2>
 			<p id="alphabet-score">{m.alphabet.score(round.right, round.asked)} {m.alphabet.best(round.best)}</p>
 			{#if canNow.length}

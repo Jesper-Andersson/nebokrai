@@ -45,6 +45,9 @@
 	/** The section being read: the last heading to have passed the top of the window */
 	let here = $state('');
 
+	/** The page has been laid out once: only then may an address move it. */
+	let arrived = false;
+
 	const headings = () => (sheet ? [...sheet.querySelectorAll<HTMLElement>('h2')] : []);
 
 	// Read again when the language changes, as the headings are then other words
@@ -65,6 +68,10 @@
 				return { id: heading.id, text: heading.textContent?.trim() ?? '', lang: (heading.lang || undefined) as Lang | undefined };
 			});
 			mark();
+			// A link to a part (#part-2) finds nothing until the part has its id, and
+			// opened the page at its top
+			if (!arrived && location.hash.startsWith('#part-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+			arrived = true;
 		});
 		return () => {
 			live = false;

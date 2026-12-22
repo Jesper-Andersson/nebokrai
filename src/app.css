@@ -1786,3 +1786,59 @@ select {
 		color: HighlightText;
 	}
 }
+
+/* On paper: the page's own text, without what can only be pressed. Teachers
+   print a lesson for the class (December 2026), and the sheet carried the
+   header, the tabs and a row of practice buttons. The colours are the light
+   theme's (+layout.svelte). A thing that belongs to the screen alone and is
+   none of these takes the class `no-print`. */
+@media print {
+	@page {
+		margin: 1.6cm;
+	}
+
+	body {
+		background: none;
+	}
+
+	/* Buttons go by their look and not as <button>: a word in a story or an
+	   example is one too, and hiding them all printed a dialogue as its
+	   punctuation. A blurred translation would print as a smear. */
+	.frame > :not(main),
+	.toasts,
+	main nav,
+	main audio,
+	main .ui-btn,
+	main .ui-icon-btn,
+	main .ui-chip,
+	main .ui-segmented,
+	main .ui-switch,
+	main .reveal:not(.shown),
+	main .back,
+	.no-print {
+		display: none !important;
+	}
+
+	/* A table's head is said again on the next sheet, and no row is cut in two */
+	thead {
+		display: table-header-group;
+	}
+
+	tr,
+	li,
+	blockquote,
+	figure {
+		break-inside: avoid;
+	}
+
+	h1,
+	h2,
+	h3 {
+		break-after: avoid;
+	}
+
+	/* Nothing scrolls on paper */
+	main * {
+		overflow: visible !important;
+	}
+}

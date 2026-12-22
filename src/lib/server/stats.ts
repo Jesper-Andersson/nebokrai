@@ -207,7 +207,7 @@ export function statsDay(now: number): string {
 // trying /wp-admin) is counted as OTHER, so the table cannot fill with junk.
 const SECTIONS = new Set([
 	'', 'about', 'alphabet', 'common-words', 'dialogues', 'grammar', 'import', 'in-ukrainian', 'learn', 'list', 'look-alikes', 'modern-texts', 'numbers', 'phrases', 'placement', 'poems', 'practice', 'privacy',
-	'read', 'report', 'resources', 'review', 'saved', 'sources', 'stress', 'support', 'topics', 'words', 'your-name'
+	'read', 'report', 'resources', 'review', 'saved', 'sources', 'stress', 'support', 'teachers', 'topics', 'words', 'your-name'
 ]);
 
 /** Whether a part of an address can be read back: /word/%zz cannot, and would break the page that lists it. */

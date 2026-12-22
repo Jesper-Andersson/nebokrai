@@ -64,6 +64,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-22-comment-rules',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Comments have a few rules', uk: 'У коментарях з’явилися правила' },
+		body: {
+			en: 'The form under a grammar page shows them, with a box to tick before you post, and a comment you report is then hidden for you.',
+			uk: 'Їх показано у формі під сторінкою граматики: перш ніж надіслати коментар, поставте позначку, що погоджуєтеся з ними, а коментар, на який ви поскаржитеся, буде приховано для вас.'
+		},
+		href: '/grammar'
+	},
+	{
 		id: '2026-12-22-corrections-forget',
 		date: '2026-12-22',
 		kind: 'changed',

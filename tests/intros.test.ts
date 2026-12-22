@@ -15,6 +15,16 @@ test('every lesson has a page, and every page is a lesson or the present tense',
 	assert.equal(new Set(INTROS.map((intro) => intro.id)).size, INTROS.length);
 });
 
+test('every page has a title of its own to be found by', () => {
+	const titles = INTROS.map((intro) => intro.searchTitle);
+	assert.equal(new Set(titles).size, titles.length);
+	for (const title of titles) {
+		assert.match(title, /Ukrainian/, title);
+		// " · Nebokrai" follows, and search results cut a title at about 70
+		assert.ok(title.length <= 59, `${title.length} characters: ${title}`);
+	}
+});
+
 test('every text closes its braces and brackets, and marks only Ukrainian', () => {
 	const texts = INTROS.flatMap((intro) => [intro.lead, intro.example, ...intro.notes.map((note) => note.body)]);
 	for (const text of texts) {

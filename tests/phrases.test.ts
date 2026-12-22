@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, newRound,
+	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, isSaid, newRound,
 	nextGroup, phraseSounds, practised, type Progress
 } from '../src/lib/phrases.ts';
 import { GAPS } from '../src/lib/returns.ts';
@@ -23,9 +23,9 @@ function seeded(seed: number): () => number {
 	};
 }
 
-test('39 phrases, each once, with a stress where there is a choice and a meaning', () => {
-	assert.equal(PHRASE_COUNT, 39);
-	assert.equal(new Set(ALL.map(({ word }) => word)).size, 39);
+test('48 phrases, each once, with a stress where there is a choice and a meaning', () => {
+	assert.equal(PHRASE_COUNT, 48);
+	assert.equal(new Set(ALL.map(({ word }) => word)).size, 48);
 	for (const { word, text, meaning } of ALL) {
 		assert.ok(meaning, word);
 		assert.doesNotMatch(word, /[?!…\u0301]|\s$/, word);
@@ -37,7 +37,8 @@ test('39 phrases, each once, with a stress where there is a choice and a meaning
 });
 
 test('four meanings are offered, the right one among them, and none that would be right too', () => {
-	const near = [['вибачте', 'перепрошую'], ['удачі', 'хай щастить'], ['дуже приємно', 'приємно познайомитися']];
+	const near = [['вибачте', 'перепрошую'], ['удачі', 'хай щастить'], ['дуже приємно', 'приємно познайомитися'],
+		['я тебе люблю', 'я тебе кохаю']];
 	const random = seeded(1);
 	for (const id of GROUP_IDS) {
 		for (const asked of PHRASES[id]) {
@@ -79,6 +80,11 @@ test('the groups: their addresses, and the next one', () => {
 	assert.equal(nextGroup(Object.fromEntries(GROUP_IDS.map((id) => [id, hello]))), null);
 });
 
+test('the first round of a group is picked from four, the later ones are said', () => {
+	const progress = practised({}, 'family', 20_000);
+	assert.deepEqual([isSaid({}, 'family'), isSaid(progress, 'family'), isSaid(progress, 'hello')], [false, true, false]);
+});
+
 test('a practised group comes back after each gap, and then no more', () => {
 	let day = 20_000;
 	let progress: Progress = practised({}, 'thanks', day);
@@ -110,7 +116,9 @@ test('the dictionary stresses each phrase as the list does', { skip: !existsSync
 	assert.deepEqual(wrong, []);
 	// Entries from translation tables, which a database built without that optional part lacks
 	const tables = ['до завтра', 'дуже дякую', 'я не розумію', 'скільки це коштує'];
-	assert.deepEqual(missing.filter((word) => !tables.includes(word)), []);
+	// Said by everyone, and no dictionary's entry
+	const own = ['як ти', 'обіймаю'];
+	assert.deepEqual(missing.filter((word) => ![...tables, ...own].includes(word)), []);
 
 	const sounds = await phraseSounds(db);
 	assert.match(sounds['привіт'] ?? '', /^https:\/\/upload\.wikimedia\.org\//);

@@ -373,7 +373,40 @@ b[lang='uk'] {
 	--gap-block: 2rem; /* between the blocks of a page: meanings, examples */
 	--gap-section: 3rem; /* between the parts of a page */
 
+	/* Between the bar and a page's title. Each page had its own: from 0 on
+	   the stories, whose title touched the bar, to 1.75rem on a phone. */
+	--page-top: 1.75rem;
+
+	/* How much of the window the bar covers while the page scrolls under it
+	   (Header.svelte): one line, two under 1000px, two lower ones on a phone,
+	   and nothing where it scrolls away with the page */
+	--header-height: calc(3.5rem + 3px);
+
 	--duration: 0.15s;
+}
+
+@media (max-width: 1000px) {
+	:root {
+		--header-height: calc(5.5rem + 3px);
+	}
+}
+
+@media (max-width: 740px) {
+	:root {
+		--header-height: calc(5.05rem + 3px);
+	}
+}
+
+@media (max-width: 600px) {
+	:root {
+		--page-top: 1rem;
+	}
+}
+
+@media (max-width: 17rem), (max-height: 20rem) {
+	:root {
+		--header-height: 0px;
+	}
 }
 
 /* Colours. Theme: <html data-theme="light|sepia|dark"> from the settings menu,
@@ -407,6 +440,7 @@ b[lang='uk'] {
 	   Buttons are the accent: yellow ones with blue letters looked bad. */
 	--flag-line: #a37a00;
 	--flag-soft: #fff5c7;
+	--flag-ink: #7a5b00; /* words on --flag-soft: 5.8:1, where --flag-line is 3.6:1 */
 	/* A letter of the alphabet chart: known, being learnt, and the edge of both.
 	   Two strengths of the links' blue. They were the flag's yellow with blue on
 	   it until 2026-12-21, and the two glared at each other over a whole chart. */
@@ -469,6 +503,7 @@ b[lang='uk'] {
 	--gold: #e4cb81;
 	--flag-line: #ffd500;
 	--flag-soft: #2f2808;
+	--flag-ink: #ffd500;
 	--known: #304b78;
 	--known-soft: #1f2b40;
 	--known-line: #5678ae;
@@ -515,6 +550,7 @@ b[lang='uk'] {
 		--gold: #e4cb81;
 		--flag-line: #ffd500;
 		--flag-soft: #2f2808;
+	--flag-ink: #ffd500;
 		--known: #304b78;
 		--known-soft: #1f2b40;
 		--known-line: #5678ae;
@@ -566,6 +602,7 @@ b[lang='uk'] {
 	--gold: #a9811f;
 	--flag-line: #8a6400;
 	--flag-soft: #f3dc8e;
+	--flag-ink: #6b4d00;
 	--known: #a9bdd3;
 	--known-soft: #d0d8d8;
 	--known-line: #7f98b5;
@@ -603,6 +640,10 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	scrollbar-gutter: stable;
+	/* What Tab or a link to a heading brings into view stops below the bar. Going
+	   back through a story with Shift+Tab, 17 of 140 words with the focus were
+	   hidden under it (WCAG 2.4.11). */
+	scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
 /* Scrollbars: a slim pill in the page's greys on no track of its own, in
@@ -662,6 +703,9 @@ body {
 	flex-direction: column;
 	background: var(--bg);
 	color: var(--ink);
+	/* A word longer than its line breaks rather than widen the page: at 200%
+	   text «найуживаніших» in a title made a phone's page scroll sideways */
+	overflow-wrap: break-word;
 }
 
 /* A photo behind the page, chosen in the settings menu: <html data-bg="field">
@@ -1071,7 +1115,7 @@ select {
 }
 
 /* A CEFR level (grammar points): A1 in the green of a right answer, A2 in
-   the accent, B1 in the flag's gold */
+   the accent, B1 in the flag's gold, its words in the darker --flag-ink */
 .ui-level {
 	display: inline-block;
 	flex: none;
@@ -1094,7 +1138,7 @@ select {
 
 .ui-level[data-level='B1'] {
 	background: var(--flag-soft);
-	color: var(--flag-line);
+	color: var(--flag-ink);
 }
 
 .ui-badge {
@@ -1565,6 +1609,8 @@ select {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 2px;
+	max-width: 100%;
+	box-sizing: border-box;
 	padding: 3px;
 	border: 1px solid var(--border);
 	border-radius: var(--radius-md);

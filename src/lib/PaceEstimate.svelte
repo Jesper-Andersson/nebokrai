@@ -17,7 +17,9 @@
 
 	// "Feb 2027": a month is as near as an estimate like this can honestly say
 	let month = $derived(new Intl.DateTimeFormat(settings.lang === 'uk' ? 'uk' : 'en-GB', { month: 'short', year: 'numeric' }));
-	const when = (at: number | null) => (at === null ? m.review.pace.never : at === 0 ? m.review.pace.done : month.format(at));
+	// The «р.» stays with its year where the date breaks in two (.cap)
+	const when = (at: number | null) =>
+		at === null ? m.review.pace.never : at === 0 ? m.review.pace.done : month.format(at).replace(/\sр\.$/, '\u00a0р.');
 
 	let ahead = $derived(pace.milestones.filter((mark) => mark.at !== 0));
 	let reachable = $derived(ahead.length > 0 && ahead.every((mark) => mark.at !== null));
@@ -175,6 +177,20 @@
 	.cap.last {
 		text-align: end;
 		transform: translateX(-100%);
+	}
+
+	/* A narrow phone: the month over the year. On one line the Ukrainian dates
+	   touched at 360px («лют. 2027 р.» beside «квіт. 2027 р.») and ran into each
+	   other at 320px. */
+	@media (max-width: 24rem) {
+		.track {
+			height: 4.4rem;
+		}
+
+		.cap {
+			width: min-content;
+			white-space: normal;
+		}
 	}
 
 	.cap b {

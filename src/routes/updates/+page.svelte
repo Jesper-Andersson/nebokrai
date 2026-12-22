@@ -119,10 +119,11 @@
 		margin-top: 0.35rem;
 	}
 
-	/* The page's name after the sentence: one thing to press, so it does not break */
+	/* The page's name after the sentence: one thing to press, so it goes to a
+	   line of its own before it breaks */
 	li a {
 		font-family: var(--font-text);
 		font-size: var(--text-sm);
-		white-space: nowrap;
+		display: inline-block;
 	}
 </style>

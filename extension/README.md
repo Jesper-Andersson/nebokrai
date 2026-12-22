@@ -66,7 +66,8 @@ Each store step is the owner's to take. Before the first submission:
       information" as the data handled, and the privacy page's address. Submitted 0.1.2 on 2026-11-16 and
       published by 2026-11-17 at
       https://chromewebstore.google.com/detail/nebokrai-ukrainian-pop-up/lejebpdfdmifdnmemdnmjajemibffmgm
-      (item id `lejebpdfdmifdnmemdnmjajemibffmgm`). 0.1.3 carries the fix for saving a word.
+      (item id `lejebpdfdmifdnmemdnmjajemibffmgm`). 0.1.3 carries the fix for saving a word, and 0.1.4 keeps the card to the reader: upload it as
+      soon as it is merged.
 - [x] Firefox Add-ons: 0.1.2 submitted on 2026-11-16, in review. The listing will be
       https://addons.mozilla.org/firefox/addon/nebokrai/ (slug `nebokrai`; the store allows 30 characters).
 - [ ] Firefox for Android: not offered yet. It needs `gecko_android` in `wxt.config.ts`, a lookup on a

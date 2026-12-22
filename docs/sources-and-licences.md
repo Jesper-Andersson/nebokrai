@@ -125,6 +125,11 @@ Oleksii Chekal, Hennadii Zarechniuk, Dmytro Rastvortsev and Andrii Shevchenko
 for the Ministry of Culture of Ukraine, which gives it for free use by anyone.
 It is served from here, so your browser asks no font service for it.
 
+The handwritten letters on the alphabet page are
+[Marck Script](https://fonts.google.com/specimen/Marck+Script) by Denis
+Masharov and Marck Fogel, under the SIL Open Font License 1.1, cut down to the
+Ukrainian letters.
+
 ### Radio
 
 The radio you can switch on in the settings plays Ukrainian stations, each

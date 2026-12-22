@@ -159,6 +159,13 @@
 			України, що дає його у вільне користування всім. Він завантажується з нашого сайту, тож ваш браузер не
 			звертається по нього до жодного сервісу шрифтів.
 		</p>
+		<p>
+			Рукописні літери на <a href="/alphabet">сторінці абетки</a> — це шрифт
+			<a href="https://fonts.google.com/specimen/Marck+Script" lang="en">Marck Script</a> Дениса Машарова
+			й Марка Фогеля, доступний за ліцензією
+			<a href="https://openfontlicense.org/" lang="en">SIL Open Font License 1.1</a>; ми залишили в ньому
+			тільки українські літери.
+		</p>
 
 		<h2>Радіо</h2>
 		<p>
@@ -350,6 +357,12 @@
 			Chekal, Hennadii Zarechniuk, Dmytro Rastvortsev and Andrii Shevchenko for the Ministry of Culture
 			of Ukraine, which gives it for free use by anyone. It is served from here, so your browser asks
 			no font service for it.
+		</p>
+		<p>
+			The handwritten letters on the <a href="/alphabet">alphabet page</a> are
+			<a href="https://fonts.google.com/specimen/Marck+Script">Marck Script</a> by Denis Masharov and Marck
+			Fogel, under the <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>, cut down to the
+			Ukrainian letters.
 		</p>
 
 		<h2>Radio</h2>

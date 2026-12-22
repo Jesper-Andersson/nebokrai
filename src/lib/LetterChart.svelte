@@ -10,11 +10,12 @@
      holding its letters: six boxes of one weight, the letters small in them,
      and the alphabet's own order nowhere to be seen. -->
 <script lang="ts">
+	import { RadioGroup } from 'bits-ui';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { knownAmong, metAmong, stateOf, type Progress } from '#lib/alphabet/drill.ts';
 	import {
-		ALPHABET_LETTERS, GROUP_IDS, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair, type GroupId
+		ALPHABET_LETTERS, GROUP_IDS, HAND_CHANGES, HAND_LOOKS_LIKE, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair, written, type GroupId
 	} from '#lib/alphabet/letters.ts';
 	import { RECORDINGS } from '#lib/alphabet/recordings.ts';
 	import { letterPath } from '#lib/browse.ts';
@@ -25,13 +26,19 @@
 	let {
 		label,
 		progress,
+		hand,
 		chosen,
+		onhand,
 		ontoggle,
 		onplay
 	}: {
 		/** What the tiles are together, for a screen reader: "The letters". */
 		label: string;
+		/** Of the letters as they are shown: printed, or handwritten. */
 		progress: Progress;
+		/** The letters are shown as they are written by hand. */
+		hand: boolean;
+		onhand: (hand: boolean) => void;
 		/** The groups being practised. The last one cannot be taken out. */
 		chosen: readonly GroupId[];
 		ontoggle: (group: GroupId, on: boolean) => void;
@@ -79,6 +86,34 @@
 	{#if chosen.length === 1}<p class="note">{m.alphabet.group[chosen[0]].note}</p>{/if}
 </div>
 
+<!-- Printed or handwritten. The words are not joined up in the handwritten
+     ones: the letters are what is learnt here, and each is still seen whole. -->
+<div class="style">
+	<h2 id="letter-style">{m.alphabet.styleLabel}</h2>
+	<RadioGroup.Root
+		class="ui-segmented"
+		orientation="horizontal"
+		aria-labelledby="letter-style"
+		value={hand ? 'hand' : 'print'}
+		onValueChange={(value) => onhand(value === 'hand')}
+	>
+		<RadioGroup.Item class="ui-segment" value="print">{m.alphabet.style.print}</RadioGroup.Item>
+		<RadioGroup.Item class="ui-segment" value="hand">{m.alphabet.style.hand}</RadioGroup.Item>
+	</RadioGroup.Root>
+</div>
+{#if hand}
+	<div class="changes">
+		<p class="note">{m.alphabet.handNote}</p>
+		<!-- Printed, then handwritten. A screen reader has nothing to hear in it: the two are one letter -->
+		<ul aria-hidden="true" lang="uk">
+			{#each HAND_CHANGES as letter (letter)}
+				<li><span class="print">{letter}</span><Icon name="arrow-right" size={14} /><span class="hand">{letter}</span></li>
+			{/each}
+		</ul>
+		<p class="note">{m.alphabet.handTip}</p>
+	</div>
+{/if}
+
 <!-- What the colour and the ring mean. A number only once there is one to tell -->
 <p class="legend">
 	<span><i class="swatch known"></i>{m.alphabet.legend.known}{#if known}{' '}<b>{known}</b>{/if}</span>
@@ -86,7 +121,7 @@
 	<span><i class="swatch ringed"></i>{m.alphabet.legend.round} <b>{inRound}</b></span>
 </p>
 
-<ul class="chart" aria-label={label}>
+<ul class="chart" class:handwritten={hand} aria-label={label}>
 	{#each LETTERS as { letter, group, upper, latin, example } (letter)}
 		{@const state = stateOf(progress[letter])}
 		{@const picked = chosen.includes(group)}
@@ -100,7 +135,7 @@
 				aria-controls="letter-details"
 				onclick={() => press(letter)}
 			>
-				<span class="glyph" lang="uk">{upper}{letter}</span>
+				<span class="glyph" lang="uk">{hand ? written(letter) : upper + letter}</span>
 				<span class="latin" class:name={!latin}>{latin || m.alphabet.sign[letter]}</span>
 				<span class="word" lang="uk">{example}</span>
 				<span class="ui-sr-only">, {m.alphabet.state[state]}{#if picked}, {m.alphabet.legend.round}{/if}</span>
@@ -125,6 +160,14 @@
 							<dd><b>{latin}</b>{#if LOOKS_LIKE[letter]}<span>{m.alphabet.looksLike(LOOKS_LIKE[letter])}</span>{/if}</dd>
 						</div>
 					{/if}
+					<div>
+						<dt>{m.alphabet.details.hand}</dt>
+						<dd>
+							<!-- Read out it would be the letter and the word over again -->
+							<span class="hand written" lang="uk" aria-hidden="true">{written(letter)}&ensp;{example}</span>
+							{#if HAND_LOOKS_LIKE[letter]}<span>{m.alphabet.looksLike(HAND_LOOKS_LIKE[letter])}</span>{/if}
+						</dd>
+					</div>
 					<div><dt>{m.alphabet.details.name}</dt><dd lang="uk">{info.name}</dd></div>
 					<div>
 						<dt>{m.alphabet.details.sound}</dt>
@@ -193,6 +236,61 @@
 	.note {
 		color: var(--on-page);
 		font-size: var(--text-sm);
+	}
+
+	.style {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.75rem;
+	}
+
+	.changes {
+		display: grid;
+		gap: 0.4rem;
+	}
+
+	.changes ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.changes li {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.1rem 0.6rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 1.5rem;
+		line-height: 1.5;
+	}
+
+	.changes li :global(svg) {
+		color: var(--muted);
+	}
+
+	.print {
+		font-family: var(--font-headword);
+		font-weight: 800;
+	}
+
+	.hand,
+	.handwritten .glyph,
+	.handwritten .word {
+		font-family: var(--font-hand);
+		font-weight: 400;
+	}
+
+	.written {
+		font-size: 1.6rem;
+		line-height: 1.3;
 	}
 
 	.legend {
@@ -319,6 +417,12 @@
 
 	.tile[data-state='known'] .word {
 		color: inherit;
+	}
+
+	/* The handwritten word is drawn smaller on its line than the text face */
+	.handwritten .word {
+		font-size: var(--text-lg);
+		line-height: 1.15;
 	}
 
 	/* Room for the whole alphabet at once: three rows of eleven, and the

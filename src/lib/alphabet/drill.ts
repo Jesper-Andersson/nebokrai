@@ -4,7 +4,7 @@
 // function, so `npm test` runs this file with chance it chose, and a timed
 // game can later be built on the same rules.
 import { checkLetter, checkWord, checkWritten, misreading, reading } from './answers.ts';
-import { GROUP_IDS, type GroupId, LETTERS, isSign, letterInfo, lettersOf } from './letters.ts';
+import { GROUP_IDS, type GroupId, HAND_CONFUSABLE, LETTERS, isSign, letterInfo, lettersOf } from './letters.ts';
 
 /** A number from 0 up to, not including, 1: Math.random, or a test's own. */
 export type Random = () => number;
@@ -26,6 +26,8 @@ export interface Options {
 	/** `read`: the Cyrillic is shown and its Latin asked. `write`: the other way round, letters only. */
 	direction: 'read' | 'write';
 	content: 'letters' | 'words' | 'both';
+	/** The letters are shown as they are written by hand. How well each is known is kept apart from the printed ones. */
+	hand: boolean;
 	/** Play the recording when a letter or word has been answered. */
 	sound: boolean;
 	/** How loud the recordings are played, from 0 to 1. */
@@ -37,7 +39,7 @@ export interface Options {
 // Quiet to begin with: a recording that starts by itself after an answer
 // should not startle, and it is easier to turn up than to turn down in time.
 export const DEFAULT_OPTIONS: Options = {
-	groups: ['same'], answer: 'choice', direction: 'read', content: 'letters', sound: true, volume: 0.3, muted: false
+	groups: ['same'], answer: 'choice', direction: 'read', content: 'letters', hand: false, sound: true, volume: 0.3, muted: false
 };
 
 const oneOf = <T extends string>(value: unknown, all: readonly T[], otherwise: T): T =>
@@ -46,13 +48,14 @@ const oneOf = <T extends string>(value: unknown, all: readonly T[], otherwise: T
 /** Read the choices from storage: the default for anything missing or malformed. */
 export function parseOptions(value: unknown): Options {
 	if (!value || typeof value !== 'object') return DEFAULT_OPTIONS;
-	const { groups, answer, direction, content, sound, volume, muted } = value as Record<string, unknown>;
+	const { groups, answer, direction, content, hand, sound, volume, muted } = value as Record<string, unknown>;
 	const chosen = Array.isArray(groups) ? GROUP_IDS.filter((id) => groups.includes(id)) : [];
 	return {
 		groups: chosen.length ? chosen : DEFAULT_OPTIONS.groups,
 		answer: oneOf(answer, ['choice', 'type'], DEFAULT_OPTIONS.answer),
 		direction: oneOf(direction, ['read', 'write'], DEFAULT_OPTIONS.direction),
 		content: oneOf(content, ['letters', 'words', 'both'], DEFAULT_OPTIONS.content),
+		hand: typeof hand === 'boolean' ? hand : DEFAULT_OPTIONS.hand,
 		sound: typeof sound === 'boolean' ? sound : DEFAULT_OPTIONS.sound,
 		volume: typeof volume === 'number' && volume >= 0 && volume <= 1 ? volume : DEFAULT_OPTIONS.volume,
 		muted: typeof muted === 'boolean' ? muted : DEFAULT_OPTIONS.muted
@@ -302,9 +305,12 @@ const shown = (letter: string, direction: Options['direction']): string =>
  * both "y"), nor a letter with the same Latin as the answer; a sign only
  * beside another sign. For a word: its misreading by the look of the letters
  * (вода as "boda"), then the readings of other words nearest it in length.
- * Fewer than four when there is not that much to tell apart.
+ * Fewer than four when there is not that much to tell apart. With `hand` the
+ * wrong ones are what the handwritten shapes are taken for.
  */
-export function choices(prompt: Prompt, direction: Options['direction'], pool: Pool, random: Random): string[] {
+export function choices(
+	prompt: Prompt, direction: Options['direction'], pool: Pool, random: Random, hand = false
+): string[] {
 	const right = answerOf(prompt);
 	const picked = [right];
 
@@ -313,7 +319,7 @@ export function choices(prompt: Prompt, direction: Options['direction'], pool: P
 		const sign = isSign(prompt.item);
 		const labels = new Set([shown(prompt.item, direction)]);
 		const candidates = [
-			...shuffled(info?.confusable ?? [], random),
+			...shuffled((hand && HAND_CONFUSABLE[prompt.item]) ? [...HAND_CONFUSABLE[prompt.item]] : info?.confusable ?? [], random),
 			...shuffled(pool.letters, random),
 			...shuffled(LETTERS.map((letter) => letter.letter), random)
 		];
@@ -332,7 +338,7 @@ export function choices(prompt: Prompt, direction: Options['direction'], pool: P
 		const others = shuffled(pool.words, random)
 			.sort((a, b) => Math.abs([...a].length - length) - Math.abs([...b].length - length))
 			.map(reading);
-		const wrong = misreading(prompt.item);
+		const wrong = misreading(prompt.item, hand);
 		for (const candidate of [...(wrong ? [wrong] : []), ...others]) {
 			if (picked.length === CHOICES) break;
 			if (!picked.includes(candidate)) picked.push(candidate);

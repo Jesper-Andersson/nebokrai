@@ -47,6 +47,8 @@ export const PLACEMENT_KEPT = 3;
 export interface AlphabetRecord {
 	/** By letter, as the trainer keeps them (alphabet/drill.ts). */
 	letters: Letters;
+	/** The same letters written by hand. Left out until one has been practised. */
+	hand?: Letters;
 	/** The learner said they read Cyrillic already. */
 	skipped: boolean;
 	/** When every letter was last forgotten (ms), or 0: a copy older than this loses its letters. */
@@ -150,10 +152,14 @@ export function parsePlacement(value: unknown, now = Date.now()): PlacementRecor
 	return { results, updated_at: time(value.updated_at, now) };
 }
 
+/** The handwritten letters as a field of the record, or no field when there are none. */
+const handOf = (hand: Letters): { hand?: Letters } => (Object.keys(hand).length ? { hand } : {});
+
 export function parseAlphabet(value: unknown, now = Date.now()): AlphabetRecord | null {
 	if (!isObject(value)) return null;
 	return {
 		letters: parseLetters(value.letters),
+		...handOf(parseLetters(value.hand)),
 		skipped: value.skipped === true,
 		cleared_at: time(value.cleared_at, now),
 		updated_at: time(value.updated_at, now)
@@ -230,22 +236,29 @@ export function mergePlacement(a: PlacementRecord, b: PlacementRecord): Placemen
 }
 
 /**
- * Letters by letter, the copy asked more often winning. A copy last changed
+ * Letters by letter, printed and handwritten each for itself, the copy asked
+ * more often winning. A copy last changed
  * before the other was cleared loses its letters: what it held was forgotten.
  * Skipped in either copy is skipped: nothing on the site takes that back, and
  * a learner who said it on one device should not be asked again on the next.
  */
 export function mergeAlphabet(a: AlphabetRecord, b: AlphabetRecord): AlphabetRecord {
 	const cleared = Math.max(a.cleared_at, b.cleared_at);
-	const letters: Record<string, Mark> = {};
-	for (const side of [a, b]) {
-		if (side.updated_at < cleared) continue;
-		for (const [letter, mark] of Object.entries(side.letters)) {
-			const had = letters[letter];
-			if (!had || mark.seen > had.seen) letters[letter] = mark;
+	const joined = (style: 'letters' | 'hand'): Letters => {
+		const letters: Record<string, Mark> = {};
+		for (const side of [a, b]) {
+			if (side.updated_at < cleared) continue;
+			for (const [letter, mark] of Object.entries(side[style] ?? {})) {
+				const had = letters[letter];
+				if (!had || mark.seen > had.seen) letters[letter] = mark;
+			}
 		}
-	}
-	return { letters, skipped: a.skipped || b.skipped, cleared_at: cleared, updated_at: Math.max(a.updated_at, b.updated_at) };
+		return letters;
+	};
+	return {
+		letters: joined('letters'), ...handOf(joined('hand')), skipped: a.skipped || b.skipped, cleared_at: cleared,
+		updated_at: Math.max(a.updated_at, b.updated_at)
+	};
 }
 
 /** Every text marked in either copy; of one marked in both, the later mark, so taking one back carries too. */
@@ -336,6 +349,10 @@ export function withLetters(record: AlphabetRecord | undefined, letters: Letters
 	// Never before the last clear, whatever this device's clock says, or the merge would take it for a forgotten copy
 	return { ...had, letters, updated_at: Math.max(now, had.updated_at) };
 }
+
+/** The record with the handwritten letters as they stand after an answer. */
+export const withHand = (record: AlphabetRecord | undefined, hand: Letters, now: number): AlphabetRecord =>
+	({ ...withLetters(record, record?.letters ?? {}, now), hand });
 
 /** The record once the learner has said they read Cyrillic already. */
 export const withSkipped = (record: AlphabetRecord | undefined, now: number): AlphabetRecord =>

@@ -14,7 +14,7 @@
 // variable: on the server one module serves every visitor.)
 import { DEFAULT_OPTIONS, parseOptions, type Options, type Progress } from './alphabet/drill.ts';
 import type { Review } from './review.svelte.ts';
-import { withLetters, withSkipped, withoutLetters } from './review/progress.ts';
+import { withHand, withLetters, withSkipped, withoutLetters } from './review/progress.ts';
 
 const OPTIONS_KEY = 'alphabet-options';
 
@@ -43,6 +43,16 @@ export class Alphabet {
 		return this.#review.progress.alphabet?.letters ?? NONE;
 	}
 
+	/** How well each letter is known as it is written by hand: kept apart, or reading т would count as reading its m. */
+	get hand(): Progress {
+		return this.#review.progress.alphabet?.hand ?? NONE;
+	}
+
+	/** The letters as they are practised now: handwritten or printed. */
+	get practised(): Progress {
+		return this.options.hand ? this.hand : this.progress;
+	}
+
 	/**
 	 * The learner reads Cyrillic already and has said so on /learn, which then
 	 * stops counting the letters as something still to do. The drill is not
@@ -66,8 +76,9 @@ export class Alphabet {
 
 	/** The progress after an answer (drill.ts `grade`). Sent to the account with the round's end, or when the page is left. */
 	remember(progress: Progress): void {
-		if (progress === this.progress) return;
-		this.#review.changeProgress('alphabet', withLetters(this.#review.progress.alphabet, progress, Date.now()), false);
+		if (progress === this.practised) return;
+		const keep = this.options.hand ? withHand : withLetters;
+		this.#review.changeProgress('alphabet', keep(this.#review.progress.alphabet, progress, Date.now()), false);
 	}
 
 	change(part: Partial<Options>): void {

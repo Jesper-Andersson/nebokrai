@@ -103,7 +103,12 @@
 
 	/** Say that the story is read, or take that back. One without a level counts as the easiest. */
 	function toggleRead() {
-		review.changeProgress('reading', withText(review.progress.reading, text.slug, text.level ?? 1, !read, Date.now()));
+		const now = Date.now();
+		const reading = withText(review.progress.reading, text.slug, text.level ?? 1, !read, now);
+		// Read: the day counts as practised, and goes to the account with the mark. Taken back, the day stays
+		const finished = !read;
+		review.changeProgress('reading', reading, !finished);
+		if (finished) review.finishRound(now);
 	}
 
 	async function addWords() {

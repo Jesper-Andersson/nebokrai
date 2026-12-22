@@ -29,12 +29,14 @@ export function parseDays(value: unknown, max = Infinity): DayCounts {
 }
 
 /**
- * The days a round of the letters was finished on (/alphabet), oldest first:
- * `["2026-12-17"]`. Kept apart from the counts above, which are reviews and
- * are shown as reviews (the heatmap, its total, the activity columns): a
- * round of twenty letters is no review of a card, so it adds a day
- * practised to the weekly goal (weekProgress `also`) and nothing to a count
- * (owner's decision D4, 2026-12-17). A day, not a number of rounds: two rounds
+ * The days something was finished that is no review: a round of the letters,
+ * the phrases, a dialogue, the stress or the look-alikes, or a story read.
+ * Oldest first: `["2026-12-17"]`. Until 2026-12-22 the letters alone counted,
+ * and a week of dialogues left the weekly goal at nought. Kept apart from the
+ * counts above, which are reviews and are shown as reviews (the heatmap, its
+ * total, the activity columns): a round of twenty letters is no review of a
+ * card, so it adds a day practised to the weekly goal (weekProgress `also`)
+ * and nothing to a count (owner's decision D4, 2026-12-17). A day, not a number of rounds: two rounds
  * on one day are one day, and a list of days kept twice is the same list.
  */
 export type DayList = readonly string[];
@@ -77,7 +79,7 @@ export interface WeekProgress {
 	bestMonth: number;
 }
 
-/** `also`: days practised without a review, such as a round of the letters (DayList). */
+/** `also`: days practised without a review, such as a round of the letters or a story (DayList). */
 export function weekProgress(days: DayCounts, today: number, also: DayList = []): WeekProgress {
 	const monday = weekStart(today);
 	const thisMonth = keyOfDay(today).slice(0, 7);

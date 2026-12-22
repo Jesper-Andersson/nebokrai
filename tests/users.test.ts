@@ -268,10 +268,11 @@ test('progress records: joined with the account’s copy, never replaced, and ke
 	const practice = {
 		phrases: { sets: { hello: { times: 1, day: 20_000 } }, updated_at: T0 },
 		dialogues: { sets: { shop: { times: 2, day: 20_001 } }, updated_at: T0 },
-		stress: { asked: { 'word:вода': { at: T0, right: false } }, updated_at: T0 }
+		stress: { asked: { 'word:вода': { at: T0, right: false } }, updated_at: T0 },
+		practice: { days: ['2026-12-20', '2026-12-22'], updated_at: T0 }
 	};
 	assert.deepEqual(await saveProgress(db, user, practice, T0), { ...await getProgress(db, user), ...practice });
-	assert.equal((await db.all('SELECT kind FROM user_progress WHERE user_id = ?', [user])).length, 5);
+	assert.equal((await db.all('SELECT kind FROM user_progress WHERE user_id = ?', [user])).length, 6);
 
 	await deleteUser(db, user);
 	assert.deepEqual(await db.all('SELECT kind FROM user_progress WHERE user_id = ?', [user]), []);

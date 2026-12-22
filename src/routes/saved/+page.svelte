@@ -34,6 +34,7 @@
 	import ListPicker from '#lib/ListPicker.svelte';
 	import MeaningPicker from '#lib/MeaningPicker.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
+	import ShareList from '#lib/ShareList.svelte';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
 	import { plan } from '#lib/review/cards.ts';
@@ -233,6 +234,15 @@
 		});
 	}
 
+	/** The box with the link to the list in view is open (ShareList.svelte). */
+	let sharing = $state(false);
+	/** Closed again, the button that opened it takes the focus back. */
+	let shared = false;
+	const takeBack = (button: HTMLElement) => {
+		if (shared) button.focus();
+		shared = false;
+	};
+
 	let renaming = $state(false);
 	let newName = $state('');
 	let nameTaken = $state(false);
@@ -248,6 +258,7 @@
 		untrack(() => {
 			ticked.clear();
 			renaming = false;
+			sharing = false;
 			showAll();
 		});
 	});
@@ -616,8 +627,22 @@
 				<button type="button" class="ui-btn" onclick={() => (renaming = false)}>{m.lists.cancel}</button>
 				{#if nameTaken}<p class="problem" role="alert">{m.lists.taken}</p>{/if}
 			</form>
+		{:else if current && sharing}
+			<ShareList
+				name={current.name}
+				words={inView.map((item) => item.word)}
+				onclose={() => {
+					shared = true;
+					sharing = false;
+				}}
+			/>
 		{:else if current}
 			<div class="list-tools">
+				{#if inView.length}
+					<button type="button" class="ui-btn" onclick={() => (sharing = true)} {@attach takeBack}>
+						<Icon name="share" size={16} /> {m.lists.share}
+					</button>
+				{/if}
 				<button type="button" class="ui-btn" onclick={startRenaming}>{m.lists.rename}</button>
 				<button type="button" class="ui-btn" onclick={deleteCurrent}>{m.lists.delete}</button>
 			</div>

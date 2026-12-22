@@ -20,11 +20,11 @@
 // letters, the texts read, the phrases, dialogues and word stress practised)
 // travels with the same exchange, a record at a time,
 // each joined with the account's copy rather than replaced by it.
-// The days a round of the letters was finished on are kept beside the
-// counts, never in them (review/days.ts DayList): they add a day practised
-// to the weekly goal, not a review. Unlike the letters themselves, which are
-// a progress record, they stay in this browser: they are never sent, so the
-// account cannot lose or double them, and another browser does not see them.
+// The days a round or a story was finished on are kept beside the counts,
+// never in them (review/days.ts DayList): they add a day practised to the
+// weekly goal, not a review. They are a progress record too. The days of the
+// letters are also kept in this browser alone, as they all were until
+// 2026-12-22: today's list on /learn asks whether the letters are done.
 //
 // Reviews brought in from Anki (the Import page) are counted the same way,
 // under a name of their own instead of this browser's, so importing a deck
@@ -40,7 +40,7 @@ import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCou
 import { DAY, type ReviewCard } from './review/fsrs.ts';
 import { dropKept, keepDeck, keptDeck, type KeptDeck } from './review/kept.ts';
 import {
-	mergeRecords, oldLetters, oldPractice, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
+	mergeRecords, oldLetters, oldPractice, parseRecords, placedOf, startOf, withDay, withPastDays, type ProgressKind, type ProgressRecords
 } from './review/progress.ts';
 import { isSent, parseRoom, rejoin } from './review/waiting.ts';
 
@@ -146,6 +146,8 @@ export class Review {
 	days = $derived(addDays(addDays(this.#ownDays, this.#otherDays), this.#importedDays));
 	/** Days a round of the letters was finished on, in this browser: days practised, not reviews. */
 	letterDays = $state.raw<DayList>([]);
+	/** Days something was finished that is no review, in every browser of the account, and the letters in this one. */
+	practisedDays = $derived<DayList>([...new Set([...this.letterDays, ...(this.progress.practice?.days ?? [])])]);
 
 	#unsent = $state.raw<ReadonlySet<string>>(new Set());
 	#unsentDays = new Set<string>();
@@ -218,6 +220,14 @@ export class Review {
 		this.#setProgress(mergeRecords(this.progress, old));
 		if (this.#userId) this.#setUnsentProgress(true);
 		for (const key of [OLD_LETTERS_KEY, OLD_SKIPPED_KEY, ...OLD_PRACTICE_KEYS]) store(key, null);
+	}
+
+	/** Give the progress its days practised before those were kept, once (review/progress.ts withPastDays). */
+	#takePastDays(): void {
+		const records = withPastDays(this.progress);
+		if (records === this.progress) return;
+		this.#setProgress(records);
+		if (this.#userId) this.#setUnsentProgress(true);
 	}
 
 	/** One review more, or with -1 one fewer, on the day of `ms`. */
@@ -419,6 +429,7 @@ export class Review {
 				void dropKept();
 			} else this.cards = local;
 			this.#takeOldProgress();
+			this.#takePastDays();
 			this.ready = true;
 			return;
 		}
@@ -450,6 +461,7 @@ export class Review {
 		this.#device = typeof device === 'string' ? device : crypto.randomUUID();
 		store(DEVICE_KEY, this.#device);
 		this.#takeOldProgress();
+		this.#takePastDays();
 		this.ready = true;
 		// Answers from a round without a connection, or from a page that could
 		// not send its last: they go from whichever page is opened next, so that
@@ -473,11 +485,20 @@ export class Review {
 	}
 
 	/**
-	 * A round of the letters was finished at `ms` (/alphabet): the day counts
-	 * as practised. A second round that day changes nothing.
+	 * Something that is no review was finished at `ms`, a whole round or a
+	 * story: the day counts as practised. A second one that day adds nothing.
+	 * Sends the account what the round changed as well, so a page that keeps a
+	 * record of it does that first, with `send` false.
 	 */
+	finishRound(ms: number): void {
+		this.peek();
+		this.changeProgress('practice', withDay(this.progress.practice, ms));
+	}
+
+	/** The same for a round of the letters (/alphabet), whose days are also kept for themselves. */
 	finishLetterRound(ms: number): void {
 		this.peek();
+		this.finishRound(ms);
 		const days = addDay(this.letterDays, dayKey(ms));
 		if (days === this.letterDays) return;
 		this.letterDays = days;
@@ -531,7 +552,8 @@ export class Review {
 	 * answered every second or two, and each needs no request of its own.
 	 */
 	changeProgress<K extends ProgressKind>(kind: K, record: NonNullable<ProgressRecords[K]>, send = true): void {
-		this.#setProgress({ ...this.progress, [kind]: record });
+		// The days first, from the records as they were: this may replace the only trace of one
+		this.#setProgress({ practice: { days: [], updated_at: 1 }, ...withPastDays(this.progress), [kind]: record });
 		if (this.#userId) this.#setUnsentProgress(true);
 		if (send) void this.sync();
 	}
@@ -624,6 +646,8 @@ export class Review {
 			const sentAsIs = progress !== null && this.progress === progress;
 			this.#setProgress(mergeRecords(this.progress, parseRecords(answer.progress, Date.now() + DAY)));
 			if (sentAsIs) this.#setUnsentProgress(false);
+			// A new browser hears of the practice here, from an account that has not its days yet
+			this.#takePastDays();
 			this.#otherDays = parseDays(answer.days);
 			store(OTHER_DAYS_KEY, this.#otherDays);
 			this.#synced = answer.now;

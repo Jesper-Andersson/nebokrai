@@ -15,7 +15,8 @@
 // (https://chytomo.com/en/from-solidarity-to-literature-why-people-around-the-world-are-learning-ukrainian/).
 // Its phrases are said to one person and suit a man and a woman alike: not я
 // скучив, which a woman would have to say as я скучила. Two are not in the
-// dictionary (як ти, обіймаю), and none has a recording.
+// dictionary (як ти, обіймаю), and none has a recording: a computer voice
+// reads them (spoken.ts).
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import { returning, type Progress as Returns } from './returns.ts';

@@ -139,7 +139,7 @@
 		{#each poem.stanzas as stanza, s (s)}
 			<div class="stanza">
 				{#each stanza as line, i (i)}
-					<p class="uk"><Sentence text={line.text} {note} /></p>
+					<p class="uk"><Sentence text={line.text} within={data.id} {note} /></p>
 					{#if english}<p class="en" lang="en">{line.meaning}</p>{/if}
 				{/each}
 			</div>

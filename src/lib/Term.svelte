@@ -13,6 +13,7 @@
 <script lang="ts">
 	import { Popover } from 'bits-ui';
 	import type { Snippet } from 'svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { EXAMPLES, HINTS, type TermId } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -50,9 +51,9 @@
 				<b>{term.name}</b>
 				{#if HINTS[id]}<span lang="uk">{HINTS[id]}</span>{/if}
 			</p>
-			<p>{term.text}</p>
+			<p><Mixed text={term.text} /></p>
 			{#if example}
-				<p class="ui-term-example"><b lang="uk">{example.uk}</b><span>{example.en}</span></p>
+				<p class="ui-term-example"><b lang="uk">{example.uk}</b><span lang="en">{example.en}</span></p>
 			{/if}
 			<a href="/grammar#{id}">{m.grammar.more}</a>
 		</Popover.Content>

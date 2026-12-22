@@ -50,6 +50,8 @@ export function nationalTranslit(word: string): string {
 }
 
 const LOOSE: [string, string][] = [
+	// зг as it is shown (zghoda): the keys have it as zh, from "zhoda"
+	['zgh', 'z'],
 	['shch', 'sc'], ['sch', 'sc'],
 	['kh', 'h'], ['ch', 'c'], ['zh', 'z'], ['sh', 's'], ['ts', 'c'],
 	['x', 'h'], ['g', 'h'], ['w', 'v'], ['j', 'i'], ['y', 'i']

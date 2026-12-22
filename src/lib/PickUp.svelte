@@ -34,7 +34,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { FOLLOW_KEY, isNewcomer } from '#lib/learn/start.ts';
-	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
+	import { dueGroups, groupPath, nextGroup, type Progress } from '#lib/phrases.ts';
 	import { isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
 	import { reviewWords, withStartDeck } from '#lib/review/decks.ts';
@@ -51,15 +51,10 @@
 	// Set in the browser only: the server knows of no card, and a time of its
 	// own would not match the browser's
 	let now = $state(0);
-	let phrases = $state.raw<Progress>({});
 	onMount(() => {
 		now = Date.now();
-		try {
-			phrases = parseProgress(localStorage.getItem(PROGRESS_KEY));
-		} catch {
-			// Storage blocked: no phrases were practised as far as anyone can tell
-		}
 	});
+	let phrases = $derived<Progress>(review.progress.phrases?.sets ?? {});
 
 	let phrasesDue = $derived(now ? dueGroups(phrases, dayNumber(now)) : []);
 

@@ -39,6 +39,10 @@ test('a typed word is right, another form of it, close in Latin, or wrong', () =
 	assert.equal(checkTyped('вода', [], forms, 'vodu'), 'form');
 	assert.equal(checkTyped('вода', [], forms, 'vod'), 'form');
 	assert.equal(checkTyped('вода', [], forms, 'wod'), 'close');
+	// The spelling the site shows, and the one on passports
+	for (const typed of ['dyakuyu', 'dyákuyu', 'diakuiu']) assert.equal(checkTyped('дякую', [], ['дякую'], typed), 'right');
+	assert.equal(checkTyped('день', [], ['день', 'дні'], 'den’'), 'right');
+	assert.equal(checkTyped('стіл', [], ['стіл', 'столи', 'столі'], 'stoly'), 'form');
 	assert.equal(checkTyped('вода', [], forms, 'сік'), 'wrong');
 	assert.equal(checkTyped('вода', [], forms, '   '), 'wrong');
 });

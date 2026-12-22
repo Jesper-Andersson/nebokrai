@@ -31,6 +31,7 @@
 	import Tip from '#lib/Tip.svelte';
 	import Translation from '#lib/Translation.svelte';
 	import EditedNote from '#lib/EditedNote.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { commonsPage } from '#lib/commons.ts';
 	import { formTables } from '#lib/forms.ts';
 	import {
@@ -38,6 +39,7 @@
 	} from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { UNCHECKED } from '#lib/labels.ts';
+	import { headwordLatin } from '#lib/latin.ts';
 	import { lastSearch } from '#lib/last-search.ts';
 	import { askOf, governmentOf } from '#lib/practice/government.ts';
 	import { PRESENT_TENSE, introPath, prepositionCases } from '#lib/practice/intros.ts';
@@ -228,7 +230,8 @@
 		{@const sameRoot = entry.relations.filter((x) => x.kind === 'related')}
 		{@const first = entry.senses.slice(0, FIRST_MEANINGS)}
 		{@const rest = entry.senses.slice(FIRST_MEANINGS)}
-		{@const pronounced = (settings.roman === 'on' && entry.roman) || (settings.ipa === 'on' && entry.ipa)}
+		{@const spelt = settings.roman === 'on' ? headwordLatin(entry.headword) : null}
+		{@const pronounced = spelt || (settings.ipa === 'on' && entry.ipa)}
 		<!-- Which entry a suggested correction is about, while its pencil is pressed -->
 		{@const at = suggesting === entry.id ? { word: entry.word, pos: entry.pos, headword: entry.headword } : null}
 		<article id="entry-{entry.id}" class="ui-card">
@@ -305,7 +308,7 @@
 				<!-- Latin letters and the phonetic alphabet, each as the settings ask -->
 				{#if pronounced}
 					<p class="pron">
-						{#if settings.roman === 'on' && entry.roman}<span class="roman">{entry.roman}</span>{/if}
+						{#if spelt}<span class="roman">{spelt}</span>{/if}
 						{#if settings.ipa === 'on' && entry.ipa}<span class="ipa">{entry.ipa}</span>{/if}
 					</p>
 				{/if}
@@ -340,10 +343,10 @@
 										label={m.suggest.part.meaning(sense.n)}
 										current={sense.gloss}
 									>
-										{gloss}
+										<span lang="en"><Mixed text={gloss} lang="en" /></span>
 									</SuggestEdit>
 								</p>
-								{#if note}<p class="note">{note}</p>{/if}
+								{#if note}<p class="note" lang="en"><Mixed text={note} lang="en" /></p>{/if}
 								{#if sense.examples.length}
 									<ul class="quotes">
 										{#each sense.examples as ex, i (i)}

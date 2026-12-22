@@ -16,6 +16,7 @@ import {
 } from '../src/lib/alphabet/letters.ts';
 import { RECORDINGS } from '../src/lib/alphabet/recordings.ts';
 import { ALPHABET } from '../src/lib/browse.ts';
+import { latin as spell } from '../src/lib/latin.ts';
 import { nationalTranslit } from '../src/lib/search/normalize.ts';
 import { openLocal } from './local-db.ts';
 
@@ -78,6 +79,8 @@ test('the Latin of a letter is the national transliteration', () => {
 		}
 		// At the start of a word, and after another letter (є: ye, then ie)
 		assert.equal(latin, nationalTranslit(l), l);
+		// The words of every page are spelt with the same letters
+		if (!isSign(l)) for (const near of ['', 'а', 'д']) assert.equal(spell(near + l).slice(near.length), latin, near + l);
 		assert.ok(accept.includes(latin), l);
 		assert.ok(accept.includes(nationalTranslit('а' + l).slice(1)), l);
 		for (const other of confusable) assert.ok(letterInfo(other) && other !== l, `${l}: ${other}`);
@@ -104,6 +107,9 @@ test('a typed word is taken letter by letter', () => {
 	assert.equal(reading('вода'), 'voda');
 	for (const w of WORDS) assert.ok(checkWord(w, reading(w)), w);
 	assert.ok(checkWord('щастя', 'shchastia') && checkWord('щастя', 'schastya') && checkWord('щастя', 'Shchastja'));
+	assert.equal(reading('щастя'), 'shchastya');
+	// зг is shown as zgh
+	assert.ok(checkWord('згода', 'zghoda') && checkWord('згода', 'zhoda') && !checkWord('згода', 'zgoda'));
 	// The apostrophe and the soft sign may be typed or left out
 	assert.ok(checkWord("п'ять", 'piat') && checkWord("п'ять", "p'iat'") && checkWord("п'ять", 'p’yat'));
 	assert.ok(checkWord('день', 'den') && checkWord('день', "den'"));

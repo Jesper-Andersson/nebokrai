@@ -21,6 +21,7 @@
 	import { page } from '$app/state';
 	import GrammarComments from '#lib/GrammarComments.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PointList from '#lib/PointList.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
@@ -123,11 +124,11 @@
 	});
 </script>
 
-{#snippet rich(list: Part[])}{#each list as part, i (i)}{#if part.mark}<b class="e" lang="uk">{part.text}</b>{:else if part.uk}<span class="uk" lang="uk">{part.text}</span>{:else if part.term}<Term id={part.term as TermId}>{part.text}</Term>{:else}{part.text}{/if}{/each}{/snippet}
+{#snippet rich(list: Part[])}{#each list as part, i (i)}{#if part.mark}<b class="e" lang="uk">{part.text}</b>{:else if part.uk}<span class="uk" lang="uk">{part.text}</span>{:else if part.term}<Term id={part.term as TermId}>{part.text}</Term>{:else}<Mixed text={part.text} lang="en" />{/if}{/each}{/snippet}
 
 {#snippet notes(list: typeof intro.notes)}
 	{#each list as item, i (i)}
-		{#if item.title}<h2 lang="en">{item.title}</h2>{/if}
+		{#if item.title}<h2 lang="en"><Mixed text={item.title} lang="en" /></h2>{/if}
 		<p lang="en">{@render rich(parts(item.body))}</p>
 	{/each}
 {/snippet}
@@ -165,7 +166,7 @@
 			<p class="how" lang="en">{@render rich(parts(PRESENT_HOW))}</p>
 			<table>
 				<thead>
-					<tr><td></td><th scope="col">{m.intro.firstSet}</th><th scope="col">{m.intro.secondSet}</th></tr>
+					<tr><td></td><th scope="col"><Mixed text={m.intro.firstSet} /></th><th scope="col"><Mixed text={m.intro.secondSet} /></th></tr>
 				</thead>
 				<tbody>
 					{#each PERSONS as person, i (person)}
@@ -240,7 +241,7 @@
 		<ul class="examples">
 			{#if present}
 				{#each PRESENT_EXAMPLES as example (example.uk)}
-					<li><span class="sentence">{@render rich(markedParts(example.uk))}</span><span class="en" lang="en">{example.en}</span></li>
+					<li><span class="sentence">{@render rich(markedParts(example.uk))}</span><span class="en" lang="en"><Mixed text={example.en} lang="en" /></span></li>
 				{/each}
 			{:else}
 				{#each data.examples as example (example.uk)}
@@ -269,7 +270,7 @@
 
 	<h2>{m.intro.seeAlso}</h2>
 	<ul class="see">
-		{#each seeAlso as link (link.href)}<li><a href={link.href}>{link.text}</a></li>{/each}
+		{#each seeAlso as link (link.href)}<li><a href={link.href}><Mixed text={link.text} /></a></li>{/each}
 	</ul>
 
 	<!-- Reading on in order: the points before and after this one in its group -->
@@ -277,12 +278,12 @@
 		<nav class="neighbours" aria-label={m.intro.topics[topic]}>
 			{#if neighbours.previous}
 				<a class="prev" href={introPath(neighbours.previous.id)}>
-					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span>{introTitle(neighbours.previous, settings.lang)}</span>
+					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span><Mixed text={introTitle(neighbours.previous, settings.lang)} /></span>
 				</a>
 			{/if}
 			{#if neighbours.next}
 				<a class="next" href={introPath(neighbours.next.id)}>
-					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span>{introTitle(neighbours.next, settings.lang)}</span>
+					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span><Mixed text={introTitle(neighbours.next, settings.lang)} /></span>
 				</a>
 			{/if}
 		</nav>
@@ -291,7 +292,7 @@
 	<!-- What the rule can be checked against: a line at the foot, not a part to read -->
 	<p class="sources">
 		{m.intro.sources}
-		{#each intro.sources as source, i (source.url)}{#if i}{' · '}{/if}<a href={source.url} target="_blank" rel="noopener" lang="en">{source.title}</a>{/each}
+		{#each intro.sources as source, i (source.url)}{#if i}{' · '}{/if}<a href={source.url} target="_blank" rel="noopener" lang="en"><Mixed text={source.title} lang="en" /></a>{/each}
 	</p>
 
 	<!-- Learners' questions and tips, folded away under one line (user's pick,

@@ -8,6 +8,7 @@
      group then has a sheet of its own, with the word on the left and what it
      means on the right, as a glossary is set. -->
 <script lang="ts">
+	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { CASES, EXAMPLES, GROUPS, HINTS, type Group } from '#lib/grammar.ts';
@@ -89,7 +90,7 @@
 									<td lang="uk">{HINTS[id] ?? '—'}</td>
 									<td>
 										<b lang="uk">{EXAMPLES[id]?.uk}</b>
-										<span class="muted">{EXAMPLES[id]?.en}</span>
+										<span class="muted" lang="en">{EXAMPLES[id]?.en}</span>
 									</td>
 								</tr>
 							{/each}
@@ -108,9 +109,9 @@
 							{#if HINTS[id]}<span class="ui-badge" lang="uk">{HINTS[id]}</span>{/if}
 						</dt>
 						<dd>
-							<p>{term.text}</p>
+							<p><Mixed text={term.text} /></p>
 							{#if example}
-								<p class="example"><b lang="uk">{example.uk}</b><span class="muted">{example.en}</span></p>
+								<p class="example"><b lang="uk">{example.uk}</b><span class="muted" lang="en">{example.en}</span></p>
 							{/if}
 							{#if pointsFor(id).length}
 								<p class="used">

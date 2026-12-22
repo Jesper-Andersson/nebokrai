@@ -13,6 +13,7 @@
      The groups are TOPICS in practice/intros.ts. A pattern is English, as
      the points' pages are; on a phone it goes under the point's name. -->
 <script lang="ts">
+	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -61,7 +62,7 @@
 				<details class="word-choice">
 					<summary class="word" lang="uk">{entry.word}</summary>
 					<span class="menu">
-						{#each entry.lessons as lesson (lesson)}<a href={introPath(lesson)}>{lessonTitle(lesson)}</a>{/each}
+						{#each entry.lessons as lesson (lesson)}<a href={introPath(lesson)}><Mixed text={lessonTitle(lesson) ?? ''} /></a>{/each}
 					</span>
 				</details>
 			{/if}
@@ -79,7 +80,7 @@
 
 	{#each shown as topic (topic.id)}
 		<h2 id={topic.id}>{m.intro.topics[topic.id]}</h2>
-		{#if m.intro.topicAbout[topic.id]}<p class="about">{m.intro.topicAbout[topic.id]}</p>{/if}
+		{#if m.intro.topicAbout[topic.id]}<p class="about"><Mixed text={m.intro.topicAbout[topic.id] ?? ''} /></p>{/if}
 		<div class="wrap">
 			<table>
 				<thead>
@@ -94,11 +95,11 @@
 					{#each topic.points as point (point.id)}
 						<tr>
 							<th scope="row">
-								<a href={introPath(point.id)}>{introTitle(point, settings.lang)}</a>
-								<span class="under" lang="en">{point.pattern}</span>
+								<a href={introPath(point.id)}><Mixed text={introTitle(point, settings.lang)} /></a>
+								<span class="under" lang="en"><Mixed text={point.pattern} lang="en" /></span>
 							</th>
 							<td><span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span></td>
-							<td class="pattern" lang="en">{point.pattern}</td>
+							<td class="pattern" lang="en"><Mixed text={point.pattern} lang="en" /></td>
 							<td class="example">{#each parts(point.example) as part, i (i)}{#if part.mark}<b lang="uk">{part.text}</b>{:else if part.uk}<span lang="uk">{part.text}</span>{:else}{part.text}{/if}{/each}</td>
 						</tr>
 					{/each}

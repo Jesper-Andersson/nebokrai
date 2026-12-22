@@ -1028,7 +1028,9 @@ const en = {
 			firstLetter: 'Show the first letter',
 			chooseFour: 'Choose from four',
 			pick: 'Pick the word',
-			startsWith: (letter: string) => `It starts with ${letter}`
+			startsWith: (letter: string) => `It starts with ${letter}`,
+			/** Said by a screen reader where the sentence has the field. */
+			gap: 'gap'
 		},
 		/** Words heard on the cards (review/sound.ts). */
 		sound: {
@@ -1171,7 +1173,7 @@ const en = {
 		knowMoves: 'In many nouns the stress moves to another syllable in some forms: hand, hands.',
 		knowStays: 'In others it stays where it was: car, cars.',
 		knowMeaning: 'Now and then it is all that tells two words apart: a castle, a lock.',
-		kept: 'New words come from your flashcards first, then from the common ones. What you miss comes back first next time; that is remembered in this browser only.',
+		kept: 'New words come from your flashcards first, then from the common ones. What you miss comes back first next time.',
 		ask: 'Press the stressed vowel',
 		/** The name of a vowel's button, for a screen reader: "у, vowel 1 of 2" */
 		vowel: (letter: string, n: number, total: number) => `${letter}, vowel ${n} of ${total}`,
@@ -3030,7 +3032,8 @@ const uk: Messages = {
 			firstLetter: 'Показати першу літеру',
 			chooseFour: 'Вибрати з чотирьох',
 			pick: 'Виберіть слово',
-			startsWith: (letter) => `Починається на ${letter}`
+			startsWith: (letter) => `Починається на ${letter}`,
+			gap: 'пропуск'
 		},
 		sound: {
 			label: 'Звук',
@@ -3154,7 +3157,7 @@ const uk: Messages = {
 		knowMoves: 'Багато іменників мають рухомий наголос: у деяких формах він переходить на інший склад.',
 		knowStays: 'В інших він лишається на місці.',
 		knowMeaning: 'Іноді два слова різняться лише наголосом: за́мок стоїть на горі, а замо́к висить на дверях.',
-		kept: 'Нові слова спершу беруться з ваших карток, потім із найуживаніших. Те, у чому ви помилилися, наступного разу буде на початку; ваші відповіді зберігаються лише в цьому браузері.',
+		kept: 'Спершу нові слова беруться з ваших карток, а потім — зі списку найуживаніших. Те, у чому ви помилилися, наступного разу буде на початку.',
 		ask: 'Натисніть наголошену голосну',
 		vowel: (letter, n, total) => `${letter}, голосна ${n} з ${total}`,
 		formOf: { plural: 'множина слова', accusative: 'знахідний відмінок слова' },

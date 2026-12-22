@@ -6,6 +6,7 @@
 // mark a typed answer, so the two pages mark alike. No Svelte and no browser,
 // so `npm test` runs this file.
 import { cyrillicTwins } from '../import/clean.ts';
+import { latin } from '../latin.ts';
 import { isCyrillic, looseLatin, nationalTranslit, plain } from '../search/normalize.ts';
 import { tokens } from '../sentence.ts';
 import { REVIEW, type ReviewCard } from './fsrs.ts';
@@ -71,9 +72,9 @@ function slipOf(typed: string, form: string): boolean {
  * `plain()` writes them: столу beside столі) and every form of the word.
  * Stress marks, capitals and the kind of apostrophe do not count.
  *
- * An answer in Latin letters counts when it is the national transliteration
- * (nationalTranslit) of the form: tsukru for цукру. This tests the word, not
- * the alphabet. The match is exact, not loose: loosely y and i are one letter,
+ * An answer in Latin letters counts when it is the form as the site shows it
+ * (latin.ts) or its national transliteration: dyakuyu or diakuiu for дякую,
+ * tsukru for цукру. This tests the word, not the alphabet. The match is exact, not loose: loosely y and i are one letter,
  * and stoly (столи) would then pass for stoli (столі), another case. Latin
  * that is near a form, spelled another way (cukru) or cut short (tsukr), is
  * "close", and the page lets it be tried again. So is Cyrillic a slip away
@@ -91,8 +92,9 @@ export function checkTyped(answer: string, also: readonly string[], forms: reado
 	}
 	const roman = bareLatin(typed);
 	if (!roman) return 'wrong';
-	const wanted = [answer, ...also].map(nationalTranslit);
-	const others = forms.map(nationalTranslit);
+	const spellings = (form: string) => [bareLatin(latin(form)), nationalTranslit(form)];
+	const wanted = [answer, ...also].flatMap(spellings);
+	const others = forms.flatMap(spellings);
 	if (wanted.includes(roman)) return 'right';
 	if (others.includes(roman)) return 'form';
 	const loose = looseLatin(roman);

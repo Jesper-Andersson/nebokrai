@@ -13,7 +13,6 @@
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import { returning, type Progress as Returns } from './returns.ts';
 import type { Db } from './search/db.ts';
-import { nationalTranslit } from './search/normalize.ts';
 
 const STRESS = '́';
 
@@ -93,15 +92,13 @@ export const isGroup = (id: string): id is GroupId => (GROUP_IDS as readonly str
 /** The first group is the page's own address, so /phrases opens on something to hear. */
 export const groupPath = (id: GroupId): string => (id === GROUP_IDS[0] ? '/phrases' : `/phrases/${id}`);
 
-// --- Which groups have been practised, and when each comes back: kept in this browser ---
-
-export const PROGRESS_KEY = 'phrases';
+// --- Which groups have been practised, and when each comes back (review/progress.ts keeps it) ---
 
 export type Progress = Returns<GroupId>;
 
 /** A practised group comes back after a day, then three, seven and twenty-one (returns.ts). */
 export const {
-	parse: parseProgress, daysLeft, due: dueGroups, practised, next: nextGroup
+	daysLeft, due: dueGroups, practised, next: nextGroup
 } = returning(GROUP_IDS);
 
 // --- A round: every phrase of a group, a missed one again until it is right ---
@@ -161,21 +158,7 @@ export function choices(id: GroupId, asked: Phrase, random: Random): Phrase[] {
 	return shuffled(picked, random);
 }
 
-// --- How a phrase is read and heard ---
-
-/**
- * A phrase in Latin letters with its stress: khai shchastýt. For someone who
- * cannot read Cyrillic yet, so in the spelling the alphabet page teaches
- * (щ is shch) and not the dictionary's scholarly one (xaj ščastýtʹ).
- */
-export const latin = (text: string): string =>
-	text.normalize('NFC').split(' ').map((word) => {
-		const at = word.indexOf(STRESS);
-		const whole = nationalTranslit(word);
-		if (at === -1) return whole;
-		const upTo = nationalTranslit(word.slice(0, at)).length;
-		return (whole.slice(0, upTo) + STRESS + whole.slice(upTo)).normalize('NFC');
-	}).join(' ');
+// --- How a phrase is heard ---
 
 /** The recording of every phrase the dictionary has, by its `word`: null for an entry with none. */
 export async function phraseSounds(db: Db): Promise<Record<string, string | null>> {

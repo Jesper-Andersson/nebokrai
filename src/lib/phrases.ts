@@ -36,13 +36,13 @@ const group = (lines: string): Phrase[] =>
 export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 	hello: group(`
 		приві́т = hi, hello (to a friend)
-		до́брий де́нь = hello (polite, any time of day)
+		до́брий де́нь = hello, good day (polite, in the daytime)
 		до́брого ра́нку = good morning
 		до́брий ве́чір = good evening
 		добра́ніч = good night (at bedtime)
 		до поба́чення = goodbye
 		бува́й = bye (to a friend)
-		до зу́стрічі = see you soon
+		до зу́стрічі = see you
 		до за́втра = see you tomorrow
 	`),
 	thanks: group(`

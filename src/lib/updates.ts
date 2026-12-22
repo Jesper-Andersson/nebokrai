@@ -57,10 +57,10 @@ export const UPDATES: Update[] = [
 		id: '2026-12-21-stories-count',
 		date: '2026-12-21',
 		kind: 'new',
-		title: { en: 'Stories you read count on your path', uk: 'Прочитані оповідання зараховуються на вашому шляху' },
+		title: { en: 'Stories you read count on your path', uk: 'Прочитані оповідання враховуються у вашому шляху' },
 		body: {
 			en: 'Mark a story as read at its end: it gets a tick in the list, and the stages of your path on the Learn page now ask for stories too.',
-			uk: 'Позначте оповідання прочитаним у його кінці: у списку з’явиться позначка, а етапи вашого шляху на сторінці навчання тепер враховують і оповідання.'
+			uk: 'Дочитавши оповідання, позначте його прочитаним: у списку з’явиться позначка, а етапи вашого шляху на сторінці навчання тепер враховують і оповідання.'
 		},
 		href: '/read'
 	},
@@ -93,7 +93,7 @@ export const UPDATES: Update[] = [
 		title: { en: 'The everyday meaning comes first', uk: 'Спершу найуживаніше значення' },
 		body: {
 			en: 'Some fifty common words, such as тут, як, голова and хліб, now lead with their usual meaning in practice, flashcards and lists: тут is “here”, not “mulberry”.',
-			uk: 'Близько п’ятдесяти поширених слів, як-от тут, як, голова чи хліб, у вправах, картках і списках тепер починаються з найуживанішого значення: тут — це “here”, а не “mulberry”.'
+			uk: 'Для близько п’ятдесяти поширених слів, як-от тут, як, голова чи хліб, вправи, картки і списки тепер дають першим найуживаніше значення: тут — це “here”, а не “mulberry”.'
 		}
 	},
 	{
@@ -184,7 +184,7 @@ export const UPDATES: Update[] = [
 		id: '2026-12-21-keyboard-and-readers',
 		date: '2026-12-21',
 		kind: 'changed',
-		title: { en: 'A ґ key, and more said to screen readers', uk: 'Клавіша ґ і більше підказок для читачів екрана' },
+		title: { en: 'A ґ key, and more said to screen readers', uk: 'Клавіша ґ і більше підказок для програм зчитування з екрана' },
 		body: {
 			en: 'The on-screen keyboard has its own ґ key and keeps focus where you were. Icon buttons have captions, and quick search and saved words say what changed.',
 			uk: 'Екранна клавіатура має окрему клавішу ґ і не губить фокус. Кнопки-значки мають підписи, а швидкий пошук і збережені слова повідомляють про зміни.'
@@ -461,7 +461,7 @@ export const UPDATES: Update[] = [
 		kind: 'fixes',
 		body: {
 			en: 'Typed flashcards follow your spelling settings, words learnt on one day come back on different days, links in text are underlined, undo stays for 15 seconds, and some Ukrainian wordings are corrected.',
-			uk: 'Картки з введенням відповіді зважають на налаштування запису слів, вивчене за один день розходиться по сусідніх днях, посилання підкреслено, на скасування є 15 секунд, виправлено низку формулювань.'
+			uk: 'Картки з введенням відповіді зважають на налаштування запису слів, слова, вивчені за один день, повертаються в різні дні, посилання підкреслено, скасувати можна протягом 15 секунд, виправлено тексти.'
 		},
 		href: '/review'
 	},

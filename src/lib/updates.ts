@@ -54,6 +54,17 @@ export const UPDATES: Update[] = [
 		href: '/stress'
 	},
 	{
+		id: '2026-12-22-verbs-of-motion',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Choose between йти, ходити, їхати and їздити', uk: 'Йти, ходити, їхати чи їздити?' },
+		body: {
+			en: 'Grammar practice has a lesson on the verbs of motion: pick the one that fits, and see which words in the sentence decide it.',
+			uk: 'Серед граматичних вправ з’явився урок про дієслова руху: виберіть дієслово, яке пасує, і подивіться, які слова в реченні це підказують.'
+		},
+		href: '/practice'
+	},
+	{
 		id: '2026-12-22-verb-aspect',
 		date: '2026-12-22',
 		kind: 'new',

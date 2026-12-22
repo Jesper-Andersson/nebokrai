@@ -1299,6 +1299,10 @@ const en = {
 			'present-yty': 'second set of endings: all of -ити comes off',
 			'aspect-habit': 'repeated, or once',
 			'aspect-process': 'going on, or finished',
+			'motion-way': 'on foot or by transport',
+			'motion-foot': 'on foot: one trip, or how often',
+			'motion-ride': 'by transport: one trip, or how often',
+			'motion-four': 'both questions at once',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1419,14 +1423,35 @@ const en = {
 				'aspect-repeated': 'Again and again',
 				'aspect-once': 'Once',
 				'aspect-lasting': 'Going on',
-				'aspect-done': 'Finished'
+				'aspect-done': 'Finished',
+				'motion-foot': 'On foot',
+				'motion-ride': 'By transport',
+				'motion-trip': 'One trip, one way',
+				'motion-often': 'How often',
+				'motion-general': 'A skill, moving about',
+				'motion-foot-trip': 'On foot, one trip',
+				'motion-foot-often': 'On foot, how often',
+				'motion-ride-trip': 'By transport, one trip',
+				'motion-ride-often': 'By transport, how often'
 			} as Record<string, string>,
 			/** Once answered: why the verb fits. */
 			why: {
 				'aspect-repeated': 'It happened again and again, so the verb is imperfective.',
 				'aspect-once': 'It happened once and was done, so the verb is perfective.',
 				'aspect-lasting': 'It was going on, and nothing says it was finished, so the verb is imperfective.',
-				'aspect-done': 'It was finished, with a result, so the verb is perfective.'
+				'aspect-done': 'It was finished, with a result, so the verb is perfective.',
+				'motion-foot-trip': 'On foot, one trip one way: йти.',
+				'motion-ride-trip': 'By transport, one trip one way: їхати.',
+				'motion-foot-often': 'On foot, and it says how often: ходити.',
+				'motion-ride-often': 'By transport, and it says how often: їздити.',
+				'motion-now-yty': 'Under way now, in one direction: йти.',
+				'motion-plan-yty': 'Planned for one particular time: йти.',
+				'motion-often-khodyty': 'It says how often, not one trip: ходити.',
+				'motion-general-khodyty': 'A skill, walking in general or moving about, not one trip: ходити.',
+				'motion-now-yikhaty': 'Under way now, in one direction: їхати.',
+				'motion-plan-yikhaty': 'Planned for one particular time: їхати.',
+				'motion-often-yizdyty': 'It says how often, not one trip: їздити.',
+				'motion-general-yizdyty': 'A skill, or riding or driving around, not one trip: їздити.'
 			} as Record<string, string>
 		},
 		/** A rule's card (RuleCard.svelte): it opens over the first sentence of a rule never met, and behind "?" after. */
@@ -3187,6 +3212,10 @@ const uk: Messages = {
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
 			'aspect-habit': 'багато разів чи один раз',
 			'aspect-process': 'процес чи результат',
+			'motion-way': 'пішки чи транспортом',
+			'motion-foot': 'пішки: один раз чи взагалі',
+			'motion-ride': 'транспортом: один раз чи взагалі',
+			'motion-four': 'обидва питання разом',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -3283,13 +3312,34 @@ const uk: Messages = {
 				'aspect-repeated': 'Багато разів',
 				'aspect-once': 'Один раз',
 				'aspect-lasting': 'Дія тривала',
-				'aspect-done': 'Дію завершено'
+				'aspect-done': 'Дію завершено',
+				'motion-foot': 'Пішки',
+				'motion-ride': 'Транспортом',
+				'motion-trip': 'Один раз, в один бік',
+				'motion-often': 'Як часто',
+				'motion-general': 'Уміння, рух туди й сюди',
+				'motion-foot-trip': 'Пішки, один раз',
+				'motion-foot-often': 'Пішки, як часто',
+				'motion-ride-trip': 'Транспортом, один раз',
+				'motion-ride-often': 'Транспортом, як часто'
 			},
 			why: {
 				'aspect-repeated': 'Дія повторювалася, тому дієслово недоконаного виду.',
 				'aspect-once': 'Дія відбулася один раз і завершилася, тому дієслово доконаного виду.',
 				'aspect-lasting': 'Дія тривала, а про її завершення не йдеться, тому дієслово недоконаного виду.',
-				'aspect-done': 'Дію завершено, є результат, тому дієслово доконаного виду.'
+				'aspect-done': 'Дію завершено, є результат, тому дієслово доконаного виду.',
+				'motion-foot-trip': 'Пішки, один раз і в один бік: йти.',
+				'motion-ride-trip': 'Транспортом, один раз і в один бік: їхати.',
+				'motion-foot-often': 'Пішки, і йдеться про те, як часто це буває: ходити.',
+				'motion-ride-often': 'Транспортом, і йдеться про те, як часто це буває: їздити.',
+				'motion-now-yty': 'Рух відбувається зараз і в один бік: йти.',
+				'motion-plan-yty': 'Ідеться про один запланований раз: йти.',
+				'motion-often-khodyty': 'Ідеться про те, як часто це буває, а не про один раз: ходити.',
+				'motion-general-khodyty': 'Ідеться про вміння, ходьбу загалом або рух туди й сюди, а не про один раз: ходити.',
+				'motion-now-yikhaty': 'Рух відбувається зараз і в один бік: їхати.',
+				'motion-plan-yikhaty': 'Ідеться про одну заплановану поїздку: їхати.',
+				'motion-often-yizdyty': 'Ідеться про те, як часто це буває, а не про один раз: їздити.',
+				'motion-general-yizdyty': 'Ідеться про вміння або рух у різних напрямках, а не про одну поїздку: їздити.'
 			}
 		},
 		rule: {

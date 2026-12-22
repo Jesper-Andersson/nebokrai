@@ -1,0 +1,13 @@
+{
+	"time": "22:42",
+	"kind": "new",
+	"title": {
+		"en": "Share a word list by link",
+		"uk": "Діліться списком слів за посиланням"
+	},
+	"body": {
+		"en": "Open one of your lists under Saved words and press Share. Whoever opens the link can hear, practise and save the words, without an account.",
+		"uk": "Відкрийте свій список у збережених словах і натисніть «Поділитися». За посиланням слова можна послухати, потренувати й зберегти без облікового запису."
+	},
+	"href": "/saved"
+}

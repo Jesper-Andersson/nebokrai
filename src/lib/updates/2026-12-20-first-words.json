@@ -1,0 +1,13 @@
+{
+	"time": "00:01",
+	"kind": "changed",
+	"title": {
+		"en": "Begin with words you can say",
+		"uk": "Починайте зі слів, які можна сказати"
+	},
+	"body": {
+		"en": "The first deck of flashcards now opens with привіт, дякую, так and ні, not with і and в, and the back of a card spells the word in Latin letters unless that is turned off in the settings.",
+		"uk": "Перша колода карток тепер починається зі слів привіт, дякую, так і ні, а не з і та в, а на звороті картки слово записано латинкою, якщо це не вимкнено в налаштуваннях."
+	},
+	"href": "/review"
+}

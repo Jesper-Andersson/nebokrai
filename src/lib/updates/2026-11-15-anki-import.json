@@ -1,0 +1,13 @@
+{
+	"time": "00:09",
+	"kind": "new",
+	"title": {
+		"en": "Bring your Anki decks with you",
+		"uk": "Перенесіть свої колоди з Anki"
+	},
+	"body": {
+		"en": "Import Anki decks together with their progress, or a list of words from text or a CSV file.",
+		"uk": "Імпортуйте колоди Anki разом із поступом або список слів із тексту чи файлу CSV."
+	},
+	"href": "/import"
+}

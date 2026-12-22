@@ -1,0 +1,13 @@
+{
+	"time": "00:05",
+	"kind": "new",
+	"title": {
+		"en": "Hear the words on your flashcards",
+		"uk": "Слухайте слова на картках"
+	},
+	"body": {
+		"en": "A new word plays as it appears, and one you know well is sometimes asked by sound alone. The loudspeaker over the card turns it off.",
+		"uk": "Нове слово звучить, щойно з’являється, а добре знане іноді перевіряється лише на слух. Гучномовець над карткою вимикає звук."
+	},
+	"href": "/review"
+}

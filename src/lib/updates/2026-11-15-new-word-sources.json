@@ -1,0 +1,13 @@
+{
+	"time": "00:08",
+	"kind": "new",
+	"title": {
+		"en": "Choose where new words come from",
+		"uk": "Обирайте, звідки беруться нові слова"
+	},
+	"body": {
+		"en": "Pick the decks that feed your new flashcards, and see how far each one has got.",
+		"uk": "Обирайте колоди, з яких надходять нові картки, і дивіться, скільки з кожної вже пройдено."
+	},
+	"href": "/review"
+}

@@ -1,0 +1,13 @@
+{
+	"time": "00:10",
+	"kind": "changed",
+	"title": {
+		"en": "Find your way around Learn more easily",
+		"uk": "Розділ «Навчання» став зрозумілішим"
+	},
+	"body": {
+		"en": "Learn asks where you start from, puts the cards due and the grammar points first, and shows the path only if you want it. Settings are now in three tabs.",
+		"uk": "«Навчання» питає, з чого ви починаєте, показує спершу картки на повторення й граматичні теми, а шлях — лише коли ви його хочете. Налаштування тепер у трьох вкладках."
+	},
+	"href": "/learn"
+}

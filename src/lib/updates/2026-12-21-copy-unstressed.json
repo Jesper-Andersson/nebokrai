@@ -1,0 +1,12 @@
+{
+	"time": "00:02",
+	"kind": "changed",
+	"title": {
+		"en": "Copy Ukrainian without the stress marks",
+		"uk": "Копіюйте українські слова без наголосів"
+	},
+	"body": {
+		"en": "Words and sentences copied off a page leave their stress marks behind, so they can be pasted into a message or another search as Ukrainian is written.",
+		"uk": "Слова й речення, скопійовані зі сторінки, втрачають знаки наголосу, тож їх можна вставити в повідомлення чи інший пошук так, як пишуть українською."
+	}
+}

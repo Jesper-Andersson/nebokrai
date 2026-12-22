@@ -168,7 +168,8 @@
 		if (queue.length) return;
 		leave('summary');
 		sendFinished('stress');
-		void review.sync();
+		// The day counts as practised, and the answers go to the account with it
+		review.finishRound(Date.now());
 	}
 
 	function leave(to: 'setup' | 'summary') {

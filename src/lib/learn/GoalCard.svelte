@@ -27,11 +27,11 @@
 	let week = $derived(Array.from({ length: 7 }, (_, i) => {
 		const n = weekStart(today) + i;
 		const key = keyOfDay(n);
-		if (n > today) return { n, count: 0, letters: false };
-		return { n, count: review.days[key] ?? 0, letters: review.letterDays.includes(key) };
+		if (n > today) return { n, count: 0, practised: false };
+		return { n, count: review.days[key] ?? 0, practised: review.practisedDays.includes(key) };
 	}));
-	// A round of the letters lights its day and counts towards the goal, but is no review (days.ts DayList)
-	let progress = $derived(weekProgress(review.days, today, review.letterDays));
+	// A finished round or story lights its day and counts towards the goal, but is no review (days.ts DayList)
+	let progress = $derived(weekProgress(review.days, today, review.practisedDays));
 	let goal = $derived(review.settings.goal_days);
 	let met = $derived(ready && goal > 0 && progress.week >= goal);
 
@@ -40,11 +40,11 @@
 	const ROUND = 2 * Math.PI * R;
 	let filled = $derived(ready && goal ? (Math.min(progress.week, goal) / goal) * ROUND : 0);
 
-	const said = (day: { n: number; count: number; letters: boolean }) =>
+	const said = (day: { n: number; count: number; practised: boolean }) =>
 		day.count
 			? m.review.heatmap.reviewed(day.count, dayName(locale, day.n))
-			: day.letters
-				? m.review.heatmap.letters(dayName(locale, day.n))
+			: day.practised
+				? m.review.heatmap.practised(dayName(locale, day.n))
 				: m.review.heatmap.none(dayName(locale, day.n));
 </script>
 
@@ -74,7 +74,7 @@
 
 	<ol class="week">
 		{#each week as day (day.n)}
-			<li class:lit={ready && (day.count > 0 || day.letters)} class:today={day.n === today} title={said(day)}>
+			<li class:lit={ready && (day.count > 0 || day.practised)} class:today={day.n === today} title={said(day)}>
 				<span class="dot" aria-hidden="true"></span>
 				<span aria-hidden="true">{weekday(locale, day.n, 'narrow')}</span>
 				<span class="ui-sr-only">{said(day)}</span>

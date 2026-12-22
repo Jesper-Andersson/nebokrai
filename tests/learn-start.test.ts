@@ -6,19 +6,19 @@ import { test } from 'node:test';
 import { isNewcomer, nextSteps, parseChoice, readsLetters, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
 import { atStart, pathOf, type PathInput } from '../src/lib/path.ts';
 
-const NOTHING: Begun = { words: false, rules: false, placed: false, phrases: false, reviewDays: {}, letterDays: [] };
+const NOTHING: Begun = { words: false, rules: false, placed: false, phrases: false, reviewDays: {}, practisedDays: [] };
 
 test('someone who has done nothing is a newcomer', () => {
 	assert.equal(isNewcomer(NOTHING), true);
 });
 
 test('a finished round of the letters ends being a newcomer (D4, 2026-12-17)', () => {
-	assert.equal(isNewcomer({ ...NOTHING, letterDays: ['2026-12-17'] }), false);
+	assert.equal(isNewcomer({ ...NOTHING, practisedDays: ['2026-12-17'] }), false);
 });
 
 test('opening /alphabet without finishing a round leaves a newcomer', () => {
 	// Letters answered go to the alphabet's own store, not to these: only a finished round adds a day
-	assert.equal(isNewcomer({ ...NOTHING, letterDays: [] }), true);
+	assert.equal(isNewcomer({ ...NOTHING, practisedDays: [] }), true);
 });
 
 test('a finished round of the first phrases ends being a newcomer (2026-12-22)', () => {

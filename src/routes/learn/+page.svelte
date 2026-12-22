@@ -10,8 +10,11 @@
 
      The dashboard: a narrow rail for what is about the learner (the week
      and the last fortnight's reviews), and a wide column for what to do.
-     Vocabulary opens with the cards due; Grammar points open with the lesson
-     to practise next, then the points themselves, each a link to its page.
+     Under the path stands the list of every page there is to learn
+     with (FeatureList.svelte; the owner's pick, 2026-12-22), then Vocabulary with
+     the cards due, and Grammar points with the lesson to practise next. The
+     first nine points were listed there too, two screens of a phone, and what
+     came after them was 3.5 screens down; they are a link away.
      The levelled path is there for a learner who asks for it, by choosing a
      first step or "Follow the path", and for one at the first two stages who
      has not hidden it (a choice kept in this browser): some learn in their
@@ -36,10 +39,10 @@
 	import { ALPHABET_LETTERS as ALPHABET } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import ActivityCard from '#lib/learn/ActivityCard.svelte';
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import GoalCard from '#lib/learn/GoalCard.svelte';
 	import GrammarPoints from '#lib/learn/GrammarPoints.svelte';
 	import PathCard from '#lib/learn/PathCard.svelte';
-	import ReferenceTiles from '#lib/learn/ReferenceTiles.svelte';
 	import TodayCard from '#lib/learn/TodayCard.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
 	import { FOLLOW_KEY, isNewcomer, parseChoice, showsPath, showsToday, type PathChoice } from '#lib/learn/start.ts';
@@ -203,6 +206,14 @@
 		if (decks) review.change(decks);
 	}
 
+	/** What the list of features says after their names: nothing the learner did is counted until it is read. */
+	let known = $derived({
+		due: ready ? cardsToday.learning.length + cardsToday.due.length : 0,
+		letters: ready ? letters.known : 0,
+		allLetters: ALPHABET.length,
+		stories: data.stories
+	});
+
 	/** The first phrases not practised yet, and once all have been, `then`. */
 	const phrasesFirst = (then: string) => {
 		const group = nextGroup(phrases);
@@ -286,14 +297,7 @@
 				{@render choice(phrasesFirst('/review?start'), m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
 				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list', () => follow(true))}
 			</ul>
-			<p class="browse">
-				{m.learn.start.browse}
-				<!-- "flashcards, a grammar round or a story", or with no stories "flashcards or a grammar round" -->
-				<a href="/review">{m.learn.start.flashcards}</a>{data.stories ? ', ' : ` ${m.learn.start.or} `}<a
-					href="/practice">{m.learn.start.round}</a>{data.stories ? ` ${m.learn.start.or} ` : ''}{#if data.stories}<a
-						href="/read">{m.learn.start.story}</a>{/if}.
-			</p>
-			<ReferenceTiles lettersKnown={letters.known} letters={ALPHABET.length} stories={data.stories} {ready} />
+			<FeatureList {known} />
 			{@render keptHere()}
 		</div>
 	{:else if calm}
@@ -311,6 +315,7 @@
 					onlearnnew={firstWords}
 				/>
 			</PathCard>
+			<FeatureList {known} />
 			<p class="ways">
 				<button type="button" class="quiet" onclick={() => showEverything(true)}>{m.learn.today.everything}</button>
 				<button type="button" class="quiet" onclick={() => alphabet.skip()}>{m.learn.start.reads.name}</button>
@@ -346,11 +351,9 @@
 					{m.learn.plan.about}
 				</p>
 			{/if}
+			<div class="features-slot"><FeatureList {known} /></div>
 			<div class="vocab-slot"><VocabularyCard {now} {ready} today={cardsToday} onlearnnew={firstWords} /></div>
 			<div class="grammar-slot"><GrammarPoints {offered} {now} {ready} /></div>
-			<div class="reference-slot">
-				<ReferenceTiles lettersKnown={letters.known} letters={ALPHABET.length} stories={data.stories} {ready} />
-			</div>
 		</div>
 	{/if}
 </div>
@@ -562,19 +565,10 @@
 		font-weight: 800;
 	}
 
-	.browse,
 	.plan {
 		margin: 0;
 		color: var(--on-page);
 		line-height: 1.5;
-	}
-
-	.browse a,
-	.link {
-		color: var(--accent);
-		font-weight: 600;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 
 	/* "Follow the path": a button, as it changes the page and goes nowhere */
@@ -582,7 +576,11 @@
 		padding: 0;
 		border: 0;
 		background: none;
+		color: var(--accent);
 		font: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 		cursor: pointer;
 	}
 
@@ -607,8 +605,8 @@
 		}
 
 		/* The two boxes dissolve, so that their cards are ordered as one
-		   column: the note first, then what to do, the week, the activity,
-		   and the pages for reading at the foot */
+		   column: the note first, then what to do, the week and the
+		   activity */
 		.rail,
 		.main:not(.start) {
 			display: contents;
@@ -620,6 +618,7 @@
 
 		.again,
 		.path-slot,
+		.features-slot,
 		.vocab-slot,
 		.grammar-slot {
 			order: -2;
@@ -631,10 +630,6 @@
 
 		.activity-slot {
 			order: 1;
-		}
-
-		.reference-slot {
-			order: 2;
 		}
 
 		.start .again,

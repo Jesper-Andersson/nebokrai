@@ -17,6 +17,7 @@
      none is Ukrainian, the play buttons are left out and the page says why:
      another language's voice reads Ukrainian as noise, or stays silent. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import DialogueRound from '#lib/DialogueRound.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -273,6 +274,8 @@
 		</section>
 	{/if}
 </div>
+
+{#if !round || over}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

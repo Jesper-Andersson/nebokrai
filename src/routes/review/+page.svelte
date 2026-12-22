@@ -29,6 +29,7 @@
      alone (review/sound.ts). The sound is switched off under the decks or by
      the loudspeaker over the card; "Can't listen now" does it for the round. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { DropdownMenu, RadioGroup, Switch } from 'bits-ui';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -1408,6 +1409,9 @@
 		{/key}
 	</p>
 </div>
+
+<!-- Not without a connection, where none of its pages opens -->
+{#if !review.offline && (!started || !current)}<FeatureList end={started ? 'prose' : 'wide'} />{/if}
 
 <!-- How the round went, then what is left or when the next card comes. The
      missed words open their small card here, so the round is not left for it.

@@ -12,6 +12,7 @@
      (/api/review/deck); a word's stress, meaning and recording come from
      /api/words/cards when it is asked. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup, Switch } from 'bits-ui';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -484,6 +485,8 @@
 		</section>
 	{/if}
 </div>
+
+{#if stage !== 'drill'}<FeatureList end="wide" />{/if}
 
 <style>
 	.page {

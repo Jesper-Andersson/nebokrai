@@ -156,9 +156,9 @@ jobs:
       # The home page and a word page must answer once the new version is out.
       # If not, `npx wrangler rollback` puts the previous version back.
       #
-      # Cloudflare's bot protection challenges most requests from GitHub's
+      # Cloudflare's bot protection challenges the requests of GitHub's
       # runners (403 with "cf-mitigated: challenge", seen 2026-11-15, and on
-      # most releases of 21 and 22 December 2026). Such an answer comes from
+      # all 24 releases of 21 and 22 December 2026). Such an answer comes from
       # Cloudflare, not from the site, so it says nothing either way. Then
       # Cloudflare itself is asked whether this commit is the version it
       # serves, and a warning says that no page was looked at. That the pages

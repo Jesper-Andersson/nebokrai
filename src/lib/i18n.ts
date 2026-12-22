@@ -1341,7 +1341,11 @@ const en = {
 			'many-gen': 'five and more, and 11 to 14: the plural in the genitive'
 		} as Record<string, string>,
 		count: (n: number, total: number) => `${n} of ${total}`,
+		/** In place of the count, over the sentences asked for those missed. */
+		onceMore: (n: number, total: number) => `Once more: ${n} of ${total}`,
 		stop: 'Stop',
+		/** Read by a screen reader where the word is left out of the sentence. */
+		gap: 'missing word',
 		ask: { choice: 'Which form fits the gap?', type: 'Type the word in the form that fits the gap' },
 		/** Beside the word to put in, when the gap wants its plural. */
 		plural: 'plural',
@@ -3296,7 +3300,9 @@ const uk: Messages = {
 			'many-gen': 'п’ять і більше, а також 11–14: множина в родовому відмінку'
 		},
 		count: (n, total) => `${n} з ${total}`,
+		onceMore: (n, total) => `Ще раз: ${n} з ${total}`,
 		stop: 'Зупинити',
+		gap: 'пропущене слово',
 		ask: { choice: 'Яка форма пасує до пропуску?', type: 'Наберіть слово у формі, що пасує до пропуску' },
 		plural: 'множина',
 		hint: 'Показати відмінок',

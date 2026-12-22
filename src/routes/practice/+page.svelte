@@ -4,7 +4,8 @@
      be given the ending of their subject (я читаю, ти читаєш), and pairs of
      verbs to choose from (щодня читав, нарешті прочитав). A round is
      ten sentences (PracticeRound.svelte) over a few rules: those whose day
-     has come, and up to two not met before.
+     has come, and up to two not met before. What was missed comes back at the
+     end as another sentence of the same rule.
 
      Each rule is scheduled as a flashcard is (FSRS, src/lib/review/fsrs.ts)
      and kept with the flashcards (review.svelte.ts), so an account holds it
@@ -20,7 +21,7 @@
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
@@ -130,9 +131,14 @@
 		round = { only: linked };
 	});
 
-	function stop() {
+	let startButton: HTMLButtonElement | undefined = $state();
+
+	/** Back to the lessons. The button pressed is gone, so Start takes the focus. */
+	async function stop() {
 		round = null;
 		now = Date.now();
+		await tick();
+		startButton?.focus();
 	}
 </script>
 
@@ -174,7 +180,7 @@
 						{m.practice.weak}
 					</button>
 				{/if}
-				<button type="button" class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
+				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
 					<Icon name="play" size={16} filled />
 					{m.practice.start}
 				</button>

@@ -106,6 +106,15 @@
 	// Focus must not scroll: on a phone the page would jump to Next
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
 
+	const uid = $props.id();
+	/** The question that had the focus is gone: the first answer takes it, in a group named by the question. */
+	let answers: HTMLElement | undefined = $state();
+	const refocus = () => {
+		if (result || !answers) return false;
+		answers.querySelector('button')?.focus({ preventScroll: true });
+		return true;
+	};
+
 	// On a phone the card reaches down to the foot of the screen, as the
 	// fill-in card's does (PracticeGap.svelte), so the answers sit under the thumb
 	let card: HTMLElement | undefined = $state();
@@ -125,6 +134,11 @@
 
 	// 1 and 2 answer, Enter goes on, by the keys' place (KeyboardEvent.code)
 	function onkeydown(event: KeyboardEvent) {
+		// Enter held down on Next would press the first answer of the next
+		// sentence, then Next again, through a round that nobody has read
+		if (event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('.card button')) {
+			event.preventDefault();
+		}
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		const target = event.target instanceof Element ? event.target : null;
 		if (target?.closest('[role="dialog"]')) return;
@@ -186,24 +200,31 @@
 {/snippet}
 
 {#snippet next(shown: boolean)}
-	<button type="button" class="ui-btn ui-btn-primary next" onclick={onnext} {@attach shown && focus}>
+	<button type="button" class="ui-btn ui-btn-primary next" aria-describedby={shown ? `${uid}-told` : undefined} onclick={onnext} {@attach shown && focus}>
 		{m.practice.next}
 		<Icon name="arrow-right" size={18} />
 		<kbd class="ui-kbd">Enter</kbd>
 	</button>
 {/snippet}
 
-<article class="ui-card card" bind:this={card} style:min-height={fill ? `${fill}px` : undefined}>
+<div
+	class="ui-card card"
+	role="group"
+	aria-labelledby="{uid}-ask {uid}-sentence"
+	aria-describedby={tip ? `${uid}-tip` : undefined}
+	bind:this={card}
+	style:min-height={fill ? `${fill}px` : undefined}
+>
 	<!-- The rule's card would answer for the learner: it is there only
 	     afterwards, or over the first sentence of a rule never met that has
 	     no tip, to teach it -->
-	{#if result || (first && !tip)}<RuleCard {point} {gap} first={first && !tip} onpeek={() => {}} />{/if}
-	{#if tip}<PracticeTip {...tip} />{/if}
+	{#if result || (first && !tip)}<RuleCard {point} {gap} first={first && !tip} onpeek={() => {}} {refocus} />{/if}
+	{#if tip}<PracticeTip {...tip} id="{uid}-tip" />{/if}
 	<div class="mid">
-		<p class="ask">{who ? m.practice.who.ask[who.verb] : m.practice.where.ask}</p>
+		<p class="ask" id="{uid}-ask">{who ? m.practice.who.ask[who.verb] : m.practice.where.ask}</p>
 
 		<div class="shown">
-			<p class="sentence" lang="uk">
+			<p class="sentence" lang="uk" id="{uid}-sentence">
 				{#each pieces as piece, i (i)}{#if piece.mark}<span class="noun"
 							>{#if result && piece.mark === 'done'}{word.stem}<span class="end">{word.ending}</span
 								>{:else}{piece.text}{/if}</span
@@ -215,9 +236,10 @@
 
 		<!-- The verdict and the rule, in room kept from the start -->
 		<div class="after" class:told={result !== null}>
-			<div class="slot" data-outcome={result?.outcome} role="status">
+			<!-- Not a live region: Next takes the focus and is described by it -->
+			<div class="slot" data-outcome={result?.outcome}>
 				{#if result}
-					<div class="said">
+					<div class="said" id="{uid}-told">
 						<p class="verdict">
 							<Icon name={result.outcome === 'missed' ? 'x' : 'check'} size={18} />
 							<span class="ui-sr-only">{result.outcome === 'missed' ? m.practice.incorrect : m.practice.correct}:</span>
@@ -250,7 +272,7 @@
 		<div class="go">
 			{#if result}{@render next(true)}{:else}<div class="ghost" aria-hidden="true" inert>{@render next(false)}</div>{/if}
 		</div>
-		<div class="choices">
+		<div class="choices" bind:this={answers}>
 			{#each picks as pick, i (pick)}
 				<button
 					type="button"
@@ -258,6 +280,7 @@
 					data-is={result ? (pick === right ? 'right' : pick === result.given ? 'wrong' : undefined) : undefined}
 					disabled={result !== null}
 					onclick={() => choose(pick)}
+					{@attach i === 0 && !result && focus}
 				>
 					<kbd class="ui-kbd">{i + 1}</kbd>
 					{@render label(pick)}
@@ -265,7 +288,7 @@
 			{/each}
 		</div>
 	</div>
-</article>
+</div>
 
 <p class="under">
 	<span class="keys" class:spent={result}>{m.practice.where.keys}</span>
@@ -524,6 +547,8 @@
 	}
 
 	.credit {
+		/* 24px high, enough for a thumb */
+		padding-block: 0.2rem;
 		color: inherit;
 	}
 

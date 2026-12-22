@@ -23,7 +23,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { DayRow, Ranked } from '#lib/server/stats.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { DIRECT, ENGAGED_TWIN, OTHER, SECTION_NAMES, readablePath, shownCount } from '#lib/stats-sections.ts';
+	import { DIRECT, ENGAGED_TWIN, OTHER, SECTION_NAMES, readablePath, shownCount, surgeSpans } from '#lib/stats-sections.ts';
 
 	let { data } = $props();
 
@@ -77,7 +77,7 @@
 		return s.dayShown(dateOf(day.day), number.format(shown(day, measure)), all);
 	};
 	let counted = $derived(days.filter((d) => !d.surge));
-	let surges = $derived(days.filter((d) => d.surge));
+	let surges = $derived(surgeSpans(days));
 	let engagedFrom = $derived(days.find((d) => d.engaged_visitors !== null)?.day);
 	let highest = $derived(Math.max(1, ...days.map((d) => shown(d, measure))));
 	let views = $derived(counted.reduce((sum, d) => sum + shown(d, 'views'), 0));
@@ -244,7 +244,9 @@
 					<p class="summary">{s.peopleSince(dateOf(engagedFrom))}</p>
 				{/if}
 				{#if surges.length}
-					<p class="summary">{s.surgeNote(dateOf(surges[0].day), dateOf(surges[surges.length - 1].day))}</p>
+					<p class="summary">{s.surgeNote(
+							surges.map(({ from, to }) => (from === to ? dateOf(from) : s.surgeSpan(dateOf(from), dateOf(to))))
+						)}</p>
 				{/if}
 
 				<div class="pair">

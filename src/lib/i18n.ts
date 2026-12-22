@@ -1641,8 +1641,9 @@ const en = {
 		dayShown: (day: string, shown: string, all: string) => `${day}: ${shown}, ${all} counted in all`,
 		surgeDay: (day: string, all: string) => `${day}: left out, a bot surge (${all} counted)`,
 		surgeCell: (day: string) => `${day}: left out, a bot surge`,
-		surgeNote: (from: string, to: string) =>
-			`${from} to ${to} is left out of every figure here: programs posing as visitors swamped the counts.`,
+		surgeSpan: (from: string, to: string) => `${from} to ${to}`,
+		surgeNote: (spans: string[]) =>
+			`Left out of the figures here: ${spans.join('; ')}. Programs posing as visitors swamped the counts.`,
 		peopleSince: (day: string) =>
 			`From ${day} the chart and the averages count only visits in which someone clicked, typed, scrolled or stayed ten seconds.`,
 		accounts: 'Accounts',
@@ -3788,8 +3789,9 @@ const uk: Messages = {
 		dayShown: (day: string, shown: string, all: string) => `${day}: ${shown}, усього зафіксовано ${all}`,
 		surgeDay: (day: string, all: string) => `${day}: не враховано, наплив ботів (зафіксовано ${all})`,
 		surgeCell: (day: string) => `${day}: не враховано, наплив ботів`,
-		surgeNote: (from: string, to: string) =>
-			`Період ${from} – ${to} не враховано в жодному показнику на цій сторінці: програми, що вдавали із себе відвідувачів, спотворили підрахунок.`,
+		surgeSpan: (from: string, to: string) => `${from} – ${to}`,
+		surgeNote: (spans: string[]) =>
+			`У показниках на цій сторінці не враховано деякі дні (${spans.join('; ')}): програми, що вдавали із себе відвідувачів, спотворили підрахунок.`,
 		peopleSince: (day: string) =>
 			`З ${day} графік і середні показники враховують лише відвідування, під час яких хтось клацав, друкував, гортав сторінку або пробув на ній десять секунд.`,
 		accounts: 'Облікові записи',

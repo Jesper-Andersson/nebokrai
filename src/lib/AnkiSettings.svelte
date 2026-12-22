@@ -315,8 +315,8 @@
 		gap: 0.6rem;
 		margin: 0.9rem 0 0;
 		padding: 0.6rem 0.8rem;
-		border-left: 3px solid var(--stress);
-		border-radius: var(--radius-sm);
+		border: 1px solid var(--stress);
+		border-radius: var(--radius-md);
 		background: var(--surface-2);
 		font-size: var(--text-sm);
 	}

@@ -205,14 +205,13 @@
 		border-bottom: 1px solid var(--border);
 	}
 
+	/* The icon by itself. It stood in a tinted square until 2026-12-22, which
+	   made more of the icon than of the words beside it. */
 	.mark {
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: var(--radius-md);
-		background: var(--accent-soft);
-		color: var(--accent);
+		width: 2rem;
+		color: var(--ink-2);
 	}
 
 	/* «повторення» is broken only when the text is made large and it is wider than the line */

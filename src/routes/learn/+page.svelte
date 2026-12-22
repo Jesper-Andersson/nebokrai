@@ -259,7 +259,7 @@
 {#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list', onclick?: () => void)}
 	<li>
 		<a class="choice" {href} {onclick}>
-			<span class="mark" data-mark={mark} aria-hidden="true">
+			<span class="mark" aria-hidden="true">
 				{#if mark === 'letters'}<span class="letters" lang="uk">АБВ</span>{:else}<Icon name={mark} size={22} />{/if}
 			</span>
 			<span class="choice-text">
@@ -547,26 +547,19 @@
 		line-height: 1.45;
 	}
 
+	/* The icon by itself. It stood in a tinted square until 2026-12-22, which
+	   made more of the icon than of the words beside it. */
 	.mark {
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: var(--radius-md);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-
-	.mark[data-mark='list'] {
-		background: var(--surface-2);
+		width: 2rem;
 		color: var(--ink-2);
 	}
 
 	.letters {
 		font-family: var(--font-headword);
-		font-size: var(--text-xs);
+		font-size: var(--text-sm);
 		font-weight: 800;
-		letter-spacing: 0.02em;
 	}
 
 	.browse,

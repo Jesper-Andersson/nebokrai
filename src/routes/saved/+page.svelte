@@ -1041,7 +1041,7 @@
 		cursor: pointer;
 	}
 
-	/* What came of an Anki export: a card with a coloured edge and a round mark */
+	/* What came of an Anki export: a card with a round mark, red when it failed */
 	.anki-note {
 		display: flex;
 		gap: 0.75rem;
@@ -1049,15 +1049,10 @@
 		margin-bottom: 0.9rem;
 		padding: 0.85rem 1rem;
 		border: 1px solid var(--border);
-		border-left: 3px solid var(--accent);
 		border-radius: var(--radius-md);
 		background: var(--surface);
 		color: var(--ink-2);
 		font-size: var(--text-sm);
-	}
-
-	.anki-note[data-tone='error'] {
-		border-left-color: var(--stress);
 	}
 
 	.mark {

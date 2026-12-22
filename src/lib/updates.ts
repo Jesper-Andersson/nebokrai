@@ -130,6 +130,16 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-22-one-list-of-results',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Read search results as one list', uk: 'Результати пошуку тепер одним списком' },
+		body: {
+			en: 'On a computer, the words you find now stand in one list, as on a phone. Learn and Support Ukraine have fewer boxes and frames too.',
+			uk: 'На комп’ютері знайдені слова тепер ідуть одним списком, як і на телефоні. На сторінках «Навчання» та «Підтримати Україну» також поменшало рамок.'
+		}
+	},
+	{
 		id: '2026-12-22-comment-rules',
 		date: '2026-12-22',
 		kind: 'changed',

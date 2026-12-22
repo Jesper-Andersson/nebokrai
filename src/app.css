@@ -268,7 +268,11 @@ b[lang='uk'] {
 	--scrim: rgb(22 24 29 / 0.4);
 	--wash-top: rgb(247 246 242 / 0.25);
 	--wash-bottom: rgb(247 246 242 / 0.5);
-	--shadow: 0 1px 2px rgb(22 24 29 / 0.05), 0 6px 20px rgb(22 24 29 / 0.06);
+	/* Under a sheet, which has a border to end it: only enough to lift it off
+	   the page. It had a second, wide and soft shadow until 2026-12-22; a
+	   hairline with a haze round it is what every templated page is made of.
+	   What floats over the page (menus, dialogs) has the wide one, below. */
+	--shadow: 0 1px 2px rgb(22 24 29 / 0.05);
 	--shadow-pop: 0 2px 6px rgb(22 24 29 / 0.08), 0 16px 48px rgb(22 24 29 / 0.18);
 	--stress: #c53a2c; /* 4.5:1 on --surface-2, where a missed answer is said (was #cf3d2e, 4.15:1) */
 	--right: #1f7a3d; /* a right answer: 5.4:1 on the surface */
@@ -323,7 +327,7 @@ b[lang='uk'] {
 	--scrim: rgb(0 0 0 / 0.6);
 	--wash-top: rgb(19 18 17 / 0.5);
 	--wash-bottom: rgb(19 18 17 / 0.72);
-	--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 	--shadow-pop: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 48px rgb(0 0 0 / 0.55);
 	--stress: #e8645a;
 	--right: #6fcf8a;
@@ -369,7 +373,7 @@ b[lang='uk'] {
 		--scrim: rgb(0 0 0 / 0.6);
 		--wash-top: rgb(19 18 17 / 0.5);
 		--wash-bottom: rgb(19 18 17 / 0.72);
-		--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+		--shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 		--shadow-pop: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 48px rgb(0 0 0 / 0.55);
 		--stress: #e8645a;
 		--right: #6fcf8a;
@@ -420,7 +424,7 @@ b[lang='uk'] {
 	--scrim: rgb(59 47 32 / 0.4);
 	--wash-top: rgb(227 213 184 / 0.3);
 	--wash-bottom: rgb(227 213 184 / 0.55);
-	--shadow: 0 1px 2px rgb(59 47 32 / 0.07), 0 6px 20px rgb(59 47 32 / 0.08);
+	--shadow: 0 1px 2px rgb(59 47 32 / 0.07);
 	--shadow-pop: 0 2px 6px rgb(59 47 32 / 0.12), 0 16px 48px rgb(59 47 32 / 0.22);
 	--stress: #9d2f1d; /* 4.5:1 on --surface-2 (was #a8321f, 4.1:1) */
 	--right: #1a6331;

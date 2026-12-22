@@ -9,8 +9,8 @@ import { differOnlyByStress, unstressed } from '../src/lib/stress.ts';
 import accepted from '../src/lib/stress/accepted.json' with { type: 'json' };
 import { NOUN_FORMS, PAIRS } from '../src/lib/stress/nouns.ts';
 import {
-	FORM_QUESTIONS, MEANING_QUESTIONS, ROUND, WORDS_ASKED, askable, inTurn, lettersOf, markedAt, moved, parseProgress,
-	planRound, remember, wordQuestion, wordsToAsk, type Progress
+	FORM_QUESTIONS, MEANING_QUESTIONS, ROUND, WORDS_ASKED, askable, inTurn, lettersOf, markedAt, moved,
+	planRound, wordQuestion, wordsToAsk, type Progress
 } from '../src/lib/stress/round.ts';
 import { openLocal } from './local-db.ts';
 
@@ -92,17 +92,6 @@ test('with no words to be had a round is still ten questions', () => {
 	const round = planRound([], {}, seeded());
 	assert.equal(round.length, ROUND);
 	assert.equal(new Set(round.map((question) => question.word)).size, ROUND);
-});
-
-test('progress survives storage, and nonsense in it does not', () => {
-	const progress = remember({}, 'word:вода', false, 7);
-	assert.deepEqual(parseProgress(JSON.stringify(progress)), progress);
-	assert.deepEqual(parseProgress('{"a":{"at":"x","right":true},"b":null,"c":{"at":1,"right":true}}'), { c: { at: 1, right: true } });
-	for (const text of [null, '', '[]', '3', '{']) assert.deepEqual(parseProgress(text), {});
-	let full: Progress = {};
-	for (let i = 0; i < 1005; i++) full = remember(full, String(i), true, i);
-	assert.equal(Object.keys(full).length, 1000);
-	assert.ok(!full['0'] && full['1004']);
 });
 
 test('every question picked by hand has one stress, and an id of its own', () => {

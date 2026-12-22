@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
-import { AUTHORS, POEMS, POEM_IDS, isPoem, lineCount, LITTLE_WORDS, OTHER_MEANING, nextPoem, noteFor, poemPath, sourceUrl, wordsToList } from '../src/lib/poems.ts';
+import { AUTHORS, POEMS, POEM_IDS, isPoem, lineCount, LITTLE_WORDS, nextPoem, noteFor, poemPath, sourceUrl, wordsToList } from '../src/lib/poems.ts';
 import { MAX_LIST_NAME } from '../src/lib/saved.ts';
 import { lemmasOf } from '../src/lib/search/match.ts';
 import { openLocal } from './local-db.ts';
@@ -15,7 +15,7 @@ const wordsOf = (text: string) => text.match(/[а-яіїєґ\u0301’-]+/gi) ?? 
 const linesOf = (id: (typeof POEM_IDS)[number]) => POEMS[id].stanzas.flat();
 /** іти and йти are one verb, listed as йти. */
 const oneSpelling = (word: string) => (word === 'іти' ? 'йти' : word);
-const leftOut = (word: string) => LITTLE_WORDS.has(word) || OTHER_MEANING.has(word);
+const leftOut = (word: string) => LITTLE_WORDS.has(word);
 const bare = (word: string) => word.replaceAll(STRESS, '').toLowerCase();
 
 test('every line has its English, and the list goes from short to long', () => {

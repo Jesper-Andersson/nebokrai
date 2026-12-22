@@ -16,6 +16,7 @@
 <script lang="ts">
 	import type { Gloss } from '../../../src/lib/gloss.ts';
 	import { commonality, type Commonality } from '../../../src/lib/labels.ts';
+	import { meaningKey } from '../../../src/lib/meaning.ts';
 	import { plain } from '../../../src/lib/search/normalize.ts';
 	import { wordPath } from '../../../src/lib/search/slug.ts';
 	import { SITE, type SaveReply, type SaveRequest } from '../../lib/api.ts';
@@ -100,7 +101,13 @@
 		const saving = list !== undefined || !state.saved;
 		busy = true;
 		const reply = await send(
-			saving ? { type: 'save', word: main.word, lists: list ? [list] : [] } : { type: 'unsave', word: main.word }
+			saving
+				? {
+						type: 'save', word: main.word, lists: list ? [list] : [],
+						// A word saved already keeps the meaning it has
+						...(state.saved ? {} : { meaning: meaningKey(main, main.meaning) })
+					}
+				: { type: 'unsave', word: main.word }
 		);
 		busy = false;
 		if (asked !== card.asked) return;

@@ -25,6 +25,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
+	import { POEM_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { AUTHORS, POEMS, lineCount, nextPoem, noteFor, poemPath, sourceUrl, wordsToList, type PoemNote } from '#lib/poems.ts';
@@ -47,7 +48,7 @@
 	/** What a word means here, for its card, where the dictionary lacks it or would say something else. */
 	const note = (word: string) => {
 		const found = noteFor(poem, word);
-		return found && { text: found[settings.lang], entry: found.entry };
+		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && POEM_MEANINGS[found.entry] };
 	};
 
 	/** A name keeps its capital in the list: Вкраїну. */
@@ -88,7 +89,7 @@
 		const before = new Set(saved.lists.map((list) => list.id));
 		adding = true;
 		added = true;
-		const count = await saved.importWords(words, name);
+		const count = await saved.importWords(words, name, POEM_MEANINGS);
 		adding = false;
 		if (count === null) {
 			added = false;
@@ -138,7 +139,7 @@
 		{#each poem.stanzas as stanza, s (s)}
 			<div class="stanza">
 				{#each stanza as line, i (i)}
-					<p class="uk"><Sentence text={line.text} {note} /></p>
+					<p class="uk"><Sentence text={line.text} within={data.id} {note} /></p>
 					{#if english}<p class="en" lang="en">{line.meaning}</p>{/if}
 				{/each}
 			</div>

@@ -32,6 +32,7 @@
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import ListPicker from '#lib/ListPicker.svelte';
+	import MeaningPicker from '#lib/MeaningPicker.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import ShareList from '#lib/ShareList.svelte';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
@@ -64,15 +65,17 @@
 	const asked = new Set<string>();
 
 	$effect(() => {
-		const missing = saved.items.map((i) => i.word).filter((w) => !asked.has(w));
+		// A word whose meaning was changed, here or on another device, is asked for again
+		const keyOf = (w: string) => `${w}\n${saved.meaningOf(w) ?? ''}`;
+		const missing = saved.items.map((i) => i.word).filter((w) => !asked.has(keyOf(w)));
 		if (!missing.length) return;
-		for (const w of missing) asked.add(w);
+		for (const w of missing) asked.add(keyOf(w));
 		void (async () => {
 			for (let i = 0; i < missing.length; i += SUMMARY_MAX) {
 				const res = await fetch('/api/words/summary', {
 					method: 'POST',
 					headers: { 'content-type': 'application/json' },
-					body: JSON.stringify({ words: missing.slice(i, i + SUMMARY_MAX) })
+					body: JSON.stringify({ words: missing.slice(i, i + SUMMARY_MAX), meanings: saved.meaningsOf(missing.slice(i, i + SUMMARY_MAX)) })
 				}).catch(() => null);
 				// On failure the plain words are shown; they are asked again on the next visit.
 				if (!res?.ok) return;
@@ -348,10 +351,11 @@
 	async function cardsInScope(items: SavedWord[] = inScope(scope)) {
 		const cards = new Map<string, WordCard>();
 		for (let i = 0; i < items.length; i += SUMMARY_MAX) {
+			const words = items.slice(i, i + SUMMARY_MAX).map((item) => item.word);
 			const res = await fetch('/api/words/cards', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ words: items.slice(i, i + SUMMARY_MAX).map((item) => item.word) })
+				body: JSON.stringify({ words, meanings: saved.meaningsOf(words) })
 			});
 			if (!res.ok) throw new Error(String(res.status));
 			for (const card of (await res.json()).words as WordCard[]) cards.set(card.word, card);
@@ -738,7 +742,8 @@
 						<Headword text={summary?.headword ?? item.word} size="sm" href={wordPath(item.word)} />
 						<!-- As a dictionary runs an entry on: the word, what it is, what it means -->
 						<span class="glosses">
-							{#if summary}<Grammar pos={summary.pos} inline /> <span lang="en">{summary.glosses.join('; ')}</span>{/if}
+							{#if summary}<Grammar pos={summary.pos} inline /> <span lang="en">{summary.glosses.join('; ')}</span>
+								{#if summary.entries}<MeaningPicker shown={summary} entries={summary.entries} />{/if}{/if}
 							<!-- Its lists, other than the one in view -->
 							{#each saved.listsOf(item.word) as list (list.id)}
 								{#if list.id !== current?.id}<span class="ui-badge">{list.name}</span>{/if}

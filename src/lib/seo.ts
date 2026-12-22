@@ -15,6 +15,7 @@ import { CASES, casePath } from './grammar.ts';
 import { MOVING_IDS, MOVING_PATH, repliesPath } from './moving.ts';
 import { POEM_IDS, poemPath } from './poems.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
+import { NUMBER_SET_IDS, numberPath } from './numbers/sets.ts';
 import { WORD_TOPIC_IDS, topicPath } from './word-topics.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import { ANSWERS_PATH, ANSWER_IDS, answerPath } from './in-ukrainian/list.ts';
@@ -166,7 +167,7 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 /** The pages for everyone, apart from the words. /saved and /report are left out on purpose. */
 const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/read/your-text', '/resources', '/support', '/about', '/sources', '/privacy',
-	'/words', '/updates', '/placement', '/stress', '/look-alikes',
+	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/your-name',
 	// The first phrases, a page for each group
 	...GROUP_IDS.map(groupPath),
 	// The everyday dialogues, the list and a page each
@@ -179,6 +180,8 @@ const PAGES = [
 	ANSWERS_PATH, ...ANSWER_IDS.map(answerPath),
 	// The words by topic, the list and a page each
 	'/topics', ...WORD_TOPIC_IDS.map(topicPath),
+	// Numbers, days, months, dates, the time and prices, the same way
+	'/numbers', ...NUMBER_SET_IDS.map(numberPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
 	// The seven cases, a page each (practice/cases.ts)

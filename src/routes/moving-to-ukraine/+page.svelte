@@ -96,6 +96,7 @@
 		<h2 class="ui-label" id="moving-useful">{m.moving.useful}</h2>
 		<ul class="useful">
 			<li><a href={linkTo('/phrases')}>{m.moving.phrases}</a></li>
+			<li><a href={linkTo('/numbers')}>{m.learn.features.name.numbers}</a></li>
 			{#each DIALOGUES as id (id)}
 				<li><a href={linkTo(dialoguePath(id))}>{m.dialogues.name[id]}</a></li>
 			{/each}

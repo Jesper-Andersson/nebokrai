@@ -487,7 +487,7 @@ Two forms can share the same labels. That means the cell has two variants
 
 `404` with `{ "error": "not_found", "word": "…" }`.
 
-## `GET /api/gloss?w=<word>&before=<word>&after=<word>`
+## `GET /api/gloss?w=<word>&before=<word>&after=<word>&in=<text>`
 
 The small card that opens over a word in an example sentence
 (`src/lib/GlossWord.svelte`). Asked once, when the card first opens.
@@ -497,6 +497,7 @@ The small card that opens over a word in an example sentence
 | `w` | required | The word as the sentence has it: `склянку`. |
 | `before` | optional | The word just before it, only when a space alone stands between them. |
 | `after` | optional | The word just after it, on the same terms. |
+| `in` | optional | The poem or story of the site it stands in, by its id or slug: `cherry-orchard`. An unknown one is ignored. |
 
 Each is at most 40 characters; a longer one gets `400` with
 `{ "error": "word_too_long" }`. An empty `w` answers
@@ -524,6 +525,12 @@ some pairs are entries of their own. For `w=ласка&before=будь&after=с�
   ]
 }
 ```
+
+In a poem or story of the site, the meaning chosen for it by hand
+(`src/lib/chosen-meanings.ts`) goes first: садок in «Садок вишневий коло хати»
+is "small garden" and not "fish pond". Without `in`, a word of a poem is known
+by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
+browser extension gets the same answer.
 
 For `w=склянку` the one reading has the form that was found, grouped as
 `groupMatched()` in `src/lib/forms.ts` groups it:
@@ -1016,7 +1023,7 @@ them into named [lists](#lists).
 | Endpoint | Signed in? | |
 |---|---|---|
 | `GET /api/saved` | yes | The account's saved words, exported marks and lists: `{ "words": [...], "exported": {...}, "lists": [...] }`. |
-| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"] }` also puts it in those lists. |
+| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"], "meaning": "noun\|ніж\|knife" }` also puts it in those lists and says which of its [meanings](#saved-meanings) it stands for. |
 | `DELETE /api/saved/<word>` | yes | Remove one word, and take it out of every list. `{ "ok": true }`, also when it was not saved. |
 | `POST /api/saved/remove` | yes | Remove the words in `{ "words": ["книга"] }`, at most 5,000, and take them out of every list. `{ "ok": true }`; words that were not saved are skipped. |
 | `POST /api/saved/merge` | yes | Add a browser's saved words and lists to the account. |
@@ -1062,7 +1069,7 @@ Body: `{ "words": [{ "word": "книга", "saved_at": 1794400000000 }], "export
 
 Response `200`: `{ "words": [...], "exported": {...}, "lists": [...] }`, all of
 the account's saved words, marks and lists afterwards. A word already in the
-account keeps its date. Items that are malformed or not dictionary words are
+account keeps its date and its meaning. Items that are malformed or not dictionary words are
 skipped, and so are words beyond the limit of 5,000.
 
 A sent list joins the account by these rules, in the order sent:
@@ -1076,6 +1083,17 @@ A sent list joins the account by these rules, in the order sent:
 
 A word is put into a list only if it is one of the account's saved words after
 the merge.
+
+### Saved meanings
+
+A saved word may have a `meaning`: which of its spelling's meanings the learner
+saved, as `<part of speech>|<headword with its stress>|<meaning>`:
+`{ "word": "ніж", "saved_at": 1794400000000, "meaning": "noun|ніж|knife" }`.
+`meaningKey()` in `src/lib/meaning.ts` writes it; the meaning is cut at 80
+characters. Without one the word shows its most common entry. `PUT
+/api/saved/<word>` with a `meaning` sets it, also for a word that is saved
+already; one that is no meaning of the word in the dictionary is ignored
+without an error. It goes when the word is removed.
 
 ### Lists
 
@@ -1134,7 +1152,11 @@ Response `200`:
 
 In the order asked. A word with no entry is left out. `word` must be the exact
 spelling (`Київ`, not `київ`). A spelling with several entries is summarised
-by its most common one. `pos` is that entry's part of speech, as in a search
+by its most common one, and has `entries`: all of them, the commonest first, as
+`{ "headword": "ніж", "pos": "noun", "gloss": "knife" }`. An optional
+`"meanings": { "ніж": "noun|ніж|knife" }` in the body names the
+[meaning](#saved-meanings) wanted for a word; its entry is then the one
+summarised, and it leads `glosses`. `pos` is that entry's part of speech, as in a search
 result. `glosses` holds the first meanings, at most three.
 
 ### `POST /api/words/match`
@@ -1242,7 +1264,7 @@ Response `200`:
 ```
 
 The same words, in the same order and chosen by the same rules as
-`/api/words/summary`, with the entry's part of speech, grammar tags, IPA and
+`/api/words/summary` (`meanings` too), with the entry's part of speech, grammar tags, IPA and
 its spelling in Latin letters with the stress marked (`roman`; each `null` if
 the entry has none). `audio_url` is a recording on Wikimedia Commons, or
 `null`; the review page plays it and no export uses it. `example` is the
@@ -1360,8 +1382,8 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The stories marked as read with the button at their end, by slug (lower-case letters, digits and
     `-`), each with its level (1 to 5) and when it was last marked; `read` is `false` once the mark
     was taken back. Joined as a union, the mark with the later `at` kept; at most 2,000.
-  - `phrases` and `dialogues`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
-    The groups of first phrases, and the everyday dialogues, that were practised: how many rounds
+  - `phrases`, `dialogues` and `numbers`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
+    The groups of first phrases, the everyday dialogues, and the pages of `/numbers`, that were practised: how many rounds
     counted (1 to 5) and the day of the last one, in days since 1970 by the visitor's own date. Joined as
     a union, the copy with more `times` kept, and of as many the later `day`; at most 200.
   - `stress`: `{ "asked": { "word:вода": { "at": 1794400000000, "right": true } }, "updated_at": … }`.
@@ -1521,15 +1543,23 @@ sentences are written whole in `src/lib/practice/past.ts` and come in the
 shape of a verb's ending, below, with `cue_start` at the word that decides:
 `Кава була гаряча.`
 
+Four points are the future: `future-budu` (буду with the verb in -ти),
+`future-done` (a perfective with the first set of endings: прочитаю),
+`future-done-yty` (the second set: подзвоню) and `future-go` (піти, прийти,
+поїхати, забути). Three are commands, to ти and to ви: `command-ai` (читай,
+читайте), `command-y` (скажи, скажіть) and `command-soft` (сядь, сядьте). They
+come in the same shape as the past, from `src/lib/practice/future.ts` and
+`commands.ts`: `Завтра я прочитаю цю статтю.`, `Мамо, почекай на мене!`
+
 Three points are adjectives, which take their ending from the noun:
 `adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
 and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
 вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
 the noun marked as what decides: `Це нова книга.`
 
-Two points are a choice between the two verbs of a pair: `aspect-habit`
-(repeated or once) and `aspect-process` (going on or finished). They ask for no
-case either. Their sentences are written whole in
+Three points are a choice between the two verbs of a pair: `aspect-habit`
+(repeated or once), `aspect-process` (going on or finished) and `aspect-future`
+(буду читати or прочитаю, two words against one). They ask for no case either. Their sentences are written whole in
 `src/lib/practice/aspect.ts`, with a clue that leaves one verb: `Щодня він
 читав газету.` Four more choose between the verbs of motion, from
 `src/lib/practice/motion.ts`: `motion-way` (йти or їхати), `motion-foot` (йти
@@ -1786,7 +1816,7 @@ These are pages the browser visits, not JSON endpoints.
 | `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |
-| `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |
+| `413` | `{ "error": "too_large" }` | The body is over the limit: 256 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |
 | `404` | `{ "error": "not_found" }` | `PUT /api/saved/<word>` for a word with no entry. `POST /api/lists/<id>/words` for a list the account does not have. `GET /api/review/deck/<deck>` for a deck that does not exist. |
 | `409` | `{ "error": "full" }` | `PUT /api/saved/<word>` when 5,000 words are already saved. `PUT /api/lists/<id>` for a new list when the account already has 50. |
 | `409` | `{ "error": "name_taken" }` | `PUT /api/lists/<id>` when another of the account's lists has that name. |

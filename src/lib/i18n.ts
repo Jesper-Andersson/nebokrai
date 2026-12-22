@@ -1028,7 +1028,9 @@ const en = {
 			firstLetter: 'Show the first letter',
 			chooseFour: 'Choose from four',
 			pick: 'Pick the word',
-			startsWith: (letter: string) => `It starts with ${letter}`
+			startsWith: (letter: string) => `It starts with ${letter}`,
+			/** Said by a screen reader where the sentence has the field. */
+			gap: 'gap'
 		},
 		/** Words heard on the cards (review/sound.ts). */
 		sound: {
@@ -3030,7 +3032,8 @@ const uk: Messages = {
 			firstLetter: 'Показати першу літеру',
 			chooseFour: 'Вибрати з чотирьох',
 			pick: 'Виберіть слово',
-			startsWith: (letter) => `Починається на ${letter}`
+			startsWith: (letter) => `Починається на ${letter}`,
+			gap: 'пропуск'
 		},
 		sound: {
 			label: 'Звук',

@@ -152,7 +152,7 @@ export const NOUN_SETS = `
   відповідь: an answer, диво: a miracle, удача: luck
 @questions = питання: the question, запитання: the question, лист: the letter, повідомлення: the message,
   дзвінок: the call, запит: the request
-@illnesses = грип: flu, застуда: a cold, ангіна: tonsillitis, діабет: diabetes, пневмонія: pneumonia, бронхіт: bronchitis
+@illnesses = грип: flu, ангіна: tonsillitis, діабет: diabetes, пневмонія: pneumonia, бронхіт: bronchitis
 @jobs = лікар: a doctor, учитель: a teacher, інженер: an engineer, водій: a driver, кухар: a cook,
   журналіст: a journalist, програміст: a programmer, перекладач: a translator, офіціант: a waiter,
   бухгалтер: an accountant

@@ -1,4 +1,4 @@
-title: Телесик
+title: Теле́сик
 title_en: Telesyk
 level: 5
 source: Баю-баю/Телесик
@@ -21,7 +21,7 @@ source: Баю-баю/Телесик
 Телесик почув. — Ближче, ближче, човнику, до бережка, це ж моя матінка снідати принесла!
 = Telesyk heard her. “Closer, closer to the shore, little boat, it is my mother who has brought my breakfast!”
 
-Пливе. Пристав до бережка, наївся, напився, відіпхнув золотий човник срібним весельцем і поплив далі рибку ловити.
+Пливе. Приста́в до бережка, наївся, напився, відіпхнув золотий човник срібним весельцем і поплив далі рибку ловити.
 = He came to the shore, ate and drank his fill, pushed off the golden boat with the silver oar and went on to catch more fish.
 
 А змія й підслухала, як мати кликала Телесика, та прийшла до берега та й давай гукати товстим голосом: — Телесику, Телесику! Приплинь, приплинь до бережка! Дам я тобі їсти й пити!
@@ -60,7 +60,7 @@ source: Баю-баю/Телесик
 А сам замкнув хату, виліз на височенного явора та й сидить.
 = Then he locked the house, climbed a very tall sycamore and sat there.
 
-Коли летить табун гусей. Телесик їх і просить: — Гуси-гуси, гусенята! Візьміть мене на крилята та понесіть до батенька, а в батенька їсти й пити, ще й хороше походити!
+Коли летить табун гусей. Телесик їх і просить: — Гуси-гуси, гусенята! Візьміть мене на крилята та понесіть до батенька, а в батенька їсти й пити, ще й хороше походи́ти!
 = A flock of geese came flying by. Telesyk begged them, “Geese, geese, little goslings! Take me on your wings and carry me to my father, for at my father's there is food and drink, and fine clothes to wear!”
 
 — Сідай! — та й ухопило його одне гусятко, принесло та й посадовило на дах, а само ходить по двору, пасеться.
@@ -73,7 +73,7 @@ source: Баю-баю/Телесик
 = She took out more pies. “This pie is for you, old man, and this one is for me!” And Telesyk again, “And for me?” They heard it. What was that?
 
 — Чи ти чуєш, діду, щось наче гукає? — Та то, — каже дід, — мабуть, так учувається. / Та знов баба: — Це тобі, дідусю, а це мені! — А мені? — каже з даху Телесик.
-= “Do you hear, old man, is something calling?” “You must be imagining it,” said the old man. And the old woman again, “This is for you, old man, and this is for me!” “And for me?” said Telesyk from the roof.
+= “Do you hear, old man? Something seems to be calling.” “You must be imagining it,” said the old man. And the old woman again, “This is for you, old man, and this is for me!” “And for me?” said Telesyk from the roof.
 
 — От же таки озивається! — говорить баба та зирк у вікно, аж на даху Телесик. / Вони тоді з хати та вхопили його, та внесли в хату, та такі раді!
 = “There it is, it does answer!” said the old woman. She glanced out of the window, and there on the roof was Telesyk. They ran out of the house, caught hold of him and carried him in, and how happy they were!

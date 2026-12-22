@@ -18,6 +18,11 @@ test('the routes that read the dictionary are counted', () => {
 		'/api/word/%D0%BA%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0',
 		'/api/search?q=kava',
 		'/api/gloss?w=kava',
+		'/api/words/match',
+		'/api/words/cards',
+		'/api/words/summary',
+		'/api/practice?points=bez-gen',
+		'/api/placement',
 		'/?q=kava'
 	]) {
 		assert.equal(counted(path), true, path);
@@ -34,7 +39,7 @@ test('other pages, files and the signed-in features are not', () => {
 		'/wordle',
 		'/api/report',
 		'/api/saved/kava',
-		'/api/words/summary',
+		'/api/words/missing',
 		'/favicon.svg'
 	]) {
 		assert.equal(counted(path), false, path);

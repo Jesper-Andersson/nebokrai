@@ -891,13 +891,14 @@ VESUM's help, but everything in it apart from `through` is the Wiktionary entry.
 | `404` | `/api/radio/now/…` for a station that is not in the list. |
 | `404` | `/api/texts/…` for a slug no story has. Body: `{ "error": "not_found", "slug": "…" }`. |
 | `400` | `/api/practice` with no `points`, or more than 20. Body: `{ "error": "bad_points", "max": 20 }`. |
-| `429` | `/api/search`, `/api/word/…` or `/api/gloss` asked too often. Body: `{ "error": "too_many" }`; see below. |
+| `429` | A dictionary endpoint asked too often. Body: `{ "error": "too_many" }`; see below. |
 | `500` | Anything unexpected. Body: `{ "error": "internal" }`, with SvelteKit's `status` and `message` beside it. |
 
 ### Too many requests
 
-The dictionary endpoints, the word pages (`/word/…`) and a search from the
-address (`/?q=…`) share one limit per client, counted per minute in each
+`/api/search`, `/api/word/…`, `/api/gloss`, `/api/words/match`,
+`/api/words/cards`, `/api/words/summary`, `/api/practice`, `/api/placement`,
+the word pages (`/word/…`) and a search from the address (`/?q=…`) share one limit per client, counted per minute in each
 Cloudflare data centre (`src/lib/server/crawler.ts`). Over it, the answer is
 `429` with `Retry-After: 60`: `{ "error": "too_many" }` from `/api/…`, one line
 of plain text from a page.
@@ -909,7 +910,8 @@ of plain text from a page.
 | Googlebot from Google's network, bingbot from Microsoft's | not counted | none |
 
 A cached answer counts too: the limit is checked before the cache is.
-The search page and the details page never come near it.
+The site's own pages do not come near it, but for the import of a long list full
+of words the dictionary lacks, which waits out the minute and goes on.
 
 ## Caching
 
@@ -986,7 +988,7 @@ them into named [lists](#lists).
 | `GET /api/coverage` | no | How often each common word is used, for the coverage figure on /learn. |
 | `GET /api/placement` | no | A new placement test: words to say yes or no to, and grammar sentences. |
 | `POST /api/placement` | no | Score the placement test's words. |
-| `DELETE /api/account` | yes | Delete the account and everything kept for it. `{ "ok": true }`. |
+| `DELETE /api/account` | yes | Delete the account and everything kept for it. Corrections it sent stay, without its id or the name given. `{ "ok": true }`. |
 
 "Signed in" means the request carries the `session` cookie. The browser sends
 it by itself to same-site requests; it is `HttpOnly`, so page scripts never

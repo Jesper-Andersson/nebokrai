@@ -124,6 +124,15 @@ export async function countWordAsks(db: SuggestionDb, word: string): Promise<num
 	return row?.n ?? 0;
 }
 
+/**
+ * Take a deleted account off the suggestions it sent: its id, and the name
+ * given for the credit. The correction itself stays, as anyone's who sent one
+ * signed out would.
+ */
+export async function forgetSender(db: SuggestionDb, userId: string): Promise<void> {
+	await db.run('UPDATE suggestions SET user_id = NULL, name = NULL WHERE user_id = ?', [userId]);
+}
+
 /** How many suggestions there are with each status. */
 export async function countSuggestions(db: SuggestionDb): Promise<Record<SuggestionStatus, number>> {
 	const rows = await db.all<{ status: string; n: number }>(

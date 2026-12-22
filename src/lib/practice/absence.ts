@@ -47,7 +47,7 @@ const missing = (frame: Missing['frame'], nouns: Record<string, string>): Missin
 export const MISSING: readonly Missing[] = [
 	...missing('have', {
 		брат: 'brother', сестра: 'sister', машина: 'car', квиток: 'ticket', ручка: 'pen', паспорт: 'passport',
-		телефон: 'phone', ключ: 'key', час: 'time', словник: 'dictionary', парасолька: 'umbrella', собака: 'dog'
+		велосипед: 'bicycle', ключ: 'key', час: 'time', словник: 'dictionary', парасолька: 'umbrella', собака: 'dog'
 	}),
 	...missing('here', {
 		вода: 'water', магазин: 'shop', аптека: 'chemist’s', лікар: 'doctor', банк: 'bank', туалет: 'toilet',
@@ -55,7 +55,7 @@ export const MISSING: readonly Missing[] = [
 	}),
 	...missing('home', {
 		хліб: 'bread', молоко: 'milk', кава: 'coffee', чай: 'tea', цукор: 'sugar', сир: 'cheese',
-		риба: 'fish', олія: 'oil', сіль: 'salt'
+		риба: 'fish', олія: 'cooking oil', сіль: 'salt'
 	})
 ];
 

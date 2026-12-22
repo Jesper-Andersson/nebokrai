@@ -22,7 +22,6 @@
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import type { LookupResult } from '#lib/search/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { TITLE_WORD } from '#lib/title-paths.ts';
 	import type { PageProps } from './$types';
 

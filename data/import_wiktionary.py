@@ -484,6 +484,51 @@ def add_own_meanings(db, path):
     return added, senses
 
 
+EXTRA_MEANINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra-meanings.tsv")
+
+
+def extra_meanings(path=EXTRA_MEANINGS):
+    """Meanings an entry lacks, written for Nebokrai: [(word, pos, meaning)]."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 3 or not all(cols):
+                raise ValueError(f"{path}:{n}: want word, pos and meaning, tab-separated")
+            rows.append(tuple(cols))
+    return rows
+
+
+def add_meanings(db, rows):
+    """Add each meaning after the last of the one entry with its word and part of speech.
+
+    зарядка had only its older meaning, morning exercise, and not a phone's
+    charger. first-meanings.tsv says which of them leads. A word with no such
+    entry, or several, is left alone, and so is a meaning the entry has.
+    Returns how many were added, and the words of the rows left alone.
+    """
+    added, unmatched = 0, []
+    for word, pos, gloss in rows:
+        entries = db.execute("SELECT id FROM entries WHERE word = ? AND pos = ?", (word, pos)).fetchall()
+        if len(entries) != 1 or db.execute("SELECT 1 FROM senses WHERE entry_id = ? AND gloss = ?",
+                                           (entries[0][0], gloss)).fetchone():
+            unmatched.append(word)
+            continue
+        eid = entries[0][0]
+        db.execute("INSERT INTO senses(entry_id, n, gloss, tags, examples)"
+                   " SELECT ?, coalesce(max(n), 0) + 1, ?, '[]', '[]' FROM senses WHERE entry_id = ?", (eid, gloss, eid))
+        said = re.sub(r"\([^)]*\)", " ", gloss.lower())
+        for key in sorted({w for w in ENGLISH_WORD.findall(said) if len(w) > 1}):
+            if not db.execute("SELECT 1 FROM search_keys WHERE entry_id = ? AND kind = 'english' AND key = ?",
+                              (eid, key)).fetchone():
+                db.execute("INSERT INTO search_keys(key, entry_id, kind) VALUES (?,?,'english')", (key, eid))
+        added += 1
+    return added, unmatched
+
+
 # own-meanings.tsv's checked column: empty until a person has read the row
 CHECKED = {"", "person"}
 # The entry tag on an own meaning no person has checked yet. It is not grammar:
@@ -1008,7 +1053,7 @@ def is_own_table(word, table):
     return any(bare(f.get("form", "")) == key for f in table)
 
 
-def form_index(db):
+def form_index(db, leading: "set | frozenset" = frozenset()):
     """Map every known spelling (dictionary word or inflected form) to its entries.
 
     A kept "form of" page owns a spelling only where no ordinary entry does.
@@ -1017,6 +1062,10 @@ def form_index(db):
     the noun ванна. Counts, example sentences and practice sentences for those
     spellings stay with the entries that had them before such pages were kept,
     and the pages get what is theirs alone: створена, більший.
+
+    Not so for the pages in `leading` (leading_entries), which are the word
+    itself: Wiktionary has вбити "to kill" as another spelling of убити, and
+    вбити "to hammer in" as the ordinary entry.
     """
     index = collections.defaultdict(set)
     marks = ",".join("?" * len(NOT_VOCABULARY))
@@ -1027,7 +1076,7 @@ def form_index(db):
     kept = {eid for (eid,) in db.execute(
         "SELECT e.id FROM entries e WHERE EXISTS (SELECT 1 FROM senses s WHERE s.entry_id = e.id)"
         " AND NOT EXISTS (SELECT 1 FROM senses s WHERE s.entry_id = e.id"
-        "  AND s.tags NOT LIKE '%\"form-of\"%' AND s.tags NOT LIKE '%\"alt-of\"%')")}
+        "  AND s.tags NOT LIKE '%\"form-of\"%' AND s.tags NOT LIKE '%\"alt-of\"%')")} - leading
     for key, owners in index.items():
         if owners & kept and owners - kept:
             index[key] = owners - kept
@@ -1108,13 +1157,14 @@ def rejoin_apostrophes(counts, keys, words, reference=None, corpus=None, rounds=
     return joined, kept
 
 
-def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4, unranked: "set | frozenset" = frozenset()):
+def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4, unranked: "set | frozenset" = frozenset(),
+                  rare: "dict | None" = None):
     """Rank entries by how often any of their forms occurs in the frequency list.
 
     The list counts spellings, not dictionary words, so each count is added to
     the entry the spelling belongs to. When several entries share a spelling,
     the entry whose dictionary form it is gets `lemma_weight` shares and the
-    others one each: "зараз" counts mostly for the adverb зараз ("now"), not
+    others less, by how much each is met on its own: "зараз" counts mostly for the adverb зараз ("now"), not
     for the noun зараза ("infection"), which merely has it as a plural form.
     A pronoun's own form never counts as another word's inflected form.
 
@@ -1129,6 +1179,9 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     without one nothing tells a Ukrainian word from a Russian one spelled the
     same: он ("yonder") came out as the 39th most common word, on the strength
     of Russian "он" (he), and пока and меньше stood among the first 1,500.
+
+    `rare` is rare_words(): entries whose own spelling is mostly another
+    word's, and how often each is really met.
     """
     lines = []
     for line in open(path, encoding="utf-8"):
@@ -1150,13 +1203,26 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     for key, eid in db.execute("SELECT key, entry_id FROM search_keys WHERE kind='word'"):
         lemmas[key].add(eid)
 
-    names, pronouns, lemma = set(), set(), {}
+    names, pronouns, lemma, times_met = set(), set(), {}, {}
     for eid, word, pos in db.execute("SELECT id, word, pos FROM entries"):
         lemma[eid] = plain(word)
+        if rare and (word, pos) in rare and eid not in unranked:
+            times_met[eid] = rare[word, pos] * corpus / 1e6
         if pos == "name":
             names.add(eid)
         elif pos == "pron":
             pronouns.add(eid)
+    # What the clean corpus says of each entry by itself: the spellings no other
+    # word has, and its dictionary form where no other word is headed by it.
+    # Entries of one spelling (голова́ twice) count as one word here.
+    evidence, seen = collections.Counter(), collections.Counter()
+    for key, count in (reference or {}).items():
+        owners = index.get(key, set()) - unranked
+        heads = {lemma[e] for e in owners if e in lemmas.get(key, ())}
+        for eid in owners:
+            seen[eid] += count
+            if len({lemma[e] for e in owners}) == 1 or heads == {lemma[eid]}:
+                evidence[eid] += count
     totals = collections.Counter()
     matched = capped = moved = 0
     for key, count in lines:
@@ -1176,7 +1242,20 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
         # keep only their own forms (own_rows), so every pronoun owner has it.
         if owners & pronouns:
             owners = {e for e in owners if e in pronouns or e in lemmas.get(key, ())}
+        # стала is стати's "became", not the noun for a constant (rare-words.tsv)
+        owners = (owners - times_met.keys()) or owners
         weights = {eid: lemma_weight if eid in lemmas.get(key, ()) else 1 for eid in owners}
+        # An inflected form goes mostly to the word that is clearly in use: буду
+        # is бути's, for бути has hundreds of sentences of its own and буда
+        # (doghouse) hardly one. At an equal share each буда came out 243rd,
+        # кіл (stake) 460th on the coattails of коли, and хтіти 61st on хотіти's.
+        # The power softens it for a word whose forms are nearly all another's
+        # too, as зрозумілий beside зрозуміти: by the plain ratio such words
+        # sank too far. Of the powers tried, 0.7 came nearest to a corpus tagged
+        # by hand (Ukrainian-IU) without bringing the odd words back.
+        if reference and len(owners) > 1:
+            most = max(evidence[e] for e in owners)
+            weights = {eid: w if w == lemma_weight else ((evidence[eid] + 1) / (most + 1)) ** 0.7 for eid, w in weights.items()}
         # The list is lower case, so a name's inflected form tells nothing
         # when it is also the form of another word: мене is я's, not the
         # vocative of Мен (Maine), which had come out 131st. A name keeps its
@@ -1191,6 +1270,16 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
         share = count / sum(weights.values())
         for eid, w in weights.items():
             totals[eid] += share * w
+    # The same limit for a word as for a spelling. Russian который, которая and
+    # которую each kept to theirs, and together made которий 796th.
+    overrun = 0
+    if reference:
+        for eid, count in totals.items():
+            limit = max_ratio * (seen[eid] + 1) / ref_total * corpus
+            if count > limit:
+                totals[eid], overrun = limit, overrun + 1
+    for eid, count in times_met.items():
+        totals[eid] = count  # not update(), which adds in a Counter
     ranked = sorted(totals.items(), key=lambda kv: -kv[1])
     db.executemany("UPDATE entries SET freq=?, freq_rank=? WHERE id=?",
                    [(round(c * 1e6 / corpus, 3), rank, eid)
@@ -1198,6 +1287,7 @@ def add_frequency(db, index, path, reference=None, max_ratio=20, lemma_weight=4,
     return dict(freq_entries_ranked=len(ranked),
                 freq_corpus_coverage=round(matched / corpus, 3),
                 freq_spellings_capped=capped,
+                freq_words_capped=overrun,
                 freq_apostrophe_spellings=sum(1 for c in joined.values() if c >= 0.5),
                 freq_name_forms_left_to_words=moved)
 
@@ -1238,6 +1328,9 @@ def starts_sentence(text, at):
     return not before or before[-1] in ".!?…"
 
 
+NAMES_A_WORD = re.compile(r"[a-z -]+ of [\u0400-\u04ff\u0301]")
+
+
 def sentence_readings(db, index):
     """Return a function that says which entries a word of a Tatoeba sentence
     shows, given the word as written and the sentence's English translation.
@@ -1275,7 +1368,10 @@ def sentence_readings(db, index):
     for eid, n, gloss, pos in db.execute(
             "SELECT s.entry_id, s.n, s.gloss, e.pos FROM senses s JOIN entries e ON e.id = s.entry_id"
             " WHERE e.pos <> 'intj'"):
-        words = english_words(gloss, prepositions=pos == "prep")
+        # A pointer page's meaning stands in the quotation marks: "alternative form
+        # of уби́ти (“to kill”)" is shown by "kill" and not by "alternative".
+        pointed = re.findall(r"“([^”]*)”", gloss) if NAMES_A_WORD.match(gloss) else None
+        words = english_words(" ".join(pointed) if pointed else gloss, prepositions=pos == "prep")
         every[eid] |= words
         if n == 1:
             first[eid] = words
@@ -1405,11 +1501,32 @@ def gloss_corrections(path=GLOSS_CORRECTIONS):
     return fixes
 
 
+RARE_WORDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rare-words.tsv")
+
+
+def rare_words(path=RARE_WORDS):
+    """Words ranked too high by another word's spelling: (word, pos) -> times met in a million words."""
+    rows = {}
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 4 or not all(cols):
+                raise ValueError(f"{path}:{n}: want word, pos, times and source, tab-separated")
+            rows[cols[0], cols[1]] = float(cols[2])
+    return rows
+
+
 FIRST_ENTRIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "first-entries.tsv")
 
 
 def first_entries(path=FIRST_ENTRIES):
-    """Which entry of a spelling comes first, chosen by hand: [(word, pos, start of a meaning)]."""
+    """Which entry of a spelling comes first, chosen by hand: [(word, pos, start of a meaning)].
+
+    first-meanings.tsv has the same columns, for the meanings within an entry.
+    """
     rows = []
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
@@ -1421,6 +1538,18 @@ def first_entries(path=FIRST_ENTRIES):
                 raise ValueError(f"{path}:{n}: want word, pos, meaning and source, tab-separated")
             rows.append(tuple(cols[:3]))
     return rows
+
+
+def leading_entries(db, rows):
+    """The ids of the entries first-entries.tsv names, ranked or not, where a row names one alone."""
+    ids = set()
+    for word, pos, meaning in rows:
+        named = {eid for (eid,) in db.execute(
+            "SELECT e.id FROM entries e JOIN senses s ON s.entry_id = e.id"
+            " WHERE e.word = ? AND e.pos = ? AND substr(s.gloss, 1, ?) = ?", (word, pos, len(meaning), meaning))}
+        if len(named) == 1:
+            ids |= named
+    return ids
 
 
 def put_first(db, rows):
@@ -1457,6 +1586,54 @@ def put_first(db, rows):
         db.executemany("UPDATE entries SET freq = ?, freq_rank = ? WHERE id = ?",
                        [(freq, rank, eid) for eid, (_, freq, rank) in zip(order, ranked)])
     return placed, unmatched
+
+
+FIRST_MEANINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "first-meanings.tsv")
+# A meaning out of use goes below the living ones. "historical" marks the thing as past as often as the
+# meaning (рейх, остарбайтер), so it gives way only to a meaning without any of the tags after it.
+OLD_TAGS = {"obsolete", "archaic"}
+ODD_TAGS = {"derogatory", "offensive", "ironic", "figuratively", "rare", "dated", "colloquial", "dialectal", "slang",
+            "broadly", "humorous"}
+
+
+def order_meanings(db, rows):
+    """Put each entry's everyday meaning first: rows of (word, pos, start of a meaning) from first-meanings.tsv.
+
+    Meanings out of use go below the living ones in every entry (OLD_TAGS);
+    then the meaning a row names goes to the top. The rest keep Wiktionary's order, and
+    the synonyms and antonyms of a meaning follow it. A row that names no
+    meaning, or meanings of several entries, changes nothing.
+    Returns how many entries changed, and the words of the rows that named none.
+    """
+    senses = collections.defaultdict(list)
+    for eid, sid, n, gloss, tags in db.execute("SELECT entry_id, id, n, gloss, tags FROM senses ORDER BY entry_id, n"):
+        tags = set(json.loads(tags))
+        senses[eid].append((sid, n, gloss, 2 if OLD_TAGS & tags else 1 if "historical" in tags else 0,
+                            bool(ODD_TAGS & tags)))
+    top, unmatched = {}, []
+    for word, pos, meaning in rows:
+        entries = [eid for (eid,) in db.execute("SELECT id FROM entries WHERE word = ? AND pos = ?", (word, pos))]
+        # The whole meaning before the start of one, as in put_first
+        named = ([(eid, s[0]) for eid in entries for s in senses[eid] if s[2] == meaning]
+                 or [(eid, s[0]) for eid in entries for s in senses[eid] if s[2].startswith(meaning)])
+        if len({eid for eid, _ in named}) != 1:
+            unmatched.append(word)
+            continue
+        top[named[0][0]] = named[0][1]
+    moved = 0
+    for eid, own in senses.items():
+        # With no plain meaning to lead, a historical one keeps its place
+        plain_one = any(not age and not odd for _, _, _, age, odd in own)
+        order = sorted(own, key=lambda s: (s[0] != top.get(eid), s[3] if plain_one or s[3] == 2 else 0))
+        if order == own:
+            continue
+        moved += 1
+        place = {old: new for new, (_, old, *_) in enumerate(order, 1)}
+        db.executemany("UPDATE senses SET n = ? WHERE id = ?", [(place[n], sid) for sid, n, *_ in own])
+        links = db.execute("SELECT id, sense_n FROM relations WHERE entry_id = ? AND sense_n IS NOT NULL",
+                           (eid,)).fetchall()
+        db.executemany("UPDATE relations SET sense_n = ? WHERE id = ?", [(place[n], rid) for rid, n in links])
+    return moved, unmatched
 
 
 CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tatoeba-corrections.tsv")
@@ -2458,12 +2635,15 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
     stats["kept_linked_back"] = link_kept_pages(db, kept_links)
     stats["head_keys"] = add_head_keys(db)
     stats.update(finish_relations(db))
+    stats["extra_meanings_added"], stats["extra_meanings_unmatched"] = add_meanings(db, extra_meanings())
+    stats["senses"] += stats["extra_meanings_added"]
+    stats["meanings_reordered"], stats["first_meanings_unmatched"] = order_meanings(db, first_entries(FIRST_MEANINGS))
     if freq or tatoeba:
-        index = form_index(db)
+        index = form_index(db, leading_entries(db, first_entries()))
         if freq:
             reference = ukrainian_counts(tatoeba) if tatoeba else None
             thin = {eid for (eid,) in db.execute("SELECT id FROM entries WHERE source IN (?, ?)", THIN_SOURCES)}
-            stats.update(add_frequency(db, index, freq, reference, unranked=thin))
+            stats.update(add_frequency(db, index, freq, reference, unranked=thin, rare=rare_words()))
             stats["first_entries_placed"], stats["first_entries_unmatched"] = put_first(db, first_entries())
         if tatoeba:
             pairs = tatoeba_pairs(tatoeba)

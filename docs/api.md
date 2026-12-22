@@ -420,7 +420,7 @@ Each item of `relations` is one other word:
 | `tags` | Remarks on the other word: its usage (`colloquial`, `rare`, `dialectal`) or its grammar (`feminine`, `perfective`). Usually empty. |
 | `has_entry` | `true` when the dictionary has that word. Link to it with `wordPath(word)`; show the rest as plain text. |
 
-They come in Wiktionary's order, a meaning's words before the entry's. A
+They come in Wiktionary's order within a meaning, a meaning's words before the entry's. A
 synonym or an antonym also appears on the other word's side: великий names
 малий, so малий names великий, with `sense_n` `null` when Wiktionary did not
 say so itself. The page shows synonyms and antonyms under their meaning and

@@ -1,0 +1,51 @@
+# Words that owe their place among the common ones to a spelling that is really another word, and
+# how often they are really met. The frequency list counts spellings: том is there for the name
+# Tom, стала and став for стати (became), ему for the Russian "to him". Applied whenever nebokrai.db
+# is built (import_wiktionary.py, add_frequency()).
+#
+# One line per word, four columns separated by tabs:
+#   word      the spelling as the entry has it, without stress marks (По the river, not по)
+#   pos       the part of speech of the entry
+#   times     how many times in a million words it is met, about
+#   source    what the choice rests on, and when
+#
+# A spelling the word shares with another goes wholly to the other. "UD" is how often the word itself
+# is met in the 130,000 hand-tagged words of the UD Ukrainian-IU corpus, where one time is about 8 in
+# a million; the figures are estimates by hand from that, not counts. All words among the first 1,500
+# were read on 2026-12-22. Lines starting with # are comments.
+том	noun	10	the name Tom; UD 4 volumes, 2026-12-22
+ему	noun	0.1	Russian ему "to him", not the emu; UD 0, 2026-12-22
+потому	adv	0.1	Russian потому "because"; UD 0, 2026-12-22
+боб	noun	2	the name Bob; UD 0, 2026-12-22
+м'яти	verb	1	Russian мне "to me"; UD 0, 2026-12-22
+стала	noun	0.5	стала "became"; UD 0, 2026-12-22
+став	noun	8	став "became"; UD 1 pond, 2026-12-22
+жила	noun	3	жила "lived"; UD 1 sinew, 2026-12-22
+рота	noun	15	рот "mouth"; UD 1 company, 2026-12-22
+люк	noun	10	the name Luke; UD 3, 2026-12-22
+мак	noun	5	the name Mac; UD 1, 2026-12-22
+майка	noun	5	the name Mike (Майка "Mike's"); UD 1, 2026-12-22
+стать	noun	10	Russian стать "to become"; UD 2, 2026-12-22
+душ	noun	25	душа "soul" (душ "of souls", душу); UD 0, 2026-12-22
+ту	adv	1	та "that" (ту "that" as an object); UD 0, 2026-12-22
+к	prep	3	Russian к "to"; UD 1, 2026-12-22
+с.	noun	10	Russian с "with"; UD 6 for both abbreviations, 2026-12-22
+его	noun	0.5	Russian его "his"; UD 0, 2026-12-22
+мара	noun	3	a name; UD 0 as a noun, 2026-12-22
+видіти	verb	3	Russian видите, видим "see"; UD 0, 2026-12-22
+год	noun	1	Russian год "year"; UD has it only as "hour" cut short, 2026-12-22
+кофе	noun	1	Russian кофе "coffee"; UD 0, 2026-12-22
+дальше	adv	5	Russian дальше "further"; UD 0, 2026-12-22
+готовити	verb	1	Russian готов, готовить; UD 0, 2026-12-22
+найти	verb	3	Russian найти "to find"; UD 2, 2026-12-22
+ум	noun	10	Russian ум "mind"; UD 0, 2026-12-22
+померла	noun	3	померла "died"; UD 0, 2026-12-22
+Того	name	0.5	того "of that", not the country, 2026-12-22
+По	name	0.5	по the preposition, not the river, 2026-12-22
+Об	name	0.5	об the preposition, not the river, 2026-12-22
+Ха	name	0.5	ха "ha", not Kharkiv, 2026-12-22
+Вікно	name	0.5	вікно "window", not the town, 2026-12-22
+Влада	name	1	влада "power", not the given name, 2026-12-22
+україна	noun	0.5	Україна the country; the noun "region" is dated, 2026-12-22
+дальший	adj	3	Russian дальше "further"; UD 0, 2026-12-22
+біб	noun	3	the name Bob (Боба, Бобом); UD 0, 2026-12-22

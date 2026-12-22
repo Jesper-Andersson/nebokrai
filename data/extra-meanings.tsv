@@ -1,0 +1,19 @@
+# Meanings that a word's entry lacks, written for Nebokrai: зарядка was only morning exercise, not a
+# phone's charger. For a word with no entry at all, use own-meanings.tsv. Applied whenever nebokrai.db is
+# built (import_wiktionary.py, add_meanings()), after the entry's other meanings; first-meanings.tsv can
+# put one first. Once the entry has the same text, the row is skipped and can go.
+#
+# One line per meaning, three columns separated by tabs:
+#   word      the spelling without stress marks
+#   pos       its part of speech (noun, verb, adj, ...)
+#   meaning   the English
+#
+# No native speaker has read these. Lines starting with # are comments.
+зарядка	noun	charger (for a phone or other device)
+зарядка	noun	charging (of a battery)
+мишка	noun	computer mouse
+заряджання	noun	charging (of a battery, a phone)
+зумер	noun	zoomer (a member of Generation Z)
+щеплення	noun	vaccination, inoculation jab
+переживати	verb	to worry, to be anxious (about someone: за + accusative)
+носити	verb	to wear (clothes, glasses)

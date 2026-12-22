@@ -1,5 +1,5 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
-     again whenever users.ts (accounts and comments), oauth.ts, reports.ts, missing-words.ts, stats.ts, the browser extension (extension/) or the report endpoint
+     again whenever users.ts (accounts and comments), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/) or the report endpoint
      changes what is kept, or a page starts loading something from another
      site. It was a section of the About page until 2026-11-13. -->
 <script lang="ts">
@@ -43,6 +43,16 @@
 			вкажете, і видаляємо, щойно повідомлення закрито.
 		</p>
 
+		<h2>Виправлення</h2>
+		<p>
+			Виправлення чи нове слово, яке ви пропонуєте, зберігається разом зі словом, якого воно
+			стосується, вашим поясненням, мовою, якою ви користуєтеся сайтом, позначкою, що ви носій мови, та
+			ім’ям, якщо ви їх додасте. Якщо ви ввійшли, ми також зберігаємо, з якого облікового запису його
+			надіслано. Коли ви видаляєте обліковий запис, виправлення залишається, але без вашого імені й без
+			зв’язку з цим обліковим записом. Якщо виправлення вже внесено до словника й підписано вашим
+			ім’ям, підпис залишається; щоб прибрати його, напишіть на <a href="mailto:{EMAIL}">{EMAIL}</a>.
+		</p>
+
 		<h2>Коментарі</h2>
 		<p>
 			Коментар під сторінкою граматики видно всім, щойно ви його надіслали. Ми зберігаємо лише його
@@ -71,7 +81,7 @@
 			Щоб відрізнити людей від програм, які відкривають сторінки тисячами, сторінка надсилає ще
 			один сигнал для підрахунку, щойно на ній хтось є: після першого клацання, дотику, натискання
 			клавіші чи гортання або після десяти секунд на екрані. Друга сторінка під час того самого
-			відвідування враховується одразу. Сигнал каже лише, що на цій сторінці сталося щось із
+			відвідування враховується одразу. Сигнал повідомляє лише, що на цій сторінці сталося щось із
 			переліченого, а не що саме і не що ви робили. Слова пошукових запитів ми зберігаємо лише з
 			таких відвідувань.
 		</p>
@@ -120,7 +130,7 @@
 			слово тут. Налаштування розширення зберігає ваш браузер.
 		</p>
 		<p>
-			Отримане розширення використовує лише для того, щоб показувати й зберігати слова, про які ви
+			Отримані дані розширення використовує лише для того, щоб показувати й зберігати слова, про які ви
 			питаєте. Ми нічого не продаємо, не передаємо іншим і не використовуємо для реклами.
 			Використання ваших даних відповідає правилам Chrome Web Store щодо даних користувачів, зокрема
 			вимогам про обмежене використання.
@@ -153,6 +163,16 @@
 			language and keyboard settings and your browser’s name and version, so that we can find the
 			problem. Your email address is stored only if you give it, and is deleted once the report is
 			closed.
+		</p>
+
+		<h2>Corrections</h2>
+		<p>
+			A correction or a new word you suggest is stored with the word it is about, your explanation,
+			the language you use the site in and, if you give them, your name and that you are a native
+			speaker. If you are signed in, we also keep which account sent it. When you delete your account,
+			the correction stays, but without its link to the account and without your name. If it has already
+			been added to the dictionary with your name as the credit, the credit stays; to have it removed,
+			write to <a href="mailto:{EMAIL}">{EMAIL}</a>.
 		</p>
 
 		<h2>Comments</h2>

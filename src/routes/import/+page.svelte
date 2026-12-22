@@ -141,11 +141,20 @@
 		[...new Set(item.words.flatMap((w) => matches[w]?.suggestions ?? []))].filter((w) => !w.startsWith('-')).slice(0, 3);
 
 	async function post<T>(url: string, body: unknown): Promise<T> {
-		const res = await fetch(url, {
+		const ask = () => fetch(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify(body)
 		});
+		let res = await ask();
+		// A long list full of words the dictionary lacks takes more requests than
+		// a minute allows (src/lib/server/crawler.ts): wait as long as the answer
+		// says and go on, rather than fail an import half way.
+		for (let waits = 0; res.status === 429 && waits < 3; waits += 1) {
+			const seconds = Number(res.headers.get('retry-after')) || 60;
+			await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+			res = await ask();
+		}
 		if (!res.ok) throw new Error(String(res.status));
 		return res.json();
 	}

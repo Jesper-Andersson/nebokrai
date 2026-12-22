@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-22-stress-practice',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Practise where the stress falls', uk: 'Тренуйте наголос у словах' },
+		body: {
+			en: 'See a word without its mark, tap the vowel you would stress, and check. Your own flashcard words come first, with nouns whose stress moves, like рука́ and ру́ки.',
+			uk: 'Прочитайте слово без знака наголосу, натисніть наголошену голосну й перевірте себе. Вам трапляться слова з ваших карток та іменники з рухомим наголосом, як-от рука́ й ру́ки.'
+		},
+		href: '/stress'
+	},
+	{
 		id: '2026-12-21-first-phrases',
 		date: '2026-12-21',
 		kind: 'new',

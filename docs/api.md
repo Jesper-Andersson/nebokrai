@@ -556,7 +556,7 @@ presses a key or scrolls there, or it has been in view for 10 seconds
 (`engaged`, at most once a page); and after a search whose answer was on
 screen for 1.5 seconds or one of whose results was opened, once it is known
 whether the visit was engaged (below); and when a round of the alphabet
-trainer or of grammar practice ends, or a flashcard session runs out of cards
+trainer, of grammar practice or of the stress practice ends, or a flashcard session runs out of cards
 (`finished`).
 
 A later page of a visit is engaged at once, and says so with its view
@@ -583,7 +583,7 @@ says it was not a reload). The browser keeps nothing to tell a visit by.
 | `engaged` | `view`: `true` for a later page of a visit, counted as an engaged view as well; left out, a plain view. `search`: `true` when the visit was engaged by the time the search was sent. A search looked at before that waits in the page until the visit is engaged (sent `true`) or the page is hidden or closed (sent `false`), and is sent once either way. Only an engaged search keeps its words and adds to the engaged searches; left out, it is `false`. |
 | `referrer` | `engaged`, and `view` with `engaged`: the host name of the site the visit came from (`document.referrer`'s host on the visit's first page, never the rest of that address), or `""` when there was none. Left out when the page cannot know it: a page loaded in full from another of the site's pages. A leading `www.` is dropped; this site's own name counts as `(direct)`. Anything that is not a lower-case host name with a dot, of at most 100 characters, is not counted. On a plain `view` it is ignored. |
 | `noMeaning` | `engaged`, and `view` with `engaged`: `true` on a word's page that shows a word with forms and no meaning (one only VESUM knows). Counted per path, so that the words people open most get a meaning first; other paths are ignored. |
-| `what` | `finished`: `alphabet`, `practice` or `review`. Anything else is not counted. |
+| `what` | `finished`: `alphabet`, `practice`, `review` or `stress`. Anything else is not counted. |
 
 What is kept, all of it as counts per day (Kyiv's date) with nothing that
 says who:

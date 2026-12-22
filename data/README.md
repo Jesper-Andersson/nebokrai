@@ -991,6 +991,16 @@ It needs ffmpeg and no database, and stops if a file has another author or
 licence, since the page credits them all in one line. The mp3 files and the
 module are generated and committed: change the script, not them.
 
+## Accepted stresses for the stress practice
+
+The database keeps one stress for a word, the first Wiktionary gives.
+`accepted_stresses.py` reads the same extract for the words that have two
+(по́милка and поми́лка: 1,382, five of them added by hand) and the spellings that are several words stressed
+apart (за́мок, замо́к: 249), and writes them to `src/lib/stress/accepted.json`,
+which is committed. Run it again after a rebuild from a new extract:
+
+    python3 data/accepted_stresses.py data/raw/uk.jsonl src/lib/stress/accepted.json
+
 ## Finding missing words
 
 Two scripts say which words ordinary Ukrainian text uses that the dictionary

@@ -363,6 +363,8 @@ const en = {
 		tile: {
 			phrases: 'First phrases',
 			phrasesNote: (n: number) => `${n} phrases to hear and say`,
+			stress: 'Word stress',
+			stressNote: 'Tap the stressed vowel',
 			alphabet: 'Alphabet (Cyrillic)',
 			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
 			common: 'Common vocabulary',
@@ -1060,6 +1062,30 @@ const en = {
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
+	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
+	stress: {
+		lead: 'Ukrainian is written without stress marks, and the stress can fall on any syllable. See a word, tap the vowel you would stress, and find out if you were right.',
+		start: 'Practise ten words',
+		sound: 'Play the recording after an answer',
+		know: 'Good to know',
+		knowMoves: 'In many nouns the stress moves to another syllable in some forms: hand, hands.',
+		knowStays: 'In others it stays where it was: car, cars.',
+		knowMeaning: 'Now and then it is all that tells two words apart: a castle, a lock.',
+		kept: 'New words come from your flashcards first, then from the common ones. What you miss comes back first next time; that is remembered in this browser only.',
+		ask: 'Tap the stressed vowel',
+		/** The name of a vowel's button, for a screen reader: "у, vowel 1 of 2" */
+		vowel: (letter: string, n: number, total: number) => `${letter}, vowel ${n} of ${total}`,
+		/** Under the meaning, before the dictionary form: "plural of рука́" */
+		formOf: { plural: 'plural of', accusative: 'accusative of' },
+		/** After an answer, before "рука́ → ру́ки" */
+		moves: 'The stress moves:',
+		stays: 'The stress stays:',
+		/** After an answer, before the word written both ways */
+		both: 'Both are accepted:',
+		keys: (vowels: number) => `Keys 1 to ${vowels} choose a vowel; Enter goes on.`,
+		/** At the end of a round: to the page's start */
+		back: 'Finish'
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; its tile is coloured in once you know it.',
@@ -1594,7 +1620,7 @@ const en = {
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
-		phrases: 'First phrases',
+		phrases: 'First phrases', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar points'
 	},
@@ -1703,6 +1729,7 @@ const en = {
 		review: 'Flashcards for your saved words and the commonest Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
+		stress: 'Practise Ukrainian word stress: see a word without its mark, tap the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
 		updates: 'What is new on Nebokrai: the features added and the things changed, by date, newest first, each with a link to where it can be seen.',
@@ -2228,6 +2255,8 @@ const uk: Messages = {
 		tile: {
 			phrases: 'Перші фрази',
 			phrasesNote: (n) => `${counted(n, 'фраза', 'фрази', 'фраз')}, щоб слухати й повторювати`,
+			stress: 'Наголос у словах',
+			stressNote: 'Знайдіть наголошену голосну',
 			alphabet: 'Абетка (кирилиця)',
 			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
 			common: 'Найуживаніші слова',
@@ -2844,6 +2873,24 @@ const uk: Messages = {
 		remind: 'Потренуйте перші фрази ще раз',
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} для повторення`
 	},
+	stress: {
+		lead: 'В українських текстах наголос зазвичай не позначають, а падати він може на будь-який склад. Прочитайте слово, натисніть голосну, яку б ви наголосили, і перевірте себе.',
+		start: 'Тренувати десять слів',
+		sound: 'Відтворювати запис після відповіді',
+		know: 'Варто знати',
+		knowMoves: 'Багато іменників мають рухомий наголос: у деяких формах він переходить на інший склад.',
+		knowStays: 'В інших він лишається на місці.',
+		knowMeaning: 'Іноді два слова різняться лише наголосом: за́мок стоїть на горі, а замо́к висить на дверях.',
+		kept: 'Нові слова спершу беруться з ваших карток, потім із найуживаніших. Те, у чому ви помилилися, наступного разу буде на початку; ваші відповіді зберігаються лише в цьому браузері.',
+		ask: 'Натисніть наголошену голосну',
+		vowel: (letter, n, total) => `${letter}, голосна ${n} з ${total}`,
+		formOf: { plural: 'множина слова', accusative: 'знахідний відмінок слова' },
+		moves: 'Наголос переходить:',
+		stays: 'Наголос лишається:',
+		both: 'Правильні обидва варіанти:',
+		keys: (vowels) => `Клавіші 1–${vowels} обирають голосну; Enter веде далі.`,
+		back: 'Завершити'
+	},
 	alphabet: {
 		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
 		onward: 'Уже знаєте літери?',
@@ -3296,7 +3343,7 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
-		phrases: 'Перші фрази',
+		phrases: 'Перші фрази', stress: 'Наголос у словах',
 		'grammar/points': 'Граматичні теми'
 	},
 	read: {
@@ -3378,6 +3425,7 @@ const uk: Messages = {
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
+		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
 		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',

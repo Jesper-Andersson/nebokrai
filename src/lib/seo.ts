@@ -67,7 +67,7 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 /** The pages for everyone, apart from the words. /saved and /report are left out on purpose. */
 const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/resources', '/support', '/about', '/sources', '/privacy',
-	'/words', '/updates', '/placement',
+	'/words', '/updates', '/placement', '/stress',
 	// The first phrases, a page for each group
 	...GROUP_IDS.map(groupPath),
 	// The grammar points, a page each (practice/intros.ts)

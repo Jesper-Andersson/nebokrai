@@ -1,5 +1,5 @@
 <!-- The pages for looking things up, at the foot of /learn: the first
-     phrases, the alphabet, the common words, the grammar words and the stories, each a row with its
+     phrases, the alphabet, the stress practice, the common words, the grammar words and the stories, each a row with its
      mark, its name and what it holds, two to a line (user's pick in Figma,
      2026-11-18). The grammar points have a part of the page of their own
      above, so they are not here. The alphabet's mark is three letters. -->
@@ -50,6 +50,16 @@
 				<span class="text">
 					<b>{m.learn.tile.alphabet}</b>
 					<span class="note">{ready ? m.learn.tile.letters(lettersKnown, letters) : ''}</span>
+				</span>
+				<Icon name="arrow-right" size={16} />
+			</a>
+		</li>
+		<li>
+			<a class="tile" data-kind="alphabet" href="/stress">
+				<span class="mark letters" lang="uk" aria-hidden="true">а́ о́</span>
+				<span class="text">
+					<b>{m.learn.tile.stress}</b>
+					<span class="note">{m.learn.tile.stressNote}</span>
 				</span>
 				<Icon name="arrow-right" size={16} />
 			</a>

@@ -734,11 +734,13 @@ how many times it was reported. A page id that is not a grammar point gets
   "page": "genitive-after-bez",
   "body": "Чому без хліба, а не без хліб?",
   "name": "optional, at most 40 characters",
+  "agreed": true,
   "turnstile": "<token of the form's bot check>"
 }
 ```
 
-`body` is at most 1,000 characters. Control characters and the marks that
+`agreed` says that the writer ticked the box under the comment rules, and must
+be `true`. `body` is at most 1,000 characters. Control characters and the marks that
 reorder text are removed from both texts, and more than one blank line in a
 row is closed up. A visitor who is not signed in needs `turnstile`, as on
 `/api/report`; a signed-in one does not, and the account is not stored with
@@ -750,6 +752,7 @@ Response `200`: `{ "ok": true, "comment": { "id": 8, "name": null, "body": "…"
 | Status | Body | When |
 |---|---|---|
 | `400` | `{ "error": "missing_body" }` | `body` is empty. |
+| `400` | `{ "error": "rules_not_agreed" }` | `agreed` is not `true`. |
 | `403` | `{ "error": "bot_check" }` | Not signed in, and no token Cloudflare accepts. |
 | `404` | `{ "error": "not_found" }` | `page` is not a grammar point. |
 | `413` | `{ "error": "too_large" }` | `body` or `name` is over its limit, or the request is over 8 KB. |
@@ -763,7 +766,7 @@ the first report also reaches the keeper as a "Report an issue" report.
 Response `200`: `{ "ok": true }`. A comment that does not exist or is hidden
 gets `404 not_found`; more than 20 reports in ten minutes from one address get
 `429 too_many`. The page remembers in the browser which comments it reported,
-so the same reader is not counted twice from one browser.
+so the same reader is not counted twice from one browser, and hides them there.
 
 ### `POST /api/comments/<id>`
 

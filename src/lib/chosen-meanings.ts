@@ -3,7 +3,7 @@
 // "than". A word saved from there is saved with this meaning (meaning.ts).
 //
 // Chosen by hand from the sentences, 2026-12-22: every word of the topics, the
-// poems, the /in-ukrainian pages and the stories that the dictionary has more
+// poems, the modern texts, the /in-ukrainian pages and the stories that the dictionary has more
 // than one entry for was looked at. A story's prepositions, conjunctions and
 // particles are left as they are, and so are words whose right entry says less
 // than the wrong one ("synonym of знадоби́тися"). A new text is looked at the
@@ -43,6 +43,27 @@ export const POEM_MEANINGS: Chosen = {
 	геть: 'intj|геть|get out!, get lost!, go away!',
 	заки: 'conj|за́ки|until, before',
 	вбирати: DRESS_UP
+};
+
+/**
+ * The words of all the modern texts: none has one meaning in one text and
+ * another in the next. танути, стати and поїхати have one entry each, and are
+ * here because тане, став and поїхали opened on Таня, a pond and "Let's go!".
+ */
+export const MODERN_MEANINGS: Chosen = {
+	звичайно: 'intj|звича́йно|of course, certainly',
+	захід: 'noun|за́хід|sunset',
+	капець: 'noun|капе́ць|the end, game over (bad, crazy or unmanageable situation)',
+	керівництво: 'noun|керівни́цтво|authorities, government',
+	лікарняний: 'noun|лікарня́ний|sick day',
+	любов: 'noun|любо́в|love (strong affection)',
+	поїхати: 'verb|пої́хати|to go (by vehicle), to drive, to ride',
+	прекрасно: 'adj|прекра́сно|great, wonderful',
+	проводити: TO_SPEND,
+	стати: 'verb|ста́ти|to become',
+	танути: 'verb|та́нути|to thaw, to melt',
+	термін: 'noun|те́рмін|term, date, time',
+	цікаво: INTERESTING
 };
 
 export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {

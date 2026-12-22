@@ -96,7 +96,7 @@ test('stage boundaries: one word or one lesson short is the stage before', () =>
 	const next = pathOf(around).next;
 	assert.equal(next?.stage, 'conversations');
 	assert.deepEqual([next?.criterion.key, next?.criterion.have, next?.criterion.need], ['common-1000', 250, 400]);
-	assert.equal(next?.criterion.href, '/review?deck=common-1000');
+	assert.equal(next?.criterion.href, '/review?deck=common-1000&start');
 });
 
 test('an input left out drops its criteria, and every stage can still be reached', () => {
@@ -191,7 +191,7 @@ test('deck counts take known words as the vocabulary card does', () => {
 	const card = (word: string, stability: number): ReviewCard =>
 		({ ...newCard(word, NOW - DAY), state: REVIEW, stability, difficulty: 5, reps: 5, last_review: NOW, due: NOW + DAY });
 	const cards = new Map([card('не', 30), card('я', 3)].map((c) => [c.word, c]));
-	assert.deepEqual(deckCounts(cards, new Map([['common-500', ['не', 'я', 'ти']]]), NOW), { 'common-500': deck(1, 3) });
+	assert.deepEqual(deckCounts(cards, new Map([['common-500', ['не', 'я', 'ти']]]), NOW), { 'common-500': { known: 1, learning: 1, total: 3 } });
 	assert.equal(pathCoverage(0.5, 0.8), 0.8);
 	assert.equal(pathCoverage(0.9), 0.9);
 });

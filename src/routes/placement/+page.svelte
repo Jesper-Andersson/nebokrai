@@ -8,6 +8,11 @@
      by the server as soon as they are done; a result too unreliable to use
      ends the test there and changes nothing.
 
+     Every answer is kept in this browser as it is given (placement-kept.ts).
+     Coming back after a reload, Stop or a closed tab, the start screen offers
+     to go on, and a score that could not be fetched is asked for again without
+     asking the learner anything twice.
+
      The result is the placement record (review/progress.ts): where new
      common words start, and the lessons placed out. Nothing else is written:
      no card, no review, no day counted. Undo takes the result back, and the
@@ -16,6 +21,7 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PracticeGap from '#lib/PracticeGap.svelte';
@@ -23,12 +29,13 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { stateOf as letterState } from '#lib/alphabet/drill.ts';
 	import { APOSTROPHE, LETTERS } from '#lib/alphabet/letters.ts';
+	import { Refused, askJson, posting } from '#lib/ask.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { sizeText } from '#lib/learn/path-text.ts';
 	import { STAGE_IDS, grammarHolds, learnerInput, pathOf, workingStage } from '#lib/path.ts';
-	import { grammarPlace, knowsNoneSoFar, placeLessons, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
-	import { LESSONS } from '#lib/practice/lessons.ts';
+	import { grammarPlace, knowsNoneSoFar, nextItemAfter, placeLessons, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
+	import { readKept, writeKept, type KeptTest, type TestItem } from '#lib/placement-kept.ts';
 	import { POINTS, pointOf } from '#lib/practice/points.ts';
 	import type { Gap, Outcome } from '#lib/practice/round.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
@@ -42,12 +49,17 @@
 	const review = useReview();
 	const alphabet = new Alphabet(review);
 	let m = $derived(messagesFor(settings.lang));
+	const user = $derived((page.data.user as { id: string } | null | undefined)?.id ?? null);
 	const number = (n: number) => (settings.lang === 'uk' ? String(n) : n.toLocaleString('en'));
 
-	type Stage = 'start' | 'loading' | 'failed' | 'unavailable' | 'words' | 'grammar' | 'scoring' | 'result' | 'unreliable';
+	type Stage = 'start' | 'loading' | 'failed' | 'unavailable' | 'words' | 'grammar' | 'scoring' | 'unscored' | 'result' | 'unreliable';
 	let stage = $state<Stage>('start');
 
+	/** A test begun earlier and not finished, which the start screen offers to go on with. */
+	let kept = $state.raw<KeptTest | null>(null);
+
 	onMount(() => {
+		kept = readKept(() => localStorage, user, Date.now());
 		void review.load();
 		// For the path the result shows
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
@@ -57,13 +69,8 @@
 
 	// --- The test ---
 
-	interface Item {
-		lesson: string;
-		gap: Gap;
-	}
-
 	let words = $state.raw<string[]>([]);
-	let items = $state.raw<Item[]>([]);
+	let items = $state.raw<TestItem[]>([]);
 	let answers = $state.raw<WordAnswer[]>([]);
 	/** Each lesson's items as answered, true when right without help. */
 	let results = $state.raw<GrammarResult[]>([]);
@@ -71,7 +78,9 @@
 	/** The sentence on show, once answered. */
 	let answered = $state.raw<{ outcome: Outcome; given: string } | null>(null);
 	/** The words' score, from the server, asked for as soon as the words are done. */
-	let scored: Promise<WordScore | null> = Promise.resolve(null);
+	let score: WordScore | null = null;
+	/** The request for it, while it is on its way. */
+	let scoring: Promise<WordScore | null> | null = null;
 	let result = $state.raw<PlacementResult | null>(null);
 	/** A test drawn after the one on show was left must not replace it. */
 	let drawn = 0;
@@ -80,50 +89,101 @@
 		stage = 'loading';
 		const mine = ++drawn;
 		try {
-			const res = await fetch('/api/placement');
-			if (res.status === 503) {
-				if (mine === drawn) stage = 'unavailable';
-				return;
-			}
-			if (!res.ok) throw new Error(String(res.status));
-			const test: { words: string[]; grammar: { lesson: string; gaps: Gap[] }[] } = await res.json();
+			const test = await askJson<{ words: string[]; grammar: { lesson: string; gaps: Gap[] }[] }>('/api/placement');
 			if (mine !== drawn) return;
+			// Only now: when the new test cannot be had, the old one is still there to go on with
+			forget();
 			words = test.words;
 			items = test.grammar.flatMap(({ lesson, gaps }) => gaps.map((gap) => ({ lesson, gap })));
 			answers = [];
 			results = [];
 			answered = null;
 			result = null;
+			score = null;
+			scoring = null;
 			at = 0;
 			stage = 'words';
-		} catch {
-			if (mine === drawn) stage = 'failed';
+		} catch (error) {
+			if (mine === drawn) stage = error instanceof Refused && error.status === 503 ? 'unavailable' : 'failed';
 		}
 	}
 
+	/** Go on with the kept test where it was left. */
+	function resume() {
+		if (!kept) return;
+		drawn += 1;
+		({ words, items, answers, results, score } = kept);
+		scoring = null;
+		answered = null;
+		result = null;
+		if (answers.length < words.length) {
+			at = answers.length;
+			stage = 'words';
+			return;
+		}
+		at = kept.next;
+		if (at >= items.length) return void finish();
+		stage = 'grammar';
+		void askScore();
+	}
+
+	/** Leaves the test; what was answered is kept, and the start screen offers it. */
 	function stop() {
 		drawn += 1;
+		scoring = null;
 		stage = 'start';
+	}
+
+	/** What the learner pressed is gone from the page: the heading of what came instead has the focus. */
+	const takeFocus = (node: HTMLElement) => node.focus({ preventScroll: true });
+
+	/** Write down the test as it stands, `next` being the item of the grammar to ask next. */
+	function keep(next: number) {
+		kept = { at: Date.now(), owner: user, words, items, answers, results, next, score };
+		writeKept(() => localStorage, kept);
+	}
+
+	function forget() {
+		kept = null;
+		writeKept(() => localStorage, null);
+	}
+
+	/** The words' score: had already, on its way, or asked for now. Null when it could not be had. */
+	function askScore(): Promise<WordScore | null> {
+		if (score) return Promise.resolve(score);
+		const mine = drawn;
+		scoring ??= askJson<WordScore>('/api/placement', posting({ answers }))
+			.then((found) => {
+				if (mine !== drawn) return null;
+				score = found;
+				if (kept) keep(kept.next);
+				// An answer too unreliable to use needs no grammar to tell
+				if (!found.reliable && stage === 'grammar') unreliable();
+				return found;
+			})
+			.catch(() => null)
+			.finally(() => {
+				if (mine === drawn) scoring = null;
+			});
+		return scoring;
+	}
+
+	function unreliable() {
+		forget();
+		stage = 'unreliable';
 	}
 
 	function sayWord(yes: boolean) {
 		if (stage !== 'words' || at >= words.length) return;
 		answers = [...answers, { word: words[at], yes }];
 		at += 1;
+		keep(0);
 		if (at < words.length) return;
-		const sent = answers;
-		scored = fetch('/api/placement', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ answers: sent })
-		}).then((res) => (res.ok ? res.json() : null)).catch(() => null);
 		at = 0;
-		if (items.length) stage = 'grammar';
-		else void finish();
-		// An answer too unreliable to use needs no grammar to tell
-		void scored.then((score) => {
-			if (score && !score.reliable && stage === 'grammar') stage = 'unreliable';
-		});
+		if (!items.length) return void finish();
+		stage = 'grammar';
+		// While the grammar is answered. One that fails is asked for again at the end
+		void askScore();
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -136,10 +196,6 @@
 		event.preventDefault();
 	}
 
-	const GROUP = new Map(LESSONS.map((lesson) => [lesson.id, lesson.group]));
-
-	/** The grammar so far: the lessons placed, and the groups stopped after two failed lessons in a row. */
-	let sofar = $derived(placeLessons(results));
 	let item = $derived(items[at]);
 	/** "Question 3 of 28", a stopped group's later items left out. */
 	let place = $derived(grammarPlace(results, answered !== null, items.slice(at + 1).map((later) => later.lesson)));
@@ -152,32 +208,34 @@
 		results = had
 			? results.map((r) => (r === had ? { lesson: r.lesson, right: [...r.right, right] } : r))
 			: [...results, { lesson: item.lesson, right: [right] }];
+		keep(nextAfter());
 	}
+
+	/** On to the next item of a group still being asked. */
+	const nextAfter = () => nextItemAfter(items.map(({ lesson }) => lesson), at, results);
 
 	function nextItem() {
 		if (!answered) return;
 		answered = null;
-		// On to the next item of a group still being asked
-		let next = at + 1;
-		while (next < items.length && sofar.stopped.includes(GROUP.get(items[next].lesson) ?? 'preposition')) next += 1;
+		const next = nextAfter();
 		if (next < items.length) at = next;
 		else void finish();
 	}
 
 	async function finish() {
 		stage = 'scoring';
-		const score = await scored;
-		if (!score) {
-			stage = 'failed';
+		const mine = drawn;
+		const found = await askScore();
+		if (mine !== drawn) return;
+		if (!found) {
+			stage = 'unscored';
 			return;
 		}
-		if (!score.reliable) {
-			stage = 'unreliable';
-			return;
-		}
+		if (!found.reliable) return unreliable();
 		const now = Date.now();
-		result = { at: now, size: score.size, start: score.start, reliable: true, placed: placeLessons(results).placed };
+		result = { at: now, size: found.size, start: found.start, reliable: true, placed: placeLessons(results).placed };
 		review.changeProgress('placement', addResult(review.progress.placement, result, now));
+		forget();
 		stage = 'result';
 	}
 
@@ -193,6 +251,7 @@
 		const now = Date.now();
 		result = { at: now, size: 0, start: 1, reliable: true, placed: [] };
 		review.changeProgress('placement', addResult(review.progress.placement, result, now));
+		forget();
 		stage = 'result';
 	}
 
@@ -219,6 +278,15 @@
 	let working = $derived(workingStage(path));
 	let reachedCount = $derived(path.stages.filter((s) => s.reached).length);
 
+	/** Where the kept test was left. */
+	let left = $derived.by(() => {
+		if (!kept) return '';
+		if (kept.answers.length < kept.words.length) return m.placement.leftAtWord(kept.answers.length + 1, kept.words.length);
+		if (kept.next >= kept.items.length) return m.placement.leftAtEnd;
+		const { number, total } = grammarPlace(kept.results, false, kept.items.slice(kept.next + 1).map(({ lesson }) => lesson));
+		return m.placement.leftAtQuestion(number, total);
+	});
+
 	/** The thin bar over the words and over the grammar. */
 	let progress = $derived(
 		stage === 'words' ? at / Math.max(words.length, 1)
@@ -226,7 +294,8 @@
 		: 0);
 </script>
 
-<svelte:window {onkeydown} />
+<!-- A connection that comes back finishes a test that waits only for its score -->
+<svelte:window {onkeydown} ononline={() => stage === 'unscored' && void finish()} />
 
 <PageMeta title="{m.meta.title.placement} · {m.meta.site}" description={m.meta.placement} />
 
@@ -237,10 +306,17 @@
 		<p class="muted">{m.placement.note}</p>
 		{#if stage === 'failed'}<p role="alert">{m.placement.failed}</p>{/if}
 		{#if stage === 'unavailable'}<p role="alert">{m.placement.unavailable}</p>{/if}
+		{#if kept}<p class="left">{left}</p>{/if}
 		<div class="actions">
+			{#if kept}
+				<button type="button" class="ui-btn ui-btn-primary" disabled={stage === 'loading'} onclick={resume}>
+					{m.placement.resume} <Icon name="arrow-right" size={16} />
+				</button>
+			{/if}
 			{#if stage !== 'unavailable'}
-				<button type="button" class="ui-btn ui-btn-primary" disabled={stage === 'loading'} aria-busy={stage === 'loading'} onclick={begin}>
-					{stage === 'failed' ? m.placement.retry : m.placement.start} <Icon name="arrow-right" size={16} />
+				<button type="button" class={['ui-btn', { 'ui-btn-primary': !kept }]} disabled={stage === 'loading'} aria-busy={stage === 'loading'} onclick={begin}>
+					{#if kept}{m.placement.startOver}
+					{:else}{stage === 'failed' ? m.placement.retry : m.placement.start} <Icon name="arrow-right" size={16} />{/if}
 				</button>
 			{/if}
 			<a class="link" href="/learn">{m.placement.notNow}</a>
@@ -287,8 +363,15 @@
 		<button type="button" class="link stop" onclick={stop}>{m.placement.stop}</button>
 	{:else if stage === 'scoring'}
 		<p class="muted" role="status">{m.placement.scoring}</p>
+	{:else if stage === 'unscored'}
+		<h1 class="ui-title" tabindex="-1" {@attach takeFocus}>{m.placement.unscoredTitle}</h1>
+		<p class="lead" role="alert">{m.placement.unscored}</p>
+		<div class="actions">
+			<button type="button" class="ui-btn ui-btn-primary" onclick={finish}>{m.placement.retry}</button>
+			<button type="button" class="link" onclick={begin}>{m.placement.startOver}</button>
+		</div>
 	{:else if stage === 'result' && result}
-		<h1 class="ui-sr-only">{m.pageTitle.placement}</h1>
+		<h1 class="ui-sr-only" tabindex="-1" {@attach takeFocus}>{m.pageTitle.placement}</h1>
 		<section class="ui-card result" role="status">
 			<p class="muted">{sizeText(m, result.size)}</p>
 			<p class="stage">{m.path.stage[working.id]}</p>
@@ -304,7 +387,7 @@
 			<button type="button" class="link" onclick={undo}>{m.placement.undo}</button>
 		</div>
 	{:else if stage === 'unreliable'}
-		<h1 class="ui-title">{m.placement.unreliableTitle}</h1>
+		<h1 class="ui-title" tabindex="-1" {@attach takeFocus}>{m.placement.unreliableTitle}</h1>
 		<p class="lead">{m.placement.unreliableText}</p>
 		<div class="actions">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={begin}>{m.placement.retry}</button>
@@ -330,6 +413,10 @@
 
 	.ui-title {
 		margin: 0;
+	}
+
+	h1:focus {
+		outline: none;
 	}
 
 	.lead {
@@ -358,6 +445,10 @@
 		font-size: var(--text-sm);
 		text-decoration: underline;
 		cursor: pointer;
+	}
+
+	.left {
+		font-weight: 600;
 	}
 
 	.none,

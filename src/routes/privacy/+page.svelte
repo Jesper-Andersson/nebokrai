@@ -41,7 +41,10 @@
 			Щоб картки працювали без інтернету, ваш браузер також зберігає ті, які знадобляться вам
 			найближчими днями. Якщо строк дії входу закінчиться або ви вийдете з облікового запису раніше,
 			ніж у ньому збережуться ваші відповіді, вони залишаться в цьому браузері й нікому не
-			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис.
+			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис. Так само в
+			браузері залишаються зміни до списку збережених слів, доки не потраплять до облікового запису.
+			Незакінчений тест на рівень залишається в цьому браузері до двох тижнів, щоб ви могли його
+			продовжити.
 		</p>
 
 		<h2 id="delete-account">Видалення облікового запису</h2>
@@ -210,7 +213,9 @@
 		<p>
 			So that flashcards work without a connection, your browser also keeps the cards you will need
 			in the coming days. If you are logged out before your answers have reached your account, those
-			answers stay in this browser, shown to no one, until you log in to the same account again.
+			answers stay in this browser, shown to no one, until you log in to the same account again. So
+			does a change to your saved words that has not reached it. A placement test you have not
+			finished stays in this browser for up to two weeks, so that you can go on with it.
 		</p>
 
 		<h2 id="delete-account">Deleting your account</h2>

@@ -18,6 +18,7 @@
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
 	import { HINTS } from '#lib/grammar.ts';
+	import { askJson } from '#lib/ask.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { cardKey, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
@@ -90,9 +91,7 @@
 			// Some sentences of у, на and під rules already met are asked as де? or куди?
 			// and those of a rule met now with a tip are easy ones
 			const names = askEasy(askWhere(plan, review.cards, Math.random), (point) => review.cards.has(cardKey(point)));
-			const res = await fetch(`/api/practice?points=${names.join(',')}`);
-			if (!res.ok) throw new Error(String(res.status));
-			const found: Gap[] = (await res.json()).gaps;
+			const { gaps: found } = await askJson<{ gaps: Gap[] }>(`/api/practice?points=${names.join(',')}`);
 			if (mine !== asked) return;
 			if (!found.length) throw new Error('empty');
 			gaps = found;

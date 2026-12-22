@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { UNSENT_KEY } from '#lib/unsent.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
@@ -19,6 +20,11 @@
 			return;
 		}
 		review.accountDeleted();
+		try {
+			localStorage.removeItem(UNSENT_KEY);
+		} catch {
+			// storage blocked: nothing was kept
+		}
 		location.href = '/';
 	}
 </script>

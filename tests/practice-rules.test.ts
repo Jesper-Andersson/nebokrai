@@ -18,7 +18,7 @@ test('every rule has endings to show', () => {
 	// and a choice of verb has the words that decide (choice.ts)
 	for (const point of POINTS) {
 		if (point.verbs) assert.ok(choiceRules(point.id).length >= 2, point.id);
-		else assert.ok(point.endings ? endingRows(point.id).length === (point.id.startsWith('command-') ? 2 : point.id === 'past-self' ? 3 : /^(past|adj)-/.test(point.id) ? 4 : 6) : endingsOf(point).length, point.id);
+		else assert.ok(point.endings ? endingRows(point.id).length === (/^command-|^poss-his$/.test(point.id) ? 2 : point.id === 'past-self' ? 3 : /^(past|adj|poss|comp)-/.test(point.id) ? 4 : 6) : endingsOf(point).length, point.id);
 	}
 	// Prepositions that ask for one case share its table: без and до both take the genitive
 	const bez = POINTS.find((p) => p.id === 'bez-gen')!;

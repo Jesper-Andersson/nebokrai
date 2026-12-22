@@ -307,7 +307,7 @@ export async function drawGaps(
 	const otherForms = agreeing.length
 		? await db.all<{ word: string; pos: string; plain: string }>(
 				`SELECT DISTINCT e.word, e.pos, f.plain FROM entries e JOIN forms f ON f.entry_id = e.id
-				 WHERE e.pos IN ('verb', 'adj') AND e.word IN (SELECT value FROM json_each(?))`,
+				 WHERE e.pos IN ('verb', 'adj', 'pron') AND e.word IN (SELECT value FROM json_each(?))`,
 				[JSON.stringify([...new Set(agreeing.map((gap) => gap.word))])]
 			)
 		: [];

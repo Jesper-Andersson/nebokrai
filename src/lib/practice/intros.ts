@@ -136,6 +136,10 @@ const SOURCES = {
 	'dobra-27-4': { title: 'Dobra Forma 27.4: Verbal aspect (future tense)', url: 'https://opentext.ku.edu/dobraforma/chapter/27-4-verbal-aspect-future-tense/' },
 	'dobra-29-1': { title: 'Dobra Forma 29.1: Imperatives (читай type)', url: 'https://opentext.ku.edu/dobraforma/chapter/29-1-imperatives-%D1%87%D0%B8%D1%82%D0%B0%D0%B9-type/' },
 	'dobra-29-3': { title: 'Dobra Forma 29.3: Imperatives (other forms and exceptions)', url: 'https://opentext.ku.edu/dobraforma/chapter/29-3-imperatives-other-forms-and-exceptions/' },
+	'dobra-12-1': { title: 'Dobra Forma 12.1: Possessive pronouns', url: 'https://opentext.ku.edu/dobraforma/chapter/12-1/' },
+	'ru18-4': { title: 'Read Ukrainian! 18.4: Possessive pronouns', url: 'https://www.ukrainianlanguage.org.uk/read/unit18/page18-4.htm' },
+	'dobra-20-1': { title: 'Dobra Forma 20.1: Comparative degree of adjectives', url: 'https://opentext.ku.edu/dobraforma/chapter/20-1' },
+	'ru9-5': { title: 'Read Ukrainian! 9.5: Comparative and superlative degrees', url: 'https://ukrainianlanguage.org.uk/read/unit09/page9-5.htm' },
 	'ru4-7': { title: 'Read Ukrainian! 4.7: The future imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit04/page4-7.htm' },
 	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
 	'dobra-16-1': { title: 'Dobra Forma 16.1: Adjectives, gender and number', url: 'https://opentext.ku.edu/dobraforma/chapter/16-1/' },
@@ -202,6 +206,73 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Which words change',
 				'Feminine words in -а or -я change: {мама → мам[у]}. Masculine living beings take -а or -я: {кіт → кот[а]}. Masculine things keep their form: {стіл}.'
+			)
+		]
+	},
+	{
+		id: 'possessives',
+		level: 'A1',
+		sources: [SOURCES['dobra-12-1'], SOURCES['ru18-4']],
+		title: 'My, your, his, her: мій, твій, його, її',
+		searchTitle: 'Ukrainian possessives: мій, твій, наш, його, її',
+		titleUk: 'Чиє це: мій, твій, його, її',
+		pattern: 'мій, моя, моє, мої by the thing; його, її by the owner',
+		example: '{м[оя] сестра}, {[його] сестра}',
+		lead: 'My, your and our take their ending from the thing owned: {м[ій] телефон}, {м[оя] сестра}, {м[оє] місто}, {м[ої] друзі}. It does not matter whether you are a man or a woman. His and her go by the owner and never change: {[його] сестра} is his sister, {[її] брат} is her brother.',
+		notes: [
+			note(
+				'твій or ваш',
+				'Both are your. {твій} is for someone you call {ти}, {ваш} for several people or for someone you call {ви}: {Як тв[оє] ім’я?} to a child, {Як ва[ше] ім’я?} to a stranger.'
+			),
+			note(
+				'Their',
+				'{їхній} goes by the thing, as {мій} does: {їхн[ій] будинок}, {їхн[я] квартира}, {їхн[і] діти}. You will also meet {їх}, which never changes: {їх будинок}.'
+			),
+			note(
+				'Often left out',
+				'Where it is clear whose it is, Ukrainian usually says nothing: {Я люблю маму} is I love my mum, {Де тато?} can be Where is your dad?'
+			),
+			note(
+				'His own: свій',
+				'When the owner is the subject of the same clause and the thing is not, Ukrainian says {свій}: {Він любить свою сестру} is He loves his own sister. {Він любить його сестру} is about another man’s sister.'
+			),
+			note(
+				'In other cases',
+				'{мій}, {твій}, {наш}, {ваш} and {їхній} change like adjectives: {я бачу мо[ю] сестру}, {я бачу мо[го] брата}. {його} and {її} stay as they are: {я бачу його сестру}.'
+			)
+		]
+	},
+	{
+		id: 'comparisons',
+		level: 'A2',
+		levelNote: 'Than ({за}, {ніж}): B1.',
+		sources: [SOURCES['dobra-20-1'], SOURCES['ru9-5']],
+		title: 'Bigger, better, best: більший, кращий, найкращий',
+		searchTitle: 'Ukrainian comparatives: більший, кращий, найкращий',
+		titleUk: 'Ступені порівняння: більший, кращий, найкращий',
+		pattern: '-іший, or a stem of its own; най- for the most',
+		example: '{нов[іший]}, {най[більший]}',
+		lead: 'To say newer or warmer, put -іш- before the ending of the adjective: {новий → нов[іший]}, {теплий → тепл[іший]}. To say newest or warmest, put {най-} in front of that: {[най]новіший}. The ending still goes by the noun: {нов[іша] книга}, {нов[іше] місто}.',
+		notes: [
+			note(
+				'The common ones to know whole',
+				'{великий → більший} (bigger), {маленький → менший} (smaller), {добрий → кращий} (better), {поганий → гірший} (worse).'
+			),
+			note(
+				'Only -ш-, or a changed letter',
+				'Some add -ш- without the і: {старий → старший}, {молодий → молодший}, {дешевий → дешевший}. In {короткий → коротший} and {довгий → довший} the end of the stem drops out, and in {високий → вищий}, {дорогий → дорожчий} and {близький → ближчий} it changes. Many are everyday words: {швидкий → швидший} (faster), {багатий → багатший} (richer).'
+			),
+			note(
+				'Than',
+				'{за} with the accusative, or {ніж} after a comma, which here leaves the dictionary form: {Брат вищий за мен[е]}, {Брат вищий, ніж я}. Both mean My brother is taller than me. You will also meet {від} with the genitive: {вищий від мене}.'
+			),
+			note(
+				'старший or старіший',
+				'{старший} is said of people: {старша сестра} is an older sister. For things it is usually {старіший}: {старіший будинок}.'
+			),
+			note(
+				'Much bigger, more and less',
+				'{набагато більший} is much bigger. {менш цікавий} is less interesting. {більш цікавий} is right too, but never {більш} with a form in -іший.'
 			)
 		]
 	},
@@ -786,7 +857,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'adjectives' | 'prepositions' | '
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'future-tense', 'commands', 'aspect', 'motion'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
-	{ id: 'adjectives', points: ['adjectives'] },
+	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
 	{
 		id: 'prepositions',
 		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))

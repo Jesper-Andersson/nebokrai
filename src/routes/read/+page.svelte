@@ -6,6 +6,7 @@
      nothing about the visitor is sent for it. A story marked as read at its
      end says so, with a tick. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { coverOf } from '#lib/covers.ts';
@@ -97,6 +98,8 @@
 		<p class="muted">{m.read.none}</p>
 	{/if}
 </div>
+
+<FeatureList end="wide" />
 
 <style>
 	.page {

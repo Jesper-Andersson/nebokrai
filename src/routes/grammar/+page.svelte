@@ -8,6 +8,7 @@
      group then has a sheet of its own, with the word on the left and what it
      means on the right, as a glossary is set. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { CASES, EXAMPLES, GROUPS, HINTS, type Group } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -124,6 +125,8 @@
 		</section>
 	{/each}
 </div>
+
+<FeatureList end="wide" />
 
 <style>
 	.guide {

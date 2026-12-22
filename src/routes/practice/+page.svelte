@@ -18,6 +18,7 @@
      each of which starts a round of that rule alone. The lesson open is the
      one last opened here or on /learn, or else the first not yet known. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -108,6 +109,8 @@
 
 	/** The round being answered: of rules chosen, of the weak spots, or of whatever is due. */
 	let round = $state.raw<{ only?: readonly string[]; weak?: boolean } | null>(null);
+	/** The round is answered and its score is on show (PracticeRound.svelte). */
+	let over = $state(false);
 
 	// /practice?rule=<id> and ?lesson=<id>, where /learn's lessons lead: a
 	// round of that rule or that lesson starts at once. Not before the cards
@@ -140,7 +143,7 @@
 	{#if !offered.length}
 		<p class="note">{m.practice.none}</p>
 	{:else if round}
-		<PracticeRound offered={round.only ? offered : picks} {...round} choice={byChoice} onstop={stop} />
+		<PracticeRound offered={round.only ? offered : picks} {...round} choice={byChoice} bind:over onstop={stop} />
 	{:else}
 		<section class="ui-card toolbar" aria-busy={!review.ready}>
 			<div class="answer">
@@ -301,6 +304,8 @@
 		<p class="kept">{m.practice.kept}</p>
 	{/if}
 </div>
+
+{#if !round || over}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

@@ -35,6 +35,7 @@
 		only,
 		weak = false,
 		choice,
+		over = $bindable(false),
 		onstop
 	}: {
 		/** Ids of the rules that have sentences, in the order they are best met. */
@@ -45,6 +46,8 @@
 		weak?: boolean;
 		/** Answered by choosing among four forms; otherwise by typing. */
 		choice: boolean;
+		/** Told to the page: the sentences are answered, and the score is shown. */
+		over?: boolean;
 		/** The round was stopped, or left when it was over. */
 		onstop: () => void;
 	} = $props();
@@ -54,6 +57,9 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	let stage = $state<'loading' | 'failed' | 'round' | 'summary'>('loading');
+	$effect(() => {
+		over = stage === 'summary';
+	});
 	let gaps = $state.raw<Gap[]>([]);
 	let outcomes = $state.raw<Outcome[]>([]);
 	let result = $state.raw<{ outcome: Outcome; given: string } | null>(null);

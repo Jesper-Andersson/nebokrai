@@ -2,6 +2,7 @@
      with its stress, what part of speech it is, and its first meaning. The
      word leads to its own page. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import ListPage from '#lib/ListPage.svelte';
 	import { COMMON_PER_PAGE, commonPath } from '#lib/browse.ts';
@@ -59,6 +60,8 @@
 
 	{@render pager(m.browse.commonPagesEnd)}
 	<p class="muted">{m.browse.commonSource} <a href="/sources">{m.footer.sourcesPage}</a>.</p></ListPage>
+
+<FeatureList end="wide" />
 
 <style>
 	/* A row that wraps, and scrolls sideways on a phone (ui-scroll-row) */

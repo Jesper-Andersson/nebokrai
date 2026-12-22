@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-22-ways-to-practise',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Find every way to practise in one list', uk: 'Усе для практики в одному списку' },
+		body: {
+			en: 'Flashcards, phrases, dialogues, letters, stress, grammar and stories now stand together near the top of Learn, and at the end of each of those pages.',
+			uk: 'Картки, фрази, діалоги, літери, наголос, граматика й оповідання тепер в одному списку: вгорі сторінки «Навчання» та внизу кожного із цих розділів.'
+		},
+		href: '/learn'
+	},
+	{
 		id: '2026-12-22-stress-practice',
 		date: '2026-12-22',
 		kind: 'new',

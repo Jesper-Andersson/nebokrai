@@ -2,6 +2,7 @@
      it. In any order: the doctor may be the one needed today. A tick stands by
      those practised, and a word by those to practise again. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
@@ -49,6 +50,8 @@
 	</ul>
 	<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
 </div>
+
+<FeatureList end="prose" />
 
 <style>
 	.page {

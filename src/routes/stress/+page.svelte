@@ -13,6 +13,7 @@
      progress is. It is not a flashcard: the word's card asks for its meaning,
      and a miss of the stress must not send that back to the start. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { Switch } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -269,6 +270,8 @@
 		</section>
 	{/if}
 </div>
+
+{#if stage !== 'round'}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

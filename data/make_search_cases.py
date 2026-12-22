@@ -37,6 +37,9 @@ QUERIES = [
     # ...unless that meaning is a much rarer word: ба́чити before ич "see!", чека́ти before по́перек
     # "wait!", спа́ти before сон; the noun first where it is about as common (відповідь, ре́шта)
     "see", "wait", "sleep", "work", "answer", "rest", "help", "cook",
+    # everyday Russian: a word (большой), forms VESUM has of another word (меня, парень), and a phrase
+    # whose headword ends in dots (меня зовут)
+    "большой", "меня", "парень", "меня зовут",
     # among equals: a capitalised query and the name (Надія, Лев), old words last (the country before
     # the dated укра́їна), and a headword in Latin letters after the Ukrainian ones
     "Україна", "україна", "ukraina", "Надія", "надія", "Лев",

@@ -1,0 +1,12 @@
+{
+	"time": "14:21",
+	"kind": "changed",
+	"title": {
+		"en": "Look up everyday Russian words",
+		"uk": "Українські відповідники повсякденних російських слів"
+	},
+	"body": {
+		"en": "Type a common Russian word, such as большой, and search gives the Ukrainian one: великий.",
+		"uk": "Введіть поширене російське слово, наприклад «большой», і пошук підкаже українське: «великий»."
+	}
+}

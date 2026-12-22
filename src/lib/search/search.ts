@@ -341,7 +341,7 @@ async function instead(
 	const [row] = await db.all<{ entry_id: number }>(
 		'SELECT k.entry_id FROM search_keys k JOIN entries e ON e.id = k.entry_id' +
 		" WHERE k.key=? AND k.kind='word' ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id LIMIT 1",
-		[plain(first.word)]);
+		[plain(first.word).replace(/ \.\.\.$/, '')]); // мене́ зва́ти ... is keyed without its dots
 	return { id: row.entry_id, use: stub.use! };
 }
 
@@ -527,11 +527,11 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const through = new Map<number, { word: string; kind: Through['kind'] | 'head' }>();
 	// entry id -> the Ukrainian words offered, when it answers a non-standard word
 	const useOf = new Map<number, UseInstead[]>();
-	/** A word with no entry: the Ukrainian word's entry, or a bare result. */
-	const answer = async (lemma: string, pos: string, ours: string[] | null) => {
+	/** A word with no entry: the Ukrainian word's entry, or a bare result (none with `entryOnly`). */
+	const answer = async (lemma: string, pos: string, ours: string[] | null, entryOnly = false) => {
 		const found = await instead(db, options.vesum, lemma, pos, ours);
 		if ('stub' in found) {
-			stubs.push(found.stub);
+			if (!entryOnly) stubs.push(found.stub);
 			return;
 		}
 		add([{ entry_id: found.id, kind: 'form' }]);
@@ -551,6 +551,11 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// made from translation tables: походити is one, and ходити names it.
 		add(await db.all<KeyRow>(
 			"SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')", [key]));
+		// Nebokrai's own answer comes before VESUM's forms: меня is a form of the
+		// surname Мень there, and парень of a rare noun парня, but whoever types
+		// them means мене and хлопець.
+		const own = hits.size === 0 ? await nonstandard(db, key) : null;
+		if (own?.length) await answer(key, '', own, true);
 		if (hits.size === 0 && options.vesum) {
 			const lemmas = await options.vesum.all<{ lemma: string; pos: string }>(
 				'SELECT DISTINCT lemma, pos FROM vesum_forms WHERE form=? ORDER BY lemma, pos', [key]);
@@ -591,8 +596,7 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// криша without vesum.db, or бебісіттер, which VESUM does not know:
 		// Nebokrai's own list still says what to write instead.
 		if (hits.size === 0 && stubs.length === 0) {
-			const ours = await nonstandard(db, key);
-			if (ours !== null) await answer(key, '', ours);
+			if (own !== null) await answer(key, '', own);
 		}
 		if (hits.size < limit) add(await prefixed(db, 'word', key, key + '￿', limit, hits), RANK.prefix);
 	} else {

@@ -55,9 +55,10 @@ export interface Gap {
 	/**
 	 * How the sentence is asked: with no kind, a noun to fill in; `where`, the
 	 * sentence whole and the question де? or куди?, which the point answers
-	 * (where.ts); `who`, which of two nouns does what the verb says (roles.ts).
+	 * (where.ts); `who`, which of two nouns does what the verb says (roles.ts);
+	 * `verb`, which of two to four verbs fits (choice.ts), always chosen.
 	 */
-	kind?: 'where' | 'who';
+	kind?: 'where' | 'who' | 'verb';
 	/**
 	 * For a who item: the verb, by its key in i18n.ts (`practice.who.ask`),
 	 * and the noun that does it. The gap's own noun is the one done to.
@@ -68,6 +69,12 @@ export interface Gap {
 	/** For a verb's pattern (government.ts): where the verb stands in `uk`, shown in bold (дякую мамі). */
 	cue_start?: number;
 	cue_length?: number;
+	/** For a verb item: where the words that decide stand in `uk`, marked once it is answered. */
+	clues?: [start: number, length: number][];
+	/** For a verb item: the dictionary forms of `choices`, in their order, with stress. */
+	words?: string[];
+	/** For a verb item: why the answer fits, a key of `practice.verb.why` in i18n.ts. */
+	why?: string;
 	/** For a verb's endings (endings.ts): how many letters its stem has, чита in читаю. */
 	stem?: number;
 	/** For a verb's endings: forms that do not exist but the rule half known gives, читаиш and працюваєш. */

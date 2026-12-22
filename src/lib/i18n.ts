@@ -353,6 +353,8 @@ const en = {
 		verbPatterns: 'Verb patterns',
 		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
 		verbEndings: 'Verb endings',
+		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
+		verbChoice: 'Choosing the verb',
 		/** Each lesson in a word or two, in the list beside the open one. */
 		rulesKnown: (n: number, total: number) => `${n} of ${total} rules known`,
 		practise: 'Practise',
@@ -1187,6 +1189,8 @@ const en = {
 			'present-aty': 'first set of endings: -ти comes off, the rest stays',
 			'present-uvaty': 'first set of endings: -ва- drops out',
 			'present-yty': 'second set of endings: all of -ити comes off',
+			'aspect-habit': 'again and again, or once and then the next thing',
+			'aspect-process': 'still going on, or finished',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1293,6 +1297,29 @@ const en = {
 			} as Record<string, string>,
 			/** Once answered, under the two nouns and their questions. */
 			order: 'The ending decides, not the order of the words.'
+		},
+		/** A sentence asked as which verb fits (PracticeVerb.svelte, practice/choice.ts). */
+		verb: {
+			ask: 'Which verb fits?',
+			/** Read by a screen reader where the verb is left out. */
+			gap: 'missing verb',
+			/** Over the words that decide: щодня, нарешті. */
+			clues: 'Clue words',
+			keys: (n: number) => `Keys 1 ${n > 2 ? 'to' : 'and'} ${n} choose an answer; Enter goes on.`,
+			/** Beside the clue words: what they say of the action. */
+			when: {
+				'aspect-repeated': 'Again and again',
+				'aspect-once': 'Once',
+				'aspect-lasting': 'Going on',
+				'aspect-done': 'Finished'
+			} as Record<string, string>,
+			/** Once answered: why the verb fits. */
+			why: {
+				'aspect-repeated': 'It happened again and again, so the verb is imperfective.',
+				'aspect-once': 'It happened once and was done, so the verb is perfective.',
+				'aspect-lasting': 'It is about how long it went on, so the verb is imperfective.',
+				'aspect-done': 'It was finished, with a result, so the verb is perfective.'
+			} as Record<string, string>
 		},
 		/** A rule's card (RuleCard.svelte): it opens over the first sentence of a rule never met, and behind "?" after. */
 		rule: {
@@ -2220,6 +2247,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
+		verbChoice: 'Вибір дієслова',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
 		practise: 'Тренувати',
@@ -2948,6 +2976,8 @@ const uk: Messages = {
 			'present-aty': 'перша дієвідміна: відпадає лише -ти',
 			'present-uvaty': 'перша дієвідміна: -ва- випадає',
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
+			'aspect-habit': 'дія повторювалася чи відбулася один раз',
+			'aspect-process': 'дія тривала чи завершилася',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -3034,6 +3064,24 @@ const uk: Messages = {
 				feed: 'Хто кого годує?'
 			},
 			order: 'Вирішує закінчення, а не порядок слів.'
+		},
+		verb: {
+			ask: 'Яке дієслово пасує?',
+			gap: 'пропущене дієслово',
+			clues: 'Слова-підказки',
+			keys: (n) => `Клавіші ${n > 2 ? `1–${n}` : '1 і 2'} обирають відповідь; Enter веде далі.`,
+			when: {
+				'aspect-repeated': 'Багато разів',
+				'aspect-once': 'Один раз',
+				'aspect-lasting': 'Тривало',
+				'aspect-done': 'Завершено'
+			},
+			why: {
+				'aspect-repeated': 'Дія повторювалася, тому дієслово недоконаного виду.',
+				'aspect-once': 'Дія відбулася один раз і завершилася, тому дієслово доконаного виду.',
+				'aspect-lasting': 'Ідеться про те, як довго тривала дія, тому дієслово недоконаного виду.',
+				'aspect-done': 'Дію завершено, є результат, тому дієслово доконаного виду.'
+			}
 		},
 		rule: {
 			new: 'Нове правило',

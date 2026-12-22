@@ -122,6 +122,8 @@ const SOURCES = {
 	'wikt-zustrichatysia': { title: 'Wiktionary: зустрічатися', url: 'https://en.wiktionary.org/wiki/зустрічатися' },
 	'wikt-sumuvaty': { title: 'Wiktionary: сумувати', url: 'https://en.wiktionary.org/wiki/сумувати' },
 	'wikt-stezhyty': { title: 'Wiktionary: стежити', url: 'https://en.wiktionary.org/wiki/стежити' },
+	'dobra-27-1': { title: 'Dobra Forma 27.1: Introduction to verbal aspect', url: 'https://opentext.ku.edu/dobraforma/chapter/27-1-introduction-to-verbal-aspect-prefixed-perfective-verbs/' },
+	'dobra-27-3': { title: 'Dobra Forma 27.3: Other types of aspectual pairs', url: 'https://opentext.ku.edu/dobraforma/chapter/27-3-verbal-aspect-other-types-of-aspectual-pairs/' },
 	'ru10-3': { title: 'Read Ukrainian! 10.3: The first conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-3.htm' },
 	'ru10-4': { title: 'Read Ukrainian! 10.4: The second conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-4.htm' },
 } satisfies Record<string, Source>;
@@ -201,6 +203,31 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'More than one',
 				'Things that come in many take the genitive plural, as after 5 and up in the lesson on counting: {немає грош[ей]} (no money).'
+			)
+		]
+	},
+	{
+		id: 'aspect',
+		level: 'A2',
+		levelEstimated: true,
+		sources: [SOURCES['dobra-27-1'], SOURCES['dobra-27-3']],
+		title: 'Going on or done: читати and прочитати',
+		titleUk: 'Процес чи результат: читати і прочитати',
+		pattern: 'imperfective: going on, repeated; perfective: done, once',
+		example: '{довго [читав]}, {нарешті [прочитав]}',
+		lead: 'Most Ukrainian verbs come in pairs where English has one verb. The imperfective, {читати}, is for an action going on or repeated: {Він довго [читав]}. The perfective, {прочитати}, is for one that is done: {Він нарешті [прочитав] книжку}.',
+		notes: [
+			note(
+				'Sometimes both are right',
+				'{Я [читав] цю книжку} says that you have read in it at some time; {Я [прочитав] цю книжку} says that you finished it. The practice asks only where a word in the sentence decides.'
+			),
+			note(
+				'How the pairs look',
+				'Many perfectives add a prefix: {писати → [на]писати}, {робити → [з]робити}. Others change inside: {купувати → купити}, {забувати → забути}. A few are different words: {говорити → сказати}. A verb’s page names its partner, so learn the two together.'
+			),
+			note(
+				'No perfective present',
+				'What is going on now is always imperfective: {я читаю}. The same endings on a perfective mean the future: {я прочитаю} is I will read it, to the end.'
 			)
 		]
 	},
@@ -528,7 +555,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'prepositions' | 'sentences' | 'n
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'aspect'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
 	{
 		id: 'prepositions',
@@ -630,10 +657,10 @@ export function parts(text: string): Part[] {
 	return out;
 }
 
-const CASE_NAMES = /\b(nominative|genitive|dative|accusative|instrumental|locative)\b/i;
+const CASE_NAMES = /\b(nominative|genitive|dative|accusative|instrumental|locative|imperfective|perfective)\b/i;
 
 /**
- * The English parts with each case's name cut out as a glossary term (its id
+ * The English parts with each case's name, and each aspect's, cut out as a glossary term (its id
  * in grammar.ts), so the page can explain "locative" where it is read, as the
  * dictionary does (GOV.UK: explain a term where it is first met).
  */

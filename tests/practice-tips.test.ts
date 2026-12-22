@@ -7,6 +7,7 @@ import { SHORT, wordsOf } from '../src/lib/practice/ease.ts';
 import { drawGaps, drawRound } from '../src/lib/practice/gaps.ts';
 import { markedParts, parts, seededRandom } from '../src/lib/practice/intros.ts';
 import { LESSONS } from '../src/lib/practice/lessons.ts';
+import { isChoicePoint } from '../src/lib/practice/choice.ts';
 import { endingRows, isEndingsPoint } from '../src/lib/practice/endings.ts';
 import { pointOf } from '../src/lib/practice/points.ts';
 import { EASY_MARK, TIPS, askEasy, asksEasy, spoken, tipFor } from '../src/lib/practice/tips.ts';
@@ -26,7 +27,7 @@ const PLURAL = new Set(['few-nom', 'many-gen', 'sered-gen']);
 test('the word marked in a tip is its noun in the case the rule asks for', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
 	for (const [id, tip] of Object.entries(TIPS)) {
-		if (isEndingsPoint(id)) continue;
+		if (isEndingsPoint(id) || isChoicePoint(id)) continue;
 		const point = pointOf(id)!;
 		const number = PLURAL.has(id) ? 'plural' : 'singular';
 		for (const { uk, word } of tip.examples) {

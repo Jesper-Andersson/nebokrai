@@ -184,7 +184,11 @@
 				{m.phrases.practise(phrases.length)}
 			</button>
 		</div>
-		{#if listening.voiced}<p class="small">{listening.mute ? m.phrases.noVoice : m.phrases.voice}</p>{/if}
+		{#if listening.voiced}
+			<p class="small">{listening.mute ? m.phrases.noVoice : m.phrases.voice}</p>
+		{:else if listening.made}
+			<p class="small">{m.phrases.made}</p>
+		{/if}
 
 		<nav aria-labelledby="phrase-groups">
 			<h2 class="ui-label" id="phrase-groups">{m.phrases.groups}</h2>

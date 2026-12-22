@@ -30,7 +30,8 @@
 		text,
 		before,
 		after,
-		marked = false
+		marked = false,
+		quiet = false
 	}: {
 		/** The word as the sentence has it: склянку */
 		text: string;
@@ -39,6 +40,13 @@
 		after?: string;
 		/** A word the reader has not learnt yet, in a story: underlined (`unknown` in app.css). */
 		marked?: boolean;
+		/**
+		 * The word is from a text of the reader's own (/read/your-text), which
+		 * may be private. It is asked about with a POST, because an address is
+		 * written in the request logs and kept in the caches, and a word that is
+		 * not found has no search button, because searches are kept (stats.ts).
+		 */
+		quiet?: boolean;
 	} = $props();
 
 	const settings = useSettings();
@@ -65,11 +73,17 @@
 	let others = $derived(answer ? (answer.phrase ? answer.readings : answer.readings.slice(1)) : []);
 
 	async function ask() {
-		const params = new URLSearchParams({ w: plain(text) });
-		if (before) params.set('before', plain(before));
-		if (after) params.set('after', plain(after));
+		const asked: Record<string, string> = { w: plain(text) };
+		if (before) asked.before = plain(before);
+		if (after) asked.after = plain(after);
 		try {
-			const response = await fetch(`/api/gloss?${params}`);
+			const response = quiet
+				? await fetch('/api/gloss', {
+						method: 'POST',
+						headers: { 'content-type': 'application/json' },
+						body: JSON.stringify(asked)
+					})
+				: await fetch(`/api/gloss?${new URLSearchParams(asked)}`);
 			if (!response.ok) throw new Error(String(response.status));
 			answer = await response.json();
 		} catch {
@@ -151,9 +165,11 @@
 				{/if}
 			{:else if answer || failed}
 				<p>{m.word.gloss.missing}</p>
-				<div class="ui-gloss-actions">
-					<button type="button" onclick={search}>{m.word.gloss.search}</button>
-				</div>
+				{#if !quiet}
+					<div class="ui-gloss-actions">
+						<button type="button" onclick={search}>{m.word.gloss.search}</button>
+					</div>
+				{/if}
 			{:else}
 				<p class="ui-gloss-muted" role="status">{m.word.gloss.loading}</p>
 			{/if}

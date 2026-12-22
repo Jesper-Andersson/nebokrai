@@ -9,13 +9,14 @@
      pair that is an entry of its own (будь ласка) is found as one. -->
 <script lang="ts">
 	import { plain } from '#lib/search/normalize.ts';
-	import { tokens } from '#lib/sentence.ts';
+	import { held, tokens } from '#lib/sentence.ts';
 	import GlossWord from './GlossWord.svelte';
 
 	let {
 		text,
 		own = new Set(),
-		unknown
+		unknown,
+		quiet = false
 	}: {
 		text: string;
 		/** The word of the page and its forms, as `plain()` writes them. Empty where no word is the page's own. */
@@ -26,11 +27,13 @@
 		 * underlined. Left out, no word is.
 		 */
 		unknown?: boolean[];
+		/** The text is the reader's own and may be private: see GlossWord. */
+		quiet?: boolean;
 	} = $props();
 
 	// Tatoeba has sentences with a space before the last mark ("дочкою ."), and
 	// on a narrow card the full stop then stood alone on a line of its own
-	let parts = $derived(tokens(text.replace(/\s+(?=[.,!?…;:](?:\s|$))/g, '')));
+	let parts = $derived(tokens(text.replace(/[^\S\n]+(?=[.,!?…;:](?:\s|$))/g, '')));
 	/** The place of each word among the sentence's words, for `unknown`. */
 	let wordAt = $derived.by(() => {
 		let n = 0;
@@ -45,14 +48,22 @@
 	}
 </script>
 
+{#snippet word(text: string, i: number)}{#if own.has(plain(text))}<b>{text}</b>{:else}<GlossWord {text} before={neighbour(i, -2)} after={neighbour(i, 2)} marked={unknown?.[wordAt[i]] ?? false} {quiet} />{/if}{/snippet}
+
 <span lang="uk"
-	>{#each parts as token, i (i)}{#if !token.word}{token.text}{:else if own.has(plain(token.text))}<b>{token.text}</b
-			>{:else}<GlossWord text={token.text} before={neighbour(i, -2)} after={neighbour(i, 2)} marked={unknown?.[wordAt[i]] ?? false} />{/if}{/each}</span
+	>{#each held(parts) as token (token.at)}{#if !token.word}{token.text}{:else if token.open || token.close}<span class="held"
+				>{token.open}{@render word(token.text, token.at)}{token.close}</span
+			>{:else}{@render word(token.text, token.at)}{/if}{/each}</span
 >
 
 <style>
 	span {
 		font-family: var(--font-reading);
+	}
+
+	/* A word and the full stop after it turn the line together (held in sentence.ts) */
+	.held {
+		white-space: nowrap;
 	}
 
 	b {

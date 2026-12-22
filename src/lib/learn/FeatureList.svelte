@@ -24,7 +24,7 @@
 	}: {
 		/** Stands after a page: at the reading width, or as wide as the header. */
 		end?: 'prose' | 'wide';
-		/** What /learn knows of the learner. `stories` is how many /read has: with none, its row is left out. */
+		/** What /learn knows of the learner. `stories` is how many /read has: with none, its link is left out. */
 		known?: { due: number; letters: number; allLetters: number; stories: number };
 	} = $props();
 
@@ -44,13 +44,13 @@
 			stories: String(known.stories)
 		};
 	});
-	let groups = $derived(FEATURES.filter((group) => group.id !== 'reading' || known?.stories !== 0));
+	const shown = (id: Feature) => id !== 'stories' || known?.stories !== 0;
 </script>
 
 <nav class={['features', end && 'ui-page end', end]} aria-labelledby="all-features">
 	<h2 id="all-features">{m.learn.features.title}</h2>
 	<ul class="ui-card">
-		{#each groups as group (group.id)}
+		{#each FEATURES as group (group.id)}
 			<li>
 				<span class="group" id="features-{group.id}">
 					<span class="mark" aria-hidden="true">
@@ -59,7 +59,7 @@
 					{m.learn.features.group[group.id]}
 				</span>
 				<ul aria-labelledby="features-{group.id}">
-					{#each group.links as link (link.id)}
+					{#each group.links.filter((link) => shown(link.id)) as link (link.id)}
 						<li>
 							<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>{m.learn.features.name[link.id]}</a>
 							{#if notes[link.id]}<span class="note">{notes[link.id]}</span>{/if}

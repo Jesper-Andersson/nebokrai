@@ -375,7 +375,7 @@ const en = {
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
 				cards: 'Flashcards', common: 'Common words', phrases: 'First phrases', dialogues: 'Dialogues',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories'
+				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1770,13 +1770,44 @@ const en = {
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
-		'grammar/points': 'Grammar explanations'
+		'grammar/points': 'Grammar explanations',
+		'read/your-text': 'Read your own text'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
 	 * a description of about 150 characters (PageMeta.svelte, seo.ts). Search
 	 * engines send no cookies, so they read the English ones.
 	 */
+	/** /read/your-text: a text the learner pastes (src/lib/own-text.ts). The rest of its words are those of `read`. */
+	ownText: {
+		title: 'Read your own text',
+		lead: 'Paste something in Ukrainian: a news story, a song, a message from a friend. Press a word for its meaning, and save the ones worth learning.',
+		/** On the Stories page, beside the link here, whose text is the title. */
+		invite: 'Paste any Ukrainian text and press its words.',
+		label: 'Your text',
+		limit: 'Up to 10,000 characters, about 1,700 words.',
+		go: 'Read',
+		going: 'Looking up the words…',
+		/** Under the button; the privacy page says the same at length. */
+		private: 'Your text stays in this browser. To look its words up, the page sends us a list of them in alphabetical order, and a word you press with the ones beside it. We keep neither.',
+		privacy: 'More about privacy',
+		empty: 'There are no Ukrainian words here. Paste a text written in Cyrillic letters.',
+		failed: 'The words could not be looked up. Your text is still here: try again in a minute.',
+		cut: 'The text was too long, so this is its beginning, up to 10,000 characters. Paste the rest separately.',
+		missing: (n: number) => (n === 1 ? '1 word is not in the dictionary' : `${n} different words are not in the dictionary`),
+		/** After the line on the underlines, once the visitor has flashcards. */
+		counted: 'What you know is counted from your flashcards, leaving out names.',
+		noCards: 'Once you have flashcards, you will also see how much of a text you know.',
+		change: 'Change the text',
+		another: 'New text',
+		learn: 'Words to learn from this text',
+		learnNote: 'The words the text uses most come first.',
+		save: (n: number) => (n === 1 ? 'Save this word' : `Save these ${n} words`),
+		more: 'Show more',
+		/** The name of the list the words are saved into. */
+		list: 'From my texts',
+		allSaved: 'You know or have saved every word of this text that the dictionary has.'
+	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
@@ -1851,6 +1882,7 @@ const en = {
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
+		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
@@ -2419,7 +2451,7 @@ const uk: Messages = {
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
 				cards: 'Картки', common: 'Найуживаніші слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання'
+				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -3629,7 +3661,33 @@ const uk: Messages = {
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
 		dialogues: 'Діалоги на щодень', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
-		'grammar/points': 'Пояснення граматики'
+		'grammar/points': 'Пояснення граматики',
+		'read/your-text': 'Читайте свій текст'
+	},
+	ownText: {
+		title: 'Читайте свій текст',
+		lead: 'Вставте щось українською: новину, текст пісні, повідомлення від друга. Натисніть на слово, щоб побачити його значення, і збережіть слова, які варто вивчити.',
+		invite: 'Вставте будь-який український текст і натискайте на слова.',
+		label: 'Ваш текст',
+		limit: 'До 10 000 символів, це приблизно 1700 слів.',
+		go: 'Читати',
+		going: 'Шукаємо слова…',
+		private: 'Ваш текст лишається в цьому браузері. Щоб знайти його слова в словнику, сторінка надсилає нам їхній перелік за абеткою, а коли ви натискаєте на слово — це слово й сусідні. Ми нічого з цього не зберігаємо.',
+		privacy: 'Докладніше про приватність',
+		empty: 'Тут немає українських слів. Вставте текст, написаний кирилицею.',
+		failed: 'Не вдалося звернутися до словника. Ваш текст нікуди не зник: спробуйте ще раз за хвилину.',
+		cut: 'Текст задовгий, тому тут лише його початок, до 10 000 символів. Решту вставте окремо.',
+		missing: (n) => `${counted(n, 'слова', 'різних слів', 'різних слів')} немає в словнику`,
+		counted: 'Частку слів, які ви знаєте, пораховано за вашими картками, без власних назв.',
+		noCards: 'Коли у вас з’являться картки, тут буде видно, яку частку тексту ви знаєте.',
+		change: 'Змінити текст',
+		another: 'Новий текст',
+		learn: 'Слова з цього тексту, які варто вивчити',
+		learnNote: 'Спершу ті, що трапляються в тексті найчастіше.',
+		save: (n) => (n === 1 ? 'Зберегти це слово' : `Зберегти ${counted(n, 'слово', 'слова', 'слів')}`),
+		more: 'Показати ще',
+		list: 'З моїх текстів',
+		allSaved: 'Усі слова цього тексту, які є в словнику, ви вже знаєте або зберегли.'
 	},
 	read: {
 		title: 'Оповідання',
@@ -3686,6 +3744,7 @@ const uk: Messages = {
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
+		ownText: 'Вставте будь-який український текст і читайте його: натисніть на слово, щоб побачити значення, дізнайтеся, яку частку тексту ви вже знаєте, і збережіть слова, які варто вивчити.',
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',

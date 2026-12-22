@@ -519,6 +519,13 @@ plural of вихідни́й") is left out when the word has another reading, so
 `вихідних` gives вихідні, "weekend", first.
 There are no "did you mean" guesses.
 
+### `POST /api/gloss`
+
+The same card for a word of a reader's own text (`/read/your-text`). Body:
+`{ "w": "біжить", "before": "от", "after": "зайчик" }`, the last two optional.
+The words are in the body so that they are in no request log, and the answer
+is not cached.
+
 ## `GET /api/radio/now/<station>`
 
 The song a station of the radio is playing. `<station>` is an `id` from
@@ -982,6 +989,7 @@ them into named [lists](#lists).
 | `POST /api/words/summary` | no | Headword and meanings for a list of words. |
 | `POST /api/words/cards` | no | What a flashcard holds, for a list of words. |
 | `POST /api/words/match` | no | The dictionary word each word of an imported list is. |
+| `POST /api/words/lemmas` | no | Every dictionary word each word of a text may be. |
 | `POST /api/words/missing` | no | Words an import found in no entry, kept for adding to the dictionary. |
 | `POST /api/review/sync` | yes | Send the flashcards reviewed in this browser, receive those reviewed elsewhere. |
 | `GET /api/review/deck/<deck>` | no | The words of a ready-made review deck (`words`), the words linked to each in any common deck (`kin`: forms and spellings of one word, kept apart on flashcards), and those not started as new words (`minor`: the rarer of two spellings). |
@@ -1122,6 +1130,32 @@ several entries share a spelling, the one spelled exactly as written wins,
 then the most common. `word` is the entry's exact spelling, the one
 `/api/saved` and `/api/review/sync` take. `suggestions` holds at most three
 words, most likely first, and is empty unless `suggest` was asked for.
+
+### `POST /api/words/lemmas`
+
+Every dictionary word each word of a running text may be: the page for a
+learner's own text (`/read/your-text`) asks this to say how much of the text
+they know. It sends the distinct words in alphabetical order, never the text,
+and nothing of the request is stored. Counts towards the crawler limit.
+
+Body: `{ "words": ["води", "києва", "картинка"] }`, at most 500 words.
+
+Response `200`:
+
+```json
+{
+  "words": {
+    "води": { "lemmas": ["вода", "водити"], "rank": 286 },
+    "києва": { "lemmas": ["Київ"], "rank": 1220, "name": "only" },
+    "картинка": { "lemmas": [], "rank": null }
+  }
+}
+```
+
+`lemmas` are entry spellings, most common first and names last, and empty for a word the
+dictionary does not have; no guesses are made. `rank` is the frequency rank of
+the first. `name` is `only` when every entry the word may be is a name, `also` when some
+are (`роман`), and left out when none is.
 
 ### `POST /api/words/missing`
 

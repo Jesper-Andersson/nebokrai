@@ -1,5 +1,5 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
-     again whenever users.ts (accounts and comments), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/) or the report endpoint
+     again whenever users.ts (accounts and comments), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text) or the report endpoint
      changes what is kept, a page starts loading something from another
      site, or the recorder (record.ts) does anything with a recording but play it.
      Google Play links to #delete-account as the way to delete an account without
@@ -94,6 +94,18 @@
 			слова, які зберігаємо, і поступ карток. Слова, яких немає в словнику, надсилаються окремо, без
 			решти картки й без жодних відомостей про вас, щоб ми могли додати їх до словника. Слово, яке ви
 			вилучили з імпорту, не надсилається.
+		</p>
+
+		<h2>Читання свого тексту</h2>
+		<p>
+			Текст, який ви вставляєте, щоб прочитати, лишається у вашому браузері: ми його не отримуємо. Щоб
+			знайти його слова в словнику, сторінка надсилає нам їхній перелік: кожне слово один раз, за
+			абеткою. Коли ви натискаєте на слово або наводите на нього вказівник, надсилається це слово і по
+			одному слову з кожного боку від нього, щоб пару на кшталт «будь ласка» було прочитано як одне
+			ціле. Слова, які ми пропонуємо вивчити, надсилаються ще раз, щоб отримати їхні значення. Нічого з
+			цього ми не зберігаємо, зокрема й слів, яких немає в словнику. Якщо ви збережете слово або
+			відкриєте його сторінку, це буде так само, як деінде на сайті. Браузер пам’ятає текст, лише доки
+			відкрито цю вкладку: повернувшись зі сторінки слова, ви знайдете його на місці.
 		</p>
 
 		<h2>Запис вашого голосу</h2>
@@ -249,6 +261,17 @@
 			to save and the progress of their cards. Words the dictionary does not have are sent on their
 			own, without the rest of the card and without anything about you, so that we can add them to
 			the dictionary. A word you leave out of the import is not sent.
+		</p>
+
+		<h2>Reading your own text</h2>
+		<p>
+			A text you paste to read stays in your browser: we never receive it. To look its words up, the
+			page sends us a list of them, each once and in alphabetical order. When you press a word, or rest
+			the mouse on it, that word and the word on each side of it are sent, so that a pair such as будь
+			ласка is read as one. The words offered for learning are sent once more, for their meanings. We
+			keep none of this, nor the words the dictionary lacks. Saving a word or opening its page works as
+			it does anywhere else on the site. Your browser keeps the text for as long as this tab is open, so
+			that it is still there when you come back from a word’s page.
 		</p>
 
 		<h2>Recording your voice</h2>

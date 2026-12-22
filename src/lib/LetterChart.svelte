@@ -86,8 +86,7 @@
 	{#if chosen.length === 1}<p class="note">{m.alphabet.group[chosen[0]].note}</p>{/if}
 </div>
 
-<!-- Printed or handwritten. The words are not joined up in the handwritten
-     ones: the letters are what is learnt here, and each is still seen whole. -->
+<!-- Printed or handwritten -->
 <div class="style">
 	<h2 id="letter-style">{m.alphabet.styleLabel}</h2>
 	<RadioGroup.Root
@@ -272,6 +271,11 @@
 		line-height: 1.5;
 	}
 
+	.changes .hand {
+		font-size: 2rem;
+		line-height: 1.1;
+	}
+
 	.changes li :global(svg) {
 		color: var(--muted);
 	}
@@ -289,7 +293,7 @@
 	}
 
 	.written {
-		font-size: 1.6rem;
+		font-size: 2rem;
 		line-height: 1.3;
 	}
 
@@ -421,7 +425,7 @@
 
 	/* The handwritten word is drawn smaller on its line than the text face */
 	.handwritten .word {
-		font-size: 1.3rem;
+		font-size: 1.6rem;
 		line-height: 1.1;
 	}
 

@@ -379,12 +379,12 @@
 
 	/* A word: the handwritten letters are smaller on their line than the printed ones */
 	.plate:not(.letter-plate) .glyph.hand {
-		font-size: calc(var(--headword-lg) * 1.35);
+		font-size: calc(var(--headword-lg) * 1.5);
 	}
 
 	.option .hand {
-		font-size: 1.9rem;
-		line-height: 1.2;
+		font-size: 2.3rem;
+		line-height: 1;
 	}
 
 	/* Latin shown to be written in Cyrillic: in the text face, so it is not taken for a Ukrainian letter */

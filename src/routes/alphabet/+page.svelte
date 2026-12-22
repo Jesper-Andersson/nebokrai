@@ -819,7 +819,10 @@
 	.read .hand,
 	.missed .hand {
 		font-family: var(--font-hand);
+		/* Its small letters are half the height of the printed ones */
+		font-size: calc(var(--headword-sm) * 1.6);
 		font-weight: 400;
+		line-height: 1.1;
 	}
 
 	.answers {

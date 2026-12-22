@@ -160,11 +160,8 @@
 			звертається по нього до жодного сервісу шрифтів.
 		</p>
 		<p>
-			Рукописні літери на <a href="/alphabet">сторінці абетки</a> — це шрифт
-			<a href="https://github.com/googlefonts/caveat" lang="en">Caveat</a> (автори — <span lang="en">The Caveat
-			Project Authors</span>), доступний за ліцензією
-			<a href="https://openfontlicense.org/" lang="en">SIL Open Font License 1.1</a>; ми залишили в ньому тільки
-			українські літери й перемалювали «г» і «д» так, як їх пишуть від руки.
+			Рукописні літери на <a href="/alphabet">сторінці абетки</a> намальовано спеціально для Небокраю за
+			зразком шкільних прописів.
 		</p>
 
 		<h2>Радіо</h2>
@@ -359,10 +356,8 @@
 			no font service for it.
 		</p>
 		<p>
-			The handwritten letters on the <a href="/alphabet">alphabet page</a> are
-			<a href="https://github.com/googlefonts/caveat">Caveat</a> by the Caveat Project Authors, under the
-			<a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>, cut down to the Ukrainian letters,
-			with г and д redrawn as they are written by hand.
+			The handwritten letters on the <a href="/alphabet">alphabet page</a> were drawn for Nebokrai, in the
+			shapes that school copybooks teach.
 		</p>
 
 		<h2>Radio</h2>

@@ -134,7 +134,7 @@ export const LOOKS_LIKE: Readonly<Record<string, string>> = { в: 'B', н: 'H', 
 
 /**
  * The Latin letter a handwritten one is taken for: т is written like m. The
- * shapes are those of everyday handwriting, as the font of /alphabet has them
+ * shapes are those school copybooks teach, as the font of /alphabet has them
  * (scripts/handwriting_font.py). Н is left out: written, it is no trap.
  */
 export const HAND_LOOKS_LIKE: Readonly<Record<string, string>> = {
@@ -168,7 +168,10 @@ export const pair = (letter: string): string => {
 };
 
 /**
- * A letter as it is written by hand, "Жж" with nothing between. The soft sign
- * begins no word, and its capital in the font is nothing a learner will meet.
+ * A letter as it is written by hand, "Ж ж" with a thin space between: the two
+ * would run into each other. The soft sign begins no word, and has no capital.
  */
-export const written = (letter: string): string => (letter === 'ь' ? '' : BY_LETTER.get(letter)?.upper ?? '') + letter;
+export const written = (letter: string): string => {
+	const upper = letter !== 'ь' && BY_LETTER.get(letter)?.upper;
+	return upper ? `${upper}\u2009${letter}` : letter;
+};

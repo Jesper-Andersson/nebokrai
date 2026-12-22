@@ -49,7 +49,7 @@ test('a word title has the spelling and the meaning people search for', () => {
 	assert.equal(title('QR-код', 'QR code'), 'QR-код: QR code · Nebokrai');
 	assert.equal(title('№', 'No., number'), '№: No., number · Nebokrai');
 	// A long meaning is cut at a whole word
-	assert.match(title('слово', 'one two three four five six seven eight nine ten eleven'), /^слово \(slovo\): one two three four five six seven… · Nebokrai$/);
+	assert.equal(title('слово', 'one two three four five six seven eight nine ten eleven'), 'слово (slovo): one two three four five six seven eight… · Nebokrai');
 });
 
 test('a word leads back to the lists it stands in', () => {

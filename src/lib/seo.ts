@@ -9,11 +9,11 @@ import {
 } from './browse.ts';
 import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
+import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import type { Db } from './search/db.ts';
-import { nationalTranslit } from './search/normalize.ts';
 import { wordPath } from './search/slug.ts';
 import type { VesumWord } from './search/vesum-word.ts';
 import type { WordEntry } from './search/word.ts';
@@ -40,19 +40,13 @@ const TITLE_MEANING = 40;
 const TITLE_LATIN = 30;
 
 /**
- * The word in Latin letters, as a title shows it: knyha, Kyiv. Without the
- * stress, which nobody types into a search. The one place that decides the
- * spelling. Empty for what is partly in Latin letters already (QR-код) or has
+ * The word in Latin letters, as a title shows it: knyha, Kyyiv. Spelt as on
+ * every page (latin.ts), but without the stress, which nobody types into a
+ * search. Empty for what is partly in Latin letters already (QR-код) or has
  * no letters (№).
  */
 export function titleLatin(word: string): string {
-	if (/[a-z]/i.test(word) || !/[а-яіїєґ]/i.test(word)) return '';
-	// Івано-Франківськ has two capitals, США three
-	return word.split(/([-\s]+)/).map((part) => {
-		const latin = nationalTranslit(part);
-		if (part === part.toLowerCase()) return latin;
-		return part.length > 1 && part === part.toUpperCase() ? latin.toUpperCase() : latin.charAt(0).toUpperCase() + latin.slice(1);
-	}).join('');
+	return /[a-z]/i.test(word) ? '' : (headwordLatin(word) ?? '');
 }
 
 /**

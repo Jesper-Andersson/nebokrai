@@ -133,6 +133,14 @@ const SOURCES = {
 	'dobra-28-1': { title: 'Dobra Forma 28.1: іти and їхати', url: 'https://opentext.ku.edu/dobraforma/chapter/28-1-verbs-of-motion-%D1%96%D1%82%D0%B8-%D1%97%D1%85%D0%B0%D1%82%D0%B8/' },
 	'dobra-28-2': { title: 'Dobra Forma 28.2: ходити and їздити', url: 'https://opentext.ku.edu/dobraforma/chapter/28-2-verbs-of-motion-%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B8-%D1%97%D0%B7%D0%B4%D0%B8%D1%82%D0%B8/' },
 	'dobra-24-1': { title: 'Dobra Forma 24.1: Past tense of verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/24-1-past-tense-of-verbs/' },
+	'dobra-27-4': { title: 'Dobra Forma 27.4: Verbal aspect (future tense)', url: 'https://opentext.ku.edu/dobraforma/chapter/27-4-verbal-aspect-future-tense/' },
+	'dobra-29-1': { title: 'Dobra Forma 29.1: Imperatives (читай type)', url: 'https://opentext.ku.edu/dobraforma/chapter/29-1-imperatives-%D1%87%D0%B8%D1%82%D0%B0%D0%B9-type/' },
+	'dobra-29-3': { title: 'Dobra Forma 29.3: Imperatives (other forms and exceptions)', url: 'https://opentext.ku.edu/dobraforma/chapter/29-3-imperatives-other-forms-and-exceptions/' },
+	'dobra-12-1': { title: 'Dobra Forma 12.1: Possessive pronouns', url: 'https://opentext.ku.edu/dobraforma/chapter/12-1/' },
+	'ru18-4': { title: 'Read Ukrainian! 18.4: Possessive pronouns', url: 'https://www.ukrainianlanguage.org.uk/read/unit18/page18-4.htm' },
+	'dobra-20-1': { title: 'Dobra Forma 20.1: Comparative degree of adjectives', url: 'https://opentext.ku.edu/dobraforma/chapter/20-1' },
+	'ru9-5': { title: 'Read Ukrainian! 9.5: Comparative and superlative degrees', url: 'https://ukrainianlanguage.org.uk/read/unit09/page9-5.htm' },
+	'ru4-7': { title: 'Read Ukrainian! 4.7: The future imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit04/page4-7.htm' },
 	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
 	'dobra-16-1': { title: 'Dobra Forma 16.1: Adjectives, gender and number', url: 'https://opentext.ku.edu/dobraforma/chapter/16-1/' },
 	'ru9-3': { title: 'Read Ukrainian! 9.3: Case endings of adjectives', url: 'https://www.ukrainianlanguage.org.uk/read/unit09/page9-3.htm' },
@@ -198,6 +206,73 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Which words change',
 				'Feminine words in -а or -я change: {мама → мам[у]}. Masculine living beings take -а or -я: {кіт → кот[а]}. Masculine things keep their form: {стіл}.'
+			)
+		]
+	},
+	{
+		id: 'possessives',
+		level: 'A1',
+		sources: [SOURCES['dobra-12-1'], SOURCES['ru18-4']],
+		title: 'My, your, his, her: мій, твій, його, її',
+		searchTitle: 'Ukrainian possessives: мій, твій, наш, його, її',
+		titleUk: 'Чиє це: мій, твій, його, її',
+		pattern: 'мій, моя, моє, мої by the thing; його, її by the owner',
+		example: '{м[оя] сестра}, {[його] сестра}',
+		lead: 'My, your and our take their ending from the thing owned: {м[ій] телефон}, {м[оя] сестра}, {м[оє] місто}, {м[ої] друзі}. It does not matter whether you are a man or a woman. His and her go by the owner and never change: {[його] сестра} is his sister, {[її] брат} is her brother.',
+		notes: [
+			note(
+				'твій or ваш',
+				'Both are your. {твій} is for someone you call {ти}, {ваш} for several people or for someone you call {ви}: {Як тв[оє] ім’я?} to a child, {Як ва[ше] ім’я?} to a stranger.'
+			),
+			note(
+				'Their',
+				'{їхній} goes by the thing, as {мій} does: {їхн[ій] будинок}, {їхн[я] квартира}, {їхн[і] діти}. You will also meet {їх}, which never changes: {їх будинок}.'
+			),
+			note(
+				'Often left out',
+				'Where it is clear whose it is, Ukrainian usually says nothing: {Я люблю маму} is I love my mum, {Де тато?} can be Where is your dad?'
+			),
+			note(
+				'His own: свій',
+				'When the owner is the subject of the same clause and the thing is not, Ukrainian says {свій}: {Він любить свою сестру} is He loves his own sister. {Він любить його сестру} is about another man’s sister.'
+			),
+			note(
+				'In other cases',
+				'{мій}, {твій}, {наш}, {ваш} and {їхній} change like adjectives: {я бачу мо[ю] сестру}, {я бачу мо[го] брата}. {його} and {її} stay as they are: {я бачу його сестру}.'
+			)
+		]
+	},
+	{
+		id: 'comparisons',
+		level: 'A2',
+		levelNote: 'Than ({за}, {ніж}): B1.',
+		sources: [SOURCES['dobra-20-1'], SOURCES['ru9-5']],
+		title: 'Bigger, better, best: більший, кращий, найкращий',
+		searchTitle: 'Ukrainian comparatives: більший, кращий, найкращий',
+		titleUk: 'Ступені порівняння: більший, кращий, найкращий',
+		pattern: '-іший, or a stem of its own; най- for the most',
+		example: '{нов[іший]}, {най[більший]}',
+		lead: 'To say newer or warmer, put -іш- before the ending of the adjective: {новий → нов[іший]}, {теплий → тепл[іший]}. To say newest or warmest, put {най-} in front of that: {[най]новіший}. The ending still goes by the noun: {нов[іша] книга}, {нов[іше] місто}.',
+		notes: [
+			note(
+				'The common ones to know whole',
+				'{великий → більший} (bigger), {маленький → менший} (smaller), {добрий → кращий} (better), {поганий → гірший} (worse).'
+			),
+			note(
+				'Only -ш-, or a changed letter',
+				'Some add -ш- without the і: {старий → старший}, {молодий → молодший}, {дешевий → дешевший}. In {короткий → коротший} and {довгий → довший} the end of the stem drops out, and in {високий → вищий}, {дорогий → дорожчий} and {близький → ближчий} it changes. Many are everyday words: {швидкий → швидший} (faster), {багатий → багатший} (richer).'
+			),
+			note(
+				'Than',
+				'{за} with the accusative, or {ніж} after a comma, which here leaves the dictionary form: {Брат вищий за мен[е]}, {Брат вищий, ніж я}. Both mean My brother is taller than me. You will also meet {від} with the genitive: {вищий від мене}.'
+			),
+			note(
+				'старший or старіший',
+				'{старший} is said of people: {старша сестра} is an older sister. For things it is usually {старіший}: {старіший будинок}.'
+			),
+			note(
+				'Much bigger, more and less',
+				'{набагато більший} is much bigger. {менш цікавий} is less interesting. {більш цікавий} is right too, but never {більш} with a form in -іший.'
 			)
 		]
 	},
@@ -281,7 +356,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'No perfective present',
-				'What is going on now is always imperfective: {я читаю}. The same endings on a perfective mean the future: {я прочитаю} is I will read it, to the end.'
+				'What is going on now is always imperfective: {я читаю}. The same endings on a perfective mean the future: {я прочитаю} is I will read it, to the end. Something that will go on or be repeated takes {буду} and the imperfective: {щодня [буду читати]}.'
 			)
 		]
 	},
@@ -592,6 +667,84 @@ export const INTROS: readonly Intro[] = [
 		]
 	},
 	{
+		id: 'future-tense',
+		level: 'A1',
+		levelNote: 'One word for {буду читати}, {читатиму}: B1.',
+		sources: [SOURCES['ru4-7'], SOURCES['dobra-27-4']],
+		notesFirst: 1,
+		title: 'The future: я буду читати, я прочитаю',
+		searchTitle: 'Ukrainian future tense: буду читати, прочитаю',
+		titleUk: 'Майбутній час: я буду читати, я прочитаю',
+		pattern: 'буду + -ти; or a perfective with -ю, -єш, -є…',
+		example: '{я [буду] читати}, {я прочита[ю]}',
+		lead: 'Ukrainian has two ways to say what you will do. For something that will go on or be repeated, say {[буду]} and the verb in -ти: {я [буду] читати}. For something you will get done, take the perfective verb and give it the endings of the present: {я прочита[ю]}.',
+		notes: [
+			note(
+				'Never both together',
+				'{буду} goes only with verbs like {читати}, {робити} and {писати}, the imperfectives. Their partners {прочитати}, {зробити} and {написати} never take it: {я прочита[ю]}, not буду прочитати. Which of the two fits is practised in the lesson on {читати} and {прочитати}.'
+			),
+			note(
+				'Will be',
+				'On its own, {[буду]} means will be: {я [буду] вдома}, {погода [буде] гарна}. In the present there is usually no word for am, is or are, so {я вдома} becomes {я [буду] вдома}.'
+			),
+			note(
+				'Going somewhere',
+				'{піти} (to set off on foot), {прийти} (to come), {поїхати} (to go by transport) and {приїхати} (to arrive) take the endings of {буду}: {я пі[ду]}, {ти прий[деш]}, {ми пої[демо]}. So does {забути} (to forget): {я не забу[ду]}.'
+			),
+			note(
+				'A stem of their own',
+				'Some common verbs change before the ending and take -у, -еш, -е: {написати → я напиш[у], ти напиш[еш]}; {сказати → я скаж[у]}; {взяти → я візьм[у]}. A word’s page shows all its forms.'
+			),
+			note(
+				'An extra л',
+				'After б, в, м and п, verbs in -ити put in an л for {я} and {вони}: {я купл[ю]}, {вони купл[ять]}, but {ти куп[иш]}. In the same way {зробити} gives {я зробл[ю]}. Short verbs such as {пити} do not: {я п’[ю]}.'
+			),
+			note(
+				'читатиму',
+				'{я читатиму} is one word for {я [буду] читати} and means the same. It too is only for the imperfective. You will read and hear it often. The endings are {-му}, {-меш}, {-ме}, {-мемо}, {-мете}, {-муть}, put after the verb in -ти.'
+			)
+		]
+	},
+	{
+		id: 'commands',
+		level: 'A1',
+		levelNote: 'Let’s ({читаймо}): B1.',
+		sources: [SOURCES['dobra-29-1'], SOURCES['dobra-29-3']],
+		notesFirst: 1,
+		title: 'Asking and telling: читай, скажіть, сядьте',
+		searchTitle: 'Ukrainian imperative: commands like читай and скажіть',
+		titleUk: 'Наказовий спосіб: читай, скажіть, сядьте',
+		pattern: '-й, -йте; -и, -іть; -ь, -ьте',
+		example: '{чита[й]}, {скаж[іть]}',
+		lead: 'To ask or tell someone to do something, the verb has one form for {ти} and one for {ви}. Say {чита[й]} to a friend or a child, and {чита[йте]} to several people or to someone you call {ви}. Add {будь ласка} to be polite: {Дай[те] мені рахунок, будь ласка} (the bill).',
+		notes: [
+			note(
+				'Which ending',
+				'Start from the {ти} form and take off its ending. After a vowel, add {-й}: {чита-єш → чита[й]}. After a consonant, many verbs add {-и}: {пиш-еш → пиш[и]}, above all those stressed on the ending in the {я} form. Others add {-ь} after д, т, з, с, л and н, {стан-еш → стан[ь]}, or nothing at all: {перевір}, {замов}. A few go their own way: {стояти → стій}, {пити → пий}, {давати → давай}.'
+			),
+			note(
+				'Useful ones to know whole',
+				'{дай}, {дайте} (give), {почекай}, {почекайте} (wait), {скажи}, {скажіть} (tell), {допоможи}, {допоможіть} (help), {вибач}, {вибачте} (sorry), {їж}, {їжте} (eat).'
+			),
+			note(
+				'Do not',
+				'Put {не} in front. For what someone should not do, Ukrainian usually takes the imperfective: {скажи мамі}, but {не кажи мамі}. A warning about a slip takes the perfective: {не забудь ключі}. {не забувай} is right too, and is also said of every day.'
+			),
+			note(
+				'Calling someone',
+				'A name changes when you speak to the person: {Тарас → Тарасе}, {Олена → Олено}, {мама → мамо}. This is the vocative case.'
+			),
+			note(
+				'Verbs ending in -ся',
+				'The -ся stays at the end: {диви[ся]}, {дивіть[ся]}; {не хвилюй[ся]}, {не хвилюйте[ся]}.'
+			),
+			note(
+				'Let’s',
+				'For let’s, the ending is {-мо}: {читай[мо]}, {ході[мо]} (let’s go). In conversation people also say {давай} or {давайте} with the {ми} form of a perfective: {давай поговоримо} (let’s talk).'
+			)
+		]
+	},
+	{
 		id: PRESENT_TENSE,
 		level: 'A1',
 		levelNote: 'Consonant changes such as ходжу: A2.',
@@ -702,9 +855,9 @@ export type TopicId = 'verbs' | 'verb-cases' | 'adjectives' | 'prepositions' | '
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'aspect', 'motion'] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'future-tense', 'commands', 'aspect', 'motion'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
-	{ id: 'adjectives', points: ['adjectives'] },
+	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
 	{
 		id: 'prepositions',
 		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))

@@ -39,6 +39,8 @@
 //
 // The notes give each word that the dictionary lacks, or would explain wrongly
 // (галера is a company here, not a ship), and idioms at the word pressed.
+// A word the dictionary explains well, but behind another of the same spelling, has
+// its meaning in MODERN_MEANINGS (chosen-meanings.ts) instead.
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 

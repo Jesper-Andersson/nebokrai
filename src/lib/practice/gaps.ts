@@ -307,7 +307,7 @@ export async function drawGaps(
 	const otherForms = agreeing.length
 		? await db.all<{ word: string; pos: string; plain: string }>(
 				`SELECT DISTINCT e.word, e.pos, f.plain FROM entries e JOIN forms f ON f.entry_id = e.id
-				 WHERE e.pos IN ('verb', 'adj') AND e.word IN (SELECT value FROM json_each(?))`,
+				 WHERE e.pos IN ('verb', 'adj', 'pron') AND e.word IN (SELECT value FROM json_each(?))`,
 				[JSON.stringify([...new Set(agreeing.map((gap) => gap.word))])]
 			)
 		: [];
@@ -377,6 +377,9 @@ export async function drawGaps(
  * right when typed. Of the wrong ones, the likeliest slips come first
  * (likelyOf): ма́му and ма́ми beside ма́мі.
  *
+ * Nor is a form that would be right in good Ukrainian, though the sentence has
+ * another (standing, below): дощі for через дощ, дахові for на даху.
+ *
  * A personal pronoun's page holds the table of every pronoun (мені is under
  * ти too), so only the row of the one in the sentence is used: тобі is
  * offered beside тебе and тобою, never beside мені.
@@ -387,11 +390,12 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 	forms = ownRow(forms, own, wanted);
 	const likely = likelyOf(row.point, wanted);
 
-	const spellings = new Map<string, { form: string; right: boolean; near: boolean; rank: number }>();
+	const spellings = new Map<string, { form: string; right: boolean; open: boolean; near: boolean; rank: number }>();
 	for (const form of forms) {
 		const tags: string[] = JSON.parse(form.tags);
 		const sameNumber = tags.includes(row.number);
-		const right = sameNumber && tags.includes(wanted);
+		const stands = standing(row, wanted, form.plain, tags, sameNumber);
+		const right = stands === 'right';
 		// A spelling that is only the vocative (краватко) stands back with the
 		// other number's forms: it follows no preposition, so it is no temptation.
 		const near = sameNumber && !tags.includes('vocative');
@@ -401,12 +405,13 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 		spellings.set(form.plain, {
 			form: had?.form ?? form.form,
 			right: right || (had?.right ?? false),
+			open: stands === 'open' || (had?.open ?? false),
 			near: near || (had?.near ?? false),
 			rank: Math.min(rank, had?.rank ?? rank)
 		});
 	}
 
-	const wrong = [...spellings.values()].filter((s) => !s.right);
+	const wrong = [...spellings.values()].filter((s) => !s.right && !s.open);
 	// Shuffled first, so that the sort, which keeps ties in place, leaves them in no order
 	const byRank = (list: typeof wrong) => shuffled(list, random).sort((a, b) => a.rank - b.rank);
 	const near = byRank(wrong.filter((s) => s.near));
@@ -430,6 +435,42 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 		adapted: Boolean(row.adapted),
 		...(row.cue_start !== null && row.cue_length !== null ? { cue_start: row.cue_start, cue_length: row.cue_length } : {})
 	};
+}
+
+/** "Sat down", "hung up": на стіну and на стіні are both said after these, the first where to, the second where. */
+const DOWN_ON = /(^|[^а-яіїєґ'])(сі(в|ла|ло|ли|сти|да|дай|даю)|сяд|повіс|віша)/i;
+
+/**
+ * How a form of the noun would stand in the gap: right, the case asked for;
+ * open, wrong for this sentence or this rule but nothing to call wrong when
+ * someone picks it, so it is never offered; or wrong.
+ *
+ * Read as a teacher in December 2026, one accusative sentence in three offered
+ * a right answer as a wrong one: подорож скасована через ___ with дощ and
+ * дощі, where not even the English tells which. Open, then, is the case asked
+ * for in the other number, and:
+ *
+ * - the genitive of a thing for its accusative, with -а or -я: за торта and
+ *   за торт (goroh.pp.ua has both, as for літак, конверт and ніж);
+ * - на with where something is, after a verb of sitting down or hanging up.
+ *
+ * Right besides the dictionary's locative are the forms in -ові and -еві (на
+ * дахові, у паркові), which our tables mostly lack; after по, those in -у too
+ * (по небі, по небу); and the accusative after вимагати (вимагати правду).
+ * Горох gives -ові for most of these nouns and not for all (магазин), and a
+ * learner who writes it knows the case, which is what is asked.
+ */
+function standing(
+	row: Pick<ClozeRow, 'point' | 'uk' | 'form'>, wanted: PointCase, spelling: string, tags: readonly string[], sameNumber: boolean
+): 'right' | 'open' | 'wrong' {
+	if (tags.includes(wanted)) return sameNumber ? 'right' : 'open';
+	if (!sameNumber || !tags.includes('singular')) return row.point === 'vymahaty-gen' && tags.includes('accusative') ? 'open' : 'wrong';
+	if (wanted === 'locative' && tags.includes('dative') && (/[оеє]ві$/.test(spelling) || row.point === 'po-loc')) return 'right';
+	if (row.point === 'vymahaty-gen' && tags.includes('accusative')) return 'right';
+	const thing = wanted === 'accusative' && /[^аеиіоуюяєї]$/.test(plain(row.form));
+	if (thing && tags.includes('genitive') && /[ая]$/.test(spelling)) return 'open';
+	if (row.point === 'na-acc' && tags.includes('locative') && DOWN_ON.test(row.uk)) return 'open';
+	return 'wrong';
 }
 
 /** The case names among a form's tags, taken away to leave which pronoun's row it is in. */

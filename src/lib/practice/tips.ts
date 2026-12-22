@@ -187,6 +187,13 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Going on: {довго [читав]}. Finished: {нарешті [прочитав]}. Two verbs, one English “read”.'
 	},
+	'aspect-future': {
+		examples: [
+			example('Я [приберу] кухню й піду.', 'I’ll clean the kitchen and leave.', 'прибрати'),
+			example('Він [буде читати] щодня.', 'He’ll read every day.', 'читати')
+		],
+		rule: 'Going on or repeated: {щодня [буду читати]}. Done, once: {[прочитаю] до кінця}. {буду} never goes with a perfective like {прочитати}.'
+	},
 	'motion-way': {
 		examples: [
 			example('Я [йду] в парк пішки.', 'I am going to the park on foot.', 'йти'),
@@ -270,6 +277,104 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Вона годує маленьк[ого] кота.', 'She is feeding a small cat.', 'маленький')
 		],
 		rule: 'In the accusative: {[-у]} (feminine), {[-ого]} (masculine, living), {[-ий]} (masculine, a thing), {[-е]} (neuter).'
+	},
+	'future-budu': {
+		examples: [
+			example('Мама бу[де] вдома.', 'Mum will be at home.', 'бути'),
+			example('Ми бу[демо] працювати.', 'We’ll be working.', 'бути')
+		],
+		rule: 'Say {бу[ду]} ({я}), {бу[деш]} ({ти}), {бу[де]} (he, she), {бу[демо]} ({ми}), {бу[дете]} ({ви}) or {бу[дуть]} ({вони}), then the verb in {-ти}.'
+	},
+	'future-done': {
+		examples: [
+			example('Він прочита[є] книжку.', 'He’ll read the book.', 'прочитати'),
+			example('Ми запита[ємо] маму.', 'We’ll ask Mum.', 'запитати')
+		],
+		rule: 'Something you will get done needs no {буду}, only {[-ю]} ({я}), {[-єш]} ({ти}), {[-є]} (he, she), {[-ємо]} ({ми}), {[-єте]} ({ви}), {[-ють]} ({вони}).'
+	},
+	'future-done-yty': {
+		examples: [
+			example('Він подзвон[ить] завтра.', 'He’ll call tomorrow.', 'подзвонити'),
+			example('Ти перевір[иш] пошту?', 'Will you check your email?', 'перевірити')
+		],
+		rule: 'Take off {-ити}, then add {[-ю]} ({я}), {[-иш]} ({ти}), {[-ить]} (he, she), {[-имо]} ({ми}), {[-ите]} ({ви}), {[-ять]} ({вони}). No {буду}.'
+	},
+	'future-go': {
+		examples: [
+			example('Мама прий[де] о шостій.', 'Mum will come at six.', 'прийти'),
+			example('Ми пої[демо] до Києва.', 'We’ll go to Kyiv.', 'поїхати')
+		],
+		rule: 'These verbs end as {буду} does: {[-ду]} ({я}), {[-деш]} ({ти}), {[-де]} (he, she), {[-демо]} ({ми}), {[-дете]} ({ви}), {[-дуть]} ({вони}).'
+	},
+	'command-ai': {
+		examples: [
+			example('Тату, чита[й]!', 'Dad, read!', 'читати'),
+			example('Діти, слуха[йте]!', 'Children, listen!', 'слухати')
+		],
+		rule: 'To someone you call {ти}, end the verb in {[-й]}. To several people, or to one you call {ви}, end it in {[-йте]}.'
+	},
+	'command-y': {
+		examples: [
+			example('Мамо, скаж[и] мені!', 'Mum, tell me!', 'сказати'),
+			example('Діти, пиш[іть]!', 'Children, write!', 'писати')
+		],
+		rule: 'Take the {ти} form ({пишеш}) and change its ending to {[-и]}. For several people, or for {ви}, use {[-іть]}.'
+	},
+	'command-soft': {
+		examples: [
+			example('Тату, сяд[ь]!', 'Dad, sit down!', 'сісти'),
+			example('Діти, встан[ьте]!', 'Children, stand up!', 'встати')
+		],
+		rule: 'Some commands end in {[-ь]} for {ти} and {[-ьте]} for {ви}. Start from the {ти} form: {станеш}, {стан[ь]}.'
+	},
+	'poss-my': {
+		examples: [
+			example('Це м[оя] книга.', 'This is my book.', 'мій'),
+			example('Де тв[ої] речі?', 'Where are your things?', 'твій')
+		],
+		rule: 'Go by the thing, not by the owner: {м[ій]} (masculine), {м[оя]} (feminine), {м[оє]} (neuter), {м[ої]} (more than one). {твій} (your) is the same.'
+	},
+	'poss-our': {
+		examples: [
+			example('Це на[ша] машина.', 'This is our car.', 'наш'),
+			example('Де ва[ші] діти?', 'Where are your children?', 'ваш')
+		],
+		rule: 'Go by the thing: {на[ш]} (masculine), {на[ша]} (feminine), {на[ше]} (neuter), {на[ші]} (more than one). {ваш} is your, said to people you call {ви}.'
+	},
+	'poss-his': {
+		examples: [
+			example('Це [його] мама.', 'This is his mum.', 'він'),
+			example('Це [її] тато.', 'This is her dad.', 'вона')
+		],
+		rule: 'Go by the owner, as in English: {[його]} is his and {[її]} is her, whatever the thing is. They never change.'
+	},
+	'poss-their': {
+		examples: [
+			example('Це їхн[я] школа.', 'This is their school.', 'їхній'),
+			example('Це їхн[є] яблуко.', 'This is their apple.', 'їхній')
+		],
+		rule: 'Their goes by the thing: {їхн[ій]} (masculine), {їхн[я]} (feminine), {їхн[є]} (neuter), {їхн[і]} (more than one).'
+	},
+	'comp-ish': {
+		examples: [
+			example('Ця сумка нов[іша].', 'This bag is newer.', 'новий'),
+			example('Цей чай тепл[іший].', 'This tea is warmer.', 'теплий')
+		],
+		rule: 'For most adjectives, take off {-ий}, then add {[-іший]} (masculine), {[-іша]} (feminine), {[-іше]} (neuter) or {[-іші]} (more than one).'
+	},
+	'comp-own': {
+		examples: [
+			example('Ця сумка більш[а].', 'This bag is bigger.', 'великий'),
+			example('Цей чай кращ[ий].', 'This tea is better.', 'добрий')
+		],
+		rule: 'Learn these whole, without -іш-: {великий → більш[ий]}, {добрий → кращ[ий]}. The ending goes by the noun: {[-ий]}, {[-а]}, {[-е]}, {[-і]}.'
+	},
+	'comp-most': {
+		examples: [
+			example('Це найбільш[а] сумка.', 'This is the biggest bag.', 'великий'),
+			example('Це найкращ[ий] чай.', 'This is the best tea.', 'добрий')
+		],
+		rule: 'Put {най-} before the word for more: {кращий → найкращий}. The ending goes by the noun: {[-ий]}, {[-а]}, {[-е]}, {[-і]}.'
 	},
 	'who-acc': {
 		examples: [

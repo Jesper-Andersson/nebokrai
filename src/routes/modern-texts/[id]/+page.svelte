@@ -21,6 +21,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
+	import { MODERN_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { CORPUS_URL, LICENCE_URL, TEXTS, nextText, noteFor, textPath, wordCount } from '#lib/modern-texts.ts';
@@ -36,7 +37,7 @@
 
 	const note = (word: string) => {
 		const found = noteFor(text, word);
-		return found && { text: found[settings.lang], entry: found.entry };
+		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && MODERN_MEANINGS[found.entry] };
 	};
 
 	// Stays on from one text to the next
@@ -66,7 +67,7 @@
 	{#if english}<p class="en title-en" lang="en">{text.titleEn}</p>{/if}
 	{#each text.paragraphs as paragraph, i (i)}
 		<div class="paragraph">
-			<p class="uk"><Sentence text={paragraph.text} {note} /></p>
+			<p class="uk"><Sentence text={paragraph.text} within={data.id} {note} /></p>
 			{#if english}<p class="en" lang="en">{paragraph.meaning}</p>{/if}
 		</div>
 	{/each}

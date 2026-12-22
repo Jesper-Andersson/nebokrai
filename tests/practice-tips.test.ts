@@ -75,6 +75,8 @@ test('the verb marked in a tip is in the form its subject asks for', { skip: !ex
 test('the sentence shown is never about the noun asked for', () => {
 	for (const [id, tip] of Object.entries(TIPS)) {
 		const [one, two] = tip.examples;
+		// буду, їхній: one word, asked in all its sentences
+		if (['future-budu', 'poss-their'].includes(id)) continue;
 		assert.notEqual(one.word, two.word, id);
 		for (const asked of [one.word, two.word, 'хліб']) assert.notEqual(tipFor(id, asked)!.example.word, asked, `${id}: ${asked}`);
 	}
@@ -88,8 +90,8 @@ test('a tip is short: one marked ending, few words, one line of rule', () => {
 		for (const { uk, en } of tip.examples) {
 			assert.equal(markedParts(uk).filter((part) => part.mark).length, 1, uk);
 			assert.ok(spoken(uk).split(' ').length <= 5, uk);
-			assert.match(spoken(uk), /^[А-ЯІЇЄҐа-яіїєґ’0-9 ]+\.$/, uk);
-			assert.ok(en.endsWith('.'), en);
+			assert.match(spoken(uk), /^[А-ЯІЇЄҐа-яіїєґ’0-9 ,]+[.!?]$/, uk);
+			assert.match(en, /[.!?]$/, en);
 		}
 		const said = parts(tip.rule).map((part) => part.text).join('');
 		assert.doesNotMatch(said, /[{}[\]]/, id);

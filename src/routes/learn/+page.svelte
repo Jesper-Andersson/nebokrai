@@ -56,6 +56,7 @@
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
 	import { dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
+	import { numberPath, numberReturns, type NumberProgress } from '#lib/numbers/sets.ts';
 	import { dueGroups, groupPath, nextGroup, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { textsRead } from '#lib/review/progress.ts';
@@ -93,6 +94,8 @@
 	/** The same for the everyday dialogues. */
 	let dialogues = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
 	let dialoguesDue = $derived(dialogueReturns.due(dialogues, dayNumber(now)));
+	/** And for the numbers, dates, time and prices. */
+	let numbersDue = $derived(numberReturns.due((review.progress.numbers?.sets ?? {}) as NumberProgress, dayNumber(now)));
 
 	onMount(() => {
 		void review.load();
@@ -233,7 +236,7 @@
 
 <PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
-<!-- First phrases or dialogues practised on an earlier day, to be practised again today -->
+<!-- First phrases, dialogues or numbers practised on an earlier day, to be practised again today -->
 {#snippet again(href: string, mark: 'speaker' | 'message', title: string, which: string[])}
 	<a class="choice again" href={linkTo(href)}>
 		<span class="mark" aria-hidden="true"><Icon name={mark} size={22} /></span>
@@ -250,6 +253,9 @@
 	{/if}
 	{#if dialoguesDue.length}
 		{@render again(dialoguePath(dialoguesDue[0]), 'message', m.dialogues.remind, dialoguesDue.map((id) => m.dialogues.name[id]))}
+	{/if}
+	{#if numbersDue.length}
+		{@render again(numberPath(numbersDue[0]), 'speaker', m.numbers.remind, numbersDue.map((id) => m.numbers.name[id]))}
 	{/if}
 {/snippet}
 

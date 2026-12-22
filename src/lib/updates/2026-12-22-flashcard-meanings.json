@@ -1,0 +1,13 @@
+{
+	"time": "22:45",
+	"kind": "changed",
+	"title": {
+		"en": "Flashcards show the meaning you saved",
+		"uk": "Картки показують те значення, яке ви зберегли"
+	},
+	"body": {
+		"en": "Save ніж as “knife” and its card no longer says “than”; for a word you saved earlier, choose the meaning on the Saved page.",
+		"uk": "Збережіть «ніж» зі значенням knife, і картка вже не покаже than, а для збережених раніше слів виберіть значення на сторінці збереженого."
+	},
+	"href": "/saved"
+}

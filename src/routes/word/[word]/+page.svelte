@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { withoutTree } from '#lib/etymology.ts';
 	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
 	import AddWord from '#lib/AddWord.svelte';
 	import FormTables from '#lib/FormTables.svelte';
@@ -49,7 +50,7 @@
 	import type { Relation, Sense, WordEntry } from '#lib/search/word.ts';
 	import { FROM_TRANSLATIONS, FROM_UK_WIKTIONARY, isThin } from '#lib/search/word.ts';
 	import type { VesumWord } from '#lib/search/vesum-word.ts';
-	import { vesumDescription, vesumTitle, wordDescription, wordTitle } from '#lib/seo.ts';
+	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/seo.ts';
 	import { canAddWord } from '#lib/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { play as playWord } from '#lib/speak.ts';
@@ -174,6 +175,9 @@
 	// one at a time, as there is one microphone.
 	let recording = $state<number | null>(null);
 
+	/** The lists by letter that lead to this word. None for a word only VESUM knows: it is in no list. */
+	let trail = $derived(data.entries.length ? wordTrail(m, data.entries[0].word) : []);
+
 	let varied = $derived(new Set(data.entries.map((e) => e.headword)).size > 1);
 	let stressedApart = $derived(
 		data.entries.some((a, i) => data.entries.slice(i + 1).some((b) => differOnlyByStress(a.headword, b.headword)))
@@ -188,13 +192,30 @@
 {/if}
 <!-- 390,000 pages with no meaning would read as thin content: kept out of search engines -->
 <svelte:head>
-	{#if !data.entries.length}<meta name="robots" content="noindex" />{/if}
+	{#if !data.entries.length}<meta name="robots" content="noindex" />
+	{:else}{@html trailData(page.url.origin, trail, data.entries[0].word)}{/if}
 </svelte:head>
 
 <div class="ui-page" class:wide>
-	<p class="back">
-		<a href={back}><Icon name="arrow-left" size={16} />{m.word.back}</a>
-	</p>
+	<div class="top">
+		<p class="back">
+			<a href={back}><Icon name="arrow-left" size={16} />{m.word.back}</a>
+		</p>
+		<!-- The lists the word stands in: a reader browses on from it, and a
+		     search engine sees where it belongs. "Back to search" was the only
+		     way on from the head of the page. -->
+		{#if trail.length}
+			<nav class="lists" aria-label={m.word.lists}>
+				<span class="trail">
+					{#each trail as step, i (step.path)}
+						{#if i}<span class="step"><Icon name="chevron-right" size={14} /></span>{/if}
+						<a href={step.path}>{step.name}</a>
+					{/each}
+				</span>
+				{#if data.common}<a href={data.common}>{m.word.common}</a>{/if}
+			</nav>
+		{/if}
+	</div>
 
 	<!-- стан is a noun five times over: say so before the first entry -->
 	{#if data.entries.length > 1}
@@ -595,11 +616,38 @@
 		margin: 0;
 	}
 
-	.back {
+	/* One row; on a narrow phone the lists go under "Back to search" */
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: 1rem;
 		margin: 0.5rem 0;
 	}
 
-	/* The padding makes the link a 40px tap target */
+	.lists,
+	.trail {
+		display: flex;
+		align-items: center;
+	}
+
+	.lists {
+		flex-wrap: wrap;
+		column-gap: 1.25rem;
+	}
+
+	.trail {
+		gap: 0.4rem;
+	}
+
+	.step {
+		display: inline-flex;
+		color: var(--on-page);
+	}
+
+	/* The padding makes the links 40px tap targets */
+	.lists a,
 	.back a {
 		display: inline-flex;
 		align-items: center;
@@ -610,6 +658,12 @@
 		font-weight: 600;
 	}
 
+	.lists a {
+		padding-right: 0;
+		min-width: 1.5rem;
+	}
+
+	.lists a:hover,
 	.back a:hover {
 		color: var(--ink);
 	}
@@ -660,8 +714,6 @@
 		margin-bottom: 1.25rem;
 		padding: 1.5rem 1.75rem 1.1rem;
 		line-height: 1.5;
-		/* A link from the list of entries stops below the sticky header */
-		scroll-margin-top: 4.5rem;
 	}
 
 	article a,
@@ -713,7 +765,9 @@
 
 	.actions {
 		display: flex;
-		flex: none;
+		/* Its buttons go to a second line where text set large leaves no room for five */
+		flex: 0 1 auto;
+		flex-wrap: wrap;
 		gap: 0.1rem;
 	}
 
@@ -936,6 +990,7 @@
 	}
 
 	section a.credit {
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
 	}

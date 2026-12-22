@@ -163,7 +163,7 @@
 	};
 </script>
 
-<PageMeta title="{m.dialogues.name[id]} · {m.pageTitle.dialogues} · {m.meta.site}" description="{m.dialogues.scene[id]} {m.dialogues.lead}" />
+<PageMeta title="{m.dialogues.name[id]} · {m.meta.title.dialogues} · {m.meta.site}" description="{m.dialogues.scene[id]} {m.dialogues.lead}" />
 
 {#snippet listen(i: number, label: string)}
 	{#if !mute}
@@ -285,7 +285,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		max-width: var(--prose);
-		padding-block: 1.75rem 2rem;
+		padding-block: var(--page-top) 2rem;
 	}
 
 	p,

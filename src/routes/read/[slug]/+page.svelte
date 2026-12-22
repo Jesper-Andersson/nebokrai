@@ -222,7 +222,7 @@
 	}
 </script>
 
-<PageMeta title="{title} · {m.read.title} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level, isReadAloud(text))} />
+<PageMeta title="{m.meta.storyTitle(title, text.title_en, isReadAloud(text))} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level, isReadAloud(text))} />
 
 <article class="ui-page page">
 	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
@@ -363,6 +363,7 @@
 <style>
 	.page {
 		max-width: var(--prose);
+		padding-top: var(--page-top);
 	}
 
 	.back {

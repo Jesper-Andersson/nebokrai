@@ -15,7 +15,7 @@
 	let locale = $derived(settings.lang === 'uk' ? 'uk' : 'en');
 </script>
 
-<ListPage title={m.browse.wordsTitle} description={m.meta.words}>
+<ListPage title={m.browse.wordsTitle} metaTitle={m.meta.title.words} description={m.meta.words}>
 	<p class="lead">
 		{m.browse.wordsLead} <a href={commonPath()}>{m.browse.wordsCommon}</a>
 		<a href="/alphabet">{m.browse.wordsAlphabet}</a>

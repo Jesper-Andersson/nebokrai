@@ -5,8 +5,9 @@ import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
 import { wordSlug } from '../src/lib/search/slug.ts';
-import { formAtSlug, wordDetails, wordDetailsBySlug } from '../src/lib/search/word.ts';
-import { SITEMAP_PART, sitemapIndex, sitemapPart, wordDescription, wordTitle } from '../src/lib/seo.ts';
+import { formAtSlug, wordDetails, wordDetailsBySlug, wordsSpelledLike } from '../src/lib/search/word.ts';
+import { SITEMAP_PART, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
+import type { WordEntry } from '../src/lib/search/word.ts';
 import { openLocal } from './local-db.ts';
 
 const hasDb = existsSync('nebokrai.db');
@@ -16,8 +17,8 @@ const uk = messagesFor('uk');
 test('a word page says what it has, and no more', { skip: !hasDb }, async () => {
 	const db = openLocal('nebokrai.db');
 	const [knyha] = await wordDetails(db, 'книга');
-	assert.equal(wordTitle(en, knyha), 'книга: meaning in English, stress and declension · Nebokrai');
-	assert.equal(wordTitle(uk, knyha), 'книга: значення англійською, наголос і відмінювання · Небокрай');
+	assert.equal(wordTitle(en, knyha), 'книга (knyha): book · stress and declension · Nebokrai');
+	assert.equal(wordTitle(uk, knyha), 'книга (knyha): book · наголос і відмінювання · Небокрай');
 	assert.match(wordDescription(en, knyha), /^кни́га \(noun\): book/);
 	assert.match(wordDescription(en, knyha), /a full declension table/);
 
@@ -29,6 +30,47 @@ test('a word page says what it has, and no more', { skip: !hasDb }, async () => 
 	const [i] = await wordDetails(db, 'і');
 	assert.doesNotMatch(wordTitle(en, i), /declension|conjugation/);
 	assert.doesNotMatch(wordDescription(en, i), /table/);
+});
+
+/** An entry with only what a title reads. */
+const entryOf = (word: string, gloss: string, more: Partial<WordEntry> = {}) =>
+	({ word, headword: word, pos: 'noun', senses: [{ n: 1, gloss, tags: [], examples: [] }], forms: [], examples: [], audio_url: null, ...more }) as unknown as WordEntry;
+
+test('a word title has the spelling and the meaning people search for', () => {
+	const title = (word: string, gloss: string, more?: Partial<WordEntry>) => wordTitle(en, entryOf(word, gloss, more));
+	assert.equal(title('дякую', 'thank you', { headword: 'дя́кую' }), 'дякую (dyakuyu): thank you · stress · Nebokrai');
+	// Notes for the page itself stay there, in brackets of either kind or after a semicolon
+	assert.equal(title('в', 'in, at [with locative] (used to express static position/location)'), 'в (v): in, at · Nebokrai');
+	assert.equal(title('Україна', 'Ukraine (a country in Eastern Europe; capital and largest city: Kyiv)'), 'Україна (Ukrayina): Ukraine · Nebokrai');
+	// but not where they are the meaning
+	assert.equal(title('км', 'abbreviation of кіломе́тр (“kilometre”)'), 'км (km): abbreviation of кілометр (“kilometre”) · Nebokrai');
+	assert.equal(title('округ', 'synonym of навко́ло (navkólo, “around, about”)'), 'округ (okruh): synonym of навколо · Nebokrai');
+	// No Latin spelling for what has one already, or has no letters
+	assert.equal(title('QR-код', 'QR code'), 'QR-код: QR code · Nebokrai');
+	assert.equal(title('№', 'No., number'), '№: No., number · Nebokrai');
+	// A long meaning is cut at a whole word
+	assert.equal(title('слово', 'one two three four five six seven eight nine ten eleven'), 'слово (slovo): one two three four five six seven eight… · Nebokrai');
+});
+
+test('a word leads back to the lists it stands in', () => {
+	assert.deepEqual(wordTrail(en, 'Київ'), [{ name: 'All words', path: '/words' }, { name: 'К', path: '/words/к' }]);
+	assert.equal(wordTrail(en, 'QR-код')[1].path, '/words/other');
+	const html = trailData('https://nebokrai.app', wordTrail(en, 'книга'), 'книга');
+	const data = JSON.parse(html.replace(/^<script type="application\/ld\+json">|<\/script>$/g, ''));
+	assert.deepEqual(data.itemListElement.map((step: { item: string }) => step.item),
+		['https://nebokrai.app/words', 'https://nebokrai.app/words/%D0%BA', 'https://nebokrai.app/word/knyha']);
+	// An entry cannot close the element it is written in
+	assert.equal(trailData('https://nebokrai.app', [], '</script>').match(/<\/script>/g)?.length, 1);
+});
+
+test('an address in another Latin spelling finds its word', { skip: !hasDb }, async () => {
+	const db = openLocal('nebokrai.db');
+	for (const [asked, word] of [['dyakuyu', 'дякую'], ['kokhannya', 'кохання'], ['lyubov', 'Любов'], ['babusya', 'бабуся']]) {
+		assert.deepEqual(await wordsSpelledLike(db, asked), { words: [word], english: false }, asked);
+	}
+	// год is spelled "hod", but whoever types "good" means the English word
+	assert.equal((await wordsSpelledLike(db, 'good'))?.english, true);
+	for (const nothing of ['zzzz', '123', 'qqqxyz']) assert.equal(await wordsSpelledLike(db, nothing), null, nothing);
 });
 
 test('descriptions fit in a search result', { skip: !hasDb }, async () => {

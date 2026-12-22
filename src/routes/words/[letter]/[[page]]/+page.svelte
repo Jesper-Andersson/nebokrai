@@ -19,8 +19,9 @@
 	let other = $derived(data.letter === OTHER);
 	let guide = $derived(data.pages[data.page - 1]);
 	let title = $derived(other ? m.browse.otherTitle : m.browse.letterTitle(data.letter.toUpperCase()));
-	// Each page of a letter has a title of its own: Words beginning with П: пере – пил
-	let metaTitle = $derived(data.pages.length > 1 ? `${title}: ${guide.first} – ${guide.last}` : title);
+	// Each page of a letter has a title of its own: Ukrainian words beginning with П: пере – пил
+	let named = $derived(other ? title : m.meta.letterTitle(data.letter.toUpperCase()));
+	let metaTitle = $derived(data.pages.length > 1 ? `${named}: ${guide.first} – ${guide.last}` : named);
 	let description = $derived(
 		other ? m.meta.other : m.meta.letter(data.letter.toUpperCase(), guide.first, guide.last));
 </script>

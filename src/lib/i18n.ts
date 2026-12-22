@@ -556,6 +556,9 @@ const en = {
 	},
 	word: {
 		back: 'Back to search',
+		/** The links beside it, to the lists the word stands in: All words › К, Common words */
+		lists: 'This word in the dictionary’s lists',
+		common: 'Common words',
 		entries: 'Entries on this page',
 		playRecording: 'Play recording',
 		playVoice: 'Play computer voice',
@@ -1892,6 +1895,26 @@ const en = {
 		/** Which language these messages are, for text written outside them (lesson titles) */
 		lang: 'en' as 'en' | 'uk',
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
+		/**
+		 * A page's title in the browser tab and in search results, where its
+		 * heading (pageTitle) leaves out what someone would search for: "Stories"
+		 * is enough on the site, but says nothing in a list of other sites' pages.
+		 */
+		title: {
+			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
+			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
+			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
+			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues',
+			stress: 'Ukrainian word stress practice', points: 'Ukrainian grammar explained',
+			ownText: 'Read your own Ukrainian text', words: 'All Ukrainian words by letter'
+		},
+		/** Ukrainian words beginning with П */
+		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
+		/** Анансі і Мудрість (Anansi and Wisdom): story in Ukrainian with audio. Not "Ukrainian story": many are from Africa. */
+		storyTitle: (title: string, english: string, aloud: boolean) =>
+			`${title} (${english}): story in Ukrainian${aloud ? ' with audio' : ''}`,
+		/** A lesson's name for a search engine; its page's heading says what the lesson lets you say. */
+		pointTitle: (intro: { titleUk: string; searchTitle: string }) => intro.searchTitle,
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
@@ -1915,6 +1938,9 @@ const en = {
 		support: 'Where to donate to Ukraine: United24 and other funds for defence, medicine, aid, children, education, animals, rebuilding, culture and veterans.',
 		commonWords: 'The 1,000 most common Ukrainian words in order of frequency, each with its stress mark, part of speech and meaning in English.',
 		words: 'Browse the whole Ukrainian–English dictionary by letter: every word in alphabetical order, each with its stress, forms and meanings.',
+		/** A later page of the common words: which places it holds, and the words it begins with */
+		commonWordsPage: (range: string, words: string) =>
+			`The most common Ukrainian words, numbers ${range}: ${words} and more, each with its stress mark, part of speech and meaning in English.`,
 		/** Ukrainian words beginning with П, from па to перев */
 		letter: (letter: string, first: string, last: string) =>
 			`Ukrainian words beginning with ${letter}, from ${first} to ${last}, each with its meaning in English, stress and forms.`,
@@ -1925,15 +1951,17 @@ const en = {
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
 		dialogues: 'Six short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone, at the doctor’s and calling Grandma. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
+		/** A later group of the phrases, with its first few */
+		phraseGroup: (phrases: string) =>
+			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
 		updates: 'What is new on Nebokrai: the features added and the things changed, by date, newest first, each with a link to where it can be seen.',
 		/** What static/og.png shows, for those who cannot see it (scripts/og-image.ts draws it). */
 		picture: 'Nebokrai, a Ukrainian–English dictionary. The entry for небокрай, “horizon”, with its stress marked and an example sentence.',
-		/** книга: meaning in English, stress and declension */
-		wordTitle: (word: string, has: WordFacts) =>
-			`${word}: ${listOf(['meaning in English', has.stress && 'stress', has.table], 'and')}`,
+		/** What a word's title promises after its meaning: stress and declension */
+		wordTitleShows: (has: WordFacts) => listOf([has.stress && 'stress', has.table], 'and'),
 		/** книжечка: declension. A word only VESUM knows, which has no meaning to promise. */
 		vesumTitle: (word: string, table: WordFacts['table']) =>
 			`${word}: ${table ?? 'Ukrainian word'}`,
@@ -2617,6 +2645,8 @@ const uk: Messages = {
 	},
 	word: {
 		back: 'До пошуку',
+		lists: 'Це слово в переліках словника',
+		common: 'Найуживаніші слова',
 		entries: 'Статті на цій сторінці',
 		playRecording: 'Прослухати запис',
 		playVoice: 'Прослухати синтезовану вимову',
@@ -3766,6 +3796,17 @@ const uk: Messages = {
 		site: 'Небокрай',
 		lang: 'uk',
 		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
+		title: {
+			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
+			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
+			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
+			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень',
+			stress: 'Вправи на наголос в українських словах', points: 'Пояснення української граматики',
+			ownText: 'Читайте свій український текст', words: 'Усі українські слова за літерами'
+		},
+		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
+		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
+		pointTitle: (intro) => `${intro.titleUk} · Українська граматика`,
 		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
@@ -3787,6 +3828,8 @@ const uk: Messages = {
 		support: 'Куди зробити внесок для України: United24 та інші фонди для оборони, медицини, допомоги, дітей, освіти, тварин, відбудови, культури й ветеранів.',
 		commonWords: '1000 найуживаніших українських слів за частотою, кожне з наголосом, частиною мови та значенням англійською.',
 		words: 'Увесь українсько-англійський словник за літерами: кожне слово за абеткою, з наголосом, формами та значеннями.',
+		commonWordsPage: (range, words) =>
+			`Найуживаніші українські слова, місця ${range}: ${words} та інші, кожне з наголосом, частиною мови та значенням англійською.`,
 		letter: (letter, first, last) =>
 			`Українські слова на літеру ${letter}, від «${first}» до «${last}», кожне зі значенням англійською, наголосом і формами.`,
 		other: 'Статті словника, що не починаються з української літери: знаки та слова, записані іншими абетками.',
@@ -3795,17 +3838,17 @@ const uk: Messages = {
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
 		dialogues: 'Шість коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство, у лікаря та дзвінок до бабусі. Слухайте, читайте й кажіть свої репліки.',
+		phraseGroup: (phrases) =>
+			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
 		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
 		picture: 'Небокрай, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
-		wordTitle: (word, has) =>
-			`${word}: ${listOf([
-				'значення англійською', has.stress && 'наголос',
-				has.table && (has.table === 'conjugation' ? 'дієвідмінювання' : 'відмінювання')
-			], 'і')}`,
+		wordTitleShows: (has) => listOf([
+			has.stress && 'наголос', has.table && (has.table === 'conjugation' ? 'дієвідмінювання' : 'відмінювання')
+		], 'і'),
 		vesumTitle: (word, table) =>
 			`${word}: ${table === 'conjugation' ? 'дієвідмінювання' : table ? 'відмінювання' : 'українське слово'}`,
 		vesumDescription: (word, pos, table) =>

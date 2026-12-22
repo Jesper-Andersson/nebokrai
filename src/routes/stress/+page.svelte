@@ -189,7 +189,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.stress} · {m.meta.site}" description={m.meta.stress} />
+<PageMeta title="{m.meta.title.stress} · {m.meta.site}" description={m.meta.stress} />
 
 <div class="ui-page page">
 	<h1 class={stage === 'round' ? 'ui-sr-only' : 'ui-title'}>{m.pageTitle.stress}</h1>

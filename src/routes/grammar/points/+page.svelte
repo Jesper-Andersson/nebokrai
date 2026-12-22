@@ -43,7 +43,7 @@
 	const words = prepositionIndex();
 </script>
 
-<TextPage title={m.intro.points} description={m.meta.grammarPoints}>
+<TextPage title={m.intro.points} metaTitle={m.meta.title.points} description={m.meta.grammarPoints}>
 	<p class="lead">{m.intro.pointsAbout}</p>
 	<!-- The names and patterns below are English in either language; the
 	     Ukrainian page says so before a reader meets them, as each point's own page does -->

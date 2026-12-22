@@ -39,7 +39,9 @@
 <ListPage
 	title={m.browse.commonTitle}
 	metaTitle={data.page > 1 ? `${m.browse.commonTitle}: ${range(data.page)}` : m.browse.commonTitle}
-	description={m.meta.commonWords}
+	description={data.page > 1
+		? m.meta.commonWordsPage(range(data.page), data.words.slice(0, 4).map((entry) => entry.word).join(', '))
+		: m.meta.commonWords}
 >
 	<p class="lead">{m.browse.commonLead} <a href="/review">{m.review.practiseCommon}</a>.
 		{m.browse.commonMore} <a href="/words">{m.browse.commonAll}</a>.

@@ -1,0 +1,13 @@
+{
+	"time": "23:30",
+	"kind": "new",
+	"title": {
+		"en": "See your name in Ukrainian",
+		"uk": "Подивіться, як ваше ім’я пишеться українською"
+	},
+	"body": {
+		"en": "Type your first name to see its Ukrainian spelling and how someone would greet you: Джон, but “Привіт, Джоне!” for a John.",
+		"uk": "Введіть своє ім’я, щоб побачити, як воно пишеться українською і як воно змінюється у звертанні: John — це Джон, але вітаються з ним «Привіт, Джоне!»."
+	},
+	"href": "/your-name"
+}

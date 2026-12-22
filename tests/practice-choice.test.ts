@@ -126,7 +126,8 @@ test('every verb offered is a form of its dictionary form, stress and all', { sk
 	const wrong: string[] = [];
 	for (const point of points) {
 		for (const pick of picksOf(point)) {
-			const forms = [readPick(pick.uk).answer, ...pick.choices];
+			// буду читати: the form of its own is читати
+			const forms = [readPick(pick.uk).answer, ...pick.choices].map((form) => form.replace(/^бу́д\S+ /, ''));
 			for (const [i, form] of forms.entries()) {
 				const rows = await db.all<{ form: string }>(
 					"SELECT f.form FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.pos = 'verb' AND e.word = ? AND f.plain = ?",

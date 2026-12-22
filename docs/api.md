@@ -1536,15 +1536,23 @@ sentences are written whole in `src/lib/practice/past.ts` and come in the
 shape of a verb's ending, below, with `cue_start` at the word that decides:
 `Кава була гаряча.`
 
+Four points are the future: `future-budu` (буду with the verb in -ти),
+`future-done` (a perfective with the first set of endings: прочитаю),
+`future-done-yty` (the second set: подзвоню) and `future-go` (піти, прийти,
+поїхати, забути). Three are commands, to ти and to ви: `command-ai` (читай,
+читайте), `command-y` (скажи, скажіть) and `command-soft` (сядь, сядьте). They
+come in the same shape as the past, from `src/lib/practice/future.ts` and
+`commands.ts`: `Завтра я прочитаю цю статтю.`, `Мамо, почекай на мене!`
+
 Three points are adjectives, which take their ending from the noun:
 `adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
 and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
 вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
 the noun marked as what decides: `Це нова книга.`
 
-Two points are a choice between the two verbs of a pair: `aspect-habit`
-(repeated or once) and `aspect-process` (going on or finished). They ask for no
-case either. Their sentences are written whole in
+Three points are a choice between the two verbs of a pair: `aspect-habit`
+(repeated or once), `aspect-process` (going on or finished) and `aspect-future`
+(буду читати or прочитаю, two words against one). They ask for no case either. Their sentences are written whole in
 `src/lib/practice/aspect.ts`, with a clue that leaves one verb: `Щодня він
 читав газету.` Four more choose between the verbs of motion, from
 `src/lib/practice/motion.ts`: `motion-way` (йти or їхати), `motion-foot` (йти

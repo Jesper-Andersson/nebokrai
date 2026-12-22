@@ -41,6 +41,8 @@ const PAGES = [
 	'/in-ukrainian/friend',
 	'/topics',
 	'/topics/cafe',
+	'/numbers',
+	'/numbers/time',
 	'/grammar',
 	'/grammar/cases/genitive',
 	'/common-words',

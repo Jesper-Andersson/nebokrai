@@ -1360,8 +1360,8 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The stories marked as read with the button at their end, by slug (lower-case letters, digits and
     `-`), each with its level (1 to 5) and when it was last marked; `read` is `false` once the mark
     was taken back. Joined as a union, the mark with the later `at` kept; at most 2,000.
-  - `phrases` and `dialogues`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
-    The groups of first phrases, and the everyday dialogues, that were practised: how many rounds
+  - `phrases`, `dialogues` and `numbers`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
+    The groups of first phrases, the everyday dialogues, and the pages of `/numbers`, that were practised: how many rounds
     counted (1 to 5) and the day of the last one, in days since 1970 by the visitor's own date. Joined as
     a union, the copy with more `times` kept, and of as many the later `day`; at most 200.
   - `stress`: `{ "asked": { "word:вода": { "at": 1794400000000, "right": true } }, "updated_at": … }`.

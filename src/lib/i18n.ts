@@ -7,6 +7,7 @@ import type { GroupId } from './phrases.ts';
 import type { DialogueId } from './dialogues.ts';
 import type { PoemId } from './poems.ts';
 import type { WordTopicId } from './word-topics.ts';
+import type { NumberPart, NumberSetId } from './numbers/sets.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
 import type { Level, TopicId } from './practice/intros.ts';
 import type { Lang } from './settings.ts';
@@ -386,7 +387,7 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
 				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
@@ -1239,6 +1240,125 @@ const en = {
 		dialogue: (name: string) => `Dialogue: ${name}`,
 		full: 'Your saved words are full. Remove some to add these.'
 	},
+	/** Numbers, days, months, dates, the time and prices (/numbers): the list of pages, one page, and its round. The words are in numbers/sets.ts; a round's other words are those of the phrases and the alphabet. */
+	numbers: {
+		name: {
+			'to-20': 'Numbers from 0 to 20',
+			'to-1000': 'Numbers up to 1,000',
+			days: 'Days of the week',
+			months: 'Months',
+			dates: 'Dates',
+			time: 'Telling the time',
+			prices: 'Prices'
+		} as Record<NumberSetId, string>,
+		/** Under the name in the list */
+		scene: {
+			'to-20': 'один, два, три…',
+			'to-1000': 'двадцять, сто, тисяча…',
+			days: 'понеділок, вівторок, середа…',
+			months: 'січень, лютий, березень…',
+			dates: 'п’яте березня, 5 March',
+			time: 'пів на восьму, 7:30',
+			prices: 'двадцять одна гривня, 21 ₴'
+		} as Record<NumberSetId, string>,
+		/** The page's title in the browser tab and in search results */
+		title: {
+			'to-20': 'Ukrainian numbers from 0 to 20',
+			'to-1000': 'Ukrainian numbers up to 1,000',
+			days: 'Days of the week in Ukrainian',
+			months: 'Months in Ukrainian',
+			dates: 'How to say dates in Ukrainian',
+			time: 'How to tell the time in Ukrainian',
+			prices: 'Prices in Ukrainian'
+		} as Record<NumberSetId, string>,
+		description: {
+			'to-20': 'Ukrainian numbers from 0 to 20 with stress marks and Latin spelling. Hear each one, then practise: a number is said and you type it.',
+			'to-1000': 'Ukrainian tens and hundreds up to a thousand, and how to put them together. Hear each one, then practise: a number is said and you type it.',
+			days: 'The days of the week in Ukrainian with stress marks and Latin spelling, how to say on Monday, and a short practice by ear.',
+			months: 'The twelve months in Ukrainian with stress marks and Latin spelling, how to say in January, and a short practice by ear.',
+			dates: 'How to say a date in Ukrainian: 5 March is п’яте березня, and on 5 March is п’ятого березня. With a short practice by ear.',
+			time: 'What time is it in Ukrainian: котра година? Full hours, half past, quarter past and quarter to, with a practice where you hear a time and type it.',
+			prices: 'Prices in Ukrainian: how much is it, and when to say гривня, гривні or гривень. Hear a price and type it.'
+		} as Record<NumberSetId, string>,
+		lead: 'Hear them, then practise: a number, a date, a time or a price is said, and you answer.',
+		part: {
+			numbers: '0 to 20',
+			tens: 'Tens',
+			hundreds: 'Hundreds',
+			week: 'The days',
+			'on-day': 'On a day',
+			around: 'Asking and answering',
+			months: 'The months',
+			'in-month': 'In a month',
+			ordinals: 'Days of the month',
+			dates: 'Whole dates',
+			hours: 'The hours',
+			clock: 'Asking and telling',
+			prices: 'Prices',
+			paying: 'Paying'
+		} as Record<NumberPart, string>,
+		tips: {
+			'to-20': [
+				'From 11 to 19, a number ends in «-надцять», and the stress is always on its «на»: «п’ять» is 5, «п’ятнадцять» is 15.',
+				'1 and 2 change with the gender of what you count: «один стіл», «одна книга», «одне вікно»; «два столи», «дві книги».'
+			],
+			'to-1000': [
+				'Say the hundreds, the tens and the ones in that order, with no word for “and”: 352 is «триста п’ятдесят два».',
+				'Two of the tens follow no pattern: 40 is «сорок» and 90 is «дев’яносто».',
+				'Some are easy to mix up by ear: «дванадцять» is 12 and «двадцять» is 20; «п’ятнадцять» is 15 and «п’ятдесят» is 50.'
+			],
+			days: [
+				'The week starts on Monday, and the days are written with a small letter.',
+				'Three of the names hold a number: «вівторок» is the second day, «четвер» the fourth and «п’ятниця» the fifth. «Середа» is the middle.',
+				'For “on” a day, say «у» or «в» before it. Names in «-а» and «-я» change: «середа» becomes «у середу», with the stress on the first syllable; «п’ятниця» becomes «у п’ятницю».'
+			],
+			months: [
+				'The names are Ukrainian words of their own, not like the English ones. «Листопад» is leaf fall, «липень» comes from «липа», the linden tree, and «серпень» from «серп», a sickle.',
+				'For “in” a month, say «у» or «в», and the month ends in «-і»: «у січні». «Лютий» is an adjective, so it becomes «у лютому».'
+			],
+			dates: [
+				'The day is “the fifth”, not “five”, and the month means “of March”: «п’яте березня».',
+				'For “on” a date there is no extra word. The day ends in «-ого» instead: «п’ятого березня».',
+				'In a day of two words only the last one changes: «двадцять четверте», «двадцять четвертого».',
+				'In figures the day comes first: 05.03 is 5 March.'
+			],
+			time: [
+				'The hour is “the seventh”, not “seven”: «сьома година». «Година» is often left out: «сьома двадцять» is 7:20.',
+				'«Пів на восьму» is 7:30, half of the way to eight, and «чверть на восьму» is 7:15. You may also hear «чверть по сьомій» for 7:15.',
+				'For “at”, say «о» («об» before «одинадцятій»), and the hour ends in «-ій»: «о сьомій». With «пів на» only the «о» is added: «о пів на восьму».',
+				'Timetables use 24 hours: 18:00 is «вісімнадцята».'
+			],
+			prices: [
+				'The number decides the word: 1 «гривня», 2, 3 and 4 «гривні», 5 and more «гривень».',
+				'The last word of the number is what counts: 21 «гривня», 34 «гривні». But 11 to 14 take «гривень».',
+				'«Гривня» is feminine, so it is «одна гривня» and «дві гривні». In shops you will see ₴ or «грн».'
+			]
+		} as Record<NumberSetId, string[]>,
+		/** The link from the prices to the grammar lesson on numbers with nouns */
+		grammar: 'More on counting things',
+		practise: (n: number) => `Practise ${n}`,
+		/** The switch beside it. Off, they are read. */
+		byEar: 'Ask by ear',
+		/** In a round */
+		ask: {
+			number: 'Which number is it? Type it in figures.',
+			time: 'What time is it? Type it, such as 7:30 or 730.',
+			price: 'How many hryvnias? Type it in figures.',
+			pick: 'What does it mean?'
+		},
+		show: 'Show it in writing',
+		/** What was typed is no number, or no time */
+		unread: { number: 'Type the number in figures, such as 25.', time: 'Type the time in figures, such as 7:30.' },
+		back: 'Back to the list',
+		again: 'Time to practise these again.',
+		returns: (days: number) =>
+			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
+		finished: 'That was the last repeat. Come back to these whenever you like.',
+		remind: 'Practise your numbers again',
+		voice: 'Lines without a recording are read by your browser’s Ukrainian voice, if it has one.',
+		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.',
+		unchecked: 'Written and checked by AI, not yet by a native speaker.'
+	},
 	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
 	stress: {
 		lead: 'Ukrainian is written without stress marks, and the stress can fall on any syllable. See a word, press the vowel you would stress, and find out if you were right.',
@@ -1929,7 +2049,7 @@ const en = {
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
-		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', stress: 'Word stress',
+		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', numbers: 'Numbers, dates, time and prices', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
 		'read/your-text': 'Read your own text',
@@ -2092,7 +2212,7 @@ const en = {
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
-			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic',
+			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
 			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
 			ownText: 'Read your own Ukrainian text', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
 		},
@@ -2147,6 +2267,7 @@ const en = {
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
 		topics: 'Ukrainian vocabulary for everyday situations, ten words each: food, shopping, travel, home, family, work, weather and more. Hear, practise and keep them.',
+		numbers: 'Ukrainian numbers, days of the week, months, dates, the time and prices, with stress marks and Latin spelling. Hear them, then practise by ear.',
 		/** At the café: Ukrainian words */
 		topicTitle: (name: string) => `${name}: Ukrainian words`,
 		topic: (name: string, words: string) =>
@@ -2708,7 +2829,7 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
 				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
@@ -3456,6 +3577,118 @@ const uk: Messages = {
 		dialogue: (name) => `Діалог: ${name}`,
 		full: 'Список збережених слів заповнено. Вилучіть деякі, щоб додати ці.'
 	},
+	numbers: {
+		name: {
+			'to-20': 'Числа від 0 до 20',
+			'to-1000': 'Числа до 1000',
+			days: 'Дні тижня',
+			months: 'Місяці',
+			dates: 'Дати',
+			time: 'Котра година?',
+			prices: 'Ціни'
+		},
+		scene: {
+			'to-20': 'один, два, три…',
+			'to-1000': 'двадцять, сто, тисяча…',
+			days: 'понеділок, вівторок, середа…',
+			months: 'січень, лютий, березень…',
+			dates: 'п’яте березня, 05.03',
+			time: 'пів на восьму, 7:30',
+			prices: 'двадцять одна гривня, 21 ₴'
+		},
+		title: {
+			'to-20': 'Українські числа від 0 до 20',
+			'to-1000': 'Українські числа до 1000',
+			days: 'Дні тижня українською',
+			months: 'Назви місяців українською',
+			dates: 'Як називати дати українською',
+			time: 'Як сказати українською, котра година',
+			prices: 'Ціни українською'
+		},
+		description: {
+			'to-20': 'Українські числа від 0 до 20 з наголосами й записом латинкою. Послухайте кожне, а тоді потренуйтеся: почуйте число й запишіть його цифрами.',
+			'to-1000': 'Українські десятки й сотні до тисячі та як їх поєднувати. Послухайте кожне число, а тоді потренуйтеся: почуйте його й запишіть цифрами.',
+			days: 'Дні тижня українською з наголосами й записом латинкою, як сказати «у понеділок», і коротка вправа на слух.',
+			months: 'Дванадцять місяців українською з наголосами й записом латинкою, як сказати «у січні», і коротка вправа на слух.',
+			dates: 'Як називати дати українською: яке число — «п’яте березня», коли — «п’ятого березня». З короткою вправою на слух.',
+			time: 'Як спитати й сказати українською, котра година: повні години, «пів на», «чверть на» й «за чверть». Почуйте час і запишіть його цифрами.',
+			prices: 'Ціни українською: як спитати, скільки це коштує, і коли казати «гривня», «гривні» чи «гривень». Почуйте ціну й запишіть її цифрами.'
+		},
+		lead: 'Послухайте, а тоді потренуйтеся: ви чуєте число, дату, час або ціну й відповідаєте.',
+		part: {
+			numbers: 'Від 0 до 20',
+			tens: 'Десятки',
+			hundreds: 'Сотні',
+			week: 'Дні тижня',
+			'on-day': 'У який день?',
+			around: 'Запитання й відповіді',
+			months: 'Місяці',
+			'in-month': 'У якому місяці?',
+			ordinals: 'Числа місяця',
+			dates: 'Повні дати',
+			hours: 'Години',
+			clock: 'Запитання й відповіді',
+			prices: 'Ціни',
+			paying: 'Оплата'
+		},
+		tips: {
+			'to-20': [
+				'Числа від 11 до 19 закінчуються на «-надцять», і наголос завжди падає на «на»: 5 — «п’ять», 15 — «п’ятнадцять».',
+				'«Один» і «два» змінюються за родами: «один стіл», «одна книга», «одне вікно»; «два столи», «дві книги».'
+			],
+			'to-1000': [
+				'Спершу називають сотні, потім десятки й одиниці, без сполучника «і»: 352 — «триста п’ятдесят два».',
+				'Дві назви десятків утворено не так, як інші: 40 — «сорок», 90 — «дев’яносто».',
+				'Деякі числа легко сплутати на слух: 12 — «дванадцять», а 20 — «двадцять»; 15 — «п’ятнадцять», а 50 — «п’ятдесят».'
+			],
+			days: [
+				'Тиждень починається з понеділка, а назви днів пишуть з малої літери.',
+				'Три назви походять від чисел: «вівторок» — другий день, «четвер» — четвертий, «п’ятниця» — п’ятий. «Середа» — це середина тижня.',
+				'На запитання «коли?» відповідають із прийменником «у» або «в». Назви на «-а» та «-я» при цьому змінюються: «середа» — «у середу» (наголос переходить на перший склад), «п’ятниця» — «у п’ятницю».'
+			],
+			months: [
+				'Українські назви місяців — питомі слова. «Листопад» — це коли опадає листя, «липень» походить від слова «липа», а «серпень» — від слова «серп».',
+				'На запитання «коли?» відповідають із прийменником «у» або «в» і закінченням «-і»: «у січні». «Лютий» змінюється як прикметник: «у лютому».'
+			],
+			dates: [
+				'День називають порядковим числівником, а місяць стоїть у родовому відмінку: «п’яте березня».',
+				'На запитання «коли?» відповідають без прийменника, у родовому відмінку: «п’ятого березня».',
+				'Якщо в назві дня два слова, змінюється лише останнє: «двадцять четверте», «двадцять четвертого».',
+				'Цифрами спершу пишуть день, а потім місяць: 05.03 — це п’яте березня.'
+			],
+			time: [
+				'Годину називають порядковим числівником: «сьома година». Слово «година» часто пропускають: 7:20 — «сьома двадцять».',
+				'«Пів на восьму» — це 7:30, а «чверть на восьму» — 7:15. Про 7:15 кажуть також «чверть по сьомій».',
+				'На запитання «о котрій?» відповідають із прийменником «о» (перед «одинадцятій» — «об»): «о сьомій». Перед «пів на» теж ставлять «о»: «о пів на восьму».',
+				'У розкладах час вказують у 24-годинному форматі: 18:00 — «вісімнадцята».'
+			],
+			prices: [
+				'Форма слова залежить від числа: 1 «гривня», 2, 3 і 4 «гривні», 5 і більше «гривень».',
+				'Важить останнє слово числа: 21 «гривня», 34 «гривні». Але після 11–14 — «гривень».',
+				'«Гривня» — жіночого роду, тому «одна гривня» і «дві гривні». У магазинах пишуть «₴» або «грн».'
+			]
+		},
+		grammar: 'Докладніше про лічбу',
+		practise: (n) => `Тренувати ${n}`,
+		byEar: 'Запитувати на слух',
+		ask: {
+			number: 'Яке це число? Запишіть його цифрами.',
+			time: 'Котра година? Запишіть час цифрами, наприклад 7:30 або 730.',
+			price: 'Скільки гривень? Запишіть цифрами.',
+			pick: 'Що це означає?'
+		},
+		show: 'Показати слова',
+		unread: { number: 'Запишіть число цифрами, наприклад 25.', time: 'Запишіть час цифрами, наприклад 7:30.' },
+		back: 'Назад до списку',
+		again: 'Час потренувати це ще раз.',
+		returns: (days) =>
+			`Потренуйте це знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
+		finished: 'Це було останнє повторення. Повертайтеся сюди, коли захочете.',
+		remind: 'Потренуйте числа ще раз',
+		voice: 'Те, що не має запису, читає український голос вашого браузера, якщо він є.',
+		noVoice: 'У вашому браузері немає українського голосу, тому те, що не має запису, прослухати тут не можна. У вправі воно буде написане.',
+		unchecked: 'Цю сторінку написав і перевірив штучний інтелект. Носій мови її ще не перевіряв.'
+	},
 	stress: {
 		lead: 'В українських текстах наголос зазвичай не позначають, а падати він може на будь-який склад. Прочитайте слово, натисніть голосну, яку б ви наголосили, і перевірте себе.',
 		start: 'Тренувати десять слів',
@@ -4037,7 +4270,7 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
-		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', stress: 'Наголос у словах',
+		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', numbers: 'Числа, дати, час і ціни', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
 		'read/your-text': 'Читайте свій текст',
@@ -4159,7 +4392,7 @@ const uk: Messages = {
 			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
-			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами',
+			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами', numbers: 'Українські числа, дати, час і ціни',
 			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
 			ownText: 'Читайте свій український текст', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
@@ -4204,6 +4437,7 @@ const uk: Messages = {
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
 		topics: 'Українські слова для повсякденних ситуацій, по десять у кожній темі: їжа, покупки, подорожі, дім, родина, робота, погода тощо. Слухайте, тренуйте й зберігайте.',
+		numbers: 'Українські числа, дні тижня, місяці, дати, час і ціни з наголосами й записом латинкою. Слухайте, а тоді тренуйтеся на слух.',
 		topicTitle: (name) => `${name}: українські слова`,
 		topic: (name, words) =>
 			`${name}: десять українських слів, щоб слухати й тренувати (${words} та інші). Кожне з наголосом, значенням і записом латинкою.`,

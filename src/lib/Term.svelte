@@ -14,7 +14,7 @@
 	import { Popover } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import Mixed from '#lib/Mixed.svelte';
-	import { EXAMPLES, HINTS, type TermId } from '#lib/grammar.ts';
+	import { EXAMPLES, HINTS, termPath, type TermId } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -55,7 +55,7 @@
 			{#if example}
 				<p class="ui-term-example"><b lang="uk">{example.uk}</b><span lang="en">{example.en}</span></p>
 			{/if}
-			<a href="/grammar#{id}">{m.grammar.more}</a>
+			<a href={termPath(id)}>{m.grammar.more}</a>
 		</Popover.Content>
 	</Popover.Portal>
 </Popover.Root>

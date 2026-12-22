@@ -26,7 +26,7 @@ const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-	'/dialogues', '/dialogues/cafe', '/grammar', '/grammar/points', '/practice', '/stress', '/read', '/read/your-text',
+	'/dialogues', '/dialogues/cafe', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/read', '/read/your-text',
 	'/placement', '/review', '/review/offline', '/saved', '/import', '/resources', '/about', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates'
 ];

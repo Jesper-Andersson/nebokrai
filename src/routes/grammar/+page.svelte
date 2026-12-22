@@ -1,7 +1,8 @@
 <!-- The grammar words the dictionary uses, each in a sentence or two. The
      notes are the ones Term.svelte shows when a word is pressed (i18n.ts,
      `grammar.terms`), so the two cannot come to disagree, and each note's
-     "more" link lands on its word here: the address is /grammar#genitive.
+     "more" link lands on its word here: the address is /grammar#feminine. A
+     case's leads to a page of its own (cases/[case]).
 
      It is a reference to look one word up in, not a text to read through, so
      it is cut into sheets: the first lists the eight groups as contents, and each
@@ -11,7 +12,7 @@
 	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import { CASES, EXAMPLES, GROUPS, HINTS, type Group } from '#lib/grammar.ts';
+	import { CASES, EXAMPLES, GROUPS, HINTS, casePath, type CaseId, type Group } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { POINTS_PATH, PRESENT_TENSE, introPath, lessonName, lessonsWithCase } from '#lib/practice/intros.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -22,12 +23,17 @@
 	const groups = Object.keys(GROUPS) as Group[];
 
 	/**
-	 * The grammar points a word of the glossary leads on to: each case to the
-	 * lessons that ask for it, conjugation to the present tense, an adjective to its lesson, a preposition
+	 * The grammar points a word of the glossary leads on to: each case to its
+	 * page and the lessons that ask for it, conjugation to the present tense, an adjective to its lesson, a preposition
 	 * and a numeral to their groups of points. Shown under the word's note.
 	 */
 	let pointsFor = $derived((id: string): { href: string; text: string }[] => {
-		if ((CASES as string[]).includes(id)) return lessonsWithCase(id).map((lesson) => ({ href: introPath(lesson), text: lessonName(lesson, settings.lang) }));
+		if ((CASES as string[]).includes(id)) {
+			return [
+				{ href: casePath(id as CaseId), text: m.intro.caseTitle(m.grammar.terms[id as CaseId].name) },
+				...lessonsWithCase(id).map((lesson) => ({ href: introPath(lesson), text: lessonName(lesson, settings.lang) }))
+			];
+		}
 		if (id === 'conjugation') return [{ href: introPath(PRESENT_TENSE), text: m.grammar.presentExplained }];
 		if (id === 'preposition') return [{ href: `${POINTS_PATH}#prepositions`, text: m.intro.topics.prepositions }];
 		if (id === 'adjective') return [{ href: introPath('adjectives'), text: lessonName('adjectives', settings.lang) }];
@@ -87,7 +93,7 @@
 						<tbody>
 							{#each CASES as id (id)}
 								<tr>
-									<th scope="row"><a href="#{id}">{m.grammar.terms[id].name}</a></th>
+									<th scope="row"><a href={casePath(id)}>{m.grammar.terms[id].name}</a></th>
 									<td lang="uk">{HINTS[id] ?? '—'}</td>
 									<td>
 										<b lang="uk">{EXAMPLES[id]?.uk}</b>
@@ -376,7 +382,7 @@
 		font-weight: 600;
 	}
 
-	/* A case's name leads to its row below. It is set as the name it is, in
+	/* A case's name leads to its page. It is set as the name it is, in
 	   the text's own colour: seven blue underlined links down one column made
 	   the table look like a list of links. The gold line of the footer's links
 	   shows under the one the pointer is on. */

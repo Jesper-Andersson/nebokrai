@@ -13,6 +13,7 @@
      The groups are TOPICS in practice/intros.ts. A pattern is English, as
      the points' pages are; on a phone it goes under the point's name. -->
 <script lang="ts">
+	import CaseList from '#lib/CaseList.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -50,6 +51,7 @@
 	{#if m.intro.englishOnly}<p class="about">{m.intro.englishOnly}</p>{/if}
 	<p class="jump">
 		{m.intro.jumpTo}
+		<a href="#cases">{m.intro.sevenCases}</a>
 		{#each shown as topic (topic.id)}<a href="#{topic.id}">{m.intro.topics[topic.id]}</a>{/each}
 	</p>
 	<!-- By word: learners come with у or до, not with a case's name -->
@@ -77,6 +79,11 @@
 		{/each}
 		<a class="from" href={LEVEL_SOURCE.url} target="_blank" rel="noopener">{m.intro.levelFrom}</a>
 	</div>
+
+	<!-- The cases before the lessons: a lesson teaches one use of a case, its page all of them -->
+	<h2 id="cases">{m.intro.sevenCases}</h2>
+	<p class="about">{m.intro.sevenCasesAbout}</p>
+	<CaseList />
 
 	{#each shown as topic (topic.id)}
 		<h2 id={topic.id}>{m.intro.topics[topic.id]}</h2>

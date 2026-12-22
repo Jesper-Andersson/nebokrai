@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, LEARNING, REVIEW, type CardState, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { tokens } from '../src/lib/sentence.ts';
-import { isReadAloud, knownShare, listTexts, siteOf, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
+import { hasCard, isReadAloud, knownShare, learningShare, listTexts, siteOf, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
 import { openLocal } from './local-db.ts';
 
 const NOW = Date.UTC(2026, 10, 17);
@@ -36,6 +36,11 @@ test('knownShare counts a word as known when one of its entries is known', () =>
 	assert.equal(knownShare(vocab, cards, NOW), 0.5);
 	assert.equal(knownShare(vocab, new Map(), NOW), 0);
 	assert.equal(knownShare([], cards, NOW), 0);
+	// The other two are on cards, and are said beside it
+	assert.equal(learningShare(vocab, cards, NOW), 0.5);
+	assert.equal(learningShare(vocab, new Map(), NOW), 0);
+	assert.equal(learningShare([], cards, NOW), 0);
+	assert.deepEqual([hasCard(['пес', 'бути'], cards), hasCard(['пес'], cards)], [true, false]);
 });
 
 test('a story credits the site it is from', () => {

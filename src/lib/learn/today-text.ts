@@ -1,0 +1,97 @@
+// How a thing to do today (today.ts) is put into words: the same name and the
+// same place to go on /learn, on the search page and at the end of a round.
+import { dialoguePath } from '../dialogues.ts';
+import type { Messages } from '../i18n.ts';
+import type { PathLesson } from '../path.ts';
+import { groupPath } from '../phrases.ts';
+import { lessonName } from '../practice/intros.ts';
+import { ROUND } from '../review/cards.ts';
+import { FEW, type Task } from './today.ts';
+
+/** A round of letters, a lesson, a group of phrases or five words met: each takes about this long. */
+const MINUTES = 3;
+
+export interface TaskText {
+	name: string;
+	/** The name on a button that says "Next: …", where the full one is too long for a phone. */
+	short?: string;
+	/** What it is made of, or how far along: the grey line under the name. Empty where the name says it. */
+	about: string;
+	/** Minutes it takes, or 0 where nobody can say: a story, a test half done. */
+	minutes: number;
+	href: string;
+	/** The button. */
+	go: string;
+}
+
+export interface Known {
+	/** Letters met at least once and known, of all. */
+	met: number;
+	known: number;
+	total: number;
+	/** The letters are still being learnt: the words come a few at a time. */
+	few: boolean;
+	/** A word has a card already. */
+	begun: boolean;
+	lessons: readonly PathLesson[];
+}
+
+export function taskText(m: Messages, task: Task, { met, known, total, few, begun, lessons }: Known): TaskText {
+	const t = m.learn.today;
+	switch (task.kind) {
+		case 'placement':
+			return { name: t.placement, about: t.placementKept, minutes: 0, href: '/placement', go: m.placement.resume };
+		case 'letters':
+			return {
+				name: t.letters, about: met < total ? t.met(met, total) : t.known(known, total), minutes: MINUTES,
+				href: '/alphabet?next', go: t.go
+			};
+		case 'words': {
+			if (task.done) return { name: t.cards, about: '', minutes: 0, href: '/review', go: t.see };
+			if (task.due) {
+				// Ten seconds an answer, as reviewEstimate has it. A long pile is done a round at a time, and only that is promised
+				const minutes = Math.max(1, Math.round(Math.min(task.due, ROUND) / 6));
+				return {
+					name: m.learn.action.cardsDue(task.due), about: task.due > ROUND ? t.aRound(ROUND) : t.cards, minutes,
+					href: '/review', go: m.learn.action.cardsGo
+				};
+			}
+			return {
+				name: begun ? t.newWords(task.fresh) : t.firstWords(task.fresh), about: t.cards,
+				// Five words are met, then asked a few times each
+				minutes: Math.max(1, Math.round((task.fresh / FEW) * MINUTES)),
+				href: few ? `/review?start=${FEW}` : '/review?start', go: t.go
+			};
+		}
+		case 'grammar': {
+			if (task.done) return { name: m.learn.grammar, about: '', minutes: 0, href: task.href, go: t.see };
+			if (task.due) {
+				return { name: m.learn.action.rulesDue(task.due), about: m.learn.grammar, minutes: MINUTES, href: task.href, go: m.learn.action.rulesGo };
+			}
+			const lesson = lessons.find(({ id }) => id === task.lesson);
+			const name = lesson ? lessonName(lesson.id, m.meta.lang) : '';
+			return {
+				name: lesson ? (lesson.group === 'government' ? m.path.verbLesson(lesson.n, name) : m.path.lesson(lesson.n, name)) : m.learn.grammar,
+				about: m.learn.grammar, minutes: MINUTES, href: task.href, go: t.go
+			};
+		}
+		case 'phrases': {
+			const group = task.due[0] ?? task.next;
+			return {
+				name: task.due.length ? m.phrases.remind : m.home.start.phrases, short: m.home.start.phrases,
+				about: task.done ? '' : task.due.length ? task.due.map((id) => m.phrases.group[id]).join(' · ') : group ? m.phrases.group[group] : '',
+				minutes: MINUTES * Math.max(1, task.due.length), href: group ? groupPath(group) : '/phrases', go: t.go
+			};
+		}
+		case 'dialogues':
+			return {
+				name: m.dialogues.remind, short: m.pageTitle.dialogues, about: task.due.map((id) => m.dialogues.name[id]).join(' · '), minutes: 0,
+				href: dialoguePath(task.due[0]), go: t.go
+			};
+		case 'story':
+			return {
+				name: m.path.step('texts', String(task.level || 1), 1), about: task.level ? '' : t.storyOr, minutes: 0,
+				href: task.level > 1 ? `/read?level=${task.level}` : '/read', go: m.home.savedGo
+			};
+	}
+}

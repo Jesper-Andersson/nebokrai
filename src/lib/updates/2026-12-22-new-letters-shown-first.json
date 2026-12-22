@@ -1,0 +1,13 @@
+{
+	"time": "23:19",
+	"kind": "changed",
+	"title": {
+		"en": "Meet a new letter before you are asked about it",
+		"uk": "Спершу познайомтеся з літерою, а тоді відповідайте"
+	},
+	"body": {
+		"en": "In an alphabet round, a letter that does not read as it looks is shown with its sound first and asked a little later.",
+		"uk": "У раунді з алфавітом літеру, яка читається не так, як виглядає, спершу показано зі звуком, а запитання про неї буде трохи згодом."
+	},
+	"href": "/alphabet"
+}

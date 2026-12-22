@@ -19,7 +19,7 @@
      never the browser's voice; a story nobody reads (the tales of
      data/folk-tales/) has none and shows no player. The English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
-     more and none of the entries it may be is known (stateOf): before that,
+     more and none of the entries it may be is on a flashcard (hasCard): before that,
      every word would be.
 
      With "Listen first" on, a page's text is hidden until its recording has
@@ -44,14 +44,13 @@
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import { stateOf } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { isRead, withText } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { isReadAloud, knownShare, siteOf } from '#lib/texts.ts';
+	import { hasCard, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	let { data } = $props();
@@ -87,13 +86,13 @@
 	let wordCards = $derived(live ? [...review.cards.keys()].filter((key) => !key.startsWith('grammar:')).length : 0);
 	let marking = $derived(wordCards >= MARK_FROM);
 	let share = $derived(wordCards ? percent(knownShare(text.vocab, review.cards, now)) : null);
-	const isKnown = (lemmas: string[]) => lemmas.some((w) => stateOf(review.cards.get(w), now) === 'known');
+	let learning = $derived(wordCards ? percent(learningShare(text.vocab, review.cards, now)) : 0);
 
-	/** The words to offer at the end: the commonest entry of each word not known, not yet saved. */
+	/** The words to offer at the end: the commonest entry of each word with no card, not yet saved. */
 	let newWords = $derived.by(() => {
 		if (!live) return [];
 		const out = new Set<string>();
-		for (const [lemmas] of text.vocab) if (!isKnown(lemmas) && !saved.has(lemmas[0])) out.add(lemmas[0]);
+		for (const [lemmas] of text.vocab) if (!hasCard(lemmas, review.cards) && !saved.has(lemmas[0])) out.add(lemmas[0]);
 		return [...out];
 	});
 	let adding = $state(false);
@@ -225,7 +224,7 @@
 	/** For each word of a sentence, in order: underline it? */
 	function marks(lemmas: string[][]): boolean[] | undefined {
 		if (!marking) return undefined;
-		return lemmas.map((l) => l.length > 0 && !isKnown(l));
+		return lemmas.map((l) => l.length > 0 && !hasCard(l, review.cards));
 	}
 </script>
 
@@ -248,7 +247,8 @@
 					text.level ? m.read.level(text.level) : null,
 					m.read.pages(pages.length),
 					m.read.words(text.tokens),
-					share !== null ? m.read.known(share) : null
+					share !== null ? m.read.known(share) : null,
+					learning ? m.read.learning(learning) : null
 				]
 					.filter(Boolean)
 					.join(' · ')}

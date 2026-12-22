@@ -458,6 +458,15 @@ const en = {
 			done: 'Done today',
 			go: 'Start',
 			more: 'Do more',
+			/** The button of a row done today with nothing more to give */
+			see: 'Open',
+			/** Under "150 cards to review": they come a round at a time */
+			aRound: (n: number) => `${n} at a time`,
+			/** When no lesson, card or phrase is left: a story, or another page to read on */
+			storyOr: 'Or a poem, or a text of your own',
+			placement: 'Finish the placement test',
+			placementKept: 'Your answers are still here',
+			allDone: 'That’s everything for today.',
 			grammarNote: 'Easier once you know the letters',
 			grammarGo: 'See it now',
 			everything: 'Show everything on this page',
@@ -470,6 +479,8 @@ const en = {
 			/** Under the count: the first words due, and how many more. */
 			dueWords: (words: string, more: number) => (more ? `${words} and ${more} more` : words),
 			learnNew: (n: number) => (n === 1 ? 'Learn 1 new word' : `Learn ${n} new words`),
+			/** In place of that button, once the day's new words have been met */
+			newDone: 'Today’s new words are done',
 			browse: 'Browse the 1,000 most common words'
 		},
 		/** The grammar points on /learn, with the lesson to practise next above them. */
@@ -1380,6 +1391,9 @@ const en = {
 		canRead: 'You can now read',
 		/** Goes on to the next group of letters, named. */
 		nextLetters: (group: string) => `Next letters: ${group}`,
+		/** Over a letter shown before it is first asked, and the button under it. */
+		newLetter: 'New letter',
+		gotIt: 'Got it',
 		ask: {
 			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
@@ -1833,6 +1847,9 @@ const en = {
 		} as Record<string, string>,
 		/** Under the stage's name: "Stage 3 of 6 · 2 of 4 steps done". */
 		progress: (n: number, of: number, done: number, steps: number) => `Stage ${n} of ${of} · ${done} of ${steps} steps done`,
+		/** Under it: the words of the stage's next step, those not yet known counted too. */
+		words: (known: number, need: number, learning: number) =>
+			`${known} of ${need} words known${learning ? ` · ${learning} being learnt` : ''}`,
 		allReached: (of: number) => `All ${of} stages reached`,
 		/** Beside a stage's name in the list. */
 		done: 'done',
@@ -2002,7 +2019,7 @@ const en = {
 		more: 'Show more',
 		/** The name of the list the words are saved into. */
 		list: 'From my texts',
-		allSaved: 'You know or have saved every word of this text that the dictionary has.'
+		allSaved: 'Every word of this text that the dictionary has is saved or in your flashcards.'
 	},
 	/** /poems, the poems for adults, and /poems/<poem>, one of them (poems.ts, which has the verses and the notes on their words). */
 	poems: {
@@ -2052,6 +2069,8 @@ const en = {
 		levelShort: 'Level',
 		/** Under a story on the list, once the visitor has cards: the share of its words they know. */
 		known: (percent: number) => `you know ${percent}%`,
+		/** After it: the share of the words that have a card and are not known yet. */
+		learning: (percent: number) => `learning ${percent}%`,
 		words: (n: number) => (n === 1 ? '1 word' : `${n} words`),
 		pages: (n: number) => (n === 1 ? '1 page' : `${n} pages`),
 		none: 'No stories to read yet.',
@@ -2066,7 +2085,7 @@ const en = {
 		readBy: (name: string) => `Read by ${name}`,
 		speed: 'Reading speed',
 		/** Under the player. The first once the visitor has 20 cards, when the underlines begin. */
-		key: 'Underlined words are ones you have not learnt yet. Press any word for its meaning.',
+		key: 'Underlined words are not in your flashcards yet. Press any word for its meaning.',
 		keyNew: 'Press any word for its meaning.',
 		/** A switch by the player: the text waits until it has been heard. */
 		listenFirst: 'Listen first',
@@ -2080,7 +2099,7 @@ const en = {
 			n === 1 ? `1 word saved to the list “${title}”` : `${n} words saved to the list “${title}”`,
 		addFailed: 'The words couldn’t be saved. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
-		allSaved: 'Every word of this story is known or saved.',
+		allSaved: 'Every word of this story is saved or in your flashcards.',
 		/** The button at a story's end, the same button once pressed, and what stands beside it then. */
 		mark: 'Mark as read',
 		unmark: 'Mark as not read',
@@ -2801,6 +2820,12 @@ const uk: Messages = {
 			done: 'На сьогодні зроблено',
 			go: 'Почати',
 			more: 'Ще раунд',
+			see: 'Відкрити',
+			aRound: (n) => `по ${n} за раз`,
+			storyOr: 'Або вірш чи власний текст',
+			placement: 'Завершіть тест на рівень',
+			placementKept: 'Ваші відповіді збережено',
+			allDone: 'На сьогодні це все.',
 			grammarNote: 'Буде легше, коли знатимете літери',
 			grammarGo: 'Переглянути зараз',
 			everything: 'Показати все на цій сторінці',
@@ -2811,6 +2836,7 @@ const uk: Messages = {
 			reviewNow: 'Повторити зараз',
 			dueWords: (words, more) => (more ? `${words} і ще ${more}` : words),
 			learnNew: (n) => `Вивчити ${counted(n, 'нове слово', 'нові слова', 'нових слів')}`,
+			newDone: 'Нові слова на сьогодні вивчено',
 			browse: 'Переглянути 1000 найуживаніших слів'
 		},
 		points: {
@@ -3600,6 +3626,8 @@ const uk: Messages = {
 		count: (n, total) => `${n} з ${total}`,
 		canRead: 'Тепер ви можете прочитати',
 		nextLetters: (group) => `Далі: ${group}`,
+		newLetter: 'Нова літера',
+		gotIt: 'Зрозуміло',
 		ask: {
 			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',
@@ -3991,6 +4019,7 @@ const uk: Messages = {
 			reading: 'Читання'
 		},
 		progress: (n, of, done, steps) => `Етап ${n} з ${of} · виконано ${done} з ${steps}`,
+		words: (known, need, learning) => `засвоєно ${known} з ${need} слів${learning ? ` · вивчаєте ще ${learning}` : ''}`,
 		allReached: (of) => `Пройдено всі ${of} етапів`,
 		done: 'пройдено',
 		now: 'зараз',
@@ -4127,7 +4156,7 @@ const uk: Messages = {
 		save: (n) => (n === 1 ? 'Зберегти це слово' : `Зберегти ${counted(n, 'слово', 'слова', 'слів')}`),
 		more: 'Показати ще',
 		list: 'З моїх текстів',
-		allSaved: 'Усі слова цього тексту, які є в словнику, ви вже знаєте або зберегли.'
+		allSaved: 'Усі слова цього тексту, які є в словнику, вже збережено або є серед ваших карток.'
 	},
 	poems: {
 		lead: 'Десять класичних віршів для дорослих, від найкоротшого. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
@@ -4167,6 +4196,7 @@ const uk: Messages = {
 		level: (n) => `Рівень ${n}`,
 		levelShort: 'Рівень',
 		known: (percent) => `ви знаєте ${percent}%`,
+		learning: (percent) => `вивчаєте ${percent}%`,
 		words: (n) => counted(n, 'слово', 'слова', 'слів'),
 		pages: (n) => counted(n, 'сторінка', 'сторінки', 'сторінок'),
 		none: 'Оповідань поки немає.',
@@ -4179,7 +4209,7 @@ const uk: Messages = {
 		pageOf: (n, total) => `Сторінка ${n} з ${total}`,
 		readBy: (name) => `Читає ${name}`,
 		speed: 'Швидкість читання',
-		key: 'Підкреслені слова ви ще не вивчили. Натисніть на будь-яке слово, щоб побачити його значення.',
+		key: 'Підкреслених слів ще немає серед ваших карток. Натисніть на будь-яке слово, щоб побачити його значення.',
 		keyNew: 'Натисніть на будь-яке слово, щоб побачити його значення.',
 		listenFirst: 'Спершу послухати',
 		keyListen: 'Натисніть «Слухати»: текст кожної сторінки з’явиться, щойно ви її прослухаєте.',
@@ -4189,7 +4219,7 @@ const uk: Messages = {
 			n === 1 ? `Додати нове слово до списку «${title}»` : `Додати ${counted(n, 'нове слово', 'нові слова', 'нових слів')} до списку «${title}»`,
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
 		addFailed: 'Не вдалося зберегти слова. Спробуйте ще раз за хвилину.',
-		allSaved: 'Усі слова цього оповідання ви вже знаєте або зберегли.',
+		allSaved: 'Усі слова цього оповідання вже збережено або є серед ваших карток.',
 		mark: 'Позначити прочитаним',
 		unmark: 'Позначити непрочитаним',
 		marked: 'Ви прочитали це оповідання. Його враховано у вашому шляху.',

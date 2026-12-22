@@ -26,7 +26,7 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { reading } from '#lib/alphabet/answers.ts';
 	import {
-		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, newRound, next, nextGroups, poolFor, readable,
+		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, meets, newRound, nextGroups, step, poolFor, readable,
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
@@ -89,6 +89,8 @@
 	/** What the round draws on: fixed when it starts. */
 	let pool = $state.raw<Pool>({ letters: [], words: [] });
 	let prompt = $state.raw<Prompt | null>(null);
+	/** The prompt is a letter being met: shown with its reading, to be asked a little later. */
+	let meeting = $state(false);
 	let offered = $state.raw<string[]>([]);
 	let result = $state.raw<{ correct: boolean; given: string } | null>(null);
 	/** Counts the prompts shown, so that each has a drill of its own. */
@@ -126,12 +128,22 @@
 
 	function ask() {
 		clearTimeout(timer);
-		prompt = next(round, pool, alphabet.practised, Math.random);
-		offered = byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random, options.hand) : [];
+		({ prompt, meet: meeting } = step(round, pool, alphabet.practised, Math.random, options.hand));
+		offered = !meeting && byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random, options.hand) : [];
 		result = null;
 		held = false;
 		shown += 1;
 		if (prompt.kind === 'word') void fetchCard(prompt.item);
+		const url = meeting && options.sound ? soundOf(prompt) : undefined;
+		if (url) play(url);
+	}
+
+	/** The new letter has been looked at: on to the next. */
+	function gotIt() {
+		if (!prompt || !meeting) return;
+		round = meets(round, prompt);
+		ask();
+		void tick().then(() => bringIntoView(bar));
 	}
 
 	function start() {
@@ -189,7 +201,7 @@
 	}
 
 	function answer(given: string) {
-		if (!prompt || result) return;
+		if (!prompt || result || meeting) return;
 		const correct = isRight(prompt, options, given);
 		const after = grade(round, alphabet.practised, prompt, correct);
 		round = after.round;
@@ -440,12 +452,13 @@
 				hand={options.hand}
 				choice={byChoice(prompt, options)}
 				{offered}
+				{meeting}
 				{result}
 				card={prompt.kind === 'word' ? cards.get(prompt.item) : undefined}
 				sound={soundOf(prompt)}
 				check={(typed) => prompt !== null && isRight(prompt, options, typed)}
 				onanswer={answer}
-				onnext={goOn}
+				onnext={meeting ? gotIt : goOn}
 				onplay={(url) => {
 					held = true;
 					clearTimeout(timer);

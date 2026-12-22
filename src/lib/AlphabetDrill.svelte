@@ -27,6 +27,7 @@
 		hand,
 		choice,
 		offered,
+		meeting,
 		result,
 		card,
 		sound,
@@ -42,6 +43,8 @@
 		/** Answered by choosing among `offered`; otherwise by typing. */
 		choice: boolean;
 		offered: string[];
+		/** A new letter, shown with its reading and not asked yet: `onnext` goes on. */
+		meeting: boolean;
 		/** Null until the prompt has been answered. */
 		result: { correct: boolean; given: string } | null;
 		/** What the dictionary has for a word, once fetched. */
@@ -65,6 +68,7 @@
 
 	let ask = $derived.by(() => {
 		const a = m.alphabet.ask;
+		if (meeting) return m.alphabet.newLetter;
 		if (prompt.kind === 'word') return choice ? a.wordChoice : a.wordType;
 		if (write) return choice ? a.writeChoice : a.writeType;
 		if (isSign(prompt.item)) return a.signChoice;
@@ -83,6 +87,12 @@
 	function tapped(option: string) {
 		if (performance.now() - shownAt < TOO_SOON_MS) return;
 		onanswer(option);
+	}
+
+	/** The same guard for a new letter: a second tap on Next must not send it away unseen. */
+	function goOn() {
+		if (meeting && performance.now() - shownAt < TOO_SOON_MS) return;
+		onnext();
 	}
 
 	let typed = $state('');
@@ -127,12 +137,12 @@
 		const target = event.target instanceof Element ? event.target : null;
 		// Not while the quick search is open over the page
 		if (target?.closest('[role="dialog"]')) return;
-		if (result) {
+		if (result || meeting) {
 			const on = event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'Space';
 			// A focused button or link is pressed by these keys itself
 			if (!on || target?.closest('button, a, input')) return;
 			event.preventDefault();
-			onnext();
+			goOn();
 			return;
 		}
 		if (!choice || target?.closest('input, textarea, select')) return;
@@ -148,7 +158,7 @@
 <article class="card">
 	<p class="ask" id="{uid}-ask">{ask}</p>
 
-	{#if prompt.kind === 'letter' && info && write}
+	{#if prompt.kind === 'letter' && info && write && !meeting}
 		<p class="shown" id="{uid}-shown">
 			<span class="plate letter-plate"><span class="glyph latin">{info.latin}</span></span>
 			<span class="about">
@@ -164,7 +174,9 @@
 		</p>
 	{/if}
 
-	{#if choice}
+	{#if meeting}
+		<!-- Shown as an answer is, with nothing to answer -->
+	{:else if choice}
 		<div
 			class="choices"
 			class:wide={prompt.kind === 'word' || (!write && isSign(prompt.item))}
@@ -223,26 +235,26 @@
 		{/if}
 	{/if}
 
-	{#if result}
+	{#if result || meeting}
 		<!-- Not a live region: Next takes the focus at once, and a screen reader
 		     reads this as Next's description, once (aria-describedby) -->
-		<div class="feedback ui-dock" data-correct={result.correct}>
+		<div class="feedback ui-dock" data-correct={result?.correct}>
 			<!-- After a wrong answer, what was chosen is said in words, then the
 			     answer, then what it answers. It said "The answer is А а a": the
 			     letter asked about stood between the words and the answer, and
 			     what was chosen showed only as a struck-out choice, which a
 			     screen reader does not read. -->
 			<div class="told">
-				<p class="verdict" id="{uid}-verdict">
+				{#if result}<p class="verdict" id="{uid}-verdict">
 					<Icon name={result.correct ? 'check' : 'x'} size={18} />
 					{#if result.correct}{m.alphabet.correct}{:else}{m.alphabet.incorrect}<span class="chose"
 							>{' · '}{choice ? m.alphabet.youChose(label(result.given)) : m.alphabet.youTyped(result.given.trim())}</span
 						>{/if}
-				</p>
+				</p>{/if}
 				<p class="answer">
 					<!-- The answer without the play button's name, for Next's description -->
 					<span class="said" id="{uid}-answer">
-						{#if !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
+						{#if result && !result.correct}<span class="muted">{m.alphabet.answerIs}</span>{/if}
 						{#if info && write}
 							<span class="letter" lang="uk">{pair(info.letter)}</span>
 							<span class="reading">{info.latin || m.alphabet.sign[info.letter]}</span>
@@ -258,7 +270,7 @@
 				</p>
 				{#if info}
 					<p class="muted" id="{uid}-more">
-						{#if !result.correct && looks}{m.alphabet.looksLike(looks)}{' · '}{/if}
+						{#if !result?.correct && looks}{m.alphabet.looksLike(looks)}{' · '}{/if}
 						<span lang="uk">{info.name}</span>
 						{#if info.ipa}{' · '}<span class="ipa">/{info.ipa}/</span>{/if}
 						{' · '}<span lang="en">{info.hint}</span>
@@ -276,17 +288,17 @@
 			<button
 				type="button"
 				class="ui-btn ui-btn-primary next"
-				aria-describedby="{uid}-verdict {uid}-answer {uid}-more"
-				onclick={onnext}
+				aria-describedby="{meeting ? `${uid}-ask` : `${uid}-verdict`} {uid}-answer {uid}-more"
+				onclick={goOn}
 				{@attach focusNext}
 			>
-				{m.alphabet.next} <kbd class="ui-kbd">Enter</kbd>
+				{meeting ? m.alphabet.gotIt : m.alphabet.next} <kbd class="ui-kbd">Enter</kbd>
 			</button>
 		</div>
 	{/if}
 </article>
 
-{#if choice && !result}
+{#if choice && !result && !meeting}
 	<p class="muted keys">{m.alphabet.keys}</p>
 {/if}
 

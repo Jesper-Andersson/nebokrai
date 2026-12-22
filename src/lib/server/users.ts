@@ -112,7 +112,7 @@ export const SCHEMA = [
 	)`,
 	// The learner's progress outside the cards, a record to a row: the placement
 	// test, the alphabet, the texts read, the phrases, dialogues and word stress
-	// practised (review/progress.ts), as JSON. Each is joined with the copy a browser sends, never replaced by it.
+	// practised, and the days of it (review/progress.ts), as JSON. Each is joined with the copy a browser sends, never replaced by it.
 	`CREATE TABLE IF NOT EXISTS user_progress (
 		user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 		kind TEXT NOT NULL,

@@ -105,6 +105,29 @@ export function stateOf(card: ReviewCard | undefined, now: number): PointState {
 	return card.stability >= KNOWN_DAYS ? 'known' : 'learning';
 }
 
+/**
+ * Rules begun before this keep what they had: until then one good round was
+ * enough for a lesson to count as done, and one done is not taken back.
+ */
+export const TWO_ROUNDS_FROM = Date.UTC(2026, 11, 24);
+
+/**
+ * Whether a rule still wants a good round on another day before its lesson
+ * counts as done (path.ts), and if so whether it can be had `now` or only
+ * `tomorrow`; null when it has had one. Two good rounds take a card off its
+ * first steps, so what is left to ask is whether it was met on another day.
+ * Recalling a thing again on later days does more than recalling it on one
+ * (https://www.retrievalpractice.org/archive/2018/successive-relearning, on a
+ * psychology course); that two rounds are enough to call a lesson done is a guess. The owner's choice, 2026-12-22:
+ * until then a lesson was finished within minutes of being opened.
+ */
+export function wantsAgain(card: ReviewCard | undefined, now: number): 'now' | 'tomorrow' | null {
+	if (!card || card.added_at < TWO_ROUNDS_FROM) return null;
+	const last = dayNumber(card.last_review);
+	if (card.state === REVIEW && last > dayNumber(card.added_at)) return null;
+	return last >= dayNumber(now) ? 'tomorrow' : 'now';
+}
+
 function shuffled<T>(items: readonly T[], random: Random): T[] {
 	const out = [...items];
 	for (let i = out.length - 1; i > 0; i--) {

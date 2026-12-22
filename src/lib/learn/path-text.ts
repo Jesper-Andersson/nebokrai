@@ -1,6 +1,6 @@
 // How a step of the levelled path (src/lib/path.ts) is put into words, for the
 // path card on /learn and its stage list: "300 of the commonest 500 words",
-// "Lesson 4: For & About", and the card's button, "Next: lesson 4 · For & About".
+// "Lesson 4: For & About · one more round", and the card's button, "Next: lesson 4 · For & About".
 import type { Messages } from '../i18n.ts';
 import { TEST_WORDS, sizeRange } from '../placement.ts';
 import { lessonName } from '../practice/intros.ts';
@@ -21,7 +21,8 @@ export const stepText = (m: Messages, criterion: Criterion): string =>
 export function openText(m: Messages, criterion: Criterion, lessons: readonly PathLesson[]): string {
 	const lesson = criterion.kind === 'lessons' ? lessonOf(m, criterion, lessons) : null;
 	if (!lesson) return stepText(m, criterion);
-	return lesson.verb ? m.path.verbLesson(lesson.n, lesson.name) : m.path.lesson(lesson.n, lesson.name);
+	const name = lesson.verb ? m.path.verbLesson(lesson.n, lesson.name) : m.path.lesson(lesson.n, lesson.name);
+	return criterion.again ? m.path.again(name, criterion.again === 'tomorrow') : name;
 }
 
 /** The path card's button: "Next: lesson 4 · For & About". */

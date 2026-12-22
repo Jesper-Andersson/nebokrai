@@ -3,6 +3,7 @@
 import type { Phrase } from './phrases.ts';
 import type { Radio } from './radio.svelte.ts';
 import { lacksUkrainian, play } from './speak.ts';
+import { SPOKEN } from './spoken.ts';
 
 /**
  * Between two phrases: a moment's wait, then time to say the one just heard.
@@ -19,7 +20,7 @@ export class Listening {
 	sounding = $state<string | null>(null);
 	/** "Play all" is going through the list. */
 	running = $state(false);
-	/** The browser has voices, and none of them reads Ukrainian: only the recordings can be heard. */
+	/** The browser has voices, and none of them reads Ukrainian: only what has a sound file can be heard. */
 	mute = $state(false);
 
 	readonly #radio: Pick<Radio, 'duck'>;
@@ -36,10 +37,18 @@ export class Listening {
 	}
 
 	/** Those that can be heard here. */
-	heard = $derived.by(() => this.#items().filter(({ word }) => this.recorded(word) || !this.mute));
-	/** Some have no recording and are left to the browser's voice. */
-	voiced = $derived.by(() => this.#items().some(({ word }) => !this.recorded(word)));
+	heard = $derived.by(() => this.#items().filter((item) => this.#file(item) || !this.mute));
+	/** Some have no sound file and are left to the browser's voice. */
+	voiced = $derived.by(() => this.#items().some((item) => !this.#file(item)));
+	/** Some have no recording by a person, but a file made with a computer voice. */
+	made = $derived.by(() => this.#items().some(({ word, text }) => !this.recorded(word) && text in SPOKEN));
 
+	/** A person's recording, or else the file a computer voice made (spoken.ts). */
+	#file({ word, text }: Phrase): string | undefined {
+		return this.#sounds()[word] || SPOKEN[text];
+	}
+
+	/** A person said it: a file made with a computer voice is not a recording. */
 	recorded(word: string): boolean {
 		return !!this.#sounds()[word];
 	}
@@ -67,7 +76,7 @@ export class Listening {
 	#sound(phrase: Phrase, then: () => void = () => {}): void {
 		const unduck = this.#radio.duck();
 		this.sounding = phrase.word;
-		const stop = play(phrase.word, this.#sounds()[phrase.word], () => {
+		const stop = play(phrase.word, this.#file(phrase), () => {
 			unduck();
 			clearTimeout(guard);
 			if (this.sounding === phrase.word) this.sounding = null;

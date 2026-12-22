@@ -98,6 +98,8 @@
 	});
 
 	let step = $derived(path.next?.criterion ?? null);
+	/** The next step is a lesson's second round, which has to wait for tomorrow. */
+	let waits = $derived(step?.again === 'tomorrow');
 	let hasPlacement = $derived((review.progress.placement?.results.length ?? 0) > 0);
 	let barLabel = $derived(
 		allReached ? m.path.allReached(STAGE_IDS.length) : m.path.progress(working.n, STAGE_IDS.length, stepsDone, working.criteria.length));
@@ -121,10 +123,12 @@
 		<div class="name">
 			<p class="stage">{m.path.stage[working.id]}</p>
 			<p class="muted">{ready ? barLabel : '–'}</p>
+			<!-- Nothing else is left of the stage today: when it goes on, and the button reviews meanwhile -->
+			{#if ready && waits && step}<p class="holds">{openText(m, step, input.lessons)}</p>{/if}
 			{#if ready && !allReached && grammarHolds(working)}<p class="holds">{m.path.grammarHolds}</p>{/if}
 		</div>
 		<div class="go">
-			{#if ready && step}
+			{#if ready && step && !waits}
 				<a class="ui-btn ui-btn-primary" href={linkTo(step.href)}>{goText(m, step, input.lessons)} <Icon name="arrow-right" size={16} /></a>
 				{#if step.kind === 'letters' && onskipletters}
 					<button type="button" class="skip" onclick={onskipletters}>{m.learn.first.letters.skip}</button>

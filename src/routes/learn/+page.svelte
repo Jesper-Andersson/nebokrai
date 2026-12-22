@@ -163,7 +163,7 @@
 	// 2026-12-17 (owner's decision D4), or "I'm new" led back to this question.
 	let placed = $derived((review.progress.placement?.results.length ?? 0) > 0);
 	let started = $derived(!isNewcomer({
-		words: wordsBegun, rules: rulesBegun, placed, phrases: Object.keys(phrases).length > 0, reviewDays: review.days, letterDays: review.letterDays
+		words: wordsBegun, rules: rulesBegun, placed, phrases: Object.keys(phrases).length > 0, reviewDays: review.days, practisedDays: review.practisedDays
 	}));
 
 	// --- The path ---

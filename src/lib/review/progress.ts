@@ -1,7 +1,7 @@
 // The learner's progress outside the cards, as it is stored and exchanged:
 // the placement test's results, the alphabet trainer's letters, the texts
-// read, the first phrases and dialogues practised, and the answers of the
-// stress practice. Each is a record of its own, kept in the account as one row
+// read, the first phrases and dialogues practised, the answers of the
+// stress practice, and the days any of it was done on. Each is a record of its own, kept in the account as one row
 // (user_progress, server/users.ts) and joined with the browser's copy by
 // POST /api/review/sync, so letters learnt on a phone are known on the laptop.
 //
@@ -14,8 +14,9 @@ import { parseProgress as parseLetters, type Mark, type Progress as Letters } fr
 import { LESSONS } from '../practice/lessons.ts';
 import { MAX_START } from '../placement.ts';
 import { GAPS, type Practised } from '../returns.ts';
+import { addDay, dayKey, dayOfKey, keyOfDay, parseDayList, type DayList } from './days.ts';
 
-export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'stress'] as const;
+export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'stress', 'practice'] as const;
 export type ProgressKind = (typeof PROGRESS_KINDS)[number];
 
 // --- Placement ---
@@ -113,6 +114,14 @@ export interface StressRecord {
 export const MAX_ASKED = 1000;
 const QUESTION_ID = /^[a-z]{1,16}:[^\s"\\]{1,40}$/u;
 
+// --- Days practised ---
+
+/** The days something was finished that is no review of a card (review/days.ts DayList): they count towards the weekly goal. */
+export interface PracticeRecord {
+	days: DayList;
+	updated_at: number;
+}
+
 export interface ProgressRecords {
 	placement?: PlacementRecord;
 	alphabet?: AlphabetRecord;
@@ -120,6 +129,7 @@ export interface ProgressRecords {
 	phrases?: SetsRecord;
 	dialogues?: SetsRecord;
 	stress?: StressRecord;
+	practice?: PracticeRecord;
 }
 
 const whole = (x: unknown, min: number, max: number): x is number =>
@@ -209,6 +219,16 @@ export function parseStress(value: unknown, now = Date.now()): StressRecord | nu
 	return { asked: newest(asked), updated_at: time(value.updated_at, now) };
 }
 
+export function parsePractice(value: unknown, now = Date.now()): PracticeRecord | null {
+	if (!isObject(value) || !Array.isArray(value.days)) return null;
+	// The learner's own date, which may be a day ahead of the server's
+	const latest = Math.floor(now / DAY) + 1;
+	return {
+		days: parseDayList(value.days.filter((key) => typeof key === 'string' && dayOfKey(key) <= latest)),
+		updated_at: time(value.updated_at, now)
+	};
+}
+
 /** Every record sent, each read as above; a record that is not one is left out. */
 export function parseRecords(value: unknown, now = Date.now()): ProgressRecords {
 	if (!isObject(value)) return {};
@@ -219,12 +239,14 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	const phrases = parseSets(value.phrases, now);
 	const dialogues = parseSets(value.dialogues, now);
 	const stress = parseStress(value.stress, now);
+	const practice = parsePractice(value.practice, now);
 	if (placement) records.placement = placement;
 	if (alphabet) records.alphabet = alphabet;
 	if (reading) records.reading = reading;
 	if (phrases) records.phrases = phrases;
 	if (dialogues) records.dialogues = dialogues;
 	if (stress) records.stress = stress;
+	if (practice) records.practice = practice;
 	return records;
 }
 
@@ -297,6 +319,11 @@ export function mergeStress(a: StressRecord, b: StressRecord): StressRecord {
 	return { asked: newest(asked), updated_at: Math.max(a.updated_at, b.updated_at) };
 }
 
+/** Every day in either copy: a day practised on two devices is one day. */
+export function mergePractice(a: PracticeRecord, b: PracticeRecord): PracticeRecord {
+	return { days: parseDayList([...a.days, ...b.days]), updated_at: Math.max(a.updated_at, b.updated_at) };
+}
+
 /** Two copies of every record as one. */
 export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRecords {
 	const out: ProgressRecords = {};
@@ -306,12 +333,14 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	const phrases = a.phrases && b.phrases ? mergeSets(a.phrases, b.phrases) : a.phrases ?? b.phrases;
 	const dialogues = a.dialogues && b.dialogues ? mergeSets(a.dialogues, b.dialogues) : a.dialogues ?? b.dialogues;
 	const stress = a.stress && b.stress ? mergeStress(a.stress, b.stress) : a.stress ?? b.stress;
+	const practice = a.practice && b.practice ? mergePractice(a.practice, b.practice) : a.practice ?? b.practice;
 	if (placement) out.placement = placement;
 	if (alphabet) out.alphabet = alphabet;
 	if (reading) out.reading = reading;
 	if (phrases) out.phrases = phrases;
 	if (dialogues) out.dialogues = dialogues;
 	if (stress) out.stress = stress;
+	if (practice) out.practice = practice;
 	return out;
 }
 
@@ -408,6 +437,26 @@ export function withAnswer(record: StressRecord | undefined, id: string, right: 
 	// Later than the answer it replaces, whatever this device's clock says
 	const at = Math.max(now, (record?.asked[id]?.at ?? 0) + 1);
 	return { asked: newest({ ...record?.asked, [id]: { at, right } }), updated_at: Math.max(at, record?.updated_at ?? 0) };
+}
+
+/** The record with the day of `now` in it. */
+export const withDay = (record: PracticeRecord | undefined, now: number): PracticeRecord =>
+	({ days: addDay(record?.days ?? [], dayKey(now)), updated_at: Math.max(now, record?.updated_at ?? 0) });
+
+/**
+ * The records with the days practised before those were kept (2026-12-22), as
+ * far as the other records still tell: the last day of each set, story and
+ * stress question. Once only, and not again as the records change: from then
+ * on a day is one on which a round was finished, and a stress question
+ * answered in a round given up is not. The earliest time there is, as in
+ * oldLetters: nothing was practised by counting it.
+ */
+export function withPastDays(records: ProgressRecords): ProgressRecords {
+	if (records.practice || !Object.keys(records).length) return records;
+	const sets = [...Object.values(records.phrases?.sets ?? {}), ...Object.values(records.dialogues?.sets ?? {})];
+	const marks = [...textsRead(records.reading), ...Object.values(records.stress?.asked ?? {})];
+	const days = parseDayList([...sets.map(({ day }) => keyOfDay(day)), ...marks.map(({ at }) => dayKey(at))]);
+	return { ...records, practice: { days, updated_at: 1 } };
 }
 
 /**

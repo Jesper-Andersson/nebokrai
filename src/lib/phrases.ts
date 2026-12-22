@@ -1,5 +1,5 @@
 // The first phrases (/phrases): what to say on a first day, to be heard and
-// said before anything is asked. Five groups, each a list to listen to and
+// said before anything is asked. Six groups, each a list to listen to and
 // one round of practice (the owner's pick, "B", 2026-12-21). They are not
 // flashcards: a whole group comes back for another round on a few later days,
 // with a reminder on /learn and the search page (the owner, the same day).
@@ -10,6 +10,13 @@
 // purpose: спасибі, which sounds Russian to many, and прошу for "please",
 // which is regional. tests/phrases.test.ts holds each to the dictionary.
 //
+// The last group is for family and partners: in a survey of 1,038 learners of
+// Ukrainian, 51% were learning because of someone close to them
+// (https://chytomo.com/en/from-solidarity-to-literature-why-people-around-the-world-are-learning-ukrainian/).
+// Its phrases are said to one person and suit a man and a woman alike: not я
+// скучив, which a woman would have to say as я скучила. Two are not in the
+// dictionary (як ти, обіймаю), and none has a recording.
+//
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import { returning, type Progress as Returns } from './returns.ts';
 import type { Db } from './search/db.ts';
@@ -17,7 +24,7 @@ import { nationalTranslit } from './search/normalize.ts';
 
 const STRESS = '́';
 
-export const GROUP_IDS = ['hello', 'thanks', 'yes-no', 'meeting', 'out-and-about'] as const;
+export const GROUP_IDS = ['hello', 'thanks', 'yes-no', 'meeting', 'out-and-about', 'family'] as const;
 export type GroupId = (typeof GROUP_IDS)[number];
 
 export interface Phrase {
@@ -83,6 +90,17 @@ export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 		бережі́ть себе́ = take care (polite)
 		з днем наро́дження! = happy birthday!
 		з Нови́м ро́ком! = Happy New Year!
+	`),
+	family: group(`
+		я тебе́ люблю́ = I love you (to family or a partner)
+		я тебе́ коха́ю = I love you (only to a partner)
+		я суму́ю за тобо́ю = I miss you
+		як ти? = how are you? (to someone close)
+		у ме́не все до́бре = I’m fine, all is well
+		не хвилю́йся = don’t worry (to someone close)
+		обійма́ю! = hugs! (ending a call or a message)
+		бережи́ себе́ = take care (to someone close)
+		соло́дких снів = sweet dreams
 	`)
 };
 
@@ -106,6 +124,17 @@ export const {
 
 // --- A round: every phrase of a group, a missed one again until it is right ---
 
+/**
+ * A group's first round asks what each phrase means, from four; every later
+ * one shows the English and has the learner say the phrase. All five rounds
+ * used to be the first kind, and a phrase is learnt to be said. In a small
+ * classroom study (29 students of German) recalling set phrases taught saying
+ * them better than having them pointed out did
+ * (https://revistas.uvigo.es/index.php/vial/article/view/1463). That the
+ * change comes at the second round is the site's own guess.
+ */
+export const isSaid = (progress: Progress, id: GroupId): boolean => progress[id] !== undefined;
+
 /** Phrases near enough in meaning that one is a fair answer for another: never offered for each other. */
 const ALIKE: readonly (readonly string[])[] = [
 	['привіт', 'добрий день'],
@@ -115,7 +144,8 @@ const ALIKE: readonly (readonly string[])[] = [
 	['вибачте', 'перепрошую'],
 	['так', 'добре', 'гаразд'],
 	['дуже приємно', 'приємно познайомитися'],
-	['удачі', 'хай щастить', 'на все добре']
+	['удачі', 'хай щастить', 'на все добре'],
+	['я тебе люблю', 'я тебе кохаю']
 ];
 
 const alike = (a: Phrase, b: Phrase): boolean =>

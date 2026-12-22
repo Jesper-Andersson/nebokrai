@@ -197,7 +197,7 @@ logos keep the licences named on this page.
 
 ### Found a mistake?
 
-Most mistakes come from the sources. You can report one with "Report an issue",
+Most mistakes come from the sources. You can report one with "Report a problem",
 and many can be fixed directly on Wiktionary or Tatoeba, which improves them
 for everyone.
 

@@ -23,6 +23,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
+	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PracticeRound from '#lib/PracticeRound.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -301,7 +302,7 @@
 		</section>
 		{/each}
 
-		<p class="kept">{m.practice.kept}</p>
+		<KeptNote />
 	{/if}
 </div>
 
@@ -347,14 +348,6 @@
 	}
 
 	.note,
-	.kept {
-		color: var(--on-page);
-	}
-
-	.kept {
-		font-size: var(--text-sm);
-	}
-
 	.muted {
 		color: var(--muted);
 		font-size: var(--text-sm);

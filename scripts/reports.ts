@@ -1,4 +1,4 @@
-// List recent "Report an issue" reports from the local reports.db.
+// List recent "Report a problem" reports from the local reports.db.
 //   npm run reports            the 20 newest
 //   npm run reports -- 50      the 50 newest
 // In production the reports are in the REPORTS D1 database; see

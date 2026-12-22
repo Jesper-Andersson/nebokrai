@@ -7,7 +7,10 @@
 //   "we" and without developer words: "Bring your Anki decks with you", not
 //   "Add Anki and CSV import".
 // - The body is one sentence: where to find it, or what is different.
+// - An entry is something a learner can now do, or will notice in what they do.
+//   What only looks, moves or reads differently is a small fix.
 // - Small fixes share one `fixes` entry per month; it has no title of its own.
+//   On 2026-12-22, 39 of the 100 entries were small and were folded into it.
 // - Refactoring, CI, dependencies and anything a visitor cannot notice stay out.
 // - English and Ukrainian are written together, never one now and one later.
 
@@ -92,7 +95,7 @@ export const UPDATES: Update[] = [
 		kind: 'new',
 		title: { en: 'Practise where the stress falls', uk: 'Тренуйте наголос у словах' },
 		body: {
-			en: 'See a word without its mark, tap the vowel you would stress, and check. Your own flashcard words come first, with nouns whose stress moves, like рука́ and ру́ки.',
+			en: 'See a word without its mark, press the vowel you would stress, and check. Your own flashcard words come first, with nouns whose stress moves, like рука́ and ру́ки.',
 			uk: 'Прочитайте слово без знака наголосу, натисніть наголошену голосну й перевірте себе. Вам трапляться слова з ваших карток та іменники з рухомим наголосом, як-от рука́ й ру́ки.'
 		},
 		href: '/stress'
@@ -149,28 +152,6 @@ export const UPDATES: Update[] = [
 			en: 'On a computer, the words you find now stand in one list, as on a phone. Learn and Support Ukraine have fewer boxes and frames too.',
 			uk: 'На комп’ютері знайдені слова тепер ідуть одним списком, як і на телефоні. На сторінках «Навчання» та «Підтримати Україну» також поменшало рамок.'
 		}
-	},
-	{
-		id: '2026-12-22-comment-rules',
-		date: '2026-12-22',
-		kind: 'changed',
-		title: { en: 'Comments have a few rules', uk: 'У коментарях з’явилися правила' },
-		body: {
-			en: 'The form under a grammar page shows them, with a box to tick before you post, and a comment you report is then hidden for you.',
-			uk: 'Їх показано у формі під сторінкою граматики: перш ніж надіслати коментар, поставте позначку, що погоджуєтеся з ними, а коментар, на який ви поскаржитеся, буде приховано для вас.'
-		},
-		href: '/grammar'
-	},
-	{
-		id: '2026-12-22-corrections-forget',
-		date: '2026-12-22',
-		kind: 'changed',
-		title: { en: 'Delete your account, and your corrections lose your name', uk: 'Видаліть обліковий запис — виправлення стануть безіменними' },
-		body: {
-			en: 'Corrections you sent while signed in stay after you delete your account, but without your name or any link to the account.',
-			uk: 'Після видалення облікового запису надіслані з нього виправлення залишаються, але вже без вашого імені й без зв’язку з цим записом.'
-		},
-		href: '/privacy'
 	},
 	{
 		id: '2026-12-21-first-phrases',
@@ -322,69 +303,6 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-12-21-keyboard-and-readers',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'A ґ key, and more said to screen readers', uk: 'Клавіша ґ і більше підказок для програм зчитування з екрана' },
-		body: {
-			en: 'The on-screen keyboard has its own ґ key and keeps focus where you were. Icon buttons have captions, and quick search and saved words say what changed.',
-			uk: 'Екранна клавіатура має окрему клавішу ґ і не губить фокус. Кнопки-значки мають підписи, а швидкий пошук і збережені слова повідомляють про зміни.'
-		}
-	},
-	{
-		id: '2026-12-21-show-once',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'One “Show the English” to a page', uk: 'Одне «Показати переклад» на сторінку' },
-		body: {
-			en: 'The words stand on the first blurred translation of a page only, and the word of the day no longer calls a word such as однаково an adjective.',
-			uk: 'Напис стоїть лише на першому розмитому перекладі сторінки, а слово дня більше не називає прикметником слова на зразок «однаково».'
-		}
-	},
-	{
-		id: '2026-12-21-lesson-names',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'Grammar lessons named in Ukrainian', uk: 'Уроки граматики названо українською' },
-		body: {
-			en: 'In the Ukrainian interface every grammar lesson has a Ukrainian name, on its page and in every list; the explanations stay in English.',
-			uk: 'В українському інтерфейсі кожен урок граматики має українську назву на своїй сторінці й у всіх списках; пояснення лишаються англійською.'
-		},
-		href: '/grammar'
-	},
-	{
-		id: '2026-12-21-sources-in-ukrainian',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'Read where the words come from in Ukrainian', uk: 'Читайте про джерела словника українською' },
-		body: {
-			en: 'The page of sources and licences has a Ukrainian version, and the Ukrainian interface calls the site Небокрай throughout.',
-			uk: 'Сторінка джерел і ліцензій тепер має українську версію, а український інтерфейс усюди називає сайт Небокраєм.'
-		},
-		href: '/sources'
-	},
-	{
-		id: '2026-12-21-first-day',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'A gentler first day of learning', uk: 'Лагідніший перший день навчання' },
-		body: {
-			en: 'The placement test can end early for someone who knows no words yet, and Learn no longer greets a first day with noughts.',
-			uk: 'Тест на рівень можна завершити раніше, якщо слова ще незнайомі, а «Навчання» більше не вітає першого дня нулями.'
-		},
-		href: '/learn'
-	},
-	{
-		id: '2026-12-21-rude-in-search',
-		date: '2026-12-21',
-		kind: 'changed',
-		title: { en: 'See which meanings are rude in search results', uk: 'Грубі значення позначено й у пошуку' },
-		body: {
-			en: 'A vulgar, derogatory or highly offensive meaning says so in the search results and the quick search, as it does on the word’s page.',
-			uk: 'Вульгарне, зневажливе чи вкрай образливе значення позначено в результатах пошуку й у швидкому пошуку так само, як на сторінці слова.'
-		}
-	},
-	{
 		id: '2026-12-21-copy-unstressed',
 		date: '2026-12-21',
 		kind: 'changed',
@@ -405,38 +323,6 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-12-21-why-no-meaning',
-		date: '2026-12-21',
-		kind: 'new',
-		title: { en: 'Ask why a word has no meaning', uk: 'Дізнайтеся, чому слово не має значення' },
-		body: {
-			en: 'The page of a word listed with its forms but no meaning has a button that says where the word comes from and why its meaning is not written yet.',
-			uk: 'На сторінці слова, яке подано з формами, але без значення, є кнопка, що пояснює, звідки це слово взято й чому його значення ще не написано.'
-		}
-	},
-	{
-		id: '2026-12-20-round-kept',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'Look a word up and go on with your round', uk: 'Подивіться слово в словнику й продовжуйте раунд' },
-		body: {
-			en: 'A round of flashcards left for the dictionary or another page is taken up on the same card when you come back within the hour, not started again from its first.',
-			uk: 'Якщо вийти з раунду карток до словника чи на іншу сторінку й повернутися протягом години, раунд продовжиться з тієї самої картки, а не почнеться спочатку.'
-		},
-		href: '/review'
-	},
-	{
-		id: '2026-12-20-alike-apart',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'Words alike no longer come one after another', uk: 'Схожі слова більше не йдуть одне за одним' },
-		body: {
-			en: 'Flashcards now keep ten cards between words that look or mean alike: verb pairs such as вирішувати and вирішити, вчити and вчитися, вона and вони, донька and дочка, великий and малий.',
-			uk: 'Картки тепер тримають десять карток між словами, схожими на вигляд чи за значенням: видовими парами, як-от вирішувати й вирішити, вчити й вчитися, вона й вони, донька й дочка, великий і малий.'
-		},
-		href: '/review'
-	},
-	{
 		id: '2026-12-20-first-words',
 		date: '2026-12-20',
 		kind: 'changed',
@@ -444,112 +330,6 @@ export const UPDATES: Update[] = [
 		body: {
 			en: 'The first deck of flashcards now opens with привіт, дякую, так and ні, not with і and в, and the back of a card spells the word in Latin letters unless that is turned off in the settings.',
 			uk: 'Перша колода карток тепер починається зі слів привіт, дякую, так і ні, а не з і та в, а на звороті картки слово записано латинкою, якщо це не вимкнено в налаштуваннях.'
-		},
-		href: '/review'
-	},
-	{
-		id: '2026-12-20-alphabet-start',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'Start learning the letters with one press', uk: 'Почніть вивчати літери одним натиском' },
-		body: {
-			en: 'The alphabet page opens on a Start button; the choice of letter groups, the kind of exercise and the sound are folded under Options.',
-			uk: 'Сторінка абетки відкривається кнопкою початку, а вибір груп літер, вид вправи та звук згорнуто під «Налаштування вправи».'
-		},
-		href: '/alphabet'
-	},
-	{
-		id: '2026-12-20-numeral-tables',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'Numerals have tables of their own', uk: 'Числівники мають власні таблиці' },
-		body: {
-			en: 'Два, три and п’ять are no longer laid out as adjectives: два shows its three genders side by side, the others one column, and each case carries its question: скількох? for the genitive.',
-			uk: 'Два, три й п’ять більше не подано як прикметники: два показує три роди поруч, решта має один стовпець, а біля кожного відмінка стоїть його питання: скількох? для родового.'
-		}
-	},
-	{
-		id: '2026-12-20-english-unblurred',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'English is shown at once when you read in Ukrainian', uk: 'Англійський переклад видно одразу, якщо сайт українською' },
-		body: {
-			en: 'With the site in Ukrainian, translations of example sentences are no longer blurred until pressed. The switch in the settings still works, and a choice already made there is kept.',
-			uk: 'Коли сайт українською, переклади прикладів більше не розмиті до натискання. Перемикач у налаштуваннях працює, як і раніше, а вже зроблений там вибір зберігається.'
-		}
-	},
-	{
-		id: '2026-12-20-search-arrows',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'Walk through search results with the arrow keys', uk: 'Переходьте між результатами пошуку стрілками' },
-		body: {
-			en: 'Down from the search box goes to the first result and Up comes back. A phrase that finds nothing is now offered word by word.',
-			uk: 'Стрілка вниз із поля пошуку веде до першого результату, стрілка вгору повертає назад. А якщо фразу не знайдено, її пропонують шукати слово за словом.'
-		}
-	},
-	{
-		id: '2026-12-20-back-in',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'See when a flashcard will come back', uk: 'Видно, коли картка повернеться' },
-		body: {
-			en: 'Over Again and Good, a card now says how soon each answer brings it back, and at the end of the day’s cards a button leads on to Learn.',
-			uk: 'Над «Ще раз» і «Добре» картка тепер показує, як скоро кожна відповідь її поверне, а наприкінці денних карток є кнопка до розділу «Навчання».'
-		},
-		href: '/review'
-	},
-	{
-		id: '2026-12-20-missing-page',
-		date: '2026-12-20',
-		kind: 'new',
-		title: { en: 'A page that is not there says where to go', uk: 'Сторінка, якої немає, підказує, куди йти далі' },
-		body: {
-			en: 'A wrong address now opens a page in your language with ways on; for a word that is not in the dictionary, it offers to search for it.',
-			uk: 'За хибною адресою тепер відкривається сторінка вашою мовою з подальшими кроками, а для слова, якого немає в словнику, вона пропонує пошук.'
-		}
-	},
-	{
-		id: '2026-12-20-card-layout',
-		date: '2026-12-20',
-		kind: 'changed',
-		title: { en: 'A flashcard with its word in the middle', uk: 'Картка, де слово стоїть посередині' },
-		body: {
-			en: 'The speaker button has moved to the card’s corner, so the word is centred; the meaning is in heavier type, a line parts it from the example, where the word is underlined in red.',
-			uk: 'Кнопку звуку перенесено в кут картки, тож слово стоїть рівно посередині; значення набрано жирнішим шрифтом, від прикладу його відділяє лінія, а саме слово в прикладі підкреслено червоним.'
-		},
-		href: '/review'
-	},
-	{
-		id: '2026-12-17-day-progress',
-		date: '2026-12-17',
-		kind: 'changed',
-		title: { en: 'See how much of the day’s flashcards is done', uk: 'Видно, скільки карток на сьогодні вже зроблено' },
-		body: {
-			en: 'Before you start and after each round of 20, a bar shows the day in rounds, filled as far as you have got, with how many cards are done, how many are left and about how long they take.',
-			uk: 'Перед початком і після кожного раунду з 20 карток смуга показує день, поділений на раунди, а під нею: скільки карток зроблено, скільки залишилося й приблизно скільки часу це займе.'
-		},
-		href: '/review'
-	},
-	{
-		id: '2026-12-17-kin-apart',
-		date: '2026-12-17',
-		kind: 'changed',
-		title: { en: 'Forms of one word no longer come one after another', uk: 'Форми одного слова більше не йдуть одна за одною' },
-		body: {
-			en: 'Flashcards now keep apart the common words a learner takes for one, such as люди and людина or вже and уже: the second is begun a few days after the first, and two of them are not shown back to back.',
-			uk: 'Картки тепер розводять поширені слова, які легко сплутати як одне, як-от люди й людина чи вже й уже: друге з’являється за кілька днів після першого, і дві такі картки не йдуть підряд.'
-		},
-		href: '/review'
-	},
-	{
-		id: '2026-12-17-swipe-cue',
-		date: '2026-12-17',
-		kind: 'changed',
-		title: { en: 'See which answer a flashcard swipe gives', uk: 'Видно, яку відповідь дає змах картки' },
-		body: {
-			en: 'On a phone, a card you swipe turns blue with a tick for Good or grey with an arrow for Again, and a swipe may now start on the card’s text.',
-			uk: 'На телефоні картка, яку ви змахуєте, синіє з позначкою для «Добре» або сіріє зі стрілкою для «Ще раз», а змах тепер можна почати й на тексті картки.'
 		},
 		href: '/review'
 	},
@@ -601,8 +381,8 @@ export const UPDATES: Update[] = [
 		date: '2026-12-17',
 		kind: 'fixes',
 		body: {
-			en: 'Typed flashcards follow your spelling settings, words learnt on one day come back on different days, links in text are underlined, undo stays for 15 seconds, and some Ukrainian wordings are corrected.',
-			uk: 'Картки з введенням відповіді зважають на налаштування запису слів, слова, вивчені за один день, повертаються в різні дні, посилання підкреслено, скасувати можна протягом 15 секунд, виправлено тексти.'
+			en: 'Shorter, clearer texts, similar words kept apart on the flashcards, a ґ key on the on-screen keyboard, tables for numerals, rules for comments, and undo for 15 seconds.',
+			uk: 'Коротші й зрозуміліші тексти, схожі слова на картках не йдуть поспіль, клавіша ґ на екранній клавіатурі, таблиці для числівників, правила для коментарів і 15 секунд на скасування.'
 		},
 		href: '/review'
 	},
@@ -616,17 +396,6 @@ export const UPDATES: Update[] = [
 			uk: 'Довге повторення тепер поділено на раунди по 20: спершу слова, які ви найімовірніше пам’ятаєте, а в кінці — перелік тих, що варто переглянути. Нові слова спершу показуються зі значенням.'
 		},
 		href: '/review'
-	},
-	{
-		id: '2026-12-17-letters-count',
-		date: '2026-12-17',
-		kind: 'changed',
-		title: { en: 'A round of the letters counts as a day practised', uk: 'Вправа з літерами зараховується як день занять' },
-		body: {
-			en: 'Finish a round on the alphabet page and Learn counts the day towards your weekly goal and shows your next step on the path.',
-			uk: 'Завершіть раунд на сторінці абетки, і «Навчання» зарахує цей день до вашої тижневої мети та покаже наступний крок на шляху.'
-		},
-		href: '/learn'
 	},
 	{
 		id: '2026-12-13-vesum-6-8-6',
@@ -670,17 +439,6 @@ export const UPDATES: Update[] = [
 			uk: 'Унизу сторінки кожної граматичної теми є коментарі: розгорніть їх, щоб прочитати запитання й поради інших або додати свої.'
 		},
 		href: '/grammar/points'
-	},
-	{
-		id: '2026-11-18-skip-the-letters',
-		date: '2026-11-18',
-		kind: 'changed',
-		title: { en: 'Skip the letters if you can read them', uk: 'Пропустіть літери, якщо вже вмієте їх читати' },
-		body: {
-			en: 'Your path on Learn now offers "I can read them already" at the Letters stage, not only on the first-steps card.',
-			uk: 'Ваш шлях у розділі «Навчання» тепер пропонує «Я вже вмію їх читати» на етапі «Літери», а не лише на картці перших кроків.'
-		},
-		href: '/learn'
 	},
 	{
 		id: '2026-11-18-more-everyday-words',
@@ -818,17 +576,6 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-11-17-ilearn-tutor',
-		date: '2026-11-17',
-		kind: 'new',
-		title: { en: 'A new tutor on the Resources page', uk: 'Нова викладачка на сторінці «Ресурси»' },
-		body: {
-			en: 'їLearn offers small-group courses and private lessons, online or in Oxford, with a free one-to-one trial lesson.',
-			uk: 'їLearn пропонує курси в малих групах та індивідуальні уроки, онлайн або в Оксфорді, з безплатним пробним індивідуальним уроком.'
-		},
-		href: '/resources'
-	},
-	{
 		id: '2026-11-17-not-standard-ukrainian',
 		date: '2026-11-17',
 		kind: 'new',
@@ -849,16 +596,6 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-11-17-other-spellings',
-		date: '2026-11-17',
-		kind: 'changed',
-		title: { en: 'Another spelling of a word leads to its entry', uk: 'Інше написання слова веде до його статті' },
-		body: {
-			en: 'Searching for блоґ or указувати now opens блог and вказувати, instead of a thin entry of its own.',
-			uk: 'Пошук «блоґ» чи «указувати» тепер відкриває «блог» і «вказувати», а не окрему куцу статтю.'
-		}
-	},
-	{
 		id: '2026-11-17-readlang-export',
 		date: '2026-11-17',
 		kind: 'new',
@@ -868,26 +605,6 @@ export const UPDATES: Update[] = [
 			uk: 'Кнопка «Експортувати» на сторінці збережених тепер дає файл для Readlang зі значеннями слів і прикладом, де він підходить, до 200 слів у файлі.'
 		},
 		href: '/saved'
-	},
-	{
-		id: '2026-11-17-fewer-edited-sentences',
-		date: '2026-11-17',
-		kind: 'changed',
-		title: { en: 'More sentences shown as their authors wrote them', uk: 'Більше речень так, як їх написали автори' },
-		body: {
-			en: 'Corrections that a second check showed were not needed are gone: 217 example sentences no longer carry the "edited" mark.',
-			uk: 'Прибрано виправлення, які після перевірки виявилися зайвими: 217 прикладів знову показано без позначки «виправлено».'
-		}
-	},
-	{
-		id: '2026-11-17-word-of-day-spelling',
-		date: '2026-11-17',
-		kind: 'changed',
-		title: { en: 'Word of the day shows its Latin and phonetic spelling', uk: 'Слово дня латиницею і фонетичним записом' },
-		body: {
-			en: 'With Latin spelling or Phonetic spelling turned on in the settings, the word of the day shows them under the word, as a word’s page does.',
-			uk: 'Якщо в налаштуваннях увімкнено «Латиницею» чи «Фонетичний запис», слово дня показує їх під словом, як і сторінка слова.'
-		}
 	},
 	{
 		id: '2026-11-16-natural-example-sentences',
@@ -910,78 +627,6 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
-		id: '2026-11-16-quick-search-ukrainian-layout',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'Ctrl+K opens search on a Ukrainian keyboard too', uk: 'Ctrl+K відкриває пошук і з українською розкладкою' },
-		body: {
-			en: 'Ctrl+K (⌘K on a Mac) opens the quick search whichever keyboard layout is on, and on a phone each meaning sits on its own line under the word.',
-			uk: 'Ctrl+K (⌘K на Mac) відкриває швидкий пошук за будь-якої розкладки, а на телефоні кожне значення стоїть окремим рядком під словом.'
-		}
-	},
-	{
-		id: '2026-11-16-one-log-in-button',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'Log in from the top of the settings', uk: 'Вхід угорі налаштувань' },
-		body: {
-			en: 'One Log in button offers Google or GitHub, at the top of the settings menu, on the Saved page and on Learn.',
-			uk: 'Одна кнопка «Увійти» пропонує Google або GitHub: угорі меню налаштувань, на сторінці «Збережене» і в «Навчанні».'
-		}
-	},
-	{
-		id: '2026-11-16-section-names',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'Read section names without the small capitals', uk: 'Читайте назви розділів без дрібних великих літер' },
-		body: {
-			en: 'Names such as Word of the day and Meanings, and the tabs at the top, are no longer set in small capital letters: they are larger and written as ordinary words.',
-			uk: 'Назви на кшталт «Слово дня» й «Значення», а також вкладки вгорі більше не набрано дрібними великими літерами: вони більші й написані звичайними словами.'
-		}
-	},
-	{
-		id: '2026-11-16-learn-on-a-phone',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'A shorter Learn page on a phone', uk: 'Коротша сторінка «Навчання» на телефоні' },
-		body: {
-			en: 'Flashcards and Grammar sit side by side, the weekly goal comes right after them, and the lessons scroll sideways with the open one just below.',
-			uk: 'Картки й Граматика стоять поруч, одразу за ними мета на тиждень, а уроки гортаються вбік, і відкритий урок видно просто під ними.'
-		},
-		href: '/learn'
-	},
-	{
-		id: '2026-11-16-due-on-learn-tab',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'See what is due on the Learn tab', uk: 'На вкладці «Навчання» видно, що час повторювати' },
-		body: {
-			en: 'The count of flashcards to review moved from its own icon onto the Learn tab, and the weekly goal stands beside the settings.',
-			uk: 'Кількість карток на повторення перейшла з окремої піктограми на вкладку «Навчання», а мета на тиждень стоїть біля налаштувань.'
-		}
-	},
-	{
-		id: '2026-11-16-back-to-results',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'Get back to your search results from a word', uk: 'Повертайтеся від слова до результатів пошуку' },
-		body: {
-			en: '“Back to search” on a word’s page now returns to the results you came from, and signing in brings you back to the page you were on.',
-			uk: '«До пошуку» на сторінці слова тепер повертає до результатів, з яких ви прийшли, а після входу ви опиняєтеся на сторінці, де були.'
-		}
-	},
-	{
-		id: '2026-11-16-flashcards-phone',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'Review flashcards on a phone without scrolling', uk: 'Повторюйте картки на телефоні без прокручування' },
-		body: {
-			en: 'A card and its answers now fit one phone screen, a tap that turns a card no longer opens the link under it, and the help behind the question mark is much shorter.',
-			uk: 'Картка й відповіді тепер уміщаються на одному екрані телефона, дотик, що перевертає картку, більше не відкриває посилання під нею, а довідка за знаком питання стала значно коротшою.'
-		},
-		href: '/review'
-	},
-	{
 		id: '2026-11-16-pick-up',
 		date: '2026-11-16',
 		kind: 'new',
@@ -999,27 +644,6 @@ export const UPDATES: Update[] = [
 		body: {
 			en: 'Searching історично or уперше now shows the word whose entry lists it, and says how the two are related.',
 			uk: 'Пошук слів історично чи уперше тепер показує слово, у статті якого їх подано, і пояснює, як вони пов’язані.'
-		}
-	},
-	{
-		id: '2026-11-16-wide-screens',
-		date: '2026-11-16',
-		kind: 'changed',
-		title: { en: 'Read more comfortably on a wide screen', uk: 'Зручніше читати на широкому екрані' },
-		body: {
-			en: 'Common words stand in two columns, longer pages list their sections at the side, and Grammar keeps its groups beside the rules.',
-			uk: 'Уживані слова стоять у двох колонках, довші сторінки показують свої розділи збоку, а Граматика тримає групи поруч із правилами.'
-		},
-		href: '/grammar'
-	},
-	{
-		id: '2026-11-15-updates-page',
-		date: '2026-11-15',
-		kind: 'new',
-		title: { en: 'See what is new on the site', uk: 'Дивіться, що нового на сайті' },
-		body: {
-			en: 'This page lists what was added and what changed, newest first.',
-			uk: 'На цій сторінці зібрано все, що додано і що змінилося, від найновішого.'
 		}
 	},
 	{
@@ -1109,46 +733,14 @@ export const UPDATES: Update[] = [
 		href: '/resources'
 	},
 	{
-		id: '2026-11-15-support-menu',
-		date: '2026-11-15',
-		kind: 'new',
-		title: { en: 'More ways to support the site', uk: 'Більше способів підтримати сайт' },
-		body: {
-			en: 'The About page now offers Ko-fi, Liberapay and GitHub Sponsors from one menu.',
-			uk: 'На сторінці «Про проєкт» тепер є одне меню з Ko-fi, Liberapay і GitHub Sponsors.'
-		},
-		href: '/about'
-	},
-	{
 		id: '2026-11-15-fixes',
 		date: '2026-11-15',
 		kind: 'fixes',
 		body: {
-			en: 'Text and list pages use the whole width of a phone, the settings menu is shorter on phones, and the accessibility problems an audit found are fixed.',
-			uk: 'Сторінки з текстом і списками займають усю ширину телефона, меню налаштувань на телефоні стало коротшим, а знайдені перевіркою вади доступності виправлено.'
+			en: 'Pages use the whole width of a phone, a flashcard fits one phone screen, “Back to search” returns to your results, and Ctrl+K works on a Ukrainian keyboard too.',
+			uk: 'Сторінки займають усю ширину телефона, картка вміщається на одному екрані, «До пошуку» повертає до результатів, а Ctrl+K працює і з українською розкладкою.'
 		}
 	},
-	{
-		id: '2026-11-14-word-page-columns',
-		date: '2026-11-14',
-		kind: 'changed',
-		title: { en: 'The word page puts first meanings up front', uk: 'Перші значення — на початку сторінки слова' },
-		body: {
-			en: 'A word’s page is now laid out in two columns on wide screens, with its first meanings at the top.',
-			uk: 'Сторінка слова на широких екранах тепер має дві колонки, а перші значення стоять угорі.'
-		}
-	},
-	{
-		id: '2026-11-14-learn-dashboard',
-		date: '2026-11-14',
-		kind: 'changed',
-		title: { en: 'Learn shows your decks and lessons together', uk: '«Навчання» показує колоди й уроки разом' },
-		body: {
-			en: 'The Learn page is now a dashboard of your decks and lessons.',
-			uk: 'Сторінка «Навчання» тепер зводить ваші колоди й уроки в один огляд.'
-		},
-		href: '/learn'
-	}
 ];
 
 /** The id of the newest entry, which a browser stores once its visitor has seen the page. */

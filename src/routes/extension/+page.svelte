@@ -108,7 +108,7 @@
 
 		<h2>Save as you read</h2>
 		<p>
-			Signed in here, a bookmark on the card saves the word to your lists, ready for
+			Logged in here, a bookmark on the card saves the word to your lists, ready for
 			<a href="/review">flashcards</a> or an Anki export.
 		</p>
 

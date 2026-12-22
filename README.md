@@ -95,7 +95,7 @@ non-commercial too. [`docs/sources-and-licences.md`](docs/sources-and-licences.m
 ## Contributing
 
 Issues and pull requests are welcome. A mistake in a word is quickest to report from the site itself
-([Report an issue](https://nebokrai.app/report)). For code: run `npm run check` and `npm test` with both
+([Report a problem](https://nebokrai.app/report)). For code: run `npm run check` and `npm test` with both
 databases before opening a pull request, and write comments and docs in British spelling.
 
 ## Licence

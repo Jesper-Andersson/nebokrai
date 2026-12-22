@@ -37,6 +37,7 @@
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import KeptNote from '#lib/KeptNote.svelte';
 	import { COMMON_PER_PAGE, COMMON_WORDS, commonPath } from '#lib/browse.ts';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PaceEstimate from '#lib/PaceEstimate.svelte';
@@ -1215,7 +1216,8 @@
 						<ReviewHeatmap days={review.days} {forecast} today={dayNumber(now)} />
 					</div>
 				{/if}
-				<p class="muted kept">{saved.signedIn ? m.review.keptAccount : m.review.kept}</p>
+				<!-- Offline, the note over the decks says where the answers go -->
+				{#if !review.offline}<div class="kept"><KeptNote /></div>{/if}
 			</div>
 		</div>
 	{:else if current && info}
@@ -1512,6 +1514,10 @@
 
 	.kept {
 		order: 2;
+	}
+
+	.kept:empty {
+		display: none;
 	}
 
 	/* After the rules above, which these override */
@@ -1984,18 +1990,6 @@
 	.switched :global(.ui-switch) {
 		grid-row: 1 / span 2;
 		grid-column: 2;
-	}
-
-	.kept {
-		text-align: center;
-	}
-
-	@media (min-width: 60rem) {
-		.kept {
-			padding-inline: 0.25rem;
-			font-size: var(--text-xs);
-			text-align: start;
-		}
 	}
 
 	/* The menu sits at the end of <body>: a long note must wrap, not stretch it */

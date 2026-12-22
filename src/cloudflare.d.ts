@@ -15,7 +15,7 @@ declare module 'cloudflare:workers' {
 		DB?: Parameters<typeof import('#lib/search/db.ts').fromD1>[0];
 		/** vesum.db, kept in a database of its own for its licence. The site works without it. */
 		VESUM?: Parameters<typeof import('#lib/search/db.ts').fromD1>[0];
-		/** "Report an issue" reports (private, see src/lib/server/reports.ts) */
+		/** "Report a problem" reports (private, see src/lib/server/reports.ts) */
 		REPORTS?: import('#lib/server/reports.ts').D1Writable;
 		/** Accounts and saved words (private, see src/lib/server/user-db.ts) */
 		USERS?: import('#lib/server/user-db.ts').D1Users;

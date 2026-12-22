@@ -48,7 +48,6 @@
 			</li>
 		{/each}
 	</ul>
-	<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
 </div>
 
 <FeatureList end="prose" />
@@ -70,12 +69,6 @@
 	ul {
 		padding: 0;
 		list-style: none;
-	}
-
-	.note a {
-		color: inherit;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 
 	.lead {

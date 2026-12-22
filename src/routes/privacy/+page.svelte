@@ -177,13 +177,13 @@
 	{:else}
 		<p class="lead">
 			Nebokrai has no ads and no third-party trackers; we count visits ourselves, anonymously.
-			Cookies are used only for signing in, for your settings and to remember the last site
+			Cookies are used only for logging in, for your settings and to remember the last site
 			update you saw.
 		</p>
 
 		<h2>Saved words and your account</h2>
 		<p>
-			Saved words, and the lists you sort them into, are kept in your browser. If you sign in with
+			Saved words, and the lists you sort them into, are kept in your browser. If you log in with
 			Google or GitHub, we store that service’s id for you, your name, your saved words, the names
 			you give your lists, which words you have exported, your flashcard reviews, your placement
 			test result, how well you know each letter of the alphabet and which stories you have marked
@@ -229,7 +229,7 @@
 		<p>
 			A correction or a new word you suggest is stored with the word it is about, your explanation,
 			the language you use the site in and, if you give them, your name and that you are a native
-			speaker. If you are signed in, we also keep which account sent it. When you delete your account,
+			speaker. If you are logged in, we also keep which account sent it. When you delete your account,
 			the correction stays, but without its link to the account and without your name. If it has already
 			been added to the dictionary with your name as the credit, the credit stays; to have it removed,
 			write to <a href="mailto:{EMAIL}">{EMAIL}</a>.

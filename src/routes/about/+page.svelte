@@ -36,38 +36,12 @@
 		</p>
 
 		<h2>Що тут можна робити?</h2>
-		<ul>
-			<li>Шукати українською, латинкою (<i>pryvit</i>) або англійською (<i>hello</i>).</li>
-			<li>Знаходити слово за будь-якою його формою: <i lang="uk">книги</i> веде до <i lang="uk">книга</i>.</li>
-			<li>
-				Знаходити слово, навіть якщо його написано з помилкою, на слух (<i>kniga</i>) чи не в тій
-				розкладці (<i>ghbdsn</i> замість <i lang="uk">привіт</i>).
-			</li>
-			<li>Бачити наголос, відмінювання й дієвідмінювання та приклади речень.</li>
-			<li>Слухати вимову: запис, якщо він є, або комп’ютерний голос.</li>
-			<li>Дізнатися, наскільки вживане слово.</li>
-			<li>
-				Бачити синоніми, антоніми, споріднені слова й етимологію та шукати будь-яке слово з прикладу,
-				натиснувши на нього.
-			</li>
-			<li>Набирати українською з екранної клавіатури, у стандартній або фонетичній розкладці.</li>
-			<li>
-				Зберігати слова, розкладати їх за списками й експортувати для Anki чи електронної таблиці.
-			</li>
-			<li>
-				Повторювати слова на <a href="/review">картках</a>, збережені або найуживаніші: кожна картка
-				повертається незадовго до того, як ви забули б слово.
-			</li>
-			<li>
-				Вивчити абетку з вправами, переглянути 1000 найуживаніших слів і граматичні терміни: усе це
-				на сторінці <a href="/learn">Навчання</a>.
-			</li>
-			<li>
-				Увійти через Google або GitHub, щоб збережені слова й картки були на всіх ваших пристроях.
-			</li>
-			<li>Користуватися сайтом англійською чи українською, у світлій, сепієвій або темній темі.</li>
-			<li>Слухати українське радіо під час навчання: його можна ввімкнути в налаштуваннях.</li>
-		</ul>
+		<p>
+			Шукайте українською, латинкою або англійською, за будь-якою формою слова. Дивіться наголос,
+			форми й приклади та слухайте вимову. А тоді тренуйтеся за допомогою <a href="/review">карток</a>,
+			<a href="/practice">вправ із граматики</a>, <a href="/read">оповідань</a> і
+			<a href="/dialogues">діалогів</a>.
+		</p>
 
 		<h2>Небокрай в інших програмах</h2>
 		<ul>
@@ -157,34 +131,12 @@
 		</p>
 
 		<h2>What can you do here?</h2>
-		<ul>
-			<li>Search in Ukrainian, in Latin letters (<i>pryvit</i>) or in English (<i>hello</i>).</li>
-			<li>Find a word from any of its forms: <i lang="uk">книги</i> leads to <i lang="uk">книга</i>.</li>
-			<li>
-				Still find it when it is misspelt, typed by ear (<i>kniga</i>) or typed on the wrong keyboard
-				layout (<i>ghbdsn</i> for <i lang="uk">привіт</i>).
-			</li>
-			<li>See where the stress falls, full declension and conjugation tables and example sentences.</li>
-			<li>Hear the word: a recording where there is one, a computer voice where there is not.</li>
-			<li>See how common a word is.</li>
-			<li>
-				See a word’s synonyms, antonyms, related words and etymology, and look up any word of an
-				example sentence by pressing it.
-			</li>
-			<li>Type Ukrainian with the on-screen keyboard, in the standard or a phonetic layout.</li>
-			<li>Save words, sort them into lists and export them for Anki or a spreadsheet.</li>
-			<li>
-				Practise with <a href="/review">flashcards</a> from your saved words or the most common
-				ones: each card comes back shortly before you would forget it.
-			</li>
-			<li>
-				Learn the alphabet with a drill, browse the 1,000 most common words and look up grammar
-				words, all from the <a href="/learn">Learn</a> page.
-			</li>
-			<li>Sign in with Google or GitHub to have your saved words and flashcards on every device.</li>
-			<li>Use the site in English or Ukrainian, in a light, sepia or dark theme.</li>
-			<li>Listen to Ukrainian radio while you study: switch it on in the settings.</li>
-		</ul>
+		<p>
+			Search in Ukrainian, Latin letters or English, by any form of a word. See its stress, forms
+			and examples, and hear it. Then practise with <a href="/review">flashcards</a>,
+			<a href="/practice">grammar rounds</a>, <a href="/read">stories</a> and
+			<a href="/dialogues">dialogues</a>.
+		</p>
 
 		<h2>Using Nebokrai from elsewhere</h2>
 		<ul>
@@ -257,7 +209,7 @@
 		<h2>Contact</h2>
 		<p>
 			Email <a href="mailto:{EMAIL}">{EMAIL}</a>. Found a mistake in the dictionary?
-			<a href="/report">Report an issue</a>. What the site keeps about you, and what it does not,
+			<a href="/report">Report a problem</a>. What the site keeps about you, and what it does not,
 			is on the <a href="/privacy">Privacy</a> page.
 		</p>
 	{/if}

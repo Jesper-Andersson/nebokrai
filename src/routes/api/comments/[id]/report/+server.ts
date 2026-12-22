@@ -2,7 +2,7 @@
 // point's page. The comment stays up and its count of reports goes up; the
 // site's keeper decides whether to hide it (POST /api/comments/<id>).
 //
-// The first report of a comment is also stored as a "Report an issue" report
+// The first report of a comment is also stored as a "Report a problem" report
 // (src/lib/server/reports.ts), which in production mails the keeper, or
 // nobody would know to look. No body. IP addresses are used only for the
 // rate limit, in memory.

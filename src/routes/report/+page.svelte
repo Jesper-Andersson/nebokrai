@@ -1,4 +1,4 @@
-<!-- "Report an issue". Sends to /api/report, which stores the report in the
+<!-- "Report a problem". Sends to /api/report, which stores the report in the
      private reports database (src/lib/server/reports.ts) and announces it by email. When the server
      has a Turnstile secret, the form carries Cloudflare's bot check and
      sends its token along (src/lib/Turnstile.svelte). -->
@@ -19,6 +19,8 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	// svelte-ignore state_referenced_locally
+	/** The kinds that are about a word's entry, which "What should it be?" fits */
+	const WORD_KINDS: (ReportKind | null)[] = ['meaning', 'stress', 'forms', 'missing', 'example'];
 	let kind = $state<ReportKind | null>(data.kind);
 	let message = $state('');
 	let email = $state('');
@@ -135,8 +137,6 @@
 			</p>
 		</section>
 	{:else}
-		<p class="muted">{m.report.intro}</p>
-
 		<form onsubmit={submit} novalidate>
 			{#if data.entry || data.query}
 				<p class="context">
@@ -163,7 +163,7 @@
 			</fieldset>
 
 			<label class="field" for="report-message">
-				<span>{m.report.messageLabel}</span>
+				<span>{WORD_KINDS.includes(kind) ? m.report.messageLabel : m.report.messageLabelOther}</span>
 				<textarea
 					id="report-message"
 					class="ui-field"

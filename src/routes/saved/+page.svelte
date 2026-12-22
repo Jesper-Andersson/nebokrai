@@ -520,7 +520,7 @@
 
 	{#if loginFailed}
 		<p class="notice" role="alert">
-			{uk ? 'Не вдалося увійти. Спробуйте ще раз.' : 'Signing in didn’t work. Please try again.'}
+			{uk ? 'Не вдалося увійти. Спробуйте ще раз.' : 'Logging in didn’t work. Try again.'}
 		</p>
 	{/if}
 
@@ -745,8 +745,8 @@
 			<p>
 				<!-- In a browser that deletes them after a week away, that is said and not that they stay (review/forget.ts) -->
 				{warn ? m.account.forget.text : uk
-					? 'Ваші слова зберігаються в цьому браузері на цьому пристрої й залишаються після його закриття. Якщо очистити дані браузера, вони зникнуть, а на інших ваших пристроях їх не буде.'
-					: 'Your saved words are kept in this browser, on this device, and stay when you close it. Clearing the browser’s data removes them, and your other devices will not have them.'}
+					? 'Збережені слова є лише в цьому браузері: якщо очистити його дані, слова зникнуть.'
+					: 'Your saved words are only in this browser, and clearing its data deletes them.'}
 			</p>
 		{/if}
 		<AccountPanel />

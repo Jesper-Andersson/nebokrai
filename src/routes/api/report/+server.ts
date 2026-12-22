@@ -1,4 +1,4 @@
-// POST /api/report: store a "Report an issue" report (see src/lib/server/reports.ts).
+// POST /api/report: store a "Report a problem" report (see src/lib/server/reports.ts).
 //
 // Body (JSON): { kind, message, email?, entry?, query?, page?, website?, turnstile? }
 // `website` is a honeypot: the form hides it, so only bots fill it in. They get

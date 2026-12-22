@@ -84,10 +84,10 @@ const en = {
 		savedTo: 'Saved to',
 		removed: 'Removed from saved',
 		/** The account refused the change, and it was undone. */
-		notSaved: 'Could not save. Try again later.',
-		notRemoved: 'Could not remove. Try again later.',
+		notSaved: 'Couldn’t save. Try again later.',
+		notRemoved: 'Couldn’t remove. Try again later.',
 		copied: 'Link copied',
-		notCopied: 'Could not copy the link',
+		notCopied: 'Couldn’t copy the link',
 		undo: 'Undo',
 		dismiss: 'Dismiss'
 	},
@@ -106,7 +106,7 @@ const en = {
 		showAll: 'Show them all',
 		remove: 'Remove from saved',
 		removed: (n: number) => (n === 1 ? '1 word removed from saved' : `${n.toLocaleString('en-GB')} words removed from saved`),
-		notRestored: 'Could not bring the words back. Try again later.',
+		notRestored: 'Couldn’t bring the words back. Try again later.',
 		transfer: 'Export or import'
 	},
 	/** Downloading the saved words as a file (the Saved page). */
@@ -124,7 +124,7 @@ const en = {
 			`Readlang takes 200 words per file, so this one has words ${from}–${to} of ${total}.`,
 		readlangNext: (from: number, to: number) => `Next file: words ${from}–${to}`,
 		json: 'JSON',
-		failed: 'The export didn’t work. Please try again.',
+		failed: 'The export didn’t work. Try again.',
 		ankiHint:
 			'In Anki, choose File › Import and pick the downloaded file. Each word has three fields: the word, its meaning, and details (grammar, pronunciation, an example). A note type with two fields takes the first two.',
 		send: 'Send',
@@ -153,7 +153,7 @@ const en = {
 			tagsHint: 'Separated by spaces. Each note also gets its part of speech as a tag (noun, verb…).',
 			update: 'Keep sent notes up to date',
 			updateHint:
-				'When you send a word that is already in Anki and its dictionary entry has changed since, the note gets the new text. Your review progress stays. Turn this off if you edit these notes in Anki: a send would overwrite your edits.',
+				'If a word’s entry has changed, sending it again updates its note in Anki. Your review progress stays. Turn this off if you edit these notes in Anki, or your edits will be overwritten.',
 			offline: 'Anki isn’t answering, so its decks and note types can’t be listed.',
 			loading: 'Asking Anki…',
 			save: 'Save',
@@ -272,25 +272,29 @@ const en = {
 		logIn: 'Log in',
 		signInWith: (provider: string) => `Log in with ${provider}`,
 		signInHint: 'Log in to have your saved words on every device.',
-		keptReviews: 'Your reviews are kept in this browser. Log in to have them on every device.',
-		/** For someone signed out in Safari, which deletes what a site has stored (review/forget.ts) */
+		/** KeptNote.svelte: the one note on where progress is kept, for someone logged out */
+		kept: 'Your progress is saved only in this browser.',
+		keptLogIn: 'Log in to have it on every device.',
+		/** In its place for a first-time visitor on /learn, before the Log in button */
+		haveOne: 'Already have an account?',
+		/** For someone logged out in Safari, which deletes what a site has stored (review/forget.ts) */
 		forget: {
 			title: 'Your progress could disappear',
 			text: 'After a week without a visit, this browser can delete your flashcards, saved words and letters. Log in to keep them.',
 			notNow: 'Not now'
 		},
-		signedIn: 'Signed in',
-		signedInAs: (name: string) => `Signed in as ${name}`,
+		signedIn: 'Logged in',
+		signedInAs: (name: string) => `Logged in as ${name}`,
 		signOut: 'Log out',
 		delete: 'Delete account',
 		deleteConfirm: 'Delete your account and the words saved in it? This cannot be undone.',
-		deleteFailed: 'Your account couldn’t be deleted. Please try again.'
+		deleteFailed: 'Your account couldn’t be deleted. Try again.'
 	},
 	footer: {
 		label: 'Footer',
 		/** The site's name, set as a dictionary entry of its own. */
 		nameGloss: 'horizon, literally “the sky’s edge”',
-		report: 'Report an issue',
+		report: 'Report a problem',
 		data: 'Dictionary data from Wiktionary and Tatoeba',
 		about: 'About',
 		/** Short in the footer, so that its links stay on one row beside the name */
@@ -346,7 +350,7 @@ const en = {
 		 * the caveat, in a tooltip.
 		 */
 		coverage: (percent: number) => `Your known words cover ~${percent}% of everyday Ukrainian`,
-		coverageLearning: (percent: number) => `+${percent}% once your learning words settle`,
+		coverageLearning: (percent: number) => `+${percent}% when you know the words you’re learning`,
 		coverageNote:
 			'Each word counts as often as it is used in film and TV subtitles (FrequencyWords). ' +
 			'Only dictionary words count, without names or grammar, so this is a rough guide, ' +
@@ -388,12 +392,12 @@ const en = {
 		 */
 		start: {
 			title: 'Learn Ukrainian',
-			lead: 'Where are you starting from? Pick the line that fits you; you can change course at any time.',
+			lead: 'Where are you starting from? You can change this later.',
 			fresh: {
 				name: 'I’m new to Ukrainian',
 				text: (n: number) => `Hear and say your first phrases, then learn to read the ${n} letters.`
 			},
-			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 commonest words.' },
+			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 most common words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
 		},
 		/** The line that offers the levelled path, and the link that puts it away again. */
@@ -407,7 +411,7 @@ const en = {
 		today: {
 			title: 'Today',
 			letters: 'Next letters',
-			met: (n: number, total: number) => (n ? `${n} of ${total} letters met` : `${total} letters to meet`),
+			met: (n: number, total: number) => (n ? `${n} of ${total} letters started` : `${total} letters to learn`),
 			known: (n: number, total: number) => `${n} of ${total} letters known`,
 			firstWords: (n: number) => (n === 1 ? 'Your first word' : `Your first ${n} words`),
 			newWords: (n: number) => (n === 1 ? '1 new word' : `${n} new words`),
@@ -427,14 +431,14 @@ const en = {
 			/** Under the count: the first words due, and how many more. */
 			dueWords: (words: string, more: number) => (more ? `${words} and ${more} more` : words),
 			learnNew: (n: number) => (n === 1 ? 'Learn 1 new word' : `Learn ${n} new words`),
-			browse: 'Browse common words'
+			browse: 'Browse the 1,000 most common words'
 		},
 		/** The grammar points on /learn, with the lesson to practise next above them. */
 		points: {
-			title: 'Grammar points',
+			title: 'Grammar lessons',
 			next: 'Next to practise',
-			allLessons: (n: number) => `All ${n} lessons`,
-			allPoints: (n: number) => `All ${n} points`
+			allLessons: (n: number) => `Practise all ${n} lessons`,
+			allPoints: (n: number) => `Read all ${n} explanations`
 		}
 	},
 	/** The pages for browsing: /common-words and /words (browse.ts). */
@@ -480,7 +484,7 @@ const en = {
 			lettersText: (n: number) => `The ${n} letters and how they sound`,
 			lettersGo: 'Start',
 			words: 'First words',
-			wordsText: 'The 500 commonest, as flashcards',
+			wordsText: 'The 500 most common, as flashcards',
 			wordsGo: 'Learn',
 			placement: 'Placement test',
 			placementText: 'Know some already? Find your level',
@@ -488,7 +492,7 @@ const en = {
 		},
 		/** The list under them for everyone (FirstWords.svelte) */
 		firstWords: 'Words to start with',
-		firstWordsAll: (n: number) => `The ${n.toLocaleString('en-GB')} commonest`,
+		firstWordsAll: (n: number) => `${n.toLocaleString('en-GB')} most common words`,
 		clear: 'Clear search',
 		failed: 'Search isn’t working right now. Try again in a moment.',
 		didYouMean: 'Did you mean:',
@@ -618,7 +622,7 @@ const en = {
 		from: 'From',
 		wiktionary: 'Wiktionary',
 		// An entry written for this dictionary, not taken from Wiktionary: the abbreviations км, англ.
-		ownEntry: 'Nebokrai’s own writing',
+		ownEntry: 'Written by Nebokrai',
 		// After ownEntry, for a meaning no person has read yet (own-meanings.tsv's checked column)
 		unchecked: 'not yet checked by a person',
 		// An entry made from the translation tables of English pages: шериф, under "sheriff"
@@ -631,7 +635,7 @@ const en = {
 			'English Wiktionary has no entry for this word yet. These meanings come from the translation table of its Ukrainian Wiktionary page, so some may be missing.',
 		// A slur or a highly offensive word (data/marked-offensive.tsv): хохол
 		offensive: 'Highly offensive',
-		offensiveNote: 'This word is used to insult. It is here so you can recognise it, not to use it.',
+		offensiveNote: 'This word is an insult. It is listed so that you can recognise it, not so that you use it.',
 		/** Before the questions a verb's noun answers, under the grammar line: takes · кому? · за що? */
 		takes: 'takes',
 		recording: 'Recording on Wikimedia Commons',
@@ -639,7 +643,7 @@ const en = {
 		noMeaning: 'No meaning yet. Nebokrai has not written one for this word; its forms are from VESUM, and its stress is not known yet.',
 		// Behind a button beside it: a visitor may wonder why a word is listed with nothing to say about it
 		whyNoMeaning: 'Why is there no meaning?',
-		whyNoMeaningText: 'Nebokrai knows this word from VESUM, a list of Ukrainian words with all their forms and no translations. Our meanings come from Wiktionary and from our own editing, and neither has reached this word yet. So this page can show how the word is spelled and how it changes, which lets a form you meet in a text be found, but not what it means.',
+		whyNoMeaningText: 'This word comes from VESUM, a list of Ukrainian words and their forms without translations. Nobody has written its English meaning here yet. It is listed so that you can still look up a form you meet in a text.',
 		whyNoMeaningAdd: 'If you know what it means, you can add a meaning.',
 		// VESUM, the big list of Ukrainian words and forms that the tables of such words come from
 		vesum: 'VESUM',
@@ -647,9 +651,9 @@ const en = {
 		tableFrom: 'Table from',
 		// On the page of a word that is not standard Ukrainian (таможня), before the words to use: ми́тниця
 		sayInstead: 'Say instead:',
-		rankTitle: (rank: string) => `Number ${rank} among the most frequent Ukrainian words`,
+		rankTitle: (rank: string) => `Number ${rank} among the most common Ukrainian words`,
 		unranked: 'Too rare to rank',
-		report: 'Report a mistake'
+		report: 'Report a problem'
 	},
 	/** Recording oneself beside the speaker's recording, on a word's page (RecordCompare.svelte) */
 	record: {
@@ -668,8 +672,8 @@ const en = {
 		compareSounds: 'Take one sound at a time: first the vowel, then the consonants around it.',
 		blocked: 'The microphone is blocked. Allow it for this site in your browser’s settings, then try again.',
 		missing: 'No microphone was found on this device.',
-		failed: 'The recording did not work. Try again.',
-		silent: 'The sound could not be played. Try again.'
+		failed: 'The recording didn’t work. Try again.',
+		silent: 'The sound couldn’t be played. Try again.'
 	},
 	tiers: { 'very-common': 'Very common', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' },
 	pos: {
@@ -690,7 +694,7 @@ const en = {
 	grammar: {
 		more: 'More in the guide',
 		/** The link beside a word's tables */
-		explained: 'What these words mean',
+		explained: 'Grammar terms',
 		/** Beside it on a verb's page, and a number's */
 		presentExplained: 'How the present tense works',
 		numbersExplained: 'How a number changes the noun',
@@ -813,14 +817,13 @@ const en = {
 			title: 'How the flashcards work',
 			intro: 'Each card shows a Ukrainian word. Recall its meaning, show the answer, then say whether you knew it.',
 			sections: [
-				{ heading: 'Again and Good', body: ['Good if you remembered, even slowly. Again if you did not: the card comes back within minutes. The time over each button says when. A new word is shown with its meaning first, and asked a few cards later. On a phone, tap the card for the answer, then swipe it left for Again or right for Good.'] },
-				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. A hard word comes back sooner. Words learnt together are spread over nearby days, so that they do not all come back at once.'] },
-				{ heading: 'When many are waiting', body: ['They come in rounds of 20, the ones you most likely still remember first. New words wait while more than 50 cards are due. Every answer is kept, so you can stop at any time.'] },
-				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
-				{ heading: 'Listening', body: ['A new word plays as it appears. A word you have known for weeks is sometimes asked by sound alone: listen, recall the meaning, then show the answer. “Can’t listen now” brings the written words back until you stop the round; the loudspeaker over the card turns sound off for good. Words without a recording are asked as before.'] },
-				{ heading: 'Decks', body: ['A tick on a deck says where new words come from. Words you have started keep coming back, ticked or not; pause a deck from its menu to stop them.'] },
-				{ heading: 'Without a connection', body: ['Once you have opened the flashcards online, they also open offline, with the cards for about a week ahead. Recordings need a connection. If you are signed in, your answers go to your account when you are next online.'] },
-				{ heading: 'Where your reviews are kept', body: ['In this browser, and in your account when you are signed in.'] }
+				{ heading: 'Again and Good', body: ['Press Good if you remembered, even slowly, and Again if you did not. The time over each button says when the card comes back. New words are shown with their meaning first. On a phone, press the card for the answer, then swipe left for Again or right for Good.'] },
+				{ heading: 'When a card comes back', body: ['Shortly before you would forget it: after days at first, then weeks and months. Hard words come back sooner.'] },
+				{ heading: 'When many are waiting', body: ['They come in rounds of 20. New words wait while more than 50 cards are due. You can stop at any time without losing your answers.'] },
+				{ heading: 'Typing the answer', body: ['Words you know well are asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
+				{ heading: 'Listening', body: ['New words are played as they appear. Words you know well are sometimes asked by sound alone. Press “Can’t listen now” to see the words for the rest of the round, or the loudspeaker to turn sound off.'] },
+				{ heading: 'Decks', body: ['New words come from the decks you have ticked. Words you have started keep coming back, ticked or not. To stop them, pause the deck from its menu.'] },
+				{ heading: 'Without a connection', body: ['Once you have opened the flashcards online, they also open offline, with about a week of cards but no recordings. If you are logged in, your answers go to your account when you are next online.'] }
 			],
 			more: 'How FSRS works in detail:',
 			moreLink: 'the algorithm, by the Open Spaced Repetition project'
@@ -887,7 +890,7 @@ const en = {
 		noWords: 'Save some words, or tick a deck of common words, to begin.',
 		/** The decks on /review#decks: ticked, a deck gives new words; started words come back from every deck. */
 		newFrom: 'New words from',
-		newFromNote: 'Started words come back, ticked or not.',
+		newFromNote: 'Words you have started keep coming back, even if you untick their deck.',
 		/** A deck's words begun (known or learning), out of all of them */
 		ofTotal: (n: number, total: number) => `${n.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')}`,
 		/** The colours of the bars, said once under the decks */
@@ -897,13 +900,13 @@ const en = {
 			heading: 'Your pace',
 			/** basis: 'lately' (from the reviews of the last weeks), 'goal' or 'daily' */
 			lead: (n: number, perWeek: number, basis: string) =>
-				`Where ${n} a day takes you, ${
-					basis === 'lately' ? `practising ${perWeek} ${perWeek === 1 ? 'day' : 'days'} a week as lately`
+				`${n} new words a day, ${
+					basis === 'lately' ? `at your recent ${perWeek} ${perWeek === 1 ? 'day' : 'days'} a week`
 					: basis === 'goal' ? `at your goal of ${perWeek} ${perWeek === 1 ? 'day' : 'days'} a week`
 					: 'practising every day'
 				}:`,
 			begun: (n: number, total: number) =>
-				`${n.toLocaleString('en-GB')} of the ${total.toLocaleString('en-GB')} commonest words begun.`,
+				`${n.toLocaleString('en-GB')} of the ${total.toLocaleString('en-GB')} most common words begun.`,
 			mark: (count: number) => count.toLocaleString('en-GB'),
 			done: 'done',
 			never: 'not at this pace',
@@ -931,8 +934,9 @@ const en = {
 		deckMenu: (name: string) => `More for ${name}`,
 		pause: 'Pause its reviews',
 		pauseNote: (n: number) =>
-			`${n === 1 ? 'Its 1 started word waits' : `Its ${n.toLocaleString('en-GB')} started words wait`} until you resume. ` +
-			'A word also in another deck keeps coming.',
+			n === 1
+				? 'You won’t review its 1 started word until you resume, unless it is in another deck too.'
+				: `You won’t review its ${n.toLocaleString('en-GB')} started words until you resume, unless they are in another deck too.`,
 		resume: 'Resume its reviews',
 		resumeShort: 'Resume',
 		paused: 'Paused',
@@ -953,7 +957,7 @@ const en = {
 			'common-1000': 'The next 500',
 			'common-2000': 'The 1,000 after that'
 		} as Record<string, string>,
-		commonHeading: 'Common words, most frequent first',
+		commonHeading: 'Most common words',
 		/** How far a deck has got, as /learn's bar counts it */
 		known: (n: number) => `${n.toLocaleString('en-GB')} known`,
 		learningCount: (n: number) => `${n.toLocaleString('en-GB')} learning`,
@@ -963,8 +967,6 @@ const en = {
 		onlyList: (name: string) => `Only the deck “${name}”.`,
 		allDecks: 'Practise all your decks',
 		newPerDay: 'New words a day',
-		kept: 'Your reviews are kept in this browser. Log in on the Saved page to have them on every device.',
-		keptAccount: 'Your reviews are kept in your account.',
 		show: 'Show answer',
 		/** A word met for the first time: shown with its meaning, then asked a few cards later */
 		newWord: 'New word',
@@ -979,7 +981,7 @@ const en = {
 				replay: 'Play recording',
 				undo: 'Undo'
 			},
-			hint: 'Click a key to change it.',
+			hint: 'Press a key to change it.',
 			press: 'Press the new key, or Esc to keep the old one.',
 			reset: 'Back to the usual keys',
 			change: (action: string, key: string) => `${action}: ${key}. Change the key`
@@ -1004,7 +1006,7 @@ const en = {
 				`Reviews by day over the past eight months, and cards due in the next two: ${total} reviews on ${days} days.`
 		},
 		undo: 'Undo',
-		undone: 'Answer taken back',
+		undone: 'Answer undone',
 		openWord: 'Open in the dictionary',
 		/** Typing the answer to a word reviewed before (RecallCard.svelte). */
 		recall: {
@@ -1039,7 +1041,7 @@ const en = {
 		left: (n: number) => `${n} left`,
 		end: 'Stop',
 		loading: 'Loading the cards…',
-		loadFailed: 'The cards could not be loaded. Check your connection and try again.',
+		loadFailed: 'The cards couldn’t be loaded. Check your connection and try again.',
 		retry: 'Try again',
 		done: 'Done for now',
 		/** How a round went, in words; then the ones missed */
@@ -1052,8 +1054,8 @@ const en = {
 		next: (when: string) => `The next card is due in ${when}.`,
 		/** Over Again and Good: when the card returns. The bare "1 min" read as a time limit */
 		backIn: (when: string) => `back in ${when}`,
-		/** Under a finished day's last round: the wait is the method, not a closed door */
-		nextAfterRound: (when: string) => `That is every card for now. The first comes back in ${when}: meeting it again then is what makes it stay.`,
+		/** Under a finished day's last round */
+		nextAfterRound: (when: string) => `That’s every card for now. The next one is due in ${when}.`,
 		backToDecks: 'Back to the decks',
 		span: {
 			min: (n: number) => `${n} min`,
@@ -1130,10 +1132,10 @@ const en = {
 		/** Who the learner talks with. */
 		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor' } as Record<DialogueId, string>,
 		you: 'You',
-		lead: 'Short conversations for real situations. Listen and read first, then take your part and say your lines from memory.',
+		lead: 'Listen to a conversation, then say your own part from memory.',
 		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
-		unchecked: 'These dialogues were written by AI and checked by other AI reviewers, not yet by a native speaker.',
-		report: 'Report a mistake',
+		unchecked: 'Written and checked by AI, not yet by a native speaker.',
+		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
 		voice: 'The lines are read by your browser’s Ukrainian voice, if it has one.',
@@ -1162,7 +1164,7 @@ const en = {
 	},
 	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
 	stress: {
-		lead: 'Ukrainian is written without stress marks, and the stress can fall on any syllable. See a word, tap the vowel you would stress, and find out if you were right.',
+		lead: 'Ukrainian is written without stress marks, and the stress can fall on any syllable. See a word, press the vowel you would stress, and find out if you were right.',
 		start: 'Practise ten words',
 		sound: 'Play the recording after an answer',
 		know: 'Good to know',
@@ -1170,7 +1172,7 @@ const en = {
 		knowStays: 'In others it stays where it was: car, cars.',
 		knowMeaning: 'Now and then it is all that tells two words apart: a castle, a lock.',
 		kept: 'New words come from your flashcards first, then from the common ones. What you miss comes back first next time; that is remembered in this browser only.',
-		ask: 'Tap the stressed vowel',
+		ask: 'Press the stressed vowel',
 		/** The name of a vowel's button, for a screen reader: "у, vowel 1 of 2" */
 		vowel: (letter: string, n: number, total: number) => `${letter}, vowel ${n} of ${total}`,
 		/** Under the meaning, before the dictionary form: "plural of рука́" */
@@ -1186,7 +1188,7 @@ const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; its tile is coloured in once you know it.',
+		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear it.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
 		/** Starts a round of the groups chosen. */
@@ -1197,7 +1199,6 @@ const en = {
 		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
 		/** Of a letter that is taken for a Latin one with another sound: В is v, not B. */
 		looksLike: (latin: string) => `Looks like the Latin ${latin}`,
-		kept: 'Your progress is kept in this browser, and in your account when you are signed in.',
 		/** Then the speaker's name and the licence, as links, and `commons`. */
 		recordings: 'The letters are read by',
 		commons: 'on Wikimedia Commons',
@@ -1236,7 +1237,7 @@ const en = {
 		options: 'Options',
 		soundIs: { on: 'with sound', off: 'no sound' },
 		answerLabel: 'Answer by',
-		answer: { choice: 'Selecting', type: 'Writing' },
+		answer: { choice: 'Choosing', type: 'Typing' },
 		directionLabel: 'You are shown',
 		direction: { read: 'Cyrillic', write: 'Latin' },
 		contentLabel: 'Practise',
@@ -1284,13 +1285,12 @@ const en = {
 	practice: {
 		none: 'There are no sentences to practise with yet.',
 		answerLabel: 'Answer by',
-		answer: { choice: 'Selecting', type: 'Writing' },
+		answer: { choice: 'Choosing', type: 'Typing' },
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
-		kept: 'Your progress is kept with your flashcards: in this browser, and in your account when you are signed in.',
 		/** Starts a round of the rules held least well, and what such a round is. */
 		weak: 'Weak spots',
-		weakTitle: 'A round of the rules you hold least well',
+		weakTitle: 'Practise the rules you find hardest',
 		/** Beside a lesson's bar: how many of its rules are known ("1 of 3"). */
 		ofTotal: (n: number, total: number) => `${n} of ${total}`,
 		/** Names the button that starts a round of one lesson ("Practise Direction"). */
@@ -1394,7 +1394,7 @@ const en = {
 		incorrect: 'Not quite',
 		keys: 'Keys 1 to 4 choose an answer; Enter goes on.',
 		loading: 'Finding sentences…',
-		failed: 'The sentences could not be loaded.',
+		failed: 'The sentences couldn’t be loaded.',
 		retry: 'Try again',
 		done: 'Round finished',
 		score: (right: number, total: number) => `${right} of ${total} right.`,
@@ -1526,7 +1526,7 @@ const en = {
 		peopleSince: (day: string) =>
 			`From ${day} the chart and the averages count only visits in which someone clicked, typed, scrolled or stayed ten seconds.`,
 		accounts: 'Accounts',
-		signedIn: 'of visitors are signed in',
+		signedIn: 'of visitors are logged in',
 		funnel: {
 			users: 'Accounts', withSavedWords: 'With saved words', month: 'Active in 30 days',
 			week: 'Active in 7 days', day: 'Active in 24 hours'
@@ -1547,10 +1547,10 @@ const en = {
 		reading: 'Reading the file…',
 		matching: 'Finding the words in the dictionary…',
 		errors: {
-			unreadable: 'This file could not be read. Is it an Anki deck or a text file?',
+			unreadable: 'This file couldn’t be read. Is it an Anki deck or a text file?',
 			empty: 'No Ukrainian words were found in this file.',
-			network: 'The dictionary could not be reached. Try again in a moment.',
-			save: 'The words could not be saved to your account. Try again in a moment.'
+			network: 'The dictionary couldn’t be reached. Try again in a moment.',
+			save: 'The words couldn’t be saved to your account. Try again in a moment.'
 		},
 		anki: 'Anki deck',
 		text: 'Word list',
@@ -1625,8 +1625,8 @@ const en = {
 		allForms: (word: string) => `${word}, all forms`,
 		glossary: (term: string) => `${term} (glossary)`,
 		/** The index on /grammar */
-		points: 'Grammar points',
-		pointsAbout: 'Every grammar point on a page of its own: the pattern, its endings, examples and what trips learners up. Read them in any order.',
+		points: 'Grammar explanations',
+		pointsAbout: 'Every grammar lesson explained on a page of its own: the pattern, its endings, examples and common mistakes. Read them in any order.',
 		jumpTo: 'Jump to:',
 		byWord: 'By word:',
 		topics: {
@@ -1638,9 +1638,9 @@ const en = {
 		} as Record<TopicId, string>,
 		/** Said under a group's heading, where it needs saying */
 		topicAbout: {
-			'verb-cases': 'Each verb asks for a case of its own. Learn the verb with its question.'
+			'verb-cases': 'Each verb needs a certain case. Learn the verb together with its question, such as кому? (to whom?).'
 		} as Partial<Record<TopicId, string>>,
-		point: 'Point',
+		point: 'Lesson',
 		pattern: 'Pattern',
 		example: 'Example',
 		/** On a rule's card in a round */
@@ -1648,15 +1648,15 @@ const en = {
 		/** At the end of a round, before the pages of the lessons that had a miss */
 		readMissed: 'Read about these rules:',
 		/** Under a case in the glossary: the grammar points that ask for it */
-		usedIn: 'Grammar points:',
+		usedIn: 'Grammar explanations:',
 		/** The CEFR levels, by name, and the side list and index that show them */
 		levels: { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate' } as Record<Level, string>,
 		level: 'Level',
 		allLevels: 'All',
-		showLevel: 'Show the points of one level',
+		showLevel: 'Show the lessons of one level',
 		levelFrom: 'Level from the 2024 State Standard',
 		levelEstimated: 'Level estimated: the 2024 State Standard does not list it',
-		allPoints: 'All grammar points'
+		allPoints: 'All grammar explanations'
 	},
 	path: {
 		title: 'Your path',
@@ -1681,9 +1681,9 @@ const en = {
 		step: (kind: string, key: string, need: number): string => {
 			if (kind === 'letters') return `All ${need} letters`;
 			if (kind === 'deck') {
-				if (key === 'common-500') return `${need} of the commonest 500 words`;
-				if (key === 'common-1000') return `${need} of words 501–1,000`;
-				return `${need.toLocaleString('en')} of words 1,001–2,000`;
+				if (key === 'common-500') return `${need} of the 500 most common words`;
+				if (key === 'common-1000') return `${need} of the next 500 words`;
+				return `${need.toLocaleString('en')} of the next 1,000 words`;
 			}
 			if (kind === 'lessons') {
 				const [group, upTo] = key.split(':');
@@ -1706,7 +1706,7 @@ const en = {
 		goWhat: (kind: string, key: string): string => {
 			if (kind === 'letters') return 'the letters';
 			if (kind === 'deck') {
-				return key === 'common-500' ? 'the commonest 500 words' : key === 'common-1000' ? 'words 501–1,000' : 'words 1,001–2,000';
+				return key === 'common-500' ? 'the 500 most common words' : key === 'common-1000' ? 'the next 500 words' : 'the next 1,000 words';
 			}
 			if (kind === 'texts') return key === '1' ? 'read a story' : `read a level ${key} story`;
 			return 'review your words';
@@ -1723,17 +1723,17 @@ const en = {
 		knownFromTest: 'Known from test',
 		/** Beside the decks once a placement moved where new words start. */
 		startingFrom: (n: string) => `Starting from word ${n}`,
-		startingNote: 'New words skip the commonest ones the placement test says you know. Words you began before stay.'
+		startingNote: 'New words skip the most common ones, which the placement test says you know. Words you began before stay.'
 	},
 	/** The placement test (/placement, src/lib/placement.ts). */
 	placement: {
 		title: 'Find your starting point',
-		lead: 'You’ll see 80 words, one at a time. Say whether you know each. Some are made up, so answer honestly. Then grammar questions, which end early once they get too hard.',
-		note: 'About 5–7 minutes. Nothing is added to your reviews; it only moves where your decks and lessons start.',
+		lead: 'Say whether you know each of 80 words. Some are made up, so answer honestly. A few grammar questions follow.',
+		note: 'Takes 5–7 minutes. The result only decides where your decks and lessons start.',
 		start: 'Start',
 		notNow: 'Not now',
 		loading: 'Getting the test ready…',
-		failed: 'The test could not be loaded. Check your connection and try again.',
+		failed: 'The test couldn’t be loaded. Check your connection and try again.',
 		unavailable: 'The placement test is not available right now.',
 		retry: 'Try again',
 		/** Over the words, and over the grammar. */
@@ -1753,8 +1753,8 @@ const en = {
 		knowOver: (from: string) => `You probably know more than ${from} words`,
 		knowFew: 'You are starting at the beginning',
 		/** Where new words in the flashcards begin, `n` being the commonest words skipped */
-		startsFrom: (n: string) => `New flashcards skip the ${n} commonest words`,
-		startsAtFirst: 'New flashcards start with the commonest words',
+		startsFrom: (n: string) => `New flashcards skip the ${n} most common words`,
+		startsAtFirst: 'New flashcards start with the most common words',
 		lessonsKnown: (n: number) => (n === 1 ? '1 lesson marked “Known from test”' : `${n} lessons marked “Known from test”`),
 		goLearn: 'Go to Learn',
 		undo: 'Undo this result',
@@ -1763,14 +1763,14 @@ const en = {
 		fromStart: 'Start from the beginning instead'
 	},
 	pageTitle: {
-		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'The different grammar words explained',
+		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'Grammar terms',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
-		'grammar/points': 'Grammar points'
+		'grammar/points': 'Grammar explanations'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
@@ -1780,7 +1780,7 @@ const en = {
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
-		lead: 'Short illustrated stories, most of them read aloud. Tap a word for its meaning.',
+		lead: 'Short illustrated stories, most of them read aloud. Press a word for its meaning.',
 		/** The tabs over the list: all stories, or one level. */
 		levels: 'Levels',
 		all: 'All',
@@ -1803,13 +1803,13 @@ const en = {
 		readBy: (name: string) => `Read by ${name}`,
 		speed: 'Reading speed',
 		/** Under the player. The first once the visitor has 20 cards, when the underlines begin. */
-		key: 'Underlined words are ones you have not learnt yet. Tap any word for its meaning.',
-		keyNew: 'Tap any word for its meaning.',
+		key: 'Underlined words are ones you have not learnt yet. Press any word for its meaning.',
+		keyNew: 'Press any word for its meaning.',
 		addWords: (n: number, title: string) =>
 			n === 1 ? `Add the new word to “${title}”` : `Add the ${n} new words to “${title}”`,
 		added: (n: number, title: string) =>
 			n === 1 ? `1 word saved to the list “${title}”` : `${n} words saved to the list “${title}”`,
-		addFailed: 'The words could not be saved. Try again in a moment.',
+		addFailed: 'The words couldn’t be saved. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
 		allSaved: 'Every word of this story is known or saved.',
 		/** The button at a story's end, the same button once pressed, and what stands beside it then. */
@@ -1854,14 +1854,14 @@ const en = {
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
-		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, the grammar words explained, and grammar practice.',
+		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, grammar terms explained, and grammar practice.',
 		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and a few grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',
 		sources: 'Where Nebokrai’s words, frequency ranks, example sentences and recordings come from, and the licence of each source.',
-		privacy: 'What Nebokrai keeps and what it does not: no ads and no third-party trackers, cookies only for signing in and settings, and what an account or a report stores.',
+		privacy: 'What Nebokrai keeps and what it does not: no ads and no third-party trackers, cookies only for logging in and settings, and what an account or a report stores.',
 		stats: 'Visits, searches and accounts on Nebokrai, counted without cookies. For the site’s owner only.',
 		suggestions: 'Corrections to the dictionary that readers have suggested, for review. For the site’s owner only.',
-		grammarPoints: 'Ukrainian grammar points for learners, each on a page: the pattern, its endings and examples, for verbs, prepositions, cases and numbers.',
+		grammarPoints: 'Ukrainian grammar explained for learners, a page for each lesson: the pattern, its endings and examples, for verbs, prepositions, cases and numbers.',
 		grammarPoint: (title: string) => `${title}: the pattern, its endings, examples from real Ukrainian sentences, and what trips learners up. Then practise it.`,
 		grammar: 'Ukrainian grammar words in plain English: gender, the seven cases and the question each answers, verb aspect, and what they change in a sentence.',
 		resources: 'Courses, podcasts, dictionaries and tools for learning Ukrainian, chosen by hand, with the level and the cost of each.',
@@ -1874,11 +1874,11 @@ const en = {
 		other: 'Dictionary entries that begin with no Ukrainian letter: signs, and words written in other alphabets.',
 		saved: 'The words you saved, kept in this browser or in your account.',
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
-		review: 'Flashcards for your saved words and the commonest Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
+		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
 		dialogues: 'Five short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone and at the doctor’s. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
-		stress: 'Practise Ukrainian word stress: see a word without its mark, tap the stressed vowel and check. With nouns whose stress moves in the plural.',
+		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
 		updates: 'What is new on Nebokrai: the features added and the things changed, by date, newest first, each with a link to where it can be seen.',
@@ -1957,15 +1957,14 @@ const en = {
 		description: 'This address has no page on Nebokrai.',
 		missing: 'The address may be mistyped, or the page may have moved.',
 		noWord: (word: string) => `The dictionary has no page for “${word}”. A search may find it under another spelling.`,
-		failed: 'The page could not be shown. Try again in a moment.',
+		failed: 'The page couldn’t be shown. Try again in a moment.',
 		searchFor: (word: string) => `Search for “${word}”`,
 		toDictionary: 'To the dictionary',
 		toLearn: 'To Learn',
 		report: 'If it keeps happening, tell us.'
 	},
 	report: {
-		title: 'Report an issue',
-		intro: 'Tell us what looks wrong. Most words come from Wiktionary and Tatoeba, so many fixes also help everyone who uses them.',
+		title: 'Report a problem',
 		kindLegend: 'What’s wrong?',
 		kinds: {
 			meaning: 'Wrong or missing meaning',
@@ -1978,6 +1977,8 @@ const en = {
 			other: 'Something else'
 		},
 		messageLabel: 'What should it be?',
+		/** For what is no word's mistake: the site, a resource, something else */
+		messageLabelOther: 'Tell us more',
 		placeholders: {
 			meaning: 'The meaning that’s wrong or missing, and what it should be',
 			stress: 'The correct stress, for example кни́га',
@@ -1995,10 +1996,10 @@ const en = {
 		contextQuery: (q: string) => `your search “${q}”`,
 		contextPage: 'the page you came from',
 		send: 'Send report',
-		required: 'Please describe the problem.',
+		required: 'Describe the problem.',
 		sending: 'Sending…',
-		failed: 'Your report couldn’t be sent. Please try again, or email contact@nebokrai.app.',
-		tooMany: 'You’ve sent several reports in a short time. Please wait a few minutes and try again.',
+		failed: 'Your report couldn’t be sent. Try again, or email contact@nebokrai.app.',
+		tooMany: 'You’ve sent several reports in a short time. Wait a few minutes and try again.',
 		/** The bot check (Turnstile.svelte) gave no token, or the server refused it. */
 		check: 'The check that you’re not a bot hasn’t finished. Wait for the box above to show a tick, or tick it, and send again.',
 		checkNote: 'Cloudflare Turnstile checks that a person, not a bot, is sending this.',
@@ -2014,7 +2015,7 @@ const en = {
 	/** Suggesting a correction to one part of a word's page (SuggestEdit.svelte). */
 	suggest: {
 		toggle: 'Suggest an edit',
-		how: 'Click the part you want to correct: the word, a meaning, an example or a form.',
+		how: 'Press the part you want to correct: the word, a meaning, an example or a form.',
 		part: {
 			headword: 'The word',
 			meaning: (n: number) => `Meaning ${n}`,
@@ -2038,8 +2039,8 @@ const en = {
 		sending: 'Sending…',
 		gone: 'This part of the page has changed. Reload the page and try again.',
 		tooLong: 'The text is too long. Shorten it and send again.',
-		failed: 'Your suggestion couldn’t be sent. Please try again.',
-		tooMany: 'You’ve sent many suggestions in a short time. Please wait a few minutes and try again.',
+		failed: 'Your suggestion couldn’t be sent. Try again.',
+		tooMany: 'You’ve sent many suggestions in a short time. Wait a few minutes and try again.',
 		thanks: 'Thank you! Your suggestion was sent.'
 	},
 	/** The comments at the foot of a grammar point's page (GrammarComments.svelte) */
@@ -2070,9 +2071,9 @@ const en = {
 		reports: (n: number) => (n === 1 ? '1 report' : `${n} reports`),
 		empty: 'Write something first.',
 		tooLong: 'The comment or the name is too long. Shorten it and post again.',
-		tooMany: 'You’ve posted several comments in a short time. Please wait a few minutes and try again.',
-		failed: 'Your comment couldn’t be posted. Please try again.',
-		actionFailed: 'That didn’t work. Please try again.'
+		tooMany: 'You’ve posted several comments in a short time. Wait a few minutes and try again.',
+		failed: 'Your comment couldn’t be posted. Try again.',
+		actionFailed: 'That didn’t work. Try again.'
 	},
 	/** The form for a word the dictionary does not have (AddWord.svelte) */
 	addWord: {
@@ -2081,7 +2082,7 @@ const en = {
 		notMeant: 'Not what you meant?',
 		/** On the card of a word only VESUM knows */
 		addMeaning: 'Add a meaning',
-		stressHint: 'Tap a vowel to mark the stress.',
+		stressHint: 'Press a vowel to mark the stress.',
 		stressOn: (letter: string, n: number) => `Stress on ${letter}, letter ${n}`,
 		meaning: 'What it means in English',
 		meaningPlaceholder: 'In a few words',
@@ -2116,8 +2117,8 @@ const en = {
 		suggested: 'Suggested',
 		why: 'Why',
 		native: 'native speaker',
-		signedIn: 'signed in',
-		anonymous: 'not signed in',
+		signedIn: 'logged in',
+		anonymous: 'not logged in',
 		accept: 'Accept',
 		reject: 'Reject',
 		reopen: 'Reopen',
@@ -2230,7 +2231,7 @@ const uk: Messages = {
 			tagsHint: 'Через пробіл. Кожна нотатка також отримує мітку з частиною мови (noun, verb…).',
 			update: 'Тримати надіслані нотатки актуальними',
 			updateHint:
-				'Коли ви надсилаєте слово, яке вже є в Anki, а його стаття у словнику відтоді змінилася, нотатка отримує новий текст. Ваш поступ у повторенні зберігається. Вимкніть, якщо редагуєте ці нотатки в Anki: надсилання перезапише ваші правки.',
+				'Якщо словникова стаття змінилася, повторне надсилання оновить його нотатку в Anki. Ваш поступ у повторенні збережеться. Вимкніть, якщо редагуєте ці нотатки в Anki, інакше ваші правки буде перезаписано.',
 			offline: 'Anki не відповідає, тож його колоди й типи нотаток не можна показати.',
 			loading: 'Питаємо Anki…',
 			save: 'Зберегти',
@@ -2346,7 +2347,9 @@ const uk: Messages = {
 		logIn: 'Увійти',
 		signInWith: (provider: string) => `Увійти через ${provider}`,
 		signInHint: 'Увійдіть, щоб збережені слова були на всіх ваших пристроях.',
-		keptReviews: 'Ваші повторення зберігаються в цьому браузері. Увійдіть, щоб мати їх на кожному пристрої.',
+		kept: 'Ваш поступ зберігається лише в цьому браузері.',
+		keptLogIn: 'Увійдіть, щоб мати його на всіх своїх пристроях.',
+		haveOne: 'Уже маєте обліковий запис?',
 		forget: {
 			title: 'Ваш поступ може зникнути',
 			text: 'Якщо не заходити на сайт тиждень, цей браузер може видалити ваші картки, збережені слова й вивчені літери. Увійдіть, щоб їх не втратити.',
@@ -2397,7 +2400,7 @@ const uk: Messages = {
 		noWordsKnown: (total) => `Із ${total} слів ще жодного не засвоєно`,
 		learning: (n) => `вивчається: ${n}`,
 		coverage: (percent) => `Ваші засвоєні слова охоплюють ~${percent}% повсякденної української`,
-		coverageLearning: (percent) => `+${percent}%, коли закріпляться слова, які ви вивчаєте`,
+		coverageLearning: (percent) => `+${percent}%, коли засвоїте слова, які вивчаєте`,
 		coverageNote:
 			'Кожне слово враховується стільки разів, скільки його вживають у субтитрах фільмів і серіалів (FrequencyWords). ' +
 			'Рахуються лише слова словника, без імен і граматики, тож це приблизна оцінка, а не частка тексту, ' +
@@ -2427,7 +2430,7 @@ const uk: Messages = {
 		first: { letters: { skip: 'Я вже вмію їх читати' } },
 		start: {
 			title: 'Вивчайте українську',
-			lead: 'З чого ви починаєте? Оберіть те, що вам підходить; змінити напрям можна будь-коли.',
+			lead: 'З чого ви починаєте? Це можна змінити пізніше.',
 			fresh: {
 				name: 'Я тільки починаю вчити українську',
 				text: (n) => `Послухайте й повторіть перші фрази, а тоді навчіться читати ${counted(n, 'літеру', 'літери', 'літер')}.`
@@ -2462,13 +2465,13 @@ const uk: Messages = {
 			reviewNow: 'Повторити зараз',
 			dueWords: (words, more) => (more ? `${words} і ще ${more}` : words),
 			learnNew: (n) => `Вивчити ${counted(n, 'нове слово', 'нові слова', 'нових слів')}`,
-			browse: 'Переглянути найуживаніші слова'
+			browse: 'Переглянути 1000 найуживаніших слів'
 		},
 		points: {
-			title: 'Граматичні теми',
+			title: 'Уроки граматики',
 			next: 'Тренувати далі',
-			allLessons: (n) => `Усі уроки (${n})`,
-			allPoints: (n) => `Усі теми (${n})`
+			allLessons: (n) => `Тренувати всі уроки (${n})`,
+			allPoints: (n) => `Читати всі пояснення (${n})`
 		}
 	},
 	browse: {
@@ -2616,7 +2619,7 @@ const uk: Messages = {
 		etymology: 'Етимологія',
 		from: 'Джерело:',
 		wiktionary: 'Вікісловник',
-		ownEntry: 'Небокрай',
+		ownEntry: 'Джерело: Небокрай',
 		unchecked: 'людина ще не перевіряла',
 		wiktionaryTables: 'таблиці перекладів Вікісловника',
 		fromTranslations:
@@ -2630,7 +2633,7 @@ const uk: Messages = {
 		recording: 'Запис на Вікісховищі',
 		noMeaning: 'Значення ще немає. Небокрай ще не написав його для цього слова; форми взято з ВЕСУМ, а наголос поки невідомий.',
 		whyNoMeaning: 'Чому немає значення?',
-		whyNoMeaningText: 'Небокрай знає це слово з ВЕСУМ — словника українських слів з усіма їхніми формами, але без перекладів. Значення ми беремо з Вікісловника й додаємо самі, і до цього слова ще не дійшли. Тому сторінка показує, як слово пишеться і як змінюється, щоб форму з тексту можна було знайти, але не що воно означає.',
+		whyNoMeaningText: 'Це слово взято з ВЕСУМ — словника українських слів та їхніх форм без перекладів. Англійського значення цього слова тут ще ніхто не написав. Слово подано, щоб ви могли знайти форму, яка трапилася вам у тексті.',
 		whyNoMeaningAdd: 'Якщо ви знаєте, що воно означає, додайте значення.',
 		vesum: 'ВЕСУМ',
 		tableFrom: 'Таблиця:',
@@ -2679,7 +2682,7 @@ const uk: Messages = {
 	},
 	grammar: {
 		more: 'Докладніше в довіднику',
-		explained: 'Що означають ці слова',
+		explained: 'Граматичні терміни',
 		presentExplained: 'Як утворюється теперішній час',
 		numbersExplained: 'Як число змінює іменник',
 		short: { perfective: 'док.', imperfective: 'недок.' },
@@ -2811,14 +2814,13 @@ const uk: Messages = {
 			title: 'Як працюють картки',
 			intro: 'На кожній картці українське слово. Згадайте його значення, покажіть відповідь і скажіть, чи знали ви його.',
 			sections: [
-				{ heading: '«Ще раз» і «Добре»', body: ['«Добре», якщо ви згадали, хай і не одразу. «Ще раз», якщо не згадали: картка повернеться за кілька хвилин. Час над кожною кнопкою показує, коли саме. Нове слово спершу показується зі значенням, а перевіряється через кілька карток. На телефоні торкніться картки, щоб побачити відповідь, потім змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
-				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складне слово повертається раніше. Слова, вивчені разом, розподіляються між сусідніми днями, щоб не повертатися всі одразу.'] },
-				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20, спершу ті, які ви найімовірніше ще пам’ятаєте. Поки на повторення чекає понад 50 карток, нові слова не з’являються. Кожна відповідь зберігається, тож зупинитися можна будь-коли.'] },
-				{ heading: 'Введення відповіді', body: ['Добре знане слово перевіряється навпаки: ви бачите значення і вводите слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
-				{ heading: 'На слух', body: ['Нове слово звучить, щойно з’являється. Слово, яке ви знаєте вже кілька тижнів, іноді перевіряється лише на слух: послухайте, згадайте значення і покажіть відповідь. Кнопка «Зараз без звуку» повертає написані слова, доки ви не зупините раунд, а гучномовець над карткою вимикає звук зовсім. Слова без запису перевіряються, як і раніше.'] },
-				{ heading: 'Колоди', body: ['Позначка біля колоди каже, звідки беруться нові слова. Розпочаті слова повертаються й далі, позначено колоду чи ні; щоб їх зупинити, призупиніть колоду в її меню.'] },
-				{ heading: 'Без інтернету', body: ['Якщо ви вже відкривали картки онлайн, вони відкриються й без інтернету, із запасом приблизно на тиждень. Для записів вимови потрібен інтернет. Якщо ви ввійшли, відповіді потраплять до вашого облікового запису, коли з’явиться з’єднання.'] },
-				{ heading: 'Де зберігаються ваші повторення', body: ['У цьому браузері, а якщо ви ввійшли, то й у вашому обліковому записі.'] }
+				{ heading: '«Ще раз» і «Добре»', body: ['Натисніть «Добре», якщо згадали, хай і не одразу, і «Ще раз», якщо ні. Час над кожною кнопкою показує, коли картка повернеться. Нові слова спершу показуються зі значенням. На телефоні натисніть картку, щоб побачити відповідь, а тоді змахніть її ліворуч («Ще раз») або праворуч («Добре»).'] },
+				{ heading: 'Коли картка повертається', body: ['Незадовго до того, як ви забули б слово: спершу через дні, далі через тижні й місяці. Складні слова повертаються раніше.'] },
+				{ heading: 'Коли карток багато', body: ['Вони йдуть раундами по 20. Поки на повторення чекає понад 50 карток, нові слова не з’являються. Зупинитися можна будь-коли: ваші відповіді збережуться.'] },
+				{ heading: 'Введення відповіді', body: ['Добре знайомі слова перевіряються навпаки: ви бачите значення і вводите слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
+				{ heading: 'На слух', body: ['Нові слова звучать, щойно з’являються. Добре знайомі іноді перевіряються лише на слух. Натисніть «Зараз без звуку», щоб до кінця раунду бачити слова, або гучномовець, щоб вимкнути звук.'] },
+				{ heading: 'Колоди', body: ['Нові слова беруться з позначених колод. Слова, які ви почали вчити, повертаються й далі, позначено колоду чи ні. Щоб їх зупинити, призупиніть колоду в її меню.'] },
+				{ heading: 'Без інтернету', body: ['Якщо ви вже відкривали картки онлайн, вони відкриються й без інтернету: приблизно на тиждень уперед, але без записів вимови. Якщо ви ввійшли, відповіді потраплять до вашого облікового запису, коли з’явиться з’єднання.'] }
 			],
 			more: 'Докладніше про FSRS:',
 			moreLink: 'алгоритм від проєкту Open Spaced Repetition (англійською)'
@@ -2876,16 +2878,16 @@ const uk: Messages = {
 		learnNow: 'Вчити нові слова вже зараз',
 		noWords: 'Щоб почати, збережіть кілька слів або позначте колоду найуживаніших слів.',
 		newFrom: 'Звідки брати нові слова',
-		newFromNote: 'Розпочаті слова повертаються, навіть якщо колоду не позначено.',
+		newFromNote: 'Слова, які ви почали вчити, повертаються, навіть якщо зняти позначку з їхньої колоди.',
 		ofTotal: (n, total) => `${n} з ${total}`,
 		keyKnown: 'засвоєно',
 		keyLearning: 'вивчається',
 		pace: {
 			heading: 'Ваш темп',
 			lead: (n, perWeek, basis) =>
-				`Куди вас приведуть ${n} нових слів на день, ${
+				`${n} нових слів на день, ${
 					basis === 'lately' ? `якщо займатися ${perWeek} дн. на тиждень, як останнім часом`
-					: basis === 'goal' ? `за вашою метою ${perWeek} дн. на тиждень`
+					: basis === 'goal' ? `якщо займатися ${perWeek} дн. на тиждень, як ви запланували`
 					: 'якщо займатися щодня'
 				}:`,
 			begun: (n, total) => `Розпочато ${n} з ${total} найуживаніших слів.`,
@@ -2914,7 +2916,7 @@ const uk: Messages = {
 		deckMenu: (name) => `Більше: ${name}`,
 		pause: 'Призупинити повторення',
 		pauseNote: (n) =>
-			`Розпочаті слова (${n}) чекатимуть, доки ви не відновите. Слово, що є і в іншій колоді, повертатиметься далі.`,
+			`Розпочаті слова цієї колоди (${n}) не повторюватимуться, доки ви її не відновите, хіба що вони є і в іншій колоді.`,
 		resume: 'Відновити повторення',
 		resumeShort: 'Відновити',
 		paused: 'Призупинено',
@@ -2931,7 +2933,7 @@ const uk: Messages = {
 			'common-1000': 'Наступні 500',
 			'common-2000': 'Ще 1000 після них'
 		},
-		commonHeading: 'Найуживаніші слова, від найчастіших',
+		commonHeading: 'Найуживаніші слова',
 		known: (n) => `засвоєно: ${n}`,
 		learningCount: (n) => `вивчається: ${n}`,
 		toGo: (n) => `залишилося: ${n}`,
@@ -2939,8 +2941,6 @@ const uk: Messages = {
 		onlyList: (name) => `Лише колода «${name}».`,
 		allDecks: 'Тренувати всі колоди',
 		newPerDay: 'Нових слів на день',
-		kept: 'Ваші повторення зберігаються в цьому браузері. Увійдіть на сторінці «Збережене», щоб мати їх на кожному пристрої.',
-		keptAccount: 'Ваші повторення зберігаються у вашому обліковому записі.',
 		show: 'Показати відповідь',
 		newWord: 'Нове слово',
 		gotIt: 'Зрозуміло',
@@ -3020,7 +3020,7 @@ const uk: Messages = {
 		stopHere: 'Досить',
 		next: (when) => `Наступна картка через ${when}.`,
 		backIn: (when) => `через ${when}`,
-		nextAfterRound: (when) => `На зараз це всі картки. Перша повернеться через ${when}: саме повторення в цей час і закріплює слово.`,
+		nextAfterRound: (when) => `На зараз це всі картки. Наступна буде через ${when}.`,
 		backToDecks: 'Назад до колод',
 		span: {
 			min: (n) => `${n} хв`,
@@ -3086,8 +3086,8 @@ const uk: Messages = {
 		},
 		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар' },
 		you: 'Ви',
-		lead: 'Короткі розмови з повсякденного життя. Спершу послухайте й прочитайте, а тоді скажіть свої репліки з пам’яті.',
-		unchecked: 'Ці діалоги написав штучний інтелект, а перевірили інші ШІ-рецензенти. Носій мови їх ще не читав.',
+		lead: 'Послухайте розмову, а тоді скажіть свої репліки з пам’яті.',
+		unchecked: 'Ці діалоги написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.',
 		report: 'Повідомити про помилку',
 		playAll: 'Прослухати діалог',
 		stopAll: 'Зупинити',
@@ -3133,14 +3133,13 @@ const uk: Messages = {
 		back: 'Завершити'
 	},
 	alphabet: {
-		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
+		lead: 'Навчіться читати 33 літери, по кілька за раз. Натисніть літеру, щоб почути її.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
 		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,
 		choose: 'Які літери тренувати',
 		legend: { known: 'Вивчені', learning: 'Вивчаються', round: 'У цьому раунді' },
 		looksLike: (latin) => `Схожа на латинську ${latin}`,
-		kept: 'Ваш поступ зберігається в цьому браузері, а після входу — і в обліковому записі.',
 		recordings: 'Літери читає',
 		commons: 'на Вікісховищі',
 		recordingsCut: 'Кожен запис обрізано до самої літери й очищено від шуму.',
@@ -3173,7 +3172,7 @@ const uk: Messages = {
 		options: 'Налаштування вправи',
 		soundIs: { on: 'зі звуком', off: 'без звуку' },
 		answerLabel: 'Відповідь',
-		answer: { choice: 'Вибрати', type: 'Ввести' },
+		answer: { choice: 'Вибирати', type: 'Вводити' },
 		directionLabel: 'Показувати',
 		direction: { read: 'Кирилицю', write: 'Латинку' },
 		contentLabel: 'Тренувати',
@@ -3214,13 +3213,12 @@ const uk: Messages = {
 	},
 	practice: {
 		none: 'Речень для вправ поки що немає.',
-		answerLabel: 'Як відповідати',
-		answer: { choice: 'Обирати', type: 'Писати' },
+		answerLabel: 'Відповідь',
+		answer: { choice: 'Вибирати', type: 'Вводити' },
 		start: 'Почати раунд',
 		met: (n, total) => `Знайомі правила: ${n} з ${total}`,
-		kept: 'Ваш поступ зберігається разом із картками: у цьому браузері, а після входу — і в обліковому записі.',
 		weak: 'Слабкі місця',
-		weakTitle: 'Раунд із правил, які ви знаєте найгірше',
+		weakTitle: 'Тренувати правила, які даються вам найважче',
 		ofTotal: (n, total) => `${n} з ${total}`,
 		practiseLesson: (name) => `Тренувати: ${name}`,
 		ofNumber: { singular: 'однини', plural: 'множини' },
@@ -3507,8 +3505,8 @@ const uk: Messages = {
 		next: (name: string) => `Далі: ${name}`,
 		allForms: (word: string) => `${word}: усі форми`,
 		glossary: (term: string) => `${term} (словничок)`,
-		points: 'Граматичні теми',
-		pointsAbout: 'Кожна граматична тема на окремій сторінці: схема, закінчення, приклади й типові помилки. Читайте в будь-якому порядку.',
+		points: 'Пояснення граматики',
+		pointsAbout: 'Кожен урок граматики пояснено на окремій сторінці: схема, закінчення, приклади й типові помилки. Читайте в будь-якому порядку.',
 		jumpTo: 'Перейти до:',
 		byWord: 'За словом:',
 		topics: {
@@ -3519,21 +3517,21 @@ const uk: Messages = {
 			numbers: 'Числа'
 		},
 		topicAbout: {
-			'verb-cases': 'Кожне дієслово вимагає свого відмінка. Вчіть дієслово разом з його питанням.'
+			'verb-cases': 'Кожне дієслово вимагає певного відмінка. Вчіть дієслово разом із питанням, наприклад «кому?».'
 		},
-		point: 'Тема',
+		point: 'Урок',
 		pattern: 'Схема',
 		example: 'Приклад',
 		explain: 'Прочитати пояснення',
 		readMissed: 'Прочитати про ці правила:',
-		usedIn: 'Граматичні теми:',
+		usedIn: 'Пояснення граматики:',
 		levels: { A1: 'Початковий', A2: 'Елементарний', B1: 'Середній' },
 		level: 'Рівень',
 		allLevels: 'Усі',
-		showLevel: 'Показати теми одного рівня',
+		showLevel: 'Показати уроки одного рівня',
 		levelFrom: 'Рівень за Стандартом державної мови 2024 року',
 		levelEstimated: 'Рівень оцінено: Стандарт 2024 року його не називає',
-		allPoints: 'Усі граматичні теми'
+		allPoints: 'Усі пояснення граматики'
 	},
 	path: {
 		title: 'Ваш шлях',
@@ -3556,8 +3554,8 @@ const uk: Messages = {
 			if (kind === 'letters') return `Усі ${need} літери`;
 			if (kind === 'deck') {
 				if (key === 'common-500') return `${need} з 500 найуживаніших слів`;
-				if (key === 'common-1000') return `${need} слів із 501–1000`;
-				return `${need} слів із 1001–2000`;
+				if (key === 'common-1000') return `${need} з наступних 500 слів`;
+				return `${need} з наступних 1000 слів`;
 			}
 			if (kind === 'lessons') {
 				const [group, upTo] = key.split(':');
@@ -3577,7 +3575,7 @@ const uk: Messages = {
 		goWhat: (kind, key) => {
 			if (kind === 'letters') return 'літери';
 			if (kind === 'deck') {
-				return key === 'common-500' ? '500 найуживаніших слів' : key === 'common-1000' ? 'слова 501–1000' : 'слова 1001–2000';
+				return key === 'common-500' ? '500 найуживаніших слів' : key === 'common-1000' ? 'наступні 500 слів' : 'наступні 1000 слів';
 			}
 			if (kind === 'texts') return key === '1' ? 'прочитати оповідання' : `прочитати оповідання рівня ${key}`;
 			return 'повторювати слова';
@@ -3594,8 +3592,8 @@ const uk: Messages = {
 	},
 	placement: {
 		title: 'З’ясуйте, з чого почати',
-		lead: 'Ви побачите 80 слів, по одному. Скажіть, чи знаєте кожне. Деякі з них вигадані, тож відповідайте чесно. Потім будуть запитання з граматики; коли стане надто складно, вони закінчаться раніше.',
-		note: 'Приблизно 5–7 хвилин. До ваших повторень нічого не додається: тест лише змінює, звідки починаються колоди й уроки.',
+		lead: 'Скажіть про кожне з 80 слів, чи знаєте його. Деякі вигадані, тож відповідайте чесно. Потім буде кілька запитань із граматики.',
+		note: 'Тест триває 5–7 хвилин. Результат визначає лише те, звідки починаються ваші колоди й уроки.',
 		start: 'Почати',
 		notNow: 'Не зараз',
 		loading: 'Готуємо тест…',
@@ -3631,7 +3629,7 @@ const uk: Messages = {
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
 		dialogues: 'Діалоги на щодень', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
-		'grammar/points': 'Граматичні теми'
+		'grammar/points': 'Пояснення граматики'
 	},
 	read: {
 		title: 'Оповідання',
@@ -3794,7 +3792,6 @@ const uk: Messages = {
 	},
 	report: {
 		title: 'Повідомити про помилку',
-		intro: 'Розкажіть, що виглядає неправильно. Більшість слів узято з Вікісловника й Tatoeba, тож чимало виправлень допоможе всім, хто ними користується.',
 		kindLegend: 'Що не так?',
 		kinds: {
 			meaning: 'Неправильне чи відсутнє значення',
@@ -3807,6 +3804,7 @@ const uk: Messages = {
 			other: 'Інше'
 		},
 		messageLabel: 'Як має бути?',
+		messageLabelOther: 'Розкажіть докладніше',
 		placeholders: {
 			meaning: 'Яке значення неправильне чи відсутнє і яким воно має бути',
 			stress: 'Правильний наголос, наприклад кни́га',

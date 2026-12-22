@@ -3,8 +3,9 @@
      chosen once and remembered in the browser. A round of ten asks for the
      words in sentences (AlikeRound.svelte); the list under it has them all.
 
-     What was missed is not kept: the bookmark beside a word puts it among the
-     flashcards, which bring it back. -->
+     A finished round counts its day as practised. What was missed is not
+     kept: the bookmark beside a word puts it among the flashcards, which
+     bring it back. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick } from 'svelte';
@@ -19,11 +20,13 @@
 	import { KNOWN, type Known, type LookAlike } from '#lib/alike/words.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { unstressed } from '#lib/stress.ts';
 
 	const settings = useSettings();
+	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
 	const KNOWN_KEY = 'look-alikes-know';
@@ -62,7 +65,9 @@
 
 	function answer(right: boolean) {
 		round = answered(round!, right);
-		if (!round.queue.length) sendFinished('look-alikes');
+		if (round.queue.length) return;
+		sendFinished('look-alikes');
+		review.finishRound(Date.now());
 	}
 
 	let startButton: HTMLButtonElement | undefined = $state();

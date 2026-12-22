@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Have a computer voice read the dialogues, and the phrases nobody has recorded.
+
+Usage:
+    python3 -m venv voice && voice/bin/pip install piper-tts==1.9.2
+    voice/bin/python data/spoken_lines.py nebokrai.db [--again TEXT ...]
+
+A browser reads Ukrainian aloud only where the computer has a Ukrainian voice,
+and many have none: there, no line of a dialogue could be heard. This script
+
+1. asks Node for the lines (src/lib/dialogues.ts, src/lib/phrases.ts) and the
+   dictionary for the phrases a person has recorded, which are left alone,
+2. has Piper (https://github.com/OHF-Voice/piper1-gpl) read each of the others
+   into static/audio/spoken/, made equally loud with ffmpeg,
+3. writes src/lib/spoken.ts, which says which file reads which text.
+
+A file is named after its voice and text, so a line that is reworded gets a new
+file and its old one is deleted. The voice says a line a little differently each
+time: a line that came out badly is read afresh with --again and its text.
+
+The voice is `ukrainian_tts` from https://huggingface.co/rhasspy/piper-voices
+(its model card: trained on recordings given as CC0), fetched into data/raw/voice/.
+Two others were compared on 2026-12-22. It was chosen because it takes the stress
+marks from the text as they stand. The larger Ukrainian voices get their stress
+from eSpeak, which passes over our marks and put 94 of 236 words' stress on
+another syllable. Voices taken from people who had not agreed to it were not
+considered.
+
+Needs Node, ffmpeg and piper-tts; the site needs none of them.
+"""
+import argparse
+import hashlib
+import json
+import sqlite3
+import subprocess
+import unicodedata
+import urllib.request
+import wave
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw" / "voice"
+OUT = ROOT / "static" / "audio" / "spoken"
+MODULE = ROOT / "src" / "lib" / "spoken.ts"
+MODEL = "uk_UA-ukrainian_tts-medium.onnx"
+SOURCE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/"
+
+# The learner's lines are a man's and the other speaker's a woman's, so that the
+# two are told apart by ear. Marta and Grandma are both the other speaker.
+LEARNER, OTHER = "mykyta", "tetiana"
+# A phrase only a man says
+HIS = {"я украї́нець"}
+# A little slower than the voice's own pace, for learners: a guess, not measured
+SLOWER = 1.1
+
+LINES = """
+import { DIALOGUES } from './src/lib/dialogues.ts';
+import { PHRASES } from './src/lib/phrases.ts';
+console.log(JSON.stringify({ lines: Object.values(DIALOGUES).flat(), phrases: Object.values(PHRASES).flat() }));
+"""
+
+
+def wanted(db: Path) -> dict[str, str]:
+    """Each text to be read, and by whom."""
+    found = json.loads(subprocess.run(
+        ["node", "--input-type=module", "-e", LINES], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
+    texts: dict[str, str] = {}
+    for line in found["lines"]:
+        voice = LEARNER if line["mine"] else OTHER
+        if texts.setdefault(line["text"], voice) != voice:
+            raise SystemExit(f"said by both speakers, and one file cannot be both: {line['text']}")
+    connection = sqlite3.connect(db)
+    for phrase in found["phrases"]:
+        if connection.execute("SELECT 1 FROM entries WHERE word = ? AND audio_url > ''", (phrase["word"],)).fetchone():
+            continue
+        texts.setdefault(phrase["text"], LEARNER if phrase["text"] in HIS else OTHER)
+    return texts
+
+
+def spoken_text(text: str) -> str:
+    """As the voice wants it: small letters, the plain apostrophe, and an end to the sentence."""
+    text = text.replace("…", "").replace("’", "'").strip().lower()
+    return unicodedata.normalize("NFD", text if text[-1] in ".?!" else text + ".")
+
+
+def name_of(text: str, voice: str) -> str:
+    return hashlib.sha256(f"{voice} {text}".encode()).hexdigest()[:12] + ".mp3"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("db", type=Path)
+    parser.add_argument("--again", nargs="*", default=[], metavar="TEXT", help="read these afresh")
+    args = parser.parse_args()
+    if not args.db.is_file():
+        raise SystemExit(f"no dictionary at {args.db}")
+
+    from piper import PiperVoice, SynthesisConfig
+
+    texts = wanted(args.db)
+    RAW.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in (MODEL, MODEL + ".json"):
+        if not (RAW / name).exists():
+            part = RAW / (name + ".part")
+            urllib.request.urlretrieve(SOURCE + name, part)
+            part.rename(RAW / name)
+    piper = PiperVoice.load(RAW / MODEL)
+    speakers = json.loads((RAW / (MODEL + ".json")).read_text())["speaker_id_map"]
+
+    files = {text: name_of(text, voice) for text, voice in texts.items()}
+    wav = RAW / "line.wav"
+    for text, voice in texts.items():
+        mp3 = OUT / files[text]
+        if mp3.exists() and text not in args.again:
+            continue
+        with wave.open(str(wav), "wb") as out:
+            piper.synthesize_wav(spoken_text(text), out, syn_config=SynthesisConfig(
+                speaker_id=speakers[voice], length_scale=SLOWER, noise_scale=0.5, noise_w_scale=0.5))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-af", "loudnorm=I=-18:TP=-2,aresample=22050",
+                        "-ac", "1", "-b:a", "48k", "-map_metadata", "-1", mp3], check=True)
+        print(voice, text)
+    wav.unlink(missing_ok=True)
+    for old in OUT.glob("*.mp3"):
+        if old.name not in files.values():
+            old.unlink()
+
+    rows = "\n".join(f"\t{json.dumps(text, ensure_ascii=False)}: '/audio/spoken/{name}'," for text, name in files.items())
+    MODULE.write_text(f"""// What a computer voice reads, by the text as it is shown, stress marks and
+// all: the lines of the dialogues, and the first phrases that no person has
+// recorded. The voice is Piper's `ukrainian_tts` (CC0).
+//
+// Made by data/spoken_lines.py; do not edit by hand.
+
+export const SPOKEN: Readonly<Record<string, string>> = {{
+{rows.rstrip(",")}
+}};
+""", encoding="utf-8")
+    print(f"{len(files)} texts, {sum((OUT / name).stat().st_size for name in files.values()) // 1024} kB")
+
+
+if __name__ == "__main__":
+    main()

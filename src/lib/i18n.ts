@@ -1058,8 +1058,8 @@ const en = {
 			cards: (n: number) => (n === 1 ? '1 card' : `${n} cards`),
 			reviewed: (n: number, when: string) => (n === 1 ? `1 review on ${when}` : `${n} reviews on ${when}`),
 			none: (when: string) => `No reviews on ${when}`,
-			/** A day with a round of the letters and no review (GoalCard's dot). */
-			letters: (when: string) => `Letters practised on ${when}`,
+			/** A day with a finished round or story and no review (GoalCard's dot). */
+			practised: (when: string) => `Practised on ${when}`,
 			due: (n: number, when: string) => (n === 1 ? `1 card due on ${when}` : `${n} cards due on ${when}`),
 			noneDue: (when: string) => `Nothing due on ${when}`,
 			less: 'Less',
@@ -1146,7 +1146,9 @@ const en = {
 		playAll: 'Play all',
 		stopAll: 'Stop',
 		practise: (n: number) => `Practise these ${n}`,
-		/** Under the list, when a phrase of the group has no recording. */
+		/** Under the list, when some of the group's phrases are read by a computer voice (spoken.ts). */
+		made: 'Phrases without a recording are read by a computer voice.',
+		/** The same, when a phrase has no sound file of any kind. */
 		voice: 'Phrases without a recording are read by your browser’s Ukrainian voice, if it has one.',
 		noVoice: 'Your browser has no Ukrainian voice, so phrases without a recording cannot be played here.',
 		groups: 'All the phrases',
@@ -1210,8 +1212,7 @@ const en = {
 		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
-		voice: 'The lines are read by your browser’s Ukrainian voice, if it has one.',
-		noVoice: 'Your browser has no Ukrainian voice, so the lines cannot be played here.',
+		voice: 'The lines are read by a computer voice.',
 		practise: 'Practise your part',
 		practised: 'practised',
 		all: 'All the dialogues',
@@ -1981,6 +1982,8 @@ const en = {
 		/** An open lesson step, as a link: "Lesson 4: For & About". */
 		lesson: (n: number, name: string) => `Lesson ${n}: ${name}`,
 		verbLesson: (n: number, name: string) => `Verb lesson ${n}: ${name}`,
+		/** An open lesson whose rules held in one round: done after another good one on another day. */
+		again: (lesson: string, tomorrow: boolean) => `${lesson} · one more round${tomorrow ? ' tomorrow' : ''}`,
 		/** The path card's one button. */
 		go: (what: string) => `Next: ${what}`,
 		goWhat: (kind: string, key: string): string => {
@@ -3446,7 +3449,7 @@ const uk: Messages = {
 			cards: (n) => (Number.isInteger(n) ? counted(n, 'картка', 'картки', 'карток') : `${n} картки`),
 			reviewed: (n, when) => `${counted(n, 'повторення', 'повторення', 'повторень')}: ${when}`,
 			none: (when) => `Без повторень: ${when}`,
-			letters: (when) => `Вправи з літерами: ${when}`,
+			practised: (when) => `Заняття: ${when}`,
 			due: (n, when) => `${counted(n, 'картка', 'картки', 'карток')} на повторення: ${when}`,
 			noneDue: (when) => `Нічого на повторення: ${when}`,
 			less: 'Менше',
@@ -3523,6 +3526,7 @@ const uk: Messages = {
 		playAll: 'Прослухати всі',
 		stopAll: 'Зупинити',
 		practise: (n) => `Тренувати ${counted(n, 'фразу', 'фрази', 'фраз')}`,
+		made: 'Фрази без запису читає комп’ютерний голос.',
 		voice: 'Фрази без запису читає український голос вашого браузера, якщо він є.',
 		noVoice: 'У вашому браузері немає українського голосу, тому фрази без запису прослухати тут не можна.',
 		groups: 'Усі фрази',
@@ -3576,8 +3580,7 @@ const uk: Messages = {
 		report: 'Повідомити про помилку',
 		playAll: 'Прослухати діалог',
 		stopAll: 'Зупинити',
-		voice: 'Репліки читає український голос вашого браузера, якщо він є.',
-		noVoice: 'У вашому браузері немає українського голосу, тому прослухати репліки тут не можна.',
+		voice: 'Репліки читає комп’ютерний голос.',
 		practise: 'Тренувати свою роль',
 		practised: 'потреновано',
 		all: 'Усі діалоги',
@@ -4246,6 +4249,7 @@ const uk: Messages = {
 		},
 		lesson: (n, name) => `Урок ${n}: ${name}`,
 		verbLesson: (n, name) => `Урок про дієслова ${n}: ${name}`,
+		again: (lesson, tomorrow) => `${lesson} · ще один раунд${tomorrow ? ' завтра' : ''}`,
 		go: (what) => `Далі: ${what}`,
 		goWhat: (kind, key) => {
 			if (kind === 'letters') return 'літери';

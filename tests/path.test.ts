@@ -9,7 +9,8 @@ import {
 	STAGE_IDS, STAGE_NEEDS, deckCounts, grammarHolds, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, workingStage, type PathInput
 } from '../src/lib/path.ts';
 import { LESSONS, lessonRows } from '../src/lib/practice/lessons.ts';
-import type { PointState } from '../src/lib/practice/round.ts';
+import { cardKey } from '../src/lib/practice/points.ts';
+import { TWO_ROUNDS_FROM, gradePoint, wantsAgain, type PointState } from '../src/lib/practice/round.ts';
 import { COMMON_DECKS } from '../src/lib/review/decks.ts';
 import { DAY, REVIEW, newCard, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
@@ -211,4 +212,53 @@ test('the coverage thresholds stay below what each stage’s own words cover', {
 		assert.ok(coverage.share <= share, `${id}: ${coverage.share} > ${share.toFixed(3)} for ${words} words`);
 		assert.ok(coverage.share >= share - 0.06, `${id}: ${coverage.share} is far below ${share.toFixed(3)}`);
 	}
+});
+
+// --- A second good round, on another day (the owner's choice, 2026-12-22) ---
+
+test('a rule wants a second good round on another day, and one begun before that was asked keeps what it had', () => {
+	const day = (n: number, hour = 12) => new Date(2027, 0, 10 + n, hour).getTime();
+	const first = gradePoint('u-loc', undefined, ['right'], day(0));
+	assert.equal(wantsAgain(first, day(0, 13)), 'tomorrow');
+	assert.equal(wantsAgain(first, day(1)), 'now');
+	// A second good round the same day is not another day
+	const sameDay = gradePoint('u-loc', first, ['right'], day(0, 13));
+	assert.equal(wantsAgain(sameDay, day(0, 14)), 'tomorrow');
+	assert.equal(wantsAgain(gradePoint('u-loc', sameDay, ['right'], day(1)), day(1)), null);
+	assert.equal(wantsAgain(gradePoint('u-loc', first, ['right'], day(1)), day(1)), null);
+	// A first round that went badly, and a good one the next day: one good round
+	const missed = gradePoint('u-loc', undefined, ['missed'], day(0));
+	assert.equal(wantsAgain(gradePoint('u-loc', missed, ['right'], day(1)), day(1)), 'tomorrow');
+	const before = gradePoint('u-loc', undefined, ['right'], TWO_ROUNDS_FROM - 1);
+	assert.equal(wantsAgain(before, day(0)), null);
+	assert.equal(wantsAgain(undefined, day(0)), null);
+});
+
+test('the path goes on to other steps today, and comes back to the lesson tomorrow', () => {
+	const day = (n: number) => new Date(2027, 0, 10 + n, 12).getTime();
+	const learner = (cards: Map<string, ReviewCard>, now: number) => pathOf(learnerInput({
+		cards, common: new Map(), frequency: null, letters: { known: 33, total: 33, skipped: false }, start: 1001,
+		offered: ALL_POINTS, placed: new Set<string>(), texts: null, now
+	}));
+	const practise = (cards: Map<string, ReviewCard>, ids: readonly string[], now: number) => {
+		const after = new Map(cards);
+		for (const id of ids) after.set(cardKey(id), gradePoint(id, cards.get(cardKey(id)), ['right'], now));
+		return after;
+	};
+	const [where, whereTo] = LESSONS.filter((lesson) => lesson.group === 'preposition');
+	// The first lesson practised: the second is next, and none is done
+	let cards = practise(new Map(), where.points, day(0));
+	let step = learner(cards, day(0)).next?.criterion;
+	assert.deepEqual([step?.lesson, step?.again, step?.have], [whereTo.id, undefined, 0]);
+	// Both practised: nothing more to do in them today
+	cards = practise(cards, whereTo.points, day(0));
+	step = learner(cards, day(0)).next?.criterion;
+	assert.deepEqual([step?.lesson, step?.again], [where.id, 'tomorrow']);
+	assert.equal(grammarHolds(workingStage(learner(cards, day(0)))), false);
+	step = learner(cards, day(1)).next?.criterion;
+	assert.deepEqual([step?.lesson, step?.again], [where.id, 'now']);
+	cards = practise(cards, where.points, day(1));
+	step = learner(cards, day(1)).next?.criterion;
+	assert.deepEqual([step?.lesson, step?.again, step?.have], [whereTo.id, 'now', 1]);
+	assert.equal(learner(practise(cards, whereTo.points, day(1)), day(1)).current, 'first-words');
 });

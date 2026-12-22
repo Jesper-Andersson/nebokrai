@@ -1367,6 +1367,10 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
   - `stress`: `{ "asked": { "word:вода": { "at": 1794400000000, "right": true } }, "updated_at": … }`.
     The questions of `/stress`, by id, with when each was last asked and whether the first try was right.
     Joined as a union, the answer with the later `at` kept; the newest 1,000.
+  - `practice`: `{ "days": ["2026-12-21", "2026-12-22"], "updated_at": … }`. The days something was finished that
+    is no review of a card (a round of the letters, the phrases, a dialogue, the stress or the look-alikes, or a
+    story), by the visitor's own date, oldest first. They count towards the weekly goal and are not in `days`
+    above. Joined as a union; the newest 400.
 
 A card stays when its word is removed from the saved list, as an exported
 mark does.

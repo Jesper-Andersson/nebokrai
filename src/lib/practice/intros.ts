@@ -212,14 +212,18 @@ export const INTROS: readonly Intro[] = [
 		levelEstimated: true,
 		sources: [SOURCES['dobra-27-1'], SOURCES['dobra-27-3']],
 		title: 'Going on or done: читати and прочитати',
-		titleUk: 'Процес чи результат: читати і прочитати',
+		titleUk: 'Процес чи результат: читати й прочитати',
 		pattern: 'imperfective: going on, repeated; perfective: done, once',
 		example: '{довго [читав]}, {нарешті [прочитав]}',
 		lead: 'Most Ukrainian verbs come in pairs where English has one verb. The imperfective, {читати}, is for an action going on or repeated: {Він довго [читав]}. The perfective, {прочитати}, is for one that is done: {Він нарешті [прочитав] книжку}.',
 		notes: [
 			note(
 				'Sometimes both are right',
-				'{Я [читав] цю книжку} says that you have read in it at some time; {Я [прочитав] цю книжку} says that you finished it. The practice asks only where a word in the sentence decides.'
+				'{Я [читав] цю книжку} says only that you have read it at some time, and leaves open whether you got to the end; {Я [прочитав] цю книжку} says that you finished it. The practice asks only where a word in the sentence decides.'
+			),
+			note(
+				'For two hours, in two hours',
+				'{дві години} says how long it went on: {він [читав] дві години}. {за дві години} says how long it took to finish: {він [прочитав] книжку за дві години}.'
 			),
 			note(
 				'How the pairs look',

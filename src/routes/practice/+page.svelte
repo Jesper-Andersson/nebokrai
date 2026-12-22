@@ -233,7 +233,8 @@
 								<thead>
 									<tr>
 										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : m.learn.column.verb}</th>
-										<th>{lesson.group === 'endings' ? m.practice.rule.endings : lesson.group === 'choice' ? m.learn.column.verb : m.learn.column.takes}</th>
+										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
+										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>
@@ -244,7 +245,7 @@
 									{#each lesson.points as { point, state } (point.id)}
 										<tr>
 											<td class="cue" lang="uk">{ruleOf(point)}</td>
-											<td lang={point.endings || point.verbs ? 'uk' : undefined}>{takes(point)}</td>
+											{#if !point.verbs}<td lang={point.endings ? 'uk' : undefined}>{takes(point)}</td>{/if}
 											<td>{meaning(point)}</td>
 											<td class="example" lang="uk">{point.example}</td>
 											<td><span class="state" data-state={state}><i></i>{m.learn.state[state]}</span></td>

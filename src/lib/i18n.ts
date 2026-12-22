@@ -1189,8 +1189,8 @@ const en = {
 			'present-aty': 'first set of endings: -ти comes off, the rest stays',
 			'present-uvaty': 'first set of endings: -ва- drops out',
 			'present-yty': 'second set of endings: all of -ити comes off',
-			'aspect-habit': 'again and again, or once and then the next thing',
-			'aspect-process': 'still going on, or finished',
+			'aspect-habit': 'repeated, or once',
+			'aspect-process': 'going on, or finished',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1317,7 +1317,7 @@ const en = {
 			why: {
 				'aspect-repeated': 'It happened again and again, so the verb is imperfective.',
 				'aspect-once': 'It happened once and was done, so the verb is perfective.',
-				'aspect-lasting': 'It is about how long it went on, so the verb is imperfective.',
+				'aspect-lasting': 'It was going on, and nothing says it was finished, so the verb is imperfective.',
 				'aspect-done': 'It was finished, with a result, so the verb is perfective.'
 			} as Record<string, string>
 		},
@@ -2976,8 +2976,8 @@ const uk: Messages = {
 			'present-aty': 'перша дієвідміна: відпадає лише -ти',
 			'present-uvaty': 'перша дієвідміна: -ва- випадає',
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
-			'aspect-habit': 'дія повторювалася чи відбулася один раз',
-			'aspect-process': 'дія тривала чи завершилася',
+			'aspect-habit': 'багато разів чи один раз',
+			'aspect-process': 'процес чи результат',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -3073,13 +3073,13 @@ const uk: Messages = {
 			when: {
 				'aspect-repeated': 'Багато разів',
 				'aspect-once': 'Один раз',
-				'aspect-lasting': 'Тривало',
-				'aspect-done': 'Завершено'
+				'aspect-lasting': 'Дія тривала',
+				'aspect-done': 'Дію завершено'
 			},
 			why: {
 				'aspect-repeated': 'Дія повторювалася, тому дієслово недоконаного виду.',
 				'aspect-once': 'Дія відбулася один раз і завершилася, тому дієслово доконаного виду.',
-				'aspect-lasting': 'Ідеться про те, як довго тривала дія, тому дієслово недоконаного виду.',
+				'aspect-lasting': 'Дія тривала, а про її завершення не йдеться, тому дієслово недоконаного виду.',
 				'aspect-done': 'Дію завершено, є результат, тому дієслово доконаного виду.'
 			}
 		},

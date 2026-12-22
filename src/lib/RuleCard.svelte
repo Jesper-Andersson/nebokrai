@@ -145,7 +145,7 @@
 			{/if}
 
 			{#if point.verbs}
-				<table class="ui-rule-endings">
+				<table class="ui-rule-endings ui-rule-clues">
 					<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
 					<tbody>
 						{#each choiceRules(point.id) as { when, clues, example } (when)}
@@ -329,6 +329,12 @@
 
 	:global(.ui-rule-endings th) {
 		white-space: nowrap;
+	}
+
+	/* The clues of a choice of verb are a list, too long for one line beside
+	   an example even on a laptop: they ran out of the card */
+	:global(.ui-rule-clues.ui-rule-endings td[lang='uk']) {
+		white-space: normal;
 	}
 
 	/* The words stay on one line where there is room. Below that they break

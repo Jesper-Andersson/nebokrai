@@ -16,11 +16,11 @@ export const NOT_FOUND = '(not found)';
 
 /**
  * The rounds whose end the site counts (POST /api/hit, kind 'finished'): the
- * alphabet trainer's, grammar practice's, and a flashcard session that ran
- * out of cards. A story is not here: it is read as one long page, with no
+ * alphabet trainer's, grammar practice's, the stress practice's, and a
+ * flashcard session that ran out of cards. A story is not here: it is read as one long page, with no
  * moment at which it is done.
  */
-export const FINISHED = ['alphabet', 'practice', 'review'] as const;
+export const FINISHED = ['alphabet', 'practice', 'review', 'stress'] as const;
 export type Finished = (typeof FINISHED)[number];
 
 /** A visit that no other site sent: a typed address, a bookmark, or a browser that does not say. */

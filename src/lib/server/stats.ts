@@ -195,7 +195,7 @@ export function statsDay(now: number): string {
 // trying /wp-admin) is counted as OTHER, so the table cannot fill with junk.
 const SECTIONS = new Set([
 	'', 'about', 'alphabet', 'common-words', 'dialogues', 'grammar', 'import', 'learn', 'phrases', 'placement', 'practice', 'privacy',
-	'read', 'report', 'resources', 'review', 'saved', 'sources', 'support', 'words'
+	'read', 'report', 'resources', 'review', 'saved', 'sources', 'stress', 'support', 'words'
 ]);
 
 /** Whether a part of an address can be read back: /word/%zz cannot, and would break the page that lists it. */
@@ -561,7 +561,7 @@ export interface Ranked {
 	visitors?: number;
 }
 
-const LEARN = new Set(['learn', 'dialogues', 'phrases', 'placement', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words']);
+const LEARN = new Set(['learn', 'dialogues', 'phrases', 'placement', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words', 'stress']);
 
 /** Which part of the site a counted path is in: /word/voda and /words/a are words, / is search. */
 export function sectionOf(path: string): Section {

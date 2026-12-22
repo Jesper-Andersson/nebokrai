@@ -272,16 +272,16 @@
 			searches or pages.
 		</p>
 		<p>
-			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer
-			and of grammar practice finished, flashcard sessions finished, and how often each word page
+			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
+			of grammar practice and of the stress practice finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
 		</p>
 
 		<h2>Other sites</h2>
 		<p>
 			Three things are loaded from other sites, which see the request as any site would: recordings
-			come from Wikimedia Commons when you press play or when a flashcard plays its word by itself
-			(the sound of the flashcards can be turned off), the profile picture on the
+			come from Wikimedia Commons when you press play, or when a flashcard or the stress practice
+			plays a word by itself (both can be turned off), the profile picture on the
 			<a href="/about">About</a> page comes from GitHub, and the check on the report page that
 			tells a person from a program comes from Cloudflare (Turnstile).
 		</p>

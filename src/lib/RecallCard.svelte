@@ -24,6 +24,7 @@
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
@@ -244,7 +245,7 @@
 			<p class="note">
 				<!-- The buttons stand outside it, or they would be read out with every change -->
 				<span role="status">
-					{#if hint === 1}<span class="ui-sr-only">{m.review.recall.startsWith(firstLetter(info.word).charAt(0))}. </span>{/if}
+					{#if hint === 1}<span class="ui-sr-only"><Mixed text={m.review.recall.startsWith(firstLetter(info.word).charAt(0))} />. </span>{/if}
 					{nudged ? m.review.recall.close : m.review.recall.latin}
 				</span>
 				{#if hint === 0}

@@ -267,8 +267,8 @@
 		<p>
 			A text you paste to read stays in your browser: we never receive it. To look its words up, the
 			page sends us a list of them, each once and in alphabetical order. When you press a word, or rest
-			the mouse on it, that word and the word on each side of it are sent, so that a pair such as будь
-			ласка is read as one. The words offered for learning are sent once more, for their meanings. We
+			the mouse on it, that word and the word on each side of it are sent, so that a pair such as
+			<span lang="uk">будь ласка</span> is read as one. The words offered for learning are sent once more, for their meanings. We
 			keep none of this, nor the words the dictionary lacks. Saving a word or opening its page works as
 			it does anywhere else on the site. Your browser keeps the text for as long as this tab is open, so
 			that it is still there when you come back from a word’s page.
@@ -334,7 +334,7 @@
 		<p>
 			The Nebokrai extension sends something only when you ask about a word, by double-clicking it
 			or by holding the key you chose with the pointer on it: that word and the word on each side
-			of it, so that a pair such as будь ласка is read as one. It does not send the page, its
+			of it, so that a pair such as <span lang="uk">будь ласка</span> is read as one. It does not send the page, its
 			address or anything else you read; these requests carry no cookie, and we neither count nor
 			store them. When you press the bookmark to save a word, that request is made with your
 			sign-in on this site, just as when you save a word here. The extension’s settings are kept by

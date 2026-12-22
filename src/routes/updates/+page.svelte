@@ -4,6 +4,7 @@
      this page is what clears the coloured "Updates" link in the footer. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { applySetting, useSettings } from '#lib/settings.ts';
@@ -44,7 +45,7 @@
 
 {#snippet body(u: Update)}
 	<p>
-		{u.body[settings.lang]}
+		<Mixed text={u.body[settings.lang]} />
 		{#if u.href}<a href={u.href}>{pageName(u.href)}</a>{/if}
 	</p>
 {/snippet}
@@ -58,7 +59,7 @@
 			{#each group.items as u (u.id)}
 				<li>
 					<div class="meta"><time datetime={u.date}>{meta(u)}</time></div>
-					<h3>{u.title?.[settings.lang]}</h3>
+					<h3><Mixed text={u.title?.[settings.lang] ?? ''} /></h3>
 					{@render body(u)}
 				</li>
 			{/each}

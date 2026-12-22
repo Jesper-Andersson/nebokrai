@@ -9,7 +9,7 @@
        YOU      (play)  …                              (tinted)
        [Play the dialogue]  [Practise your part]
 
-     The practice (DialogueRound.svelte) stands in place of the dialogue. As
+     The practice (SayRound.svelte) stands in place of the dialogue. As
      with the first phrases, a practised one comes back on later days
      (returns.ts), and on such a day its practice is offered above the text.
 
@@ -19,18 +19,21 @@
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
-	import DialogueRound from '#lib/DialogueRound.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import SayRound from '#lib/SayRound.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import {
-		DIALOGUES, DIALOGUES_KEY, DIALOGUE_IDS, dialoguePath, dialogueReturns, newDialogueRound, nextDialogue, said,
+		DIALOGUES, DIALOGUE_IDS, dialoguePath, dialogueReturns, newDialogueRound, nextDialogue, said,
 		type DialogueId, type DialogueProgress, type DialogueRound as Round
 	} from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { latin } from '#lib/phrases.ts';
+	import { latin } from '#lib/latin.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
+	import { withSets } from '#lib/review/progress.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { lacksUkrainian, speak } from '#lib/speak.ts';
@@ -39,12 +42,13 @@
 
 	const settings = useSettings();
 	const radio = useRadio();
+	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
 	let lines = $derived(DIALOGUES[id]);
 	const who = (mine: boolean) => (mine ? m.dialogues.you : m.dialogues.other[id]);
 
-	let progress = $state.raw<DialogueProgress>({});
+	let progress = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
 	// Set in the browser: until then nothing is due
 	let today = $state(0);
 	let isDue = $derived(today > 0 && dialogueReturns.due(progress, today).includes(id));
@@ -56,11 +60,8 @@
 
 	onMount(() => {
 		today = dayNumber(Date.now());
-		try {
-			progress = dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY));
-		} catch {
-			// Storage blocked: nothing comes back
-		}
+		// The account may know dialogues practised on another device
+		void review.load();
 		// Chrome's list of voices is empty at first and is filled in a moment later
 		const look = () => (mute = lacksUkrainian());
 		look();
@@ -144,15 +145,10 @@
 		hush();
 		round = said(round, knew);
 		if (round.queue.length) return;
-		// The page may have been open since yesterday, or another tab have practised
+		// The page may have been open since yesterday
 		today = dayNumber(Date.now());
-		try {
-			progress = dialogueReturns.practised(dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY)), id, today);
-			localStorage.setItem(DIALOGUES_KEY, JSON.stringify(progress));
-		} catch {
-			// Kept for this visit only
-			progress = dialogueReturns.practised(progress, id, today);
-		}
+		const after = dialogueReturns.practised(progress, id, today);
+		if (after !== progress) review.changeProgress('dialogues', withSets(review.progress.dialogues, after, Date.now()));
 	}
 
 	function backToText() {
@@ -228,7 +224,7 @@
 		</div>
 		<p class="note">{mute ? m.dialogues.noVoice : m.dialogues.voice}</p>
 
-		<aside class="ui-card tip"><p>{m.dialogues.tip[id]}</p></aside>
+		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
 		<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
 
 		<nav aria-labelledby="dialogue-all">
@@ -247,7 +243,13 @@
 			</ol>
 		</nav>
 	{:else if !over}
-		<DialogueRound {lines} {round} {line} onanswer={answer} onstop={backToText} />
+		{@const asked = round.queue[0]}
+		{#snippet cue(label: string)}{@render line(asked - 1, label)}{/snippet}
+		{#snippet own(label: string)}{@render line(asked, label)}{/snippet}
+		<SayRound
+			{round} meaning={lines[asked].meaning} show={m.dialogues.show} cue={asked > 0 ? cue : undefined} line={own}
+			onanswer={answer} onstop={backToText}
+		/>
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
 		<section class="ui-card end">

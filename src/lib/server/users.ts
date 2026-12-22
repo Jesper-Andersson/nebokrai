@@ -111,8 +111,8 @@ export const SCHEMA = [
 		updated_at INTEGER NOT NULL
 	)`,
 	// The learner's progress outside the cards, a record to a row: the placement
-	// test, the alphabet and the texts read (review/progress.ts), as JSON. Each
-	// is joined with the copy a browser sends, never replaced by it.
+	// test, the alphabet, the texts read, the phrases, dialogues and word stress
+	// practised (review/progress.ts), as JSON. Each is joined with the copy a browser sends, never replaced by it.
 	`CREATE TABLE IF NOT EXISTS user_progress (
 		user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 		kind TEXT NOT NULL,
@@ -647,7 +647,7 @@ export interface LearnerActivity {
  * - saved_words.saved_at: when the word was saved, which a browser's list
  *   keeps when it is merged into the account;
  * - the `updated_at` inside each user_progress record (a placement test
- *   taken or undone, letters learnt, a text read), not the row's own, which
+ *   taken or undone, letters learnt, a text read, phrases practised), not the row's own, which
  *   is set whenever a browser sends its records.
  *
  * Times from a browser were capped at this server's clock when they came in.

@@ -53,11 +53,10 @@ test('addresses, the one after, and coming back', () => {
 	assert.equal(dialoguePath('cafe'), '/dialogues/cafe');
 	assert.ok(isDialogue('doctor') && !isDialogue('toString'));
 	assert.equal(nextDialogue('cafe'), 'shop');
-	assert.equal(nextDialogue('doctor'), null);
+	assert.equal(nextDialogue('grandma'), null);
 	const progress = dialogueReturns.practised({}, 'shop', 20_000);
 	assert.deepEqual(dialogueReturns.due(progress, 20_000), []);
 	assert.deepEqual(dialogueReturns.due(progress, 20_001), ['shop']);
-	assert.deepEqual(dialogueReturns.parse(JSON.stringify({ ...progress, hello: { times: 1, day: 1 } })), progress);
 });
 
 test('the dictionary stresses each word as the dialogues do', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {

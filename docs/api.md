@@ -395,7 +395,7 @@ common first.
 |---|---|
 | `source` | `wiktionary`; `nebokrai` for an entry written for this dictionary (the abbreviations `км`, `англ.`, and English meanings of our own for common words Wiktionary has no page for, `облишити`; such an entry has no `forms`, `etymology` or `ipa`); `wiktionary-translations` for a word with no Wiktionary page of its own, made from the translation tables of English pages (`шериф`, under "sheriff"); or `ukwiktionary` for a word neither has, made from the English in the translation table of its Ukrainian Wiktionary page (`мурал`, at `https://uk.wiktionary.org/wiki/мурал`). Credit and link accordingly: none of the last three has an English Wiktionary page. An entry from translation tables of either kind is thin: no `forms`, `etymology`, `ipa` or `freq_rank`. From English tables each meaning is the English word with the table's note on which of its meanings is meant, `sheriff (all meanings)`; from Ukrainian ones it is the English of one table, `askew, awry`. |
 | `offensive` | `true` for a slur on a people or a faith, or a word Wiktionary calls highly offensive (`хохол`), from Nebokrai's hand-written `data/marked-offensive.tsv`. Show a warning with it. Slurs on Russians are `false` by choice; their meanings still carry Wiktionary's tags (`derogatory`, `ethnic`, `slur`). |
-| `roman` | Wiktionary's scholarly romanisation. Can be `null`. |
+| `roman` | Wiktionary's scholarly romanisation (`djákuju`). Can be `null`. The site's own pages show another spelling, `dyákuyu`, made from `headword` by `src/lib/latin.ts`. |
 | `ipa` | Pronunciation. `null` for 30% of entries, nearly all of them entries from translation tables (2% of the others). |
 | `audio_url` | An mp3 on Wikimedia Commons. `null` for 61% of entries. |
 | `etymology` | Plain text, sometimes several lines. `null` for 43% of entries (20% of those with a Wiktionary page). |
@@ -1321,6 +1321,13 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The stories marked as read with the button at their end, by slug (lower-case letters, digits and
     `-`), each with its level (1 to 5) and when it was last marked; `read` is `false` once the mark
     was taken back. Joined as a union, the mark with the later `at` kept; at most 2,000.
+  - `phrases` and `dialogues`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
+    The groups of first phrases, and the everyday dialogues, that were practised: how many rounds
+    counted (1 to 5) and the day of the last one, in days since 1970 by the visitor's own date. Joined as
+    a union, the copy with more `times` kept, and of as many the later `day`; at most 200.
+  - `stress`: `{ "asked": { "word:вода": { "at": 1794400000000, "right": true } }, "updated_at": … }`.
+    The questions of `/stress`, by id, with when each was last asked and whether the first try was right.
+    Joined as a union, the answer with the later `at` kept; the newest 1,000.
 
 A card stays when its word is removed from the saved list, as an exported
 mark does.
@@ -1722,7 +1729,7 @@ These are pages the browser visits, not JSON endpoints.
 | `401` | `{ "error": "signed_out" }` | No session, or it has ended. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |
-| `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 384 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |
+| `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |
 | `404` | `{ "error": "not_found" }` | `PUT /api/saved/<word>` for a word with no entry. `POST /api/lists/<id>/words` for a list the account does not have. `GET /api/review/deck/<deck>` for a deck that does not exist. |
 | `409` | `{ "error": "full" }` | `PUT /api/saved/<word>` when 5,000 words are already saved. `PUT /api/lists/<id>` for a new list when the account already has 50. |
 | `409` | `{ "error": "name_taken" }` | `PUT /api/lists/<id>` when another of the account's lists has that name. |

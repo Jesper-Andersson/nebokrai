@@ -5,7 +5,7 @@
        [cover]  Ду́же висо́кий чолові́к
                 Level 2 · 11 pages · 74 words · you know 81%
        Cornelius Gulere, illustrated by …, read by Oksana Duchak · Storybooks Canada, CC BY 3.0
-       [▶ Page 3 of 11 · Read by Oksana Duchak ─────── 1×  |  English ○]
+       [▶ Page 3 of 11 · Read by Oksana Duchak ─ 1×  |  Listen first ○  English ○]
        Underlined words are ones you have not learnt yet. Tap any word for its meaning.
        ▶ Його моти́ка була́ закоротка.
        ▶ Две́рі його до́му були́ занизькі.
@@ -22,16 +22,26 @@
      more and none of the entries it may be is known (stateOf): before that,
      every word would be.
 
+     With "Listen first" on, a page's text is hidden until its recording has
+     played to the end, or the reader asks for it. It is off to begin with: in
+     a study of 69 students, those who only listened to stories followed harder
+     and faster ones in the end than those who only read
+     (https://eld.bl.uk/catalog/100094507418_0x000001), but which should come
+     first, the sound or the text, is not settled: with films shown twice,
+     having the captions the first time taught the sound of new words better
+     (https://core.ac.uk/download/84321197.pdf).
+
      A story counts on the learning path once the reader says it is read, with
      the button at its end (the owner's pick, 2026-12-21). Not by scrolling:
      the shortest stories end on the first screen. -->
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { coverOf } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -113,6 +123,21 @@
 	let speed = $state(1);
 	let header = $state(0);
 
+	/** The text of each page waits until the page has been heard. */
+	let listenFirst = $state(false);
+	/** The pages whose text shows, by their place, since that was turned on. */
+	let opened = $state.raw<ReadonlySet<number>>(new Set());
+	const isHidden = (index: number) => hasAudio && listenFirst && !opened.has(index);
+	const open = (index: number) => (opened = new Set([...opened, index]));
+
+	/** Asked for before it was heard. The button goes, so the text it showed takes the focus. */
+	async function showText(event: MouseEvent, index: number) {
+		const text = (event.currentTarget as HTMLElement).closest('.text');
+		open(index);
+		await tick();
+		text?.querySelector<HTMLElement>('.uk')?.focus({ preventScroll: true });
+	}
+
 	function load(index: number) {
 		if (!audio) return;
 		current = index;
@@ -172,6 +197,7 @@
 						progress = (current + done) / pages.length;
 					});
 					audio.addEventListener('ended', () => {
+						open(current);
 						if (current + 1 < pages.length) void play(current + 1);
 						else {
 							current = 0;
@@ -209,7 +235,7 @@
 		{/if}
 		<div>
 			<h1 class="ui-title" lang="uk"><Stressed text={text.title} /></h1>
-			{#if english}<p class="english-title">{text.title_en}</p>{/if}
+			{#if english}<p class="english-title" lang="en">{text.title_en}</p>{/if}
 			<p class="facts">
 				{[
 					text.level ? m.read.level(text.level) : null,
@@ -240,13 +266,23 @@
 			<button type="button" class="speed" onclick={nextSpeed} title={m.read.speed} aria-label={m.read.speed}>{speed}×</button>
 			<span class="divider" aria-hidden="true"></span>
 		{/if}
-		<label class="switch">
-			<input type="checkbox" bind:checked={english} />
-			<span class="knob" aria-hidden="true"></span>
-			{m.read.english}
-		</label>
+		<div class="switches">
+			{#if hasAudio}
+				<label class="switch">
+					<!-- Turned on again, it hides every page again -->
+					<input type="checkbox" bind:checked={listenFirst} onchange={() => (opened = new Set())} />
+					<span class="knob" aria-hidden="true"></span>
+					{m.read.listenFirst}
+				</label>
+			{/if}
+			<label class="switch">
+				<input type="checkbox" bind:checked={english} />
+				<span class="knob" aria-hidden="true"></span>
+				{m.read.english}
+			</label>
+		</div>
 	</div>
-	<p class="key">{marking ? m.read.key : m.read.keyNew}</p>
+	<p class="key">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}</p>
 
 	<div class="pages">
 		{#each pages as page, i (page.page)}
@@ -262,16 +298,21 @@
 						<Icon name={playing && current === i ? 'stop' : 'play'} size={14} filled />
 					</button>
 				{/if}
-				<div class="text">
+				<div class="text" class:hidden={isHidden(i)}>
+					{#if isHidden(i)}
+						<button type="button" class="ui-btn show" aria-label={m.read.showPage(i + 1)} onclick={(event) => showText(event, i)}>
+							{m.read.showText}
+						</button>
+					{/if}
 					<!-- A speaker begins on a new line, as in a Ukrainian book: run together,
 					     "А ти хто? — Жабка. — Іди!" does not say who speaks -->
-					<p class="uk">
+					<p class="uk" tabindex="-1">
 						{#each page.sentences as sentence, n (sentence.n)}{#if n}{#if sentence.uk.startsWith('\n')}<br />{:else}{' '}{/if}{/if}<Sentence
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
 							/>{/each}
 					</p>
-					{#if english}<p class="en">{page.en}</p>{/if}
+					{#if english}<p class="en" lang="en">{page.en}</p>{/if}
 				</div>
 			</section>
 		{/each}
@@ -281,7 +322,7 @@
 		<p class="end">
 			{#if newWords.length}
 				<button type="button" class="ui-btn" onclick={addWords} disabled={adding}>
-					{m.read.addWords(newWords.length, title)}
+					<Mixed text={m.read.addWords(newWords.length, title)} />
 				</button>
 			{:else}
 				<span class="muted">{m.read.allSaved}</span>
@@ -451,11 +492,18 @@
 		background: var(--border);
 	}
 
+	/* Together, so that on a phone both go to a row of their own */
+	.switches {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--gap-inline) var(--gap-stack);
+		margin-left: auto;
+	}
+
 	.switch {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--gap-inline);
-		margin-left: auto;
 		font-size: var(--text-sm);
 		color: var(--ink-2);
 		cursor: pointer;
@@ -543,6 +591,31 @@
 
 	.story-page.playing .page-play {
 		color: var(--accent);
+	}
+
+	/* Not heard yet: the text keeps its room, so nothing moves when it comes,
+	   and cannot be read, pressed or reached with Tab */
+	.text.hidden {
+		position: relative;
+		display: grid;
+		align-items: center;
+		min-height: 2.75rem;
+		border-radius: var(--radius-sm);
+		background: var(--surface-2);
+	}
+
+	.text.hidden :is(.uk, .en) {
+		visibility: hidden;
+	}
+
+	.show {
+		position: absolute;
+		left: 0.5rem;
+	}
+
+	/* Focused by the page, not by the reader's Tab */
+	.uk:focus {
+		outline: none;
 	}
 
 	.uk {

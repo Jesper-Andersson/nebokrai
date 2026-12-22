@@ -264,7 +264,8 @@
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
 				licence are left out. Each story's page names its writer, illustrator, translator and reader and links
 				its source and licence. Nebokrai added the stress marks and split the pages into sentences. The other ten
-				are from «Баю-баю», a reader for small children compiled by О. Білоусенко (Oleksandr Lototsky) and
+				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
+				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
 				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English and

@@ -1028,7 +1028,9 @@ const en = {
 			firstLetter: 'Show the first letter',
 			chooseFour: 'Choose from four',
 			pick: 'Pick the word',
-			startsWith: (letter: string) => `It starts with ${letter}`
+			startsWith: (letter: string) => `It starts with ${letter}`,
+			/** Said by a screen reader where the sentence has the field. */
+			gap: 'gap'
 		},
 		/** Words heard on the cards (review/sound.ts). */
 		sound: {
@@ -1074,7 +1076,8 @@ const en = {
 			thanks: 'Thanks and sorry',
 			'yes-no': 'Yes, no and how are you',
 			meeting: 'Meeting people',
-			'out-and-about': 'Out and about, and wishes'
+			'out-and-about': 'Out and about, and wishes',
+			family: 'Family and loved ones'
 		} as Record<GroupId, string>,
 		lead: 'Listen to each one, wait a moment, then say it aloud. Practise them when you are ready.',
 		playAll: 'Play all',
@@ -1082,6 +1085,7 @@ const en = {
 		practise: (n: number) => `Practise these ${n}`,
 		/** Under the list, when a phrase of the group has no recording. */
 		voice: 'Phrases without a recording are read by your browser’s Ukrainian voice, if it has one.',
+		noVoice: 'Your browser has no Ukrainian voice, so phrases without a recording cannot be played here.',
 		groups: 'All the phrases',
 		/** Read after a group's name that has been practised, where others see a tick. */
 		practised: 'practised',
@@ -1091,11 +1095,13 @@ const en = {
 		words: 'Learn your first words',
 		/** In a round */
 		ask: 'What does this mean?',
+		/** In a later round, where the phrase is said from memory; the rest of that round's words are the dialogues' */
+		show: 'Show the phrase',
 		back: 'Back to the list',
 		score: (right: number, total: number) => `${right} of ${total} right the first time.`,
 		next: (group: string) => `Next: ${group}`,
 		/** Coming back to a group on a later day */
-		again: 'Time to practise these again. See what you remember before you listen.',
+		again: 'Time to practise these again. This time, say each one from memory.',
 		dueMark: 'practise again',
 		returns: (days: number) =>
 			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn and search pages.`,
@@ -1112,14 +1118,16 @@ const en = {
 			shop: 'At the shop',
 			directions: 'Asking the way',
 			meeting: 'Meeting someone',
-			doctor: 'At the doctor’s'
+			doctor: 'At the doctor’s',
+			grandma: 'Calling Grandma'
 		} as Record<DialogueId, string>,
 		scene: {
 			cafe: 'You order a coffee and something to go with it.',
 			shop: 'You buy apples, bread and milk.',
 			directions: 'You ask a passer-by how to get to the station.',
 			meeting: 'You get to know Marta, who is about your age.',
-			doctor: 'You have a sore throat and see a doctor.'
+			doctor: 'You have a sore throat and see a doctor.',
+			grandma: 'You ring your grandmother to ask how she is.'
 		} as Record<DialogueId, string>,
 		/** One thing worth knowing about the dialogue's Ukrainian, under it. */
 		tip: {
@@ -1127,10 +1135,11 @@ const en = {
 			shop: '«Будь ласка» does two jobs here: “please” when you ask for something, and “here you are” when you hand it over.',
 			directions: '«Хвилин десять» is “about ten minutes”. With the number first, «десять хвилин», it is simply “ten minutes”.',
 			meeting: 'Marta says «ти», as people of the same age often do. To an older person, a stranger or an official, say «ви». Put in your own name and country; after «з» the country is in the genitive: Канада, «з Канади».',
-			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.'
+			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.',
+			grandma: 'Speaking to someone usually changes the word: бабуся becomes «бабусю!», мама «мамо!» and тато «тату!». Most people say «ти» to their own grandmother, though some families say «ви». With your partner’s grandmother, start with «ви».'
 		} as Record<DialogueId, string>,
 		/** Who the learner talks with. */
-		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor' } as Record<DialogueId, string>,
+		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma' } as Record<DialogueId, string>,
 		you: 'You',
 		lead: 'Listen to a conversation, then say your own part from memory.',
 		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
@@ -1171,7 +1180,7 @@ const en = {
 		knowMoves: 'In many nouns the stress moves to another syllable in some forms: hand, hands.',
 		knowStays: 'In others it stays where it was: car, cars.',
 		knowMeaning: 'Now and then it is all that tells two words apart: a castle, a lock.',
-		kept: 'New words come from your flashcards first, then from the common ones. What you miss comes back first next time; that is remembered in this browser only.',
+		kept: 'New words come from your flashcards first, then from the common ones. What you miss comes back first next time.',
 		ask: 'Press the stressed vowel',
 		/** The name of a vowel's button, for a screen reader: "у, vowel 1 of 2" */
 		vowel: (letter: string, n: number, total: number) => `${letter}, vowel ${n} of ${total}`,
@@ -1836,6 +1845,12 @@ const en = {
 		/** Under the player. The first once the visitor has 20 cards, when the underlines begin. */
 		key: 'Underlined words are ones you have not learnt yet. Press any word for its meaning.',
 		keyNew: 'Press any word for its meaning.',
+		/** A switch by the player: the text waits until it has been heard. */
+		listenFirst: 'Listen first',
+		/** Under the player, in place of the two above, while that is on. */
+		keyListen: 'Press Play. The text of each page shows once you have heard it.',
+		showText: 'Show the text',
+		showPage: (n: number) => `Show the text of page ${n}`,
 		addWords: (n: number, title: string) =>
 			n === 1 ? `Add the new word to “${title}”` : `Add the ${n} new words to “${title}”`,
 		added: (n: number, title: string) =>
@@ -1908,7 +1923,7 @@ const en = {
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
-		dialogues: 'Five short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone and at the doctor’s. Listen, read, then say your own part.',
+		dialogues: 'Six short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone, at the doctor’s and calling Grandma. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
@@ -3030,7 +3045,8 @@ const uk: Messages = {
 			firstLetter: 'Показати першу літеру',
 			chooseFour: 'Вибрати з чотирьох',
 			pick: 'Виберіть слово',
-			startsWith: (letter) => `Починається на ${letter}`
+			startsWith: (letter) => `Починається на ${letter}`,
+			gap: 'пропуск'
 		},
 		sound: {
 			label: 'Звук',
@@ -3069,23 +3085,26 @@ const uk: Messages = {
 			thanks: 'Подяка й вибачення',
 			'yes-no': '«Так», «ні» та «як справи?»',
 			meeting: 'Знайомство',
-			'out-and-about': 'У місті та побажання'
+			'out-and-about': 'У місті та побажання',
+			family: 'Для рідних і коханих'
 		},
 		lead: 'Послухайте фразу, трохи зачекайте й повторіть її вголос. Коли будете готові, потренуйтеся.',
 		playAll: 'Прослухати всі',
 		stopAll: 'Зупинити',
 		practise: (n) => `Тренувати ${counted(n, 'фразу', 'фрази', 'фраз')}`,
 		voice: 'Фрази без запису читає український голос вашого браузера, якщо він є.',
+		noVoice: 'У вашому браузері немає українського голосу, тому фрази без запису прослухати тут не можна.',
 		groups: 'Усі фрази',
 		practised: 'потреновано',
 		onward: 'Готові йти далі?',
 		letters: 'Вивчити літери',
 		words: 'Вивчити перші слова',
 		ask: 'Що це означає?',
+		show: 'Показати фразу',
 		back: 'Назад до списку',
 		score: (right, total) => `З першого разу правильно: ${right} з ${total}.`,
 		next: (group) => `Далі: ${group}`,
-		again: 'Час потренувати ці фрази ще раз. Перш ніж слухати, перевірте, що ви пам’ятаєте.',
+		again: 'Час потренувати ці фрази ще раз. Цього разу скажіть кожну з пам’яті.',
 		dueMark: 'потренувати ще раз',
 		returns: (days) =>
 			`Потренуйте ці фрази знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання та на сторінці пошуку.`,
@@ -3100,23 +3119,26 @@ const uk: Messages = {
 			shop: 'У магазині',
 			directions: 'Як пройти?',
 			meeting: 'Знайомство',
-			doctor: 'У лікаря'
+			doctor: 'У лікаря',
+			grandma: 'Дзвінок до бабусі'
 		},
 		scene: {
 			cafe: 'Ви замовляєте каву й щось до неї.',
 			shop: 'Ви купуєте яблука, хліб і молоко.',
 			directions: 'Ви питаєте в перехожого, як дійти до вокзалу.',
 			meeting: 'Ви знайомитеся з Мартою. Вона приблизно вашого віку.',
-			doctor: 'У вас болить горло, і ви прийшли до лікаря.'
+			doctor: 'У вас болить горло, і ви прийшли до лікаря.',
+			grandma: 'Ви телефонуєте бабусі, щоб дізнатися, як вона.'
 		},
 		tip: {
 			cafe: '«Мені каву» — звичний спосіб щось замовити. Те, що ви просите, стоїть у знахідному відмінку: не «кава», а «каву».',
 			shop: '«Будь ласка» тут має два значення: так кажуть, коли просять і коли щось подають.',
 			directions: '«Хвилин десять» означає «приблизно десять хвилин». Якщо число стоїть першим, «десять хвилин», то це просто десять хвилин.',
 			meeting: 'Марта каже «ти», як часто роблять ровесники. До старших, незнайомих і в офіційних розмовах звертайтеся на «ви». Підставте своє ім’я та країну; після «з» вона стоїть у родовому відмінку: Канада, «з Канади».',
-			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.'
+			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.',
+			grandma: 'Коли ми до когось звертаємося, слово стоїть у кличному відмінку: бабуся — «бабусю!», мама — «мамо!», тато — «тату!». До своєї бабусі здебільшого звертаються на «ти», хоча в деяких родинах — на «ви». З бабусею коханої людини починайте з «ви».'
 		},
-		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар' },
+		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар', grandma: 'Бабуся' },
 		you: 'Ви',
 		lead: 'Послухайте розмову, а тоді скажіть свої репліки з пам’яті.',
 		unchecked: 'Ці діалоги написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.',
@@ -3154,7 +3176,7 @@ const uk: Messages = {
 		knowMoves: 'Багато іменників мають рухомий наголос: у деяких формах він переходить на інший склад.',
 		knowStays: 'В інших він лишається на місці.',
 		knowMeaning: 'Іноді два слова різняться лише наголосом: за́мок стоїть на горі, а замо́к висить на дверях.',
-		kept: 'Нові слова спершу беруться з ваших карток, потім із найуживаніших. Те, у чому ви помилилися, наступного разу буде на початку; ваші відповіді зберігаються лише в цьому браузері.',
+		kept: 'Спершу нові слова беруться з ваших карток, а потім — зі списку найуживаніших. Те, у чому ви помилилися, наступного разу буде на початку.',
 		ask: 'Натисніть наголошену голосну',
 		vowel: (letter, n, total) => `${letter}, голосна ${n} з ${total}`,
 		formOf: { plural: 'множина слова', accusative: 'знахідний відмінок слова' },
@@ -3711,6 +3733,10 @@ const uk: Messages = {
 		speed: 'Швидкість читання',
 		key: 'Підкреслені слова ви ще не вивчили. Натисніть на будь-яке слово, щоб побачити його значення.',
 		keyNew: 'Натисніть на будь-яке слово, щоб побачити його значення.',
+		listenFirst: 'Спершу послухати',
+		keyListen: 'Натисніть «Слухати»: текст кожної сторінки з’явиться, щойно ви її прослухаєте.',
+		showText: 'Показати текст',
+		showPage: (n) => `Показати текст сторінки ${n}`,
 		addWords: (n, title) =>
 			n === 1 ? `Додати нове слово до списку «${title}»` : `Додати ${counted(n, 'нове слово', 'нові слова', 'нових слів')} до списку «${title}»`,
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
@@ -3768,7 +3794,7 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
-		dialogues: 'П’ять коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство та в лікаря. Слухайте, читайте й кажіть свої репліки.',
+		dialogues: 'Шість коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство, у лікаря та дзвінок до бабусі. Слухайте, читайте й кажіть свої репліки.',
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',

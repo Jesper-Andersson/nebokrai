@@ -1,4 +1,4 @@
-// Everyday dialogues (/dialogues): five short conversations to hear, read and
+// Everyday dialogues (/dialogues): six short conversations to hear, read and
 // then take part in. They follow the first phrases (phrases.ts) and use many
 // of them where they are said.
 //
@@ -23,7 +23,7 @@
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import { returning, type Progress } from './returns.ts';
 
-export const DIALOGUE_IDS = ['cafe', 'shop', 'directions', 'meeting', 'doctor'] as const;
+export const DIALOGUE_IDS = ['cafe', 'shop', 'directions', 'meeting', 'doctor', 'grandma'] as const;
 export type DialogueId = (typeof DIALOGUE_IDS)[number];
 
 export interface Line {
@@ -101,6 +101,21 @@ export const DIALOGUES: Readonly<Record<DialogueId, readonly Line[]>> = {
 		Я ви́пишу вам реце́пт. Прийма́йте лі́ки дві́чі на день. = I’ll write you a prescription. Take the medicine twice a day.
 		> Дя́кую. А де тут апте́ка? = Thank you. And where is the pharmacy here?
 		На пе́ршому по́версі. Оду́жуйте! = On the ground floor. Get well soon!
+	`),
+	grandma: dialogue(`
+		Алло́! = Hello!
+		> Приві́т, бабу́сю! Це я. Як ти? = Hi, Grandma! It’s me. How are you?
+		Ой, приві́т, со́нечко! У ме́не все до́бре. А ти як? = Oh, hello, sweetheart! I’m fine. And how are you?
+		> Теж до́бре. Я суму́ю за тобо́ю. = I’m fine too. I miss you.
+		І я за тобо́ю. Коли́ ти приї́деш? = I miss you too. When are you coming?
+		> На Різдво́. А як діду́сь? = At Christmas. And how is Grandpa?
+		До́бре, передає́ тобі́ приві́т. = He’s well, he says hello.
+		> Обійми́ його́ від ме́не. = Give him a hug from me.
+		Обов’язко́во! А ти там до́бре їси́? = I certainly will! And are you eating well there?
+		> Так, бабу́сю, не хвилю́йся. = Yes, Grandma, don’t worry.
+		До́бре. Бережи́ себе́, со́нечко. = Good. Take care, sweetheart.
+		> І ти бережи́ себе́. Я тебе́ люблю́! = You take care too. I love you!
+		І я тебе́! Цілу́ю! = I love you too! Kisses!
 	`)
 };
 
@@ -111,9 +126,8 @@ export const dialoguePath = (id: DialogueId): string => `/dialogues/${id}`;
 /** The dialogue after this one in the list, or null after the last. */
 export const nextDialogue = (id: DialogueId): DialogueId | null => DIALOGUE_IDS[DIALOGUE_IDS.indexOf(id) + 1] ?? null;
 
-// --- Which have been practised, and when each comes back: kept in this browser ---
+// --- Which have been practised, and when each comes back (review/progress.ts keeps it) ---
 
-export const DIALOGUES_KEY = 'dialogues';
 export type DialogueProgress = Progress<DialogueId>;
 
 /** As the first phrases do (returns.ts). */

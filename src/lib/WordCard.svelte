@@ -14,6 +14,7 @@
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
 	import type { Suggestion } from '#lib/search/suggest.ts';
+	import { headwordLatin } from '#lib/latin.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { mergeProps } from 'bits-ui';
 	import AddWord from './AddWord.svelte';
@@ -22,6 +23,7 @@
 	import Grammar from './Grammar.svelte';
 	import Headword from './Headword.svelte';
 	import Icon from './Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { speak } from '#lib/speak.ts';
 	import SaveButton from './SaveButton.svelte';
@@ -46,9 +48,10 @@
 		/** Blur each meaning until pressed, with "Hide translations" on: a word
 		    the learner did not ask for can be guessed before it is read */
 		hideMeanings?: boolean;
-		/** The word in Latin letters and the phonetic alphabet, shown as the
+		/** Its phonetic spelling; given, the card has a line for it and for the Latin
+		    letters, each shown as the
 		    settings ask (the word of the day); a search result leaves them to the word's page */
-		pron?: { roman: string | null; ipa: string | null };
+		pron?: { ipa: string | null };
 	} = $props();
 
 	const settings = useSettings();
@@ -84,7 +87,7 @@
 	// A Russian word or surzhyk with no Ukrainian word to offer: the stub, its word greyed
 	let distorted = $derived(vesumOnly && 'kind' in entry && entry.kind === 'distorted');
 
-	let roman = $derived(settings.roman === 'on' ? pron?.roman : null);
+	let roman = $derived(settings.roman === 'on' && pron ? headwordLatin(entry.headword) : null);
 	let ipa = $derived(settings.ipa === 'on' ? pron?.ipa : null);
 
 	// dated, archaic or obsolete; only a search result says
@@ -149,7 +152,7 @@
 			     to a line -->
 			<ol class="ui-senses">
 				{#each shown as gloss, i (i)}
-					<li lang="en">{#if rude?.[i]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[i]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+					<li lang="en">{#if rude?.[i]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[i]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}<Mixed text={gloss} lang="en" />{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}

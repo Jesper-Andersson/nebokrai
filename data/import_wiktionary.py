@@ -236,6 +236,7 @@ def loose_latin(text):
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = re.sub(r"[^a-z]", "", text)
     for old, new in (
+        ("zgh", "z"),  # згода as the site shows it, zghoda; its key comes from "zhoda"
         ("shch", "sc"), ("sch", "sc"), ("šč", "sc"),
         ("kh", "h"), ("ch", "c"), ("zh", "z"), ("sh", "s"), ("ts", "c"),
         ("x", "h"), ("g", "h"), ("w", "v"), ("j", "i"), ("y", "i"),
@@ -365,6 +366,59 @@ def is_word_like(entry):
 # stand between the two: "постели́ти pf (postelýty)".
 GLOSS_ROMAN = re.compile(r"(?<=[Ѐ-ӿ́])((?: (?:m|f|n|pl|pf|impf))?) "
                          r"\([A-Za-zÀ-ſʹʺ' -]+(\)|, )")
+
+
+# Ukrainian in Latin letters as the site shows it, one spelling everywhere:
+# src/lib/latin.ts has the same function and says why. Not for search keys,
+# which are made with national_translit.
+BEGINNER = {
+    "а": "a", "б": "b", "в": "v", "г": "h", "ґ": "g", "д": "d", "е": "e", "є": "ye", "ж": "zh", "з": "z", "и": "y",
+    "і": "i", "ї": "yi", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s",
+    "т": "t", "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch", "ю": "yu", "я": "ya",
+    "ь": "’",
+}
+
+
+def beginner_latin(text):
+    """дя́кую -> dyákuyu, день -> den’, Ки́їв -> Kýyiv."""
+    text = unicodedata.normalize("NFC", text)
+    text = re.sub(r"(?<=[Ѐ-ӿ])(\u0301?)['‘’ʼ`´](?=[Ѐ-ӿ])", r"\1", text)
+    out = []
+    for i, ch in enumerate(text):
+        before, after = text[i - 1:i], text[i + 1:i + 2]
+        spelt = "gh" if ch in "гГ" and before in ("з", "З") else BEGINNER.get(ch.lower())
+        if spelt is None:
+            out.append(ch)
+        elif not ch.isupper():
+            out.append(spelt)
+        elif before.isupper() or after.isupper():
+            out.append(spelt.upper())
+        else:
+            out.append(spelt[0].upper() + spelt[1:])
+    return unicodedata.normalize("NFC", "".join(out))
+
+
+# "Kyiv: Ки́їв (Kýjiv, “…”)": a Ukrainian word inside a meaning, and Wiktionary's
+# scholarly spelling of it.
+QUOTED_ROMAN = re.compile(r"(-?[Ѐ-ӿ][Ѐ-ӿ\u0301'’ʼ -]*) \((-?[A-Za-zÀ-ſʹʺ][A-Za-zÀ-ſʹʺ\u0301' ’-]*)(?=[),])")
+
+
+def respell_quoted(gloss):
+    """Ки́їв (Kýjiv) -> Ки́їв (Kýyiv), the spelling the word's own page shows.
+
+    Only what is that word in Latin letters is touched: in "дя́кувати (dative)"
+    the brackets hold grammar.
+    """
+    def one(m):
+        said = loose_latin(m.group(2))
+        words = m.group(1).split(" ")
+        # The brackets may spell only the last of the Ukrainian words before them
+        for start in range(len(words)):
+            named = " ".join(words[start:])
+            if said and loose_latin(national_translit(named)) == said:
+                return f"{m.group(1)} ({beginner_latin(named)}"
+        return m.group(0)
+    return QUOTED_ROMAN.sub(one, gloss)
 
 
 def without_roman(gloss):
@@ -2544,6 +2598,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
                 for row in related_words({"related": (s.get("form_of") or []) + (s.get("alt_of") or [])}, n):
                     related.append(row)
                     kept_links.append((eid, row[3]))
+            gloss = respell_quoted(gloss)
             examples = [{"text": x.get("text"), "english": x.get("english") or x.get("translation")}
                         for x in s.get("examples") or [] if x.get("text")]
             had_example |= bool(examples)

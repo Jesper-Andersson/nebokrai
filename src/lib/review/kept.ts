@@ -11,6 +11,7 @@
 // sign out, as their cards do (dropKept). Everything here may fail, in a
 // browser that blocks storage or has none left, and then the flashcards need
 // a connection as before.
+import { glossAt } from '../meaning.ts';
 import type { WordCard } from '../search/word.ts';
 import { minorWord, type Related } from './cards.ts';
 import { DAY, REVIEW, type ReviewCard } from './fsrs.ts';
@@ -90,13 +91,20 @@ export async function keptCards(): Promise<Map<string, WordCard>> {
  * Keep what these words' cards show, and nothing kept before that is not
  * among them. Only the words not kept yet are fetched, or all of them once a
  * week. `ask` fetches cards, and may answer with fewer than it was asked.
+ * `meaningOf` says which meaning a word is saved with: a card kept with
+ * another is asked for anew.
  */
 export async function keepCards(
-	words: readonly string[], ask: (words: string[]) => Promise<WordCard[]>, now = Date.now()
+	words: readonly string[], ask: (words: string[]) => Promise<WordCard[]>, now = Date.now(),
+	meaningOf: (word: string) => string | undefined = () => undefined
 ): Promise<void> {
 	const kept = await readKept<KeptCards>('cards');
 	const stale = !kept || !Array.isArray(kept.cards) || !(now - kept.at < FRESH_FOR);
-	const have = new Map(stale ? [] : kept.cards.map((card) => [card.word, card] as const));
+	const shows = (card: WordCard) => {
+		const meaning = meaningOf(card.word);
+		return !meaning || glossAt(meaning, card, card.glosses) === 0;
+	};
+	const have = new Map(stale ? [] : kept.cards.filter(shows).map((card) => [card.word, card] as const));
 	const missing = words.filter((word) => !have.has(word));
 	const found = new Map(missing.length ? (await ask(missing)).map((card) => [card.word, card] as const) : []);
 	const cards = words.flatMap((word) => have.get(word) ?? found.get(word) ?? []);

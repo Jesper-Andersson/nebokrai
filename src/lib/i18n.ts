@@ -86,6 +86,8 @@ const en = {
 		savedTo: 'Saved to',
 		removed: 'Removed from saved',
 		/** The account refused the change, and it was undone. */
+		/** A saved word now stands for another of its meanings. The word follows in bold. */
+		meaningChanged: 'The flashcard now shows this meaning:',
 		notSaved: 'Couldn’t save. Try again later.',
 		notRemoved: 'Couldn’t remove. Try again later.',
 		/** The login ran out while the page was open. The word follows in bold; the change is made once they log in. */
@@ -560,10 +562,17 @@ const en = {
 		count: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
 		reportMissing: 'Tell us this word is missing'
 	},
+	/** A saved word with several meanings (MeaningPicker.svelte). */
+	meaning: {
+		change: 'Change meaning',
+		which: 'Which meaning to learn'
+	},
 	card: {
 		play: 'Play pronunciation',
 		save: 'Save word',
 		unsave: 'Remove from saved',
+		/** The bookmark of за́мок, a castle, when замо́к, a lock, is saved: the two share one flashcard */
+		useMeaning: 'Show this meaning on the flashcard',
 		share: 'Share this word',
 		details: 'Details',
 		genitive: 'gen.',
@@ -2485,6 +2494,7 @@ const uk: Messages = {
 		saved: 'Збережено',
 		savedTo: 'Збережено до:',
 		removed: 'Прибрано зі збереженого',
+		meaningChanged: 'Тепер на картці це значення:',
 		notSaved: 'Не вдалося зберегти. Спробуйте пізніше.',
 		notRemoved: 'Не вдалося прибрати. Спробуйте пізніше.',
 		loginToSave: 'Строк дії входу закінчився. Увійдіть, щоб зберегти слово',
@@ -2886,10 +2896,15 @@ const uk: Messages = {
 		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},
+	meaning: {
+		change: 'Змінити значення',
+		which: 'Яке значення вивчати'
+	},
 	card: {
 		play: 'Прослухати вимову',
 		save: 'Зберегти слово',
 		unsave: 'Прибрати зі збереженого',
+		useMeaning: 'Показувати на картці це значення',
 		share: 'Поділитися словом',
 		details: 'Докладніше',
 		genitive: 'р. в.',

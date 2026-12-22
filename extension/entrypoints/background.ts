@@ -79,7 +79,7 @@ async function saved(word: string): Promise<SavedReply> {
 }
 
 async function save(request: SaveRequest): Promise<SaveReply> {
-	const { word, lists = [] } = request;
+	const { word, lists = [], meaning } = request;
 	try {
 		const response = await fetch(`${SITE}/api/saved/${encodeURIComponent(word)}`, {
 			method: request.type === 'save' ? 'PUT' : 'DELETE',
@@ -88,7 +88,7 @@ async function save(request: SaveRequest): Promise<SaveReply> {
 			// write with no content type for a form post, and answers one from
 			// an extension's origin with 403 before the site's own check sees it.
 			headers: { 'content-type': 'application/json' },
-			...(request.type === 'save' ? { body: JSON.stringify({ lists }) } : {})
+			...(request.type === 'save' ? { body: JSON.stringify({ lists, meaning }) } : {})
 		});
 		if (response.status === 401) {
 			account = undefined;

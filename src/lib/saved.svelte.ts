@@ -24,6 +24,7 @@ import { getContext, setContext } from 'svelte';
 import {
 	cleanListName, nameTaken, newListId, parseLists, pruneLists, renamed, withList, withWords, withoutList, withoutWords
 } from './lists.ts';
+import { parseMeaning } from './meaning.ts';
 import { dropChange, keepChange, markChange, mayOutlive, settles, waitingFor, type Change } from './unsent.ts';
 import { MAX_LISTS, MAX_LIST_NAME, MAX_SAVED, type ExportedMarks, type SavedWord, type WordList } from './saved.ts';
 
@@ -125,7 +126,7 @@ export class SavedWords {
 	/** The account's last answer was that nobody is logged in: the login has run out since the page was opened. */
 	expired = $state(false);
 
-	#words = $derived(new Set(this.items.map((i) => i.word)));
+	#words = $derived(new Map(this.items.map((i) => [i.word, i])));
 	#exported = $state.raw(new Map<string, number>());
 	#listsByWord = $derived.by(() => {
 		const byWord = new Map<string, WordList[]>();
@@ -161,6 +162,19 @@ export class SavedWords {
 
 	has(word: string): boolean {
 		return this.#words.has(word);
+	}
+
+	/** Which meaning the word was saved with (meaning.ts); undefined when nothing says. */
+	meaningOf(word: string): string | undefined {
+		return parseMeaning(this.#words.get(word)?.meaning);
+	}
+
+	/** The meanings these words were saved with, as the server is asked with them: `{ "ніж": "noun|ніж|knife" }`. */
+	meaningsOf(words: readonly string[]): Record<string, string> {
+		return Object.fromEntries(words.flatMap((word) => {
+			const meaning = this.meaningOf(word);
+			return meaning ? [[word, meaning] as const] : [];
+		}));
 	}
 
 	/** The lists this word is in, oldest first. */
@@ -390,19 +404,40 @@ export class SavedWords {
 	}
 
 	/**
-	 * Save the word, and put it in these lists: what Undo gives back to a word
-	 * that was removed. False if the account refused it and it was undone.
+	 * Save the word with the meaning it was seen with (meaning.ts), and put it
+	 * in these lists: what Undo gives back to a word that was removed. False if
+	 * the account refused it and it was undone.
 	 */
-	async save(word: string, listIds: string[] = []): Promise<boolean> {
+	async save(word: string, listIds: string[] = [], meaning?: string): Promise<boolean> {
 		if (this.has(word) || this.items.length >= MAX_SAVED) return true;
-		const item = { word, saved_at: Date.now() };
+		const item: SavedWord = { word, saved_at: Date.now(), ...(meaning ? { meaning } : {}) };
 		this.#set([item, ...this.items]);
 		const ids = listIds.filter((id) => this.lists.some((l) => l.id === id));
 		if (ids.length) this.#setLists(ids.reduce((lists, id) => withWords(lists, id, [word]), this.lists));
-		if (await this.#sendWord(word, item, 'PUT', ids.length ? { lists: ids } : undefined)) return true;
+		const body = { ...(ids.length ? { lists: ids } : {}), ...(meaning ? { meaning } : {}) };
+		if (await this.#sendWord(word, item, 'PUT', Object.keys(body).length ? body : undefined)) return true;
 		// Undo only this word: other words may have changed in the meantime.
 		this.#set(this.items.filter((i) => i.word !== word));
 		this.#setLists(withoutWords(this.lists, null, [word]));
+		return false;
+	}
+
+	/**
+	 * Have a saved word stand for another of its meanings. It keeps its date,
+	 * its lists and its card's schedule: a meaning not known yet is answered
+	 * "Again" and comes back soon by itself. False if the account refused it
+	 * and it was undone.
+	 */
+	async setMeaning(word: string, meaning: string): Promise<boolean> {
+		const before = this.#words.get(word);
+		if (!before || before.meaning === meaning) return true;
+		const item = { ...before, meaning };
+		const put = (to: SavedWord) => this.#set(this.items.map((i) => (i.word === word ? to : i)));
+		put(item);
+		// The lists go along: this change takes the place of one to the same word still waiting (unsent.ts)
+		const lists = this.listsOf(word).map((l) => l.id);
+		if (await this.#sendWord(word, item, 'PUT', { meaning, ...(lists.length ? { lists } : {}) })) return true;
+		if (this.meaningOf(word) === meaning) put(before);
 		return false;
 	}
 
@@ -561,14 +596,18 @@ export class SavedWords {
 	 * Save many words at once, in this order, and put them all in a list named
 	 * `listName` (made if there is none by that name). The import page's last
 	 * step. Signed in, it is one POST /api/saved/merge, which skips words
-	 * beyond the limit and folds the list into one of the same name. Returns
+	 * beyond the limit and folds the list into one of the same name. `meanings`
+	 * says which meaning a word is saved with, where that is not its commonest
+	 * (chosen-meanings.ts); a word that was saved before keeps its own. Returns
 	 * how many words were newly saved, or null if the account refused.
 	 */
-	async importWords(words: string[], listName: string): Promise<number | null> {
+	async importWords(words: string[], listName: string, meanings: Readonly<Record<string, string>> = {}): Promise<number | null> {
 		const now = Date.now();
 		const fresh = words.filter((w) => !this.has(w)).slice(0, Math.max(0, MAX_SAVED - this.items.length));
 		// A moment apart, so the Saved page, newest first, shows them in the file's order
-		const items = fresh.map((word, i) => ({ word, saved_at: now - i }));
+		const items = fresh.map((word, i): SavedWord => ({
+			word, saved_at: now - i, ...(Object.hasOwn(meanings, word) ? { meaning: meanings[word] } : {})
+		}));
 		const saved = new Set([...this.items.map((i) => i.word), ...fresh]);
 		const name = cleanListName([...listName].slice(0, MAX_LIST_NAME).join(''));
 		const existing = name ? this.lists.find((l) => nameTaken([l], name)) : undefined;

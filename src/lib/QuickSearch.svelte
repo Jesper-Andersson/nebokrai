@@ -7,9 +7,10 @@
 	import { onMount } from 'svelte';
 	import { Command, Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
+	import type { AlikeNote } from '#lib/alike/notes.ts';
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
-	import { messagesFor, tagLabel } from '#lib/i18n.ts';
+	import { alikeSaid, messagesFor, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { shownMeanings } from '#lib/search/meanings.ts';
@@ -40,7 +41,7 @@
 	let lastAttempt = 0;
 	// What misspelled English is taken to mean stands in for results where there are none
 	let rows = $derived(found ? (found.results.length ? found.results : found.corrected?.results ?? []) : []);
-	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) > 0);
+	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) + (found.alike ? 1 : 0) > 0);
 	// The highlighted row. Set to the first answer when answers arrive, so
 	// Enter opens the best match without an arrow key first.
 	let selected = $state('');
@@ -67,7 +68,7 @@
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
 				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
-				selected = first ? key(first) : answer.sentences ? 'sentences' : '';
+				selected = first ? key(first) : answer.alike ? 'alike' : answer.sentences ? 'sentences' : '';
 			} catch {
 				if (!controller.signal.aborted) {
 					failed = true;
@@ -194,6 +195,14 @@
 	</Command.Group>
 {/snippet}
 
+<!-- The word typed is Russian or Polish, and looks like a Ukrainian one (alike/notes.ts): opens the word to say -->
+{#snippet alike(note: AlikeNote)}
+	<Command.Item class="ui-quick-item" value="alike" onSelect={() => go({ word: plainWord(note.say) })}>
+		<Headword text={note.say} size="sm" />
+		<span class="ui-quick-gloss">{m.alike.inLang[note.lang]} <span lang={note.lang}>{note.word}</span> {note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">“{note.means}”</span></span>
+	</Command.Item>
+{/snippet}
+
 <Dialog.Root bind:open={quick.open}>
 	<Dialog.Portal>
 		<Dialog.Overlay class="ui-overlay" />
@@ -242,6 +251,7 @@
 							? [
 									found.corrected?.results.length && m.home.showingFor(found.query.trim(), found.corrected.query),
 									rows.length + found.suggestions.length > 0 && m.home.count(rows.length + found.suggestions.length),
+									found.alike && alikeSaid(m, found.alike),
 									found.sentences && m.home.sentences,
 									...(found.sentences ?? []).map((s) => s.en)
 								].filter(Boolean).join(' ')
@@ -274,11 +284,13 @@
 									</Command.GroupItems>
 								</Command.Group>
 							{:else}
-								{#each rows as entry (key(entry))}
+								{#each rows as entry, i (key(entry))}
 									{@const typed = answers(entry)}
 									{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
+									{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
 								{/each}
 							{/if}
+							{#if found.alike && (!rows.length || found.corrected?.results.length)}{@render alike(found.alike)}{/if}
 							{#if found.sentences}
 								<!-- A sentence has no page of its own: any of them opens the search page with them all -->
 								<Command.Group>

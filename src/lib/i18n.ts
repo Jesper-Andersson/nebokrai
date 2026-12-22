@@ -384,7 +384,7 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', phrases: 'First phrases', dialogues: 'Dialogues',
+				cards: 'Flashcards', common: 'Common words', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
 				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', own: 'Your own text'
 			},
 			note: {
@@ -1228,6 +1228,23 @@ const en = {
 		/** At the end of a round: to the page's start */
 		back: 'Finish'
 	},
+	/** The look-alikes (/look-alikes, alike/words.ts), and the line about one in a search and on a word's page. */
+	alike: {
+		lead: 'If you know Russian or Polish, much of Ukrainian is familiar. These words are the ones that mislead: they look like a word you know and mean something else.',
+		know: 'I know',
+		lang: { ru: 'Russian', pl: 'Polish' },
+		all: (n: number) => `All ${n} words`,
+		ask: 'What does the marked word mean?',
+		/** "In Russian, город means “city”. In Ukrainian that is мі́сто." */
+		inLang: { ru: 'In Russian,', pl: 'In Polish,' },
+		means: 'means',
+		/** Where it has the Ukrainian meaning too: мир is peace and the world */
+		alsoMeans: 'also means',
+		say: 'In Ukrainian that is',
+		more: 'More look-alike words',
+		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.',
+		unchecked: 'The meanings were checked in Wiktionary. The sentences were written and checked by AI, not yet by a native speaker.'
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear it.',
@@ -1847,7 +1864,8 @@ const en = {
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
-		'read/your-text': 'Read your own text'
+		'read/your-text': 'Read your own text',
+		'look-alikes': 'Look-alike words'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
@@ -1969,7 +1987,7 @@ const en = {
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues',
-			stress: 'Ukrainian word stress practice', points: 'Ukrainian grammar explained',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
 			ownText: 'Read your own Ukrainian text', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
@@ -2018,6 +2036,7 @@ const en = {
 		/** A later group of the phrases, with its first few */
 		phraseGroup: (phrases: string) =>
 			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
+		alike: 'Ukrainian words that look like Russian or Polish ones but mean something else: неділя is Sunday, not a week. A list and a short practice in sentences.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
@@ -2569,7 +2588,7 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
+				cards: 'Картки', common: 'Найуживаніші слова', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
 				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', own: 'Ваш текст'
 			},
 			note: {
@@ -3304,6 +3323,20 @@ const uk: Messages = {
 		keys: (vowels) => `Клавіші 1–${vowels} обирають голосну; Enter веде далі.`,
 		back: 'Завершити'
 	},
+	alike: {
+		lead: 'Якщо ви знаєте російську чи польську, багато українських слів вам уже знайомі. А ці можуть збити з пантелику: вони схожі на відомі вам слова, але означають інше.',
+		know: 'Я знаю',
+		lang: { ru: 'російську', pl: 'польську' },
+		all: (n) => `Усі слова: ${n}`,
+		ask: 'Що означає виділене слово?',
+		inLang: { ru: 'Російською', pl: 'Польською' },
+		means: 'означає',
+		alsoMeans: 'означає також',
+		say: 'Українською це',
+		more: 'Інші оманливо схожі слова',
+		saveHint: 'Збережіть слово закладкою, і картки нагадають вам його.',
+		unchecked: 'Значення перевірено за Вікісловником. Речення написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.'
+	},
 	alphabet: {
 		lead: 'Навчіться читати 33 літери, по кілька за раз. Натисніть літеру, щоб почути її.',
 		onward: 'Уже знаєте літери?',
@@ -3830,7 +3863,8 @@ const uk: Messages = {
 		dialogues: 'Діалоги на щодень', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
-		'read/your-text': 'Читайте свій текст'
+		'read/your-text': 'Читайте свій текст',
+		'look-alikes': 'Оманливо схожі слова'
 	},
 	ownText: {
 		title: 'Читайте свій текст',
@@ -3917,7 +3951,7 @@ const uk: Messages = {
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
 			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень',
-			stress: 'Вправи на наголос в українських словах', points: 'Пояснення української граматики',
+			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
 			ownText: 'Читайте свій український текст', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
@@ -3957,6 +3991,7 @@ const uk: Messages = {
 		phraseGroup: (phrases) =>
 			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
+		alike: 'Українські слова, схожі на російські чи польські, але з іншим значенням: неділя — це Sunday, а не week. Список і коротка вправа з реченнями.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
@@ -4228,4 +4263,9 @@ export function formName(m: Messages, lang: Lang, name: string | null, extra: st
 	const rest = extra.map((tag) => tagLabel(m, lang, tag)).join(', ');
 	if (!name) return rest;
 	return rest ? `${name} (${rest})` : name;
+}
+
+/** The line about a look-alike as a screen reader is told it: In Russian, город means “city”. In Ukrainian that is місто. */
+export function alikeSaid(m: Messages, note: { lang: 'ru' | 'pl'; word: string; means: string; say: string; also: boolean }): string {
+	return `${m.alike.inLang[note.lang]} ${note.word} ${note.also ? m.alike.alsoMeans : m.alike.means} “${note.means}”. ${m.alike.say} ${note.say}.`;
 }

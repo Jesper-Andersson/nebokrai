@@ -349,6 +349,14 @@ page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
 Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
 example sentences (`sentences.ts`); `where is the toilet` → Де туале́т?
 
+### Russian and Polish look-alikes
+
+`alike` is there when the word typed is a Russian or Polish one that looks like
+a Ukrainian word with another meaning: `{ "lang", "word", "means", "say",
+"also" }`. `город` → `ru`, "city", say мі́сто; `sklep` → `pl`, "shop", say
+магази́н. `also` is `true` when the word has the Ukrainian meaning too. The
+words are in `src/lib/alike/words.ts`.
+
 ### Nothing found
 
 `200` with `"results": []` and `"suggestions": []`. An empty or missing `q`

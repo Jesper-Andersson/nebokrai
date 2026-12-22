@@ -1,0 +1,13 @@
+{
+	"time": "17:00",
+	"kind": "new",
+	"title": {
+		"en": "Avoid words that mislead if you know Russian or Polish",
+		"uk": "Не плутайте українські слова з російськими чи польськими"
+	},
+	"body": {
+		"en": "Over 50 Ukrainian words that look familiar and mean something else, with a short practice. Searching for город or sklep now says what to use in Ukrainian.",
+		"uk": "Понад 50 українських слів, які здаються знайомими, але означають інше, і коротка вправа. Пошук за словами город чи sklep тепер підказує українське слово."
+	},
+	"href": "/look-alikes"
+}

@@ -15,8 +15,8 @@
 // for its subject, я читаю, ти говориш. They ask for no case; `endings` stands
 // where the others name one.
 //
-// Two are a choice between two verbs (choice.ts): читати or прочитати, by a
-// clue in the sentence. They ask for no case either; `verbs` names the verbs.
+// Some are a choice between verbs (choice.ts): читати or прочитати, йти or
+// їхати, by a clue in the sentence. They ask for no case either; `verbs` names the verbs.
 //
 // The last group is case government (government.ts): a verb with the case
 // it asks of its noun, дякувати + кому? (дякую мамі). Its sentences are in
@@ -121,6 +121,10 @@ export const POINTS: readonly Point[] = [
 	number('many-gen', '5–20, 25…', 'genitive', 'plural', '5 книг'),
 	choice('aspect-habit', 'щодня / раптом', 'читати · прочитати', 'щодня читав'),
 	choice('aspect-process', 'довго / нарешті', 'читати · прочитати', 'нарешті прочитав'),
+	choice('motion-way', 'пішки / поїздом', 'йти · їхати', 'їду трамваєм'),
+	choice('motion-foot', 'завтра / часто', 'йти · ходити', 'часто ходжу'),
+	choice('motion-ride', 'завтра / часто', 'їхати · їздити', 'часто їжджу'),
+	choice('motion-four', 'пішки / часто', 'йти · ходити · їхати · їздити', 'завтра йду пішки'),
 	preposition('dlia-gen', 'для', 'genitive', 'для тебе'),
 	preposition('bez-gen', 'без', 'genitive', 'без цукру'),
 	preposition('pro-acc', 'про', 'accusative', 'про книгу'),

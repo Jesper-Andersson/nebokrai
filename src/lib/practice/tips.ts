@@ -187,6 +187,34 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Going on: {довго [читав]}. Finished: {нарешті [прочитав]}. Two verbs, one English “read”.'
 	},
+	'motion-way': {
+		examples: [
+			example('Я [йду] в парк пішки.', 'I am going to the park on foot.', 'йти'),
+			example('Він [їде] в парк машиною.', 'He is going to the park by car.', 'їхати')
+		],
+		rule: 'On foot: {[йду]}, from {йти}. By car, bus, train or bike: {[їду]}, from {їхати}. Two verbs, one English “go”.'
+	},
+	'motion-foot': {
+		examples: [
+			example('Завтра я [йду] на концерт.', 'I am going to a concert tomorrow.', 'йти'),
+			example('Я часто [ходжу] на концерти.', 'I often go to concerts.', 'ходити')
+		],
+		rule: 'One trip, now or planned: {завтра [йду]}. How often, a skill or walking about: {часто [ходжу]}.'
+	},
+	'motion-ride': {
+		examples: [
+			example('Завтра він [їде] до Львова.', 'He is going to Lviv tomorrow.', 'їхати'),
+			example('Він часто [їздить] до Львова.', 'He often goes to Lviv.', 'їздити')
+		],
+		rule: 'One trip, now or planned: {завтра [їду]}. How often, a skill or travelling around: {часто [їжджу]}.'
+	},
+	'motion-four': {
+		examples: [
+			example('Завтра ми [йдемо] туди пішки.', 'We are walking there tomorrow.', 'йти'),
+			example('Він рідко [їздить] додому автобусом.', 'He rarely goes home by bus.', 'їздити')
+		],
+		rule: 'Ask two things. On foot ({[йду]}, {[ходжу]}) or by transport ({[їду]}, {[їжджу]})? Then: one trip ({[йду]}, {[їду]}) or how often ({[ходжу]}, {[їжджу]})?'
+	},
 	'present-yty': {
 		examples: [
 			example('Він говор[ить] українською.', 'He speaks Ukrainian.', 'говорити'),

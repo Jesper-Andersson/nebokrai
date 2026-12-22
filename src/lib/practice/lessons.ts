@@ -20,10 +20,10 @@ import type { PointState } from './round.ts';
 
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
- * and who-whom), the verbs' own endings (endings.ts), or the verbs' patterns
- * (government.ts). /practice lists each under a heading of its own.
+ * and who-whom), the verbs' own endings (endings.ts), which of two verbs
+ * fits (choice.ts), or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
-export type LessonGroup = 'preposition' | 'endings' | 'government';
+export type LessonGroup = 'preposition' | 'endings' | 'choice' | 'government';
 
 export interface Lesson {
 	id: string;
@@ -43,6 +43,7 @@ export const LESSONS: readonly Lesson[] = [
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),
+	{ id: 'aspect', group: 'choice', points: ['aspect-habit', 'aspect-process'] },
 	cases('for-about', ['dlia-gen', 'bez-gen', 'pro-acc', 'za-acc']),
 	cases('before-after', ['pislia-gen', 'pered-ins', 'cherez-acc']),
 	cases('around', ['bilia-gen', 'za-ins', 'mizh-ins', 'sered-gen', 'po-loc']),
@@ -69,8 +70,9 @@ export interface LessonRow {
 // A number's rule is shown by its example (1 книга · 2 книги · 5 книг): the
 // change in the noun is what the lesson teaches, and the bare numbers
 // (1 · 2–4 · 5+) said nothing of it. A preposition by its first spelling
-// (у of у / в).
-export const cueOf = (point: Point): string => (isNumber(point) ? point.example : point.cue.split(' / ')[0]);
+// (у of у / в). A choice of verb by the verbs.
+export const cueOf = (point: Point): string =>
+	point.verbs ?? (isNumber(point) ? point.example : point.cue.split(' / ')[0]);
 
 /**
  * The lessons with a rule in `offered` (ids of the rules that have sentences),

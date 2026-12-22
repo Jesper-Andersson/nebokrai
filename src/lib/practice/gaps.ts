@@ -3,13 +3,15 @@
 // table (data/import_wiktionary.py, add_cloze); a number's are made from a
 // list of nouns (numbers.ts) and the forms the dictionary has for them, and
 // so are the "who does what to whom" sentences (roles.ts) and those of the
-// verbs' endings (endings.ts). Runs
+// verbs' endings (endings.ts). Those with a verb to choose are written whole
+// (choice.ts). Runs
 // on D1 and on a local SQLite file alike (search/db.ts), so `npm test` checks
 // it against the real sentences.
 import type { Db } from '../search/db.ts';
 import { plain } from '../search/normalize.ts';
 import { withAdapted, withColumn } from '../search/word.ts';
 import { byKey, easeKey, easeOf } from './ease.ts';
+import { choiceCount, drawChoice, isChoicePoint, type ChoiceAsked } from './choice.ts';
 import { drawEndings, endingsCount, endingsGap, isEndingsPoint, type EndingsAsked, type EndingsDraw } from './endings.ts';
 import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
@@ -60,6 +62,7 @@ export async function pointCounts(db: Db): Promise<Record<string, number>> {
 	for (const point of ['one-nom', 'few-nom', 'many-gen']) counts[point] = numberCount(point);
 	counts[ROLES_POINT] = rolesCount();
 	for (const { id } of POINTS) if (isEndingsPoint(id)) counts[id] = endingsCount(id);
+	for (const { id } of POINTS) if (isChoicePoint(id)) counts[id] = choiceCount(id);
 	counts[ABSENCE_POINT] = absenceCount();
 	return counts;
 }
@@ -165,14 +168,15 @@ export async function drawGaps(
 	const asked = points.slice(0, MAX_GAPS);
 	// The meta row is read only where a preposition is asked for: a round of numbers needs no sentences
 	const made = (point: string) =>
-		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point);
+		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point) || isChoicePoint(point);
 	const counts = asked.some((point) => !made(point)) ? await clozeCounts(db) : {};
-	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw | EndingsDraw)[] = [];
+	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw | EndingsDraw | Gap)[] = [];
 	const absent = new Set<number>();
 	const taken = new Set<string>();
 	const counted = new Set<number>();
 	const beings = new Set<string>();
 	const verbs: EndingsAsked = new Map();
+	const chosen: ChoiceAsked = new Map();
 	for (const named of asked) {
 		const where = named.endsWith(WHERE_MARK) ? named.slice(0, -WHERE_MARK.length) : null;
 		if (where !== null && isWherePoint(where)) {
@@ -188,6 +192,12 @@ export async function drawGaps(
 		if (isEndingsPoint(point)) {
 			const draw = drawEndings(point, random, verbs);
 			if (draw) drawn.push(draw);
+			continue;
+		}
+		if (isChoicePoint(point)) {
+			// Written whole (choice.ts): the dictionary is not asked
+			const gap = drawChoice(point, random, chosen);
+			if (gap) drawn.push(gap);
 			continue;
 		}
 		if (isAbsencePoint(point)) {
@@ -286,6 +296,10 @@ export async function drawGaps(
 		if (Array.isArray(draw)) {
 			const row = found.get(`${draw[0]} ${draw[1]}`);
 			if (row) gaps.push(gapOf(row, forms.get(row.entry_id) ?? [], random));
+			continue;
+		}
+		if ('uk' in draw) {
+			gaps.push(draw);
 			continue;
 		}
 		if ('where' in draw) {

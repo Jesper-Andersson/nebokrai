@@ -30,6 +30,7 @@
 		FIRST_SET, LEVEL_SOURCE, PERSONS, POINTS_PATH, PRESENT_EXAMPLES, PRESENT_HOW, PRESENT_TENSE, SECOND_SET, TOPICS,
 		endingStart, introOf, introPath, introTitle, lessonName, markedParts, parts, withTerms, type Example, type Part
 	} from '#lib/practice/intros.ts';
+	import { choiceRules } from '#lib/practice/choice.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { endingsOf, type EndingRow } from '#lib/practice/rules.ts';
@@ -87,6 +88,9 @@
 		}
 		const links = [...new Set(points.flatMap((point) => point.case ?? []))].map((kase) =>
 			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
+		if (group === 'choice') {
+			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
+		}
 		if (group === 'government') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
 		const following = lesson ? LESSONS[LESSONS.indexOf(lesson) + 1] : undefined;
 		if (following && following.group === group) {
@@ -95,10 +99,11 @@
 		return links;
 	});
 
-	// Only the ending is marked, as everywhere else on the page: біля дом|ому
+	// Only the ending is marked, as everywhere else on the page: біля дом|ому.
+	// Where the verb itself is chosen, all of it is.
 	const sentence = (example: Example): Part[] => {
 		const end = example.start + example.length;
-		const cut = example.start + endingStart(example.uk.slice(example.start, end), example.word);
+		const cut = group === 'choice' ? example.start : example.start + endingStart(example.uk.slice(example.start, end), example.word);
 		return [
 			{ text: example.uk.slice(0, cut), uk: true },
 			{ text: example.uk.slice(cut, end), uk: true, mark: true },
@@ -165,6 +170,20 @@
 							{#each [FIRST_SET, SECOND_SET] as set (set.infinitive)}
 								<td class="uk" lang="uk">{set.stem}<b class="e">{set.endings[i]}</b></td>
 							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{:else if group === 'choice'}
+			<!-- A choice of verb: what is meant, the words that say so, and the verb -->
+			<table>
+				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
+				<tbody>
+					{#each points.flatMap((point) => choiceRules(point.id)) as rule (rule.when)}
+						<tr>
+							<th scope="row">{m.practice.verb.when[rule.when]}</th>
+							<td lang="uk">{rule.clues}</td>
+							<td class="uk" lang="uk">{#each markedParts(rule.example) as part, i (i)}{#if part.mark}<b class="e"><Stressed text={part.text} /></b>{:else}{part.text}{/if}{/each}</td>
 						</tr>
 					{/each}
 				</tbody>

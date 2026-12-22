@@ -11,7 +11,8 @@
 // (not стіл → столі). Each rule has two, about different nouns, so that the
 // one shown is never about the noun being asked for. The line of rule names
 // no noun for the same reason. The endings of verbs are met the same way, with
-// two verbs for the two nouns and all six endings in the line. Explanations are English in either interface
+// two verbs for the two nouns and all six endings in the line; in a choice
+// between two verbs the whole verb is marked, and the line has both. Explanations are English in either interface
 // language (user, 2026-11-18).
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
@@ -44,7 +45,7 @@ export const EASY_MARK = ':easy';
 /**
  * Whether a rule just met is asked in its easiest sentences: one with a tip
  * whose sentences are found in Tatoeba. Those made from a frame (the numbers,
- * who does what to whom, немає, the endings of verbs) are short and plain already.
+ * who does what to whom, немає, the endings of verbs, the choice between two) are short and plain already.
  */
 export const asksEasy = (point: string): boolean => Boolean(TIPS[point]) && pointOf(point)?.source === 'cloze';
 
@@ -171,6 +172,20 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Я дяку[ю] мамі.', 'I am thanking Mum.', 'дякувати')
 		],
 		rule: 'In most verbs, take off {-вати}, then add {[-ю]} ({я}), {[-єш]} ({ти}), {[-є]} (he, she), {[-ємо]} ({ми}), {[-єте]} ({ви}), {[-ють]} ({вони}).'
+	},
+	'aspect-habit': {
+		examples: [
+			example('Я щодня [готував] вечерю.', 'I made dinner every day.', 'готувати'),
+			example('Вона щодня [читала] книжку.', 'She read a book every day.', 'читати')
+		],
+		rule: 'Again and again: {щодня [читав]}. Once, and then the next thing: {[прочитав] і пішов}. Two verbs, one English “read”.'
+	},
+	'aspect-process': {
+		examples: [
+			example('Я нарешті [приготував] вечерю.', 'I finally finished making dinner.', 'приготувати'),
+			example('Вона нарешті [прочитала] книжку.', 'She finally finished the book.', 'прочитати')
+		],
+		rule: 'Going on: {довго [читав]}. Finished: {нарешті [прочитав]}. Two verbs, one English “read”.'
 	},
 	'present-yty': {
 		examples: [

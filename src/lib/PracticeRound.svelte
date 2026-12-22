@@ -13,6 +13,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import PracticeGap from '#lib/PracticeGap.svelte';
 	import PracticeMeaning from '#lib/PracticeMeaning.svelte';
+	import PracticeVerb from '#lib/PracticeVerb.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
 	import { HINTS } from '#lib/grammar.ts';
@@ -171,6 +172,8 @@
 		{#key at}
 			{#if gap.kind === 'where' || gap.kind === 'who'}
 				<PracticeMeaning {gap} {point} {first} {result} onanswer={answer} onnext={goOn} />
+			{:else if gap.kind === 'verb'}
+				<PracticeVerb {gap} {point} {first} {result} onanswer={answer} onnext={goOn} />
 			{:else}
 				<PracticeGap {gap} {point} {choice} {first} {result} onanswer={answer} onnext={goOn} />
 			{/if}
@@ -189,6 +192,9 @@
 							{#if point.endings}
 								<!-- A verb's endings: -ати / -яти → -ю, -єш, -є… -->
 								<b lang="uk">{point.cue}</b> <Icon name="arrow-right" size={14} /> <span lang="uk">{point.endings}</span>
+							{:else if point.verbs}
+								<!-- A choice of verb: the verbs, читати · прочитати -->
+								<b lang="uk">{point.verbs}</b>
 							{:else if point.ask}
 								<!-- A verb's pattern: дякувати + кому?, and its case -->
 								<b lang="uk">{ruleOf(point)}</b> {#if point.case}<Term id={point.case} />{/if}
@@ -205,6 +211,15 @@
 									<span class="phrase" lang="uk"><Stressed text={g.roles.doer.headword} /></span>
 									<Icon name="arrow-right" size={16} />
 									<span class="phrase" lang="uk"><Stressed text={g.answer} /></span>
+								</p>
+							{:else if g.kind === 'verb'}
+								<!-- Which verb fits: the words that decide, and the verb they ask for -->
+								<p class="pair">
+									<span class="phrase" lang="uk"
+										>{(g.clues ?? []).map(([start, length]) => g.uk.slice(start, start + length).toLocaleLowerCase('uk')).join(' … ')}</span
+									>
+									<Icon name="arrow-right" size={16} />
+									<Headword text={g.answer} size="sm" href={wordPath(g.word)} />
 								</p>
 							{:else if g.kind === 'where'}
 								<!-- Asked as де? or куди?: the phrase, and the question it answers -->

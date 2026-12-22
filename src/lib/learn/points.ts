@@ -8,7 +8,7 @@ import { INTROS, TOPICS, introOf, type Intro, type TopicId } from '../practice/i
 /** Prepositions first: у and на come before any verb's pattern. */
 export const SHOWN: readonly (readonly [TopicId, number])[] = [
 	['prepositions', 4],
-	['verbs', 1],
+	['verbs', 2],
 	['verb-cases', 3]
 ];
 

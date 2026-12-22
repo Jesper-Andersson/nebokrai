@@ -12,6 +12,7 @@ import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { CASES, casePath } from './grammar.ts';
+import { POEM_IDS, poemPath } from './poems.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { WORD_TOPIC_IDS, topicPath } from './word-topics.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
@@ -167,6 +168,8 @@ const PAGES = [
 	...GROUP_IDS.map(groupPath),
 	// The everyday dialogues, the list and a page each
 	'/dialogues', ...DIALOGUE_IDS.map(dialoguePath),
+	// The poems, the same way
+	'/poems', ...POEM_IDS.map(poemPath),
 	// What an English word is in Ukrainian, the list and a page each
 	ANSWERS_PATH, ...ANSWER_IDS.map(answerPath),
 	// The words by topic, the list and a page each

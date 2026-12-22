@@ -33,6 +33,8 @@ const PAGES = [
 	'/look-alikes',
 	'/dialogues',
 	'/dialogues/cafe',
+	'/poems',
+	'/poems/hope',
 	'/in-ukrainian',
 	'/in-ukrainian/friend',
 	'/topics',

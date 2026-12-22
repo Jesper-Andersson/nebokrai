@@ -28,6 +28,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Icon from './Icon.svelte';
+	import Mixed from './Mixed.svelte';
 	import SaveButton from './SaveButton.svelte';
 	import Stressed from './Stressed.svelte';
 
@@ -36,7 +37,8 @@
 		before,
 		after,
 		marked = false,
-		quiet = false
+		quiet = false,
+		note
 	}: {
 		/** The word as the sentence has it: склянку */
 		text: string;
@@ -52,6 +54,11 @@
 		 * not found has no search button, because searches are kept (stats.ts).
 		 */
 		quiet?: boolean;
+		/**
+		 * What the word means here, written by hand (poems.ts), in place of the
+		 * dictionary's answer, which is not asked for. `entry` is the word to open.
+		 */
+		note?: { text: string; entry?: string };
 	} = $props();
 
 	const settings = useSettings();
@@ -104,12 +111,12 @@
 	}
 
 	function onOpenChange(now: boolean) {
-		if (now && !answer) {
+		if (now && !answer && !note) {
 			// Failed the last time: looked up afresh, not told of the old failure
 			if (!asking) failed = false;
 			void ask();
 		}
-		if (now) hint = wantsHint();
+		if (now && !note) hint = wantsHint();
 	}
 
 	function grammar(gloss: Gloss): string {
@@ -138,7 +145,10 @@
 			     it opens with the answer already here. The links and buttons are
 			     outside it, or they would be read as part of the meaning. -->
 			<div class="ui-gloss-said" id={saidId} role="status">
-				{#if main}
+				{#if note}
+					<p class="ui-gloss-head"><b lang="uk">{text}</b></p>
+					<p class="ui-gloss-meaning"><Mixed text={note.text} /></p>
+				{:else if main}
 					<p class="ui-gloss-head">
 						<b lang="uk"><Stressed text={main.headword} /></b>
 						<span class="ui-gloss-muted">{grammar(main)}</span>
@@ -177,7 +187,14 @@
 					<p>{m.word.gloss.failed}</p>
 				{/if}
 			</div>
-			{#if main}
+			{#if note}
+				{#if note.entry}
+					<div class="ui-gloss-actions">
+						<a href={wordPath(note.entry)}>{m.word.gloss.open} →</a>
+						<SaveButton word={note.entry} headword={note.entry} size={18} />
+					</div>
+				{/if}
+			{:else if main}
 				{#if !main.vesum_only}
 					<div class="ui-gloss-actions">
 						<a href={wordPath(main.word)}>{m.word.gloss.open} →</a>

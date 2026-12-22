@@ -26,6 +26,7 @@
      the button at its end (the owner's pick, 2026-12-21). Not by scrolling:
      the shortest stories end on the first screen. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { coverOf } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
@@ -315,6 +316,8 @@
 		</p>
 	</footer>
 </article>
+
+<FeatureList end="prose" />
 
 <style>
 	.page {

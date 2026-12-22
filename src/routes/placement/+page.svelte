@@ -13,6 +13,7 @@
      no card, no review, no day counted. Undo takes the result back, and the
      one before it, if any, is in force again. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Icon from '#lib/Icon.svelte';
@@ -318,6 +319,8 @@
 		</div>
 	{/if}
 </div>
+
+{#if !['loading', 'words', 'grammar', 'scoring'].includes(stage)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

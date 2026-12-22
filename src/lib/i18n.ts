@@ -327,17 +327,14 @@ const en = {
 			cardsGo: 'Review',
 			rulesDue: (n: number) => (n === 1 ? '1 rule to practise' : `${n} rules to practise`),
 			rulesNone: 'No rules to practise today',
-			rulesGo: 'Practise',
-			/** The stories' door: how many there are, then its button. */
-			stories: (n: number) => `${n} stories to read`
+			rulesGo: 'Practise'
 		},
 		activity: 'Activity',
 		/** Beside "Activity": the reviews of the fourteen days its bars show. */
 		inDays: (n: number) => `${n} in 14 days`,
-		/** The headings of the page's three parts, under the doors. */
+		/** The headings of the page's parts for words and for grammar. */
 		vocabulary: 'Vocabulary',
 		grammar: 'Grammar',
-		reference: 'Look things up',
 		/** After the large figure of words known: "9 of 3,051 words known". */
 		wordsKnown: (total: string) => `of ${total} words known`,
 		/** In place of a large 0 before the line above, for one who knows none yet */
@@ -368,21 +365,19 @@ const en = {
 		/** The columns of the open lesson's table. */
 		column: { after: 'After', verb: 'Verb', takes: 'The noun takes', means: 'Means', example: 'Example', state: 'State' },
 		state: { new: 'Not started', weak: 'Needs practice', learning: 'Learning', known: 'Known' },
-		/** The tiles of the pages for reading, at the foot. */
-		tile: {
-			phrases: 'First phrases',
-			phrasesNote: (n: number) => `${n} phrases to hear and say`,
-			stress: 'Word stress',
-			stressNote: 'Tap the stressed vowel',
-			dialogues: 'Everyday dialogues',
-			dialoguesNote: 'Café, shop, doctor…',
-			alphabet: 'Alphabet (Cyrillic)',
-			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
-			common: 'Common vocabulary',
-			commonNote: (n: string) => `${n} words`,
-			grammar: 'Grammar syllabus',
-			grammarNote: 'Gender, cases, verbs…',
-			stories: 'Stories'
+		/** Every page for learners, in one list (learn/features.ts): the rows, the pages in them, and what is said after a page's name. */
+		features: {
+			title: 'Ways to practise',
+			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
+			name: {
+				cards: 'Flashcards', common: 'Common words', phrases: 'First phrases', dialogues: 'Dialogues',
+				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories'
+			},
+			note: {
+				due: (n: number) => `${n} due`,
+				letters: (n: number, total: number) => `${n} of ${total}`,
+				lessons: (n: number) => (n === 1 ? '1 lesson' : `${n} lessons`)
+			}
 		},
 		/** The path card's button for a learner who reads Cyrillic already. */
 		first: { letters: { skip: 'I can read them already' } },
@@ -400,12 +395,6 @@ const en = {
 			},
 			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 commonest words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
-			/** "Just looking around? Try flashcards, a grammar round or a story read aloud." */
-			browse: 'Just looking around? Try',
-			flashcards: 'flashcards',
-			round: 'a grammar round',
-			story: 'a story read aloud',
-			or: 'or'
 		},
 		/** The line that offers the levelled path, and the link that puts it away again. */
 		plan: {
@@ -445,8 +434,7 @@ const en = {
 			title: 'Grammar points',
 			next: 'Next to practise',
 			allLessons: (n: number) => `All ${n} lessons`,
-			allPoints: (n: number) => `All ${n} points`,
-			more: (n: number) => (n === 1 ? '1 more point' : `${n} more points`)
+			allPoints: (n: number) => `All ${n} points`
 		}
 	},
 	/** The pages for browsing: /common-words and /words (browse.ts). */
@@ -2399,14 +2387,12 @@ const uk: Messages = {
 			cardsGo: 'Повторювати',
 			rulesDue: (n) => `${counted(n, 'правило', 'правила', 'правил')} на повторення`,
 			rulesNone: 'Сьогодні правил на повторення немає',
-			rulesGo: 'Тренувати',
-			stories: (n) => `${counted(n, 'оповідання', 'оповідання', 'оповідань')} для читання`
+			rulesGo: 'Тренувати'
 		},
 		activity: 'Активність',
 		inDays: (n) => `${n} за 14 днів`,
 		vocabulary: 'Лексика',
 		grammar: 'Граматика',
-		reference: 'Довідка',
 		wordsKnown: (total) => `з ${total} слів засвоєно`,
 		noWordsKnown: (total) => `Із ${total} слів ще жодного не засвоєно`,
 		learning: (n) => `вивчається: ${n}`,
@@ -2425,20 +2411,18 @@ const uk: Messages = {
 		practise: 'Тренувати',
 		column: { after: 'Після', verb: 'Дієслово', takes: 'Відмінок', means: 'Значення', example: 'Приклад', state: 'Стан' },
 		state: { new: 'Не розпочато', weak: 'Потребує практики', learning: 'Вивчається', known: 'Засвоєно' },
-		tile: {
-			phrases: 'Перші фрази',
-			phrasesNote: (n) => `${counted(n, 'фраза', 'фрази', 'фраз')}, щоб слухати й повторювати`,
-			stress: 'Наголос у словах',
-			stressNote: 'Знайдіть наголошену голосну',
-			dialogues: 'Діалоги на щодень',
-			dialoguesNote: 'Кав’ярня, магазин, лікар…',
-			alphabet: 'Абетка (кирилиця)',
-			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
-			common: 'Найуживаніші слова',
-			commonNote: (n) => `${n} слів`,
-			grammar: 'Граматичні терміни',
-			grammarNote: 'Рід, відмінки, дієслова…',
-			stories: 'Оповідання'
+		features: {
+			title: 'Усе для практики',
+			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
+			name: {
+				cards: 'Картки', common: 'Найуживаніші слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
+				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання'
+			},
+			note: {
+				due: (n) => `${n} на сьогодні`,
+				letters: (n, total) => `${n} з ${total}`,
+				lessons: (n) => counted(n, 'урок', 'уроки', 'уроків')
+			}
 		},
 		first: { letters: { skip: 'Я вже вмію їх читати' } },
 		start: {
@@ -2450,11 +2434,6 @@ const uk: Messages = {
 			},
 			reads: { name: 'Я вмію читати кирилицю', text: 'Почніть із перших фраз, а тоді беріться до 500 найуживаніших слів.' },
 			knows: { name: 'Я вже трохи знаю українську', text: 'Короткий тест на рівень підкаже, з чого вам почати.' },
-			browse: 'Просто роззираєтеся? Спробуйте',
-			flashcards: 'картки',
-			round: 'вправу з граматики',
-			story: 'оповідання з озвученням',
-			or: 'або'
 		},
 		plan: {
 			ask: 'Хочете вчитися за планом?',
@@ -2489,8 +2468,7 @@ const uk: Messages = {
 			title: 'Граматичні теми',
 			next: 'Тренувати далі',
 			allLessons: (n) => `Усі уроки (${n})`,
-			allPoints: (n) => `Усі теми (${n})`,
-			more: (n) => `Ще ${counted(n, 'тема', 'теми', 'тем')}`
+			allPoints: (n) => `Усі теми (${n})`
 		}
 	},
 	browse: {

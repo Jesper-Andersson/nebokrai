@@ -17,6 +17,7 @@
      The text is in practice/intros.ts, the sentences come from the
      practice's own (+page.server.ts). -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { page } from '$app/state';
 	import GrammarComments from '#lib/GrammarComments.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -299,6 +300,8 @@
 		<GrammarComments pageId={data.id} comments={data.comments} keeper={data.keeper} sitekey={data.turnstile} />
 	{/if}
 </TextPage>
+
+<FeatureList end="prose" />
 
 <style>
 	.meta {

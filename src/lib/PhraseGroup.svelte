@@ -17,6 +17,7 @@
      more than hearing them all again. What was practised, and when, is kept in
      this browser alone. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Headword from '#lib/Headword.svelte';
@@ -301,6 +302,8 @@
 		</section>
 	{/if}
 </div>
+
+{#if !round || over}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

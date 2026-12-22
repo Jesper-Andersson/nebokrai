@@ -13,6 +13,7 @@
      The groups are TOPICS in practice/intros.ts. A pattern is English, as
      the points' pages are; on a phone it goes under the point's name. -->
 <script lang="ts">
+	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { LEVELS, LEVEL_SOURCE, TOPICS, introOf, introPath, introTitle, parts, prepositionIndex, type Intro, type Level } from '#lib/practice/intros.ts';
@@ -106,6 +107,8 @@
 		</div>
 	{/each}
 </TextPage>
+
+<FeatureList end="prose" />
 
 <style>
 	.jump {

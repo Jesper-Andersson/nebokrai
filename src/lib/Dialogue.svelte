@@ -397,8 +397,10 @@
 		gap: 0.6rem;
 	}
 
+	/* A link counts its padding beside its height where a button does not: 60px beside 44 */
 	.buttons .ui-btn,
 	.again .ui-btn {
+		box-sizing: border-box;
 		min-height: 2.75rem;
 	}
 

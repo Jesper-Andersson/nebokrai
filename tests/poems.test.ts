@@ -5,12 +5,17 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
-import { AUTHORS, POEMS, POEM_IDS, isPoem, lineCount, nextPoem, noteFor, poemPath, sourceUrl } from '../src/lib/poems.ts';
+import { AUTHORS, POEMS, POEM_IDS, isPoem, lineCount, LITTLE_WORDS, OTHER_MEANING, nextPoem, noteFor, poemPath, sourceUrl, wordsToList } from '../src/lib/poems.ts';
+import { MAX_LIST_NAME } from '../src/lib/saved.ts';
+import { lemmasOf } from '../src/lib/search/match.ts';
 import { openLocal } from './local-db.ts';
 
 const STRESS = '\u0301';
 const wordsOf = (text: string) => text.match(/[а-яіїєґ\u0301’-]+/gi) ?? [];
 const linesOf = (id: (typeof POEM_IDS)[number]) => POEMS[id].stanzas.flat();
+/** іти and йти are one verb, listed as йти. */
+const oneSpelling = (word: string) => (word === 'іти' ? 'йти' : word);
+const leftOut = (word: string) => LITTLE_WORDS.has(word) || OTHER_MEANING.has(word);
 const bare = (word: string) => word.replaceAll(STRESS, '').toLowerCase();
 
 test('every line has its English, and the list goes from short to long', () => {
@@ -94,4 +99,37 @@ test('the dictionary stresses each word as the poems do, or a note says why not'
 		if (entries.size > 40_000) for (const { word, entry } of POEMS[id].notes) assert.ok(!entry || entries.has(entry), `${id}: ${word} opens ${entry}`);
 	}
 	assert.deepEqual(wrong, []);
+});
+
+test('the words to save are whole and fit a list, and those in a list are left alone', () => {
+	for (const id of POEM_IDS) {
+		const { words, notes, title } = POEMS[id];
+		assert.equal(new Set(words).size, words.length, id);
+		assert.ok([...bare(title)].length <= MAX_LIST_NAME, title);
+		for (const word of words) assert.ok(!leftOut(word), `${id}: ${word}`);
+		for (const { entry } of notes) {
+			if (entry) assert.ok(words.includes(oneSpelling(entry)) || leftOut(entry), `${id}: ${entry}`);
+		}
+	}
+	const poem = POEMS['day-and-night'];
+	assert.deepEqual(wordsToList(poem, () => false), poem.words);
+	assert.deepEqual(wordsToList(poem, (word) => word !== 'правда'), ['правда']);
+});
+
+test('every word of a poem that the dictionary has is among its words to save', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
+	const db = openLocal('nebokrai.db');
+	const poemWords = new Set(POEM_IDS.flatMap((id) => linesOf(id)).flatMap(({ text }) => wordsOf(text)).map(bare));
+	const found = await lemmasOf(db, [...poemWords]);
+	// The small dictionary of the tests has дзвінок and lacks дзвінкий, which this is
+	poemWords.delete('дзвінку');
+	for (const id of POEM_IDS) {
+		const poem = POEMS[id];
+		for (const written of new Set(linesOf(id).flatMap(({ text }) => wordsOf(text)).map(bare))) {
+			if (!poemWords.has(written)) continue;
+			const note = noteFor(poem, written);
+			// A note without an entry says that the dictionary lacks the word
+			const lemmas = note ? (note.entry ? [note.entry] : []) : (found[written]?.lemmas ?? []);
+			if (lemmas.length) assert.ok(lemmas.some((w) => poem.words.includes(oneSpelling(w)) || leftOut(w)), `${id}: ${written} (${lemmas.join(', ')})`);
+		}
+	}
 });

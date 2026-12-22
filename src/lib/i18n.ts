@@ -1993,6 +1993,12 @@ const en = {
 		} as Record<PoemId, string>,
 		notes: 'Words in this poem',
 		notesLead: 'Old and poetic words, and short forms that keep the rhythm.',
+		/** The button that saves the poem's words, and the line under it. */
+		save: (n: number) => (n === 1 ? 'Save the 1 word not in your lists' : `Save the ${n} words not in your lists`),
+		saveNote: (title: string) => 
+			`New words go to a list called “${title}”. Left out are little words such as і, and a few whose flashcard would show another meaning.`,
+		/** In place of the button, when there is nothing left to save. */
+		allListed: 'The words of this poem are in your lists.',
 		next: 'Next poem:',
 		colophon: 'About this text',
 		/** Followed by the book, a link to its scan: From «Струни», том 2 (Берлін, 1922), as Ukrainian Wikisource has it. */
@@ -4082,6 +4088,10 @@ const uk: Messages = {
 		},
 		notes: 'Слова в цьому вірші',
 		notesLead: 'Давні й поетичні слова та короткі форми, які зберігають ритм.',
+		save: (n) => `Зберегти ${counted(n, 'слово, якого', 'слова, яких', 'слів, яких')} немає у ваших списках`,
+		saveNote: (title) => 
+			`Збережене потрапить до списку «${title}». Пропущено службові та найпростіші слова, як-от «і», а також кілька слів, на картці яких було б інше значення.`,
+		allListed: 'Слова цього вірша вже є у ваших списках.',
 		next: 'Наступний вірш:',
 		colophon: 'Про цей текст',
 		from: 'Джерело:',

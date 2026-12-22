@@ -1,0 +1,13 @@
+{
+	"time": "21:20",
+	"kind": "new",
+	"title": {
+		"en": "Save a poem’s words with one button",
+		"uk": "Зберігайте слова з вірша одним натисканням"
+	},
+	"body": {
+		"en": "Under each poem, one button saves the words that are not in any of your lists yet, and puts them in a list named after the poem.",
+		"uk": "Під кожним віршем є кнопка, що зберігає слова, яких ще немає у ваших списках, і додає їх до списку з назвою вірша."
+	},
+	"href": "/poems"
+}

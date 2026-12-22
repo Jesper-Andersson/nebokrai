@@ -73,7 +73,33 @@ export interface Poem {
 	source: { book: string; printed: number; page: string };
 	stanzas: readonly (readonly PoemLine[])[];
 	notes: readonly PoemNote[];
+	/**
+	 * Its words as the dictionary has them, in the poem's order, for the button
+	 * that saves them. Written out by hand, because a form alone does not say
+	 * which word it is: "весна золота" is золотий, and never золото. Left out are the
+	 * LITTLE_WORDS, the OTHER_MEANING ones and what the dictionary lacks. іти is
+	 * under йти, the same verb in its commoner spelling, so that no list gets it
+	 * twice.
+	 */
+	words: readonly string[];
 }
+
+/**
+ * Words that only hold a sentence together: what they mean is learnt from
+ * sentences and not from a flashcard, and anyone who reads these poems has
+ * met them. They can still be saved one at a time, by pressing them.
+ */
+export const LITTLE_WORDS: ReadonlySet<string> = new Set((
+	'і й а та але чи то що як так ж щоб не ні в у на з за про до по від над без для де там тут ще іще все весь може могти ' +
+	'я ти ми ви він вона воно вони хто мій твій свій наш їх себе це цей той'
+).split(' '));
+
+/**
+ * Words whose flashcard would teach something else than the poem says. A card
+ * shows the commonest entry of a spelling, and there садок is a fish pond, мати
+ * is "to have" and злитися is "to be angry".
+ */
+export const OTHER_MEANING: ReadonlySet<string> = new Set('злитися коло мати садок сіяти провідний геть заки вбирати'.split(' '));
 
 /** Each line " = " its English; an empty line parts two stanzas. */
 const verse = (text: string): PoemLine[][] =>
@@ -106,7 +132,10 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		notes: notes(`
 			схопивши|схопити|having seized: what is done first, before the main verb|схопити: дія, що відбулася раніше за головну
 			дивуєшся|дивуватися|you wonder; “you” here is anyone, the poet too|тут: питаєш себе; «ти» тут — будь-хто, і сам поет
-		`)
+		`),
+		words: `
+			день йти ніч голова схопити рука дивуватися чому апостол правда наука
+		`.trim().split(/\s+/)
 	},
 	'i-stood-and-listened': {
 		author: 'ukrainka',
@@ -131,7 +160,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			таємно-тихо||secretly and softly: two adverbs joined into one|таємно й тихо водночас
 			молодощі|молодість|youth, the years when one is young; always plural|молоді роки, молодість; лише множина
 			переспівала||sang over again|проспівала ще раз
-		`)
+		`),
+		words: `
+			стояти слухати весна багато говорити співати пісня дзвінкий голосний знов таємно тихо шепотіти любов
+			молодість радощі надія давно мрія
+		`.trim().split(/\s+/)
 	},
 	'at-your-window': {
 		author: 'franko',
@@ -165,7 +198,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			блука|блукати|wanders; short for блукає|блукає
 			невтишима||that cannot be calmed|яку не можна втишити, заспокоїти
 			тоска|туга|longing, anguish; an old word, today туга|туга
-		`)
+		`),
+		words: `
+			почути вночі вікно щось плакати хлипати важко тривожитися зовсім сон дивитися бік пташка сирота мама
+			блукати голодний жебрак зірка розпука туга любов гірко
+		`.trim().split(/\s+/)
 	},
 	'joy-and-sorrow': {
 		author: 'oles',
@@ -189,12 +226,17 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		`),
 		notes: notes(`
 			обнялась|обнятися|embraced; short for обнялася|обнялася
+			злилась||merged, flowed together; short for злилася|злилася: з’єдналася
 			жемчугах||pearls; an old word, today перли|перлах
 			розняти||to pull apart those who hold each other|роз’єднати
 			друга|другий|the other; the verse stresses the end, but everyday speech says дру́га|наголос тут віршовий; звичайно — дру́га
 			спиня|спиняти|holds back, stops; short for спиняє|спиняє
 			дужчий|дужий|stronger, from дужий, strong|сильніший
-		`)
+		`),
+		words: `
+			журба радість обнятися сльоза сміх дивний ранок ніч обійми один летіти другий спиняти йти між боротьба
+			дужий знати
+		`.trim().split(/\s+/)
 	},
 	hope: {
 		author: 'ukrainka',
@@ -223,7 +265,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			могилки|могила|here the ancient burial mounds of the steppe|тут: степові кургани
 			палкії|палкий|burning, passionate; the long, songlike form of палкі|палкі
 			гадки|гадка|thoughts|думки
-		`)
+		`),
+		words: `
+			доля воля нема зостатися тільки надія один вернутися раз Україна поглянути рідний країна синій Дніпро жити
+			умерти степ могила востаннє згадати палкий гадка
+		`.trim().split(/\s+/)
 	},
 	cranes: {
 		author: 'lepky',
@@ -259,7 +305,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			мерехтить|мерехтіти|it shimmers, flickers|блимає, миготить
 			гине|гинути|here: fades from sight; usually perishes|тут: зникає з очей
 			по|по|here: left behind by|тут: після, від
-		`)
+		`),
+		words: `
+			видіти брат товариш відлітати сірий шнурок журавель вирій чути чужина умерти море перелетіти крило стерти
+			мерехтіти око безконечний шлях гинути синій хмара слід
+		`.trim().split(/\s+/)
 	},
 	'cherry-orchard': {
 		author: 'shevchenko',
@@ -303,7 +353,12 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			їх|вони|them; after a word such as коло today’s form is них|них
 			затихло|затихнути|has gone quiet|стихло
 			затих|затихнути|has fallen silent|замовк
-		`)
+		`),
+		words: `
+			вишневий хата хрущ вишня густи плугатар плуг йти співати дівчина вечеряти ждати сім'я вечірній зірка
+			вставати дочка подавати хотіти навчати соловейко давати покласти маленький дитина сам заснути затихнути
+			тільки
+		`.trim().split(/\s+/)
 	},
 	asters: {
 		author: 'oles',
@@ -351,7 +406,13 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			засяяло|засяяти|began to shine|почало сяяти
 			їх|їх|their: here it stands after its noun|тут: їхніми
 			трупами|труп|corpses: a hard word, chosen on purpose|мертвими тілами
-		`)
+		`),
+		words: `
+			опівночі айстра сад розцвісти вмитися роса вінок одягти стати рожевий ранок чекати райдуга барва життя
+			марити розкішний трава шовковий сонячний день мрія ввижатися казка ясний квіт в'янути вічний весна восени
+			ждати холодний дощ плакати десь вітер кущ навколо тюрма жити дарма схилитися умерти сміх засяяти сонце
+			труп
+		`.trim().split(/\s+/)
 	},
 	testament: {
 		author: 'shevchenko',
@@ -406,7 +467,12 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			новій|новий|new; the verse stresses the beginning, but everyday speech says нові́й|наголос тут віршовий; звичайно — нові́й
 			пом’янути||to remember, to speak of the dead|згадати
 			незлим|злий|not unkind: “not” + злий, evil|добрим
-		`)
+		`),
+		words: `
+			умерти поховати могила серед степ широкий Україна милий лан Дніпро круча бути видно чути ревіти понести
+			синій море кров ворожий отоді гора покинути самий бог молитися знати вставати кайдани порвати вражий злий
+			воля окропити сім'я великий вольний новий забути тихий слово
+		`.trim().split(/\s+/)
 	},
 	'contra-spem-spero': {
 		author: 'ukrainka',
@@ -477,7 +543,13 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			хвильку|хвилька|a moment|мить
 			провідну|провідний|guiding; the verse stresses the middle, but everyday speech says провідну́|наголос тут віршовий; звичайно — провідну́
 			владарку|володарка|ruler, queen|володарку
-		`)
+		`),
+		words: `
+			дума хмара осінній тепер весна золотий жаль минути молодий літо хотіти крізь сльоза сміятися серед лихо
+			співати пісня надія таки сподіватися жити сумний убогий бути барвистий квітка мороз лити гіркий гарячий
+			розтанути кора міцний квіт зійти настати веселий гора крутий камінь важкий підіймати вага нести страшний
+			довгий темний нічка стулити хвилька око шукати зірка ясний володарка ніч
+		`.trim().split(/\s+/)
 	}
 };
 
@@ -491,3 +563,15 @@ const key = (word: string): string => word.normalize('NFC').replaceAll('\u0301',
 
 /** The note on a word as the poem writes it, with its stress and capital or without. */
 export const noteFor = (poem: Poem, word: string): PoemNote | undefined => poem.notes.find((note) => note.word === key(word));
+
+/**
+ * The words the button saves: those in none of the learner's lists. A word
+ * that is saved but in no list counts too (the owner's ask, 2026-12-22).
+ *
+ * Is a ready list worth less than one's own? Of 32 studies of word cards, 26
+ * used ready-made ones, and those more often had a large effect; none was a
+ * fair race between the two
+ * (https://pmc.ncbi.nlm.nih.gov/articles/PMC9485613). How many words are too
+ * many at once was not found, so the button takes them all and Undo is there.
+ */
+export const wordsToList = (poem: Poem, isListed: (word: string) => boolean): string[] => poem.words.filter((word) => !isListed(word));

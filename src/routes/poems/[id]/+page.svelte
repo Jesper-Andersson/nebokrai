@@ -27,12 +27,17 @@
 	import Stressed from '#lib/Stressed.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
-	import { AUTHORS, POEMS, lineCount, nextPoem, noteFor, poemPath, sourceUrl, type PoemNote } from '#lib/poems.ts';
+	import { AUTHORS, POEMS, lineCount, nextPoem, noteFor, poemPath, sourceUrl, wordsToList, type PoemNote } from '#lib/poems.ts';
+	import { MAX_LISTS, MAX_SAVED } from '#lib/saved.ts';
+	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	let { data } = $props();
 
 	const settings = useSettings();
+	const saved = useSaved();
+	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
 	let poem = $derived(POEMS[data.id]);
 	let author = $derived(AUTHORS[poem.author]);
@@ -51,6 +56,61 @@
 
 	// Stays on from one poem to the next
 	let english = $state(false);
+
+	// --- Saving the poem's words ---
+
+	/** With no room for another list, a word can only be saved: then that is what counts. */
+	let hasRoom = $derived(saved.lists.length < MAX_LISTS || saved.lists.some((list) => list.name === title));
+	let unlisted = $derived(wordsToList(poem, (word) => saved.listsOf(word).length > 0 || (!hasRoom && saved.has(word))));
+	/** The list that holds them all, whatever it is called now, or else the poem's own; without either, all the saved words. */
+	let practice = $derived.by(() => {
+		const list = saved.lists.find((each) => poem.words.every((word) => each.words.includes(word)))
+			?? saved.lists.find((each) => each.name === title);
+		return list ? `/review?list=${list.id}` : '/review?deck=saved';
+	});
+	let adding = $state(false);
+	/** The button that saved them is gone: the link in its place takes the focus. */
+	let added = false;
+	const takeOver = (link: HTMLElement) => {
+		if (added) link.focus({ preventScroll: true });
+		added = false;
+	};
+
+	async function save() {
+		if (adding) return;
+		const name = title;
+		const words = unlisted;
+		const fresh = words.filter((word) => !saved.has(word));
+		if (saved.items.length + fresh.length > MAX_SAVED) {
+			toaster.addToast({ data: { title: m.topics.full } });
+			return;
+		}
+		const before = new Set(saved.lists.map((list) => list.id));
+		adding = true;
+		added = true;
+		const count = await saved.importWords(words, name);
+		adding = false;
+		if (count === null) {
+			added = false;
+			toaster.addToast(saved.expired
+				? { closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } }
+				: { data: { title: m.read.addFailed } });
+			return;
+		}
+		const list = saved.lists.find((each) => each.name === name);
+		toaster.addToast({
+			closeDelay: UNDO_DELAY,
+			data: {
+				title: m.read.added(words.length, name),
+				undo: () => {
+					// Words that were saved before stay saved, in no list again
+					if (list && before.has(list.id)) saved.setInList(list.id, words, false);
+					else if (list) saved.deleteList(list.id);
+					if (fresh.length) void saved.removeWords(fresh).answer;
+				}
+			}
+		});
+	}
 </script>
 
 <PageMeta title="{m.meta.poemTitle(title, author[settings.lang])} · {m.meta.site}" description={m.meta.poem(title, author[settings.lang], poem.titleEn)} />
@@ -100,6 +160,23 @@
 		</section>
 	{/if}
 
+	<!-- What is saved is known only in the browser -->
+	{#if saved.ready}
+		<section class="save">
+			{#if unlisted.length}
+				<button type="button" class="ui-btn" aria-disabled={adding} onclick={save}>
+					<Icon name="bookmark" size={16} /> {m.poems.save(unlisted.length)}
+				</button>
+				<p class="key"><Mixed text={m.poems.saveNote(title)} /></p>
+			{:else}
+				<p class="key">{m.poems.allListed}</p>
+				<a class="ui-btn" href={linkTo(practice)} {@attach takeOver}>
+					{m.topics.cards} <Icon name="arrow-right" size={16} />
+				</a>
+			{/if}
+		</section>
+	{/if}
+
 	{#if following}
 		<p class="next">
 			<a class="ui-btn" href={linkTo(poemPath(following))}>
@@ -141,6 +218,14 @@
 
 	.ui-title {
 		margin: 0;
+	}
+
+	.save {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--gap-inline);
+		margin-top: var(--gap-block);
 	}
 
 	.facts {

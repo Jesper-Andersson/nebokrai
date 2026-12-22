@@ -5,8 +5,8 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, latin, newRound,
-	nextGroup, parseProgress, phraseSounds, practised, type Progress
+	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, newRound,
+	nextGroup, phraseSounds, practised, type Progress
 } from '../src/lib/phrases.ts';
 import { GAPS } from '../src/lib/returns.ts';
 import { openLocal } from './local-db.ts';
@@ -34,13 +34,6 @@ test('39 phrases, each once, with a stress where there is a choice and a meaning
 			if (vowels > 1) assert.match(part, /\u0301/, `${text}: ${part} has no stress`);
 		}
 	}
-});
-
-test('a phrase in Latin letters keeps its stress and is spelt as the alphabet page teaches', () => {
-	assert.equal(latin('приві́т'), 'pryvít');
-	assert.equal(latin('хай щасти́ть!'), 'khai shchastýt!');
-	assert.equal(latin('я з …'), 'ya z …');
-	assert.equal(latin('дя́кую'), 'diákuiu');
 });
 
 test('four meanings are offered, the right one among them, and none that would be right too', () => {
@@ -75,14 +68,12 @@ test('a round asks every phrase, and a missed one again until it is right', () =
 	assert.deepEqual([round.queue, round.missed, round.total], [[], [first], PHRASES.hello.length]);
 });
 
-test('the groups: their addresses, what was stored, and the next one', () => {
+test('the groups: their addresses, and the next one', () => {
 	assert.equal(groupPath('hello'), '/phrases');
 	assert.equal(groupPath('thanks'), '/phrases/thanks');
 	assert.ok(isGroup('yes-no') && !isGroup('toString'));
 	const day = 20_000;
 	const hello = { times: 2, day };
-	assert.deepEqual(parseProgress(JSON.stringify({ hello, gone: hello, thanks: { times: 0, day }, meeting: 3 })), { hello });
-	for (const bad of [null, '', '{', '{}', 'null', '["hello"]']) assert.deepEqual(parseProgress(bad), {});
 	assert.equal(nextGroup({}), 'hello');
 	assert.equal(nextGroup({ hello, 'yes-no': hello }), 'thanks');
 	assert.equal(nextGroup(Object.fromEntries(GROUP_IDS.map((id) => [id, hello]))), null);

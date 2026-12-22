@@ -6,24 +6,20 @@
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import { DIALOGUES_KEY, DIALOGUE_IDS, dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
+	import { DIALOGUE_IDS, dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
+	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
-	let progress = $state.raw<DialogueProgress>({});
+	let progress = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
 	let due = $derived(dialogueReturns.due(progress, dayNumber(Date.now())));
 
-	onMount(() => {
-		try {
-			progress = dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY));
-		} catch {
-			// Storage blocked: no ticks
-		}
-	});
+	onMount(() => void review.load());
 </script>
 
 <PageMeta title="{m.meta.title.dialogues} · {m.meta.site}" description={m.meta.dialogues} />

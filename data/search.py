@@ -492,6 +492,10 @@ def prefixed(db, kind, low, high, limit, hits):
     return rows
 
 
+# What may end a sentence or a sign, and is no part of its last word
+ENDING = re.compile(r"[\s.,…!?]+$")
+
+
 def search(db, query, limit=20, vesum=None):
     q = query.strip()
     if not q:
@@ -533,6 +537,13 @@ def search(db, query, limit=20, vesum=None):
         # made from translation tables: походити is one, and ходити names it.
         add(db.execute("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')",
                        (key,)))
+        # A sign or an order carries its mark: Стій! is стій. Only when nothing
+        # is spelled with it, as the abbreviation вул. is.
+        bare = ENDING.sub("", key)
+        if not hits and bare and bare != key:
+            key, q = bare, ENDING.sub("", q)
+            add(db.execute("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')",
+                           (key,)))
         # Nebokrai's own answer comes before VESUM's forms: меня is a form of the
         # surname Мень there, and парень of a rare noun парня, but whoever types
         # them means мене and хлопець.
@@ -941,6 +952,26 @@ def corrected(db, query):
             all(g[0][1] >= COMMON_MIN for g in guesses.values()))
 
 
+def not_far(db, vesum, query, guesses):
+    """The guesses without the typo ones that have nothing to do with a query of
+    several words, all of them Ukrainian. «Від себе» ("push", on a door) is no
+    slip for відшити "to send packing", which one wrong letter made of it; як
+    справа may still be як справи, which shares a word with it."""
+    words = set(re.findall(r"[^\W\d_]+(?:['-][^\W\d_]+)*", plain(query)))
+    if len(words) < 2 or not re.search(r"[Ѐ-ӿ]", query) or not any(g["match"] == "typo" for g in guesses):
+        return guesses
+    asked = json.dumps(sorted(words))
+    known = {r[0] for r in db.execute(
+        "SELECT DISTINCT key FROM search_keys WHERE key IN (SELECT value FROM json_each(?))"
+        " AND kind IN ('word','form','head')", (asked,))}
+    if vesum is not None and known != words:
+        known |= {r[0] for r in vesum.execute(
+            "SELECT DISTINCT form FROM vesum_forms WHERE form IN (SELECT value FROM json_each(?))", (asked,))}
+    if known != words:
+        return guesses
+    return [g for g in guesses if g["match"] != "typo" or words & set(plain(g["word"]).split(" "))]
+
+
 def lookup(db, query, limit=20, vesum=None, suggestions=5):
     """What the site's search endpoint returns: results, plus guesses when no
     result is a sure match. `corrected` is there when the query looks like
@@ -961,6 +992,7 @@ def lookup(db, query, limit=20, vesum=None, suggestions=5):
     only_prefix = not kinds - {"prefix"}
     typos = only_prefix and (" " not in query.strip() or bool(re.search(r"[Ѐ-ӿ]", query)))
     answer["suggestions"] = suggest(db, query, limit=suggestions, exclude={r["id"] for r in results}, typos=typos)
+    answer["suggestions"] = not_far(db, vesum, query, answer["suggestions"])
     # "dobry den" is добрий день whatever English is near it
     if only_prefix and not any(g["match"] in ("layout", "respelled") for g in answer["suggestions"]):
         meant = corrected(db, query)

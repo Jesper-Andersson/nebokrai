@@ -306,6 +306,9 @@ and its `match` says how the guess was made:
 | `sound` | `превіт` → привіт, `shastya` → щастя, `kiev` → Київ | Letters that sound alike: е/и/і, щ/ш. |
 | `typo` | `привфт` → привіт, `молако` → молоко | One letter wrong, missing, extra, or two swapped. |
 
+When every word of a query of several is Ukrainian, a `typo` guess is there only
+if it shares a word with the query: `від себе` does not offer відшити.
+
 At most five, most certain first. Example for `/api/search?q=превіт`:
 
 ```json
@@ -347,7 +350,9 @@ word being typed is completed (`tomor` → `tomorrow`).
 three sentences near it, closest first, each `{ "uk", "en" }` with `href` when a
 page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
 Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
-example sentences (`sentences.ts`); `where is the toilet` → Де туале́т?
+example sentences (`sentences.ts`); `where is the toilet` → Де туале́т? When one
+of the site's own lines is just what was typed, as the sign `ДО СЕБЕ` is,
+`suggestions` is empty.
 
 ### Russian and Polish look-alikes
 

@@ -63,9 +63,39 @@ export function wordsIn(text: string): string[] {
 	return tokens(text).filter((t) => t.word).map((t) => plain(t.text));
 }
 
+/** An abbreviation with its full stop is seldom longer: просп. */
+const SHORT_MAX = 6;
+
+/**
+ * The words that stand before a full stop every time they are in the text, and
+ * are short enough to be an abbreviation. «буд. 12» is a building's number,
+ * and without its full stop буд is "of the doghouses".
+ */
+function maybeShort(text: string): string[] {
+	const parts = tokens(text);
+	const dotted = new Map<string, boolean>();
+	parts.forEach((token, i) => {
+		if (!token.word || token.text.length > SHORT_MAX) return;
+		const key = plain(token.text);
+		dotted.set(key, (dotted.get(key) ?? true) && Boolean(parts[i + 1]?.text.startsWith('.')));
+	});
+	return [...dotted].filter(([, always]) => always).map(([word]) => word);
+}
+
+/** The answer with буд. for буд, where the dictionary has the abbreviation: what was asked with a full stop is taken out again. */
+export function settleShort(text: string, lookup: Lookup): Lookup {
+	const out = { ...lookup };
+	for (const word of maybeShort(text)) {
+		const short = out[`${word}.`];
+		if (short?.lemmas.length) out[word] = short;
+		delete out[`${word}.`];
+	}
+	return out;
+}
+
 /** The words to ask the server about, each once, in alphabetical order, in as many requests as they need. */
 export function requestsFor(text: string): string[][] {
-	const words = [...new Set(wordsIn(text))].filter((w) => w.length <= MAX_WORD_LENGTH).sort();
+	const words = [...new Set([...wordsIn(text), ...maybeShort(text).map((w) => `${w}.`)])].filter((w) => w.length <= MAX_WORD_LENGTH).sort();
 	const out: string[][] = [];
 	for (let i = 0; i < words.length; i += MATCH_MAX) out.push(words.slice(i, i + MATCH_MAX));
 	return out;

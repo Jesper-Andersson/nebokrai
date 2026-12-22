@@ -269,6 +269,26 @@ export interface LookupResult {
 	alike?: AlikeNote;
 }
 
+/**
+ * The guesses without the typo ones that have nothing to do with a query of
+ * several words, all of them Ukrainian: not_far() in search.py, which says why.
+ */
+async function notFar(db: Db, vesum: Db | undefined, query: string, guesses: Suggestion[]): Promise<Suggestion[]> {
+	const words = [...new Set(plain(query).match(/\p{L}+(?:['-]\p{L}+)*/gu) ?? [])];
+	if (words.length < 2 || !isCyrillic(query) || !guesses.some((g) => g.match === 'typo')) return guesses;
+	const asked = JSON.stringify(words);
+	const known = new Set((await db.all<{ key: string }>(
+		`SELECT DISTINCT key FROM search_keys WHERE key IN (SELECT value FROM json_each(?))
+		 AND kind IN ('word','form','head')`, [asked])).map((r) => r.key));
+	if (vesum && known.size < words.length) {
+		const forms = await vesum.all<{ form: string }>(
+			'SELECT DISTINCT form FROM vesum_forms WHERE form IN (SELECT value FROM json_each(?))', [asked]);
+		for (const { form } of forms) known.add(form);
+	}
+	if (known.size < words.length) return guesses;
+	return guesses.filter((g) => g.match !== 'typo' || plain(g.word).split(' ').some((w) => known.has(w)));
+}
+
 const SURE = new Set(['word', 'form', 'head', 'latin', 'english', 'latin_form', 'latin_loose']);
 
 /** What the search endpoint returns: results, plus guesses when no result is a sure match. */
@@ -285,11 +305,12 @@ export async function lookup(
 	// offered only when there is nothing better to show, and not for several
 	// Latin words, where they would mostly be noise for English.
 	const onlyPrefix = [...kinds].every((k) => k === 'prefix');
-	const suggestions = await suggest(db, query, {
+	const guesses = await suggest(db, query, {
 		limit: options.suggestions ?? 5,
 		exclude: new Set(results.map((r) => r.id)),
 		typos: onlyPrefix && (!query.trim().includes(' ') || isCyrillic(query))
 	});
+	const suggestions = await notFar(db, options.vesum, query, guesses);
 	const answer: LookupResult = { query, results, suggestions };
 	// "dobry den" is добрий день whatever English is near it
 	if (onlyPrefix && !suggestions.some((g) => g.match === 'layout' || g.match === 'respelled')) {

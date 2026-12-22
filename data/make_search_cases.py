@@ -53,6 +53,9 @@ QUERIES = [
     "Minsk", "Odessa", "went", "walked", "running", "thought", "I", "імя", "пятниця",
     # search-as-you-type prefixes
     "кал", "неб", "чит", "kal", "neb", "pry",
+    # an order carries its mark, an abbreviation keeps its own; two known words get no guess one letter away
+    # (від себе, not відшити), but one that shares a word (як справи)
+    "Стій!", "вул.", "Від себе", "як справа",
     # only VESUM knows these
     "книжечку", "походити", "дорівнює",
     # ... and says what they are: a surname, a given name, a patronymic; сокирко is a surname beside the

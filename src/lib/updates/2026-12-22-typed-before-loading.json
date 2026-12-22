@@ -1,0 +1,8 @@
+{
+	"time": "23:31",
+	"kind": "fixes",
+	"body": {
+		"en": "What you type in the search box before the page has finished loading is no longer wiped.",
+		"uk": "Те, що ви ввели в поле пошуку, поки сторінка ще завантажувалася, більше не зникає."
+	}
+}

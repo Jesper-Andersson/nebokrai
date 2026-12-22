@@ -68,6 +68,10 @@
 	// while a search is showing: the box takes what the address says. The page
 	// stays in place for such a visit, so the lines above do not run again.
 	afterNavigate((navigation) => {
+		// The page just loaded has its search from its address already. What else the
+		// box holds was typed before the scripts came: on a slow phone that takes
+		// 6 to 16 seconds, and the search was then wiped (2026-12-22)
+		if (navigation.type === 'enter') return;
 		// Not for showInAddress itself, whose address may already be a letter behind the box
 		if (navigation.type === 'goto' && navigation.shallow) return;
 		const asked = (new URL(location.href).searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH);
@@ -289,13 +293,16 @@
 		<svg class="word" viewBox={word.box} style:--ems={word.ems} aria-hidden="true"><path d={word.d} /></svg>
 	</h1>
 
-	<div class="searchbox">
+	<!-- A form, so that Enter searches before the scripts have come: the server
+	     answers /?q= too. With them the search is made while typing. -->
+	<form class="searchbox" role="search" action={linkTo('/')} onsubmit={(event) => event.preventDefault()}>
 		<div class="field">
 			<Icon name="search" size={20} />
 			<!-- With the on-screen keyboard open, keep the phone's own keyboard closed -->
 			<input
 				bind:this={input}
 				bind:value={query}
+				name="q"
 				placeholder={m.home.placeholder}
 				aria-label={m.home.placeholder}
 				maxlength={MAX_QUERY_LENGTH}
@@ -337,7 +344,7 @@
 				<UkrainianKeyboard id="uk-keyboard"{input} oninsert={insert} onbackspace={backspace} onstress={stress} />
 			{/if}
 		</div>
-	</div>
+	</form>
 </div>
 
 <!-- What the search found, said to a screen reader: the cards arrive under

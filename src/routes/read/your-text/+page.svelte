@@ -30,7 +30,7 @@
 	import { percent } from '#lib/coverage.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, shareKnown, unknownWords, wordsIn,
+		TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, settleShort, shareKnown, unknownWords, wordsIn,
 		wordsToLearn, type Lookup
 	} from '#lib/own-text.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -124,7 +124,7 @@
 				Object.assign(found, (await post<{ words: Lookup }>('/api/words/lemmas', { words })).words);
 				if (gone) return;
 			}
-			open(fitted.text, fitted.cut, settleNames(fitted.text, found));
+			open(fitted.text, fitted.cut, settleNames(fitted.text, settleShort(fitted.text, found)));
 			await tick();
 			// The button that was pressed is gone: a screen reader goes on from the result
 			facts?.focus({ preventScroll: true });

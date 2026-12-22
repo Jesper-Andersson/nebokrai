@@ -29551,6 +29551,186 @@
   ]
  },
  {
+  "query": "Стій!",
+  "vesum": false,
+  "expect": [
+   [
+    8531,
+    "стояти",
+    "verb",
+    "form"
+   ],
+   [
+    26390,
+    "стійка",
+    "noun",
+    "prefix"
+   ],
+   [
+    13965,
+    "стійкий",
+    "adj",
+    "prefix"
+   ],
+   [
+    13792,
+    "стійкість",
+    "noun",
+    "prefix"
+   ],
+   [
+    15988,
+    "стійкіший",
+    "adj",
+    "prefix"
+   ],
+   [
+    47715,
+    "стійло",
+    "noun",
+    "prefix"
+   ]
+  ],
+  "suggest": [],
+  "forms": [
+   [
+    8531,
+    [
+     [
+      "стій",
+      [
+       "imperative",
+       "second-person",
+       "singular"
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "Стій!",
+  "vesum": true,
+  "expect": [
+   [
+    8531,
+    "стояти",
+    "verb",
+    "form"
+   ],
+   [
+    26390,
+    "стійка",
+    "noun",
+    "prefix"
+   ],
+   [
+    13965,
+    "стійкий",
+    "adj",
+    "prefix"
+   ],
+   [
+    13792,
+    "стійкість",
+    "noun",
+    "prefix"
+   ],
+   [
+    15988,
+    "стійкіший",
+    "adj",
+    "prefix"
+   ],
+   [
+    47715,
+    "стійло",
+    "noun",
+    "prefix"
+   ]
+  ],
+  "suggest": [],
+  "forms": [
+   [
+    8531,
+    [
+     [
+      "стій",
+      [
+       "imperative",
+       "second-person",
+       "singular"
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "вул.",
+  "vesum": false,
+  "expect": [
+   [
+    29423,
+    "вул.",
+    "noun",
+    "word"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "вул.",
+  "vesum": true,
+  "expect": [
+   [
+    29423,
+    "вул.",
+    "noun",
+    "word"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "Від себе",
+  "vesum": false,
+  "expect": [],
+  "suggest": []
+ },
+ {
+  "query": "Від себе",
+  "vesum": true,
+  "expect": [],
+  "suggest": []
+ },
+ {
+  "query": "як справа",
+  "vesum": false,
+  "expect": [],
+  "suggest": [
+   [
+    4936,
+    "як справи",
+    "phrase",
+    "typo"
+   ]
+  ]
+ },
+ {
+  "query": "як справа",
+  "vesum": true,
+  "expect": [],
+  "suggest": [
+   [
+    4936,
+    "як справи",
+    "phrase",
+    "typo"
+   ]
+  ]
+ },
+ {
   "query": "книжечку",
   "vesum": false,
   "expect": [],

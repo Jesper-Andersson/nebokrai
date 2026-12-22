@@ -1291,6 +1291,12 @@ const en = {
 		choose: 'Letters to practise',
 		/** What a tile's colour and ring mean; a count follows each. */
 		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
+		/** The chart and the rounds in printed or in handwritten letters. */
+		styleLabel: 'Show the letters',
+		style: { print: 'Printed', hand: 'Handwritten' },
+		/** Over the letters that change, each printed and then handwritten. */
+		handNote: 'In notes, cards and signs you will meet handwritten letters. These eight change the most:',
+		handTip: 'Copy each letter with a pen as you go. In a study, adults who wrote new letters by hand learned them faster.',
 		/** Of a letter that is taken for a Latin one with another sound: В is v, not B. */
 		looksLike: (latin: string) => `Looks like the Latin ${latin}`,
 		/** Then the speaker's name and the licence, as links, and `commons`. */
@@ -1320,6 +1326,7 @@ const en = {
 		sign: { ь: 'soft sign', "'": 'apostrophe' } as Record<string, string>,
 		details: {
 			latin: 'Latin',
+			hand: 'By hand',
 			name: 'Name',
 			sound: 'Sound',
 			example: 'As in',
@@ -3482,6 +3489,10 @@ const uk: Messages = {
 		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,
 		choose: 'Які літери тренувати',
 		legend: { known: 'Вивчені', learning: 'Вивчаються', round: 'У цьому раунді' },
+		styleLabel: 'Вигляд літер',
+		style: { print: 'Друковані', hand: 'Рукописні' },
+		handNote: 'Рукописні літери трапляються в записках, на листівках і вивісках. Найбільше змінюються ці вісім:',
+		handTip: 'Вивчаючи літери, переписуйте кожну ручкою. В одному дослідженні дорослі, які писали нові літери від руки, запам’ятовували їх швидше.',
 		looksLike: (latin) => `Схожа на латинську ${latin}`,
 		recordings: 'Літери читає',
 		commons: 'на Вікісховищі',
@@ -3505,6 +3516,7 @@ const uk: Messages = {
 		sign: { ь: 'м’який знак', "'": 'апостроф' },
 		details: {
 			latin: 'Латинкою',
+			hand: 'Від руки',
 			name: 'Назва',
 			sound: 'Звук',
 			example: 'Як у слові',

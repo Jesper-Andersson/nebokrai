@@ -12,7 +12,7 @@ import {
 	readable, stateOf
 } from '../src/lib/alphabet/drill.ts';
 import {
-	ALPHABET_LETTERS, APOSTROPHE, GROUP_IDS, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair
+	ALPHABET_LETTERS, APOSTROPHE, GROUP_IDS, HAND_CHANGES, HAND_CONFUSABLE, HAND_LOOKS_LIKE, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair
 } from '../src/lib/alphabet/letters.ts';
 import { RECORDINGS } from '../src/lib/alphabet/recordings.ts';
 import { ALPHABET } from '../src/lib/browse.ts';
@@ -123,6 +123,30 @@ test('a word is misread by the look of its letters', () => {
 	assert.equal(misreading('ресторан'), 'pectopah');
 	assert.equal(misreading('вода'), 'boda');
 	assert.equal(misreading('мама'), null);
+});
+
+test('handwritten letters are told from what their own shapes are taken for', () => {
+	for (const [l, others] of Object.entries(HAND_CONFUSABLE)) {
+		assert.ok(letterInfo(l), l);
+		for (const other of others) assert.ok(letterInfo(other) && other !== l, `${l}: ${other}`);
+	}
+	for (const [l, looks] of Object.entries(HAND_LOOKS_LIKE)) assert.notEqual(letterInfo(l)!.latin, looks, l);
+	for (const l of HAND_CHANGES) assert.ok(letterInfo(l), l);
+	assert.equal(misreading('тато', true), 'mamo');
+	assert.equal(misreading('дим', true), 'gum');
+	assert.equal(misreading('мак', true), null);
+
+	const random = seeded(5);
+	const pool = poolFor({ ...ALL, content: 'both' }, WORDS);
+	for (const { letter: l } of LETTERS) {
+		const offered = choices(letter(l), 'read', pool, random, true);
+		assert.equal(offered.length, 4, l);
+		assert.ok(offered.includes(l), l);
+	}
+	// Every wrong answer for т is a letter its handwritten shape is taken for
+	const beside = Array.from({ length: 40 }, () => choices(letter('т'), 'read', pool, random, true));
+	assert.ok(beside.every((offered) => offered.every((o) => 'тмшпи'.includes(o))));
+	assert.ok(choices(word('тато'), 'read', pool, random, true).includes('mamo'));
 });
 
 test('the words that can be read with the letters chosen', () => {
@@ -263,9 +287,9 @@ test('a right answer moves a letter up a box, a wrong one down two', () => {
 test('choices and progress from storage are read defensively', () => {
 	assert.deepEqual(
 		parseOptions({
-			groups: ['signs', 'nope', 'same'], answer: 'type', direction: 'write', content: 'both', sound: false, volume: 0.8, muted: true
+			groups: ['signs', 'nope', 'same'], answer: 'type', direction: 'write', content: 'both', hand: true, sound: false, volume: 0.8, muted: true
 		}),
-		{ groups: ['same', 'signs'], answer: 'type', direction: 'write', content: 'both', sound: false, volume: 0.8, muted: true });
+		{ groups: ['same', 'signs'], answer: 'type', direction: 'write', content: 'both', hand: true, sound: false, volume: 0.8, muted: true });
 	assert.deepEqual(parseOptions({ groups: [], answer: 'sing', sound: 'yes', volume: '1', muted: 1 }), DEFAULT_OPTIONS);
 	// Quiet until the learner turns it up; silent is a volume too, louder than full is not
 	assert.equal(DEFAULT_OPTIONS.volume, 0.3);

@@ -1352,7 +1352,8 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     `updated_at` is kept whole, so an undo or a retake wins like any change.
   - `alphabet`: `{ "letters": { "ж": { "box": 3, "seen": 8, "right": 7 } }, "skipped": false,
     "cleared_at": 0, "updated_at": 1794400000000 }`. The alphabet trainer's letters, as `/alphabet`
-    keeps them. Joined letter by letter, the copy asked more often (`seen`) winning; a copy last changed
+    keeps them. `hand`, with the same shape as `letters`, is there once the handwritten letters have been
+    practised. Each is joined letter by letter, the copy asked more often (`seen`) winning; a copy last changed
     before the other's `cleared_at` (every letter forgotten) loses its letters. `skipped` (the learner
     reads Cyrillic already) is true when it is in either copy.
   - `reading`: `{ "texts": { "kit-i-mysha": { "level": 1, "at": 1794400000000, "read": true } }, "updated_at": … }`.

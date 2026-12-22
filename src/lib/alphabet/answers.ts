@@ -3,7 +3,7 @@
 // no browser, so `npm test` runs this file.
 import { latin } from '../latin.ts';
 import { plain } from '../search/normalize.ts';
-import { APOSTROPHE, isSign, letterInfo } from './letters.ts';
+import { APOSTROPHE, HAND_LOOKS_LIKE, isSign, letterInfo } from './letters.ts';
 
 /** A typed answer as it is compared: no spaces around it, lower case, one apostrophe style. */
 const typed = (text: string): string => plain(text.trim());
@@ -54,13 +54,13 @@ const LOOKS_LIKE: Record<string, string> = { в: 'b', н: 'h', р: 'p', с: 'c',
 /**
  * A word read by the look of its letters, the rest read rightly: вода is
  * "boda". Null for a word with no such letter (мама), which cannot be misread
- * this way.
+ * this way. By hand тато is "mamo".
  */
-export function misreading(word: string): string | null {
+export function misreading(word: string, hand = false): string | null {
 	let out = '';
 	let any = false;
 	for (const ch of plain(word)) {
-		const looks = LOOKS_LIKE[ch];
+		const looks = (hand ? HAND_LOOKS_LIKE : LOOKS_LIKE)[ch];
 		if (looks) any = true;
 		out += looks ?? reading(ch);
 	}

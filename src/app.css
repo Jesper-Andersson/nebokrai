@@ -96,6 +96,18 @@
 	line-gap-override: 29%;
 }
 
+/* The handwritten letters of /alphabet, drawn for Nebokrai by
+   scripts/handwriting_font.py. It has the Ukrainian letters and nothing else.
+   A browser fetches it only where it is shown. `block`, not `swap`: in a round
+   the printed letter would be seen first, and it is the answer. */
+@font-face {
+	font-family: 'Nebokrai Hand';
+	src: url('./lib/assets/hand/NebokraiHand.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: block;
+}
+
 /* Zakon, Ukraine's national typeface for official documents (2026), by
    Oleksii Chekal, Hennadii Zarechniuk, Dmytro Rastvortsev and Andrii
    Shevchenko for the Ministry of Culture (mincult.gov.ua/zakon). The
@@ -316,6 +328,7 @@
 		'Fixel Display', 'Fixel Display Arial', 'Fixel Display Roboto', 'Fixel Text', system-ui, sans-serif;
 	--font-headword: var(--font-serif);
 	/* Neither family has the phonetic alphabet; these do where installed */
+	--font-hand: 'Nebokrai Hand', cursive;
 	--font-ipa: 'Gentium Plus', 'Charis SIL', 'Doulos SIL', 'Segoe UI', sans-serif;
 }
 

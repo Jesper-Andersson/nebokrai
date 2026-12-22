@@ -167,6 +167,10 @@
 			України, що дає його у вільне користування всім. Він завантажується з нашого сайту, тож ваш браузер не
 			звертається по нього до жодного сервісу шрифтів.
 		</p>
+		<p>
+			Рукописні літери на <a href="/alphabet">сторінці абетки</a> намальовано спеціально для Небокраю за
+			зразком шкільних прописів.
+		</p>
 
 		<h2>Радіо</h2>
 		<p>
@@ -366,6 +370,10 @@
 			Chekal, Hennadii Zarechniuk, Dmytro Rastvortsev and Andrii Shevchenko for the Ministry of Culture
 			of Ukraine, which gives it for free use by anyone. It is served from here, so your browser asks
 			no font service for it.
+		</p>
+		<p>
+			The handwritten letters on the <a href="/alphabet">alphabet page</a> were drawn for Nebokrai, in the
+			shapes that school copybooks teach.
 		</p>
 
 		<h2>Radio</h2>

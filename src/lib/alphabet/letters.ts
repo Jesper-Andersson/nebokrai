@@ -132,6 +132,27 @@ export const letterInfo = (letter: string): Letter | undefined => BY_LETTER.get(
  */
 export const LOOKS_LIKE: Readonly<Record<string, string>> = { в: 'B', н: 'H', р: 'P', с: 'C', у: 'Y', х: 'X' };
 
+/**
+ * The Latin letter a handwritten one is taken for: т is written like m. The
+ * shapes are those school copybooks teach, as the font of /alphabet has them
+ * (scripts/handwriting_font.py). Н is left out: written, it is no trap.
+ */
+export const HAND_LOOKS_LIKE: Readonly<Record<string, string>> = {
+	в: 'b', ґ: 'r', д: 'g', и: 'u', п: 'n', р: 'p', с: 'c', т: 'm', у: 'y', х: 'x'
+};
+
+/** The letters whose handwritten shape is not the printed one: shown side by side over the handwritten chart. */
+export const HAND_CHANGES: readonly string[] = ['в', 'г', 'ґ', 'д', 'и', 'й', 'п', 'т'];
+
+/**
+ * What a handwritten letter is taken for, where it is not what the printed one
+ * is: т beside м, and the letters that are all short strokes (и, й, ш, л, м)
+ * beside each other.
+ */
+export const HAND_CONFUSABLE: Readonly<Record<string, string>> = {
+	в: 'бдь', г: 'чзґ', ґ: 'гри', д: 'ґуз', з: 'удг', и: 'ушпн', й: 'уїшц', л: 'мия', м: 'лшит', п: 'нлти', т: 'мшпи', ш: 'мтщи'
+};
+
 /** A sign has no Latin letter: the soft sign and the apostrophe. */
 export const isSign = (letter: string): boolean => BY_LETTER.get(letter)?.latin === '';
 
@@ -144,4 +165,13 @@ export function lettersOf(groups: readonly GroupId[]): string[] {
 export const pair = (letter: string): string => {
 	const upper = BY_LETTER.get(letter)?.upper;
 	return upper ? `${upper} ${letter}` : letter;
+};
+
+/**
+ * A letter as it is written by hand, "Ж ж" with a thin space between: the two
+ * would run into each other. The soft sign begins no word, and has no capital.
+ */
+export const written = (letter: string): string => {
+	const upper = letter !== 'ь' && BY_LETTER.get(letter)?.upper;
+	return upper ? `${upper}\u2009${letter}` : letter;
 };

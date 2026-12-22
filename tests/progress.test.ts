@@ -8,7 +8,7 @@ import { GROUP_IDS } from '../src/lib/phrases.ts';
 import { MAX_START } from '../src/lib/placement.ts';
 import {
 	MAX_ASKED, PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergeReading, mergeRecords, mergeSets, mergeStress, oldLetters, oldPractice, parseAlphabet, parsePlacement,
-	parseReading, parseRecords, parseSets, parseStress, placedOf, startOf, textsRead, undoResult, withAnswer, withLetters, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
+	parseReading, parseRecords, parseSets, parseStress, placedOf, startOf, textsRead, undoResult, withAnswer, withHand, withLetters, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
 } from '../src/lib/review/progress.ts';
 import { FORM_QUESTIONS, MEANING_QUESTIONS } from '../src/lib/stress/round.ts';
 
@@ -196,4 +196,21 @@ test('what the pages kept in entries of their own joins the account without undo
 	assert.deepEqual(Object.keys(old), ['phrases', 'stress']);
 	const account = { phrases: { sets: { hello: { times: 2, day: 20_002 } }, updated_at: T0 }, stress: withAnswer(undefined, 'word:вода', true, T0 - 1e9) };
 	assert.deepEqual(mergeRecords(account, old), account);
+});
+
+test('handwritten letters are kept beside the printed ones and joined for themselves', () => {
+	const mark = (seen: number) => ({ box: 1, seen, right: 1 });
+	const phone = withHand(withLetters(undefined, { т: mark(9) }, T0), { т: mark(2), д: mark(1) }, T0 + 1);
+	const laptop = withHand(undefined, { т: mark(3) }, T0 + 2);
+	const both = mergeAlphabet(phone, laptop);
+	assert.deepEqual(both.letters, { т: mark(9) });
+	assert.deepEqual(both.hand, { т: mark(3), д: mark(1) });
+	assert.deepEqual(parseAlphabet(JSON.parse(JSON.stringify(both)), T0 + 2), both);
+	// A copy from before there were any keeps the account's, and "I read Cyrillic" loses none
+	assert.deepEqual(mergeAlphabet(both, withLetters(undefined, { ж: mark(1) }, T0 + 3)).hand, both.hand);
+	assert.deepEqual(withSkipped(both, T0 + 4).hand, both.hand);
+	// Starting over forgets both, and a record without any says nothing of them
+	const cleared = withoutLetters(both, T0 + 5);
+	assert.ok(!('hand' in cleared) && !('hand' in mergeAlphabet(both, cleared)));
+	assert.ok(!('hand' in parseAlphabet({ letters: {}, hand: 'x', updated_at: T0 }, T0)!));
 });

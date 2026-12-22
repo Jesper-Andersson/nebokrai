@@ -14,7 +14,7 @@
 	import Mixed from '#lib/Mixed.svelte';
 	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import { answerOf, type Options, type Prompt } from '#lib/alphabet/drill.ts';
-	import { LOOKS_LIKE, isSign, letterInfo, pair } from '#lib/alphabet/letters.ts';
+	import { HAND_LOOKS_LIKE, LOOKS_LIKE, isSign, letterInfo, pair, written } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { focusNext } from '#lib/round-layout.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -24,6 +24,7 @@
 	let {
 		prompt,
 		direction,
+		hand,
 		choice,
 		offered,
 		result,
@@ -36,6 +37,8 @@
 	}: {
 		prompt: Prompt;
 		direction: Options['direction'];
+		/** Ukrainian is asked as it is written by hand; the answer still shows the printed letter. */
+		hand: boolean;
 		/** Answered by choosing among `offered`; otherwise by typing. */
 		choice: boolean;
 		offered: string[];
@@ -57,6 +60,7 @@
 
 	let info = $derived(prompt.kind === 'letter' ? letterInfo(prompt.item) : undefined);
 	let right = $derived(answerOf(prompt));
+	let looks = $derived(info && (hand ? HAND_LOOKS_LIKE : LOOKS_LIKE)[info.letter]);
 	let write = $derived(direction === 'write');
 
 	let ask = $derived.by(() => {
@@ -69,7 +73,7 @@
 
 	/** A choice as it is printed: a letter's Latin when read, the letter when written, a word's reading. */
 	const label = (option: string) =>
-		prompt.kind === 'word' ? option : write ? pair(option) : letterInfo(option)?.latin || m.alphabet.sign[option];
+		prompt.kind === 'word' ? option : write ? (hand ? written(option) : pair(option)) : letterInfo(option)?.latin || m.alphabet.sign[option];
 
 	// A second tap on the answer just given lands on the next prompt's choices,
 	// in the same place: a tap this soon was not meant for them. So does Enter
@@ -155,7 +159,7 @@
 	{:else}
 		<p class="shown" id="{uid}-shown">
 			<span class="plate" class:letter-plate={prompt.kind === 'letter'}>
-				<span class="glyph" lang="uk">{prompt.kind === 'letter' ? (info?.upper ?? '') + prompt.item : prompt.item}</span>
+				<span class="glyph" class:hand lang="uk">{prompt.kind === 'word' ? prompt.item : hand ? written(prompt.item) : (info?.upper ?? '') + prompt.item}</span>
 			</span>
 		</p>
 	{/if}
@@ -177,7 +181,7 @@
 					{@attach i === 0 && firstChoice}
 				>
 					<kbd class="ui-kbd">{i + 1}</kbd>
-					<span lang={write ? 'uk' : undefined}>{label(option)}</span>
+					<span class:hand={hand && write} lang={write ? 'uk' : undefined}>{label(option)}</span>
 				</button>
 			{/each}
 		</div>
@@ -254,7 +258,7 @@
 				</p>
 				{#if info}
 					<p class="muted" id="{uid}-more">
-						{#if !result.correct && LOOKS_LIKE[info.letter]}{m.alphabet.looksLike(LOOKS_LIKE[info.letter])}{' · '}{/if}
+						{#if !result.correct && looks}{m.alphabet.looksLike(looks)}{' · '}{/if}
 						<span lang="uk">{info.name}</span>
 						{#if info.ipa}{' · '}<span class="ipa">/{info.ipa}/</span>{/if}
 						{' · '}<span lang="en">{info.hint}</span>
@@ -364,6 +368,22 @@
 
 	.letter-plate .glyph {
 		font-size: 6rem;
+		line-height: 1;
+	}
+
+	.glyph.hand,
+	.option .hand {
+		font-family: var(--font-hand);
+		font-weight: 400;
+	}
+
+	/* A word: the handwritten letters are smaller on their line than the printed ones */
+	.plate:not(.letter-plate) .glyph.hand {
+		font-size: calc(var(--headword-lg) * 1.5);
+	}
+
+	.option .hand {
+		font-size: 2.3rem;
 		line-height: 1;
 	}
 

@@ -29,7 +29,7 @@
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
-	import { countLetters, letterInfo, lettersOf, pair, type GroupId } from '#lib/alphabet/letters.ts';
+	import { countLetters, letterInfo, lettersOf, pair, written, type GroupId } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -64,7 +64,10 @@
 		// those are depends on the account's, so they are waited for, but not for long.
 		if (page.url.searchParams.has('next')) {
 			void Promise.race([loaded, new Promise((done) => setTimeout(done, ACCOUNT_WAIT_MS))]).then(() => {
-				if (here && stage === 'setup') startNext();
+				if (!here || stage !== 'setup') return;
+				// The list counts the printed letters
+				alphabet.change({ hand: false });
+				startNext();
 			});
 		}
 		return () => (here = false);
@@ -122,8 +125,8 @@
 
 	function ask() {
 		clearTimeout(timer);
-		prompt = next(round, pool, alphabet.progress, Math.random);
-		offered = byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random) : [];
+		prompt = next(round, pool, alphabet.practised, Math.random);
+		offered = byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random, options.hand) : [];
 		result = null;
 		held = false;
 		shown += 1;
@@ -139,13 +142,13 @@
 
 	/** The group a learner going step by step has not met yet, or null once every letter has been met. */
 	let ahead = $derived.by(() => {
-		const group = nextGroups(alphabet.progress).at(-1);
+		const group = nextGroups(alphabet.practised).at(-1);
 		return group && !options.groups.includes(group) ? group : null;
 	});
 
 	/** A round on the letters that come next, with the earlier ones not known yet. */
 	function startNext() {
-		const groups = nextGroups(alphabet.progress);
+		const groups = nextGroups(alphabet.practised);
 		if (groups.length) alphabet.change({ groups });
 		start();
 	}
@@ -187,7 +190,7 @@
 	function answer(given: string) {
 		if (!prompt || result) return;
 		const correct = isRight(prompt, options, given);
-		const after = grade(round, alphabet.progress, prompt, correct);
+		const after = grade(round, alphabet.practised, prompt, correct);
 		round = after.round;
 		alphabet.remember(after.progress);
 		result = { correct, given };
@@ -212,7 +215,7 @@
 		if (finished(round)) {
 			// The day counts as practised (/learn's weekly goal); a round stopped part way does not
 			review.finishLetterRound(Date.now());
-			canNow = wordsToRead(alphabet.progress, pool.letters, Math.random);
+			canNow = wordsToRead(alphabet.practised, pool.letters, Math.random);
 			stage = 'summary';
 			sendFinished('alphabet');
 			// The round's letters go to the account
@@ -247,6 +250,7 @@
 	let setAs = $derived(
 		[
 			m.alphabet.answer[options.answer],
+			...(options.hand ? [m.alphabet.style.hand] : []),
 			options.direction === 'read' ? m.alphabet.content[options.content] : m.alphabet.direction.write,
 			m.alphabet.soundIs[options.sound && !options.muted ? 'on' : 'off']
 		].join(' · '));
@@ -410,8 +414,10 @@
 
 		<LetterChart
 			label={m.alphabet.letters}
-			progress={alphabet.progress}
+			progress={alphabet.practised}
+			hand={options.hand}
 			chosen={options.groups}
+			onhand={(hand) => alphabet.change({ hand })}
 			ontoggle={toggleGroup}
 			onplay={play}
 		/>
@@ -421,7 +427,7 @@
 			<a href={RECORDINGS_CREDIT.category}>{RECORDINGS_CREDIT.author}</a>,
 			<a href={RECORDINGS_CREDIT.licenceUrl}>{RECORDINGS_CREDIT.licence}</a>, {m.alphabet.commons}.
 			{m.alphabet.recordingsCut}
-			{#if Object.keys(alphabet.progress).length}
+			{#if Object.keys(alphabet.progress).length || Object.keys(alphabet.hand).length}
 				<button type="button" class="link" onclick={forget}>{m.alphabet.forget}</button>
 			{/if}
 		</p>
@@ -431,6 +437,7 @@
 			<AlphabetDrill
 				{prompt}
 				direction={options.direction}
+				hand={options.hand}
 				choice={byChoice(prompt, options)}
 				{offered}
 				{result}
@@ -455,7 +462,7 @@
 				<h3 class="ui-label">{m.alphabet.canRead}</h3>
 				<ul class="read">
 					{#each canNow as { word, meaning } (word)}
-						<li><a href={wordPath(word)} lang="uk">{word}</a><span lang="en">{meaning}</span></li>
+						<li><a href={wordPath(word)} class:hand={options.hand} lang="uk">{word}</a><span lang="en">{meaning}</span></li>
 					{/each}
 				</ul>
 			{/if}
@@ -467,6 +474,7 @@
 							{#if missed.kind === 'letter'}
 								{@const info = letterInfo(missed.item)}
 								<span class="letter" lang="uk">{pair(missed.item)}</span>
+								{#if options.hand}<span class="letter hand" lang="uk" aria-hidden="true">{written(missed.item)}</span>{/if}
 								<span>{info?.latin || m.alphabet.sign[missed.item]}</span>
 							{:else}
 								<Headword text={cards.get(missed.item)?.headword ?? missed.item} size="sm" href={wordPath(missed.item)} />
@@ -806,6 +814,15 @@
 		font-family: var(--font-headword);
 		font-size: var(--headword-sm);
 		font-weight: 800;
+	}
+
+	.read .hand,
+	.missed .hand {
+		font-family: var(--font-hand);
+		/* Its small letters are half the height of the printed ones */
+		font-size: calc(var(--headword-sm) * 1.6);
+		font-weight: 400;
+		line-height: 1.1;
 	}
 
 	.answers {

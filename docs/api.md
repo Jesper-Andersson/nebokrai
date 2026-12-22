@@ -1571,6 +1571,19 @@ Three points are a choice between the two verbs of a pair: `aspect-habit`
 `src/lib/practice/motion.ts`: `motion-way` (йти or їхати), `motion-foot` (йти
 or ходити), `motion-ride` (їхати or їздити) and `motion-four` (all four).
 
+Four more ask for a verb of motion with its prefix (`src/lib/practice/prefixes.ts`):
+`prefix-arrive` (прийти or піти), `prefix-inside` (зайти or вийти), `prefix-way`
+(підійти, відійти, перейти, дійти, обійти) and `prefix-often` (прийти or
+приходити).
+
+Twelve ask in the same shape for what holds a longer sentence together, so
+`choices` there are not always verbs, and can be a few words: `yakyi-gender`,
+`yakyi-case` and `yakyi-prep` (який, `relative.ts`); `if-word` and `if-verb`
+(якщо or якби), `shchob-word` and `shchob-verb` (що or щоб, `conditions.ts`);
+`participle-ending`, `participle-who` and `participle-no` (написаний, написано,
+`participles.ts`); `adverb-time` and `adverb-who` (читаючи, прочитавши,
+`verbal-adverbs.ts`): `Повертаючись додому, я зустрів сусіда.`
+
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in
 `src/lib/practice/absence.ts`: `У мене немає брата.`, `tatoeba_id` `0`.

@@ -83,7 +83,12 @@ export class Alphabet {
 
 	change(part: Partial<Options>): void {
 		// Through the same reading as storage, so nothing that cannot be is ever kept
-		this.options = parseOptions({ ...this.options, ...part });
+		const next = { ...this.options, ...part };
+		this.options = parseOptions(next);
+		// Except that no group at all is a choice while the page is open: "Deselect
+		// all", then the one group wanted. Read from storage it is the first group
+		// again, so that nobody comes back to a page that cannot start a round.
+		if (!next.groups.length) this.options = { ...this.options, groups: [] };
 		try {
 			localStorage.setItem(OPTIONS_KEY, JSON.stringify(this.options));
 		} catch {

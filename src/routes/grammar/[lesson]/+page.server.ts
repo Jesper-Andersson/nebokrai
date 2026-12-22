@@ -17,7 +17,7 @@ import { agreementExamples } from '#lib/practice/agreement.ts';
 import { agreementRule, isAgreementPoint } from '#lib/practice/agreement-rules.ts';
 import { choiceExamples } from '#lib/practice/choice.ts';
 import { PRESENT_TENSE, introOf, seededRandom, type Example } from '#lib/practice/intros.ts';
-import { LESSONS } from '#lib/practice/lessons.ts';
+import { LESSONS, isChosen } from '#lib/practice/lessons.ts';
 import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { ownerIds } from '#lib/server/stats.ts';
@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const lesson = LESSONS.find((each) => each.id === intro.id);
 	let examples: Example[] = [];
 	// The present tense has its examples written on the page (PRESENT_EXAMPLES)
-	if (lesson?.group === 'choice') {
+	if (lesson && isChosen(lesson.group)) {
 		// Written by hand: one for each side of its rules, and no dictionary to ask
 		examples = choiceExamples(lesson.points);
 	} else if (lesson?.points.every(isAgreementPoint)) {

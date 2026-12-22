@@ -30,7 +30,7 @@
 		hand,
 		chosen,
 		onhand,
-		ontoggle,
+		onchoose,
 		onplay
 	}: {
 		/** What the tiles are together, for a screen reader: "The letters". */
@@ -40,9 +40,9 @@
 		/** The letters are shown as they are written by hand. */
 		hand: boolean;
 		onhand: (hand: boolean) => void;
-		/** The groups being practised. The last one cannot be taken out. */
+		/** The groups to practise; none after "Deselect all". */
 		chosen: readonly GroupId[];
-		ontoggle: (group: GroupId, on: boolean) => void;
+		onchoose: (groups: GroupId[]) => void;
 		/** Play the recording at this address. */
 		onplay: (url: string) => void;
 	} = $props();
@@ -64,11 +64,20 @@
 	const ALL = ALPHABET_LETTERS.map(({ letter }) => letter);
 	let known = $derived(knownAmong(progress, ALL));
 	let learning = $derived(metAmong(progress, ALL) - known);
+	let all = $derived(chosen.length === GROUP_IDS.length);
 	let inRound = $derived(countLetters(lettersOf(chosen)));
 </script>
 
 <div class="groups">
-	<h2 id="letter-groups">{m.alphabet.choose}</h2>
+	<div class="choose">
+		<h2 id="letter-groups">{m.alphabet.choose}</h2>
+		<!-- Beside the heading, not a seventh chip: the row of chips scrolls on a
+		     phone, and there the end of it is out of sight. One button that says
+		     what it will do, so it has no pressed state to contradict its words. -->
+		<button type="button" class="all" onclick={() => onchoose(all ? [] : [...GROUP_IDS])}>
+			{all ? m.alphabet.deselectAll : m.alphabet.selectAll}
+		</button>
+	</div>
 	<div class="ui-scroll-row chips" role="group" aria-labelledby="letter-groups">
 		{#each GROUP_IDS as id (id)}
 			{@const on = chosen.includes(id)}
@@ -76,8 +85,7 @@
 				type="button"
 				class="ui-chip"
 				aria-pressed={on}
-				disabled={on && chosen.length === 1}
-				onclick={() => ontoggle(id, !on)}
+				onclick={() => onchoose(on ? chosen.filter((other) => other !== id) : [...chosen, id])}
 			>
 				{m.alphabet.group[id].name}
 			</button>
@@ -85,6 +93,8 @@
 	</div>
 	<!-- What makes the group a group: there is room to say it of one, not of six -->
 	{#if chosen.length === 1}<p class="note">{m.alphabet.group[chosen[0]].note}</p>{/if}
+	<!-- Why the button that starts a round is off -->
+	{#if !chosen.length}<p class="note" role="status">{m.alphabet.chooseOne}</p>{/if}
 </div>
 
 <!-- Printed or handwritten -->
@@ -223,14 +233,35 @@
 		font-weight: 600;
 	}
 
+	.choose {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 0.75rem;
+	}
+
+	.all {
+		min-height: 1.5rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--accent);
+		font: inherit;
+		font-size: var(--text-sm);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	@media (pointer: coarse) {
+		.all {
+			min-height: 2.75rem;
+		}
+	}
+
 	.chips {
 		gap: 0.5rem;
 		padding-block: 3px; /* the focus ring, which a row that scrolls would cut */
-	}
-
-	/* The last group in the practice stays in */
-	.ui-chip:disabled {
-		cursor: default;
 	}
 
 	.note {

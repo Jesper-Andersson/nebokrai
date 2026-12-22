@@ -107,6 +107,7 @@
 		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
+		if (data.id === 'possessives' || data.id === 'comparisons') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
 		if (data.id === 'commands') {
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
@@ -297,15 +298,15 @@
 
 	{@render notes(after)}
 
-	<div class="go">
+	<div class="go no-print">
 		<a class="ui-btn ui-btn-primary" href={linkTo(`/practice?lesson=${data.id}`)}>
 			{m.intro.start} <Icon name="arrow-right" size={16} />
 		</a>
 		{#if present}<a class="skip" href={linkTo(introPath(next.id))}>{m.intro.next(lessonName(next.id, settings.lang))}</a>{/if}
 	</div>
 
-	<h2>{m.intro.seeAlso}</h2>
-	<ul class="see">
+	<h2 class="no-print">{m.intro.seeAlso}</h2>
+	<ul class="see no-print">
 		{#each seeAlso as link (link.href)}<li><a href={linkTo(link.href)}><Mixed text={link.text} /></a></li>{/each}
 	</ul>
 

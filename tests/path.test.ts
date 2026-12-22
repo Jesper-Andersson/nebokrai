@@ -2,18 +2,17 @@
 // placement past the end of the decks, and a stage staying reached. The last
 // test checks the coverage thresholds against nebokrai.db.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { coverageTable, milestones } from '../src/lib/coverage.ts';
 import {
-	STAGE_IDS, STAGE_NEEDS, deckCounts, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, type PathInput
+	STAGE_IDS, STAGE_NEEDS, deckCounts, grammarHolds, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, workingStage, type PathInput
 } from '../src/lib/path.ts';
 import { LESSONS, lessonRows } from '../src/lib/practice/lessons.ts';
 import type { PointState } from '../src/lib/practice/round.ts';
 import { COMMON_DECKS } from '../src/lib/review/decks.ts';
 import { DAY, REVIEW, newCard, type ReviewCard } from '../src/lib/review/fsrs.ts';
-import { openLocal } from './local-db.ts';
+import { openLocal, wholeDictionary } from './local-db.ts';
 
 const NOW = Date.UTC(2026, 10, 17);
 const ALL_POINTS = [...new Set(LESSONS.flatMap((lesson) => lesson.points))];
@@ -41,6 +40,17 @@ test('a newcomer is before the first stage, and the next step is the letters', (
 	assert.equal(path.next?.stage, 'letters');
 	assert.deepEqual([path.next?.criterion.kind, path.next?.criterion.href], ['letters', '/alphabet']);
 	assert.ok(path.stages.every((stage) => !stage.reached));
+});
+
+test('a learner placed past the words of a stage is told that grammar holds them there', () => {
+	const at = (input: PathInput) => workingStage(pathOf(input));
+	assert.equal(at({ ...NOBODY, start: 1001 }).id, 'first-words');
+	assert.equal(grammarHolds(at({ ...NOBODY, start: 1001 })), true);
+	assert.equal(grammarHolds(at(NOBODY)), false, 'the letters come first');
+	assert.equal(grammarHolds(at({ ...NOBODY, letters: { known: 33, total: 33, skipped: false } })), false, 'the words do');
+	// The lessons done, a story is what is left
+	const story = at({ ...NOBODY, start: 1001, lessons: lessons({ preposition: 5 }), texts: [] });
+	assert.deepEqual([story.id, grammarHolds(story)], ['everyday', false]);
 });
 
 test("a lessons step not yet begun opens the lesson's page, and the first verbs' the present tense", () => {
@@ -185,7 +195,7 @@ test('deck counts take known words as the vocabulary card does', () => {
 	assert.equal(pathCoverage(0.9), 0.9);
 });
 
-test('the coverage thresholds stay below what each stage’s own words cover', { skip: !existsSync('nebokrai.db') && 'nebokrai.db is missing' }, async () => {
+test('the coverage thresholds stay below what each stage’s own words cover', { skip: !wholeDictionary() && 'needs the whole nebokrai.db' }, async () => {
 	const table = await coverageTable(openLocal('nebokrai.db'));
 	// The share each deck is wanted at, by this stage or one before it
 	const wanted = new Map<string, number>();

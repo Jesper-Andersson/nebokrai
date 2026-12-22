@@ -8,7 +8,7 @@ import { wordSlug } from '../src/lib/search/slug.ts';
 import { formAtSlug, wordDetails, wordDetailsBySlug, wordsSpelledLike } from '../src/lib/search/word.ts';
 import { SITEMAP_PART, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
 import type { WordEntry } from '../src/lib/search/word.ts';
-import { openLocal } from './local-db.ts';
+import { openLocal, wholeDictionary } from './local-db.ts';
 
 const hasDb = existsSync('nebokrai.db');
 const en = messagesFor('en');
@@ -87,7 +87,7 @@ test('descriptions fit in a search result', { skip: !hasDb }, async () => {
 	}
 });
 
-test('the sitemap lists every word page once', { skip: !hasDb }, async () => {
+test('the sitemap lists every word page once', { skip: !wholeDictionary() && 'needs the whole nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
 	const locs = (text: string) => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 	const index = await sitemapIndex(db, 'https://nebokrai.app');

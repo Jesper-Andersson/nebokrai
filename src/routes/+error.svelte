@@ -4,9 +4,17 @@
 
      A missing word is the common case (a link from elsewhere, an address
      typed by hand): its page offers the search for that word, which finds a
-     near spelling or lets the reader ask for the word. -->
+     near spelling or lets the reader ask for the word.
+
+     A link followed without a connection can end here too, when the page's
+     script cannot be fetched (a page with data from the server is asked for
+     anew, and gets static/offline.html from the service worker). It said "Something went wrong" with no way to
+     ask again; now it names the connection, and goes on when it is back. -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { ANSWER_WAIT_MS } from '#lib/ask.ts';
+	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -15,6 +23,50 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	let missing = $derived(page.status === 404);
+	/** The browser says there is no connection. That it says there is one proves nothing, so then the page says no more than that it failed. */
+	let online = $state(true);
+	let offline = $derived(!missing && !online);
+	/** The flashcards are kept in this browser, and open without a connection. */
+	let flashcards = $state(false);
+	/** Asked again, and there is still no connection: said, or the button would seem to do nothing. */
+	let stillOffline = $state(false);
+	let trying = $state(false);
+
+	onMount(() => {
+		online = navigator.onLine;
+		if ('caches' in window) void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
+	});
+
+	/** Whether the site answers at all, whatever it answers. */
+	const reached = () =>
+		fetch(location.href, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(ANSWER_WAIT_MS) }).then(() => true, () => false);
+
+	/**
+	 * Ask for the page again, as a full load: the script it lacked is one the
+	 * browser may remember as failed. Only once the site is reached, as a load
+	 * that fails would lose even this page, with its header and its way to the
+	 * flashcards.
+	 */
+	async function retry() {
+		if (trying) return;
+		trying = true;
+		if (await reached()) return location.reload();
+		trying = false;
+		online = false;
+		stillOffline = true;
+	}
+
+	// A browser says "online" as soon as there is a network, a moment before
+	// anything gets through it: seen in the first try of this page
+	async function onOnline() {
+		if (!offline) return void (online = true);
+		for (const wait of [0, 1000, 2000, 4000, 8000]) {
+			await new Promise((done) => setTimeout(done, wait));
+			if (trying || !navigator.onLine) return;
+			if (await reached()) return location.reload();
+		}
+	}
+
 	/** The word of /word/<word>, as it was asked for */
 	let word = $derived.by(() => {
 		const asked = /^\/word\/([^/]+)\/?$/.exec(page.url.pathname)?.[1];
@@ -27,18 +79,27 @@
 	});
 </script>
 
-<TextPage title={missing ? m.error.missingTitle : m.error.failedTitle} description={m.error.description}>
-	<p class="lead">
-		{#if word}{m.error.noWord(word)}{:else if missing}{m.error.missing}{:else}{m.error.failed}{/if}
+<svelte:window ononline={onOnline} onoffline={() => (online = false)} />
+
+<TextPage title={missing ? m.error.missingTitle : offline ? m.error.offlineTitle : m.error.failedTitle} description={m.error.description}>
+	<p class="lead" role={missing ? undefined : 'status'}>
+		{#if word}{m.error.noWord(word)}{:else if missing}{m.error.missing}{:else if offline}{#if stillOffline}{m.error.stillOffline}{' '}{/if}{m.error.offline}{:else}{m.error.failed}{/if}
 	</p>
 	<p class="ways">
 		{#if word}
 			<a class="ui-btn ui-btn-primary" href="/?q={encodeURIComponent(word)}">{m.error.searchFor(word)}</a>
 		{/if}
-		<a class="ui-btn" class:ui-btn-primary={!word} href="/">{m.error.toDictionary}</a>
+		{#if !missing}
+			<button type="button" class="ui-btn ui-btn-primary" aria-disabled={trying} onclick={retry}>{m.error.retry}</button>
+		{/if}
+		{#if offline && flashcards}
+			<!-- A full page load: only then does the service worker answer with the kept page -->
+			<a class="ui-btn" href="/review" data-sveltekit-reload>{m.error.toFlashcards}</a>
+		{/if}
+		<a class="ui-btn" class:ui-btn-primary={missing && !word} href="/">{m.error.toDictionary}</a>
 		<a class="ui-btn" href="/learn">{m.error.toLearn}</a>
 	</p>
-	{#if !missing}
+	{#if !missing && !offline}
 		<p class="muted"><a href="/report">{m.error.report}</a></p>
 	{/if}
 </TextPage>
@@ -53,7 +114,8 @@
 
 	/* Buttons, not links in a sentence: the sheet's underline and reading
 	   face are for the latter */
-	.ways a {
+	.ways a,
+	.ways button {
 		font-family: var(--font-text);
 		text-decoration: none;
 	}

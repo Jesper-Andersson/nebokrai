@@ -4,7 +4,7 @@
 // list of nouns (numbers.ts) and the forms the dictionary has for them, and
 // so are the "who does what to whom" sentences (roles.ts) and those of the
 // verbs' endings (endings.ts). Those with a verb to choose are written whole
-// (choice.ts). Runs
+// (choice.ts), and so are those of the past tense (agreement.ts). Runs
 // on D1 and on a local SQLite file alike (search/db.ts), so `npm test` checks
 // it against the real sentences.
 import type { Db } from '../search/db.ts';
@@ -14,6 +14,8 @@ import { byKey, easeKey, easeOf } from './ease.ts';
 import { choiceCount, drawChoice, isChoicePoint, type ChoiceAsked } from './choice.ts';
 import { drawEndings, endingsCount, endingsGap, isEndingsPoint, type EndingsAsked, type EndingsDraw } from './endings.ts';
 import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
+import { drawAgreement, type AgreementAsked } from './agreement.ts';
+import { agreementRule, isAgreementPoint } from './agreement-rules.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
 import { POINTS, type PointCase } from './points.ts';
@@ -62,6 +64,7 @@ export async function pointCounts(db: Db): Promise<Record<string, number>> {
 	for (const point of ['one-nom', 'few-nom', 'many-gen']) counts[point] = numberCount(point);
 	counts[ROLES_POINT] = rolesCount();
 	for (const { id } of POINTS) if (isEndingsPoint(id)) counts[id] = endingsCount(id);
+	for (const { id } of POINTS) if (isAgreementPoint(id)) counts[id] = agreementRule(id)!.sentences.length;
 	for (const { id } of POINTS) if (isChoicePoint(id)) counts[id] = choiceCount(id);
 	counts[ABSENCE_POINT] = absenceCount();
 	return counts;
@@ -168,7 +171,8 @@ export async function drawGaps(
 	const asked = points.slice(0, MAX_GAPS);
 	// The meta row is read only where a preposition is asked for: a round of numbers needs no sentences
 	const made = (point: string) =>
-		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point) || isChoicePoint(point);
+		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point) || isChoicePoint(point)
+		|| isAgreementPoint(point);
 	const counts = asked.some((point) => !made(point)) ? await clozeCounts(db) : {};
 	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw | EndingsDraw | Gap)[] = [];
 	const absent = new Set<number>();
@@ -177,6 +181,7 @@ export async function drawGaps(
 	const beings = new Set<string>();
 	const verbs: EndingsAsked = new Map();
 	const chosen: ChoiceAsked = new Map();
+	const agreed: AgreementAsked = new Map();
 	for (const named of asked) {
 		const where = named.endsWith(WHERE_MARK) ? named.slice(0, -WHERE_MARK.length) : null;
 		if (where !== null && isWherePoint(where)) {
@@ -198,6 +203,11 @@ export async function drawGaps(
 			// Written whole (choice.ts): the dictionary is not asked
 			const gap = drawChoice(point, random, chosen);
 			if (gap) drawn.push(gap);
+			continue;
+		}
+		const agrees = agreementRule(point);
+		if (agrees) {
+			drawn.push(drawAgreement(point, agrees, random, agreed));
 			continue;
 		}
 		if (isAbsencePoint(point)) {
@@ -289,6 +299,23 @@ export async function drawGaps(
 		const list = forms.get(form.entry_id) ?? [];
 		list.push(form);
 		forms.set(form.entry_id, list);
+	}
+
+	// The other forms of the words that agree (agreement.ts), so that a typed
+	// читаю is a form of читати and not a word of its own
+	const agreeing = drawn.filter((draw): draw is Gap => 'uk' in draw && isAgreementPoint(draw.point));
+	const otherForms = agreeing.length
+		? await db.all<{ word: string; pos: string; plain: string }>(
+				`SELECT DISTINCT e.word, e.pos, f.plain FROM entries e JOIN forms f ON f.entry_id = e.id
+				 WHERE e.pos IN ('verb', 'adj') AND e.word IN (SELECT value FROM json_each(?))`,
+				[JSON.stringify([...new Set(agreeing.map((gap) => gap.word))])]
+			)
+		: [];
+	for (const gap of agreeing) {
+		const { pos } = agreementRule(gap.point)!;
+		const own = otherForms.filter((form) => form.word === gap.word && form.pos === pos).map((form) => form.plain);
+		gap.forms = [...new Set([...gap.forms, ...own])];
+		gap.mistaken = gap.mistaken?.filter((form) => !own.includes(form));
 	}
 
 	const gaps: Gap[] = [];

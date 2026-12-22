@@ -14,7 +14,8 @@ import { COUNTED, drawNumber, isNumberPoint, numberCount, stressLike } from '../
 import { POINTS, cardKey, isNumber, isPointKey, pointOf } from '../src/lib/practice/points.ts';
 import { plan } from '../src/lib/review/cards.ts';
 import {
-	ROUND, asInGap, askWhere, checkAnswer, climb, cut, endingOf, gradePoint, hintStep, noteKey, planRound, planWeak, ratingOf, split,
+	ROUND, asInGap, askWhere, byChoosing, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, planRound, planWeak, ratingOf,
+	parseAnswer, replacement, split,
 	stateOf, struckEnding, type Gap
 } from '../src/lib/practice/round.ts';
 import { WHERE, whereAnswer } from '../src/lib/practice/where.ts';
@@ -58,7 +59,7 @@ test('every point is named once, by a preposition, a number or a verb, and a cas
 		assert.equal(pointOf(point.id), point);
 		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^present-[a-z]+$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|adj)-[a-z]+$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc
@@ -107,7 +108,7 @@ test('a lesson placed out by the placement test is marked, skipped when opening,
 test('each group numbers its lessons from 1, and a lesson keeps its number when one before it is hidden', () => {
 	const all = LESSONS.flatMap((lesson) => lesson.points);
 	const rows = lessonRows(all, () => 'new');
-	for (const group of ['preposition', 'endings', 'choice', 'government'] as const) {
+	for (const group of ['preposition', 'endings', 'adjectives', 'choice', 'government'] as const) {
 		const ns = rows.filter((row) => row.group === group).map((row) => row.n);
 		assert.deepEqual(ns, ns.map((_, i) => i + 1), group);
 	}
@@ -250,10 +251,53 @@ test('a sentence splits round its gap', () => {
 	assert.deepEqual(split(SUGAR), { before: 'Кава без ', word: 'цукру', after: '.' });
 });
 
-test('one miss outweighs a round of right answers, and help outweighs none', () => {
+test('a rule is forgotten when more than one in three was missed, and a slip or help makes it hard', () => {
 	assert.equal(ratingOf(['right', 'right']), GOOD);
 	assert.equal(ratingOf(['right', 'helped']), HARD);
-	assert.equal(ratingOf(['helped', 'missed', 'right']), AGAIN);
+	assert.equal(ratingOf(['helped', 'missed', 'right']), HARD);
+	assert.equal(ratingOf([...Array(9).fill('right'), 'missed']), HARD);
+	assert.equal(ratingOf(['right', 'missed']), AGAIN);
+	assert.equal(ratingOf(['missed', 'missed', 'right', 'right', 'right']), AGAIN);
+	assert.equal(ratingOf(['missed']), AGAIN);
+});
+
+test('nine of ten right keeps a rule that was held, and none right does not', () => {
+	const held = { ...gradePoint('bez-gen', undefined, ['right'], NOW - 300 * DAY), state: REVIEW, step: 0, stability: 300 } as const;
+	const slip = gradePoint('bez-gen', held, ['missed', ...Array(9).fill('right')], NOW);
+	assert.equal(slip.lapses, 0);
+	assert.ok(slip.stability >= held.stability);
+	assert.equal(stateOf(slip, NOW), 'known');
+	assert.equal(stateOf(gradePoint('bez-gen', held, Array(10).fill('missed'), NOW), NOW), 'weak');
+});
+
+test('a rule is chosen until it has held a week and then typed, unless the learner says how', () => {
+	const held = (stability: number) => ({ ...gradePoint('bez-gen', undefined, ['right'], NOW), state: REVIEW, step: 0, stability }) as const;
+	assert.ok(byChoosing('auto', undefined));
+	assert.ok(byChoosing('auto', held(6)));
+	assert.ok(!byChoosing('auto', held(7)));
+	assert.ok(byChoosing('choice', held(30)));
+	assert.ok(!byChoosing('type', undefined));
+	// What a browser kept before there were three
+	assert.deepEqual(['choice', 'type', null, 'x'].map(parseAnswer), ['choice', 'type', 'auto', 'auto']);
+});
+
+test('a missed sentence comes back until it is right, for half a round more at most', () => {
+	assert.ok(comesBack('missed', 10, 10));
+	assert.ok(!comesBack('right', 10, 10));
+	assert.ok(!comesBack('helped', 10, 10));
+	assert.ok(comesBack('missed', 14, 10));
+	assert.ok(!comesBack('missed', 15, 10));
+});
+
+test('what comes back is another sentence of the rule, with the same ending where there is one', () => {
+	const soft: Gap = { ...SUGAR, uk: 'Чай без лимона.', answer: 'лимо́на', word: 'лимон', headword: 'лимо́н', forms: ['лимон', 'лимона', 'лимоном', 'лимони'] };
+	const same: Gap = { ...SUGAR, uk: 'Чай без цукру.' };
+	const other: Gap = { ...SUGAR, uk: 'Іду до лісу.', point: 'do-gen' };
+	assert.equal(replacement(SUGAR, [other, soft, same], [SUGAR]), same);
+	assert.equal(replacement(SUGAR, [other, soft], [SUGAR]), soft);
+	// Shown already, of another rule, or none found: the one missed
+	assert.equal(replacement(SUGAR, [same, other], [SUGAR, same]), SUGAR);
+	assert.equal(replacement(SUGAR, [], [SUGAR]), SUGAR);
 });
 
 test('a round is one review of a point, however many of its sentences were asked', () => {

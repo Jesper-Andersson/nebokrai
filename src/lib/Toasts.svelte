@@ -2,7 +2,9 @@
      above the radio's button when that is there. Melt shows the container as
      a `popover`, so it sits above dialogs too. -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import { messagesFor } from '#lib/i18n.ts';
+	import type { Provider } from '#lib/server/users.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Headword from './Headword.svelte';
 	import Icon from './Icon.svelte';
@@ -11,6 +13,9 @@
 	const settings = useSettings();
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
+
+	const names = { google: 'Google', github: 'GitHub' };
+	let providers = $derived((page.data.providers ?? []) as Provider[]);
 </script>
 
 <div {...toaster.root} class="toasts" class:above-radio={settings.radio === 'on'}>
@@ -27,6 +32,16 @@
 				</span>
 				{#if toast.data.headword}
 					<span {...toast.description}><Headword text={toast.data.headword} size="sm" tag="b" /></span>
+				{/if}
+				{#if toast.data.login}
+					<!-- Links, not the Log in button: its menu would take the focus, and
+					     the message with the menu on it would then close. As there, a full
+					     page load, which comes back to this page. -->
+					<span class="login">
+						{#each providers as provider (provider)}
+							<a href="/login/{provider}" data-sveltekit-reload>{m.account.signInWith(names[provider])}</a>
+						{/each}
+					</span>
 				{/if}
 			</p>
 			{#if toast.data.undo}
@@ -102,6 +117,17 @@
 		color: var(--accent);
 		font-weight: 700;
 		overflow-wrap: anywhere;
+	}
+
+	.login {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		width: 100%;
+	}
+
+	.login a {
+		padding-block: 0.2rem;
 	}
 
 	.undo {

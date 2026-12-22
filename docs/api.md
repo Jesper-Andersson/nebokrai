@@ -65,7 +65,8 @@ Response `200`:
 | `glosses` | English meanings, most important first. One to dozens. |
 | `freq_rank` | 1 = most common word. `null` = too rare to rank. |
 | `match` | Why this result matched, see the next table. |
-| `matched_forms` | Present when `match` is `form` or `latin_form`: which forms of the word the query spells, see "Which form was found". |
+| `matched_forms` | Present when `match` is `form` or `latin_form`: which forms of the word the query spells, see "Which form was found". Also on a pronoun or verb found by an English form of it: `me` → я with мене́. |
+| `matched_glosses` | On a result found by an English word, the places in `glosses` of the meanings that have it: `camera` → ка́мера has `[3]`. Absent when none does (the word is known from a translation table only). |
 | `vesum_only` | Present and `true` only on VESUM-only results, and on a word Nebokrai lists as not standard Ukrainian (see below). |
 | `kind` | On a VESUM-only result, what the word is, when VESUM says: `distorted` (not standard Ukrainian), `given-name`, `patronymic`, `surname` or `abbreviation`. Absent otherwise. |
 | `use` | The Ukrainian words to say instead of a non-standard word, at most three, each `{ "word", "has_entry" }`: on the entry that answers it (`through.kind` is `nonstandard`), or on a result with `kind: "distorted"`, where it may be empty. Absent otherwise. See "Words that are not standard Ukrainian". |
@@ -105,6 +106,11 @@ gives the name, `надія` the noun "hope"); then a word found only in a meani
 marked slang, derogatory and the like goes after the others (`Russia` gives
 Росі́я before Мо́рдор), and a headword in Latin letters after the Ukrainian
 ones, and a suffix such as `-ей` after whole words (`ja` gives я first).
+
+The words listed for an everyday English search in `src/lib/search/english.json`
+come before other `latin` and `english` results: `chair` gives стіле́ць, not
+голова́ "chairperson". The same file pairs spellings that are one word
+(`colour`, `color`).
 
 `suggestions` are offered too when every result is a word only VESUM knows
 (`vesum_only`): `імя` gets the guess ім'я.
@@ -325,6 +331,24 @@ At most five, most certain first. Example for `/api/search?q=превіт`:
 (`head_forms` is shortened here.) `respelled` and `sound` also recognise
 inflected forms (`кнегу` → книга). `typo` covers dictionary words only.
 
+### Misspelled English
+
+`corrected` is there when nothing better than a `prefix` was found and the query
+looks like misspelled English: `{ "query", "others", "results" }`, the words
+meant (`tomorow` → `tomorrow`, `good mornig` → `good morning`), at most three
+other readings of a single word, and what `query` finds. `results` is empty
+when the results for the query as typed are not: `speek` finds спе́ка, and
+"speak" is only offered. The words come from the dictionary's own meanings. A
+word being typed is completed (`tomor` → `tomorrow`).
+
+### Whole sentences
+
+`sentences` is there when a search of several words has no sure result: at most
+three sentences near it, closest first, each `{ "uk", "en" }` with `href` when a
+page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
+Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
+example sentences (`sentences.ts`); `where is the toilet` → Де туале́т?
+
 ### Nothing found
 
 `200` with `"results": []` and `"suggestions": []`. An empty or missing `q`
@@ -420,7 +444,7 @@ Each item of `relations` is one other word:
 | `tags` | Remarks on the other word: its usage (`colloquial`, `rare`, `dialectal`) or its grammar (`feminine`, `perfective`). Usually empty. |
 | `has_entry` | `true` when the dictionary has that word. Link to it with `wordPath(word)`; show the rest as plain text. |
 
-They come in Wiktionary's order, a meaning's words before the entry's. A
+They come in Wiktionary's order within a meaning, a meaning's words before the entry's. A
 synonym or an antonym also appears on the other word's side: великий names
 малий, so малий names великий, with `sense_n` `null` when Wiktionary did not
 say so itself. The page shows synonyms and antonyms under their meaning and
@@ -578,11 +602,12 @@ says it was not a reload). The browser keeps nothing to tell a visit by.
 { "kind": "search", "query": "вода", "results": 5, "suggested": 0, "engaged": true }
 { "kind": "engaged", "path": "/word/knyzhechka", "noMeaning": true }
 { "kind": "finished", "what": "alphabet" }
+{ "kind": "error", "name": "TypeError", "section": "/read", "place": "chunks/BJuSivRJ.js:2:1782" }
 ```
 
 | Field | |
 |---|---|
-| `kind` | `view`, `engaged`, `search` or `finished`. |
+| `kind` | `view`, `engaged`, `search`, `finished` or `error`. |
 | `path` | `view` and `engaged`: the page's path, or `(not found)` for a page that answered 404. A later page of a list is counted as the list (`/words/a/2` as `/words/a`). Paths outside the site's sections, and ones that cannot be decoded, are counted together as `(other)`. |
 | `query` | `search`: the text searched, at most 200 characters. Counted after normalising (lower case, no stress marks); its text is kept only up to 40 characters, for 90 days. |
 | `results` | `search`: how many results the answer had; `0` counts as a search that found nothing, unless `suggested` says otherwise. |
@@ -590,6 +615,7 @@ says it was not a reload). The browser keeps nothing to tell a visit by.
 | `engaged` | `view`: `true` for a later page of a visit, counted as an engaged view as well; left out, a plain view. `search`: `true` when the visit was engaged by the time the search was sent. A search looked at before that waits in the page until the visit is engaged (sent `true`) or the page is hidden or closed (sent `false`), and is sent once either way. Only an engaged search keeps its words and adds to the engaged searches; left out, it is `false`. |
 | `referrer` | `engaged`, and `view` with `engaged`: the host name of the site the visit came from (`document.referrer`'s host on the visit's first page, never the rest of that address), or `""` when there was none. Left out when the page cannot know it: a page loaded in full from another of the site's pages. A leading `www.` is dropped; this site's own name counts as `(direct)`. Anything that is not a lower-case host name with a dot, of at most 100 characters, is not counted. On a plain `view` it is ignored. |
 | `noMeaning` | `engaged`, and `view` with `engaged`: `true` on a word's page that shows a word with forms and no meaning (one only VESUM knows). Counted per path, so that the words people open most get a meaning first; other paths are ignored. |
+| `name`, `section`, `place` | `error`: a fault of the site's own script (`src/lib/client-errors.ts`): the kind of error (`Error`, `TypeError`, `ReferenceError`, `RangeError`, `SyntaxError` or `DOMException`), the first part of the page's address, and the file in the build with its line and column. Anything not of that shape is not counted; a section the site does not have is counted as `(other)`. The error's message is never sent. |
 | `what` | `finished`: `alphabet`, `practice`, `review` or `stress`. Anything else is not counted. |
 
 What is kept, all of it as counts per day (Kyiv's date) with nothing that
@@ -619,6 +645,9 @@ says who:
   Swedish. No other language is noted.
 - Rounds finished, by `what`, per day, for 400 days. No visitor is counted
   with one.
+- Errors of the site's script, by kind, section and place together, per day,
+  for 400 days. No visitor is counted with one, and a day keeps at most 300
+  different ones.
 - Engaged opens of word pages without a meaning (`noMeaning`), per path and
   day, for 400 days; a day keeps at most 300 paths, later ones counted
   together as `(other)`.
@@ -1471,6 +1500,19 @@ the first set), `present-uvaty` (працювати, whose -ва- drops out) and
 its subject, and for no case. Their sentences are made too, from the phrases
 in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
 
+Four points are the past tense: `past-who` (the ending by who did it: він
+читав, вона читала), `past-self` (я, ти and ви, by the person meant),
+`past-sia` (verbs in -ся) and `past-ity` (verbs made from йти). Their
+sentences are written whole in `src/lib/practice/past.ts` and come in the
+shape of a verb's ending, below, with `cue_start` at the word that decides:
+`Кава була гаряча.`
+
+Three points are adjectives, which take their ending from the noun:
+`adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
+and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
+вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
+the noun marked as what decides: `Це нова книга.`
+
 Two points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once) and `aspect-process` (going on or finished). They ask for no
 case either. Their sentences are written whole in
@@ -1727,6 +1769,7 @@ These are pages the browser visits, not JSON endpoints.
 | `400` | `{ "error": "invalid_words" }` | `/api/words/summary` and `/api/words/cards`: `words` is not a list, or has more than 500 items. `POST /api/lists/<id>/words`: `add` or `remove` is not a list, or has more than 5,000 items. |
 | `400` | `{ "error": "invalid_list" }` | `PUT /api/lists/<id>`: the id does not have the shape above, or the name is empty or longer than 40 characters. |
 | `401` | `{ "error": "signed_out" }` | No session, or it has ended. |
+| `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |
 | `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |

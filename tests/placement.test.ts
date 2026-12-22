@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { messagesFor } from '../src/lib/i18n.ts';
+import { sizeText } from '../src/lib/learn/path-text.ts';
 import { commonRange } from '../src/lib/browse.ts';
 import {
 	BANDS, GRAMMAR_ITEMS, ITEMS_PER_LESSON, MAX_START, PLACEMENT_LESSONS, PSEUDO_COUNT, TEST_WORDS, WORDS_PER_BAND, WORD_ITEMS,
@@ -198,4 +200,13 @@ test('a learner who knows none of the words may end the test early', () => {
 	assert.equal(knowsNoneSoFar(no(NONE_AFTER)), true);
 	// One word known, and the test goes on
 	assert.equal(knowsNoneSoFar([...no(NONE_AFTER), { word: 'так', yes: true }]), false);
+});
+
+test('a size is put in words the same way on the result and on /learn', () => {
+	const en = (size: number) => sizeText(messagesFor('en'), size);
+	assert.equal(en(0), 'You are starting at the beginning');
+	assert.equal(en(300), 'You probably know fewer than 500 words');
+	assert.equal(en(1240), 'You probably know 1,000–2,000 words');
+	assert.equal(en(4000), 'You probably know more than 3,000 words');
+	assert.match(sizeText(messagesFor('uk'), 1240), /1000–2000/);
 });

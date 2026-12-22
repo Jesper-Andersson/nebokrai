@@ -14,12 +14,17 @@
 // way again. A list holds saved words only, so removing a word takes it out of
 // its lists.
 //
+// A change that has not reached the account when the page is closed is sent at
+// the next visit, and one refused because the login had expired once the
+// visitor has logged in again (unsent.ts).
+//
 // One object per page, shared through Svelte context like the settings (a
 // module variable would be shared between visitors on the server).
 import { getContext, setContext } from 'svelte';
 import {
 	cleanListName, nameTaken, newListId, parseLists, pruneLists, renamed, withList, withWords, withoutList, withoutWords
 } from './lists.ts';
+import { dropChange, keepChange, markChange, mayOutlive, settles, waitingFor, type Change } from './unsent.ts';
 import { MAX_LISTS, MAX_LIST_NAME, MAX_SAVED, type ExportedMarks, type SavedWord, type WordList } from './saved.ts';
 
 const LIST_KEY = 'saved';
@@ -29,6 +34,20 @@ const OWNER_KEY = 'saved-owner';
 const EXPORTED_KEY = 'saved-exported';
 /** The lists, each with its words: `WordList[]`, oldest first. */
 const LISTS_KEY = 'saved-lists';
+
+const browser = () => localStorage;
+
+/** How long the account may take to answer one change, before the next in line is let through. */
+const SEND_WAIT_MS = 15_000;
+
+/** One change as a request. A small one is kept alive, so that leaving the page does not stop it. */
+const request = ({ method, url, body }: Omit<Change, 'id' | 'owner' | 'at'>): Promise<Response> =>
+	fetch(url, {
+		method,
+		...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body }),
+		keepalive: mayOutlive(body),
+		signal: AbortSignal.timeout(SEND_WAIT_MS)
+	});
 
 function readList(): SavedWord[] {
 	try {
@@ -103,6 +122,8 @@ export class SavedWords {
 	ready = $state(false);
 	/** On /review/offline it is known only once the browser's copy has been read (load). */
 	signedIn = $state(false);
+	/** The account's last answer was that nobody is logged in: the login has run out since the page was opened. */
+	expired = $state(false);
 
 	#words = $derived(new Set(this.items.map((i) => i.word)));
 	#exported = $state.raw(new Map<string, number>());
@@ -159,11 +180,7 @@ export class SavedWords {
 		if (!this.#userId) return;
 		// Not undone if this fails: the file has been downloaded either way. The
 		// marks then last until the next page load, which shows the account's.
-		await fetch('/api/saved/exported', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ words })
-		}).catch(() => null);
+		await request({ method: 'POST', url: '/api/saved/exported', body: JSON.stringify({ words }) }).catch(() => null);
 	}
 
 	#setExported(marks: Map<string, number>): void {
@@ -188,7 +205,7 @@ export class SavedWords {
 	async #sendWord(word: string, item: SavedWord | null, method: 'PUT' | 'DELETE', body?: unknown): Promise<boolean> {
 		const mark = { item };
 		this.#pending.set(word, mark);
-		const ok = await this.#send(method, `/api/saved/${encodeURIComponent(word)}`, body);
+		const ok = await this.#send(method, `/api/saved/${encodeURIComponent(word)}`, body, true);
 		// A later click on the same word is still on its way: it stays laid over.
 		if (this.#pending.get(word) === mark) this.#pending.delete(word);
 		return ok;
@@ -212,22 +229,57 @@ export class SavedWords {
 	 * Changes go one at a time, in the order they were made. A word is often
 	 * saved and put in a list within a second, and the server skips a word
 	 * that is not saved yet: sent side by side, the second request could
-	 * arrive first and be lost while this browser showed it as done.
+	 * arrive first and be lost while this browser showed it as done. While a
+	 * change waits its turn it is written down, in case the page is closed first.
+	 *
+	 * With `afterLogin`, one refused because the login has run out stays written
+	 * down, to be sent once they have logged in: for changes whose message says so.
 	 */
-	#send(method: 'PUT' | 'POST' | 'DELETE', url: string, body?: unknown): Promise<boolean> {
+	#send(method: 'PUT' | 'POST' | 'DELETE', url: string, body?: unknown, afterLogin = false): Promise<boolean> {
 		if (!this.#userId) return Promise.resolve(true);
+		const change: Change = {
+			id: crypto.randomUUID(), owner: this.#userId, at: Date.now(), method, url,
+			...(body === undefined ? {} : { body: JSON.stringify(body) })
+		};
+		keepChange(browser, change);
 		const sent = this.#queue.then(async () => {
+			markChange(browser, change.id, true);
 			try {
-				const res = await fetch(url, body === undefined
-					? { method }
-					: { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+				const res = await request(change);
+				this.expired = res.status === 401;
+				if (this.expired && afterLogin) markChange(browser, change.id, false);
+				else dropChange(browser, change.id);
 				return res.ok;
 			} catch {
-				return false; // offline
+				this.expired = false;
+				dropChange(browser, change.id);
+				return false; // offline, or no answer in time
 			}
 		});
 		this.#queue = sent;
 		return sent;
+	}
+
+	/** Send what an earlier visit left behind. Changes made meanwhile wait for it. */
+	#sendLeft(owner: string): Promise<unknown> {
+		const left = waitingFor(browser, owner, Date.now());
+		if (!left.length) return Promise.resolve();
+		this.#queue = this.#queue.then(async () => {
+			for (const change of left) {
+				markChange(browser, change.id, true);
+				try {
+					const { status } = await request(change);
+					if (settles(status)) dropChange(browser, change.id);
+					else markChange(browser, change.id, false);
+				} catch (error) {
+					// No connection: it goes at the next visit, with the rest. After a
+					// wait with no answer it may have arrived, and is not sent again.
+					if ((error as Error).name !== 'TimeoutError') markChange(browser, change.id, false);
+					return;
+				}
+			}
+		});
+		return this.#queue;
 	}
 
 	/** Browser only, once per page load: read the stored list and bring it in line with the account. */
@@ -289,6 +341,8 @@ export class SavedWords {
 		}
 		this.ready = mine;
 		if (this.#unsure) return;
+		// Before the account is asked for its list, or the answer would lack them
+		await this.#sendLeft(this.#userId);
 		try {
 			// First load after signing in: words saved here while signed out join
 			// the account, with their lists and exported marks. (A copy of some
@@ -536,8 +590,11 @@ export class SavedWords {
 				const res = await fetch('/api/saved/merge', {
 					method: 'POST',
 					headers: { 'content-type': 'application/json' },
+					// Longer than for one word, but not for ever: every later change waits for it
+					signal: AbortSignal.timeout(4 * SEND_WAIT_MS),
 					body: JSON.stringify({ words: items, lists: sentList ? [sentList] : [] })
 				});
+				this.expired = res.status === 401;
 				if (!res.ok) return false;
 				const account: { words: SavedWord[]; exported?: ExportedMarks; lists?: unknown } = await res.json();
 				this.#set(account.words);
@@ -545,6 +602,7 @@ export class SavedWords {
 				if (Array.isArray(account.lists)) this.#setLists(parseLists(account.lists));
 				return true;
 			} catch {
+				this.expired = false;
 				return false; // offline
 			}
 		});

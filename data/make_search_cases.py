@@ -37,6 +37,9 @@ QUERIES = [
     # ...unless that meaning is a much rarer word: ба́чити before ич "see!", чека́ти before по́перек
     # "wait!", спа́ти before сон; the noun first where it is about as common (відповідь, ре́шта)
     "see", "wait", "sleep", "work", "answer", "rest", "help", "cook",
+    # everyday Russian: a word (большой), forms VESUM has of another word (меня, парень), and a phrase
+    # whose headword ends in dots (меня зовут)
+    "большой", "меня", "парень", "меня зовут",
     # among equals: a capitalised query and the name (Надія, Лев), old words last (the country before
     # the dated укра́їна), and a headword in Latin letters after the Ukrainian ones
     "Україна", "україна", "ukraina", "Надія", "надія", "Лев",
@@ -90,6 +93,16 @@ QUERIES = [
     "читайу", "добрава", "nebokraiu",
     # nothing, or nearly
     "", "   ", "qqqqzz", "ъъъ", "123", "don't",
+    # everyday English from the hand-made list (english.json): a plain one, one that says a form of the
+    # word (мене́), a plural, one with an article; and two spellings of one word (колір has only "color")
+    "chair", "phone", "me", "are", "planes", "a chair", "blue", "colour", "colours", "wifi",
+    # one-letter words have no key, and a phone types a curly apostrophe
+    "I love you", "I don’t understand",
+    # a meaning past the second (ка́мера), and a word only a translation table has goes after the mentions
+    "camera",
+    # misspelled English: one letter, two letters, letters swapped, a word not yet typed to its end, one
+    # word of two; beside Ukrainian guesses, and beside words that start alike, where only the word is said
+    "tomorow", "restaraunt", "freind", "thier", "tomor", "good mornig", "beleive", "speek", "pryvt",
     # one spelling, several forms, stressed apart: руки́ (genitive singular), ру́ки (plural)
     "руки", "кави", "ruky",
 ]
@@ -125,6 +138,12 @@ if __name__ == "__main__":
             old = [[r["id"], r["old"]] for r in got["results"] if r.get("old")]
             if old:
                 case["old"] = old
+            # Which meanings the English words are in: [id, places]
+            meant = [[r["id"], r["matched_glosses"]] for r in got["results"] if r.get("matched_glosses")]
+            if meant:
+                case["meant"] = meant
+            if got.get("corrected"):
+                case["corrected"] = {**got["corrected"], "results": brief(got["corrected"]["results"])}
             cases.append(case)
     sys.stdout.reconfigure(encoding="utf-8")  # Windows defaults to cp1252 when redirected
     json.dump(cases, sys.stdout, ensure_ascii=False, indent=1)

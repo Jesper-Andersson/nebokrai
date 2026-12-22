@@ -44,7 +44,7 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 | `examples` | Tatoeba sentence with English translation | 26,897 |
 | `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,599 |
 | `search_keys` | normalised lookup key pointing at an entry | 1,831,356 |
-| `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 195 words |
+| `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 471 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 39 |
 | `text_pages` | page of a story: its English and its recording | 574 |
 | `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 1,496 |
@@ -83,11 +83,12 @@ rebuild. An abbreviation written with a full stop is found without it too:
 `ст` finds `ст.`.
 
 `data/own-meanings.tsv` holds English meanings written for Nebokrai for common
-words that Wiktionary has no page for (`облишити`, `класний`, `подалі`; 4,112 rows
+words that Wiktionary has no page for (`облишити`, `класний`, `подалі`; 4,187 rows
 in December 2026), with the stressed headword and part of speech. The first 4,054 words were
 chosen by how often they occur in the FrequencyWords list, with VESUM used only
 to find the dictionary form while drafting; the 58 added on 2026-12-20 are words readers asked for or met
-in the stories with no entry. Nothing of VESUM's is in the file. A sixth column, `checked`, is `person`
+in the stories with no entry, and the 75 added on 2026-12-22 modern ones (`скриншот`, `павербанк`,
+`повітряна тривога`), most of whose stresses rest on independent agents' reading. Nothing of VESUM's is in the file. A sixth column, `checked`, is `person`
 once a person has read the row; any other row gets the entry tag `unchecked`, which the word page shows
 as "not yet checked by a person".
 `--own-meanings` turns each row into an entry with `entries.source` set to
@@ -226,6 +227,11 @@ or words to say instead, separated by `|`. Each row does two things:
   answers the word with "not standard Ukrainian" and links to them: `криша`
   gives `дах`. VESUM's own suggestions follow (see "VESUM form lookup").
 
+The 276 everyday Russian words added on 2026-12-22 (`большой`, `всегда`,
+`врач`) are there because they found nothing or a wrong guess. Search reads the
+list only where it finds no entry, so a Russian word spelled like a Ukrainian
+word or form (`город`, `мне`, `год`) cannot be answered from it.
+
 Write a suggestion only where VESUM has none worth linking to, and write it
 yourself: VESUM's, dict_uk's and LanguageTool's lists are under other licences
 and must not be copied into this file, which goes into `nebokrai.db`.
@@ -331,7 +337,7 @@ it draws a page, so the answer cannot go stale.
 
 ## Frequency ranking
 
-`entries.freq_rank` is 1 for the most common word. 24,164 entries are ranked
+`entries.freq_rank` is 1 for the most common word. 24,208 entries are ranked
 (December 2026);
 the entries from translation tables never are.
 
@@ -340,10 +346,17 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
 читати). Two corrections are applied:
 
 - **Shared spellings.** When a spelling belongs to several entries, the entry
-  whose dictionary form it is gets four shares and the others one each.
+  whose dictionary form it is gets four shares and the others at most one:
+  less, the less Tatoeba shows them in spellings of their own. At an equal
+  share the odd word rode on the common one: буда (doghouse) stood 243rd on
+  буду, and хтіти 61st on хотіти's forms.
 - **Russian in the subtitles.** About a third of the list is Russian. Tatoeba's
   Ukrainian sentences act as a clean reference: a spelling may count for at
-  most 20 times its relative frequency there.
+  most 20 times its relative frequency there, and so may a word over all its
+  forms.
+- **Rare words in a common spelling.** No count tells the noun став (pond) from
+  "became", or том (volume) from Tom. `data/rare-words.tsv` gives such an entry
+  how often it is met in a million words, and leaves its spelling to the rest.
 - **Words spelled with an apostrophe.** FrequencyWords cuts a word at the
   apostrophe and counts the pieces as words: п'ять is in the list as "п" and
   "ять", сім'я as "сім" and "я"; only a backtick survives (`п`ять`, 5 times).
@@ -370,15 +383,32 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
   "here" and тут "mulberry", so entries that share a spelling come out level,
   and a few counts of a noun's case forms put the mulberry first. A flashcard,
   the alphabet's words and /common-words show the first entry alone.
-  `data/first-entries.tsv` names the entry to put first for 49 spellings, each
+  `data/first-entries.tsv` names the entry to put first for 52 spellings, each
   with what the choice rests on, and `put_first` hands the ranks round among
   the entries of that spelling; no other word moves. A row that no longer
   names one entry, as when Wiktionary rewords it, changes nothing and is
   listed as `first_entries_unmatched` in `meta.stats`.
 
+Checked on 2026-12-22 against Ukrainian-IU, a corpus whose dictionary forms
+were tagged by hand (used for this check alone; its licence is
+non-commercial): of the first 2,000 words, those the corpus never has fell from
+208 to 167.
+
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities
 remain where Wiktionary's own tables are wrong.
+
+## Which meaning comes first
+
+A flashcard shows one meaning and a search result two, so the everyday one must
+lead. `order_meanings` moves meanings tagged obsolete or archaic below the
+others, and historical ones too where a plain meaning is left to lead, then puts
+first the meaning `data/first-meanings.tsv` names: лист is "letter" before
+"leaf". `data/extra-meanings.tsv` adds a meaning that an entry lacks (носити "to
+wear", зарядка "charger"). A row that no longer names one meaning changes
+nothing and is listed as `first_meanings_unmatched` or
+`extra_meanings_unmatched` in `meta.stats`; without `--translations` that is
+зарядка and сирена, whose entries come from there.
 
 ## Example sentences
 
@@ -721,6 +751,14 @@ are under each story's licence; Global Storybooks is to be asked first.
    (`RUDE`), or marked offensive, after everything else: `Ukraine` gives
    Украї́на and its mentions before Уркаї́на, `guy` хло́пець before хуй
 
+Before step 3 come the words `src/lib/search/english.json` lists for an everyday
+English search, where commonness gives another: `chair` стіле́ць, `phone`
+телефо́н, `me` я (with мене́ as the form found). The file is written by hand;
+add a line when an everyday search leads with the wrong word, and the search to
+`tests/english-searches.tsv`, which holds some 480 searches with the words that
+may come first. Its second list pairs spellings that are one word (`colour`,
+`color`). With Latin letters, word parts (-ам for `am`) go after whole words.
+
 Within each step, more common words come first. The commonness count is of
 spellings, so homographs share it, and these come first among equals:
 
@@ -739,7 +777,9 @@ spellings, so homographs share it, and these come first among equals:
 - a whole word before a bare suffix: `ja` gives я before -ей
 
 `lookup()` adds "did you mean" guesses when no result is sure; a word only
-VESUM knows is not sure (`імя` gets ім'я).
+VESUM knows is not sure (`імя` gets ім'я). It puts misspelled English right as
+well (`corrected`: `tomorow`, "tomorrow"), from the English words the meanings
+already have, so there is nothing to build for it.
 
 A result found through an inflected form also says which form the query is
 (`matched_forms`): `руки` is both руки́, the genitive singular of рука, and
@@ -754,6 +794,19 @@ record its answers again and run the TypeScript tests against them:
 cd data && python3 make_search_cases.py ../nebokrai.db ../vesum.db > ../tests/search-cases.json
 cd .. && npm install && npm test
 ```
+
+## The small dictionary of the tests
+
+`tests/dictionary.sql.xz` is a part of a whole `nebokrai.db`, for GitHub and for
+anyone without one. After a rebuild that changes what the tests read, or a new
+test or lesson with words it lacks, cut it again from the new database, once
+`search-cases.json` is up to date:
+
+```
+python3 data/test_dictionary.py cut nebokrai.db
+```
+
+The top of `test_dictionary.py` says what is kept.
 
 ## Words on a head line
 
@@ -808,8 +861,9 @@ python3 data/export_wordlist.py nebokrai.db static/words.json
 `dict_corp_vis.txt.bz2` (18 MB, SHA-256 `e3380378…af24be9`) is VESUM as
 dict_uk publishes it with each release: every word on a line of its own with
 its tags, its forms indented under it. The script reads the compressed file as
-it is. When a newer release comes out, change the link here and
-`DICT_UK_VERSION` in `import_vesum.py`, which the Sources page cites.
+it is. When a newer release comes out, change the link here and in
+`.github/workflows/ci.yml` (its checksum too), and `DICT_UK_VERSION` in
+`import_vesum.py`, which the Sources page cites.
 
 `--twisters` is optional; without it there are no suggestions for non-standard
 words, only the mark. Its link pins a dict_uk commit (9 November 2026) that is

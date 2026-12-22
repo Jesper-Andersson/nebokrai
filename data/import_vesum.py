@@ -2,12 +2,14 @@
 """Build vesum.db: a form -> dictionary word lookup from VESUM.
 
 Usage:
-    python3 import_vesum.py vesum.db data/raw/dict_corp_vis.txt.bz2 [--twisters data/raw/twisters.lst]
+    python3 import_vesum.py vesum.db data/raw/dict_corp_vis.txt.bz2 [--twisters data/raw/twisters.lst] [--only words.txt]
 
     SOURCE           dict_corp_vis.txt.bz2 from a brown-uk/dict_uk release (see
                      DICT_UK_VERSION below); read as it is, never unpacked
     --twisters FILE  dict_uk's list of distorted words with what to say instead
                      (data/dict/twisters.lst in brown-uk/dict_uk): таможня #> митниця
+    --only FILE      keep only words with a form in this list, one to a line: the
+                     tests' small database (test_dictionary.py words)
 
 VESUM (Великий електронний словник української мови, the BrUK team) lists
 over 400,000 Ukrainian words with all their inflected forms. It has no
@@ -155,7 +157,7 @@ def twisters(path):
     return found
 
 
-def build(dst, source, twisters_path=None):
+def build(dst, source, twisters_path=None, only=None):
     db = sqlite3.connect(dst)
     db.executescript("""
         DROP TABLE IF EXISTS vesum_forms;
@@ -215,7 +217,8 @@ def build(dst, source, twisters_path=None):
     # form takes the part of speech of its word's line: the forms of молода
     # (a bride) are tagged as an adjective's, but the word is a noun.
     words, tagsets, rows_p = [], {}, []
-    for wid, (head, head_tags, forms) in enumerate(paradigms(source), 1):
+    kept = (p for p in paradigms(source) if only is None or any(plain(form) in only for form, _ in p[2]))
+    for wid, (head, head_tags, forms) in enumerate(kept, 1):
         pos = word_pos(head_tags)
         lemma = plain(head)
         word_tags = set()
@@ -247,6 +250,8 @@ def build(dst, source, twisters_path=None):
     suggest = []
     if twisters_path:
         for lemma, use in twisters(twisters_path).items():
+            if only is not None and lemma not in only:
+                continue
             kinds.add((lemma, DISTORTED))
             suggest += [(lemma, n, word) for n, word in enumerate(use, 1)]
     db.executemany("INSERT OR IGNORE INTO vesum_kinds VALUES (?,?)", kinds)
@@ -273,6 +278,11 @@ if __name__ == "__main__":
     ap.add_argument("database")
     ap.add_argument("source")
     ap.add_argument("--twisters")
+    ap.add_argument("--only")
     args = ap.parse_args()
-    for k, v in build(args.database, args.source, args.twisters).items():
+    only = None
+    if args.only:
+        with open(args.only, encoding="utf-8") as f:
+            only = {plain(line.strip()) for line in f}
+    for k, v in build(args.database, args.source, args.twisters, only).items():
         print(f"{k:>11}: {v}")

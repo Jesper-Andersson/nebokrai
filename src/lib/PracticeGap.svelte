@@ -50,7 +50,7 @@
      A rule with a tip (practice/tips.ts) is met with that instead: an easy
      sentence and a line of rule over the question, the card left shut. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { Collapsible } from 'melt/builders';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -82,7 +82,8 @@
 		first = false,
 		result,
 		onanswer,
-		onnext
+		onnext,
+		onresize
 	}: {
 		gap: Gap;
 		point: Point;
@@ -94,6 +95,8 @@
 		result: { outcome: Outcome; given: string } | null;
 		onanswer: (outcome: Outcome, given: string) => void;
 		onnext: () => void;
+		/** The keyboard was opened or a hint came: the keyboard may stand over the gap or the hint. */
+		onresize?: () => void;
 	} = $props();
 
 	const settings = useSettings();
@@ -127,10 +130,23 @@
 		if (!result && !first) peeked = true;
 	}
 
-	/** As the rule's card closes over a sentence to be typed, the field takes the keys again. */
+	let answers: HTMLElement | undefined = $state();
+
+	/**
+	 * What answers the sentence takes the focus: the first of four forms, or
+	 * the field. On a phone set to its own keyboard the field would open it
+	 * unasked, so the card takes the focus there. Any of them is in the card's
+	 * group, which is named by the question, so a screen reader reads it.
+	 */
+	function toAnswer() {
+		const node = choice ? answers?.querySelector('button') : touch && !keyboardOpen ? card : field;
+		node?.focus({ preventScroll: true });
+	}
+
+	/** As the rule's card closes, back to what answers, unless "?" opened it over four forms. */
 	function refocus(): boolean {
-		if (result || choice || !field || (touch && !keyboardOpen)) return false;
-		field.focus({ preventScroll: true });
+		if (result || (choice && !first)) return false;
+		toAnswer();
 		return true;
 	}
 
@@ -155,12 +171,16 @@
 		step = next.step;
 		last = { given: typed, found };
 		field?.select();
+		void tick().then(() => onresize?.());
 	}
 
-	function hint() {
+	async function hint() {
 		step = choice ? 2 : hintStep(step, ending);
-		// Back to the field, but on a phone not into its own keyboard unasked
-		if (!touch || keyboardOpen) field?.focus({ preventScroll: true });
+		await tick();
+		onresize?.();
+		// "Hint" goes once the rule is shown, and the focus with it. While it
+		// stays, a phone's own keyboard is not opened, or the question read over
+		if (!touch || choice || keyboardOpen || document.activeElement === document.body) toAnswer();
 	}
 
 	// The on-screen keyboard's keys write at the end: the field holds one short word
@@ -169,6 +189,8 @@
 
 	// Focus must not scroll: on a phone the page would jump to the field or to Next
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
+
+	const uid = $props.id();
 
 	// A sentence is only ever shown in the browser (the round fetches it), so
 	// these are read once, as the card is made, and the first paint is right.
@@ -188,14 +210,29 @@
 		}
 	}
 
+	/**
+	 * Under a new rule's tip there is no room for the keyboard on most phones:
+	 * it hid the gap, or the tip had to scroll away unread. It then stays shut,
+	 * for this sentence only, until the gap or "Keyboard" is pressed.
+	 */
+	let reading = $state(false);
+
+	function write() {
+		if (!reading) return;
+		reading = false;
+		void tick().then(() => onresize?.());
+	}
+
 	const keyboard = new Collapsible({
-		open: () => keyboardOpen,
+		open: () => keyboardOpen && !reading,
 		onOpenChange: (open) => {
+			reading = false;
 			keyboardOpen = open;
 			try {
 				localStorage.setItem(KEYBOARD_KEY, open ? '1' : '0');
 			} catch {}
 			field?.focus({ preventScroll: true });
+			void tick().then(() => onresize?.());
 		}
 	});
 
@@ -217,6 +254,11 @@
 			fill = Math.max(0, innerHeight - top - 12);
 		};
 		measure();
+		const cue = card?.querySelector('.cue');
+		const dock = card?.querySelector('.dock');
+		if (tip && !choice && narrow.matches && cue && dock) {
+			reading = cue.getBoundingClientRect().bottom > dock.getBoundingClientRect().top;
+		}
 		addEventListener('resize', measure);
 		return () => removeEventListener('resize', measure);
 	});
@@ -224,6 +266,11 @@
 	// 1 to 4 choose, Enter goes on. Keys are known by their place
 	// (KeyboardEvent.code), so they work with a Ukrainian layout switched on.
 	function onkeydown(event: KeyboardEvent) {
+		// Enter held down on Next would press the first answer of the next
+		// sentence, then Next again, through a round that nobody has read
+		if (event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('.card button')) {
+			event.preventDefault();
+		}
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		const target = event.target instanceof Element ? event.target : null;
 		// Not while the quick search or a grammar note is open over the page
@@ -317,7 +364,7 @@
 <!-- The first step: what to change, цук~~ор~~ → цукр_, under what was wrong
      with the try. `shown` false keeps its room unseen. -->
 {#snippet ladder(shown: boolean)}
-	<div class="ladder">
+	<div class="ladder" data-practice-show={shown || undefined}>
 		<!-- Only the first step says what was wrong; at the second the rule says the rest -->
 		<p class="nudge" class:unseen={shown && step !== 1}>
 			{#if !shown}{m.practice.mistaken[gap.point] ?? m.practice.close}
@@ -337,18 +384,30 @@
 
 <!-- Next: in the bar, where the thumb already is -->
 {#snippet next(shown: boolean)}
-	<button type="button" class="ui-btn ui-btn-primary next" onclick={onnext} {@attach shown && focus}>
+	<button type="button" class="ui-btn ui-btn-primary next" aria-describedby={shown ? `${uid}-told ${uid}-rule` : undefined} onclick={onnext} {@attach shown && focus}>
 		{m.practice.next}
 		<Icon name="arrow-right" size={18} />
 		<kbd class="ui-kbd">Enter</kbd>
 	</button>
 {/snippet}
 
-<article class="ui-card card" bind:this={card} style:min-height={fill ? `${fill}px` : undefined}>
+<!-- Named by the question, the sentence with its gap said in words, its English
+     unless that is hidden, and the word to put in: a screen reader reads them as the focus comes in -->
+<div
+	class="ui-card card"
+	role="group"
+	tabindex="-1"
+	aria-labelledby="{uid}-ask {uid}-sentence {settings.blur === 'on' ? '' : `${uid}-english`} {uid}-cue"
+	aria-describedby={tip ? `${uid}-tip` : undefined}
+	bind:this={card}
+	style:min-height={fill ? `${fill}px` : undefined}
+	{@attach !choice && touch && !keyboardOpen && focus}
+>
+	<span hidden id="{uid}-sentence" lang="uk">{parts.before}<span lang={settings.lang}>{m.practice.gap}</span>{parts.after}</span>
 	<RuleCard {point} {gap} first={first && !tip} onpeek={peek} {refocus} />
-	{#if tip}<PracticeTip {...tip} />{/if}
+	{#if tip}<PracticeTip {...tip} id="{uid}-tip" />{/if}
 	<div class="mid">
-		<p class="ask">{choice ? m.practice.ask.choice : m.practice.ask.type}</p>
+		<p class="ask" id="{uid}-ask">{choice ? m.practice.ask.choice : m.practice.ask.type}</p>
 
 		<div class="shown">
 			<p class="sentence" lang="uk">
@@ -361,6 +420,8 @@
 						bind:this={field}
 						bind:value={typed}
 						class="blank field"
+						data-practice-field
+						onclick={write}
 						style:--letters={Math.max(gap.length, [...typed].length + 1)}
 						type="text"
 						form="practice-answer"
@@ -374,8 +435,8 @@
 						{@attach (!touch || keyboardOpen) && focus}
 					/>{/if}{@render stretch(tail)}
 			</p>
-			<div class="english" lang="en"><Translation text={gap.en} /></div>
-			<p class="cue">
+			<div class="english" lang="en" id="{uid}-english"><Translation text={gap.en} /></div>
+			<p class="cue" id="{uid}-cue" data-practice-show>
 				<Headword text={gap.headword} size="sm" />
 				{#if gap.number === 'plural' && !isNumber(point) && !point.endings}<span class="ui-badge">{m.practice.plural}</span>{/if}
 			</p>
@@ -386,9 +447,11 @@
 			<!-- One place for the first step's line while typing and then the
 			     verdict, kept unseen until either is there. Typing with the
 			     on-screen keyboard, the verdict comes in the keyboard's place. -->
-			<div class="slot outcome" data-outcome={result?.outcome} role="status">
+			<!-- A hint is announced, as the focus stays in the field; the verdict is
+			     not, as Next takes the focus and is described by it -->
+			<div class="slot outcome" data-outcome={result?.outcome} role={result ? undefined : 'status'}>
 				{#if result && !inDock}
-					<div class="told">
+					<div class="told" id="{uid}-told">
 						{@render verdict(result)}
 						<!-- Once missed, what is said of the answer's ending -->
 						{#if result.outcome === 'missed' && note}<p class="note">{note}</p>{/if}
@@ -416,9 +479,10 @@
 			<div class="help" class:spent={result && inDock} inert={result !== null && inDock}>
 				<!-- "Hint" and the rule share one place, as tall as the rule -->
 				<div class="slot">
-					{#if step >= 2 || (result && !inDock)}
-						{@render rule()}
-					{:else}
+					<div role={result ? undefined : 'status'} data-practice-show={(step >= 2 && !result) || undefined} id={result && !inDock ? `${uid}-rule` : undefined}>
+						{#if step >= 2 || (result && !inDock)}{@render rule()}{/if}
+					</div>
+					{#if step < 2 && !(result && !inDock)}
 						<button type="button" class="link" onclick={hint}>{!choice ? m.practice.hintMore : point.endings ? m.practice.hintEndings : m.practice.hint}</button>
 						<div class="ghost" aria-hidden="true" inert>{@render rule()}</div>
 					{/if}
@@ -427,12 +491,12 @@
 		</div>
 	</div>
 
-	<div class="dock">
+	<div class="dock" data-practice-dock>
 		{#if choice}
 			<div class="go">
 				{#if result}{@render next(true)}{:else}<div class="ghost" aria-hidden="true" inert>{@render next(false)}</div>{/if}
 			</div>
-			<div class="choices">
+			<div class="choices" bind:this={answers}>
 				{#each gap.choices as option, i (option)}
 					<button
 						type="button"
@@ -469,7 +533,7 @@
 					{/if}
 				</div>
 				{#if inDock && result}
-					<div class="outcome panel" data-outcome={result.outcome} role="status">
+					<div class="outcome panel" data-outcome={result.outcome} id="{uid}-told">
 						{@render verdict(result)}
 						{#if result.outcome === 'missed' && note}<p class="note">{note}</p>{/if}
 						{@render rule()}
@@ -478,7 +542,7 @@
 			</div>
 		{/if}
 	</div>
-</article>
+</div>
 
 <p class="under">
 	{#if choice}<span class="keys" class:spent={result}>{m.practice.keys}</span>{/if}
@@ -490,6 +554,11 @@
 </p>
 
 <style>
+	/* Focused by the page, never by Tab: no ring round the whole card */
+	.card:focus {
+		outline: none;
+	}
+
 	.card {
 		/* The rule's "?" sits in its top corner (RuleCard.svelte) */
 		position: relative;
@@ -919,6 +988,8 @@
 	}
 
 	.credit {
+		/* 24px high, enough for a thumb */
+		padding-block: 0.2rem;
 		color: inherit;
 	}
 

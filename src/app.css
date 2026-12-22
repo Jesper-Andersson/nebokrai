@@ -1464,6 +1464,16 @@ select {
 	line-height: 1.45;
 }
 
+/* What the card says of the word, apart from what can be done with it */
+.ui-gloss-said {
+	display: grid;
+	gap: 0.3rem;
+}
+
+.ui-popover.ui-gloss:focus-visible {
+	outline: none;
+}
+
 .ui-gloss p {
 	margin: 0;
 }

@@ -6,7 +6,7 @@
 import {
 	AGAIN, GOOD, HARD, RELEARNING, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
 } from '../review/fsrs.ts';
-import { checkTyped, type Typed } from '../review/recall.ts';
+import { checkTyped, typable, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
 import { cardKey, type Point } from './points.ts';
 import { WHERE_MARK, isWherePoint } from './where.ts';
@@ -16,6 +16,10 @@ export type Random = () => number;
 
 /** Sentences in a round: about three minutes. */
 export const ROUND = 10;
+/** Sentences asked over again at the end of a round, at most: half a round more, however much was missed. */
+const AGAIN_MOST = 5;
+/** With more than one miss in this many sentences of a rule, the round says the rule was forgotten. */
+const SLIP = 3;
 /** Points met for the first time in one round. */
 const NEW_PER_ROUND = 2;
 /** With this many points due, no new one is added: the round is full already. */
@@ -88,9 +92,9 @@ export interface Gap {
 export type PointState = 'new' | 'weak' | 'learning' | 'known';
 
 /**
- * A point is shaky when its last round had a miss or needed help and it has
- * not been got right since, or when it was left so long past its day that
- * it has probably slipped.
+ * A point is shaky when its last round went badly (`ratingOf`), when its
+ * first one had a miss or needed help, or when it was left so long past its
+ * day that it has probably slipped.
  */
 export function stateOf(card: ReviewCard | undefined, now: number): PointState {
 	if (!card) return 'new';
@@ -356,10 +360,67 @@ export function noteKey(point: Point, gap: Gap, ending: Ending): string {
 	return `${point.case}:${gap.number}:${plain(ending.ending)}`;
 }
 
-/** What a point's sentences in one round say of it: one miss outweighs the rest, and help outweighs none. */
+/** How the learner answers: `auto` goes by how well each rule is held, and is what a new browser has. */
+export const ANSWERS = ['auto', 'choice', 'type'] as const;
+export type Answer = (typeof ANSWERS)[number];
+
+/** How to answer, as kept in the browser: anything unknown, or nothing, is `auto`. */
+export const parseAnswer = (kept: string | null): Answer => ANSWERS.find((each) => each === kept) ?? 'auto';
+
+/**
+ * Whether a rule's sentences are answered by choosing among four forms. Left
+ * to itself a rule is chosen until it has held a week and typed from then
+ * on, as a flashcard is (`typable`): a rule could be known without one ending
+ * written. `before` is its card as the round found it, so a round does not
+ * change over halfway. Practice in writing helped writing in a review of 30
+ * studies; for facts from texts the form of the question mattered little.
+ * That a week is the right time is a guess.
+ */
+export const byChoosing = (answer: Answer, before: ReviewCard | undefined): boolean =>
+	answer === 'auto' ? !typable(before) : answer === 'choice';
+
+/**
+ * What a point's sentences in one round say of it: forgotten when more than
+ * one in three was missed, hard with fewer misses or with help, else good.
+ * Until 2026-12-22 one miss outweighed the rest, so a rule held for years
+ * came back after nine days with 9 of 10 right, as with none right; and the
+ * more of its sentences a round had, the likelier that was. A learner right
+ * nine times in ten had it so in a quarter of rounds with three sentences.
+ * Where the line goes is a guess.
+ */
 export function ratingOf(outcomes: readonly Outcome[]): Rating {
-	if (outcomes.includes('missed')) return AGAIN;
-	return outcomes.includes('helped') ? HARD : GOOD;
+	const missed = outcomes.filter((outcome) => outcome === 'missed').length;
+	if (missed * SLIP > outcomes.length) return AGAIN;
+	return missed || outcomes.includes('helped') ? HARD : GOOD;
+}
+
+/**
+ * Whether a sentence just missed is asked for again at the end of the round:
+ * each is until one is got right, up to `AGAIN_MOST` of them. `asked` is how
+ * many the round has so far, those asked again among them, and `planned` how
+ * many it began with. Only the first `planned` answers grade a rule: right
+ * just after being told says little of next week.
+ */
+export const comesBack = (outcome: Outcome, asked: number, planned: number): boolean =>
+	outcome === 'missed' && asked - planned < AGAIN_MOST;
+
+/** Whether two sentences of one rule turn on the same thing: the reason for the verb, the question, or the ending. */
+function alike(a: Gap, b: Gap): boolean {
+	if (a.kind !== b.kind) return false;
+	if (a.kind === 'verb') return a.why === b.why;
+	if (a.kind) return true;
+	return a.number === b.number && plain(endingOf(a).ending) === plain(endingOf(b).ending);
+}
+
+/**
+ * The sentence asked in place of one missed: another of the same rule, so
+ * that the rule is what is recalled and not the answer just read, and one
+ * with the same ending where there is one. Without any not yet shown, the
+ * missed sentence itself.
+ */
+export function replacement(missed: Gap, found: readonly Gap[], shown: readonly Gap[]): Gap {
+	const fresh = found.filter((gap) => gap.point === missed.point && !shown.some((each) => each.uk === gap.uk));
+	return fresh.find((gap) => alike(gap, missed)) ?? fresh[0] ?? missed;
 }
 
 /**

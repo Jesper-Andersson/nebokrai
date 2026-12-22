@@ -62,7 +62,7 @@ Needs Node.js 22.18 or later, and the dictionary databases built as [`data/READM
 npm install
 npm run dev     # http://localhost:5173
 npm run check   # type and Svelte checks
-npm test        # tests; the search ones need the databases
+npm test        # tests; many need a dictionary: python3 data/test_dictionary.py unpack nebokrai.db
 ```
 
 Optional sign-in, the in-page text editor and the installable app are in
@@ -116,6 +116,7 @@ visitors its source.
 | The bars' timings in `src/lib/RadioPlayer.svelte` | From SVG Loaders, MIT (`src/lib/assets/licences/SVG-Loaders-MIT.txt`). |
 | `src/lib/assets/backgrounds/` | Photos under the Unsplash and Pexels licences. |
 | `static/funds/` | Each logo belongs to its fund. No licence is given for them. |
+| `tests/dictionary.sql.xz` | A part of the built dictionary, for the tests: Wiktionary, CC BY-SA 4.0; Tatoeba sentences, CC BY 2.0 FR; stories, each under the licence its row in `texts` names. Nothing of VESUM's. |
 | `docs/images/` | Screenshots of the site, showing dictionary data: Wiktionary, CC BY-SA 4.0; Tatoeba sentences, CC BY 2.0 FR. |
 | `tests/search-cases.json`, and the dictionary examples in `tests/` and `docs/` | Taken from the dictionary data: Wiktionary, CC BY-SA 4.0; one Tatoeba sentence, CC BY 2.0 FR. Two rows of `search-cases.json` (`соловейко`, `книжечка`) come from VESUM, CC BY-NC-SA 4.0. |
 

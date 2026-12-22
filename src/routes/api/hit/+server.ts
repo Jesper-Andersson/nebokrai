@@ -15,13 +15,14 @@
 // desktop, by referring site, which engaged hits send as a host name only, and
 // by browser language when the first one asked for (Accept-Language) is Polish
 // or Swedish; no other language is noted. A round finished (`finished`) adds
-// one to the day's count of it and counts no visitor.
+// one to the day's count of it and counts no visitor, and so does an error of
+// the site's own script (`error`, src/lib/client-errors.ts).
 import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import { STATS_USER_IDS } from '$app/env/private';
 import { rateKey, readJson } from '#lib/server/request.ts';
 import {
-	FINISHED, browserLanguage, countedReferrer, ownerIds, recordEngaged, recordFinished, recordSearch, recordView,
+	FINISHED, browserLanguage, countedReferrer, errorKey, ownerIds, recordEngaged, recordError, recordFinished, recordSearch, recordView,
 	skipCounting, type Finished, type Visit
 } from '#lib/server/stats.ts';
 import { getStatsDb } from '#lib/server/stats-db.ts';
@@ -65,7 +66,7 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
 	if (locals.user && ownerIds(STATS_USER_IDS).includes(locals.user.id)) return done();
 	const body = await readJson(request, MAX_BODY);
 	if (body instanceof Response || typeof body !== 'object' || body === null) return done();
-	const { kind, path, query, results, referrer, suggested, engaged, noMeaning, what } = body as Record<string, unknown>;
+	const { kind, path, query, results, referrer, suggested, engaged, noMeaning, what, name, section, place } = body as Record<string, unknown>;
 	const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
 	const now = Date.now();
@@ -96,6 +97,9 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
 			await recordEngaged(db, path, visit, engagement);
 		} else if (kind === 'finished' && FINISHED.includes(what as Finished)) {
 			await recordFinished(db, what as Finished, now);
+		} else if (kind === 'error') {
+			const key = errorKey(name, section, place);
+			if (key) await recordError(db, key, now);
 		}
 	};
 	// A slow or missing database must never hold anything back; a failure is only logged.

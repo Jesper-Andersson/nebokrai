@@ -9,12 +9,14 @@
 	import { Collapsible } from 'melt/builders';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import FoundSentences from '#lib/FoundSentences.svelte';
 	import WordCard from '#lib/WordCard.svelte';
 	import PickUp from '#lib/PickUp.svelte';
 	import FirstWords from '#lib/FirstWords.svelte';
 	import WordOfDay from '#lib/WordOfDay.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
+	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
@@ -39,6 +41,13 @@
 	let found = $state.raw<LookupResult | null>(data.found);
 	// svelte-ignore state_referenced_locally
 	let failed = $state(data.failed);
+	/** Failed for want of a connection, as far as the browser knows. */
+	let offline = $state(false);
+	/** No answer after SLOW_MS: say that it is being looked for, in place of the last search's cards. */
+	let slow = $state(false);
+	/** Counts the times the same search was asked again. */
+	let attempt = $state(0);
+	let lastAttempt = 0;
 
 	// The address follows the search box, so what is on the page can be sent
 	// to someone, and Back from a word's page returns to the same results.
@@ -64,7 +73,11 @@
 	// answers to queries that have since changed.
 	$effect(() => {
 		const q = query.trim();
+		// Asked again by hand, it says so at once
+		slow = attempt !== lastAttempt;
+		lastAttempt = attempt;
 		if (!q) {
+			slow = false;
 			found = null;
 			failed = false;
 			showInAddress('');
@@ -74,26 +87,41 @@
 		// query, or a moment ago, before a letter was typed and taken back.
 		if (untrack(() => found)?.query.trim() === q) {
 			failed = false;
+			slow = false;
 			showInAddress(q);
 			return;
 		}
 		const controller = new AbortController();
+		const waiting = setTimeout(() => (slow = true), SLOW_MS);
 		const timer = setTimeout(async () => {
 			showInAddress(q);
 			try {
-				const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				found = await res.json();
+				found = await askJson<LookupResult>(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
 				failed = false;
 			} catch {
-				if (!controller.signal.aborted) failed = true;
+				if (!controller.signal.aborted) {
+					failed = true;
+					offline = !navigator.onLine;
+				}
+			} finally {
+				if (!controller.signal.aborted) {
+					clearTimeout(waiting);
+					slow = false;
+				}
 			}
 		}, 150);
 		return () => {
+			clearTimeout(waiting);
 			clearTimeout(timer);
 			controller.abort();
 		};
 	});
+
+	function again() {
+		attempt += 1;
+		// The button goes with the message; the box is where the search is
+		input?.focus({ preventScroll: true });
+	}
 
 	// Count a search once its answer has been looked at, not per letter typed
 	// (src/lib/hit.ts). Leaving for a result counts it at once.
@@ -132,6 +160,16 @@
 	const apart = (q: string) => {
 		const parts = [...new Set(q.split(/[^\p{L}\p{M}’'ʼ-]+/u).filter((part) => /\p{L}/u.test(part)))];
 		return parts.length > 1 && parts.length <= 8 ? parts : [];
+	};
+
+	// What the search found, as a screen reader is told it
+	const heard = (answer: LookupResult) => {
+		const cards = answer.results.length + answer.suggestions.length + (answer.corrected?.results.length ?? 0);
+		return [
+			answer.corrected?.results.length && m.home.showingFor(answer.query.trim(), answer.corrected.query),
+			cards ? m.home.count(cards) : !answer.sentences && m.home.noMatches(answer.query),
+			...(answer.sentences ? [m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
+		].filter(Boolean).join(' ');
 	};
 
 	// One query each way of searching: Ukrainian, Latin letters, English.
@@ -226,6 +264,8 @@
 
 <PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
+<svelte:window ononline={() => failed && query.trim() && (attempt += 1)} />
+
 <div class="hero">
 	<!-- One phrase on two lines: the languages in print, and the last word in
 	     the hand of the logo. The word is a drawing (title-paths.ts), so the
@@ -291,36 +331,64 @@
      the box without a word otherwise. Always in the page, so that a change
      in it is read. -->
 <p class="ui-sr-only" role="status">
-	{#if failed}{m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{found.results.length +
-			found.suggestions.length
-			? m.home.count(found.results.length + found.suggestions.length)
-			: m.home.noMatches(found.query)}{/if}
+	{#if slow}{m.home.searching}{:else if failed}{offline ? m.home.offline : m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{heard(found)}{/if}
 </p>
 
 {#if !query.trim()}
-	{#if data.wordOfDay}
-		<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>
-	{/if}
+	<!-- A first visit: no cookie of an update seen (settings.ts `seen`), as the
+	     server sent it, so it holds for the whole visit; and nobody signed in -->
+	<PickUp first={!data.settings.seen && !data.user} quiet={keyboard.open}>
+		{#snippet daily()}
+			{#if data.wordOfDay}
+				<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>
+			{/if}
+		{/snippet}
+	</PickUp>
 	<!-- Not while the on-screen keyboard is open: it is there to type with -->
-	{#if !keyboard.open}
-		<PickUp />
-		{#if data.firstWords.length}<FirstWords words={data.firstWords} />{/if}
-	{/if}
+	{#if !keyboard.open && data.firstWords.length}<FirstWords words={data.firstWords} />{/if}
+{:else if slow}
+	<p class="note">{m.home.searching}</p>
 {:else if failed}
-	<p class="note">{m.home.failed}</p>
+	<div class="note again">
+		<p>{offline ? m.home.offline : m.home.failed}</p>
+		<button type="button" class="ui-btn" onclick={again}>{m.home.retry}</button>
+	</div>
 {:else if found}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
+		{#if found.corrected}
+			{@const { query: meant, others, results } = found.corrected}
+			<!-- Misspelled English: "freind" shows what "friend" finds, and says so.
+			     Where Ukrainian words start with what was typed, the English one is
+			     only offered. -->
+			<li class="divider meant">
+				{#if results.length}
+					<span>{m.home.showingFor(found.query.trim(), meant)}</span>
+					{#if others.length}<span>{m.home.orEnglish}</span>{/if}
+				{:else}
+					<span>{m.home.meantEnglish}</span>
+				{/if}
+				{#each results.length ? others : [meant, ...others] as word (word)}
+					<button type="button" class="ui-chip" lang="en" onclick={() => fill(word)}>{word}</button>
+				{/each}
+			</li>
+			{#each results as entry (key(entry))}
+				<li><WordCard {entry} /></li>
+			{/each}
+		{/if}
 		{#each found.results as entry (key(entry))}
 			<li><WordCard {entry} /></li>
 		{/each}
+		{#if found.sentences}
+			<li><FoundSentences sentences={found.sentences} /></li>
+		{/if}
 		{#if found.suggestions.length}
-			<li class="divider">{found.results.length ? m.home.orDidYouMean : m.home.didYouMean}</li>
+			<li class="divider">{found.results.length || found.corrected ? m.home.orDidYouMean : m.home.didYouMean}</li>
 			{#each found.suggestions as entry (key(entry))}
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
-		{#if found.results.length || found.suggestions.length}
+		{#if found.results.length || found.suggestions.length || found.corrected}
 			<!-- At the end of the list: a reader who has scrolled past every card
 			     without finding the word can still ask for it (the cards may only
 			     start with what was typed, or be guesses). Not when the search is a
@@ -339,7 +407,7 @@
 			{/if}
 		{:else}
 			<li class="note">
-				{m.home.noMatches(found.query)}
+				{#if !found.sentences}{m.home.noMatches(found.query)}{/if}
 				{#if apart(found.query).length}
 					<span class="apart">
 						<span>{m.home.wordByWord}</span>
@@ -347,6 +415,9 @@
 							<button type="button" class="ui-chip" onclick={() => fill(part)}>{part}</button>
 						{/each}
 					</span>
+				{/if}
+				{#if isCyrillic(found.query) && apart(found.query).length}
+					<span class="add"><a href="/read/your-text">{m.home.readText}</a></span>
 				{/if}
 				{#if canAddWord(found.query)}
 					<!-- A word in Ukrainian letters: ask for it here. English words ask
@@ -478,6 +549,9 @@
 
 	.results {
 		display: grid;
+		/* Not wider than the page: «руки», whose forms stand on one line, made
+		   every card 570px wide on a 390px phone and cut its meanings short */
+		grid-template-columns: minmax(0, 1fr);
 		max-width: var(--search);
 		margin-block: 0.5rem 0;
 		list-style: none;
@@ -536,6 +610,14 @@
 		font-weight: 700;
 	}
 
+	/* The words misspelled English is taken for, on the line that says so */
+	.meant {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem var(--gap-inline);
+	}
+
 	.note {
 		margin: 1.5rem 0 0;
 		padding: 0 1rem;
@@ -564,6 +646,16 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.6rem;
+	}
+
+	.note.again {
+		display: grid;
+		justify-items: center;
+		gap: 0.8rem;
+	}
+
+	.note.again p {
+		margin: 0;
 	}
 
 	.note a {

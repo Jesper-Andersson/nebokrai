@@ -4,7 +4,8 @@
      be given the ending of their subject (я читаю, ти читаєш), and pairs of
      verbs to choose from (щодня читав, нарешті прочитав). A round is
      ten sentences (PracticeRound.svelte) over a few rules: those whose day
-     has come, and up to two not met before.
+     has come, and up to two not met before. What was missed comes back at the
+     end as another sentence of the same rule.
 
      Each rule is scheduled as a flashcard is (FSRS, src/lib/review/fsrs.ts)
      and kept with the flashcards (review.svelte.ts), so an account holds it
@@ -20,7 +21,7 @@
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
@@ -32,7 +33,7 @@
 	} from '#lib/practice/lessons.ts';
 	import { introPath, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
-	import { stateOf, type PointState } from '#lib/practice/round.ts';
+	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import type { PageProps } from './$types';
@@ -56,7 +57,7 @@
 
 	// How to answer is this browser's to remember, as the alphabet trainer's choices are
 	const ANSWER_KEY = 'practice-answer';
-	let byChoice = $state(true);
+	let answers = $state<Answer>('auto');
 	/** The lesson last opened, here or on /learn. */
 	let chosen = $state<string | null>(null);
 
@@ -64,16 +65,16 @@
 		void review.load();
 		chosen = readOpenLesson();
 		try {
-			byChoice = localStorage.getItem(ANSWER_KEY) !== 'type';
+			answers = parseAnswer(localStorage.getItem(ANSWER_KEY));
 		} catch {
-			// Storage blocked: answers are chosen
+			// Storage blocked: each rule is answered as suits it
 		}
 	});
 
 	function setAnswer(value: string) {
-		byChoice = value !== 'type';
+		answers = parseAnswer(value);
 		try {
-			localStorage.setItem(ANSWER_KEY, byChoice ? 'choice' : 'type');
+			localStorage.setItem(ANSWER_KEY, answers);
 		} catch {
 			// Storage blocked: the choice lasts until the page is closed
 		}
@@ -88,6 +89,7 @@
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
 			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
+			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
 			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') }
 		].filter((group) => group.rows.length)
@@ -114,7 +116,11 @@
 	let over = $state(false);
 
 	// /practice?rule=<id> and ?lesson=<id>, where /learn's lessons lead: a
-	// round of that rule or that lesson starts at once. Not before the cards
+	// round of that rule or that lesson starts at once. ?start, where the rules
+	// due on /learn and the search page lead, is the round Start begins: every
+	// rule whose day has come, mixed. Mixing rules over several days beat one
+	// rule at a time for verb endings; within a single day it made no difference
+	// (https://sc-pan.github.io/pdf/PTLOR_2019W.pdf). Not before the cards
 	// are read: a round grades from them, and an empty map would make every
 	// rule new again. Once only: stopping must not start it over.
 	let linked = $derived.by(() => {
@@ -123,16 +129,22 @@
 		const lesson = LESSONS.find((each) => each.id === page.url.searchParams.get('lesson'));
 		return lesson ? lesson.points : null;
 	});
+	let mixed = $derived(page.url.searchParams.has('start'));
 	let begin = true;
 	$effect(() => {
-		if (!begin || !review.ready || !linked) return;
+		if (!begin || !review.ready || !(linked || mixed)) return;
 		begin = false;
-		round = { only: linked };
+		round = linked ? { only: linked } : {};
 	});
 
-	function stop() {
+	let startButton: HTMLButtonElement | undefined = $state();
+
+	/** Back to the lessons. The button pressed is gone, so Start takes the focus. */
+	async function stop() {
 		round = null;
 		now = Date.now();
+		await tick();
+		startButton?.focus();
 	}
 </script>
 
@@ -144,7 +156,7 @@
 	{#if !offered.length}
 		<p class="note">{m.practice.none}</p>
 	{:else if round}
-		<PracticeRound offered={round.only ? offered : picks} {...round} choice={byChoice} bind:over onstop={stop} />
+		<PracticeRound offered={round.only ? offered : picks} {...round} {answers} bind:over onstop={stop} />
 	{:else}
 		<section class="ui-card toolbar" aria-busy={!review.ready}>
 			<div class="answer">
@@ -153,9 +165,11 @@
 					class="ui-segmented"
 					orientation="horizontal"
 					aria-labelledby="practice-answer"
-					value={byChoice ? 'choice' : 'type'}
+					aria-describedby={answers === 'auto' ? 'practice-auto' : undefined}
+					value={answers}
 					onValueChange={setAnswer}
 				>
+					<RadioGroup.Item class="ui-segment" value="auto">{m.practice.answer.auto}</RadioGroup.Item>
 					<RadioGroup.Item class="ui-segment" value="choice">
 						<Icon name="list" size={16} />
 						{m.practice.answer.choice}
@@ -174,11 +188,12 @@
 						{m.practice.weak}
 					</button>
 				{/if}
-				<button type="button" class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
+				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
 					<Icon name="play" size={16} filled />
 					{m.practice.start}
 				</button>
 			</div>
+			{#if answers === 'auto'}<p class="muted auto" id="practice-auto">{m.practice.autoNote}</p>{/if}
 		</section>
 
 		{#each groups as group (group.id)}
@@ -236,9 +251,9 @@
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : m.learn.column.verb}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
 										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
-										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
+										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>
@@ -379,6 +394,11 @@
 		justify-content: space-between;
 		gap: 0.75rem 1rem;
 		padding: 0.75rem 1rem;
+	}
+
+	/* On a line of its own under the choices */
+	.auto {
+		flex-basis: 100%;
 	}
 
 	.answer,
@@ -669,10 +689,23 @@
 			padding: 0.8rem;
 		}
 
-		/* With the text made large, the choice goes under its label */
+		/* The three ways need the whole line: under their label, without their marks */
 		.answer {
-			flex-wrap: wrap;
-			justify-content: space-between;
+			display: grid;
+			gap: 0.4rem;
+		}
+
+		.answer :global(.ui-segment svg) {
+			display: none;
+		}
+
+		/* What Automatic means stays by it, over Start */
+		.auto {
+			flex-basis: auto;
+		}
+
+		.go {
+			order: 1;
 		}
 
 		.answer :global(.ui-segmented) {

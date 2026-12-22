@@ -55,7 +55,13 @@
 			void answer.then((ok) => {
 				if (ok) return;
 				toaster.removeToast(shown.id);
-				toaster.addToast({ data: { title: before ? m.toast.notRemoved : m.toast.notSaved, headword } });
+				if (savedWords.expired) {
+					// "Try again later" would not help. It is sent once they are logged in (unsent.ts)
+					toaster.addToast({
+						closeDelay: UNDO_DELAY,
+						data: { title: before ? m.toast.loginToRemove : m.toast.loginToSave, headword, login: true }
+					});
+				} else toaster.addToast({ data: { title: before ? m.toast.notRemoved : m.toast.notSaved, headword } });
 			});
 		}
 	});

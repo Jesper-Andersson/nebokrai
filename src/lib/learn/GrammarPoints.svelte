@@ -1,5 +1,8 @@
 <!-- The grammar on /learn (user's pick in Figma, "B4a merged", 2026-11-18):
-     the lesson to practise next with its one button. Every point is on
+     the lesson to practise next with its button, and over it, on a day when
+     rules met before are to be practised again, how many and a round of them
+     all. That was said on the search page alone until 2026-12-22, and the one
+     button here kept to one lesson. Every point is on
      /grammar/points and every lesson on /practice, one link each. The lesson
      shown is the one last opened here or on /practice, or else the first not
      yet known (openLesson in lessons.ts); a lesson not begun opens its page
@@ -10,6 +13,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { INTROS, POINTS_PATH, introOf, introPath, lessonHref, lessonName, parts } from '#lib/practice/intros.ts';
 	import { LESSONS, lessonRows, openLesson, readOpenLesson } from '#lib/practice/lessons.ts';
+	import { dueRules } from '#lib/practice/due.ts';
 	import { cardKey, type Point } from '#lib/practice/points.ts';
 	import { stateOf, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -39,6 +43,9 @@
 	});
 	let next = $derived(openLesson(lessons, chosen));
 	let nextIntro = $derived(next ? introOf(next.id) : undefined);
+
+	let due = $derived(ready ? dueRules(offered, review.cards, now) : []);
+	const SHOWN_RULES = 3;
 </script>
 
 <!-- An example as the points page writes it: Ukrainian, its changing ending in bold -->
@@ -56,7 +63,24 @@
 	</div>
 
 	{#if next}
-		<div class="ui-card next">
+		<div class="ui-card">
+		{#if due.length}
+			<div class="next due">
+				<span class="mark" aria-hidden="true"><Icon name="target" size={24} /></span>
+				<div class="next-text">
+					<h3>{m.learn.action.rulesDue(due.length)}</h3>
+					<!-- By their examples: у / в asks for one case or another, and stood here twice -->
+					<p class="muted">
+						{#each due.slice(0, SHOWN_RULES) as point, i (point.id)}{i ? ' · ' : ''}<span class="example" lang="uk">{point.example}</span>{/each}
+						{#if due.length > SHOWN_RULES}· +{due.length - SHOWN_RULES}{/if}
+					</p>
+				</div>
+				<a class="ui-btn ui-btn-primary" href="/practice?start" aria-label="{m.learn.action.rulesGo}: {m.learn.action.rulesDue(due.length)}">
+					{m.learn.action.rulesGo} <Icon name="arrow-right" size={16} />
+				</a>
+			</div>
+		{/if}
+		<div class="next">
 			<span class="mark" aria-hidden="true"><Icon name="book" size={24} /></span>
 			<div class="next-text">
 				<p class="label">{m.learn.points.next}</p>
@@ -68,9 +92,10 @@
 				</p>
 			</div>
 			<!-- A lesson not begun opens its page first (intros.ts, lessonHref) -->
-			<a class="ui-btn ui-btn-primary" href={ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`}>
+			<a class={['ui-btn', { 'ui-btn-primary': !due.length }]} href={ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`}>
 				{m.learn.practise} <Icon name="arrow-right" size={16} />
 			</a>
+		</div>
 		</div>
 	{/if}
 </section>
@@ -79,6 +104,11 @@
 	.part {
 		display: grid;
 		gap: 0.6rem;
+	}
+
+	.part > .ui-card {
+		margin-bottom: 0.4rem;
+		padding: 0;
 	}
 
 	.head {
@@ -118,8 +148,11 @@
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
 		gap: 1rem;
-		margin-bottom: 0.4rem;
 		padding: 1rem 1.25rem;
+	}
+
+	.due {
+		border-bottom: 1px solid var(--border);
 	}
 
 	/* The icon by itself. It stood in a tinted square until 2026-12-22, which

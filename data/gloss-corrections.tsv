@@ -1,5 +1,5 @@
 # Corrections to English Wiktionary's meanings, applied whenever nebokrai.db is built
-# (import_wiktionary.py, gloss_corrections()).
+# (import_wiktionary.py, gloss_corrections()). A few only put the plain word first, for the flashcards.
 #
 # One line per correction, five columns separated by tabs:
 #   word     the entry's spelling without stress marks
@@ -12,3 +12,7 @@
 # the meaning, and fix the page on Wiktionary too: once the extract has the fix,
 # the row matches nothing and can go. Lines starting with # are comments.
 поперек	noun	wait, loins	waist, loins	Nebokrai review, 2026-12-17
+тупий	adj	thick, obtuse, dull, stupid, silly	stupid, dull, silly, obtuse	flashcards show the first words alone and thick reads as wide, 2026-12-22
+грубий	adj	crude, rude	rude, crude	flashcards, 2026-12-22
+дзвонити	verb	to contact by telephone	to call, to phone	flashcards, 2026-12-22
+викинути	verb	to discard, to throw away, to throw out (:text)	to throw away, to throw out, to discard	flashcards, 2026-12-22

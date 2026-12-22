@@ -2,15 +2,13 @@
 // Ukrainian the known words cover. The sums need no database; the table
 // itself needs nebokrai.db in the repo root.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { commonRange } from '../src/lib/browse.ts';
 import { coverage, coverageTable, milestones, percent, type CoverageTable } from '../src/lib/coverage.ts';
 import { DAY, LEARNING, REVIEW, newCard, type ReviewCard } from '../src/lib/review/fsrs.ts';
-import { openLocal } from './local-db.ts';
+import { openLocal, wholeDictionary } from './local-db.ts';
 
-const skip = !existsSync('nebokrai.db') && 'nebokrai.db is missing';
 const NOW = Date.UTC(2026, 10, 17);
 
 /** A card answered today: known with 30 days' stability, being learnt with 3. */
@@ -61,7 +59,7 @@ test('milestones add up the commonest words', () => {
 	assert.deepEqual(milestones(TABLE, [1, 3, 99]), [0.4, 0.9, 1]);
 });
 
-test('the table from the dictionary', { skip }, async () => {
+test('the table from the dictionary', { skip: !wholeDictionary() && 'needs the whole nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
 	const table = await coverageTable(db);
 	assert.equal(db.queries, 1, 'one query');

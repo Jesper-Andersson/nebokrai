@@ -41,7 +41,10 @@
 			Щоб картки працювали без інтернету, ваш браузер також зберігає ті, які знадобляться вам
 			найближчими днями. Якщо строк дії входу закінчиться або ви вийдете з облікового запису раніше,
 			ніж у ньому збережуться ваші відповіді, вони залишаться в цьому браузері й нікому не
-			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис.
+			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис. Так само в
+			браузері залишаються зміни до списку збережених слів, доки не потраплять до облікового запису.
+			Незакінчений тест на рівень залишається в цьому браузері до двох тижнів, щоб ви могли його
+			продовжити.
 		</p>
 
 		<h2 id="delete-account">Видалення облікового запису</h2>
@@ -149,6 +152,12 @@
 			повторення карток і скільки разів кожну сторінку слова, для якого ще немає значення,
 			відкривала людина, а не програма.
 		</p>
+		<p>
+			Якщо у вашому браузері дає збій код самого сайту, ми рахуємо і це, щоб його виправити: вид
+			помилки, місце в нашому коді та розділ сайту, наприклад оповідання. Ми не отримуємо ні тексту
+			помилки, ні повної адреси сторінки, ні того, що ви вводили, ні жодних відомостей, які вказували б на
+			вас. Ці загальні числа зберігаються 400 днів.
+		</p>
 
 		<h2>Інші сайти</h2>
 		<p>
@@ -210,7 +219,9 @@
 		<p>
 			So that flashcards work without a connection, your browser also keeps the cards you will need
 			in the coming days. If you are logged out before your answers have reached your account, those
-			answers stay in this browser, shown to no one, until you log in to the same account again.
+			answers stay in this browser, shown to no one, until you log in to the same account again. So
+			does a change to your saved words that has not reached it. A placement test you have not
+			finished stays in this browser for up to two weeks, so that you can go on with it.
 		</p>
 
 		<h2 id="delete-account">Deleting your account</h2>
@@ -312,6 +323,12 @@
 			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
 			of grammar practice and of the stress practice finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
+		</p>
+		<p>
+			When the site’s own script fails in your browser, we count that too, so that we can mend it:
+			the kind of error, the place in our code and the part of the site, such as stories. We do not
+			receive the error’s message, the full address of the page, anything you typed, or anything
+			that says who you are. These totals are kept for 400 days.
 		</p>
 
 		<h2>Other sites</h2>

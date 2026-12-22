@@ -23,13 +23,16 @@
 // rarer (LATER_SENSE, LATER_ITEM); steps 4 and 5 are one, weighed by
 // FORM_COST and LOOSE_COST, and a rare exact spelling joins them (EXACT_GAP).
 // "Minsk (attributive)" goes after them, and words found only through a vulgar
-// or derogatory meaning after everything. A past or -ing form with no meaning
+// or derogatory meaning after everything. The words english.json lists for an
+// everyday English search go before step 3, and word parts, for Latin letters,
+// after whole words. A past or -ing form with no meaning
 // of its own is its verb (went -> go). Vulgar and similar words are never
 // offered as a prefix. The docstring of data/search.py says why. A result found through a
 // form (steps 2 and 4) says which form in `matched_forms`; one found through
 // a head-line word says how in `through`.
 
 import type { Db } from './db.ts';
+import lists from './english.json' with { type: 'json' };
 import { isCyrillic, looseLatin, nationalTranslit, plain } from './normalize.ts';
 
 export type MatchKind =
@@ -214,6 +217,12 @@ export interface SearchResult {
 	 */
 	matched_forms?: HeadForm[];
 	/**
+	 * On a result found by an English word, the places in `glosses` of the
+	 * meanings that have it: 3 for `camera`, the fourth meaning of ка́мера.
+	 * Absent when none does (known only from a translation table).
+	 */
+	matched_glosses?: number[];
+	/**
 	 * Set when a meaning is rude: for each of `glosses`, the tag to say before
 	 * it (vulgar, derogatory, highly-offensive…), or null for a plain one.
 	 */
@@ -332,7 +341,7 @@ async function instead(
 	const [row] = await db.all<{ entry_id: number }>(
 		'SELECT k.entry_id FROM search_keys k JOIN entries e ON e.id = k.entry_id' +
 		" WHERE k.key=? AND k.kind='word' ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id LIMIT 1",
-		[plain(first.word)]);
+		[plain(first.word).replace(/ \.\.\.$/, '')]); // мене́ зва́ти ... is keyed without its dots
 	return { id: row.entry_id, use: stub.use! };
 }
 
@@ -443,6 +452,31 @@ export function singulars(word: string): string[] {
 	return found;
 }
 
+// Which words answer an everyday English search, best first, where commonness
+// alone gives another (chair: стілець, not голова), and the pairs of spellings
+// that are one word (colour, color): ENGLISH_FIRST and SPELLINGS in search.py,
+// which reads the same file and says how it is written.
+type Listed = { word: string; pos: string; form: string };
+const ENGLISH_FIRST = new Map<string, Listed[]>(Object.entries(lists.first).map(([q, items]) =>
+	[q, items.map((item) => {
+		const [word, pos = '', form = ''] = item.split('/');
+		return { word, pos, form };
+	})]));
+const SPELLINGS = new Map<string, string[]>();
+for (const [a, b] of lists.spellings) {
+	SPELLINGS.set(a, [...(SPELLINGS.get(a) ?? []), b]);
+	SPELLINGS.set(b, [...(SPELLINGS.get(b) ?? []), a]);
+}
+
+/** The words of an English text, lowercase: ENGLISH_WORD in search.py. */
+export const englishWords = (text: string): string[] => text.match(/[a-z]+(?:[-'][a-z]+)*/g) ?? [];
+
+/** An English word as typed, in the singular, and each in its other spelling: colours -> colours, colour, color. */
+export function readings(word: string): string[] {
+	const found = [word, ...singulars(word)];
+	return [...found, ...found.flatMap((w) => SPELLINGS.get(w) ?? [])];
+}
+
 /** The `source` of the thin entries (THIN_SOURCES in word.ts): no forms, no frequency rank. */
 const THIN = ['wiktionary-translations', 'ukwiktionary'];
 
@@ -470,8 +504,11 @@ async function prefixed(
 
 export async function search(db: Db, query: string, options: SearchOptions = {}): Promise<SearchResult[]> {
 	const limit = options.limit ?? 20;
-	const q = query.trim();
+	const cyrillic = isCyrillic(query);
+	// A phone types don’t, and the keys say don't
+	const q = cyrillic ? query.trim() : query.trim().replaceAll('’', "'");
 	if (!q) return [];
+	const lower = q.toLowerCase().replace(/[.…!?]+$/, '').trim();
 
 	const hits = new Map<number, number>(); // entry id -> best rank
 	const add = (rows: KeyRow[], rank?: number) => {
@@ -490,11 +527,11 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const through = new Map<number, { word: string; kind: Through['kind'] | 'head' }>();
 	// entry id -> the Ukrainian words offered, when it answers a non-standard word
 	const useOf = new Map<number, UseInstead[]>();
-	/** A word with no entry: the Ukrainian word's entry, or a bare result. */
-	const answer = async (lemma: string, pos: string, ours: string[] | null) => {
+	/** A word with no entry: the Ukrainian word's entry, or a bare result (none with `entryOnly`). */
+	const answer = async (lemma: string, pos: string, ours: string[] | null, entryOnly = false) => {
 		const found = await instead(db, options.vesum, lemma, pos, ours);
 		if ('stub' in found) {
-			stubs.push(found.stub);
+			if (!entryOnly) stubs.push(found.stub);
 			return;
 		}
 		add([{ entry_id: found.id, kind: 'form' }]);
@@ -502,7 +539,9 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		if (!useOf.has(found.id)) useOf.set(found.id, found.use);
 	};
 
-	const cyrillic = isCyrillic(q);
+	let first: Listed[] = []; // the words ENGLISH_FIRST puts first for this query
+	let keys: string[][] = []; // for each English word of the query, the keys that answer it
+
 	// The query as it is looked up, which also tells which form of a word it is.
 	const key = cyrillic ? plain(q) : looseLatin(q);
 
@@ -512,6 +551,11 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// made from translation tables: походити is one, and ходити names it.
 		add(await db.all<KeyRow>(
 			"SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')", [key]));
+		// Nebokrai's own answer comes before VESUM's forms: меня is a form of the
+		// surname Мень there, and парень of a rare noun парня, but whoever types
+		// them means мене and хлопець.
+		const own = hits.size === 0 ? await nonstandard(db, key) : null;
+		if (own?.length) await answer(key, '', own, true);
 		if (hits.size === 0 && options.vesum) {
 			const lemmas = await options.vesum.all<{ lemma: string; pos: string }>(
 				'SELECT DISTINCT lemma, pos FROM vesum_forms WHERE form=? ORDER BY lemma, pos', [key]);
@@ -552,18 +596,23 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// криша without vesum.db, or бебісіттер, which VESUM does not know:
 		// Nebokrai's own list still says what to write instead.
 		if (hits.size === 0 && stubs.length === 0) {
-			const ours = await nonstandard(db, key);
-			if (ours !== null) await answer(key, '', ours);
+			if (own !== null) await answer(key, '', own);
 		}
 		if (hits.size < limit) add(await prefixed(db, 'word', key, key + '￿', limit, hits), RANK.prefix);
 	} else {
-		const words = q.toLowerCase().match(/[a-z]+(?:[-'][a-z]+)*/g) ?? [];
+		const words = englishWords(q.toLowerCase());
 		const oneWord = !q.includes(' ');
 		// English: every word of the query must appear in the entry's meanings,
 		// as typed or, for a plural, in the singular (siblings, sibling).
 		const meaningful = words.filter((w) => !ENGLISH_FILLER.has(w));
-		const content = meaningful.length ? meaningful : words;
-		const keys = content.map((w) => [w, ...singulars(w)]);
+		// One-letter words have no key, so "I love you" asks for love and you.
+		const asked = [...new Set(meaningful.length ? meaningful : words)];
+		const long = asked.filter((w) => w.length > 1);
+		const content = long.length ? long : asked;
+		keys = content.map(readings);
+		const listedAs = readings(lower.replace(/^(?:an?|the) /, '')).find((w) => ENGLISH_FIRST.has(w));
+		if (listedAs) first = ENGLISH_FIRST.get(listedAs)!;
+		const listed = new Set(first.map((l) => l.word));
 		if (content.length === 1) bases = verbBases(content[0]);
 		if (Object.hasOwn(PRONOUNS, q) && keys.length) keys[0].push(PRONOUNS[q]);
 		// One query for every key: the words, their singulars and their verbs. It is
@@ -576,10 +625,12 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			content.length
 				? db.all<{ entry_id: number; key: string; kind: string }>(
 						"SELECT entry_id, key, kind FROM search_keys WHERE key IN (SELECT value FROM json_each(?))" +
-						" AND kind IN ('english', 'word')", [JSON.stringify([...keys.flat(), ...bases])])
+						" AND kind IN ('english', 'word')", [JSON.stringify([...keys.flat(), ...bases, ...listed])])
 				: []
 		]);
 		add(latin);
+		add(named.filter((r) => r.kind === 'word' && listed.has(r.key))
+			.map(({ entry_id }) => ({ entry_id, kind: 'english' as const })));
 		const rows = named
 			.filter((r) => r.kind === 'english' || pronouns.has(r.key));
 		let common: number[] | null = null; // entries whose meanings have every word of the query
@@ -621,11 +672,23 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	// A meaning that is exactly the query, or the query with its last word in
 	// the singular: "sibling" is exactly what "siblings" asks for. A verb's
 	// meaning is written "to hurt", and that is what "hurt" asks for too.
-	const lower = q.toLowerCase().replace(/[.…!?]+$/, '').trim();
 	const parts = lower.split(' ');
 	const last = parts.pop()!;
 	const wanted = new Set([lower, ...singulars(last).map((s) => [...parts, s].join(' '))]);
+	for (const phrase of [...wanted]) {
+		const words = phrase.split(' ');
+		words.forEach((w, i) => {
+			for (const other of SPELLINGS.get(w) ?? []) wanted.add(words.with(i, other).join(' '));
+		});
+	}
 	const asVerb = new Set([...wanted].filter((w) => !w.startsWith('to ')).map((w) => 'to ' + w));
+	// The entry each listed word is: the commonest of those with its spelling and part of speech
+	const putFirst = new Map<number, { place: number; form: string }>();
+	first.forEach(({ word, pos, form }, place) => {
+		const same = entries.filter((e) => plain(e.word) === word && (!pos || e.pos === pos))
+			.sort((a, b) => (a.freq_rank ?? UNRANKED) - (b.freq_rank ?? UNRANKED) || a.id - b.id);
+		if (same.length && !putFirst.has(same[0].id)) putFirst.set(same[0].id, { place, form });
+	});
 	// "went" means nothing of its own, so it is "go"; "thought" is ду́мка
 	if (byBase.size) {
 		const own = [...english].some((id) => (sensesOf.get(id) ?? [])
@@ -644,7 +707,10 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const typed = q.normalize('NFC').replaceAll('\u0301', '');
 	const ranked = entries.flatMap((e) => {
 		let rank = hits.get(e.id)!;
-		if (!english.has(e.id) && rank === RANK.english) return []; // found only by a verb the query is not
+		const listed = putFirst.get(e.id);
+		if (listed) rank = RANK.english;
+		// Found only by a verb the query is not, or a namesake of a listed word
+		else if (!english.has(e.id) && rank === RANK.english) return [];
 		const senses = sensesOf.get(e.id) ?? [];
 		const common = e.freq_rank ?? UNRANKED;
 		let score = common; // commonness, weighed by how the word was found
@@ -669,8 +735,10 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			if (e.freq_rank !== null && split.some(({ parts }) => parts.some(([p, first]) => first && wanted.has(p)))) {
 				defining = Math.min(defining, e.freq_rank);
 			}
-			if (!matched.length && byBase.has(e.id)) return []; // "went" asks for "to go" only
-			if (!matched.length) {
+			if (!matched.length && byBase.has(e.id) && !listed) return []; // "went" asks for "to go" only
+			if (!matched.length && listed) {
+				matched = senses.slice(0, 1);
+			} else if (!matched.length) {
 				matched = senses;
 				rank = loose ? RANK.latin_loose : RANK.english_mention;
 			} else {
@@ -679,11 +747,28 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 				score = common * later(split.map(({ parts }) => parts.map(([p]) => p)), sought);
 			}
 		}
+		// Which meanings the English words are in, for the card to show: "camera" is
+		// the fourth of ка́мера's. Every word of the query, or any of them where no
+		// one meaning has them all.
+		let meant: number[] = [];
+		const places = (test: (gloss: string) => boolean) => glosses.flatMap((g, i) => (test(g) ? [i] : []));
+		if (rank === RANK.english) {
+			meant = places((g) => exactParts(g).some(([p]) => wanted.has(p) || asVerb.has(p)));
+		}
+		if ((rank === RANK.english || rank === RANK.english_mention) && !meant.length) {
+			const said = (gloss: string, asked: string[]) => {
+				const words = englishWords(gloss.toLowerCase());
+				return asked.some((k) => words.includes(k));
+			};
+			meant = places((g) => keys.every((ks) => said(g, ks)));
+			if (!meant.length) meant = places((g) => [...keys, bases].some((ks) => said(g, ks)));
+		}
 		const result: SearchResult = {
 			id: e.id, word: e.word, headword: e.headword, pos: e.pos,
 			tags: JSON.parse(e.tags), head_forms: JSON.parse(e.head_forms),
 			glosses, freq_rank: e.freq_rank, match: KIND[rank]
 		};
+		if (meant.length) result.matched_glosses = meant;
 		const rude = rudeMarks(senses, e.offensive);
 		if (rude) result.rude = rude;
 		const led = through.get(e.id);
@@ -707,6 +792,11 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			place = old ? RANK.english_mention : RANK.latin;
 			// "Minsk (attributive)" is мі́нський: the place comes first
 			if (matched.every((s) => s.gloss.includes('attributive'))) place = RANK.latin_loose;
+			if (listed) place = RANK.head + (1 + listed.place) / 100;
+		} else if (rank === RANK.english_mention && !meant.length) {
+			// Known only from a translation table, and no meaning shown says why, as
+			// те́мний "dark" for "blue": counts as rarer
+			score = common * LATER_SENSE;
 		} else if (rank === RANK.latin_form || rank === RANK.latin_loose) {
 			// A form and a loose spelling are one step, the commoner first
 			place = RANK.latin_form;
@@ -722,6 +812,9 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		}
 		// ja is я before the suffixes -ей, -ь and -ій, whose forms it spells
 		const affix = e.word.startsWith('-') || e.word.endsWith('-');
+		// "am" and "is" gave suffixes first: with Latin letters a word part goes
+		// after every whole word, unless its hyphen was typed
+		if (affix && !cyrillic && !q.startsWith('-') && !q.endsWith('-')) place = Math.max(place, RANK.prefix);
 		const tie = [label !== undefined, cyrillic && e.word !== typed, affix, marked, !isCyrillic(e.word)]
 			.map((b) => (b ? 1 : 0));
 		return [{ rank, place, verb, tie, common, score, result }];
@@ -751,6 +844,15 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	if (viaForm.length) {
 		const matched = await matchedForms(db, viaForm.map((r) => r.result.id!), key, cyrillic);
 		for (const { result } of viaForm) result.matched_forms = matched.get(result.id!) ?? [];
+	}
+
+	// "me" is я, and the card says which form of it: мене́
+	const forms = await Promise.all([...putFirst].filter(([, { form }]) => form)
+		.map(([id, { form }]) => matchedForms(db, [id], form, true)));
+	for (const found of forms) {
+		for (const { result } of ranked) {
+			if (found.has(result.id!)) result.matched_forms = found.get(result.id!);
+		}
 	}
 
 	const exact = ranked.filter((r) => r.rank <= RANK.head).map((r) => r.result);

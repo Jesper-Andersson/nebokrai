@@ -361,7 +361,7 @@
 		sendMissing();
 		const count = await saved.importWords(plan.words, name);
 		if (count === null) {
-			error = t.errors.save;
+			error = saved.expired ? m.toast.loginAgain : t.errors.save;
 			stage = 'preview';
 			return;
 		}

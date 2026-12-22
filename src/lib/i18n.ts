@@ -86,6 +86,11 @@ const en = {
 		/** The account refused the change, and it was undone. */
 		notSaved: 'Couldn’t save. Try again later.',
 		notRemoved: 'Couldn’t remove. Try again later.',
+		/** The login ran out while the page was open. The word follows in bold; the change is made once they log in. */
+		loginToSave: 'You’ve been logged out. Log in to save',
+		loginToRemove: 'You’ve been logged out. Log in to remove',
+		/** The same, for many words at once */
+		loginAgain: 'You’ve been logged out. Log in and try again.',
 		copied: 'Link copied',
 		notCopied: 'Couldn’t copy the link',
 		undo: 'Undo',
@@ -343,6 +348,9 @@ const en = {
 		wordsKnown: (total: string) => `of ${total} words known`,
 		/** In place of a large 0 before the line above, for one who knows none yet */
 		noWordsKnown: (total: string) => `None of the ${total} words known yet`,
+		/** Under the placement test's estimate, which stands in place of the lines above: whose figure it is, and what the flashcards add. */
+		byTest: 'By your placement test',
+		knownByCards: (n: number) => (n ? `${n} known from flashcards` : 'none known from flashcards yet'),
 		learning: (n: number) => `${n} learning`,
 		/**
 		 * Under the words known: the share of everyday speech they make up
@@ -361,6 +369,8 @@ const en = {
 		verbPatterns: 'Verb patterns',
 		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
 		verbEndings: 'Verb endings',
+		/** Over the lesson on adjectives, which take their ending from the noun (нова книга). */
+		adjectives: 'Adjectives',
 		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
 		verbChoice: 'Choosing the verb',
 		/** Each lesson in a word or two, in the list beside the open one. */
@@ -474,8 +484,9 @@ const en = {
 		pickUp: 'Pick up where you left off',
 		savedCount: (n: number) => (n === 1 ? '1 word' : `${n.toLocaleString('en-GB')} words`),
 		savedGo: 'Open',
-		/** For a newcomer in place of "Pick up where you left off": /learn's three ways in (PickUp.svelte) */
-		newHere: 'New here? Start with',
+		/** For a newcomer in place of "Pick up where you left off": that there is more here than a dictionary, and /learn's ways in (PickUp.svelte) */
+		newHere: 'Learn Ukrainian here, free',
+		newHereLead: 'Start wherever suits you. No account needed.',
 		start: {
 			phrases: 'First phrases',
 			phrasesText: 'Hello, thank you and more, to hear and say',
@@ -488,18 +499,34 @@ const en = {
 			wordsGo: 'Learn',
 			placement: 'Placement test',
 			placementText: 'Know some already? Find your level',
-			placementGo: 'Take it'
+			placementGo: 'Take it',
+			/** For one whose placement test found every common word known */
+			grammarText: 'The lessons you haven’t covered yet'
 		},
 		/** The list under them for everyone (FirstWords.svelte) */
 		firstWords: 'Words to start with',
 		firstWordsAll: (n: number) => `${n.toLocaleString('en-GB')} most common words`,
 		clear: 'Clear search',
 		failed: 'Search isn’t working right now. Try again in a moment.',
+		/** After a second with no answer */
+		searching: 'Searching…',
+		offline: 'You are offline. Search needs a connection.',
+		retry: 'Try again',
 		didYouMean: 'Did you mean:',
 		orDidYouMean: 'Or did you mean:',
 		noMatches: (q: string) => `No matches for “${q}”.`,
 		/** Before the words of a phrase that found nothing, each a button that searches it */
 		wordByWord: 'Look it up word by word:',
+		/** Over the results of misspelled English put right: tomorow, tomorrow */
+		showingFor: (q: string, meant: string) => `No matches for “${q}”. Showing “${meant}”.`,
+		/** Before other words it may have been, each a button that searches it */
+		orEnglish: 'Or:',
+		/** The same, where Ukrainian words start with what was typed (speek, спека) */
+		meantEnglish: 'Looking for an English word?',
+		/** Over sentences near a whole sentence that was searched for */
+		sentences: 'Sentences close to this:',
+		/** After a Ukrainian sentence that found nothing: leads to /read/your-text */
+		readText: 'Read a whole text with its words explained',
 		/** Said to a screen reader when a search's cards arrive */
 		count: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
 		reportMissing: 'Tell us this word is missing'
@@ -577,6 +604,9 @@ const en = {
 			missing: 'This word is not in the dictionary yet.',
 			search: 'Search for it',
 			loading: 'Looking it up…',
+			/** The lookup failed, which says nothing about the word */
+			failed: 'The word couldn’t be looked up.',
+			retry: 'Try again',
 			/** The card's last line, offering the browser extension: "Want this card on any page? Get the extension" */
 			hint: 'Want this card on any page?',
 			getExtension: 'Get the extension',
@@ -1296,7 +1326,9 @@ const en = {
 	practice: {
 		none: 'There are no sentences to practise with yet.',
 		answerLabel: 'Answer by',
-		answer: { choice: 'Choosing', type: 'Typing' },
+		answer: { auto: 'Automatic', choice: 'Choosing', type: 'Typing' },
+		/** Under the three, while Automatic is on. */
+		autoNote: 'You choose the answer at first, and type it once you have known a rule for a week.',
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
 		/** Starts a round of the rules held least well, and what such a round is. */
@@ -1322,6 +1354,13 @@ const en = {
 			'present-aty': 'first set of endings: -ти comes off, the rest stays',
 			'present-uvaty': 'first set of endings: -ва- drops out',
 			'present-yty': 'second set of endings: all of -ити comes off',
+			'past-who': 'past tense: -ти comes off, and the ending goes by who or what it is about',
+			'past-self': 'past tense: -в for a man, -ла for a woman, always -ли with ви',
+			'past-sia': 'past tense of verbs in -ся: it stays at the end',
+			'past-ity': 'past tense of verbs made from йти',
+			'adj-hard': 'most adjectives: the ending goes by the noun',
+			'adj-soft': 'soft adjectives, such as синій',
+			'adj-acc': 'the adjective of what you see, have or read (accusative)',
 			'aspect-habit': 'repeated, or once',
 			'aspect-process': 'going on, or finished',
 			'motion-way': 'on foot or by transport',
@@ -1352,7 +1391,11 @@ const en = {
 			'many-gen': 'five and more, and 11 to 14: the plural in the genitive'
 		} as Record<string, string>,
 		count: (n: number, total: number) => `${n} of ${total}`,
+		/** In place of the count, over the sentences asked for those missed. */
+		onceMore: (n: number, total: number) => `Once more: ${n} of ${total}`,
 		stop: 'Stop',
+		/** Read by a screen reader where the word is left out of the sentence. */
+		gap: 'missing word',
 		ask: { choice: 'Which form fits the gap?', type: 'Type the word in the form that fits the gap' },
 		/** Beside the word to put in, when the gap wants its plural. */
 		plural: 'plural',
@@ -1371,7 +1414,14 @@ const en = {
 		mistaken: {
 			'present-aty': 'This verb takes the first set of endings: -ю, -єш, -є…',
 			'present-uvaty': 'Here -ва- drops out and the first set follows: -ю, -єш, -є…',
-			'present-yty': 'This verb takes the second set of endings: -ю, -иш, -ить…'
+			'present-yty': 'This verb takes the second set of endings: -ю, -иш, -ить…',
+			'past-who': 'Take off only -ти, then add -в, -ла, -ло or -ли.',
+			'past-self': 'Take off only -ти, then add -в, -ла or -ли.',
+			'past-sia': 'Take off -тися, then add -вся, -лася, -лося or -лися.',
+			'past-ity': 'Verbs made from йти take -шов, -шла, -шло or -шли.',
+			'adj-hard': 'This adjective takes -ий, -а, -е or -і.',
+			'adj-soft': 'This adjective is soft: -ій, -я, -є or -і.',
+			'adj-acc': 'In the accusative it takes -ий, -ого, -у or -е.'
 		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
@@ -1544,6 +1594,9 @@ const en = {
 		},
 		notFound: 'Not found',
 		notFoundNote: 'Words people looked for that the dictionary lacks.',
+		errors: 'Errors in visitors’ browsers',
+		errorsNote: 'Faults in the site’s own script: what kind, in which part of the site, and where in the built files.',
+		error: 'Error',
 		none: 'None yet.',
 		off: 'Nothing is counted here: the STATS database is not bound, or STATS_IN_DEV is not set in npm run dev.',
 		noAccounts: 'No account database here.'
@@ -1643,6 +1696,7 @@ const en = {
 		topics: {
 			verbs: 'Verbs',
 			'verb-cases': 'Verbs and their cases',
+			adjectives: 'Adjectives',
 			prepositions: 'Prepositions',
 			sentences: 'Sentences',
 			numbers: 'Numbers'
@@ -1725,6 +1779,8 @@ const en = {
 		goLesson: (n: number, name: string) => `lesson ${n} · ${name}`,
 		goVerbLesson: (n: number, name: string) => `verb lesson ${n} · ${name}`,
 		keepGoing: 'Keep reviewing',
+		/** At a stage whose words are had, with a lesson as the next step (path.ts grammarHolds). */
+		grammarHolds: 'You have the words for this stage. Grammar is the next step.',
 		/** For a learner with no placement yet, and one with a result. */
 		takeTest: 'Take the placement test',
 		retakeTest: 'Take the placement test again',
@@ -1739,7 +1795,7 @@ const en = {
 	/** The placement test (/placement, src/lib/placement.ts). */
 	placement: {
 		title: 'Find your starting point',
-		lead: 'Say whether you know each of 80 words. Some are made up, so answer honestly. A few grammar questions follow.',
+		lead: 'Say whether you know each of 80 words. Some are made up, so answer honestly. Up to 30 grammar questions follow.',
 		note: 'Takes 5–7 minutes. The result only decides where your decks and lessons start.',
 		start: 'Start',
 		notNow: 'Not now',
@@ -1754,6 +1810,15 @@ const en = {
 		know: 'I know it',
 		notSure: 'Not sure',
 		stop: 'Stop',
+		/** A test begun earlier, over the button that goes on with it. */
+		leftAtWord: (n: number, of: number) => `You stopped at word ${n} of ${of}. Your answers are still here.`,
+		leftAtQuestion: (n: number, of: number) => `You stopped at grammar question ${n} of ${of}. Your answers are still here.`,
+		leftAtEnd: 'You have answered everything. Only the result is left to work out.',
+		resume: 'Continue',
+		startOver: 'Start a new test',
+		/** The answers are all in, and the server could not be asked to score them. */
+		unscoredTitle: 'Your result isn’t ready yet',
+		unscored: 'It couldn’t be worked out. Your answers are kept in this browser: check your connection and try again.',
 		/** After fifteen words all answered "Not sure": ends the test, placed at the beginning */
 		knowNone: 'I don’t know these words yet: finish here',
 		scoring: 'Working out your result…',
@@ -1924,7 +1989,7 @@ const en = {
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, grammar terms explained, and grammar practice.',
-		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and a few grammar questions says where your flashcards and grammar lessons should start.',
+		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and up to 30 grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',
 		sources: 'Where Nebokrai’s words, frequency ranks, example sentences and recordings come from, and the licence of each source.',
 		privacy: 'What Nebokrai keeps and what it does not: no ads and no third-party trackers, cookies only for logging in and settings, and what an account or a report stores.',
@@ -2032,6 +2097,12 @@ const en = {
 		missing: 'The address may be mistyped, or the page may have moved.',
 		noWord: (word: string) => `The dictionary has no page for “${word}”. A search may find it under another spelling.`,
 		failed: 'The page couldn’t be shown. Try again in a moment.',
+		offlineTitle: 'You are offline',
+		/** Before the next line, when they have pressed Try again to no avail */
+		stillOffline: 'Still no connection.',
+		offline: 'This page needs a connection. It will open by itself when you are back online.',
+		retry: 'Try again',
+		toFlashcards: 'Practise your flashcards',
 		searchFor: (word: string) => `Search for “${word}”`,
 		toDictionary: 'To the dictionary',
 		toLearn: 'To Learn',
@@ -2244,6 +2315,9 @@ const uk: Messages = {
 		removed: 'Прибрано зі збереженого',
 		notSaved: 'Не вдалося зберегти. Спробуйте пізніше.',
 		notRemoved: 'Не вдалося прибрати. Спробуйте пізніше.',
+		loginToSave: 'Строк дії входу закінчився. Увійдіть, щоб зберегти слово',
+		loginToRemove: 'Строк дії входу закінчився. Увійдіть, щоб прибрати слово',
+		loginAgain: 'Строк дії входу закінчився. Увійдіть і спробуйте ще раз.',
 		copied: 'Посилання скопійовано',
 		notCopied: 'Не вдалося скопіювати посилання',
 		undo: 'Скасувати',
@@ -2472,6 +2546,8 @@ const uk: Messages = {
 		grammar: 'Граматика',
 		wordsKnown: (total) => `з ${total} слів засвоєно`,
 		noWordsKnown: (total) => `Із ${total} слів ще жодного не засвоєно`,
+		byTest: 'За тестом на рівень',
+		knownByCards: (n) => (n ? `засвоєно з карток: ${n}` : 'з карток ще нічого не засвоєно'),
 		learning: (n) => `вивчається: ${n}`,
 		coverage: (percent) => `Ваші засвоєні слова охоплюють ~${percent}% повсякденної української`,
 		coverageLearning: (percent) => `+${percent}%, коли засвоїте слова, які вивчаєте`,
@@ -2482,6 +2558,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
+		adjectives: 'Прикметники',
 		verbChoice: 'Вибір дієслова',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
@@ -2578,7 +2655,8 @@ const uk: Messages = {
 		pickUp: 'Продовжити з того, на чому зупинилися',
 		savedCount: (n) => counted(n, 'слово', 'слова', 'слів'),
 		savedGo: 'Відкрити',
-		newHere: 'Уперше тут? Почніть із',
+		newHere: 'Вивчайте українську безкоштовно',
+		newHereLead: 'Почніть із того, що вам підходить. Реєструватися не потрібно.',
 		start: {
 			phrases: 'Перші фрази',
 			phrasesText: '«Привіт», «дякую» та інші: слухайте й повторюйте',
@@ -2591,16 +2669,25 @@ const uk: Messages = {
 			wordsGo: 'Вчити',
 			placement: 'Тест на рівень',
 			placementText: 'Уже трохи знаєте? Визначте свій рівень',
-			placementGo: 'Пройти'
+			placementGo: 'Пройти',
+			grammarText: 'Уроки, яких ви ще не проходили'
 		},
 		firstWords: 'Слова для початку',
 		firstWordsAll: (n) => `${n.toLocaleString('uk-UA')} найуживаніших`,
 		clear: 'Очистити пошук',
 		failed: 'Пошук зараз не працює. Спробуйте ще раз за хвилину.',
+		searching: 'Шукаю…',
+		offline: 'Немає з’єднання. Для пошуку потрібен інтернет.',
+		retry: 'Спробувати ще раз',
 		didYouMean: 'Можливо, ви мали на увазі:',
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
 		wordByWord: 'Шукати по одному слову:',
+		showingFor: (q: string, meant: string) => `За запитом «${q}» нічого не знайдено. Показано результати для «${meant}».`,
+		orEnglish: 'Або:',
+		meantEnglish: 'Шукаєте англійське слово?',
+		sentences: 'Схожі речення:',
+		readText: 'Читати цілий текст із поясненням слів',
 		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},
@@ -2659,6 +2746,8 @@ const uk: Messages = {
 			missing: 'Цього слова в словнику ще немає.',
 			search: 'Пошукати його',
 			loading: 'Шукаю…',
+			failed: 'Не вдалося завантажити слово.',
+			retry: 'Спробувати ще раз',
 			hint: 'Хочете таку картку на будь-якій сторінці?',
 			getExtension: 'Встановити розширення',
 			hideHint: 'Приховати'
@@ -3296,7 +3385,8 @@ const uk: Messages = {
 	practice: {
 		none: 'Речень для вправ поки що немає.',
 		answerLabel: 'Відповідь',
-		answer: { choice: 'Вибирати', type: 'Вводити' },
+		answer: { auto: 'Автоматично', choice: 'Вибирати', type: 'Вводити' },
+		autoNote: 'Спершу ви вибираєте відповідь, а коли пам’ятаєте правило вже тиждень, вводите її самі.',
 		start: 'Почати раунд',
 		met: (n, total) => `Знайомі правила: ${n} з ${total}`,
 		weak: 'Слабкі місця',
@@ -3316,6 +3406,13 @@ const uk: Messages = {
 			'present-aty': 'перша дієвідміна: відпадає лише -ти',
 			'present-uvaty': 'перша дієвідміна: -ва- випадає',
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
+			'past-who': 'минулий час: -ти відпадає, а форма залежить від роду й числа підмета',
+			'past-self': 'минулий час із «я», «ти» та «ви»: -в про чоловіка, -ла про жінку, з «ви» завжди -ли',
+			'past-sia': 'минулий час дієслів на -ся: -ся лишається в кінці',
+			'past-ity': 'минулий час дієслів, утворених від «йти»',
+			'adj-hard': 'тверда група: закінчення залежить від іменника',
+			'adj-soft': 'м’яка група, як-от «синій»',
+			'adj-acc': 'прикметник з іменником у знахідному відмінку',
 			'aspect-habit': 'багато разів чи один раз',
 			'aspect-process': 'процес чи результат',
 			'motion-way': 'пішки чи транспортом',
@@ -3346,7 +3443,9 @@ const uk: Messages = {
 			'many-gen': 'п’ять і більше, а також 11–14: множина в родовому відмінку'
 		},
 		count: (n, total) => `${n} з ${total}`,
+		onceMore: (n, total) => `Ще раз: ${n} з ${total}`,
 		stop: 'Зупинити',
+		gap: 'пропущене слово',
 		ask: { choice: 'Яка форма пасує до пропуску?', type: 'Наберіть слово у формі, що пасує до пропуску' },
 		plural: 'множина',
 		hint: 'Показати відмінок',
@@ -3356,7 +3455,14 @@ const uk: Messages = {
 		mistaken: {
 			'present-aty': 'Це дієслово першої дієвідміни: -ю, -єш, -є…',
 			'present-uvaty': 'Тут -ва- випадає, а далі закінчення першої дієвідміни: -ю, -єш, -є…',
-			'present-yty': 'Це дієслово другої дієвідміни: -ю, -иш, -ить…'
+			'present-yty': 'Це дієслово другої дієвідміни: -ю, -иш, -ить…',
+			'past-who': 'Відкиньте лише -ти й додайте -в, -ла, -ло або -ли.',
+			'past-self': 'Відкиньте лише -ти й додайте -в, -ла або -ли.',
+			'past-sia': 'Відкиньте -тися й додайте -вся, -лася, -лося або -лися.',
+			'past-ity': 'Дієслова, утворені від «йти», мають -шов, -шла, -шло або -шли.',
+			'adj-hard': 'Цей прикметник має закінчення -ий, -а, -е або -і.',
+			'adj-soft': 'Це прикметник м’якої групи: -ій, -я, -є або -і.',
+			'adj-acc': 'У знахідному відмінку закінчення -ий, -ого, -у або -е.'
 		},
 		notAForm: 'Це не форма слова',
 		close: 'Майже. Перевірте написання і спробуйте ще раз.',
@@ -3505,6 +3611,9 @@ const uk: Messages = {
 		},
 		notFound: 'Не знайдено',
 		notFoundNote: 'Слова, які шукали, але яких у словнику немає.',
+		errors: 'Помилки в браузерах відвідувачів',
+		errorsNote: 'Збої у власному коді сайту: які саме, у якому розділі та в якому місці файлів збірки.',
+		error: 'Помилка',
 		none: 'Поки нічого.',
 		off: 'Тут нічого не рахується: базу STATS не підключено, або в npm run dev не задано STATS_IN_DEV.',
 		noAccounts: 'Тут немає бази облікових записів.'
@@ -3594,6 +3703,7 @@ const uk: Messages = {
 		topics: {
 			verbs: 'Дієслова',
 			'verb-cases': 'Дієслова та відмінки',
+			adjectives: 'Прикметники',
 			prepositions: 'Прийменники',
 			sentences: 'Речення',
 			numbers: 'Числа'
@@ -3665,6 +3775,7 @@ const uk: Messages = {
 		goLesson: (n, name) => `урок ${n} · ${name}`,
 		goVerbLesson: (n, name) => `урок про дієслова ${n} · ${name}`,
 		keepGoing: 'Повторювати далі',
+		grammarHolds: 'Слів для цього етапу вам уже вистачає. Наступний крок: граматика.',
 		takeTest: 'Пройти тест на рівень',
 		retakeTest: 'Пройти тест на рівень ще раз',
 		newcomerAsk: 'Уже трохи знаєте українську?',
@@ -3674,7 +3785,7 @@ const uk: Messages = {
 	},
 	placement: {
 		title: 'З’ясуйте, з чого почати',
-		lead: 'Скажіть про кожне з 80 слів, чи знаєте його. Деякі вигадані, тож відповідайте чесно. Потім буде кілька запитань із граматики.',
+		lead: 'Скажіть про кожне з 80 слів, чи знаєте його. Деякі вигадані, тож відповідайте чесно. Потім буде до 30 запитань із граматики.',
 		note: 'Тест триває 5–7 хвилин. Результат визначає лише те, звідки починаються ваші колоди й уроки.',
 		start: 'Почати',
 		notNow: 'Не зараз',
@@ -3688,6 +3799,13 @@ const uk: Messages = {
 		know: 'Знаю',
 		notSure: 'Не знаю напевно',
 		stop: 'Зупинити',
+		leftAtWord: (n, of) => `Ви зупинилися на слові ${n} з ${of}. Ваші відповіді збережено.`,
+		leftAtQuestion: (n, of) => `У частині з граматики ви зупинилися на запитанні ${n} з ${of}. Ваші відповіді збережено.`,
+		leftAtEnd: 'Ви відповіли на всі запитання. Залишилося лише порахувати результат.',
+		resume: 'Продовжити',
+		startOver: 'Почати новий тест',
+		unscoredTitle: 'Результат ще не готовий',
+		unscored: 'Не вдалося порахувати результат. Ваші відповіді збережено в цьому браузері: перевірте з’єднання й спробуйте ще раз.',
 		knowNone: 'Я ще не знаю цих слів: завершити',
 		scoring: 'Рахуємо результат…',
 		knowRange: (from, to) => `Ви, найпевніше, знаєте ${from}–${to} слів`,
@@ -3813,7 +3931,7 @@ const uk: Messages = {
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
-		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, з чого почати картки й уроки граматики.',
+		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і щонайбільше 30 запитань з граматики покаже, з чого почати картки й уроки граматики.',
 		extension: 'Безплатне розширення для Chrome, Firefox та Edge: двічі клацніть українське слово на будь-якій сторінці, щоб побачити його значення, наголос і форму та зберегти до своїх списків.',
 		sources: 'Звідки в Небокраї слова, частотність, приклади речень і записи вимови та за якою ліцензією кожне джерело.',
 		privacy: 'Що Небокрай зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
@@ -3911,6 +4029,11 @@ const uk: Messages = {
 		missing: 'Можливо, в адресі помилка або сторінку перенесено.',
 		noWord: (word: string) => `У словнику немає сторінки для «${word}». Пошук може знайти це слово в іншому написанні.`,
 		failed: 'Не вдалося показати сторінку. Спробуйте ще раз за хвилину.',
+		offlineTitle: 'Немає з’єднання',
+		stillOffline: 'З’єднання досі немає.',
+		offline: 'Для цієї сторінки потрібен інтернет. Вона відкриється сама, щойно з’єднання відновиться.',
+		retry: 'Спробувати ще раз',
+		toFlashcards: 'Повторити картки',
 		searchFor: (word: string) => `Шукати «${word}»`,
 		toDictionary: 'До словника',
 		toLearn: 'До навчання',

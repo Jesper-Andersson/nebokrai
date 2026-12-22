@@ -386,7 +386,7 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues', name: 'Your name',
 				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
@@ -1936,13 +1936,44 @@ const en = {
 		'read/your-text': 'Read your own text',
 		poems: 'Poems',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words'
+		'look-alikes': 'Look-alike words',
+		'your-name': 'Your name in Ukrainian'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
 	 * a description of about 150 characters (PageMeta.svelte, seo.ts). A search
 	 * engine finds each language at its own address (address.ts).
 	 */
+	/** /your-name: a first name in Ukrainian, and the form for calling someone (src/lib/name/). */
+	yourName: {
+		lead: 'See how your first name is written in Ukrainian, and how a Ukrainian would say hello to you.',
+		label: 'Your first name',
+		go: 'Show',
+		/** Under the field; the privacy page says the same. */
+		private: 'Your name stays in this browser. We never receive it.',
+		empty: 'Type your first name.',
+		/** What a screen reader calls the part with the answer */
+		result: 'Your name in Ukrainian',
+		hear: (text: string) => `Hear ${text}`,
+		greet: 'To greet you, among friends',
+		greetOf: { m: 'To greet a man with this name', f: 'To greet a woman with this name' },
+		/** Over each, where one spelling is two names: Jean */
+		nameOf: { m: 'As a man’s name', f: 'As a woman’s name' },
+		same: 'This name keeps its form when someone calls you.',
+		bothForms: 'Both forms are right.',
+		others: 'Also written',
+		othersNote: 'A foreign name can have more than one spelling in Ukrainian. If a visa or another document already has yours in Ukrainian, keep that one.',
+		kin: 'Ukrainian name of the same origin',
+		kinNote: 'It is a different name, not a translation of yours.',
+		byRule: 'This name is not in our list. We kept your spelling and formed the greeting by the usual rules, so check it with someone who speaks Ukrainian.',
+		unknown: 'We don’t have this name yet.',
+		unknownHelp: 'Ukrainian writes a foreign name by its sound, not letter by letter, so we won’t guess. Try writing it in Ukrainian letters here, and we will show the greeting.',
+		alphabet: 'See the letters and their sounds',
+		why: 'Many names change their ending when you speak to the person: Оксана, but Привіт, Оксано!',
+		vocative: 'More about this form, the vocative',
+		all: (n: number) => `All ${n} names in our list`,
+		unchecked: 'The names were checked by AI in Ukrainian dictionaries and on the web, not yet by a native speaker.'
+	},
 	/** /read/your-text: a text the learner pastes (src/lib/own-text.ts). The rest of its words are those of `read`. */
 	ownText: {
 		title: 'Read your own text',
@@ -2095,7 +2126,7 @@ const en = {
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic',
 			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
-			ownText: 'Read your own Ukrainian text', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
+			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
 		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
@@ -2109,6 +2140,7 @@ const en = {
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
+		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
 		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
 		/** One poem's page: Заповіт, Тарас Шевченко: poem with English translation */
@@ -2709,7 +2741,7 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги', name: 'Ваше ім’я',
 				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
@@ -4045,7 +4077,34 @@ const uk: Messages = {
 		'read/your-text': 'Читайте свій текст',
 		poems: 'Вірші',
 		'in-ukrainian': 'Яке слово вибрати',
-		'look-alikes': 'Оманливо схожі слова'
+		'look-alikes': 'Оманливо схожі слова',
+		'your-name': 'Ваше ім’я українською'
+	},
+	yourName: {
+		lead: 'Дізнайтеся, як ваше ім’я пишеться українською і як воно змінюється у звертанні.',
+		label: 'Ваше ім’я',
+		go: 'Показати',
+		private: 'Ваше ім’я лишається в цьому браузері. Ми його не отримуємо.',
+		empty: 'Введіть своє ім’я.',
+		result: 'Ваше ім’я українською',
+		hear: (text) => `Прослухати: ${text}`,
+		greet: 'Дружнє вітання',
+		greetOf: { m: 'Вітання для чоловіка з цим ім’ям', f: 'Вітання для жінки з цим ім’ям' },
+		nameOf: { m: 'Чоловіче ім’я', f: 'Жіноче ім’я' },
+		same: 'У звертанні це ім’я не змінюється.',
+		bothForms: 'Обидві форми правильні.',
+		others: 'Інші варіанти написання',
+		othersNote: 'Іншомовне ім’я може мати кілька варіантів написання. Якщо у візі чи іншому документі ваше ім’я вже записано українською, дотримуйтеся саме того варіанта.',
+		kin: 'Українське ім’я того самого походження',
+		kinNote: 'Це інше ім’я, а не переклад вашого.',
+		byRule: 'Цього імені немає в нашому списку. Ми зберегли ваше написання й утворили звертання за загальними правилами, тож краще запитайте про нього в того, хто добре знає українську.',
+		unknown: 'Цього імені в нас поки що немає.',
+		unknownHelp: 'Іншомовні імена передають українською за звучанням, а не літера за літерою, тому ми не вгадуватимемо. Спробуйте написати ім’я українськими літерами, і ми покажемо звертання.',
+		alphabet: 'Переглянути літери та їхні звуки',
+		why: 'Багато імен змінюють закінчення у звертанні: Оксана, але «Привіт, Оксано!»',
+		vocative: 'Докладніше про цю форму, кличний відмінок',
+		all: (n) => `Усі імена з нашого списку (${n})`,
+		unchecked: 'Імена перевірив ШІ за українськими словниками та в інтернеті, але носій мови їх ще не перевіряв.'
 	},
 	ownText: {
 		title: 'Читайте свій текст',
@@ -4163,7 +4222,7 @@ const uk: Messages = {
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
 			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами',
 			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
-			ownText: 'Читайте свій український текст', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
+			ownText: 'Читайте свій український текст', yourName: 'Ваше ім’я українською та у звертанні', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
 		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
@@ -4172,6 +4231,7 @@ const uk: Messages = {
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
+		yourName: 'Дізнайтеся, як ваше ім’я пишеться українською і як воно змінюється у звертанні: John — це Джон, а вітання — «Привіт, Джоне!» Ім’я лишається у вашому браузері.',
 		ownText: 'Вставте будь-який український текст і читайте його: натисніть на слово, щоб побачити значення, дізнайтеся, яку частку тексту ви вже знаєте, і збережіть слова, які варто вивчити.',
 		poems: 'Десять класичних українських віршів для дорослих: Шевченко, Леся Українка, Франко та інші. З наголосами, англійським перекладом кожного рядка й поясненням слів.',
 		poemTitle: (title, author) => `${title}, ${author}: вірш з англійським перекладом`,

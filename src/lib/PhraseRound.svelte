@@ -9,7 +9,8 @@
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { choices, latin, type GroupId, type Phrase, type Round } from '#lib/phrases.ts';
+	import { latin } from '#lib/latin.ts';
+	import { choices, type GroupId, type Phrase, type Round } from '#lib/phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { id, round, listen, onanswer, onstop }: {

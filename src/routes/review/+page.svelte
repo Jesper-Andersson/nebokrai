@@ -52,6 +52,7 @@
 	import ReminderForm from '#lib/review/ReminderForm.svelte';
 	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
 	import { keepCards, keepPage, keptCards, wordsAhead } from '#lib/review/kept.ts';
+	import { headwordLatin } from '#lib/latin.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
@@ -1290,7 +1291,7 @@
 								     letters unless turned off, the phonetic alphabet only when
 								     asked for. The card showed [ja] to everyone, which an
 								     English reader says as "jah" -->
-								{#if settings.roman === 'on' && info.roman}<span class="roman">{info.roman}</span>{/if}
+								{#if settings.roman === 'on' && headwordLatin(info.headword)}<span class="roman">{headwordLatin(info.headword)}</span>{/if}
 								{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 							</p>
 							<ol class="glosses">

@@ -19,9 +19,9 @@ export interface Letter {
 	upper: string;
 	group: GroupId;
 	/**
-	 * The Latin shown for it: the national transliteration, as at the start of
-	 * a word (є is ye). Empty for the soft sign and the apostrophe, which have
-	 * no Latin letter.
+	 * The Latin shown for it (є is ye), here and wherever else the site writes
+	 * Ukrainian in Latin letters (latin.ts). Empty for the soft sign and the
+	 * apostrophe, which have no Latin letter.
 	 */
 	latin: string;
 	/**
@@ -48,9 +48,10 @@ type Row = [
 	example: string, meaning: string, confusable: string
 ];
 
-// The Latin of each letter is the national transliteration (Cabinet of
-// Ministers resolution 55, 2010), which src/lib/search/normalize.ts also
-// follows; tests/alphabet.test.ts holds the two together.
+// The Latin of each letter is what src/lib/latin.ts writes for it in every
+// word, so a word never contradicts the lesson; tests/alphabet.test.ts holds
+// the two together. It is also the national transliteration (Cabinet of
+// Ministers resolution 55, 2010) of the letter at the start of a word.
 const ROWS: Row[] = [
 	['а', 'same', 'a', 'a', 'а', 'ɑ', 'a as in father', 'автобус', 'bus', 'оя'],
 	['б', 'new-shapes', 'b', 'b', 'бе', 'b', 'b as in bed', 'банан', 'banana', 'вдп'],

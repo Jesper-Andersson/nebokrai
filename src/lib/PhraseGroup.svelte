@@ -27,9 +27,10 @@
 	import PhraseRound from '#lib/PhraseRound.svelte';
 	import SayRound from '#lib/SayRound.svelte';
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
+	import { latin } from '#lib/latin.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		GROUP_IDS, PHRASES, answered, daysLeft, dueGroups, groupPath, isSaid, latin, newRound, nextGroup,
+		GROUP_IDS, PHRASES, answered, daysLeft, dueGroups, groupPath, isSaid, newRound, nextGroup,
 		practised, type GroupId, type Phrase, type Progress, type Round
 	} from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';

@@ -17,7 +17,8 @@
 // A number sent twice is the same number, so nothing is ever counted double.
 //
 // The progress outside the cards (review/progress.ts: the placement test, the
-// letters, the texts read) travels with the same exchange, a record at a time,
+// letters, the texts read, the phrases, dialogues and word stress practised)
+// travels with the same exchange, a record at a time,
 // each joined with the account's copy rather than replaced by it.
 // The days a round of the letters was finished on are kept beside the
 // counts, never in them (review/days.ts DayList): they add a day practised
@@ -39,7 +40,7 @@ import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCou
 import { DAY, type ReviewCard } from './review/fsrs.ts';
 import { dropKept, keepDeck, keptDeck, type KeptDeck } from './review/kept.ts';
 import {
-	mergeRecords, oldLetters, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
+	mergeRecords, oldLetters, oldPractice, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
 } from './review/progress.ts';
 import { isSent, parseRoom, rejoin } from './review/waiting.ts';
 
@@ -64,6 +65,8 @@ const UNSENT_PROGRESS_KEY = 'review-progress-unsent';
 /** Where the alphabet trainer kept its letters, and "I read Cyrillic already", until 2026-12-21 (oldLetters). */
 const OLD_LETTERS_KEY = 'alphabet';
 const OLD_SKIPPED_KEY = 'alphabet-skipped';
+/** Where the first phrases, the dialogues and the stress practice each kept theirs until 2026-12-22 (oldPractice). */
+const OLD_PRACTICE_KEYS = ['phrases', 'dialogues', 'stress-practice'] as const;
 /** Days a round of the letters was finished on in this browser: `["2026-12-17"]`. Never sent, never dropped. */
 const LETTER_DAYS_KEY = 'alphabet-days';
 /** A random name for this browser, under which the account keeps its day counts. */
@@ -76,6 +79,13 @@ const WAITING_KEY = 'review-waiting';
 export const IMPORT_DEVICE = 'anki-import';
 /** How long one exchange with the account may take before the next one is let through. */
 const SYNC_WAIT_MS = 15_000;
+/**
+ * The most an exchange may send and still be kept alive when the page is left.
+ * Browsers refuse a kept-alive request over 64 KB outright, also on a page
+ * that stays open, and a thousand stress answers alone come to more. A larger
+ * one goes as an ordinary request; cut off, it is sent again by the next page.
+ */
+const KEEPALIVE_MAX = 60_000;
 
 function read(key: string): unknown {
 	try {
@@ -122,7 +132,7 @@ export class Review {
 	related = $state.raw<Related>({ kin: new Map(), minor: new Set() });
 	/** How often each common word is used, for the coverage figure, once fetched (fetchFrequency). */
 	frequency = $state.raw<CoverageTable | null>(null);
-	/** The placement test's results, the letters and the texts read. Replaced, never changed in place. */
+	/** What was learnt outside the cards (review/progress.ts). Replaced, never changed in place. */
 	progress = $state.raw<ProgressRecords>({});
 	/** Where new common words start, from the placement test in force: 1 without one (decks.ts newWords). */
 	start = $derived(startOf(this.progress.placement));
@@ -196,16 +206,18 @@ export class Review {
 	}
 
 	/**
-	 * Take the letters out of the trainer's old entries and into the progress
-	 * records, once. After the account has been looked at, not before: the old
-	 * letters were nobody's copy, so signing out must not drop them unseen.
+	 * Take what the pages once kept in entries of their own into the progress
+	 * records, once. After the account has been looked at, not before: it was
+	 * nobody's copy, so signing out must not drop it unseen.
 	 */
-	#takeOldLetters(): void {
-		const old = oldLetters(read(OLD_LETTERS_KEY), read(OLD_SKIPPED_KEY));
-		if (!old) return;
-		this.#setProgress(mergeRecords(this.progress, { alphabet: old }));
+	#takeOldProgress(): void {
+		const letters = oldLetters(read(OLD_LETTERS_KEY), read(OLD_SKIPPED_KEY));
+		const [phrases, dialogues, stress] = OLD_PRACTICE_KEYS.map(read);
+		const old: ProgressRecords = { ...oldPractice(phrases, dialogues, stress), ...(letters ? { alphabet: letters } : {}) };
+		if (!Object.keys(old).length) return;
+		this.#setProgress(mergeRecords(this.progress, old));
 		if (this.#userId) this.#setUnsentProgress(true);
-		for (const key of [OLD_LETTERS_KEY, OLD_SKIPPED_KEY]) store(key, null);
+		for (const key of [OLD_LETTERS_KEY, OLD_SKIPPED_KEY, ...OLD_PRACTICE_KEYS]) store(key, null);
 	}
 
 	/** One review more, or with -1 one fewer, on the day of `ms`. */
@@ -406,7 +418,7 @@ export class Review {
 				this.#dropSettings();
 				void dropKept();
 			} else this.cards = local;
-			this.#takeOldLetters();
+			this.#takeOldProgress();
 			this.ready = true;
 			return;
 		}
@@ -437,7 +449,7 @@ export class Review {
 		const device = read(DEVICE_KEY);
 		this.#device = typeof device === 'string' ? device : crypto.randomUUID();
 		store(DEVICE_KEY, this.#device);
-		this.#takeOldLetters();
+		this.#takeOldProgress();
 		this.ready = true;
 		// Answers from a round without a connection, or from a page that could
 		// not send its last: they go from whichever page is opened next, so that
@@ -514,7 +526,7 @@ export class Review {
 	/**
 	 * Keep a progress record as it now stands (a placement result taken or
 	 * undone, review/progress.ts addResult and undoResult; letters learnt; a
-	 * text read), and send it to the account. With `send` false it waits for
+	 * text read; a round of phrases), and send it to the account. With `send` false it waits for
 	 * the next exchange, at the latest when the page is left: a letter is
 	 * answered every second or two, and each needs no request of its own.
 	 */
@@ -576,21 +588,22 @@ export class Review {
 
 		for (const [i, batch] of batches.entries()) {
 			const last = i === batches.length - 1;
+			const body = new Blob([JSON.stringify({
+				cards: batch,
+				...(last
+					? { since: this.#synced, settings: this.settings, device: this.#device, days, ...(progress ? { progress } : {}) }
+					: {})
+			})]);
 			const res = await fetch('/api/review/sync', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				// Kept alive, so an exchange begun as the page is left still arrives.
-				keepalive: batch.length < 100,
+				keepalive: body.size <= KEEPALIVE_MAX,
 				// Exchanges wait in line, so one that stalls would hold back every
 				// later one. A closed page's timer never fires, so this does not cut
 				// short an exchange sent as the page is left.
 				signal: AbortSignal.timeout(SYNC_WAIT_MS),
-				body: JSON.stringify({
-					cards: batch,
-					...(last
-						? { since: this.#synced, settings: this.settings, device: this.#device, days, ...(progress ? { progress } : {}) }
-						: {})
-				})
+				body
 			});
 			if (!res.ok) throw new Error(String(res.status));
 			const answer: SyncAnswer = await res.json();

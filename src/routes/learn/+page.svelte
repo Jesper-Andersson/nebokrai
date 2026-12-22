@@ -53,8 +53,8 @@
 	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
-	import { DIALOGUES_KEY, dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
-	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
+	import { dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
+	import { dueGroups, groupPath, nextGroup, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { textsRead } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -83,10 +83,10 @@
 	const EVERYTHING_KEY = 'learn-everything';
 	let everything = $state(false);
 	/** The groups of first phrases practised already, and those to practise again today. */
-	let phrases = $state.raw<Progress>({});
+	let phrases = $derived<Progress>(review.progress.phrases?.sets ?? {});
 	let phrasesDue = $derived(dueGroups(phrases, dayNumber(now)));
 	/** The same for the everyday dialogues. */
-	let dialogues = $state.raw<DialogueProgress>({});
+	let dialogues = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
 	let dialoguesDue = $derived(dialogueReturns.due(dialogues, dayNumber(now)));
 
 	onMount(() => {
@@ -97,8 +97,6 @@
 		try {
 			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 			everything = localStorage.getItem(EVERYTHING_KEY) === '1';
-			phrases = parseProgress(localStorage.getItem(PROGRESS_KEY));
-			dialogues = dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY));
 		} catch {
 			// Storage blocked: the path stays away, and can be shown for this visit
 		}

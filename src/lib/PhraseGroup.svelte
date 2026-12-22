@@ -14,8 +14,8 @@
 
      A practised group comes back on later days (returns.ts GAPS). On such a
      day its practice is offered above the list: trying to remember first does
-     more than hearing them all again. What was practised, and when, is kept in
-     this browser alone. -->
+     more than hearing them all again. What was practised, and when, is a
+     progress record (review/progress.ts), kept in the account when signed in. -->
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
@@ -27,13 +27,14 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		GROUP_IDS, PHRASES, PROGRESS_KEY, answered, daysLeft, dueGroups, groupPath, latin, newRound, nextGroup, parseProgress,
+		GROUP_IDS, PHRASES, answered, daysLeft, dueGroups, groupPath, latin, newRound, nextGroup,
 		practised, type GroupId, type Phrase, type Progress, type Round
 	} from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { withStartDeck } from '#lib/review/decks.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { withSets } from '#lib/review/progress.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { play } from '#lib/speak.ts';
@@ -54,7 +55,7 @@
 	let place = $derived(GROUP_IDS.indexOf(id));
 	let voiced = $derived(phrases.some(({ word }) => !sounds[word]));
 
-	let progress = $state.raw<Progress>({});
+	let progress = $derived<Progress>(review.progress.phrases?.sets ?? {});
 	// Set in the browser: until then nothing is due
 	let today = $state(0);
 	let due = $derived(today ? dueGroups(progress, today) : []);
@@ -64,12 +65,9 @@
 
 	onMount(() => {
 		alphabet.load();
+		// The account may know groups practised on another device
+		void review.load();
 		today = dayNumber(Date.now());
-		try {
-			progress = parseProgress(localStorage.getItem(PROGRESS_KEY));
-		} catch {
-			// Storage blocked: no ticks, and nothing comes back
-		}
 		return hush;
 	});
 
@@ -150,15 +148,10 @@
 		if (!round) return;
 		round = answered(round, right);
 		if (round.queue.length) return;
-		// The page may have been open since yesterday, or another tab have practised
+		// The page may have been open since yesterday
 		today = dayNumber(Date.now());
-		try {
-			progress = practised(parseProgress(localStorage.getItem(PROGRESS_KEY)), id, today);
-			localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-		} catch {
-			// Kept for this visit only
-			progress = practised(progress, id, today);
-		}
+		const after = practised(progress, id, today);
+		if (after !== progress) review.changeProgress('phrases', withSets(review.progress.phrases, after, Date.now()));
 	}
 
 	function backToList() {

@@ -261,7 +261,7 @@
 		<a href={text.licence_url} rel="license noopener">{licence}</a>
 	</p>
 
-	<div class="player" class:bare={!hasAudio} style:top="{header}px">
+	<div class="player no-print" class:bare={!hasAudio} style:top="{header}px">
 		{#if hasAudio}
 			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play} title={playing ? m.read.pause : m.read.play}>
 				<Icon name={playing ? 'stop' : 'play'} size={18} filled />
@@ -290,7 +290,7 @@
 			</label>
 		</div>
 	</div>
-	<p class="key">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}</p>
+	<p class="key no-print">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}</p>
 
 	<div class="pages">
 		{#each pages as page, i (page.page)}
@@ -719,6 +719,14 @@
 
 		.divider {
 			display: none;
+		}
+	}
+
+	/* On paper there is no button to hang the text beside, and the space kept
+	   for it cut off the first letters of every line */
+	@media print {
+		.story-page {
+			margin-left: 0;
 		}
 	}
 </style>

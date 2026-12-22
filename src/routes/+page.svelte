@@ -18,6 +18,7 @@
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import { searchReporter } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import type { LookupResult } from '#lib/search/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -276,7 +277,7 @@
 				<span class="examples">
 					<span>{m.home.tryLabel}</span>
 					{#each examples as example (example)}
-						<button type="button" class="ui-chip" onclick={() => fill(example)}>{example}</button>
+						<button type="button" class="ui-chip" lang={isCyrillic(example) ? 'uk' : undefined} onclick={() => fill(example)}>{example}</button>
 					{/each}
 				</span>
 			{/if}

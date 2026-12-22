@@ -21,6 +21,7 @@
 	import { onMount, tick } from 'svelte';
 	import DialogueRound from '#lib/DialogueRound.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import {
@@ -28,7 +29,7 @@
 		type DialogueId, type DialogueProgress, type DialogueRound as Round
 	} from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { latin } from '#lib/phrases.ts';
+	import { latin } from '#lib/latin.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
@@ -223,7 +224,7 @@
 		</div>
 		<p class="note">{mute ? m.dialogues.noVoice : m.dialogues.voice}</p>
 
-		<aside class="ui-card tip"><p>{m.dialogues.tip[id]}</p></aside>
+		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
 		<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
 
 		<nav aria-labelledby="dialogue-all">

@@ -1,14 +1,15 @@
 // Checking what the learner typed in the alphabet trainer, and the Latin
 // readings of a word: the right one and the tempting wrong one. No Svelte and
 // no browser, so `npm test` runs this file.
-import { nationalTranslit, plain } from '../search/normalize.ts';
+import { latin } from '../latin.ts';
+import { plain } from '../search/normalize.ts';
 import { APOSTROPHE, isSign, letterInfo } from './letters.ts';
 
 /** A typed answer as it is compared: no spaces around it, lower case, one apostrophe style. */
 const typed = (text: string): string => plain(text.trim());
 
 /** The Latin a Ukrainian word is read as: вода is "voda". The right answer for a word. */
-export const reading = (word: string): string => nationalTranslit(word);
+export const reading = (word: string): string => latin(plain(word));
 
 /** Whether `answer` is the Latin of a letter: "zh" for ж. Nothing is right for a sign. */
 export function checkLetter(letter: string, answer: string): boolean {
@@ -24,17 +25,20 @@ const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\
 
 /**
  * What may be typed for a word, letter by letter: any Latin its letter
- * accepts, so щастя is shchastia, schastya or shchastja. The soft sign and
- * the apostrophe may be typed as an apostrophe or left out, as the national
- * transliteration leaves them out: п'ять is piat or p'iat'.
+ * accepts, so щастя is shchastya, schastia or shchastja, and згода is zghoda
+ * or zhoda. The soft sign and the apostrophe may be typed as an apostrophe or
+ * left out: п'ять is pyat, piat or p'yat'.
  */
 export function wordPattern(word: string): RegExp {
 	let source = '';
+	let before = '';
 	for (const ch of plain(word)) {
 		const letter = letterInfo(ch);
-		if (!letter) source += escaped(ch);
+		if (ch === 'г' && before === 'з') source += 'g?h';
+		else if (!letter) source += escaped(ch);
 		else if (isSign(ch)) source += `${APOSTROPHE}?`;
 		else source += `(?:${letter.accept.join('|')})`;
+		before = ch;
 	}
 	return new RegExp(`^${source}$`);
 }

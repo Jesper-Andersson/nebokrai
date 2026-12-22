@@ -8,7 +8,7 @@
 // header's Learn tab at once. tests/learn-features.test.ts holds the two together.
 
 export const FEATURES = [
-	{ id: 'words', mark: 'cards', links: [{ id: 'cards', href: '/review' }, { id: 'common', href: '/common-words' }, { id: 'topics', href: '/topics' }, { id: 'which', href: '/in-ukrainian' }, { id: 'alike', href: '/look-alikes' }] },
+	{ id: 'words', mark: 'cards', links: [{ id: 'cards', href: '/review' }, { id: 'common', href: '/common-words' }, { id: 'topics', href: '/topics' }, { id: 'numbers', href: '/numbers' }, { id: 'which', href: '/in-ukrainian' }, { id: 'alike', href: '/look-alikes' }] },
 	{ id: 'speaking', mark: 'speaker', links: [{ id: 'phrases', href: '/phrases' }, { id: 'dialogues', href: '/dialogues' }, { id: 'name', href: '/your-name' }] },
 	{ id: 'letters', mark: null, links: [{ id: 'alphabet', href: '/alphabet' }, { id: 'stress', href: '/stress' }] },
 	{ id: 'grammar', mark: 'table', links: [{ id: 'practice', href: '/practice' }, { id: 'explained', href: '/grammar/points' }, { id: 'terms', href: '/grammar' }] },

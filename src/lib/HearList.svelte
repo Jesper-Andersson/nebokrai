@@ -10,12 +10,14 @@
 	import type { Phrase } from '#lib/phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let { items, listening, href, action }: {
+	let { items, listening, href, action, name = 'phrase' }: {
 		items: readonly Phrase[];
 		listening: Listening;
 		/** The page of one that has a page. */
 		href: (phrase: Phrase) => string | undefined;
 		action?: Snippet<[Phrase]>;
+		/** What the ids of its rows begin with: one of its own for each list of a page. */
+		name?: string;
 	} = $props();
 
 	const settings = useSettings();
@@ -24,9 +26,9 @@
 <ul class={{ acts: action }}>
 	{#each items as phrase, i (phrase.word)}
 		<li class:silent={!listening.heard.includes(phrase)}>
-			<HearButton {listening} {phrase} label="phrase-{i}" />
+			<HearButton {listening} {phrase} label="{name}-{i}" />
 			<div class="phrase">
-				<span id="phrase-{i}"><Headword text={phrase.text} size="sm" href={href(phrase)} /></span>
+				<span id="{name}-{i}"><Headword text={phrase.text} size="sm" href={href(phrase)} /></span>
 				{#if settings.roman === 'on'}<span class="roman">{latin(phrase.text)}</span>{/if}
 			</div>
 			<span class="meaning" lang="en">{phrase.meaning}</span>

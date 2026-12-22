@@ -54,7 +54,7 @@
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		const target = event.target instanceof Element ? event.target : null;
 		// Not while the quick search is open over the page, or something is typed
-		if (target?.closest('[role="dialog"], input, textarea, select')) return;
+		if (target?.closest('[role="dialog"], [role="menu"], input, textarea, select')) return;
 		if (given !== null) {
 			if (event.code === 'KeyR' && question.audio) return onplay(question.audio);
 			// A focused button or link is pressed by Enter itself

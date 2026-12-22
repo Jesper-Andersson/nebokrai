@@ -3,11 +3,12 @@
      setting, and a Switch for each that is only on or off. Since 2026-11-18
      they are in three tabs, so that the menu no longer scrolls (user's pick
      in Figma, "A"): Look (theme, background, font), Reading (the language and
-     what a word's page shows), Typing (the keyboard, and the radio). It opens
-     on Look each time. The settings themselves work as before
+     how words are shown), More (the keyboard, the radio, and the way to the
+     flashcards' own settings). The third was Typing until 2026-12, where
+     nobody would look for a radio. It opens on the tab last looked at. The settings themselves work as before
      (src/lib/settings.ts). -->
 <script lang="ts">
-	import { readIn } from '#lib/link.ts';
+	import { linkTo, pagePath, readIn } from '#lib/link.ts';
 	import { Popover, RadioGroup, Switch, Tabs } from 'bits-ui';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { page } from '$app/state';
@@ -64,11 +65,22 @@
 	// signed in: a Log in button there would be shown to someone who is.
 	let offline = $derived(page.route.id === OFFLINE_REVIEW);
 
+	let open = $state(false);
+	let tab = $state('look');
+
+	// The focus starts on the open tab. Bits UI gives it to the first button,
+	// which is Log out: Enter pressed twice on the settings' button, or held
+	// down, logged the visitor out.
+	function focusTab(event: Event) {
+		event.preventDefault();
+		document.querySelector<HTMLElement>('.ui-settings [role="tab"][data-state="active"]')?.focus({ preventScroll: true });
+	}
+
 	// A touch screen: the open menu holds the page still (see the menu below)
 	const coarse = new MediaQuery('(pointer: coarse)');
 </script>
 
-<Popover.Root>
+<Popover.Root bind:open>
 	<Popover.Trigger class="ui-icon-btn" aria-label={m.settings.open} title={m.settings.open}>
 		<Icon name="settings" size={20} />
 	</Popover.Trigger>
@@ -84,6 +96,7 @@
 			sideOffset={10}
 			collisionPadding={8}
 			preventScroll={coarse.current}
+			onOpenAutoFocus={focusTab}
 		>
 			<div class="groups">
 				<!-- The account first (user, 2026-11-16): who is signed in with
@@ -101,11 +114,11 @@
 						<LoginButton primary />
 					</section>
 				{/if}
-				<Tabs.Root value="look" class="ui-settings-tabs">
+				<Tabs.Root bind:value={tab} class="ui-settings-tabs">
 					<Tabs.List class="ui-segmented ui-tab-list">
 						<Tabs.Trigger class="ui-segment" value="look">{m.settings.tabs.look}</Tabs.Trigger>
 						<Tabs.Trigger class="ui-segment" value="reading">{m.settings.tabs.reading}</Tabs.Trigger>
-						<Tabs.Trigger class="ui-segment" value="typing">{m.settings.tabs.typing}</Tabs.Trigger>
+						<Tabs.Trigger class="ui-segment" value="more">{m.settings.tabs.more}</Tabs.Trigger>
 					</Tabs.List>
 					<Tabs.Content value="look" class="ui-tab">
 						<section>
@@ -237,13 +250,14 @@
 							<p class="hint" id="ui-set-blur-hint">{m.settings.blurHint}</p>
 						</section>
 					</Tabs.Content>
-					<Tabs.Content value="typing" class="ui-tab">
+					<Tabs.Content value="more" class="ui-tab">
 						<section>
 							<h2 id="ui-set-layout">{m.settings.layout}</h2>
 							<RadioGroup.Root
 								class="ui-segmented"
 								orientation="horizontal"
 								aria-labelledby="ui-set-layout"
+								aria-describedby="ui-set-layout-hint"
 								value={settings.layout}
 								onValueChange={(value) => set('layout', value)}
 							>
@@ -251,12 +265,12 @@
 									<RadioGroup.Item class="ui-segment" value={layout}>{m.settings[layout]}</RadioGroup.Item>
 								{/each}
 							</RadioGroup.Root>
-							<!-- The same two keys in both languages: the Latin key, then the
-							     letter it types -->
-							<p class="hint">
-								<span class="keys"><kbd class="ui-kbd">P</kbd> → <span lang="uk">п</span></span>
-								<span class="keys"><kbd class="ui-kbd">H</kbd> → <span lang="uk">г</span></span>
-								<span class="sentence">{m.settings.layoutHint}</span>
+							<!-- What two keys type in the chosen layout: the Latin key, then its letter -->
+							<p class="hint with-keys" id="ui-set-layout-hint">
+								{#each settings.layout === 'phonetic' ? ['п', 'г'] : ['з', 'р'] as letter, i (i)}
+									<span class="keys"><kbd class="ui-kbd">{'PH'[i]}</kbd> → <span lang="uk">{letter}</span></span>
+								{/each}
+								<span class="sentence">{m.settings.layoutHints[settings.layout]} {m.settings.layoutUse}</span>
 							</p>
 						</section>
 						<!-- The radio's button (RadioPlayer.svelte) is on the page only
@@ -276,6 +290,14 @@
 							</div>
 							<p class="hint" id="ui-set-radio-hint">{m.settings.radioHint}</p>
 						</section>
+						<!-- These belong to the flashcards and are set there; not on that
+						     page itself, nor without a connection -->
+						{#if pagePath() !== '/review' && !offline}
+							<section class="divided">
+								<a class="to-cards" href={linkTo('/review#weekly-goal')} onclick={() => (open = false)}>{m.settings.cards}</a>
+								<p class="hint">{m.settings.cardsHint}</p>
+							</section>
+						{/if}
 					</Tabs.Content>
 				</Tabs.Root>
 				<!-- Deleting the account stays at the foot, away from Log out (user, 2026-11-16) -->
@@ -302,6 +324,7 @@
 
 	.groups {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 	}
 
@@ -324,7 +347,9 @@
 	   by Bits UI, so their rules are global. */
 	:global(.ui-tiles) {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		/* Four across; fewer when the text is made large, where the names ran
+		   into each other */
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.8rem), 1fr));
 		gap: 0.45rem;
 	}
 
@@ -350,9 +375,11 @@
 		}
 	}
 
+	/* The choice is a line on the tile's own edge, and the focus the ring
+	   outside it: both were the same ring, and Tab seemed to do nothing. */
 	:global(.ui-tile[data-state='checked']) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		border-color: var(--accent);
+		box-shadow: inset 0 0 0 1px var(--accent);
 		background: var(--raised);
 		color: var(--ink);
 	}
@@ -360,7 +387,6 @@
 	:global(.ui-tile:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
-		box-shadow: 0 0 0 6px var(--accent-soft);
 	}
 
 	/* The chosen option's symbol takes the accent, so the choice shows at a
@@ -387,7 +413,7 @@
 	/* The background choices: a small picture with its name under it. */
 	:global(.ui-swatches) {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4rem), 1fr));
 		gap: 0.6rem;
 	}
 
@@ -476,8 +502,7 @@
 	}
 
 	:global(.ui-swatch[data-state='checked']) .picture {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		border: 2px solid var(--accent);
 	}
 
 	:global(.ui-swatch:focus-visible) {
@@ -487,18 +512,29 @@
 	:global(.ui-swatch:focus-visible) .picture {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
-		box-shadow: 0 0 0 6px var(--accent-soft);
 	}
 
 	.hint {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 0.9rem;
 		margin: 0;
 		color: var(--muted);
 		font-size: var(--text-xs);
 		line-height: 1.4;
+	}
+
+	.with-keys {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.9rem;
+	}
+
+	.to-cards {
+		justify-self: start;
+		color: var(--accent);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	/* Until 2026-11-18 a phone hid the lines that explain each setting: the
@@ -564,12 +600,14 @@
 	/* Who is signed in, or why to log in, and the button at the other end */
 	.account-row {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
 	}
 
 	.account-row p {
+		flex: 1 1 8rem;
 		margin: 0;
 		font-size: var(--text-sm);
 		line-height: 1.4;
@@ -593,6 +631,7 @@
 	:global(.ui-settings-tabs),
 	:global(.ui-tab) {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 	}
 
@@ -610,6 +649,23 @@
 		background: var(--raised);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
 		color: var(--ink);
+	}
+
+	/* Windows' high-contrast colours paint over both fills (app.css has the rest) */
+	@media (forced-colors: active) {
+		:global(.ui-tab-list .ui-segment[data-state='active']),
+		:global(.ui-tile[data-state='checked']),
+		:global(.ui-tile[data-state='checked'] svg) {
+			forced-color-adjust: none;
+			border-color: Highlight;
+			background: Highlight;
+			box-shadow: none;
+			color: HighlightText;
+		}
+
+		:global(.ui-segment[data-state='checked']) .mark {
+			color: HighlightText;
+		}
 	}
 
 	:global(.ui-tab:focus-visible) {

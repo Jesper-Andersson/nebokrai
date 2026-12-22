@@ -77,6 +77,9 @@
 	let after = $derived(intro.notes.slice(intro.notesFirst ?? 0));
 
 
+	/** The rows of a choice of verb. The verbs of motion end in a rule that asks all four, and its rows say what the rules before it say. */
+	let choices = $derived((data.id === 'motion' ? points.slice(-1) : points).flatMap((point) => choiceRules(point.id)));
+
 	/** Where to read on: the cases' words in the glossary, the next lesson, and for verbs the present tense. */
 	let seeAlso = $derived.by(() => {
 		if (present) {
@@ -88,7 +91,7 @@
 		}
 		const links = [...new Set(points.flatMap((point) => point.case ?? []))].map((kase) =>
 			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
-		if (group === 'choice') {
+		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
 		if (group === 'government') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
@@ -179,7 +182,7 @@
 			<table>
 				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
 				<tbody>
-					{#each points.flatMap((point) => choiceRules(point.id)) as rule (rule.when)}
+					{#each choices as rule (rule.when)}
 						<tr>
 							<th scope="row">{m.practice.verb.when[rule.when]}</th>
 							<td lang="uk">{rule.clues}</td>

@@ -44,6 +44,7 @@ export const LESSONS: readonly Lesson[] = [
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),
 	{ id: 'aspect', group: 'choice', points: ['aspect-habit', 'aspect-process'] },
+	{ id: 'motion', group: 'choice', points: ['motion-way', 'motion-foot', 'motion-ride', 'motion-four'] },
 	cases('for-about', ['dlia-gen', 'bez-gen', 'pro-acc', 'za-acc']),
 	cases('before-after', ['pislia-gen', 'pered-ins', 'cherez-acc']),
 	cases('around', ['bilia-gen', 'za-ins', 'mizh-ins', 'sered-gen', 'po-loc']),
@@ -92,7 +93,8 @@ export function lessonRows(
 			.map(pointOf)
 			.filter((point): point is Point => point !== undefined)
 			.map((point) => ({ point, state: held(point) }));
-		const cues = [...new Set(points.map(({ point }) => cueOf(point)))];
+		// Rules that choose among the same verbs name each once: йти · їхати · ходити · їздити
+		const cues = [...new Set(points.flatMap(({ point }) => point.verbs?.split(' · ') ?? cueOf(point)))];
 		const known = points.filter(({ state }) => state === 'known').length;
 		return { id: lesson.id, group: lesson.group, n, points, cues, known, placed: placed.has(lesson.id) };
 	}).filter((lesson) => lesson.points.length);

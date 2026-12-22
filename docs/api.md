@@ -1434,7 +1434,9 @@ Two points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once) and `aspect-process` (going on or finished). They ask for no
 case either. Their sentences are written whole in
 `src/lib/practice/aspect.ts`, with a clue that leaves one verb: `Щодня він
-читав газету.`
+читав газету.` Four more choose between the verbs of motion, from
+`src/lib/practice/motion.ts`: `motion-way` (йти or їхати), `motion-foot` (йти
+or ходити), `motion-ride` (їхати or їздити) and `motion-four` (all four).
 
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in
@@ -1627,7 +1629,7 @@ of a number's sentence, with the verb in place of the noun:
   or a -ва- left in, would give (читаиш, працюваєш). Typed, they count as the
   right verb with the wrong ending, not as a typing slip.
 
-A choice of verb (`aspect-habit`, `aspect-process`) is always answered by
+A choice of verb (`aspect-` and `motion-` points) is always answered by
 choosing:
 
 ```json

@@ -1,0 +1,160 @@
+// Open the built site in a browser and use it, before it is released.
+//   npm run build && npm run smoke
+//
+// The other tests run the site's code without a page, so a page that failed to
+// draw, or a script its own Content-Security-Policy refused, passed all of them.
+// This opens each kind of page and does the four things most visits are made of:
+// search, read a word's page, save the word, tap a word in a story. It fails on
+// an answer that is not 200, on an error in the page's console and on a step
+// that does not get where it should.
+//
+// It runs the site as Cloudflare does (`wrangler dev`), with a copy of the
+// nebokrai.db in the repo root as its dictionary and empty databases beside it,
+// all in .output/smoke, so nobody's local accounts are touched. On GitHub the
+// dictionary is the small one (data/test_dictionary.py).
+import { execFileSync, spawn } from 'node:child_process';
+import { copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { findBrowser, openBrowser } from './browser.ts';
+
+const PORT = 8799;
+const BASE = `http://localhost:${PORT}`;
+const STATE = '.output/smoke';
+const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
+
+// One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
+const PAGES = [
+	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
+	'/dialogues', '/dialogues/cafe', '/grammar', '/grammar/points', '/practice', '/stress', '/read', '/read/your-text',
+	'/placement', '/review', '/review/offline', '/saved', '/import', '/resources', '/about', '/sources', '/privacy', '/report',
+	'/support', '/extension', '/updates'
+];
+
+const stop = (why: string): never => {
+	console.error(why);
+	process.exit(1);
+};
+const browser = findBrowser(process.argv[2]) ?? stop('No Chrome, Edge or Chromium found. Give the path to one: npm run smoke -- <path>');
+if (!existsSync('nebokrai.db')) stop('nebokrai.db is missing: python3 data/test_dictionary.py unpack nebokrai.db');
+if (!existsSync('.wrangler/deploy/config.json')) stop('The site is not built: npm run build');
+
+// ---- The site ----
+
+const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' };
+rmSync(STATE, { recursive: true, force: true });
+// Wrangler names the file of a local database itself, so it makes an empty one first and that is then replaced.
+execFileSync(process.execPath, [WRANGLER, 'd1', 'execute', 'DB', '--local', '--persist-to', STATE, '--command', 'SELECT 1'], { env });
+const folder = join(STATE, 'v3/d1/miniflare-D1DatabaseObject');
+const made = readdirSync(folder).filter((file) => /^[0-9a-f]{64}\.sqlite/.test(file));
+const target = made.find((file) => file.endsWith('.sqlite')) ?? stop(`Wrangler made no database in ${folder}`);
+for (const file of made) rmSync(join(folder, file));
+copyFileSync('nebokrai.db', join(folder, target));
+
+const site = spawn(process.execPath, [WRANGLER, 'dev', '--port', String(PORT), '--persist-to', STATE], { env });
+process.on('exit', () => site.kill());
+let log = '';
+site.stdout.on('data', (chunk) => (log += chunk));
+site.stderr.on('data', (chunk) => (log += chunk));
+for (let tries = 0; ; tries++) {
+	if (await fetch(BASE).then((answer) => answer.ok, () => false)) break;
+	if (tries === 60 || site.exitCode !== null) stop(`The site did not start:\n${log}`);
+	await new Promise((done) => setTimeout(done, 500));
+}
+
+// ---- The visit ----
+
+const page = await openBrowser(browser);
+const problems: { at: string; what: string }[] = [];
+let at = '';
+const problem = (what: string) => problems.push({ at, what });
+
+// Pictures of other sites (Wikimedia, GitHub) may not load; that says nothing about this one
+const ours = (url: string | undefined) => !url || url.startsWith(BASE);
+page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => problem(e.exception?.description ?? e.text));
+page.on('Runtime.consoleAPICalled', ({ type, args }) => {
+	if (type === 'error') problem(args.map((a: { value?: unknown; description?: string }) => a.value ?? a.description).join(' '));
+});
+page.on('Log.entryAdded', ({ entry }) => {
+	if (entry.level === 'error' && (entry.source === 'security' || ours(entry.url))) problem(`${entry.text} ${entry.url ?? ''}`);
+});
+page.on('Network.responseReceived', ({ type, response }) => {
+	if (type === 'Document' && response.status !== 200 && ours(response.url)) problem(`answered ${response.status}`);
+});
+for (const part of ['Page', 'Runtime', 'Log', 'Network']) await page.send(`${part}.enable`);
+await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+
+async function evaluate(expression: string): Promise<unknown> {
+	const { result, exceptionDetails } = await page.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+	// The page can be on its way to the next one
+	return exceptionDetails ? undefined : result.value;
+}
+
+/** Wait until `expression` holds in the page; without it within ten seconds, `what` is a problem. */
+async function until(expression: string, what: string): Promise<boolean> {
+	for (const end = Date.now() + 10_000; Date.now() < end; ) {
+		if (await evaluate(expression).catch(() => false)) return true;
+		await new Promise((done) => setTimeout(done, 50));
+	}
+	problem(what);
+	return false;
+}
+
+async function open(path: string) {
+	await page.send('Page.navigate', { url: BASE + encodeURI(decodeURI(path)) });
+	await until(`location.href.startsWith(${JSON.stringify(BASE)}) && document.readyState === 'complete' && document.querySelector('main h1')`, 'no heading in the page');
+	// Nothing in the page says that its script has taken over from the server's
+	// markup. 300 ms after the load it has, and has drawn what it draws by itself.
+	await new Promise((done) => setTimeout(done, 300));
+}
+
+/** Press what the selector finds, with a mouse at its middle, as a visitor does. */
+async function press(selector: string, what: string): Promise<boolean> {
+	const find = `document.querySelector(${JSON.stringify(selector)})`;
+	if (!(await until(find, `${what} is not there`))) return false;
+	const box = (await evaluate(
+		`(() => { const e = ${find}; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`
+	)) as { x: number; y: number };
+	const mouse = { ...box, button: 'left', clickCount: 1 };
+	await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...mouse });
+	await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...mouse });
+	return true;
+}
+
+// Every page, on a phone in English and on a laptop in Ukrainian
+for (const [lang, width] of [['en', 390], ['uk', 1280]] as const) {
+	await page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+	await page.send('Network.setCookie', { name: 'lang', value: lang, url: BASE });
+	for (const path of PAGES) {
+		at = `${path} (${lang}, ${width}px)`;
+		await open(path);
+		if ((await evaluate('document.documentElement.lang')) !== lang) problem(`not in ${lang}`);
+	}
+}
+
+at = 'Search for кава, open the word and save it';
+await open('/');
+await press('.searchbox input', 'the search box');
+await page.send('Input.insertText', { text: 'кава' });
+await press('main a[href="/word/kava"]', 'the word among the results');
+await until(`location.pathname === '/word/kava' && document.querySelector('main h1')?.textContent.normalize('NFD').replace(/\\u0301/g, '').includes('кава')`, 'the word’s page did not open');
+await press('main .save button:last-of-type', 'the button that saves the word');
+await until(`document.querySelector('main .save button[aria-pressed="true"]')`, 'the word was not saved');
+await open('/saved');
+await until(`document.querySelector('main a[href="/word/kava"]')`, 'the word is not on the Saved page');
+
+at = 'Tap a word in a story';
+await open('/read');
+await press('main a[href^="/read/"]:not([href="/read/your-text"])', 'a story');
+await press('main .ui-gloss-word', 'a word in the story');
+await until(`document.querySelector('.ui-gloss .ui-gloss-meaning')`, 'the card has no meaning');
+
+await page.close();
+site.kill();
+
+// One fault can show on every page: each once, with the first place it was seen
+const kinds = Map.groupBy(problems, (p) => p.what);
+if (problems.length) {
+	stop(`${problems.length} problems:\n${[...kinds].map(([what, seen]) => `- ${seen[0].at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ''}: ${what}`).join('\n')}`);
+}
+console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story. Nothing went wrong.`);
+process.exit(0);

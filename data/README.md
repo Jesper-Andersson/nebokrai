@@ -795,6 +795,19 @@ cd data && python3 make_search_cases.py ../nebokrai.db ../vesum.db > ../tests/se
 cd .. && npm install && npm test
 ```
 
+## The small dictionary of the tests
+
+`tests/dictionary.sql.xz` is a part of a whole `nebokrai.db`, for GitHub and for
+anyone without one. After a rebuild that changes what the tests read, or a new
+test or lesson with words it lacks, cut it again from the new database, once
+`search-cases.json` is up to date:
+
+```
+python3 data/test_dictionary.py cut nebokrai.db
+```
+
+The top of `test_dictionary.py` says what is kept.
+
 ## Words on a head line
 
 An entry's head line names other words (`head_forms`): істори́чний its adverb
@@ -848,8 +861,9 @@ python3 data/export_wordlist.py nebokrai.db static/words.json
 `dict_corp_vis.txt.bz2` (18 MB, SHA-256 `e3380378…af24be9`) is VESUM as
 dict_uk publishes it with each release: every word on a line of its own with
 its tags, its forms indented under it. The script reads the compressed file as
-it is. When a newer release comes out, change the link here and
-`DICT_UK_VERSION` in `import_vesum.py`, which the Sources page cites.
+it is. When a newer release comes out, change the link here and in
+`.github/workflows/ci.yml` (its checksum too), and `DICT_UK_VERSION` in
+`import_vesum.py`, which the Sources page cites.
 
 `--twisters` is optional; without it there are no suggestions for non-standard
 words, only the mark. Its link pins a dict_uk commit (9 November 2026) that is

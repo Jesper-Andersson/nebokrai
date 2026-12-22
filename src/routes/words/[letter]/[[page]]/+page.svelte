@@ -2,6 +2,7 @@
      own page. Above them the alphabet, and the letter's pages by their guide
      words when it has more than one. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import ListPage from '#lib/ListPage.svelte';
 	import { ALPHABET, OTHER, letterPath } from '#lib/browse.ts';
@@ -29,11 +30,11 @@
 <ListPage {title} {metaTitle} {description}>
 	<nav class="alphabet ui-scroll-row" aria-label={m.browse.alphabet} {@attach showCurrent(data.letter)}>
 		{#each ALPHABET as letter (letter)}
-			<a href={letterPath(letter)} lang="uk" aria-current={letter === data.letter ? 'true' : undefined}>
+			<a href={linkTo(letterPath(letter))} lang="uk" aria-current={letter === data.letter ? 'true' : undefined}>
 				{letter.toUpperCase()}
 			</a>
 		{/each}
-		<a class="other" href={letterPath(OTHER)} aria-current={other ? 'true' : undefined}>{m.browse.other}</a>
+		<a class="other" href={linkTo(letterPath(OTHER))} aria-current={other ? 'true' : undefined}>{m.browse.other}</a>
 	</nav>
 
 	{#if other}<p class="lead">{m.browse.otherLead}</p>{/if}
@@ -43,7 +44,7 @@
 			{#each data.pages as page, i (i)}
 				<a
 					class="ui-chip"
-					href={letterPath(data.letter, i + 1)}
+					href={linkTo(letterPath(data.letter, i + 1))}
 					aria-current={i + 1 === data.page ? 'page' : undefined}
 				>
 					{page.first} – {page.last}
@@ -54,19 +55,19 @@
 
 	<ul class="list" lang={other ? undefined : 'uk'}>
 		{#each data.words as word (word)}
-			<li><a href={wordPath(word)}>{word}</a></li>
+			<li><a href={linkTo(wordPath(word))}>{word}</a></li>
 		{/each}
 	</ul>
 
 	<div class="turn">
 		{#if data.page > 1}
-			<a rel="prev" href={letterPath(data.letter, data.page - 1)}>
+			<a rel="prev" href={linkTo(letterPath(data.letter, data.page - 1))}>
 				<Icon name="arrow-left" size={16} />{m.browse.previous}
 			</a>
 		{/if}
-		<a href="/words">{m.browse.all}</a>
+		<a href={linkTo('/words')}>{m.browse.all}</a>
 		{#if data.page < data.pages.length}
-			<a rel="next" href={letterPath(data.letter, data.page + 1)}>
+			<a rel="next" href={linkTo(letterPath(data.letter, data.page + 1))}>
 				{m.browse.next}<Icon name="chevron-right" size={16} />
 			</a>
 		{/if}

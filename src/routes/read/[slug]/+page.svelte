@@ -35,6 +35,7 @@
      the button at its end (the owner's pick, 2026-12-21). Not by scrolling:
      the shortest stories end on the first screen. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import { coverOf } from '#lib/covers.ts';
@@ -226,7 +227,7 @@
 <PageMeta title="{m.meta.storyTitle(title, text.title_en, isReadAloud(text))} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level, isReadAloud(text))} />
 
 <article class="ui-page page">
-	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
+	<p class="back"><a href={linkTo('/read')}><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
 
 	<header class="head">
 		{#if cover}

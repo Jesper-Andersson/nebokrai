@@ -13,6 +13,7 @@
      came to understand, not to be asked. The texts are in
      in-ukrainian/answers.ts, and only this page's is sent. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -88,12 +89,12 @@
 	<h2>{m.intro.seeAlso}</h2>
 	<ul class="see">
 		{#each data.answer.see as to (to)}
-			<li>{#if isAnswer(to)}<a href={answerPath(to)}>{m.answers.title(termOf(to))}</a>{:else}<a href={to}>{PAGES[to]}</a>{/if}</li>
+			<li>{#if isAnswer(to)}<a href={linkTo(answerPath(to))}>{m.answers.title(termOf(to))}</a>{:else}<a href={linkTo(to)}>{PAGES[to]}</a>{/if}</li>
 		{/each}
-		<li><a href={ANSWERS_PATH}>{m.answers.all}</a></li>
+		<li><a href={linkTo(ANSWERS_PATH)}>{m.answers.all}</a></li>
 	</ul>
 
-	<p class="foot">{m.answers.unchecked} <a href="/report">{m.dialogues.report}</a></p>
+	<p class="foot">{m.answers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 </TextPage>
 
 <FeatureList end="prose" />

@@ -17,6 +17,7 @@
      The text is in practice/intros.ts, the sentences come from the
      practice's own (+page.server.ts). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { page } from '$app/state';
 	import GrammarComments from '#lib/GrammarComments.svelte';
@@ -154,7 +155,7 @@
 	     listed, its level (linked to where the level comes from) and a later
 	     part's own level -->
 	<p class="meta">
-		<a href={POINTS_PATH}>{m.intro.points}</a> · {topic ? m.intro.topics[topic] : ''} ·
+		<a href={linkTo(POINTS_PATH)}>{m.intro.points}</a> · {topic ? m.intro.topics[topic] : ''} ·
 		<a
 			class="level-link"
 			href={LEVEL_SOURCE.url}
@@ -292,27 +293,27 @@
 	{@render notes(after)}
 
 	<div class="go">
-		<a class="ui-btn ui-btn-primary" href="/practice?lesson={data.id}">
+		<a class="ui-btn ui-btn-primary" href={linkTo(`/practice?lesson=${data.id}`)}>
 			{m.intro.start} <Icon name="arrow-right" size={16} />
 		</a>
-		{#if present}<a class="skip" href={introPath(next.id)}>{m.intro.next(lessonName(next.id, settings.lang))}</a>{/if}
+		{#if present}<a class="skip" href={linkTo(introPath(next.id))}>{m.intro.next(lessonName(next.id, settings.lang))}</a>{/if}
 	</div>
 
 	<h2>{m.intro.seeAlso}</h2>
 	<ul class="see">
-		{#each seeAlso as link (link.href)}<li><a href={link.href}><Mixed text={link.text} /></a></li>{/each}
+		{#each seeAlso as link (link.href)}<li><a href={linkTo(link.href)}><Mixed text={link.text} /></a></li>{/each}
 	</ul>
 
 	<!-- Reading on in order: the points before and after this one in its group -->
 	{#if topic && (neighbours.previous || neighbours.next)}
 		<nav class="neighbours" aria-label={m.intro.topics[topic]}>
 			{#if neighbours.previous}
-				<a class="prev" href={introPath(neighbours.previous.id)}>
+				<a class="prev" href={linkTo(introPath(neighbours.previous.id))}>
 					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span><Mixed text={introTitle(neighbours.previous, settings.lang)} /></span>
 				</a>
 			{/if}
 			{#if neighbours.next}
-				<a class="next" href={introPath(neighbours.next.id)}>
+				<a class="next" href={linkTo(introPath(neighbours.next.id))}>
 					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span><Mixed text={introTitle(neighbours.next, settings.lang)} /></span>
 				</a>
 			{/if}

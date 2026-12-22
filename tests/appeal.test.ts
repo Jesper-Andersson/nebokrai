@@ -20,8 +20,8 @@ test('an appeal shows until it is closed or past its last day', () => {
 });
 
 test('the closed cookie keeps only an id', () => {
-	const read = (value: string) => readSettings((name) => (name === 'closed' ? value : undefined)).closed;
+	const read = (value: string) => readSettings((name) => (name === 'closed' ? value : undefined), 'en').closed;
 	assert.equal(read('volt4victory'), 'volt4victory');
 	assert.equal(read('<script>'), '');
-	assert.equal(readSettings(() => undefined).closed, '');
+	assert.equal(readSettings(() => undefined, 'en').closed, '');
 });

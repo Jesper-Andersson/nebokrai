@@ -13,6 +13,7 @@
      the meanings are not hidden here, this being a list to learn from. Ruled
      lines on the page, like "Pick up where you left off" above it. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { commonPath, COMMON_WORDS, type CommonWord } from '#lib/browse.ts';
@@ -35,7 +36,7 @@
 <section class="ui-page" aria-labelledby="first-words">
 	<div class="head">
 		<h2 class="ui-label" id="first-words">{m.home.firstWords}</h2>
-		<a class="go" href={commonPath()}>{m.home.firstWordsAll(COMMON_WORDS)} <Icon name="arrow-right" size={16} /></a>
+		<a class="go" href={linkTo(commonPath())}>{m.home.firstWordsAll(COMMON_WORDS)} <Icon name="arrow-right" size={16} /></a>
 	</div>
 	<!-- Down the first column, then the second, as /common-words reads -->
 	<ul style:--rows={rows}>

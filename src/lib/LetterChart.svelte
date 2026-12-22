@@ -10,6 +10,7 @@
      holding its letters: six boxes of one weight, the letters small in them,
      and the alphabet's own order nowhere to be seen. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { RadioGroup } from 'bits-ui';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -184,7 +185,7 @@
 							<Headword text={example} size="sm" href={wordPath(example)} />
 							<span class="muted" lang="en">{info.meaning}</span>
 							{#if !isSign(letter)}
-								<a class="more" href={letterPath(letter)}>{m.alphabet.details.words(upper)}</a>
+								<a class="more" href={linkTo(letterPath(letter))}>{m.alphabet.details.words(upper)}</a>
 							{/if}
 						</dd>
 					</div>

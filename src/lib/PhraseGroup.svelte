@@ -18,6 +18,7 @@
      more than hearing them all again. What was practised, and when, is a
      progress record (review/progress.ts), kept in the account when signed in. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -140,7 +141,7 @@
 		await review.load();
 		const decks = withStartDeck(review.settings, review.start);
 		if (decks) review.change(decks);
-		await goto('/review?start');
+		await goto(linkTo('/review?start'));
 	}
 </script>
 
@@ -148,9 +149,9 @@
 
 {#snippet onward(primary: boolean)}
 	{#if reads}
-		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href="/review?start" onclick={firstWords}>{m.phrases.words} <Icon name="arrow-right" size={16} /></a>
+		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={linkTo('/review?start')} onclick={firstWords}>{m.phrases.words} <Icon name="arrow-right" size={16} /></a>
 	{:else}
-		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href="/alphabet">{m.phrases.letters} <Icon name="arrow-right" size={16} /></a>
+		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={linkTo('/alphabet')}>{m.phrases.letters} <Icon name="arrow-right" size={16} /></a>
 	{/if}
 {/snippet}
 
@@ -190,7 +191,7 @@
 			<ol>
 				{#each GROUP_IDS as group (group)}
 					<li>
-						<a href={groupPath(group)} aria-current={group === id ? 'page' : undefined}>
+						<a href={linkTo(groupPath(group))} aria-current={group === id ? 'page' : undefined}>
 							{m.phrases.group[group]}
 							{#if progress[group]}
 								<Icon name="check" size={16} /><span class="ui-sr-only">, {m.phrases.practised}</span>
@@ -203,7 +204,7 @@
 		</nav>
 		<p class="onward">
 			{m.phrases.onward} {@render onward(false)}
-			<a class="ui-btn" href="/dialogues">{m.pageTitle.dialogues} <Icon name="arrow-right" size={16} /></a>
+			<a class="ui-btn" href={linkTo('/dialogues')}>{m.pageTitle.dialogues} <Icon name="arrow-right" size={16} /></a>
 		</p>
 	{:else if !over && aloud}
 		{@const asked = round.queue[0]}
@@ -218,7 +219,7 @@
 				<button type="button" class="ui-btn" onclick={backToList}>{m.phrases.back}</button>
 				<button type="button" class="ui-btn" onclick={practise}>{m.alphabet.again}</button>
 				{#if following}
-					<a class="ui-btn ui-btn-primary" href={groupPath(following)}>
+					<a class="ui-btn ui-btn-primary" href={linkTo(groupPath(following))}>
 						{m.phrases.next(m.phrases.group[following])} <Icon name="arrow-right" size={16} />
 					</a>
 				{:else}

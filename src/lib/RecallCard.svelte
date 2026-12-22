@@ -21,6 +21,7 @@
      of an answer is said by the card's own live region: it used to hear "Type
      the word", and after it only "back in 10 min, Again". -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -329,7 +330,7 @@
 				</p>
 			{/if}
 
-			{#if step === 'done'}<a class="more" href={wordPath(info.word)}>{m.review.openWord}</a>{/if}
+			{#if step === 'done'}<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>{/if}
 		</div>
 	{/if}
 

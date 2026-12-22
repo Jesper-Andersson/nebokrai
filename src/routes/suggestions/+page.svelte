@@ -4,6 +4,7 @@
      `npm run suggestions` to turn it into a line of the data, and is then
      marked as applied here. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { goto, invalidateAll } from '$app/navigation';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -101,7 +102,7 @@
 		{#each data.suggestions as s (s.id)}
 			<li class="ui-card">
 				<p class="about">
-					<a href={wordPath(s.word)} lang="uk"><b><Stressed text={s.headword} /></b></a>
+					<a href={linkTo(wordPath(s.word))} lang="uk"><b><Stressed text={s.headword} /></b></a>
 					<span>
 						{posLabel(m, s.pos)} · {part(s)}
 						{#if s.target === 'new-word'} · {r.asks(asks.get(s.word) ?? 1)}{/if}

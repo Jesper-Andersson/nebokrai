@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { localPath } from '#lib/address.ts';
 import { TURNSTILE_SECRET, TURNSTILE_SITE_KEY as OTHER_SITE_KEY } from '$app/env/private';
 import { alikesOf } from '#lib/alike/notes.ts';
 import { COMMON_PER_PAGE, COMMON_WORDS, commonPath } from '#lib/browse.ts';
@@ -89,8 +90,10 @@ async function commonPageOf(entries: WordEntry[], origin: string): Promise<strin
 	}
 }
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const asked = params.word;
+	/** A path of the site in the language of this address */
+	const at = (path: string) => localPath(path, locals.settings.lang);
 	// No address is this long (the longest slug has 62 letters): no need to ask the database.
 	if (asked.length > MAX_WORD_LENGTH) error(404, 'No dictionary entry at this address.');
 	// Not /cache/word/: that held a bare list of entries before VESUM words had pages.
@@ -106,10 +109,10 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		if (!found(page)) error(404, `No dictionary entry for “${asked}”.`);
 		return { ...page, alikes: [], answers: [], common: null, turnstile: turnstile() };
 	}
-	if (/[^\x00-\x7f]/.test(asked)) redirect(301, `/word/${slug}`);
+	if (/[^\x00-\x7f]/.test(asked)) redirect(301, at(`/word/${slug}`));
 
 	// Encoded, because the address can hold anything: /word/A%3Fb must not redirect to /word/a?b.
-	if (asked !== asked.toLowerCase()) redirect(301, `/word/${encodeURIComponent(asked.toLowerCase())}`);
+	if (asked !== asked.toLowerCase()) redirect(301, at(`/word/${encodeURIComponent(asked.toLowerCase())}`));
 	const { formOf, like, ...page } = await pageFor(async (dbs) => {
 		const page = await withVesum(
 			dbs, await wordDetailsBySlug(dbs.db, asked), (db, vesum) => vesumWordsBySlug(db, vesum, asked));
@@ -118,10 +121,10 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		return formOf ? { ...page, formOf } : { ...page, like: await wordsSpelledLike(dbs.db, asked) };
 	});
 	if (!found(page)) {
-		if (formOf?.words.length === 1) redirect(302, wordPath(formOf.words[0]));
-		if (formOf) redirect(302, `/?q=${encodeURIComponent(formOf.form)}`);
-		if (like?.words.length === 1 && !like.english) redirect(302, wordPath(like.words[0]));
-		if (like) redirect(302, `/?q=${encodeURIComponent(asked)}`);
+		if (formOf?.words.length === 1) redirect(302, at(wordPath(formOf.words[0])));
+		if (formOf) redirect(302, at(`/?q=${encodeURIComponent(formOf.form)}`));
+		if (like?.words.length === 1 && !like.english) redirect(302, at(wordPath(like.words[0])));
+		if (like) redirect(302, at(`/?q=${encodeURIComponent(asked)}`));
 		error(404, `No dictionary entry for “${asked}”.`);
 	}
 	// None for a word only VESUM knows

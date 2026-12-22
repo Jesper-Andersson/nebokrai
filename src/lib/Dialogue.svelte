@@ -17,6 +17,7 @@
      none is Ukrainian, the play buttons are left out and the page says why:
      another language's voice reads Ukrainian as noise, or stays silent. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -226,14 +227,14 @@
 		<p class="note">{mute ? m.dialogues.noVoice : m.dialogues.voice}</p>
 
 		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
-		<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
+		<p class="note">{m.dialogues.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 
 		<nav aria-labelledby="dialogue-all">
 			<h2 class="ui-label" id="dialogue-all">{m.dialogues.all}</h2>
 			<ol>
 				{#each DIALOGUE_IDS as other (other)}
 					<li>
-						<a href={dialoguePath(other)} aria-current={other === id ? 'page' : undefined}>
+						<a href={linkTo(dialoguePath(other))} aria-current={other === id ? 'page' : undefined}>
 							{m.dialogues.name[other]}
 							{#if progress[other]}
 								<Icon name="check" size={16} /><span class="ui-sr-only">, {m.dialogues.practised}</span>
@@ -267,11 +268,11 @@
 				<button type="button" class="ui-btn" onclick={backToText}>{m.dialogues.back}</button>
 				<button type="button" class="ui-btn" onclick={practise}>{m.alphabet.again}</button>
 				{#if following}
-					<a class="ui-btn ui-btn-primary" href={dialoguePath(following)}>
+					<a class="ui-btn ui-btn-primary" href={linkTo(dialoguePath(following))}>
 						{m.dialogues.next(m.dialogues.name[following])} <Icon name="arrow-right" size={16} />
 					</a>
 				{:else}
-					<a class="ui-btn ui-btn-primary" href="/dialogues">{m.dialogues.all} <Icon name="arrow-right" size={16} /></a>
+					<a class="ui-btn ui-btn-primary" href={linkTo('/dialogues')}>{m.dialogues.all} <Icon name="arrow-right" size={16} /></a>
 				{/if}
 			</div>
 		</section>

@@ -18,6 +18,7 @@
      words saved go into one list with a fixed name: a list named after the
      text, as a story's is, would put its first line in the account. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onDestroy, tick } from 'svelte';
 	import { snapshot } from '$app/navigation';
 	import Headword from '#lib/Headword.svelte';
@@ -205,7 +206,7 @@
 <PageMeta title="{m.meta.title.ownText} · {m.meta.site}" description={m.meta.ownText} />
 
 <div class="ui-page page">
-	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
+	<p class="back"><a href={linkTo('/read')}><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
 	<h1 class="ui-title">{m.ownText.title}</h1>
 
 	{#if text === null}
@@ -228,7 +229,7 @@
 			<button type="submit" class="ui-btn ui-btn-primary" aria-disabled={looking}>
 				{looking ? m.ownText.going : m.ownText.go}
 			</button>
-			<p class="note">{m.ownText.private} <a href="/privacy">{m.ownText.privacy}</a></p>
+			<p class="note">{m.ownText.private} <a href={linkTo('/privacy')}>{m.ownText.privacy}</a></p>
 		</form>
 	{:else}
 		<p class="facts" tabindex="-1" bind:this={facts}>

@@ -9,6 +9,7 @@
      shows its beginning and a button for the rest. Nothing is drawn for an
      empty list. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import type { TermId } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -59,7 +60,7 @@
 		<span class="words">
 			<!-- {', '}: Svelte drops a space at the end of a block -->
 			{#each shown as x, i (x.word)}{#if i}{', '}{/if}<a
-					href={x.has_entry ? wordPath(x.word) : searchPath(x.word)}
+					href={linkTo(x.has_entry ? wordPath(x.word) : searchPath(x.word))}
 					lang="uk"><Stressed text={x.word} /></a
 				>{#if remarks(x.tags)}{' '}<i
 						>({remarks(x.tags)})</i

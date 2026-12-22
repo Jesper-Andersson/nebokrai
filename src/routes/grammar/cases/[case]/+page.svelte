@@ -11,6 +11,7 @@
 
      The text is in practice/cases.ts, English in either interface language. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import CaseList from '#lib/CaseList.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -64,7 +65,7 @@
 
 <TextPage title={m.intro.caseTitle(name)} metaTitle={m.meta.caseTitle(name)} description={m.meta.casePage(name, question)} {aside}>
 	<p class="meta">
-		<a href={POINTS_PATH}>{m.intro.points}</a>
+		<a href={linkTo(POINTS_PATH)}>{m.intro.points}</a>
 		{#if question}· <span class="uk" lang="uk">{question}</span>{/if}
 	</p>
 	{#if m.intro.englishOnly}<p class="muted note">{m.intro.englishOnly}</p>{/if}
@@ -109,7 +110,7 @@
 					<tbody>
 						{#each words as { point, lesson } (point.id)}
 							<tr>
-								<th scope="row"><a href={introPath(lesson)} lang="uk">{point.cue}</a></th>
+								<th scope="row"><a href={linkTo(introPath(lesson))} lang="uk">{point.cue}</a></th>
 								<td class="means">{meaningOfPoint(m.practice.meaning, point, settings.lang)}</td>
 								<td class="uk" lang="uk">{point.example}</td>
 							</tr>
@@ -124,7 +125,7 @@
 				{#each verbs as { lesson, verbs: list } (lesson)}
 					<li>
 						<span class="uk" lang="uk">{list.join(', ')}</span>
-						<a href={introPath(lesson)}><Mixed text={introTitle(introOf(lesson)!, settings.lang)} /></a>
+						<a href={linkTo(introPath(lesson))}><Mixed text={introTitle(introOf(lesson)!, settings.lang)} /></a>
 					</li>
 				{/each}
 			</ul>
@@ -136,14 +137,14 @@
 
 	{#if kase.practise}
 		<div class="go">
-			<a class="ui-btn ui-btn-primary" href="/practice?lesson={kase.practise}">{m.intro.start} <Icon name="arrow-right" size={16} /></a>
-			<a class="skip" href={introPath(kase.practise)}><Mixed text={introTitle(introOf(kase.practise)!, settings.lang)} /></a>
+			<a class="ui-btn ui-btn-primary" href={linkTo(`/practice?lesson=${kase.practise}`)}>{m.intro.start} <Icon name="arrow-right" size={16} /></a>
+			<a class="skip" href={linkTo(introPath(kase.practise))}><Mixed text={introTitle(introOf(kase.practise)!, settings.lang)} /></a>
 		</div>
 	{/if}
 
 	<nav class="neighbours" aria-label={m.intro.sevenCases}>
-		{#if previous}<a class="prev" href={casePath(previous)}>← {m.grammar.terms[previous].name}</a>{/if}
-		{#if next}<a class="next" href={casePath(next)}>{m.grammar.terms[next].name} →</a>{/if}
+		{#if previous}<a class="prev" href={linkTo(casePath(previous))}>← {m.grammar.terms[previous].name}</a>{/if}
+		{#if next}<a class="next" href={linkTo(casePath(next))}>{m.grammar.terms[next].name} →</a>{/if}
 	</nav>
 
 	<p class="sources">

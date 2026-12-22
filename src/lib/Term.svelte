@@ -11,6 +11,7 @@
      reach its link. The note is drawn at the end of <body>, so its styles are
      the global `ui-term` classes in app.css. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { Popover } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import Mixed from '#lib/Mixed.svelte';
@@ -55,7 +56,7 @@
 			{#if example}
 				<p class="ui-term-example"><b lang="uk">{example.uk}</b><span lang="en">{example.en}</span></p>
 			{/if}
-			<a href={termPath(id)}>{m.grammar.more}</a>
+			<a href={linkTo(termPath(id))}>{m.grammar.more}</a>
 		</Popover.Content>
 	</Popover.Portal>
 </Popover.Root>

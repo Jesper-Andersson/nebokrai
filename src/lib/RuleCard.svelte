@@ -20,6 +20,7 @@
      /api/practice as the card first opens, and none of them is about the
      noun being asked for (practice/rules.ts, `examplesFor`). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import { Dialog } from 'bits-ui';
 	import Icon from '#lib/Icon.svelte';
@@ -208,7 +209,7 @@
 			</div>
 
 			{#if lesson}
-				<a class="ui-rule-explain" href={introPath(lesson)} target="_blank" rel="noopener">{m.intro.explain}</a>
+				<a class="ui-rule-explain" href={linkTo(introPath(lesson))} target="_blank" rel="noopener">{m.intro.explain}</a>
 			{/if}
 
 			<Dialog.Close class="ui-btn ui-btn-primary ui-rule-go" bind:ref={go}>

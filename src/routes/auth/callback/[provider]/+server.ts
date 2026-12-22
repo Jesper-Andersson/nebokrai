@@ -3,6 +3,7 @@
 // the account, start a session, and go back to the page the visitor signed in
 // from (the Saved page when that is not known).
 import { error, redirect } from '@sveltejs/kit';
+import { langOf, localPath } from '#lib/address.ts';
 import { ATTEMPT_COOKIE, RETURN_COOKIE, fetchProfile, isProvider, setSessionCookie } from '#lib/server/oauth.ts';
 import { isLocalPath } from '#lib/server/request.ts';
 import { getUserDb, hasUserDb } from '#lib/server/user-db.ts';
@@ -12,7 +13,7 @@ import type { RequestHandler } from './$types';
 /** The Saved page shows a "sign-in didn't work" note for this address. */
 const FAILED = '/saved?login=failed';
 
-export const GET: RequestHandler = async ({ params, url, cookies, fetch }) => {
+export const GET: RequestHandler = async ({ params, url, cookies, fetch, locals }) => {
 	const provider = params.provider;
 	if (!isProvider(provider)) error(404);
 
@@ -20,10 +21,14 @@ export const GET: RequestHandler = async ({ params, url, cookies, fetch }) => {
 	cookies.delete(ATTEMPT_COOKIE, { path: '/' });
 	const from = cookies.get(RETURN_COOKIE) ?? '';
 	cookies.delete(RETURN_COOKIE, { path: '/' });
+	// The provider's page names no language: the page the visitor left does
+	const lang = from ? langOf(from) : locals.settings.lang;
+	const saved = localPath('/saved', lang);
+	const failed = localPath(FAILED, lang);
 	const code = url.searchParams.get('code');
 	// No code: the visitor pressed Cancel at the provider. Wrong state: this
 	// answer was not asked for by this browser.
-	if (!code || !state || !verifier || url.searchParams.get('state') !== state) redirect(303, FAILED);
+	if (!code || !state || !verifier || url.searchParams.get('state') !== state) redirect(303, failed);
 
 	if (!hasUserDb()) error(404);
 	let session: { token: string; expiresAt: number } | null = null;
@@ -43,7 +48,7 @@ export const GET: RequestHandler = async ({ params, url, cookies, fetch }) => {
 		// rather than the visitor meeting an error page.
 		console.error('sign-in failed', err);
 	}
-	if (!session) redirect(303, FAILED);
+	if (!session) redirect(303, failed);
 	setSessionCookie(cookies, session.token, session.expiresAt);
-	redirect(303, isLocalPath(from) ? from : '/saved');
+	redirect(303, isLocalPath(from) ? from : saved);
 };

@@ -2,6 +2,7 @@
      it. In any order: the doctor may be the one needed today. A tick stands by
      those practised, and a word by those to practise again. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -32,7 +33,7 @@
 	<ul>
 		{#each DIALOGUE_IDS as id (id)}
 			<li>
-				<a href={dialoguePath(id)}>
+				<a href={linkTo(dialoguePath(id))}>
 					<span class="text">
 						<b>{m.dialogues.name[id]}</b>
 						{#if progress[id]}<Icon name="check" size={16} /><span class="ui-sr-only">, {m.dialogues.practised}</span>{/if}

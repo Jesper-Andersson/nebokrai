@@ -9,6 +9,8 @@
 // `chunks/BJuSivRJ.js:2:1782`, `/read`. Building the commit that was live gives
 // the file its name again. Nothing says whose browser it was.
 
+import { barePath } from './address.ts';
+
 /** The kinds counted by name: JavaScript's own. Any other is counted as Error. */
 export const ERROR_NAMES = [
 	'Error', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError', 'DOMException'
@@ -39,7 +41,7 @@ export function countedError(error: unknown, pathname: string): CountedError | n
 	if (!place || !PLACE.test(place)) return null;
 	// A failed request is a DOMException or carries a name of its own (AbortError)
 	const known = ERROR_NAMES.find((n) => n === name) ?? (error instanceof DOMException ? 'DOMException' : 'Error');
-	return { name: known, place, section: `/${pathname.split('/')[1] ?? ''}` };
+	return { name: known, place, section: `/${barePath(pathname).split('/')[1] ?? ''}` };
 }
 
 /** Most errors sent from one document: a fault in a loop is one fault. */

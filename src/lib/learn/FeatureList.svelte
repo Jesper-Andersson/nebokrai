@@ -9,6 +9,7 @@
      pages: a block of its own after the page, as wide as that page is, with
      the names alone. Those pages leave it out while a round is under way. -->
 <script lang="ts">
+	import { linkTo, pagePath } from '#lib/link.ts';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import { DIALOGUE_IDS } from '#lib/dialogues.ts';
@@ -63,7 +64,7 @@
 				<ul aria-labelledby="features-{group.id}">
 					{#each group.links.filter((link) => shown(link.id)) as link (link.id)}
 						<li>
-							<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>{m.learn.features.name[link.id]}</a>
+							<a href={linkTo(link.href)} aria-current={pagePath() === link.href ? 'page' : undefined}>{m.learn.features.name[link.id]}</a>
 							{#if notes[link.id]}<span class="note">{notes[link.id]}</span>{/if}
 						</li>
 					{/each}

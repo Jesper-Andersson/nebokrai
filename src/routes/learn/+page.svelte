@@ -31,6 +31,7 @@
      (alphabet.svelte.ts), and all of it is in the browser, so the server
      renders the frame and the figures arrive when the page has loaded. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
@@ -234,7 +235,7 @@
 
 <!-- First phrases or dialogues practised on an earlier day, to be practised again today -->
 {#snippet again(href: string, mark: 'speaker' | 'message', title: string, which: string[])}
-	<a class="choice again" {href}>
+	<a class="choice again" href={linkTo(href)}>
 		<span class="mark" aria-hidden="true"><Icon name={mark} size={22} /></span>
 		<span class="choice-text">
 			<b>{title}</b>
@@ -255,7 +256,7 @@
 <!-- One answer to "where are you starting from?": the whole row is the link -->
 {#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list', onclick?: () => void)}
 	<li>
-		<a class="choice" {href} {onclick}>
+		<a class="choice" href={linkTo(href)} {onclick}>
 			<span class="mark" aria-hidden="true">
 				{#if mark === 'letters'}<span class="letters" lang="uk">АБВ</span>{:else}<Icon name={mark} size={22} />{/if}
 			</span>

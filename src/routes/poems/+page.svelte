@@ -1,6 +1,7 @@
 <!-- /poems: poems for adults to read (poems.ts), the shortest first, each a row
      that opens it: its title, who wrote it and what it is about. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -24,7 +25,7 @@
 		{#each POEM_IDS as id (id)}
 			{@const poem = POEMS[id]}
 			<li>
-				<a href={poemPath(id)}>
+				<a href={linkTo(poemPath(id))}>
 					<span class="text">
 						<b lang="uk"><Stressed text={poem.title} /></b>
 						<span class="note">{AUTHORS[poem.author][settings.lang]}, {poem.year} · {m.poems.lines(lineCount(poem))}</span>

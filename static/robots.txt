@@ -9,6 +9,7 @@
 # "noindex" itself. Cloudflare serves it at /offline, and the line below
 # covers both addresses.
 # /dev/ is pages for building the site; here they answer 404.
+# The lines with /uk are the same pages in Ukrainian (src/lib/address.ts).
 User-agent: *
 Disallow: /?q=
 Disallow: /api/
@@ -22,5 +23,11 @@ Disallow: /offline
 Disallow: /dev/
 Disallow: /stats
 Disallow: /suggestions
+Disallow: /uk?q=
+Disallow: /uk/report
+Disallow: /uk/review
+Disallow: /uk/import
+Disallow: /uk/stats
+Disallow: /uk/suggestions
 
 Sitemap: https://nebokrai.app/sitemap.xml

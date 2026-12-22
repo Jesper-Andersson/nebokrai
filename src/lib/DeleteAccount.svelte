@@ -2,6 +2,7 @@
      foot of the settings menu and on the Saved page, for a visitor who is
      signed in. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { UNSENT_KEY } from '#lib/unsent.ts';
@@ -25,7 +26,7 @@
 		} catch {
 			// storage blocked: nothing was kept
 		}
-		location.href = '/';
+		location.href = linkTo('/');
 	}
 </script>
 

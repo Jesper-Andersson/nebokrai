@@ -1,6 +1,7 @@
 <!-- Over the flashcards on /review/offline: that they work without a
      connection, where the answers go, and the way back once there is one. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
@@ -12,7 +13,7 @@
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang).review.offline);
-	let back = $derived(`/review${page.url.search}`);
+	let back = $derived(linkTo(`/review${page.url.search}`));
 
 	let online = $state(false);
 	onMount(() => {

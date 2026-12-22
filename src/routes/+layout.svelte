@@ -3,6 +3,8 @@
      through context: the settings, the saved words, the radio, the toaster
      and the quick search. -->
 <script lang="ts">
+	import { localPath } from '#lib/address.ts';
+	import { keepChosen, linkTo, pageLang, pagePath } from '#lib/link.ts';
 	import '../app.css';
 	import { onMount, type Component } from 'svelte';
 	import Appeal from '#lib/Appeal.svelte';
@@ -22,7 +24,7 @@
 	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import { provideReview } from '#lib/review.svelte.ts';
 	import { provideSaved } from '#lib/saved.svelte.ts';
-	import { provideSettings } from '#lib/settings.ts';
+	import { provideSettings, type Lang } from '#lib/settings.ts';
 	import { unstressed } from '#lib/stress.ts';
 	import Toasts from '#lib/Toasts.svelte';
 	import { provideToasts } from '#lib/toasts.ts';
@@ -34,11 +36,20 @@
 	// settings menu (SettingsMenu.svelte) updates the whole page at once and
 	// stores the new cookie.
 	// svelte-ignore state_referenced_locally
-	const settings = $state({ ...data.settings });
+	const settings = $state({
+		...data.settings,
+		// The address says it (link.ts)
+		get lang() {
+			return pageLang();
+		}
+	});
 	provideSettings(settings);
 
-	let address = $derived(page.url.origin + page.url.pathname);
+	let address = $derived(page.url.origin + linkTo(pagePath()));
+	/** The page's address in a language, without its parameters */
+	const addressIn = (lang: Lang) => page.url.origin + localPath(pagePath(), lang);
 	let m = $derived(messagesFor(settings.lang));
+	$effect(() => document.documentElement.setAttribute('lang', settings.lang));
 
 	// The flashcards without a connection: that page cannot know who is signed
 	// in, and must not take that for someone having signed out, which would
@@ -67,16 +78,19 @@
 	// reached by a link or Back, which is a later page of the visit and so a
 	// person's at once. Not the search page writing the box's text into the
 	// address, which is a shallow goto and not a new page. Nor the owner
-	// reading the counts on /stats. A page that does not exist is counted as
+	// reading the counts on /stats. The path is counted without its language:
+	// a word is one row, whichever language it was read in. A page that does not exist is counted as
 	// that and not under its address, which could be anything. A word's page
 	// with no entries shows a word only VESUM knows, with forms and no meaning
 	// (word/[word]/+page.server.ts): its opens are counted, to know which to write.
 	afterNavigate((navigation) => {
 		if (navigation.type === 'goto' && navigation.shallow) return;
+		// Once this navigation is over: it cannot start another inside itself
+		setTimeout(keepChosen);
 		const entered = navigation.type === 'enter';
-		if (location.pathname === '/stats') return countPage(null, entered);
+		if (pagePath() === '/stats') return countPage(null, entered);
 		const noMeaning = page.route.id === '/word/[word]' && page.status === 200 && page.data.entries?.length === 0;
-		countPage(page.status === 404 ? NOT_FOUND : location.pathname, entered, noMeaning);
+		countPage(page.status === 404 ? NOT_FOUND : pagePath(), entered, noMeaning);
 	});
 
 	// Words copied off a page lose their stress marks (stress.ts, unstressed).
@@ -119,6 +133,14 @@
 	<!-- The one address a page is known by: without whatever parameters a
 	     link to it carried, so search engines do not list it twice. -->
 	<link rel="canonical" href={address} />
+	<!-- The same page in each language, for search engines to offer the one a
+	     searcher reads. Both pages name both, or the lines are ignored. x-default
+	     is for a reader of neither. -->
+	{#if page.status === 200}
+		<link rel="alternate" hreflang="en" href={addressIn('en')} />
+		<link rel="alternate" hreflang="uk" href={addressIn('uk')} />
+		<link rel="alternate" hreflang="x-default" href={addressIn('en')} />
+	{/if}
 	<meta property="og:url" content={address} />
 	<meta property="og:site_name" content={m.meta.site} />
 	<meta property="og:type" content="website" />

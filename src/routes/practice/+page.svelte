@@ -19,6 +19,7 @@
      each of which starts a round of that rule alone. The lesson open is the
      one last opened here or on /learn, or else the first not yet known. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
@@ -243,7 +244,7 @@
 					{#if isOpen}
 						<div class="fold" id="lesson-{lesson.id}">
 							<!-- The lesson's page, which explains its rules before or after a round -->
-							<a class="explain" href={introPath(lesson.id)}>
+							<a class="explain" href={linkTo(introPath(lesson.id))}>
 								<Icon name="book" size={16} />
 								{m.intro.explain}
 							</a>

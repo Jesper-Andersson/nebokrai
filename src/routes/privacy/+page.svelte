@@ -5,6 +5,7 @@
      Google Play links to #delete-account as the way to delete an account without
      the Android app, so that id stays. It was a section of the About page until 2026-11-13. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -164,7 +165,7 @@
 			Дещо завантажується з інших сайтів, які бачать ваш запит так само, як будь-який сайт: записи
 			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли слово
 			автоматично озвучує картка чи вправа на наголос (і там, і там звук можна вимкнути), фото профілю на сторінці
-			<a href="/about">Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
+			<a href={linkTo('/about')}>Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
 			яка відрізняє людину від програми, — з Cloudflare (Turnstile).
 		</p>
 		<p>
@@ -336,7 +337,7 @@
 			Three things are loaded from other sites, which see the request as any site would: recordings
 			come from Wikimedia Commons when you press play, or when a flashcard or the stress practice
 			plays a word by itself (both can be turned off), the profile picture on the
-			<a href="/about">About</a> page comes from GitHub, and the check on the report page that
+			<a href={linkTo('/about')}>About</a> page comes from GitHub, and the check on the report page that
 			tells a person from a program comes from Cloudflare (Turnstile).
 		</p>
 		<p>

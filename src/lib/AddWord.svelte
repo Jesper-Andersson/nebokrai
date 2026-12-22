@@ -13,6 +13,7 @@
      search, which fills in the meaning, and the reader types the Ukrainian
      word, whose vowels then appear for the stress. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { Popover } from 'bits-ui';
 	import { page } from '$app/state';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -261,7 +262,7 @@
 				{#if problem}
 					<p class="ui-suggest-problem" role="alert">
 						{problem}
-						{#if known}<a href={wordPath(known)}>{a.open}</a>{/if}
+						{#if known}<a href={linkTo(wordPath(known))}>{a.open}</a>{/if}
 					</p>
 				{/if}
 				<div class="ui-suggest-buttons">

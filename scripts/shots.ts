@@ -13,9 +13,11 @@
 // only what fits a window.
 //
 // It drives an installed Chrome or Edge without a window (browser.ts). The
-// theme and the language are the site's own cookies (src/lib/settings.ts).
+// theme is the site's own cookie (src/lib/settings.ts), the language is in the address.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { localPath } from '../src/lib/address.ts';
+import type { Lang } from '../src/lib/settings.ts';
 import { findBrowser, openBrowser } from './browser.ts';
 
 // One of each kind of page: the search, a search's results, a word, the
@@ -121,9 +123,8 @@ for (const page of pages) {
 		for (const theme of THEMES) {
 			for (const lang of LANGS) {
 				await send('Network.setCookie', { name: 'theme', value: theme, url: base });
-				await send('Network.setCookie', { name: 'lang', value: lang, url: base });
 				const idle = settled();
-				await send('Page.navigate', { url: base + encodeURI(page) });
+				await send('Page.navigate', { url: base + encodeURI(localPath(page, lang as Lang)) });
 				await idle;
 				// The fonts are in, and what a page draws once it runs (the saved
 				// words, the style guide) has had its turn.

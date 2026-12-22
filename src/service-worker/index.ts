@@ -29,6 +29,7 @@
 // or document, and its types (WebWorker) cannot be mixed with the pages'.
 // `npm run check` checks it after the rest.
 import { version } from '$app/env';
+import { barePath, langOf, localPath } from '../lib/address.ts';
 import { KEEP_PAGE, KEPT_CACHE, OFFLINE_REVIEW } from '../lib/review/offline.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
@@ -40,7 +41,9 @@ const OFFLINE = '/offline.html';
  * is a new worker to the browser, and each new worker fetches the page again.
  */
 const SHELL = 'shell';
-/** Where the flashcards' page and its scripts and styles are kept. */
+/** The flashcards' page in each language: which one is asked for is only known without a connection. */
+const REVIEW_PAGES = [OFFLINE_REVIEW, localPath(OFFLINE_REVIEW, 'uk')];
+/** Where the flashcards' pages and their scripts and styles are kept. */
 const REVIEW_PAGE = 'flashcards-page';
 /** The header that says which build the kept page is from. */
 const BUILD = 'x-kept-build';
@@ -80,34 +83,39 @@ sw.addEventListener('activate', (event) => {
 	);
 });
 
-/** Keep the flashcards' page with every script and style it names, unless this build's is kept already. */
+/** Keep the flashcards' pages with every script and style they name, unless this build's are kept already. */
 async function keepReviewPage(): Promise<void> {
 	const cache = await caches.open(REVIEW_PAGE);
-	const had = await cache.match(OFFLINE_REVIEW);
-	if (had?.headers.get(BUILD) === version) return;
-	// `omit`: without cookies it is the page of someone signed out with no settings, and holds nothing of this visitor
-	const response = await fetch(OFFLINE_REVIEW, { credentials: 'omit', cache: 'reload' });
-	if (!response.ok || response.redirected) return;
-	const html = await response.text();
-	// Named in the page or, for the ones to load early, in its Link header
-	const named = `${response.headers.get('link') ?? ''} ${html}`.matchAll(/[^"'<>\s(]*\/_app\/immutable\/[^"'<>\s)]+/g);
-	const files = new Set([...named].map(([address]) => new URL(address, response.url).href));
+	const had = await Promise.all(REVIEW_PAGES.map((page) => cache.match(page)));
+	if (had.every((page) => page?.headers.get(BUILD) === version)) return;
+	const files = new Set<string>();
+	const pages = new Map<string, Response>();
+	for (const page of REVIEW_PAGES) {
+		// `omit`: without cookies it is the page of someone signed out with no settings, and holds nothing of this visitor
+		const response = await fetch(page, { credentials: 'omit', cache: 'reload' });
+		if (!response.ok || response.redirected) return;
+		const html = await response.text();
+		// Named in the page or, for the ones to load early, in its Link header
+		const named = `${response.headers.get('link') ?? ''} ${html}`.matchAll(/[^"'<>\s(]*\/_app\/immutable\/[^"'<>\s)]+/g);
+		for (const [address] of named) files.add(new URL(address, response.url).href);
+		const headers = new Headers({ [BUILD]: version });
+		for (const name of HEADERS) {
+			const value = response.headers.get(name);
+			if (value) headers.set(name, value);
+		}
+		pages.set(page, new Response(html, { headers }));
+	}
 	await Promise.all([...files].map(async (address) => {
 		if (await cache.match(address)) return;
 		const file = await fetch(address);
 		if (!file.ok) throw new Error(`${address} answered ${file.status}`);
 		await cache.put(address, file);
 	}));
-	// The page goes in last: a copy of it is a copy with all it needs
-	const headers = new Headers({ [BUILD]: version });
-	for (const name of HEADERS) {
-		const value = response.headers.get(name);
-		if (value) headers.set(name, value);
-	}
-	await cache.put(OFFLINE_REVIEW, new Response(html, { headers }));
+	// The pages go in last: a copy of one is a copy with all it needs
+	for (const [page, copy] of pages) await cache.put(page, copy);
 	// The last build's files, which nothing kept names any more
 	for (const request of await cache.keys()) {
-		if (new URL(request.url).pathname !== OFFLINE_REVIEW && !files.has(request.url)) await cache.delete(request);
+		if (!REVIEW_PAGES.includes(new URL(request.url).pathname) && !files.has(request.url)) await cache.delete(request);
 	}
 }
 
@@ -118,10 +126,12 @@ sw.addEventListener('message', (event) => {
 
 /** What a page that cannot be reached is answered with. */
 async function withoutConnection(url: URL): Promise<Response> {
-	const review = await caches.match(OFFLINE_REVIEW, { cacheName: REVIEW_PAGE, ignoreVary: true });
-	if (review && url.pathname === OFFLINE_REVIEW) return review;
+	const path = barePath(url.pathname);
+	const kept = localPath(OFFLINE_REVIEW, langOf(url.pathname));
+	const review = await caches.match(kept, { cacheName: REVIEW_PAGE, ignoreVary: true });
+	if (review && path === OFFLINE_REVIEW) return review;
 	// Its own address, so that the page knows what it is, reloaded too
-	if (review && url.pathname === '/review') return Response.redirect(OFFLINE_REVIEW + url.search, 302);
+	if (review && path === '/review') return Response.redirect(kept + url.search, 302);
 	// (`ignoreVary`: the kept page is the answer whatever headers this request carries.)
 	const page = await caches.match(OFFLINE, { ignoreVary: true });
 	if (!page) return Response.error();

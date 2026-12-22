@@ -4,6 +4,7 @@
      it is open, and what its box holds, is shared (quick-search.svelte.ts), so
      that a word in an example sentence can open it with itself typed in. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import { Command, Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
@@ -135,13 +136,13 @@
 	function go(entry: Entry | { word: string }) {
 		searches.leaving();
 		quick.open = false;
-		void goto(wordPath(entry.word));
+		void goto(linkTo(wordPath(entry.word)));
 	}
 
 	function all(query: string) {
 		searches.leaving();
 		quick.open = false;
-		void goto(`/?q=${encodeURIComponent(query)}`);
+		void goto(linkTo(`/?q=${encodeURIComponent(query)}`));
 	}
 
 	// The entry that answers a Russian word or surzhyk (дах for криша), and the

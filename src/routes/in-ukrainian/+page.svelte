@@ -4,6 +4,7 @@
        People
        friend        друг · по́друга · при́ятель · това́риш                  -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -25,7 +26,7 @@
 		<ul>
 			{#each GROUPS[group] as id (id)}
 				<li>
-					<a href={answerPath(id)} lang="en">{termOf(id)}</a>
+					<a href={linkTo(answerPath(id))} lang="en">{termOf(id)}</a>
 					<span lang="uk">{#each data.words[id] as word, i (word)}{#if i}{' · '}{/if}<Stressed text={word} />{/each}</span>
 				</li>
 			{/each}

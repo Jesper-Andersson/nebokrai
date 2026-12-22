@@ -16,6 +16,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { localPath } from '../src/lib/address.ts';
 import { findBrowser, openBrowser } from './browser.ts';
 
 const PORT = 8799;
@@ -138,13 +139,43 @@ async function press(selector: string, what: string): Promise<boolean> {
 // Every page, on a phone in English and on a laptop in Ukrainian
 for (const [lang, width] of [['en', 390], ['uk', 1280]] as const) {
 	await page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
-	await page.send('Network.setCookie', { name: 'lang', value: lang, url: BASE });
+	// No cookie: the address alone has to say it, as it does for a search engine
 	for (const path of PAGES) {
-		at = `${path} (${lang}, ${width}px)`;
-		await open(path);
+		const address = localPath(path, lang);
+		at = `${address} (${width}px)`;
+		await open(address);
 		if ((await evaluate('document.documentElement.lang')) !== lang) problem(`not in ${lang}`);
+		// Every link to a page of the site stays in the language, but for the one that changes it
+		const strays = await evaluate(`[...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')).filter((href) => !/^\\/(login|_app)\\//.test(href) && /^\\/uk(?=[/?#]|$)/.test(href) !== ${lang === 'uk'})`) as string[];
+		if (strays.length !== 1) problem(`links into the other language: ${strays.join(' ') || 'none, and there should be one'}`);
 	}
 }
+
+at = 'Change the language and go back';
+await open('/word/kava');
+await press('footer a[hreflang="uk"]', 'the link to the Ukrainian page');
+await until(`location.pathname === '/uk/word/kava' && document.documentElement.lang === 'uk'`, 'the page did not change to Ukrainian');
+await press('header nav a[href="/uk/learn"]', 'the Ukrainian link to Learn');
+await until(`location.pathname === '/uk/learn' && document.querySelector('main h1')`, 'Learn did not open in Ukrainian');
+await evaluate('history.back()');
+await until(`location.pathname === '/uk/word/kava' && document.documentElement.lang === 'uk'`, 'Back did not return to the Ukrainian page');
+// Two pages in English, the language changed on the second: Back shows the first in Ukrainian
+await evaluate(`document.cookie = 'lang=en; path=/'`);
+await open('/learn');
+await press('header nav a[href="/resources"]', 'the link to Resources');
+await until(`location.pathname === '/resources'`, 'Resources did not open');
+await press('footer a[hreflang="uk"]', 'the link to the Ukrainian page');
+await until(`location.pathname === '/uk/resources'`, 'Resources did not change to Ukrainian');
+await evaluate('history.back()');
+await until(`location.pathname === '/uk/learn' && document.documentElement.lang === 'uk'`, 'Back left the chosen language');
+// The choice holds at an address without the language
+await page.send('Page.navigate', { url: `${BASE}/word/kava` });
+await until(`location.pathname === '/uk/word/kava' && document.readyState === 'complete'`, 'a bare address did not go on to the Ukrainian page');
+await new Promise((done) => setTimeout(done, 300));
+await press('footer a[hreflang="en"]', 'the link to the English page');
+await until(`location.pathname === '/word/kava' && document.documentElement.lang === 'en'`, 'the page did not change to English');
+await open('/word/kava');
+if ((await evaluate('location.pathname')) !== '/word/kava') problem('English was not remembered');
 
 at = 'Search for кава, open the word and save it';
 await open('/');

@@ -6,6 +6,7 @@
      nothing about the visitor is sent for it. A story marked as read at its
      end says so, with a tick. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -52,16 +53,16 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>
 	<p class="lead">{m.read.lead}</p>
-	<p class="own"><a href="/poems">{m.pageTitle.poems}</a> {m.poems.invite}</p>
-	<p class="own"><a href="/read/your-text">{m.ownText.title}</a> {m.ownText.invite}</p>
+	<p class="own"><a href={linkTo('/poems')}>{m.pageTitle.poems}</a> {m.poems.invite}</p>
+	<p class="own"><a href={linkTo('/read/your-text')}>{m.ownText.title}</a> {m.ownText.invite}</p>
 
 	{#if data.texts.length}
 		<nav class="ui-segmented levels" aria-label={m.read.levels}>
-			<a class="ui-segment" href="/read" data-state={level === null ? 'checked' : undefined}
+			<a class="ui-segment" href={linkTo('/read')} data-state={level === null ? 'checked' : undefined}
 				aria-current={level === null ? 'page' : undefined}>{m.read.all}</a
 			>
 			{#each levels as l (l)}
-				<a class="ui-segment" href="/read?level={l}" data-state={level === l ? 'checked' : undefined}
+				<a class="ui-segment" href={linkTo(`/read?level=${l}`)} data-state={level === l ? 'checked' : undefined}
 					aria-current={level === l ? 'page' : undefined}
 					><span><span class="word">{m.read.levelShort}{' '}</span>{l}</span></a
 				>
@@ -73,7 +74,7 @@
 				{@const cover = coverOf(text.slug)}
 				{@const share = known?.get(text.slug)}
 				<li>
-					<a href="/read/{text.slug}">
+					<a href={linkTo(`/read/${text.slug}`)}>
 						{#if cover}
 							<img class="cover" src={cover} alt="" loading="lazy" width="400" height="300" />
 						{:else}

@@ -117,6 +117,10 @@ small dictionary from it either.
 - **Two languages, always.** Every text a visitor reads is in
   `src/lib/i18n.ts` in English and Ukrainian, written in the same change.
   Ukrainian is natural Ukrainian, not a word-for-word copy.
+- **An address per language.** A page is at `/learn` in English and `/uk/learn`
+  in Ukrainian, from one route (`src/lib/address.ts`). Write the bare path and
+  wrap it in `linkTo` (`src/lib/link.ts`) in every `href` and `goto`; a redirect
+  on the server uses `localPath`. `tests/address.test.ts` finds a forgotten link.
 - **Three themes, two widths.** A change to how something looks is checked in
   light, dark and sepia, at a laptop's width and a phone's (390px), in both
   languages. Colours, sizes, corners and gaps come from the tokens in

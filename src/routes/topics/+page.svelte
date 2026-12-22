@@ -2,6 +2,7 @@
      its first words. In any order: the journey may be the one needed today. How
      many of a topic's words are saved stands under those begun. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -30,7 +31,7 @@
 			{@const words = WORD_TOPICS[id]}
 			{@const kept = savedOf(id)}
 			<li>
-				<a href={topicPath(id)}>
+				<a href={linkTo(topicPath(id))}>
 					<span class="text">
 						<b>{m.topics.name[id]}</b>
 						<span class="note" lang="uk">{words.slice(0, FIRST).map(({ word }) => word).join(', ')}…</span>

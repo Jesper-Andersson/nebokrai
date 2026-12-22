@@ -7,6 +7,7 @@
      A phrase or a line of a dialogue links to the page that teaches it, an
      example to its number on Tatoeba, whose licence asks for the credit. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { FoundSentence } from '#lib/search/sentences.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -25,7 +26,7 @@
 			<p class="uk"><Sentence text={s.uk} /></p>
 			<p lang="en">{s.en}</p>
 			{#if s.href}
-				<a href={s.href}>{s.href.startsWith('/dialogues') ? m.pageTitle.dialogues : m.pageTitle.phrases}</a>
+				<a href={linkTo(s.href)}>{s.href.startsWith('/dialogues') ? m.pageTitle.dialogues : m.pageTitle.phrases}</a>
 			{:else if s.tatoeba_id}
 				<a href="https://tatoeba.org/sentences/show/{s.tatoeba_id}">
 					Tatoeba #{s.tatoeba_id}{#if s.adapted}, {m.word.adapted}{/if}

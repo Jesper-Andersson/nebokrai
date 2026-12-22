@@ -79,12 +79,14 @@ test('the service worker keeps no page that is anyone’s', () => {
 	const worker = readFileSync('src/service-worker/index.ts', 'utf8');
 	assert.match(worker, /const OFFLINE = '\/offline\.html';/);
 	// Three things are put in a cache: the offline page, the flashcards' page
-	// and that page's files. Any other page would show one visitor's settings
+	// in each language and that page's files. Any other page would show one visitor's settings
 	// or saved words to the next, and so would that one asked for with cookies.
-	const puts = worker.match(/\.(put|add|addAll)\([^,]*/g) ?? [];
-	assert.deepEqual(puts.sort(), ['.put(OFFLINE', '.put(OFFLINE_REVIEW', '.put(address']);
+	const puts = worker.match(/\.(put|addAll)\([^,]*|cache\.add\([^,]*/g) ?? [];
+	assert.deepEqual(puts.sort(), ['.put(OFFLINE', '.put(address', '.put(page']);
 	assert.ok(worker.includes('cache.put(OFFLINE, page)'));
-	assert.ok(worker.includes("fetch(OFFLINE_REVIEW, { credentials: 'omit', cache: 'reload' })"));
+	assert.ok(worker.includes("const REVIEW_PAGES = [OFFLINE_REVIEW, localPath(OFFLINE_REVIEW, 'uk')];"));
+	assert.ok(worker.includes('for (const page of REVIEW_PAGES) {'));
+	assert.ok(worker.includes("fetch(page, { credentials: 'omit', cache: 'reload' })"));
 	// The way to the flashcards is in the offline page, hidden until there are some
 	assert.match(readFileSync('static/offline.html', 'utf8'), /<a href="\/review" id="flashcards" hidden>/);
 	assert.ok(worker.includes(`replace('id="flashcards" hidden', 'id="flashcards"')`));

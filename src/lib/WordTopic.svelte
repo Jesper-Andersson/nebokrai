@@ -14,6 +14,7 @@
      say it from the English (SayRound.svelte), as the first phrases do. The days
      between repeats are the flashcards' business. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick } from 'svelte';
 	import HearButton from '#lib/HearButton.svelte';
 	import HearList from '#lib/HearList.svelte';
@@ -158,7 +159,7 @@
 			<Icon name="bookmark" size={16} /> {m.topics.add(unsaved.length, words.length)}
 		</button>
 	{:else}
-		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={practice} {@attach takeOver}>
+		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={linkTo(practice)} {@attach takeOver}>
 			{m.topics.cards} <Icon name="arrow-right" size={16} />
 		</a>
 	{/if}
@@ -167,7 +168,7 @@
 <div class="ui-page page">
 	<!-- Read out but not shown in a round, which begins at its first question -->
 	<header class={{ 'ui-sr-only': round && !over }}>
-		<p class="place"><a href="/topics">{m.pageTitle.topics}</a> · {m.topics.place(WORD_TOPIC_IDS.indexOf(id) + 1, WORD_TOPIC_IDS.length)}</p>
+		<p class="place"><a href={linkTo('/topics')}>{m.pageTitle.topics}</a> · {m.topics.place(WORD_TOPIC_IDS.indexOf(id) + 1, WORD_TOPIC_IDS.length)}</p>
 		<h1 class="ui-title">{name}</h1>
 		{#if !round}<p class="lead">{m.topics.listLead}</p>{/if}
 	</header>
@@ -186,9 +187,9 @@
 
 		<div class="buttons onward">
 			{#if dialogue}
-				<a class="ui-btn" href={dialoguePath(dialogue)}>{m.topics.dialogue(m.dialogues.name[dialogue])} <Icon name="arrow-right" size={16} /></a>
+				<a class="ui-btn" href={linkTo(dialoguePath(dialogue))}>{m.topics.dialogue(m.dialogues.name[dialogue])} <Icon name="arrow-right" size={16} /></a>
 			{/if}
-			<a class="ui-btn" href={topicPath(topicAfter(id))}>{m.phrases.next(m.topics.name[topicAfter(id)])} <Icon name="arrow-right" size={16} /></a>
+			<a class="ui-btn" href={linkTo(topicPath(topicAfter(id)))}>{m.phrases.next(m.topics.name[topicAfter(id)])} <Icon name="arrow-right" size={16} /></a>
 		</div>
 	{:else if !over && aloud}
 		{@const item = round.queue[0]}
@@ -204,7 +205,7 @@
 				<button type="button" class="ui-btn" onclick={practise}>{m.topics.say}</button>
 				<button type="button" class="ui-btn" onclick={backToList}>{m.phrases.back}</button>
 			</div>
-			<p><a href={topicPath(topicAfter(id))}>{m.phrases.next(m.topics.name[topicAfter(id)])}</a></p>
+			<p><a href={linkTo(topicPath(topicAfter(id)))}>{m.phrases.next(m.topics.name[topicAfter(id)])}</a></p>
 		</RoundEnd>
 	{/if}
 </div>

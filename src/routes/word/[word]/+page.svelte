@@ -10,6 +10,8 @@
      the grammar line, a band saying there is no meaning yet, and the table
      at full width (option A, 2026-11-18). -->
 <script lang="ts">
+	import { barePath } from '#lib/address.ts';
+	import { linkTo } from '#lib/link.ts';
 	import { withoutTree } from '#lib/etymology.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -70,8 +72,9 @@
 	// search; arriving from anywhere else there is none to return to.
 	let back = $state('/');
 	afterNavigate(({ from }) => {
-		if (from?.url.pathname === '/') back = '/' + lastSearch();
-		else if (!from?.url.pathname.startsWith('/word/')) back = '/';
+		const left = from?.url && barePath(from.url.pathname);
+		if (left === '/') back = '/' + lastSearch();
+		else if (!left?.startsWith('/word/')) back = '/';
 	});
 
 	// Which case a verb asks of its noun (practice/government.ts), under the
@@ -195,13 +198,13 @@
 <!-- 390,000 pages with no meaning would read as thin content: kept out of search engines -->
 <svelte:head>
 	{#if !data.entries.length}<meta name="robots" content="noindex" />
-	{:else}{@html trailData(page.url.origin, trail, data.entries[0].word)}{/if}
+	{:else}{@html trailData(page.url.origin, trail, data.entries[0].word, settings.lang)}{/if}
 </svelte:head>
 
 <div class="ui-page" class:wide>
 	<div class="top">
 		<p class="back">
-			<a href={back}><Icon name="arrow-left" size={16} />{m.word.back}</a>
+			<a href={linkTo(back)}><Icon name="arrow-left" size={16} />{m.word.back}</a>
 		</p>
 		<!-- The lists the word stands in: a reader browses on from it, and a
 		     search engine sees where it belongs. "Back to search" was the only
@@ -211,10 +214,10 @@
 				<span class="trail">
 					{#each trail as step, i (step.path)}
 						{#if i}<span class="step"><Icon name="chevron-right" size={14} /></span>{/if}
-						<a href={step.path}>{step.name}</a>
+						<a href={linkTo(step.path)}>{step.name}</a>
 					{/each}
 				</span>
-				{#if data.common}<a href={data.common}>{m.word.common}</a>{/if}
+				{#if data.common}<a href={linkTo(data.common)}>{m.word.common}</a>{/if}
 			</nav>
 		{/if}
 	</div>
@@ -238,7 +241,7 @@
 	{#if data.alikes.length}
 		<div class="alikes">
 			{#each data.alikes as note (note.lang)}<p><AlikeNote {note} /></p>{/each}
-			<p><a href="/look-alikes">{m.alike.more}</a></p>
+			<p><a href={linkTo('/look-alikes')}>{m.alike.more}</a></p>
 		</div>
 	{/if}
 
@@ -246,7 +249,7 @@
 	{#if data.answers.length}
 		<p class="compare">
 			{m.answers.compare}
-			{#each data.answers as id, i (id)}{#if i}{', '}{/if}<a href={answerPath(id)}>{m.answers.title(englishOf(id))}</a>{/each}
+			{#each data.answers as id, i (id)}{#if i}{', '}{/if}<a href={linkTo(answerPath(id))}>{m.answers.title(englishOf(id))}</a>{/each}
 		</p>
 	{/if}
 
@@ -504,9 +507,9 @@
 									<p class="shift">{m.word.stressStays}</p>
 								{/if}
 								<p class="guide">
-									<a href="/grammar#{entry.pos === 'verb' ? 'verbs' : 'cases'}">{m.grammar.explained}</a>
-									{#if entry.pos === 'verb'}{' · '}<a href={introPath(PRESENT_TENSE)}>{m.grammar.presentExplained}</a>{/if}
-									{#if entry.pos === 'num'}{' · '}<a href={introPath('numbers')}>{m.grammar.numbersExplained}</a>{/if}
+									<a href={linkTo(`/grammar#${entry.pos === 'verb' ? 'verbs' : 'cases'}`)}>{m.grammar.explained}</a>
+									{#if entry.pos === 'verb'}{' · '}<a href={linkTo(introPath(PRESENT_TENSE))}>{m.grammar.presentExplained}</a>{/if}
+									{#if entry.pos === 'num'}{' · '}<a href={linkTo(introPath('numbers'))}>{m.grammar.numbersExplained}</a>{/if}
 								</p>
 							</section>
 						{/if}
@@ -529,7 +532,7 @@
 			<footer>
 				<span>
 					{#if entry.source === 'nebokrai'}
-						<a href="/sources">{m.word.ownEntry}</a>
+						<a href={linkTo('/sources')}>{m.word.ownEntry}</a>
 					{:else if entry.source === FROM_TRANSLATIONS}
 						{m.word.from} <a href={wiktionaryMentions(entry.word)}>{m.word.wiktionaryTables}</a>
 					{:else if entry.source === FROM_UK_WIKTIONARY}
@@ -549,7 +552,7 @@
 						(<a href={VESUM_LICENCE}>CC BY-NC-SA 4.0</a>)
 					{/if}
 				</span>
-				<a href="/report?entry={entry.id}">{m.word.report}</a>
+				<a href={linkTo(`/report?entry=${entry.id}`)}>{m.word.report}</a>
 			</footer>
 		</article>
 	{/each}
@@ -572,7 +575,7 @@
 					{#if word.kind}{m.card.kind[word.kind]}{:else}{m.word.noMeaning}{/if}
 					{#if also.length}
 						{m.word.sayInstead}
-						{#each also as u, j (u.word)}{#if j}{', '}{/if}{#if u.has_entry}<a lang="uk" href={wordPath(u.word.replace(/́/g, ''))}><Stressed text={u.word} /></a>{:else}<span lang="uk"><Stressed text={u.word} /></span>{/if}{/each}
+						{#each also as u, j (u.word)}{#if j}{', '}{/if}{#if u.has_entry}<a lang="uk" href={linkTo(wordPath(u.word.replace(/́/g, '')))}><Stressed text={u.word} /></a>{:else}<span lang="uk"><Stressed text={u.word} /></span>{/if}{/each}
 					{/if}
 				</p>
 				{#if askable(word)}<AddWord word={word.word} label={m.addWord.addMeaning} />{/if}
@@ -612,8 +615,8 @@
 						</dl>
 					{/if}
 					<p class="guide">
-						<a href="/grammar#{word.pos === 'verb' ? 'verbs' : 'cases'}">{m.grammar.explained}</a>
-						{#if word.pos === 'verb'}{' · '}<a href={introPath(PRESENT_TENSE)}>{m.grammar.presentExplained}</a>{/if}
+						<a href={linkTo(`/grammar#${word.pos === 'verb' ? 'verbs' : 'cases'}`)}>{m.grammar.explained}</a>
+						{#if word.pos === 'verb'}{' · '}<a href={linkTo(introPath(PRESENT_TENSE))}>{m.grammar.presentExplained}</a>{/if}
 					</p>
 				</section>
 			{/if}
@@ -623,7 +626,7 @@
 					{m.word.from} <a href={VESUM_SITE}>{m.word.vesum}</a>
 					(<a href={VESUM_LICENCE}>CC BY-NC-SA 4.0</a>)
 				</span>
-				<a href="/report">{m.word.report}</a>
+				<a href={linkTo('/report')}>{m.word.report}</a>
 			</footer>
 		</article>
 	{/each}

@@ -13,6 +13,7 @@
      The groups are TOPICS in practice/intros.ts. A pattern is English, as
      the points' pages are; on a phone it goes under the point's name. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import CaseList from '#lib/CaseList.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -59,12 +60,12 @@
 		<span class="label">{m.intro.byWord}</span>
 		{#each words as entry (entry.word)}
 			{#if entry.lessons.length === 1}
-				<a class="word" href={introPath(entry.lessons[0])} lang="uk" title={lessonTitle(entry.lessons[0])}>{entry.word}</a>
+				<a class="word" href={linkTo(introPath(entry.lessons[0]))} lang="uk" title={lessonTitle(entry.lessons[0])}>{entry.word}</a>
 			{:else}
 				<details class="word-choice">
 					<summary class="word" lang="uk">{entry.word}</summary>
 					<span class="menu">
-						{#each entry.lessons as lesson (lesson)}<a href={introPath(lesson)}><Mixed text={lessonTitle(lesson) ?? ''} /></a>{/each}
+						{#each entry.lessons as lesson (lesson)}<a href={linkTo(introPath(lesson))}><Mixed text={lessonTitle(lesson) ?? ''} /></a>{/each}
 					</span>
 				</details>
 			{/if}
@@ -102,7 +103,7 @@
 					{#each topic.points as point (point.id)}
 						<tr>
 							<th scope="row">
-								<a href={introPath(point.id)}><Mixed text={introTitle(point, settings.lang)} /></a>
+								<a href={linkTo(introPath(point.id))}><Mixed text={introTitle(point, settings.lang)} /></a>
 								<span class="under" lang="en"><Mixed text={point.pattern} lang="en" /></span>
 							</th>
 							<td><span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span></td>

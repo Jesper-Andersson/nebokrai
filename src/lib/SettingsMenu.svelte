@@ -7,6 +7,7 @@
      on Look each time. The settings themselves work as before
      (src/lib/settings.ts). -->
 <script lang="ts">
+	import { readIn } from '#lib/link.ts';
 	import { Popover, RadioGroup, Switch, Tabs } from 'bits-ui';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { page } from '$app/state';
@@ -47,7 +48,7 @@
 	// Small previews of the photos; the plain background shows the page colour.
 	const previews: Record<Background, string | null> = { plain: null, field: fieldThumb, hills: hillsThumb };
 
-	function set<K extends 'theme' | 'lang' | 'layout' | 'background' | 'font' | 'radio' | 'roman' | 'ipa' | 'blur'>(
+	function set<K extends 'theme' | 'layout' | 'background' | 'font' | 'radio' | 'roman' | 'ipa' | 'blur'>(
 		name: K,
 		value: string
 	) {
@@ -179,7 +180,7 @@
 								orientation="horizontal"
 								aria-labelledby="ui-set-lang"
 								value={settings.lang}
-								onValueChange={(value) => set('lang', value)}
+								onValueChange={(value) => readIn(value as Lang)}
 							>
 								{#each languages as [code, name, mark] (code)}
 									<RadioGroup.Item class="ui-segment" value={code} lang={code}>

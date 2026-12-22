@@ -3,6 +3,7 @@
      and that page says so: tell it if this one starts loading anything else
      from another site. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { EXTENSION_LIVE } from '#lib/extension.ts';
 	import DonateMenu from '#lib/DonateMenu.svelte';
 	import GitHubCard from '#lib/GitHubCard.svelte';
@@ -38,9 +39,9 @@
 		<h2>Що тут можна робити?</h2>
 		<p>
 			Шукайте українською, латинкою або англійською, за будь-якою формою слова. Дивіться наголос,
-			форми й приклади та слухайте вимову. А тоді тренуйтеся за допомогою <a href="/review">карток</a>,
-			<a href="/practice">вправ із граматики</a>, <a href="/read">оповідань</a> і
-			<a href="/dialogues">діалогів</a>.
+			форми й приклади та слухайте вимову. А тоді тренуйтеся за допомогою <a href={linkTo('/review')}>карток</a>,
+			<a href={linkTo('/practice')}>вправ із граматики</a>, <a href={linkTo('/read')}>оповідань</a> і
+			<a href={linkTo('/dialogues')}>діалогів</a>.
 		</p>
 
 		<h2>Небокрай в інших програмах</h2>
@@ -64,12 +65,12 @@
 			</li>
 			<li>
 				<b>Anki.</b> Збережені слова можна експортувати як файл для Anki на сторінці
-				<a href="/saved">Збережені слова</a> або надіслати просто в Anki, якщо він відкритий і має
+				<a href={linkTo('/saved')}>Збережені слова</a> або надіслати просто в Anki, якщо він відкритий і має
 				додаток AnkiConnect.
 			</li>
 			{#if EXTENSION_LIVE}
 				<li>
-					<b>Браузер.</b> <a href="/extension">Розширення Небокраю</a> показує картку слова на будь-якій
+					<b>Браузер.</b> <a href={linkTo('/extension')}>Розширення Небокраю</a> показує картку слова на будь-якій
 					сторінці: двічі клацніть українське слово або наведіть на нього вказівник, тримаючи Ctrl. Для
 					Chrome, Firefox та Edge.
 				</li>
@@ -86,7 +87,7 @@
 			значення, наголоси й таблиці — з англомовного Вікісловника, записи вимови — з Вікісховища,
 			приклади речень — з Tatoeba, а частотність — із субтитрів до фільмів і серіалів. ВЕСУМ, Великий
 			електронний словник української мови, допомагає розпізнавати форми слів, яких бракує у
-			Вікісловнику, і дає таблиці форм для слів, яких у словнику ще немає. Докладніше на сторінці <a href="/sources">Джерела й ліцензії</a>.
+			Вікісловнику, і дає таблиці форм для слів, яких у словнику ще немає. Докладніше на сторінці <a href={linkTo('/sources')}>Джерела й ліцензії</a>.
 		</p>
 
 		<h2>Про мене</h2>
@@ -110,15 +111,15 @@
 			Небокрай повністю безкоштовний, без реклами й сторонніх трекерів. Якщо він вам корисний, можете
 			допомогти мені покрити витрати на хостинг. Внески цілком добровільні й не дають жодних переваг.
 			Усе на сайті лишається безкоштовним для всіх. Якщо хочете натомість допомогти Україні, дивіться:
-			<a href="/support">Підтримати Україну</a>.
+			<a href={linkTo('/support')}>Підтримати Україну</a>.
 		</p>
 		<p><DonateMenu lang="uk" /></p>
 
 		<h2>Контакти</h2>
 		<p>
 			Пишіть на <a href="mailto:{EMAIL}">{EMAIL}</a>. Знайшли помилку в словнику?
-			<a href="/report">Повідомте про неї</a>. Що сайт зберігає про вас, а що ні, сказано на
-			сторінці <a href="/privacy">Приватність</a>.
+			<a href={linkTo('/report')}>Повідомте про неї</a>. Що сайт зберігає про вас, а що ні, сказано на
+			сторінці <a href={linkTo('/privacy')}>Приватність</a>.
 		</p>
 	{:else}
 		<p class="lead">
@@ -133,9 +134,9 @@
 		<h2>What can you do here?</h2>
 		<p>
 			Search in Ukrainian, Latin letters or English, by any form of a word. See its stress, forms
-			and examples, and hear it. Then practise with <a href="/review">flashcards</a>,
-			<a href="/practice">grammar rounds</a>, <a href="/read">stories</a> and
-			<a href="/dialogues">dialogues</a>.
+			and examples, and hear it. Then practise with <a href={linkTo('/review')}>flashcards</a>,
+			<a href={linkTo('/practice')}>grammar rounds</a>, <a href={linkTo('/read')}>stories</a> and
+			<a href={linkTo('/dialogues')}>dialogues</a>.
 		</p>
 
 		<h2>Using Nebokrai from elsewhere</h2>
@@ -158,12 +159,12 @@
 			</li>
 			<li>
 				<b>Anki.</b> Export your saved words as an Anki file from the
-				<a href="/saved">Saved words</a> page, or send them straight into Anki when it is open and
+				<a href={linkTo('/saved')}>Saved words</a> page, or send them straight into Anki when it is open and
 				has the AnkiConnect add-on.
 			</li>
 			{#if EXTENSION_LIVE}
 				<li>
-					<b>Your browser.</b> The <a href="/extension">Nebokrai extension</a> shows a word’s card on any
+					<b>Your browser.</b> The <a href={linkTo('/extension')}>Nebokrai extension</a> shows a word’s card on any
 					page: double-click a Ukrainian word, or hold Ctrl and point at it. For Chrome, Firefox and Edge.
 				</li>
 			{/if}
@@ -180,7 +181,7 @@
 			sentences from Tatoeba, and frequency ranks from film and television subtitles. VESUM, the
 			Large Electronic Dictionary of Ukrainian, recognises word forms that Wiktionary lacks and gives
 			the tables of forms for words the dictionary does not have yet. See
-			<a href="/sources">Sources and licences</a> for the credits.
+			<a href={linkTo('/sources')}>Sources and licences</a> for the credits.
 		</p>
 
 		<h2>About me</h2>
@@ -202,15 +203,15 @@
 			Nebokrai is completely free and has no ads or third-party trackers. If you find it useful, you can help me
 			cover the hosting costs. Donations are entirely voluntary and unlock nothing. Everything on the
 			site stays free for everyone. To give to Ukraine instead, see:
-			<a href="/support">Support Ukraine</a>.
+			<a href={linkTo('/support')}>Support Ukraine</a>.
 		</p>
 		<p><DonateMenu lang="en" /></p>
 
 		<h2>Contact</h2>
 		<p>
 			Email <a href="mailto:{EMAIL}">{EMAIL}</a>. Found a mistake in the dictionary?
-			<a href="/report">Report a problem</a>. What the site keeps about you, and what it does not,
-			is on the <a href="/privacy">Privacy</a> page.
+			<a href={linkTo('/report')}>Report a problem</a>. What the site keeps about you, and what it does not,
+			is on the <a href={linkTo('/privacy')}>Privacy</a> page.
 		</p>
 	{/if}
 </TextPage>

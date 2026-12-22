@@ -58,7 +58,7 @@ browser's bars; it is not a separate program and has no data of its own.
 |---|---|
 | `static/manifest.webmanifest` | The app's name, colours, icons and shortcuts. Linked from `src/app.html`. |
 | `static/icons/` | The icons, drawn from the logo by `npm run app-icons`. |
-| `src/service-worker/` | Shows `static/offline.html` when a page cannot be reached, and answers `/review` with a kept copy of `/review/offline`, fetched without cookies, with its scripts and styles. It keeps nothing else: pages and API answers differ by cookie, and the browser's own cache already holds the build's files. |
+| `src/service-worker/` | Shows `static/offline.html` when a page cannot be reached, and answers `/review` with a kept copy of `/review/offline`, in either language, fetched without cookies, with its scripts and styles. It keeps nothing else: pages and API answers differ by cookie, and the browser's own cache already holds the build's files. |
 | `tests/installable.test.ts` | Holds the manifest, the icons, the offline page and the service worker together. |
 
 The service worker has a `tsconfig.json` of its own and is type-checked at the

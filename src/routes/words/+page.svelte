@@ -2,6 +2,7 @@
      пере – пил…), as the thumb index of a printed dictionary: any page of
      words is one step from here. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import ListPage from '#lib/ListPage.svelte';
 	import { OTHER, commonPath, letterPath } from '#lib/browse.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -17,22 +18,22 @@
 
 <ListPage title={m.browse.wordsTitle} metaTitle={m.meta.title.words} description={m.meta.words}>
 	<p class="lead">
-		{m.browse.wordsLead} <a href={commonPath()}>{m.browse.wordsCommon}</a>
-		<a href="/alphabet">{m.browse.wordsAlphabet}</a>
+		{m.browse.wordsLead} <a href={linkTo(commonPath())}>{m.browse.wordsCommon}</a>
+		<a href={linkTo('/alphabet')}>{m.browse.wordsAlphabet}</a>
 	</p>
 
 	<ul class="letters">
 		{#each data.letters as { letter, count, pages } (letter)}
 			<li>
 				{#if letter === OTHER}
-					<a class="letter other" href={letterPath(letter)}>{m.browse.other}</a>
+					<a class="letter other" href={linkTo(letterPath(letter))}>{m.browse.other}</a>
 				{:else}
-					<a class="letter" href={letterPath(letter)} lang="uk">{letter.toUpperCase()}{letter}</a>
+					<a class="letter" href={linkTo(letterPath(letter))} lang="uk">{letter.toUpperCase()}{letter}</a>
 				{/if}
 				<span class="count">{count.toLocaleString(locale)}</span>
 				<span class="guides" lang={letter === OTHER ? undefined : 'uk'}>
 					{#each pages as guide, i (i)}
-						<a href={letterPath(letter, i + 1)}>{guide.first} – {guide.last}</a>
+						<a href={linkTo(letterPath(letter, i + 1))}>{guide.first} – {guide.last}</a>
 					{/each}
 				</span>
 			</li>

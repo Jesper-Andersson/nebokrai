@@ -2,6 +2,7 @@
      above the radio's button when that is there. Melt shows the container as
      a `popover`, so it sits above dialogs too. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { page } from '$app/state';
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { Provider } from '#lib/server/users.ts';
@@ -27,7 +28,7 @@
 				<span {...toast.title}>
 					{toast.data.title}
 					{#each toast.data.lists ?? [] as list, i (list.href)}
-						{#if i}{', '}{/if}<a href={list.href} onclick={() => toast.removeSelf()}>{list.name}</a>
+						{#if i}{', '}{/if}<a href={linkTo(list.href)} onclick={() => toast.removeSelf()}>{list.name}</a>
 					{/each}
 				</span>
 				{#if toast.data.headword}

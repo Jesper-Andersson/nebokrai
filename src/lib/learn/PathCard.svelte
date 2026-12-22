@@ -14,6 +14,7 @@
      only once the coverage table is here: before it, a stage that asks for
      coverage would look met for a moment and be kept as reached. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, type Snippet } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -124,12 +125,12 @@
 		</div>
 		<div class="go">
 			{#if ready && step}
-				<a class="ui-btn ui-btn-primary" href={step.href}>{goText(m, step, input.lessons)} <Icon name="arrow-right" size={16} /></a>
+				<a class="ui-btn ui-btn-primary" href={linkTo(step.href)}>{goText(m, step, input.lessons)} <Icon name="arrow-right" size={16} /></a>
 				{#if step.kind === 'letters' && onskipletters}
 					<button type="button" class="skip" onclick={onskipletters}>{m.learn.first.letters.skip}</button>
 				{/if}
 			{:else if ready}
-				<a class="ui-btn ui-btn-primary" href="/review">{m.path.keepGoing} <Icon name="arrow-right" size={16} /></a>
+				<a class="ui-btn ui-btn-primary" href={linkTo('/review')}>{m.path.keepGoing} <Icon name="arrow-right" size={16} /></a>
 			{/if}
 		</div>
 		<div class="bar"><StageBar reached={ready ? reachedCount : 0} stages={STAGE_IDS.length} label={barLabel} /></div>
@@ -156,7 +157,7 @@
 											<span>{stepText(m, criterion)}<span class="ui-sr-only"> ({m.path.done})</span></span>
 										{:else}
 											<span class="open" aria-hidden="true">–</span>
-											<a href={criterion.href}>{openText(m, criterion, input.lessons)}</a>
+											<a href={linkTo(criterion.href)}>{openText(m, criterion, input.lessons)}</a>
 										{/if}
 									</li>
 								{/each}
@@ -172,7 +173,7 @@
 				{/each}
 			</ol>
 		</div>
-		<a class="retake" href="/placement">{hasPlacement ? m.path.retakeTest : m.path.takeTest}</a>
+		<a class="retake" href={linkTo('/placement')}>{hasPlacement ? m.path.retakeTest : m.path.takeTest}</a>
 	{/if}
 </section>
 

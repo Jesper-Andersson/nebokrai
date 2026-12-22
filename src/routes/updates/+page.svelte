@@ -3,6 +3,7 @@
      are the files in src/lib/updates/, explained in src/lib/updates.ts. Opening
      this page is what clears the coloured "Updates" link in the footer. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -46,7 +47,7 @@
 {#snippet body(u: Update)}
 	<p>
 		<Mixed text={u.body[settings.lang]} />
-		{#if u.href}<a href={u.href}>{pageName(u.href)}</a>{/if}
+		{#if u.href}<a href={linkTo(u.href)}>{pageName(u.href)}</a>{/if}
 	</p>
 {/snippet}
 

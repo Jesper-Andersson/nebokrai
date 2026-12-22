@@ -9,6 +9,7 @@
      sees it is showsToday in learn/start.ts. Stands inside PathCard, which
      gives the heading and "All stages". -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import { groupPath, type GroupId } from '#lib/phrases.ts';
@@ -69,7 +70,7 @@
 			</p>
 			<span class="bar" aria-hidden="true"><i style:width="{(count / total) * 100}%"></i></span>
 		</div>
-		<a class={['ui-btn', { 'ui-btn-primary': !lettersToday }]} href="/alphabet?next" aria-label="{lettersToday ? m.learn.today.more : m.learn.today.go}: {m.learn.today.letters}">
+		<a class={['ui-btn', { 'ui-btn-primary': !lettersToday }]} href={linkTo('/alphabet?next')} aria-label="{lettersToday ? m.learn.today.more : m.learn.today.go}: {m.learn.today.letters}">
 			{lettersToday ? m.learn.today.more : m.learn.today.go}
 		</a>
 	</li>
@@ -82,9 +83,9 @@
 			</p>
 		</div>
 		{#if due}
-			<a class={['ui-btn', { 'ui-btn-primary': lettersToday }]} href="/review">{m.learn.action.cardsGo}</a>
+			<a class={['ui-btn', { 'ui-btn-primary': lettersToday }]} href={linkTo('/review')}>{m.learn.action.cardsGo}</a>
 		{:else}
-			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && !wordsDone }]} href={wordsDone ? '/review?start' : `/review?start=${FEW}`} onclick={onlearnnew}
+			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && !wordsDone }]} href={linkTo(wordsDone ? '/review?start' : `/review?start=${FEW}`)} onclick={onlearnnew}
 				aria-label="{wordsDone ? m.learn.today.more : m.learn.today.go}: {m.learn.today.cards}">
 				{wordsDone ? m.learn.today.more : m.learn.today.go}
 			</a>
@@ -99,7 +100,7 @@
 					{#if phrasesToday}<span class="done"><Icon name="check" size={14} /> {m.learn.today.done}</span>{:else}{m.phrases.group[phrases]} · {m.review.aboutMinutes(MINUTES)}{/if}
 				</p>
 			</div>
-			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && wordsDone && !phrasesToday }]} href={groupPath(phrases)}
+			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && wordsDone && !phrasesToday }]} href={linkTo(groupPath(phrases))}
 				aria-label="{phrasesToday ? m.learn.today.more : m.learn.today.go}: {m.phrases.group[phrases]}">
 				{phrasesToday ? m.learn.today.more : m.learn.today.go}
 			</a>
@@ -110,7 +111,7 @@
 			<h3>{m.learn.grammar}</h3>
 			<p>{m.learn.today.grammarNote}</p>
 		</div>
-		<a class="see" href="/practice">{m.learn.today.grammarGo}</a>
+		<a class="see" href={linkTo('/practice')}>{m.learn.today.grammarGo}</a>
 	</li>
 </ol>
 

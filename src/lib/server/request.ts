@@ -2,6 +2,7 @@
 // without letting it grow past a limit, and name the visitor for a rate limit.
 //
 // Nothing here imports from SvelteKit, so `npm test` can run it.
+import { barePath, langOf, localPath } from '../address.ts';
 import { OFFLINE_REVIEW } from '../review/offline.ts';
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status });
@@ -110,7 +111,7 @@ export function returnPath(referer: string | null, origin: string): string | nul
 		if (url.origin !== origin) return null;
 		if (/^\/(login|auth|logout|api)(\/|$)/.test(url.pathname)) return null;
 		// The flashcards kept for use without a connection send back to the real ones
-		const path = (url.pathname === OFFLINE_REVIEW ? '/review' : url.pathname) + url.search;
+		const path = (barePath(url.pathname) === OFFLINE_REVIEW ? localPath('/review', langOf(url.pathname)) : url.pathname) + url.search;
 		return isLocalPath(path) ? path : null;
 	} catch {
 		return null;

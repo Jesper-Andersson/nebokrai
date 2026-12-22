@@ -29,6 +29,7 @@
      alone (review/sound.ts). The sound is switched off under the decks or by
      the loudspeaker over the card; "Can't listen now" does it for the round. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { DropdownMenu, RadioGroup, Switch } from 'bits-ui';
 	import { onMount, untrack } from 'svelte';
@@ -939,9 +940,9 @@
 					<p class="placement-note">
 						{#if review.start > 1}
 							<span title={m.path.startingNote}>{m.path.startingFrom(review.start.toLocaleString(settings.lang === 'uk' ? 'uk' : 'en'))}</span> ·
-							<a href="/placement">{m.path.retakeTest}</a>
+							<a href={linkTo('/placement')}>{m.path.retakeTest}</a>
 						{:else}
-							{m.path.newcomerAsk} <a href="/placement">{m.path.takeTest}</a>
+							{m.path.newcomerAsk} <a href={linkTo('/placement')}>{m.path.takeTest}</a>
 						{/if}
 					</p>
 				<!-- A deck as a row: its tick, its name, a few of its words, how far it has got, and a menu -->
@@ -1030,7 +1031,7 @@
 									{#if href}
 										<DropdownMenu.Item class="ui-menu-item">
 											{#snippet child({ props })}
-												<a {...props} {href}>{m.review.showWords}</a>
+												<a {...props} href={linkTo(href)}>{m.review.showWords}</a>
 											{/snippet}
 										</DropdownMenu.Item>
 									{/if}
@@ -1054,7 +1055,7 @@
 						<span><i class="key learning"></i>{m.review.keyLearning}</span>
 						<span>{m.review.newFromNote}</span>
 					</p>
-					<a class="ui-btn import" href="/import?to=review">{m.review.imports.deck}</a>
+					<a class="ui-btn import" href={linkTo('/import?to=review')}>{m.review.imports.deck}</a>
 				</section>
 			</div>
 
@@ -1067,7 +1068,7 @@
 						<Icon name="cards" size={28} />
 						<p>{m.review.noWords}</p>
 						{#if only}
-							<p class="muted">{m.review.onlyList(deckName(only))} <a href="/review">{m.review.allDecks}</a></p>
+							<p class="muted">{m.review.onlyList(deckName(only))} <a href={linkTo('/review')}>{m.review.allDecks}</a></p>
 						{/if}
 					</section>
 				{:else}
@@ -1095,7 +1096,7 @@
 							{m.review.start}
 						</button>
 						{#if only}
-							<p class="muted note">{m.review.onlyList(deckName(only))} <a href="/review">{m.review.allDecks}</a></p>
+							<p class="muted note">{m.review.onlyList(deckName(only))} <a href={linkTo('/review')}>{m.review.allDecks}</a></p>
 						{/if}
 						{#if ready && today.held}
 							<p class="muted note">
@@ -1303,7 +1304,7 @@
 									<span class="muted" lang="en">{info.example.en}</span>
 								</p>
 							{/if}
-							<a class="more" href={wordPath(info.word)}>{m.review.openWord}</a>
+							<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>
 						</div>
 					{/if}
 					{/if}
@@ -1451,7 +1452,7 @@
 			{:else}
 				<!-- A way on beside the way back: the round's end was the one page
 				     of the path that led nowhere but to the decks it came from -->
-				<a class="ui-btn" href="/learn">{m.nav.learn}</a>
+				<a class="ui-btn" href={linkTo('/learn')}>{m.nav.learn}</a>
 				<button type="button" class="ui-btn ui-btn-primary" onclick={stop} {@attach takeFocus}>{m.review.backToDecks}</button>
 			{/if}
 		</div>

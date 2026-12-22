@@ -18,6 +18,7 @@
      no card, no review, no day counted. Undo takes the result back, and the
      one before it, if any, is in force again. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -258,7 +259,7 @@
 	function undo() {
 		const record = review.progress.placement;
 		if (record?.results.length) review.changeProgress('placement', undoResult(record, Date.now()));
-		void goto('/learn');
+		void goto(linkTo('/learn'));
 	}
 
 	// --- Where the result puts the learner ---
@@ -319,7 +320,7 @@
 					{:else}{stage === 'failed' ? m.placement.retry : m.placement.start} <Icon name="arrow-right" size={16} />{/if}
 				</button>
 			{/if}
-			<a class="link" href="/learn">{m.placement.notNow}</a>
+			<a class="link" href={linkTo('/learn')}>{m.placement.notNow}</a>
 		</div>
 		{#if stage === 'loading'}<p class="muted" role="status">{m.placement.loading}</p>{/if}
 	{:else if stage === 'words'}
@@ -383,7 +384,7 @@
 			</ul>
 		</section>
 		<div class="actions">
-			<a class="ui-btn ui-btn-primary" href="/learn">{m.placement.goLearn} <Icon name="arrow-right" size={16} /></a>
+			<a class="ui-btn ui-btn-primary" href={linkTo('/learn')}>{m.placement.goLearn} <Icon name="arrow-right" size={16} /></a>
 			<button type="button" class="link" onclick={undo}>{m.placement.undo}</button>
 		</div>
 	{:else if stage === 'unreliable'}
@@ -391,7 +392,7 @@
 		<p class="lead">{m.placement.unreliableText}</p>
 		<div class="actions">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={begin}>{m.placement.retry}</button>
-			<a class="link" href="/learn">{m.placement.fromStart}</a>
+			<a class="link" href={linkTo('/learn')}>{m.placement.fromStart}</a>
 		</div>
 	{/if}
 </div>

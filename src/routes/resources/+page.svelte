@@ -3,6 +3,7 @@
      src/lib/resources.ts. The server renders all of it, so it reads whole
      without JavaScript; only the price filter and the sort need it. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { RadioGroup } from 'bits-ui';
 	import Mixed from '#lib/Mixed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -126,7 +127,7 @@
 
 	<h2>{r.howTitle}</h2>
 	<p>{r.how}</p>
-	<p>{r.suggestLead} <a href="/report?kind=resource">{r.suggest}</a></p>
+	<p>{r.suggestLead} <a href={linkTo('/report?kind=resource')}>{r.suggest}</a></p>
 </TextPage>
 
 <style>

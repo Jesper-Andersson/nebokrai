@@ -4,6 +4,7 @@
      in a list, a toast or the footer, `md` in a search result, `lg` on the
      word's own page. With `href` it is a link to that page. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Stressed from './Stressed.svelte';
 
 	let {
@@ -21,7 +22,7 @@
 </script>
 
 {#if href}
-	<a class="headword {size}" lang="uk" {href} style:--letters={fit}><Stressed {text} /></a>
+	<a class="headword {size}" lang="uk" href={linkTo(href)} style:--letters={fit}><Stressed {text} /></a>
 {:else}
 	<svelte:element this={tag} class="headword {size}" lang="uk" style:--letters={fit}>
 		<Stressed {text} />

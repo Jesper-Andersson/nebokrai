@@ -20,7 +20,7 @@ import type { PointState } from './round.ts';
 
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
- * and who-whom), the verbs' own endings (endings.ts, past.ts), the adjectives (adjectives.ts), which of two verbs
+ * and who-whom), the verbs' own endings (endings.ts, past.ts, future.ts, commands.ts), the adjectives (adjectives.ts), which of two verbs
  * fits (choice.ts), or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
 export type LessonGroup = 'preposition' | 'endings' | 'adjectives' | 'choice' | 'government';
@@ -46,7 +46,10 @@ export const LESSONS: readonly Lesson[] = [
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),
-	{ id: 'aspect', group: 'choice', points: ['aspect-habit', 'aspect-process'] },
+	{ id: 'future-tense', group: 'endings', points: ['future-budu', 'future-done', 'future-done-yty', 'future-go'] },
+	{ id: 'commands', group: 'endings', points: ['command-ai', 'command-y', 'command-soft'] },
+	// After the future, which its last rule leans on
+	{ id: 'aspect', group: 'choice', points: ['aspect-habit', 'aspect-process', 'aspect-future'] },
 	{ id: 'motion', group: 'choice', points: ['motion-way', 'motion-foot', 'motion-ride', 'motion-four'] },
 	cases('for-about', ['dlia-gen', 'bez-gen', 'pro-acc', 'za-acc']),
 	cases('before-after', ['pislia-gen', 'pered-ins', 'cherez-acc']),

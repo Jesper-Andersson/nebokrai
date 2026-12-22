@@ -12,6 +12,7 @@ import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
+import { WORD_TOPIC_IDS, topicPath } from './word-topics.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import { ANSWERS_PATH, ANSWER_IDS, answerPath } from './in-ukrainian/list.ts';
 import type { Db } from './search/db.ts';
@@ -167,6 +168,8 @@ const PAGES = [
 	'/dialogues', ...DIALOGUE_IDS.map(dialoguePath),
 	// What an English word is in Ukrainian, the list and a page each
 	ANSWERS_PATH, ...ANSWER_IDS.map(answerPath),
+	// The words by topic, the list and a page each
+	'/topics', ...WORD_TOPIC_IDS.map(topicPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
 	// The browser extension's page, once a store has it

@@ -1,7 +1,8 @@
 <!-- /learn, as the user picked it in Figma on 2026-11-18 ("B" for a
      newcomer, "B4a merged" for the dashboard).
 
-     A newcomer, who has reviewed nothing and taken no placement test, is
+     A newcomer, who has reviewed nothing, practised no phrases or letters and
+     taken no placement test, is
      asked where they start from: three answers, each a whole row that leads
      where that learner should begin. The first two begin with the first
      phrases (/phrases, the owner's pick, 2026-12-21), to be heard and said
@@ -85,6 +86,9 @@
 	/** The groups of first phrases practised already, and those to practise again today. */
 	let phrases = $derived<Progress>(review.progress.phrases?.sets ?? {});
 	let phrasesDue = $derived(dueGroups(phrases, dayNumber(now)));
+	/** The next group of them, for one who has begun, and whether a round was finished today. */
+	let phrasesNext = $derived(nextGroup(phrases));
+	let phrasesToday = $derived(Object.values(phrases).some(({ day }) => day === dayNumber(now)));
 	/** The same for the everyday dialogues. */
 	let dialogues = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
 	let dialoguesDue = $derived(dialogueReturns.due(dialogues, dayNumber(now)));
@@ -158,7 +162,7 @@
 	// 2026-12-17 (owner's decision D4), or "I'm new" led back to this question.
 	let placed = $derived((review.progress.placement?.results.length ?? 0) > 0);
 	let started = $derived(!isNewcomer({
-		words: wordsBegun, rules: rulesBegun, placed, reviewDays: review.days, letterDays: review.letterDays
+		words: wordsBegun, rules: rulesBegun, placed, phrases: Object.keys(phrases).length > 0, reviewDays: review.days, letterDays: review.letterDays
 	}));
 
 	// --- The path ---
@@ -294,6 +298,7 @@
 					due={cardsToday.learning.length + cardsToday.due.length}
 					wordsToday={wordCards.filter((card) => dayNumber(card.added_at) === dayNumber(now)).length}
 					begun={wordsBegun}
+					phrases={phrasesNext} {phrasesToday}
 					onlearnnew={firstWords}
 				/>
 			</PathCard>
@@ -332,6 +337,10 @@
 					<button type="button" class="link" onclick={() => follow(true)}>{m.learn.plan.follow}</button>:
 					{m.learn.plan.about}
 				</p>
+			{/if}
+			<!-- The rest of the first phrases, for one who began them and is still at the first words -->
+			{#if early && phrasesNext && Object.keys(phrases).length && !phrasesDue.length}
+				{@render again(groupPath(phrasesNext), 'speaker', m.home.start.phrases, [m.phrases.next(m.phrases.group[phrasesNext])])}
 			{/if}
 			<div class="features-slot"><FeatureList {known} /></div>
 			<div class="vocab-slot"><VocabularyCard {now} {ready} today={cardsToday} onlearnnew={firstWords} /></div>

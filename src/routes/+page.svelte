@@ -335,14 +335,17 @@
 </p>
 
 {#if !query.trim()}
-	{#if data.wordOfDay}
-		<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>
-	{/if}
+	<!-- A first visit: no cookie of an update seen (settings.ts `seen`), as the
+	     server sent it, so it holds for the whole visit; and nobody signed in -->
+	<PickUp first={!data.settings.seen && !data.user} quiet={keyboard.open}>
+		{#snippet daily()}
+			{#if data.wordOfDay}
+				<div class="daily" class:with-keyboard={keyboard.open}><WordOfDay entry={data.wordOfDay} /></div>
+			{/if}
+		{/snippet}
+	</PickUp>
 	<!-- Not while the on-screen keyboard is open: it is there to type with -->
-	{#if !keyboard.open}
-		<PickUp />
-		{#if data.firstWords.length}<FirstWords words={data.firstWords} />{/if}
-	{/if}
+	{#if !keyboard.open && data.firstWords.length}<FirstWords words={data.firstWords} />{/if}
 {:else if slow}
 	<p class="note">{m.home.searching}</p>
 {:else if failed}

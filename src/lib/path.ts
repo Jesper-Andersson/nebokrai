@@ -17,6 +17,7 @@
 //
 // Pure: no Svelte, no storage, so `npm test` runs it (tests/path.test.ts).
 import { coverage, milestones, type CoverageTable } from './coverage.ts';
+import { readsLetters } from './learn/start.ts';
 import { lessonHref } from './practice/intros.ts';
 import { lessonRows, type LessonGroup } from './practice/lessons.ts';
 import { cardKey, type Point } from './practice/points.ts';
@@ -159,9 +160,6 @@ export const STAGE_NEEDS: Readonly<Record<StageId, readonly Need[]>> = {
 	]
 };
 
-/** A placement of at least this many words says the letters are read already. */
-export const LETTERS_BY_PLACEMENT = 500;
-
 const DECK_HREF = (deck: CommonDeckId) => `/review?deck=${deck}`;
 
 /** The words of a deck before `start`: had through the placement test, without cards. */
@@ -178,9 +176,8 @@ export function lessonDone(lesson: PathLesson): boolean {
 function criterion(need: Need, input: PathInput): Criterion | null {
 	switch (need.kind) {
 		case 'letters': {
-			const { known, total, skipped } = input.letters;
-			const placed = input.start - 1 >= LETTERS_BY_PLACEMENT;
-			const done = skipped || placed || known >= total;
+			const { known, total } = input.letters;
+			const done = readsLetters(input.letters, input.start);
 			return { kind: 'letters', key: 'letters', have: done ? total : known, need: total, done, href: '/alphabet' };
 		}
 		case 'deck':
@@ -304,6 +301,16 @@ export const atStart = (path: Path): boolean => {
 	const id = workingStage(path).id;
 	return id === 'letters' || id === 'first-words';
 };
+
+/**
+ * Whether it is grammar, and not words, that keeps the learner at a stage: its
+ * words are had and a lesson is the next thing to do. The placement test could
+ * say "1,000–2,000 words" and /learn then "First words", with no word of why.
+ */
+export function grammarHolds(stage: Stage): boolean {
+	const words = stage.criteria.filter((c) => c.kind === 'deck');
+	return words.length > 0 && words.every((c) => c.done) && stage.criteria.find((c) => !c.done)?.kind === 'lessons';
+}
 
 /** What the pages hold, as `learnerInput` needs it. */
 export interface LearnerState {

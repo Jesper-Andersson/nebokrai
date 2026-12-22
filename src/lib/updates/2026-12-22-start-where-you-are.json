@@ -1,0 +1,13 @@
+{
+	"time": "13:45",
+	"kind": "changed",
+	"title": {
+		"en": "Learn picks up from what you have done",
+		"uk": "Навчання враховує те, що ви вже зробили"
+	},
+	"body": {
+		"en": "First phrases, letters and the placement test now each lead to a next step, and Learn shows the test’s word estimate and the grammar rules due today.",
+		"uk": "Перші фрази, літери й тест на рівень тепер підказують наступний крок, а на сторінці «Навчання» видно оцінку словникового запасу за тестом і правила, які час повторити."
+	},
+	"href": "/learn"
+}

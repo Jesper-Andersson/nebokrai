@@ -1,13 +1,17 @@
 <!-- Today on /learn while the letters are being learnt, in place of the whole
      dashboard (the owner's pick, "1B", 2026-12-17): the next letters, then
-     five words or the cards due, in that order, and grammar named but left
-     for later. Once the first is done today, the second has the blue button.
+     five words or the cards due, then the next group of first phrases until
+     all have been practised, in that order, and grammar named but left for
+     later. What is done today passes the blue button on to the one after it.
+     The phrases joined on 2026-12-22: once the letters were begun nothing on
+     the page led on from the first group to the other four.
      Nothing is locked: each row leads somewhere at any time. Which learner
      sees it is showsToday in learn/start.ts. Stands inside PathCard, which
      gives the heading and "All stages". -->
 <script lang="ts">
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
+	import { groupPath, type GroupId } from '#lib/phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let {
@@ -18,6 +22,8 @@
 		due,
 		wordsToday,
 		begun,
+		phrases,
+		phrasesToday,
 		onlearnnew
 	}: {
 		/** Letters asked at least once, and known, out of the 33. */
@@ -32,6 +38,10 @@
 		wordsToday: number;
 		/** Any word has ever been begun. */
 		begun: boolean;
+		/** The next group of first phrases, null once all have been practised. */
+		phrases: GroupId | null;
+		/** A round of the phrases has been finished today. */
+		phrasesToday: boolean;
 		/** Before /review?start: makes sure there is a deck new words come from. */
 		onlearnnew: () => void;
 	} = $props();
@@ -41,7 +51,7 @@
 
 	/** New words in a sitting; /review?start=5 keeps to it. */
 	const FEW = 5;
-	// Twenty letters, or five words met and asked a few times each
+	// Twenty letters, five words met and asked a few times each, or a group of phrases heard and asked
 	const MINUTES = 3;
 
 	// Every letter met: from then on what counts is how many are known
@@ -80,6 +90,21 @@
 			</a>
 		{/if}
 	</li>
+	{#if phrases}
+		<li>
+			<div class="text">
+				<h3>3. {m.home.start.phrases}</h3>
+				<p>
+					<!-- The group is the next one: its name beside "Done today" read as that one done -->
+					{#if phrasesToday}<span class="done"><Icon name="check" size={14} /> {m.learn.today.done}</span>{:else}{m.phrases.group[phrases]} · {m.review.aboutMinutes(MINUTES)}{/if}
+				</p>
+			</div>
+			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && wordsDone && !phrasesToday }]} href={groupPath(phrases)}
+				aria-label="{phrasesToday ? m.learn.today.more : m.learn.today.go}: {m.phrases.group[phrases]}">
+				{phrasesToday ? m.learn.today.more : m.learn.today.go}
+			</a>
+		</li>
+	{/if}
 	<li class="later">
 		<div class="text">
 			<h3>{m.learn.grammar}</h3>

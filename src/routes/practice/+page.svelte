@@ -115,7 +115,11 @@
 	let over = $state(false);
 
 	// /practice?rule=<id> and ?lesson=<id>, where /learn's lessons lead: a
-	// round of that rule or that lesson starts at once. Not before the cards
+	// round of that rule or that lesson starts at once. ?start, where the rules
+	// due on /learn and the search page lead, is the round Start begins: every
+	// rule whose day has come, mixed. Mixing rules over several days beat one
+	// rule at a time for verb endings; within a single day it made no difference
+	// (https://sc-pan.github.io/pdf/PTLOR_2019W.pdf). Not before the cards
 	// are read: a round grades from them, and an empty map would make every
 	// rule new again. Once only: stopping must not start it over.
 	let linked = $derived.by(() => {
@@ -124,11 +128,12 @@
 		const lesson = LESSONS.find((each) => each.id === page.url.searchParams.get('lesson'));
 		return lesson ? lesson.points : null;
 	});
+	let mixed = $derived(page.url.searchParams.has('start'));
 	let begin = true;
 	$effect(() => {
-		if (!begin || !review.ready || !linked) return;
+		if (!begin || !review.ready || !(linked || mixed)) return;
 		begin = false;
-		round = { only: linked };
+		round = linked ? { only: linked } : {};
 	});
 
 	let startButton: HTMLButtonElement | undefined = $state();

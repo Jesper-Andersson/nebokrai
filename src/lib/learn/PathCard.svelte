@@ -19,7 +19,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { goText, openText, stepText } from '#lib/learn/path-text.ts';
-	import { STAGE_IDS, learnerInput, pathOf, reachedStages, workingStage, type PathInput, type TextRead } from '#lib/path.ts';
+	import { STAGE_IDS, grammarHolds, learnerInput, pathOf, reachedStages, workingStage, type PathInput, type TextRead } from '#lib/path.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -120,6 +120,7 @@
 		<div class="name">
 			<p class="stage">{m.path.stage[working.id]}</p>
 			<p class="muted">{ready ? barLabel : '–'}</p>
+			{#if ready && !allReached && grammarHolds(working)}<p class="holds">{m.path.grammarHolds}</p>{/if}
 		</div>
 		<div class="go">
 			{#if ready && step}
@@ -274,6 +275,12 @@
 		font-family: var(--font-heading);
 		font-size: var(--headword-md);
 		line-height: 1.15;
+	}
+
+	.name .holds {
+		margin-top: 0.4rem;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
 	}
 
 	.muted {

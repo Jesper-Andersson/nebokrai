@@ -348,6 +348,9 @@ const en = {
 		wordsKnown: (total: string) => `of ${total} words known`,
 		/** In place of a large 0 before the line above, for one who knows none yet */
 		noWordsKnown: (total: string) => `None of the ${total} words known yet`,
+		/** Under the placement test's estimate, which stands in place of the lines above: whose figure it is, and what the flashcards add. */
+		byTest: 'By your placement test',
+		knownByCards: (n: number) => (n ? `${n} known from flashcards` : 'none known from flashcards yet'),
 		learning: (n: number) => `${n} learning`,
 		/**
 		 * Under the words known: the share of everyday speech they make up
@@ -479,8 +482,9 @@ const en = {
 		pickUp: 'Pick up where you left off',
 		savedCount: (n: number) => (n === 1 ? '1 word' : `${n.toLocaleString('en-GB')} words`),
 		savedGo: 'Open',
-		/** For a newcomer in place of "Pick up where you left off": /learn's three ways in (PickUp.svelte) */
-		newHere: 'New here? Start with',
+		/** For a newcomer in place of "Pick up where you left off": that there is more here than a dictionary, and /learn's ways in (PickUp.svelte) */
+		newHere: 'Learn Ukrainian here, free',
+		newHereLead: 'Start wherever suits you. No account needed.',
 		start: {
 			phrases: 'First phrases',
 			phrasesText: 'Hello, thank you and more, to hear and say',
@@ -493,7 +497,9 @@ const en = {
 			wordsGo: 'Learn',
 			placement: 'Placement test',
 			placementText: 'Know some already? Find your level',
-			placementGo: 'Take it'
+			placementGo: 'Take it',
+			/** For one whose placement test found every common word known */
+			grammarText: 'The lessons you haven’t covered yet'
 		},
 		/** The list under them for everyone (FirstWords.svelte) */
 		firstWords: 'Words to start with',
@@ -1752,6 +1758,8 @@ const en = {
 		goLesson: (n: number, name: string) => `lesson ${n} · ${name}`,
 		goVerbLesson: (n: number, name: string) => `verb lesson ${n} · ${name}`,
 		keepGoing: 'Keep reviewing',
+		/** At a stage whose words are had, with a lesson as the next step (path.ts grammarHolds). */
+		grammarHolds: 'You have the words for this stage. Grammar is the next step.',
 		/** For a learner with no placement yet, and one with a result. */
 		takeTest: 'Take the placement test',
 		retakeTest: 'Take the placement test again',
@@ -2517,6 +2525,8 @@ const uk: Messages = {
 		grammar: 'Граматика',
 		wordsKnown: (total) => `з ${total} слів засвоєно`,
 		noWordsKnown: (total) => `Із ${total} слів ще жодного не засвоєно`,
+		byTest: 'За тестом на рівень',
+		knownByCards: (n) => (n ? `засвоєно з карток: ${n}` : 'з карток ще нічого не засвоєно'),
 		learning: (n) => `вивчається: ${n}`,
 		coverage: (percent) => `Ваші засвоєні слова охоплюють ~${percent}% повсякденної української`,
 		coverageLearning: (percent) => `+${percent}%, коли засвоїте слова, які вивчаєте`,
@@ -2623,7 +2633,8 @@ const uk: Messages = {
 		pickUp: 'Продовжити з того, на чому зупинилися',
 		savedCount: (n) => counted(n, 'слово', 'слова', 'слів'),
 		savedGo: 'Відкрити',
-		newHere: 'Уперше тут? Почніть із',
+		newHere: 'Вивчайте українську безкоштовно',
+		newHereLead: 'Почніть із того, що вам підходить. Реєструватися не потрібно.',
 		start: {
 			phrases: 'Перші фрази',
 			phrasesText: '«Привіт», «дякую» та інші: слухайте й повторюйте',
@@ -2636,7 +2647,8 @@ const uk: Messages = {
 			wordsGo: 'Вчити',
 			placement: 'Тест на рівень',
 			placementText: 'Уже трохи знаєте? Визначте свій рівень',
-			placementGo: 'Пройти'
+			placementGo: 'Пройти',
+			grammarText: 'Уроки, яких ви ще не проходили'
 		},
 		firstWords: 'Слова для початку',
 		firstWordsAll: (n) => `${n.toLocaleString('uk-UA')} найуживаніших`,
@@ -3723,6 +3735,7 @@ const uk: Messages = {
 		goLesson: (n, name) => `урок ${n} · ${name}`,
 		goVerbLesson: (n, name) => `урок про дієслова ${n} · ${name}`,
 		keepGoing: 'Повторювати далі',
+		grammarHolds: 'Слів для цього етапу вам уже вистачає. Наступний крок: граматика.',
 		takeTest: 'Пройти тест на рівень',
 		retakeTest: 'Пройти тест на рівень ще раз',
 		newcomerAsk: 'Уже трохи знаєте українську?',

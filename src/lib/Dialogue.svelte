@@ -13,9 +13,9 @@
      with the first phrases, a practised one comes back on later days
      (returns.ts), and on such a day its practice is offered above the text.
 
-     No line has a recording. Where the browser is known to have voices and
-     none is Ukrainian, the play buttons are left out and the page says why:
-     another language's voice reads Ukrainian as noise, or stays silent. -->
+     Each line has a sound file made with a computer voice (spoken.ts). They
+     were left to the browser's own voice until 2026-12-22, and a browser
+     without a Ukrainian one, as on many Windows computers, had no buttons. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -37,7 +37,8 @@
 	import { withSets } from '#lib/review/progress.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, speak } from '#lib/speak.ts';
+	import { play } from '#lib/speak.ts';
+	import { SPOKEN } from '#lib/spoken.ts';
 
 	let { id }: { id: DialogueId } = $props();
 
@@ -56,22 +57,11 @@
 	let left = $derived(dialogueReturns.daysLeft(progress, id, today));
 	let following = $derived(nextDialogue(id));
 
-	/** The browser has voices, and none of them reads Ukrainian. */
-	let mute = $state(false);
-
 	onMount(() => {
 		today = dayNumber(Date.now());
 		// The account may know dialogues practised on another device
 		void review.load();
-		// Chrome's list of voices is empty at first and is filled in a moment later
-		const look = () => (mute = lacksUkrainian());
-		look();
-		const voices = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
-		voices?.addEventListener?.('voiceschanged', look);
-		return () => {
-			voices?.removeEventListener?.('voiceschanged', look);
-			hush();
-		};
+		return hush;
 	});
 
 	// --- Hearing it ---
@@ -99,7 +89,7 @@
 		const unduck = radio.duck();
 		sounding = i;
 		let guard: ReturnType<typeof setTimeout> | undefined;
-		const stop = speak(plain(lines[i].text), () => {
+		const stop = play(plain(lines[i].text), SPOKEN[lines[i].text], () => {
 			unduck();
 			clearTimeout(guard);
 			if (sounding === i) sounding = null;
@@ -167,21 +157,19 @@
 <PageMeta title="{m.dialogues.name[id]} · {m.meta.title.dialogues} · {m.meta.site}" description="{m.dialogues.scene[id]} {m.dialogues.lead}" />
 
 {#snippet listen(i: number, label: string)}
-	{#if !mute}
-		<button
-			type="button"
-			class={['ui-icon-btn', { sounding: sounding === i }]}
-			aria-label={m.word.playVoice}
-			aria-describedby={label}
-			onclick={() => hear(i)}
-		>
-			<Icon name="speaker" size={18} />
-		</button>
-	{/if}
+	<button
+		type="button"
+		class={['ui-icon-btn', { sounding: sounding === i }]}
+		aria-label={m.word.playVoice}
+		aria-describedby={label}
+		onclick={() => hear(i)}
+	>
+		<Icon name="speaker" size={18} />
+	</button>
 {/snippet}
 
 {#snippet line(i: number, label: string)}
-	<div class={['line', { mine: lines[i].mine, mute }]}>
+	<div class={['line', { mine: lines[i].mine }]}>
 		{@render listen(i, label)}
 		<div class="said">
 			<span class="who">{who(lines[i].mine)}</span>
@@ -214,17 +202,15 @@
 		</ol>
 
 		<div class="buttons">
-			{#if !mute}
-				<button type="button" class="ui-btn" onclick={() => (running ? hush() : playAll())}>
-					<Icon name={running ? 'stop' : 'play'} size={16} />
-					{running ? m.dialogues.stopAll : m.dialogues.playAll}
-				</button>
-			{/if}
+			<button type="button" class="ui-btn" onclick={() => (running ? hush() : playAll())}>
+				<Icon name={running ? 'stop' : 'play'} size={16} />
+				{running ? m.dialogues.stopAll : m.dialogues.playAll}
+			</button>
 			<button type="button" class={['ui-btn', { 'ui-btn-primary': !isDue }]} onclick={practise} {@attach takeBack}>
 				{m.dialogues.practise}
 			</button>
 		</div>
-		<p class="note">{mute ? m.dialogues.noVoice : m.dialogues.voice}</p>
+		<p class="note">{m.dialogues.voice}</p>
 
 		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
 		<p class="note">{m.dialogues.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
@@ -343,11 +329,6 @@
 		margin-inline: 2rem 0;
 		border-color: transparent;
 		background: var(--accent-soft);
-	}
-
-	.line.mute {
-		grid-template-columns: minmax(0, 1fr);
-		padding-inline-start: 0.9rem;
 	}
 
 	.said {

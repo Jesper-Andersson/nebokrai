@@ -1118,7 +1118,9 @@ const en = {
 		playAll: 'Play all',
 		stopAll: 'Stop',
 		practise: (n: number) => `Practise these ${n}`,
-		/** Under the list, when a phrase of the group has no recording. */
+		/** Under the list, when some of the group's phrases are read by a computer voice (spoken.ts). */
+		made: 'Phrases without a recording are read by a computer voice.',
+		/** The same, when a phrase has no sound file of any kind. */
 		voice: 'Phrases without a recording are read by your browser’s Ukrainian voice, if it has one.',
 		noVoice: 'Your browser has no Ukrainian voice, so phrases without a recording cannot be played here.',
 		groups: 'All the phrases',
@@ -1182,8 +1184,7 @@ const en = {
 		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
-		voice: 'The lines are read by your browser’s Ukrainian voice, if it has one.',
-		noVoice: 'Your browser has no Ukrainian voice, so the lines cannot be played here.',
+		voice: 'The lines are read by a computer voice.',
 		practise: 'Practise your part',
 		practised: 'practised',
 		all: 'All the dialogues',
@@ -3350,6 +3351,7 @@ const uk: Messages = {
 		playAll: 'Прослухати всі',
 		stopAll: 'Зупинити',
 		practise: (n) => `Тренувати ${counted(n, 'фразу', 'фрази', 'фраз')}`,
+		made: 'Фрази без запису читає комп’ютерний голос.',
 		voice: 'Фрази без запису читає український голос вашого браузера, якщо він є.',
 		noVoice: 'У вашому браузері немає українського голосу, тому фрази без запису прослухати тут не можна.',
 		groups: 'Усі фрази',
@@ -3403,8 +3405,7 @@ const uk: Messages = {
 		report: 'Повідомити про помилку',
 		playAll: 'Прослухати діалог',
 		stopAll: 'Зупинити',
-		voice: 'Репліки читає український голос вашого браузера, якщо він є.',
-		noVoice: 'У вашому браузері немає українського голосу, тому прослухати репліки тут не можна.',
+		voice: 'Репліки читає комп’ютерний голос.',
 		practise: 'Тренувати свою роль',
 		practised: 'потреновано',
 		all: 'Усі діалоги',

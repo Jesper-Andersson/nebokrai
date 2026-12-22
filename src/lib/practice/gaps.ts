@@ -19,6 +19,7 @@ import { agreementRule, isAgreementPoint } from './agreement-rules.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
 import { POINTS, type PointCase } from './points.ts';
+import { seeded } from './homework.ts';
 import type { Gap, Random } from './round.ts';
 import { ROLES_POINT, drawRoles, isRolesPoint, rolesCount, rolesGap, type RolesDraw } from './roles.ts';
 import { EASY_MARK } from './tips.ts';
@@ -526,6 +527,22 @@ export async function drawRound(db: Db, points: readonly string[], random: Rando
 		if (gap) out.push(gap);
 	}
 	return out;
+}
+
+/**
+ * The sentences of a homework's set: drawRound's, but the same for whoever
+ * asks for the same points and the same set. Each rule is drawn by itself and
+ * in turn, from numbers of its own: rules drawn side by side take theirs in
+ * whatever order the database answers.
+ */
+export async function drawSet(db: Db, points: readonly string[], set: string): Promise<Gap[]> {
+	const asked = points.slice(0, MAX_GAPS);
+	const drawn = new Map<string, Gap[]>();
+	for (const point of new Set(asked)) {
+		const times = asked.filter((each) => each === point);
+		drawn.set(point, await drawRound(db, times, seeded(`${set} ${point}`)));
+	}
+	return asked.map((point) => drawn.get(point)!.shift()).filter((gap): gap is Gap => gap !== undefined);
 }
 
 /** Not for the first sentences of a rule: Він винен у вбивстві (he is guilty of murder). */

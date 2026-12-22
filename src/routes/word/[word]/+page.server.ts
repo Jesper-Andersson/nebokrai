@@ -1,7 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
 import { TURNSTILE_SECRET, TURNSTILE_SITE_KEY as OTHER_SITE_KEY } from '$app/env/private';
-import { COMMON_PER_PAGE, COMMON_WORDS, commonPath, commonWords } from '#lib/browse.ts';
+import { COMMON_PER_PAGE, COMMON_WORDS, commonPath } from '#lib/browse.ts';
 import { cachedJson } from '#lib/server/cache.ts';
+import { commonList } from '#lib/server/common-list.ts';
 import { getDatabases, type Databases } from '#lib/server/db.ts';
 import { TURNSTILE_SITE_KEY } from '#lib/report.ts';
 import { MAX_WORD_LENGTH } from '#lib/saved.ts';
@@ -76,7 +77,7 @@ async function commonPageOf(entries: WordEntry[], origin: string): Promise<strin
 	// The list ends within the first 1,500 entries (commonSpellings in browse.ts)
 	if (!entries.some((entry) => entry.freq_rank !== null && entry.freq_rank <= COMMON_WORDS * 1.5)) return null;
 	try {
-		const list = await cachedJson(`${origin}/cache/common-words`, async () => commonWords((await getDatabases()).db));
+		const list = await commonList(origin);
 		const at = list.findIndex((common) => entries.some((entry) => entry.word === common.word));
 		return at < 0 ? null : commonPath(Math.floor(at / COMMON_PER_PAGE) + 1);
 	} catch (err) {
@@ -92,7 +93,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	if (asked.length > MAX_WORD_LENGTH) error(404, 'No dictionary entry at this address.');
 	// Not /cache/word/: that held a bare list of entries before VESUM words had pages.
 	const pageFor = (find: (dbs: Databases) => Promise<WordPage>) =>
-		cachedJson(`${url.origin}/cache/word-page/${encodeURIComponent(asked)}`, async () =>
+		cachedJson(`${url.origin}/cache/word-page/${encodeURIComponent(asked)}`, __ANSWER_CODE__, async () =>
 			find(await getDatabases()));
 	const found = (page: WordPage) => page.entries.length > 0 || page.vesum.length > 0;
 

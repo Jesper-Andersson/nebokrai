@@ -7,5 +7,5 @@ import type { PageServerLoad } from './$types';
 // each page of words is one step from here.
 export const load: PageServerLoad = async ({ url }) => ({
 	// Every spelling in the dictionary is read to make this: kept whole, so that is once an hour at most
-	letters: await cachedJson(`${url.origin}/cache/words`, async () => letterIndex((await getDatabases()).db))
+	letters: await cachedJson(`${url.origin}/cache/words`, __ANSWER_CODE__, async () => letterIndex((await getDatabases()).db))
 });

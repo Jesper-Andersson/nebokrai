@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 	// No dictionary word is this long (the longest has 60 letters): no need to ask the database.
 	if (word.length > MAX_WORD_LENGTH) return notFound();
 
-	return cached(`${url.origin}/api/word/${encodeURIComponent(word)}`, async () => {
+	return cached(`${url.origin}/api/word/${encodeURIComponent(word)}`, __ANSWER_CODE__, async () => {
 		const { db } = await getDatabases();
 		const entries = await wordDetails(db, word);
 		return entries.length ? Response.json({ word, entries }) : notFound();

@@ -1,7 +1,4 @@
-import { pointCounts } from '#lib/practice/gaps.ts';
-import { cachedJson } from '#lib/server/cache.ts';
-import { getDatabases } from '#lib/server/db.ts';
-import { countTexts } from '#lib/texts.ts';
+import { sentenceCounts, storyCount } from '#lib/server/counts.ts';
 import type { PageServerLoad } from './$types';
 
 // Which grammar points have sentences, for the path the result shows: a rule
@@ -10,8 +7,8 @@ import type { PageServerLoad } from './$types';
 // under the same names in the cache, as /learn and /practice read.
 export const load: PageServerLoad = async ({ url }) => {
 	const [sentences, stories] = await Promise.all([
-		cachedJson(`${url.origin}/cache/practice`, async () => pointCounts((await getDatabases()).db)),
-		cachedJson(`${url.origin}/cache/read-count`, async () => countTexts((await getDatabases()).db))
+		sentenceCounts(url.origin),
+		storyCount(url.origin)
 	]);
 	return { sentences, stories };
 };

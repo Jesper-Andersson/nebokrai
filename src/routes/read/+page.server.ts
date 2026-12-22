@@ -11,7 +11,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ url }) => {
 	let texts: TextSummary[] = [];
 	try {
-		texts = await cachedJson(`${url.origin}/cache/read`, async () => listTexts((await getDatabases()).db));
+		texts = await cachedJson(`${url.origin}/cache/read`, __ANSWER_CODE__, async () => listTexts((await getDatabases()).db));
 	} catch {
 		texts = [];
 	}

@@ -7,7 +7,7 @@ import { listTexts } from '#lib/texts.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url }) =>
-	cached(`${url.origin}/api/texts`, async () => {
+	cached(`${url.origin}/api/texts`, __ANSWER_CODE__, async () => {
 		const { db } = await getDatabases();
 		return Response.json({ texts: await listTexts(db) });
 	});

@@ -17,7 +17,7 @@ async function dayWord(origin: string): Promise<WordOfDay | null> {
 	const day = today();
 	if (kept?.day !== day) {
 		try {
-			const entry = await cachedJson(`${origin}/cache/day-word/${day}`, async () =>
+			const entry = await cachedJson(`${origin}/cache/day-word/${day}`, __ANSWER_CODE__, async () =>
 				wordOfDay((await getDatabases()).db, day));
 			kept = { day, entry };
 		} catch {
@@ -41,7 +41,7 @@ const FIRST_WORDS = 8;
  */
 async function firstWords(origin: string): Promise<CommonWord[]> {
 	try {
-		return await cachedJson(`${origin}/cache/first-words`, async () => {
+		return await cachedJson(`${origin}/cache/first-words`, __ANSWER_CODE__, async () => {
 			return (await sayingWords((await getDatabases()).db, FIRST_TO_SAY)).slice(0, FIRST_WORDS);
 		});
 	} catch {

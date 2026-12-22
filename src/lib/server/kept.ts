@@ -23,15 +23,15 @@ export interface EdgeCache {
 export const FRESH = 60 * 60;
 export const KEPT = 24 * 60 * 60;
 
-/** When the answer was made (ms), by which build of the site, and the cache-control it goes out with. */
+/** When the answer was made (ms), by what code and dictionary, and the cache-control it goes out with. */
 const MADE = 'x-kept-made';
-const BUILD = 'x-kept-build';
+const CODE = 'x-kept-code';
 const CONTROL = 'x-kept-control';
 
 export interface Keeper {
 	cache: EdgeCache;
-	/** Which build of the site is running. */
-	build: string;
+	/** Stands for the code and the dictionary that make the answer (scripts/answer-code.ts). */
+	code: string;
 	/** Let work go on after the answer has gone out. */
 	later: (work: Promise<unknown>) => void;
 	now: () => number;
@@ -43,7 +43,7 @@ const renewing = new Set<string>();
 
 /** The answer under `key`, or `produce`'s, kept for next time if it is a 200. */
 export async function kept(
-	{ cache, build, later, now }: Keeper,
+	{ cache, code, later, now }: Keeper,
 	key: string,
 	produce: () => Promise<Response>,
 	cacheControl: string
@@ -55,7 +55,7 @@ export async function kept(
 		const copy = new Response(response.clone().body, response);
 		copy.headers.set('cache-control', `public, max-age=${KEPT}`);
 		copy.headers.set(MADE, String(now()));
-		copy.headers.set(BUILD, build);
+		copy.headers.set(CODE, code);
 		copy.headers.set(CONTROL, cacheControl);
 		// Stored after the answer has gone out, so the visitor does not wait for it.
 		later(cache.put(key, copy).catch(() => {}));
@@ -67,25 +67,24 @@ export async function kept(
 	try {
 		hit = await cache.match(key);
 	} catch {}
-	if (!hit) return make();
+	// An answer made by other code, or from another dictionary, is not used,
+	// however new: it may not hold what the page now expects to find in it.
+	if (!hit || hit.headers.get(CODE) !== code) return make();
 
 	const age = (now() - Number(hit.headers.get(MADE))) / 1000;
-	if (!(age < FRESH)) {
-		// An old answer from another build is not used. A release may have
-		// switched the dictionary, or changed what the page expects to find in
-		// the answer: neither may show for longer than the hour it always could.
-		if (!(age < KEPT) || hit.headers.get(BUILD) !== build) return make();
-		if (!renewing.has(key)) {
-			renewing.add(key);
-			// When it fails the old answer stays, and the next visitor tries again.
-			later(make().catch(() => {}).finally(() => renewing.delete(key)));
-		}
+	// Dictionary corrections reach the live database without a release. None
+	// may stay unseen for longer than a day, so no answer is used after one.
+	if (!(age < KEPT)) return make();
+	if (age >= FRESH && !renewing.has(key)) {
+		renewing.add(key);
+		// When it fails the old answer stays, and the next visitor tries again.
+		later(make().catch(() => {}).finally(() => renewing.delete(key)));
 	}
 
 	// Copied, because the headers of a response from the cache cannot be
 	// changed, and hooks.server.ts adds headers to every answer.
 	const answer = new Response(hit.body, hit);
 	answer.headers.set('cache-control', hit.headers.get(CONTROL) ?? cacheControl);
-	for (const name of [MADE, BUILD, CONTROL]) answer.headers.delete(name);
+	for (const name of [MADE, CODE, CONTROL]) answer.headers.delete(name);
 	return answer;
 }

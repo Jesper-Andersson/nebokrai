@@ -1,6 +1,8 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
+	/** A hash of the code and the dictionary behind the answers a file makes: scripts/answer-code.ts writes it there. */
+	const __ANSWER_CODE__: string;
 	interface Window {
 		/** Set by hooks.client.ts: the site's own script has been fetched. */
 		pageRuns?: boolean;

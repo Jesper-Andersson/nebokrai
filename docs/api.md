@@ -955,7 +955,8 @@ The dictionary endpoints (`/api/search`, `/api/word/…`, `/api/gloss`,
 `/api/texts` and `/api/texts/…`) answer
 the same thing to every visitor, so a `200` is sent with
 `Cache-Control: public, max-age=300, s-maxage=3600` and kept in Cloudflare's
-cache for an hour (`src/lib/server/cache.ts`). Parameters other than the ones
+cache (`src/lib/server/cache.ts`): after an hour it is renewed the next time
+someone asks, and after a day it is not used. Parameters other than the ones
 each endpoint lists are ignored and do not make a separate cache entry.
 
 `/api/radio/now/…` is kept the same way but for 15 seconds

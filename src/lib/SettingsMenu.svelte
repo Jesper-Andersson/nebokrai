@@ -26,6 +26,7 @@
 		type Lang,
 		type Theme
 	} from '#lib/settings.ts';
+	import { OFFLINE_REVIEW } from './review/offline.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
 	const settings = useSettings();
@@ -56,6 +57,10 @@
 	// Both from the root layout's load (src/routes/+layout.server.ts)
 	let user = $derived(page.data.user as User | null);
 	let providers = $derived((page.data.providers ?? []) as Provider[]);
+
+	// The flashcards kept for use without a connection cannot say who is
+	// signed in: a Log in button there would be shown to someone who is.
+	let offline = $derived(page.route.id === OFFLINE_REVIEW);
 
 	// A touch screen: the open menu holds the page still (see the menu below)
 	const coarse = new MediaQuery('(pointer: coarse)');
@@ -88,7 +93,7 @@
 							<button type="submit" class="ui-btn">{m.account.signOut}</button>
 						</form>
 					</section>
-				{:else if providers.length}
+				{:else if providers.length && !offline}
 					<section class="account-row">
 						<p class="account-hint">{m.account.signInHint}</p>
 						<LoginButton primary />

@@ -3,18 +3,24 @@
 // connection. SvelteKit builds this file to /service-worker.js and registers
 // it on every page.
 //
-// It does one thing: a page that cannot be reached is answered with
-// static/offline.html, kept from the day the worker was installed.
+// It does two things: a page that cannot be reached is answered with
+// static/offline.html, kept from the day the worker was installed, and the
+// flashcards are answered with a page of their own, /review/offline, for
+// someone who has used them (src/lib/review/kept.ts keeps their words).
 //
 // It keeps nothing else, on purpose:
 //
 // - Not pages or API answers. A page differs by cookie (theme, language, who
 //   is signed in), which is also why src/lib/server/cache.ts keeps pages out
 //   of Cloudflare's cache: a kept copy would show one visitor's settings, or
-//   their saved words, to whoever opens the app next.
-// - Not the build's scripts, styles and fonts. They are served with
-//   "immutable, max-age=31536000" (_headers), so the browser's own cache
-//   already keeps them for a year; a second copy here would save nothing.
+//   their saved words, to whoever opens the app next. /review/offline is asked
+//   for without cookies, so the copy kept is nobody's: it reads the settings
+//   and the cards from the browser once it is open.
+// - Not the build's scripts, styles and fonts, but for those of that page.
+//   They are served with "immutable, max-age=31536000" (_headers), so the
+//   browser's own cache already keeps them for a year; a second copy here
+//   would save nothing. That page's are kept because it is one nobody has
+//   opened with a connection, so the browser may not have them.
 //
 // Requests to other sites (a radio station's stream, a recording on Wikimedia
 // Commons) are not touched at all.
@@ -22,6 +28,8 @@
 // This folder has a tsconfig.json of its own: a service worker has no window
 // or document, and its types (WebWorker) cannot be mixed with the pages'.
 // `npm run check` checks it after the rest.
+import { version } from '$app/env';
+import { KEEP_PAGE, KEPT_CACHE, OFFLINE_REVIEW } from '../lib/review/offline.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -32,6 +40,14 @@ const OFFLINE = '/offline.html';
  * is a new worker to the browser, and each new worker fetches the page again.
  */
 const SHELL = 'shell';
+/** Where the flashcards' page and its scripts and styles are kept. */
+const REVIEW_PAGE = 'flashcards-page';
+/** The header that says which build the kept page is from. */
+const BUILD = 'x-kept-build';
+/** Of the page's headers, those that go with the copy: its policy names the nonce of its own script. */
+const HEADERS = ['content-type', 'content-security-policy', 'referrer-policy', 'x-content-type-options'];
+/** The build's files, named by their content: the same address is always the same file. */
+const BUILT = '/_app/immutable/';
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -55,24 +71,92 @@ sw.addEventListener('install', (event) => {
 });
 
 sw.addEventListener('activate', (event) => {
-	// Whatever an earlier version of this file kept under another name
+	// Whatever an earlier version of this file kept under another name. The
+	// flashcards' page stays, from the last build with that build's own files,
+	// until the flashcards are next opened with a connection.
+	const ours = [SHELL, REVIEW_PAGE, KEPT_CACHE];
 	event.waitUntil(
-		caches.keys().then((names) => Promise.all(names.filter((name) => name !== SHELL).map((name) => caches.delete(name))))
+		caches.keys().then((names) => Promise.all(names.filter((name) => !ours.includes(name)).map((name) => caches.delete(name))))
 	);
 });
 
+/** Keep the flashcards' page with every script and style it names, unless this build's is kept already. */
+async function keepReviewPage(): Promise<void> {
+	const cache = await caches.open(REVIEW_PAGE);
+	const had = await cache.match(OFFLINE_REVIEW);
+	if (had?.headers.get(BUILD) === version) return;
+	// `omit`: without cookies it is the page of someone signed out with no settings, and holds nothing of this visitor
+	const response = await fetch(OFFLINE_REVIEW, { credentials: 'omit', cache: 'reload' });
+	if (!response.ok || response.redirected) return;
+	const html = await response.text();
+	// Named in the page or, for the ones to load early, in its Link header
+	const named = `${response.headers.get('link') ?? ''} ${html}`.matchAll(/[^"'<>\s(]*\/_app\/immutable\/[^"'<>\s)]+/g);
+	const files = new Set([...named].map(([address]) => new URL(address, response.url).href));
+	await Promise.all([...files].map(async (address) => {
+		if (await cache.match(address)) return;
+		const file = await fetch(address);
+		if (!file.ok) throw new Error(`${address} answered ${file.status}`);
+		await cache.put(address, file);
+	}));
+	// The page goes in last: a copy of it is a copy with all it needs
+	const headers = new Headers({ [BUILD]: version });
+	for (const name of HEADERS) {
+		const value = response.headers.get(name);
+		if (value) headers.set(name, value);
+	}
+	await cache.put(OFFLINE_REVIEW, new Response(html, { headers }));
+	// The last build's files, which nothing kept names any more
+	for (const request of await cache.keys()) {
+		if (new URL(request.url).pathname !== OFFLINE_REVIEW && !files.has(request.url)) await cache.delete(request);
+	}
+}
+
+sw.addEventListener('message', (event) => {
+	// Not kept, the page is asked for again at the next visit to the flashcards
+	if (event.data === KEEP_PAGE) event.waitUntil(keepReviewPage().catch(() => {}));
+});
+
+/** What a page that cannot be reached is answered with. */
+async function withoutConnection(url: URL): Promise<Response> {
+	const review = await caches.match(OFFLINE_REVIEW, { cacheName: REVIEW_PAGE, ignoreVary: true });
+	if (review && url.pathname === OFFLINE_REVIEW) return review;
+	// Its own address, so that the page knows what it is, reloaded too
+	if (review && url.pathname === '/review') return Response.redirect(OFFLINE_REVIEW + url.search, 302);
+	// (`ignoreVary`: the kept page is the answer whatever headers this request carries.)
+	const page = await caches.match(OFFLINE, { ignoreVary: true });
+	if (!page) return Response.error();
+	if (!review) return page;
+	// The way to the flashcards, which offline.html hides from those who have none kept
+	return new Response((await page.text()).replace('id="flashcards" hidden', 'id="flashcards"'), { headers: page.headers });
+}
+
 sw.addEventListener('fetch', (event) => {
 	const { request } = event;
-	// Only a visitor going to a page of this site. Everything else (scripts,
-	// the API, files in static/, other sites) goes to the network as if this
+	if (request.method !== 'GET') return;
+	const url = new URL(request.url);
+	if (url.origin !== sw.location.origin) return;
+
+	// A script or style of the build: from the network or the browser's own
+	// cache as ever, and only when neither has it from the flashcards' page.
+	// An answer of "not found" counts too: a connection that comes back between
+	// the kept page and its scripts may meet a newer build without them.
+	if (url.pathname.startsWith(BUILT)) {
+		event.respondWith(
+			(async () => {
+				const answer = await fetch(request).catch(() => null);
+				if (answer?.ok) return answer;
+				return (await caches.match(request.url, { cacheName: REVIEW_PAGE, ignoreVary: true })) ?? answer ?? Response.error();
+			})()
+		);
+		return;
+	}
+
+	// Otherwise only a visitor going to a page of this site. Everything else
+	// (the API, files in static/, other sites) goes to the network as if this
 	// file were not here.
-	if (request.mode !== 'navigate' || request.method !== 'GET') return;
-	if (new URL(request.url).origin !== sw.location.origin) return;
+	if (request.mode !== 'navigate') return;
 
 	// Any failure to reach the server at all: no connection, or none that
 	// answers. An error page from the server is an answer, and is shown.
-	// (`ignoreVary`: the kept page is the answer whatever headers this request carries.)
-	event.respondWith(
-		fetch(request).catch(async () => (await caches.match(OFFLINE, { ignoreVary: true })) ?? Response.error())
-	);
+	event.respondWith(fetch(request).catch(() => withoutConnection(url)));
 });

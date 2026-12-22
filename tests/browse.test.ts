@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import {
 	ALPHABET, COMMON_WORDS, OTHER, WORDS_PER_PAGE,
-	commonKin, commonPath, commonWords, guideWords, kinByLook, letterOf, letterPath, listGloss, sayingWords, sortWords, wordsUnder
+	commonKin, commonPath, commonWords, guideWords, kinByLook, letterIndex, letterOf, letterPath, listGloss, sayingWords, sortWords, wordsUnder
 } from '../src/lib/browse.ts';
 import { openLocal } from './local-db.ts';
 
@@ -90,6 +90,17 @@ test('every word in the dictionary is under exactly one letter', { skip }, async
 	// letters Ukrainian does not use (ы, э) would fail here: see wordsUnder.
 	assert.equal(listed, seen.size);
 	assert.equal(seen.size, all);
+
+	// The index is made from one query, and says of each letter what the letter's own page does
+	const asked = db.rowsReturned;
+	const index = await letterIndex(db);
+	assert.equal(db.rowsReturned - asked, all);
+	assert.deepEqual(index.map((entry) => entry.letter), [...ALPHABET, OTHER]);
+	for (const { letter, count, pages } of index) {
+		const words = await wordsUnder(db, letter);
+		assert.equal(count, words.length, letter);
+		assert.deepEqual(pages, guideWords(words), letter);
+	}
 
 	const p = await wordsUnder(db, 'п');
 	assert.ok(p.indexOf('пиво') < p.indexOf('піна') && p.indexOf('піна') < p.indexOf('пюре'));

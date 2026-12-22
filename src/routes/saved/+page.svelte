@@ -35,6 +35,7 @@
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
 	import { plan } from '#lib/review/cards.ts';
+	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { PROGRESS, finds, progressOf, type Progress } from '#lib/saved-view.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -48,6 +49,11 @@
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
 	let uk = $derived(settings.lang === 'uk');
+	let atRisk = $state(false);
+	onMount(() => {
+		atRisk = !!page.data.providers?.length && mayForget(thisBrowser());
+	});
+	let warn = $derived(atRisk && saved.items.length >= WORTH_KEEPING);
 	// The sign-in callback sends the visitor to /saved with ?login=failed.
 	let loginFailed = $derived(page.url.searchParams.get('login') === 'failed');
 
@@ -737,7 +743,8 @@
 	<section class="account">
 		{#if !saved.signedIn}
 			<p>
-				{uk
+				<!-- In a browser that deletes them after a week away, that is said and not that they stay (review/forget.ts) -->
+				{warn ? m.account.forget.text : uk
 					? 'Ваші слова зберігаються в цьому браузері на цьому пристрої й залишаються після його закриття. Якщо очистити дані браузера, вони зникнуть, а на інших ваших пристроях їх не буде.'
 					: 'Your saved words are kept in this browser, on this device, and stay when you close it. Clearing the browser’s data removes them, and your other devices will not have them.'}
 			</p>

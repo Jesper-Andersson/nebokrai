@@ -82,17 +82,21 @@ const PAGES = [
 const xml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /**
- * sitemap.xml: every page's address, one per word page, most common words
- * first. Several words can share a page (а, А and -а are all /word/a); each
- * page is listed once. About 44,400 addresses since the words from translation
- * tables came in (November 2026), under the limit of 50,000 for one sitemap
- * file; the next large addition needs a sitemap index.
+ * Addresses in one part of the sitemap. A file may hold 50,000, and the whole
+ * list came to about 48,490 in December 2026, so one more large load of words
+ * would have broken it. Half of that leaves each part room and is quicker to make.
+ */
+export const SITEMAP_PART = 25_000;
+
+/**
+ * Every page's path, one per word page, most common words first. Several
+ * words can share a page (а, А and -а are all /word/a); each page is listed once.
  *
  * Before the words come the pages that list them (browse.ts): the ten of the
  * common words, and each letter's, as many as its words fill. A letter is a
  * Cyrillic address, written here the way a browser sends it (%D0%BF for п).
  */
-export async function sitemap(db: Db, origin: string): Promise<string> {
+async function sitemapPaths(db: Db): Promise<string[]> {
 	const rows = await db.all<{ word: string }>(
 		'SELECT word FROM entries GROUP BY word ORDER BY min(coalesce(freq_rank, 1e9)), word');
 	const paths = new Set(PAGES);
@@ -113,12 +117,23 @@ export async function sitemap(db: Db, origin: string): Promise<string> {
 		// no stories' tables in this database yet
 	}
 	for (const { word } of rows) paths.add(wordPath(word));
-	const urls = [...paths].map((path) => `<url><loc>${xml(origin + path)}</loc></url>`);
-	return [
-		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-		...urls,
-		'</urlset>',
-		''
-	].join('\n');
+	return [...paths];
+}
+
+const HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
+const NAMESPACE = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+
+/** sitemap.xml: the list of the sitemap's parts, /sitemap/1.xml and on. */
+export async function sitemapIndex(db: Db, origin: string): Promise<string> {
+	const parts = Math.ceil((await sitemapPaths(db)).length / SITEMAP_PART);
+	const maps = Array.from({ length: parts }, (_, i) => `<sitemap><loc>${xml(`${origin}/sitemap/${i + 1}.xml`)}</loc></sitemap>`);
+	return [HEAD, `<sitemapindex ${NAMESPACE}>`, ...maps, '</sitemapindex>', ''].join('\n');
+}
+
+/** One part of the sitemap, counted from 1, or null when there is no such part. */
+export async function sitemapPart(db: Db, origin: string, part: number): Promise<string | null> {
+	const paths = (await sitemapPaths(db)).slice((part - 1) * SITEMAP_PART, part * SITEMAP_PART);
+	if (!paths.length) return null;
+	const urls = paths.map((path) => `<url><loc>${xml(origin + path)}</loc></url>`);
+	return [HEAD, `<urlset ${NAMESPACE}>`, ...urls, '</urlset>', ''].join('\n');
 }

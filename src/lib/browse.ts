@@ -78,6 +78,21 @@ export async function wordsUnder(db: Db, letter: string): Promise<string[]> {
 	return sortWords(rows.map((row) => row.word).filter((word) => letterOf(word) === filed));
 }
 
+/**
+ * How many words stand under each letter and the guide words of their pages:
+ * what /words shows. All the spellings are read in one query and shared out
+ * here. Asked letter by letter, as wordsUnder does for one letter's page, it
+ * was thirty-four queries one after another, and a visitor who came when the
+ * hour's copy had run out waited 5 to 6 seconds (measured 2026-12-21).
+ */
+export async function letterIndex(db: Db): Promise<{ letter: string; count: number; pages: { first: string; last: string }[] }[]> {
+	const under = new Map<string, string[]>([...ALPHABET, OTHER].map((letter) => [letter, []]));
+	for (const { word } of await db.all<{ word: string }>('SELECT DISTINCT word FROM entries')) {
+		under.get(letterOf(word) ?? OTHER)!.push(word);
+	}
+	return [...under].map(([letter, words]) => ({ letter, count: words.length, pages: guideWords(sortWords(words)) }));
+}
+
 /** The first and last word of each page of a list: the guide words at the head of a dictionary's page. */
 export function guideWords(words: string[]): { first: string; last: string }[] {
 	const pages = [];

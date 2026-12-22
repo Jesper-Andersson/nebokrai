@@ -20,7 +20,8 @@ export interface Store {
 
 export const STORES: Store[] = [
 	{ browser: 'chrome', name: 'Chrome', url: 'https://chromewebstore.google.com/detail/nebokrai-ukrainian-pop-up/lejebpdfdmifdnmemdnmjajemibffmgm' },
-	{ browser: 'firefox', name: 'Firefox', url: '' },
+	// No language in the address: Mozilla then picks the visitor's own
+	{ browser: 'firefox', name: 'Firefox', url: 'https://addons.mozilla.org/firefox/addon/nebokrai/' },
 	{ browser: 'edge', name: 'Edge', url: '' }
 ];
 

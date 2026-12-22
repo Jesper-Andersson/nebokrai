@@ -155,9 +155,10 @@ export const STATS_SCHEMA = [
  * Days whose counts were swamped by programs and are left out of /stats:
  * its averages, calendar and lists. Their rows stay in the database as they
  * were counted. A day is added here by hand, after reading what came in.
- * Only days without engaged counts need it (statsReport): from then on a
- * surge shows as plain counts far above the engaged ones, and is left out
- * of the figures by not being engaged.
+ * Only days shown by their plain counts need it (statsReport): those before
+ * engaged counting, and the day it began. From then on a surge shows as plain
+ * counts far above the engaged ones, and is left out of the figures by not
+ * being engaged.
  */
 export const BOT_SURGES: { from: string; to: string; reason: string }[] = [
 	{
@@ -168,6 +169,15 @@ export const BOT_SURGES: { from: string; to: string; reason: string }[] = [
 		from: '2026-11-26',
 		to: '2026-11-28',
 		reason: 'scraper'
+	},
+	{
+		// 1,489 visitors against 14 the day before, 1,509 of the 1,595 views on
+		// / and /report, about one page each. It went on over the 18th (6,931
+		// visitors, 27 of them engaged), but engaged counting began on the 17th
+		// itself, so only this day still showed its plain count.
+		from: '2026-12-17',
+		to: '2026-12-17',
+		reason: 'one-page visits to / and /report'
 	}
 ];
 

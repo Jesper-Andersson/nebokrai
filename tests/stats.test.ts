@@ -8,7 +8,7 @@ import {
 	isSurge, people, recordEngaged, recordSearch, recordView, sectionOf, skipCounting, statsDay, statsReport, type Statement,
 	type StatsDb, type Visit
 } from '../src/lib/server/stats.ts';
-import { NOT_FOUND, readablePath, shownCount } from '../src/lib/stats-sections.ts';
+import { NOT_FOUND, readablePath, shownCount, surgeSpans } from '../src/lib/stats-sections.ts';
 import { openMemoryStats } from './local-db.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -482,6 +482,34 @@ test('bot surge days are left out of the averages, the calendar and the lists, a
 	assert.deepEqual(report.pages.map((row) => row.key), ['/']);
 	assert.deepEqual(report.searches, []);
 	assert.deepEqual(report.breakdowns.referrer, []);
+});
+
+test('a surge on the day engaged counting began is left out, and the next day shows its engaged visitors', async () => {
+	const db = openMemoryStats();
+	const surge = Date.UTC(2026, 11, 17, 10);
+	await recordView(db, '/', firefox('1.1.1.1', surge - DAY));
+	await engagedFrom(db, surge);
+	for (const now of [surge, surge + DAY]) {
+		for (let i = 0; i < 20; i++) await recordView(db, '/report', firefox(`9.9.9.${i}`, now));
+		await recordEngaged(db, '/', firefox('1.1.1.1', now));
+	}
+	await recordView(db, '/', firefox('1.1.1.1', surge + 2 * DAY));
+	const report = await statsReport(db, surge + 2 * DAY, 4);
+	assert.deepEqual(report.days.map((d) => [d.day, d.visitors, people(d)]), [
+		['2026-12-16', 1, 1], ['2026-12-17', 21, 0], ['2026-12-18', 21, 1], ['2026-12-19', 1, 0]
+	]);
+	assert.equal(report.visitorsADay, 1);
+	assert.deepEqual(report.pages.map(({ key, count }) => [key, count]), [['/', 2]]);
+});
+
+test('surges apart from each other are told apart, and days in a row are one', async () => {
+	const db = openMemoryStats();
+	const { days } = await statsReport(db, Date.UTC(2026, 11, 20, 10), 30);
+	assert.deepEqual(surgeSpans(days), [
+		{ from: '2026-11-26', to: '2026-11-28' },
+		{ from: '2026-12-17', to: '2026-12-17' }
+	]);
+	assert.deepEqual(surgeSpans(days.slice(-3)), []);
 });
 
 test('a surge after engaged counting began is not left out by date: it shows by not being engaged', async () => {

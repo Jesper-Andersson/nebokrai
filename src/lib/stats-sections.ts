@@ -49,6 +49,21 @@ export const ENGAGED_TWIN = {
 export type Counted = keyof typeof ENGAGED_TWIN;
 
 /**
+ * The bot surges among `days` (oldest first), each as its first and last day:
+ * days next to each other are one surge. Two surges weeks apart must not read
+ * as one long one, with the good days between them left out too.
+ */
+export function surgeSpans(days: DayRow[]): { from: string; to: string }[] {
+	const spans: { from: string; to: string }[] = [];
+	days.forEach((day, i) => {
+		if (!day.surge) return;
+		if (i > 0 && days[i - 1].surge) spans[spans.length - 1].to = day.day;
+		else spans.push({ from: day.day, to: day.day });
+	});
+	return spans;
+}
+
+/**
  * A count of a day as /stats shows it: the engaged one where it was kept,
  * the plain one on a day before, and nothing on a bot surge day.
  */

@@ -1,24 +1,29 @@
-<!-- A round of an everyday dialogue (/dialogues/cafe): the other speaker's
-     line, then the English of the learner's own. The learner says it aloud,
-     looks, and says themselves whether they had it: there is more than one
-     right way to order a coffee, and nothing here listens. A line not
-     remembered is asked again at the end.
+<!-- A round of saying things from memory: the learner's lines of an everyday
+     dialogue (/dialogues/cafe), after the other speaker's, or the first phrases
+     (/phrases) from their second round on. The English is shown; the learner
+     says it aloud in Ukrainian, looks, and says themselves whether they had it:
+     there is more than one right way to order a coffee, and nothing here
+     listens. What was not remembered is asked again at the end.
 
      Enter shows the line; then 1 is "Not yet", 2 or Enter "I said it"; R plays
-     the line on show. The rules are in dialogues.ts; Dialogue.svelte keeps the
-     round. -->
+     the line on show. The rules are in dialogues.ts and phrases.ts; the page
+     (Dialogue.svelte, PhraseGroup.svelte) keeps the round. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { DialogueRound, Line } from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let { lines, round, line, onanswer, onstop }: {
-		lines: readonly Line[];
-		/** Its first line is the one asked; it moves on only when onanswer is called. */
-		round: DialogueRound;
-		/** A line of the dialogue by its place, with the id its text is to have. */
-		line: Snippet<[number, string]>;
+	let { round, meaning, show: showLabel, cue, line, onanswer, onstop }: {
+		/** Its first is the one asked; it moves on only when onanswer is called. */
+		round: { queue: readonly unknown[]; total: number };
+		/** The English of the one asked. */
+		meaning: string;
+		/** What the button that shows the Ukrainian says. */
+		show: string;
+		/** What is said to the learner first, if anything, with the id its text is to have. */
+		cue?: Snippet<[string]>;
+		/** The one asked, in Ukrainian, with the id its text is to have. */
+		line: Snippet<[string]>;
 		onanswer: (knew: boolean) => void;
 		onstop: () => void;
 	} = $props();
@@ -26,7 +31,6 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
-	let asked = $derived(round.queue[0]);
 	let shown = $state(false);
 
 	// A second tap on "Show the line" lands on the buttons that take its place
@@ -75,28 +79,28 @@
 
 {#key round}
 	<article class="ui-card card" bind:this={card}>
-		{#if asked > 0}{@render line(asked - 1, 'dialogue-cue')}{/if}
+		{@render cue?.('say-cue')}
 		<div class="ask">
 			<p class="muted">{m.dialogues.ask}</p>
-			<p class="mean" id="dialogue-asked" lang="en">{lines[asked].meaning}</p>
+			<p class="mean" id="say-asked" lang="en">{meaning}</p>
 			{#if !shown}<p class="muted">{m.dialogues.hint}</p>{/if}
 		</div>
 		{#if !shown}
 			<button
 				type="button" class="ui-btn ui-btn-primary wide" onclick={show}
-				aria-describedby={asked > 0 ? 'dialogue-cue dialogue-asked' : 'dialogue-asked'} {@attach focus}
+				aria-describedby={cue ? 'say-cue say-asked' : 'say-asked'} {@attach focus}
 			>
-				{m.dialogues.show} <kbd class="ui-kbd">Enter</kbd>
+				{showLabel} <kbd class="ui-kbd">Enter</kbd>
 			</button>
 		{:else}
-			{@render line(asked, 'dialogue-answer')}
-			<p class="muted" id="dialogue-wording">{m.dialogues.wording}</p>
+			{@render line('say-answer')}
+			<p class="muted" id="say-wording">{m.dialogues.wording}</p>
 			<div class="buttons">
 				<button type="button" class="ui-btn" onclick={() => answer(false)}><kbd class="ui-kbd">1</kbd> {m.dialogues.notYet}</button>
 				<!-- Takes the focus, so the line that came is read out with it -->
 				<button
 					type="button" class="ui-btn ui-btn-primary" onclick={() => answer(true)}
-					aria-describedby="dialogue-answer dialogue-wording" {@attach focus}
+					aria-describedby="say-answer say-wording" {@attach focus}
 				>
 					<kbd class="ui-kbd">2</kbd> {m.dialogues.knew}
 				</button>

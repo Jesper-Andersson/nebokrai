@@ -50,15 +50,15 @@ function reviewed(points: string[], daysAgo: number): Map<string, ReviewCard> {
 	return cards;
 }
 
-test('every point is named once, by a preposition, a number or a verb, and a case or its endings', () => {
+test('every point is named once, by a preposition, a number or a verb, and a case, its endings or the verbs to choose between', () => {
 	assert.equal(new Set(ids).size, ids.length);
 	assert.deepEqual(numbers, ['one-nom', 'few-nom', 'many-gen']);
 	for (const point of POINTS) {
 		assert.equal(isNumberPoint(point.id), isNumber(point));
 		assert.equal(pointOf(point.id), point);
-		assert.equal(Boolean(point.case), !point.endings, point.id);
+		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, /^present-[a-z]+$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^present-[a-z]+$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc
@@ -107,7 +107,7 @@ test('a lesson placed out by the placement test is marked, skipped when opening,
 test('each group numbers its lessons from 1, and a lesson keeps its number when one before it is hidden', () => {
 	const all = LESSONS.flatMap((lesson) => lesson.points);
 	const rows = lessonRows(all, () => 'new');
-	for (const group of ['preposition', 'endings', 'government'] as const) {
+	for (const group of ['preposition', 'endings', 'choice', 'government'] as const) {
 		const ns = rows.filter((row) => row.group === group).map((row) => row.n);
 		assert.deepEqual(ns, ns.map((_, i) => i + 1), group);
 	}

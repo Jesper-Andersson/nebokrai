@@ -54,6 +54,17 @@ export const UPDATES: Update[] = [
 		href: '/stress'
 	},
 	{
+		id: '2026-12-22-verb-aspect',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Choose between читати and прочитати', uk: 'Обирайте між «читати» й «прочитати»' },
+		body: {
+			en: 'Grammar practice has a lesson on verb pairs: pick the verb that fits, then see which word in the sentence decides and why.',
+			uk: 'У граматичних вправах є урок про види дієслова: оберіть дієслово, що пасує, і побачите, яке слово в реченні підказує відповідь і чому.'
+		},
+		href: '/practice'
+	},
+	{
 		id: '2026-12-22-everyday-dialogues',
 		date: '2026-12-22',
 		kind: 'new',

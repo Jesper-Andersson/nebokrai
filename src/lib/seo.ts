@@ -11,6 +11,7 @@ import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
+import { POEM_IDS, poemPath } from './poems.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import type { Db } from './search/db.ts';
@@ -152,6 +153,8 @@ const PAGES = [
 	...GROUP_IDS.map(groupPath),
 	// The everyday dialogues, the list and a page each
 	'/dialogues', ...DIALOGUE_IDS.map(dialoguePath),
+	// The poems, the same way
+	'/poems', ...POEM_IDS.map(poemPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
 	// The browser extension's page, once a store has it

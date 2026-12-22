@@ -12,7 +12,7 @@ export const FEATURES = [
 	{ id: 'speaking', mark: 'speaker', links: [{ id: 'phrases', href: '/phrases' }, { id: 'dialogues', href: '/dialogues' }] },
 	{ id: 'letters', mark: null, links: [{ id: 'alphabet', href: '/alphabet' }, { id: 'stress', href: '/stress' }] },
 	{ id: 'grammar', mark: 'table', links: [{ id: 'practice', href: '/practice' }, { id: 'terms', href: '/grammar' }] },
-	{ id: 'reading', mark: 'book', links: [{ id: 'stories', href: '/read' }, { id: 'own', href: '/read/your-text' }] }
+	{ id: 'reading', mark: 'book', links: [{ id: 'stories', href: '/read' }, { id: 'poems', href: '/poems' }, { id: 'own', href: '/read/your-text' }] }
 ] as const;
 
 export type FeatureGroup = (typeof FEATURES)[number]['id'];

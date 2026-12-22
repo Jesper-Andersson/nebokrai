@@ -5,6 +5,7 @@
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
 import type { GroupId } from './phrases.ts';
 import type { DialogueId } from './dialogues.ts';
+import type { PoemId } from './poems.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
 import type { Level, TopicId } from './practice/intros.ts';
 import type { Lang } from './settings.ts';
@@ -385,7 +386,7 @@ const en = {
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
 				cards: 'Flashcards', common: 'Common words', phrases: 'First phrases', dialogues: 'Dialogues',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', own: 'Your own text'
+				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1847,7 +1848,8 @@ const en = {
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
-		'read/your-text': 'Read your own text'
+		'read/your-text': 'Read your own text',
+		poems: 'Poems'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
@@ -1883,6 +1885,36 @@ const en = {
 		/** The name of the list the words are saved into. */
 		list: 'From my texts',
 		allSaved: 'You know or have saved every word of this text that the dictionary has.'
+	},
+	/** /poems, the poems for adults, and /poems/<poem>, one of them (poems.ts, which has the verses and the notes on their words). */
+	poems: {
+		lead: 'Ten classic poems for adults, the shortest first. Read them in Ukrainian, press any word, and turn on the English when you need it.',
+		/** On the Stories page, before the link here, whose text is the page's name. */
+		invite: 'Ten classics for adults, with every word explained.',
+		lines: (n: number) => (n === 1 ? '1 line' : `${n} lines`),
+		/** What a poem is about: on the list, and under its title. */
+		about: {
+			'day-and-night': 'Four lines on waiting for someone who will speak the truth, written about four months before the poet died.',
+			'i-stood-and-listened': 'Spring sings to a young woman about everything she has dreamed of.',
+			'at-your-window': 'A man in love tells a woman not to worry about the weeping under her window. From Franko’s book of unhappy love.',
+			'joy-and-sorrow': 'Two feelings that hold each other and fight at the same time. It gave its name to the first book Oles published.',
+			hope: 'Someone far from Ukraine longs to see it once more. Lesya Ukrainka wrote it as a child, after her aunt was arrested and exiled.',
+			cranes: 'Cranes fly south, and in their cry is the fear of dying far from home. Set to music, it became one of the best-known Ukrainian songs of farewell.',
+			'cherry-orchard': 'A warm evening in a village: supper, a nightingale, children asleep. Shevchenko wrote it in a prison cell in St Petersburg.',
+			asters: 'Autumn flowers dream of sun and spring. Written in 1905, a year of revolution in the Russian Empire.',
+			testament: 'The poet says where to bury him, and what those who live on must do. Perhaps the best-known poem in Ukrainian.',
+			'contra-spem-spero': 'The title is Latin: “Against hope, I hope”. Lesya Ukrainka, seriously ill since childhood, wrote it at nineteen.'
+		} as Record<PoemId, string>,
+		notes: 'Words in this poem',
+		notesLead: 'Old and poetic words, and short forms that keep the rhythm.',
+		next: 'Next poem:',
+		colophon: 'About this text',
+		/** Followed by the book, a link to its scan: From «Струни», том 2 (Берлін, 1922), as Ukrainian Wikisource has it. */
+		from: 'From',
+		fromSite: ', as Ukrainian Wikisource has it.',
+		publicDomain: (died: number) => `The author died in ${died}, and the poem is in the public domain.`,
+		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.',
+		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
 	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
@@ -1970,7 +2002,7 @@ const en = {
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues',
 			stress: 'Ukrainian word stress practice', points: 'Ukrainian grammar explained',
-			ownText: 'Read your own Ukrainian text', words: 'All Ukrainian words by letter'
+			ownText: 'Read your own Ukrainian text', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
 		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
@@ -1985,6 +2017,11 @@ const en = {
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
+		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
+		/** One poem's page: Заповіт, Тарас Шевченко: poem with English translation */
+		poemTitle: (title: string, author: string) => `${title}, ${author}: poem with English translation`,
+		poem: (title: string, author: string, english: string) =>
+			`${title} (${english}) by ${author}: the Ukrainian text with stress marks, an English line for each line, and a meaning for every word.`,
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
@@ -2570,7 +2607,7 @@ const uk: Messages = {
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
 				cards: 'Картки', common: 'Найуживаніші слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', own: 'Ваш текст'
+				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -3830,7 +3867,8 @@ const uk: Messages = {
 		dialogues: 'Діалоги на щодень', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
-		'read/your-text': 'Читайте свій текст'
+		'read/your-text': 'Читайте свій текст',
+		poems: 'Вірші'
 	},
 	ownText: {
 		title: 'Читайте свій текст',
@@ -3856,6 +3894,32 @@ const uk: Messages = {
 		more: 'Показати ще',
 		list: 'З моїх текстів',
 		allSaved: 'Усі слова цього тексту, які є в словнику, ви вже знаєте або зберегли.'
+	},
+	poems: {
+		lead: 'Десять класичних віршів для дорослих, від найкоротшого. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
+		invite: 'Десять класичних творів для дорослих із поясненням кожного слова.',
+		lines: (n) => counted(n, 'рядок', 'рядки', 'рядків'),
+		about: {
+			'day-and-night': 'Чотири рядки про очікування того, хто скаже правду. Шевченко написав їх приблизно за чотири місяці до смерті.',
+			'i-stood-and-listened': 'Весна співає молодій жінці про все, про що вона давно мріяла.',
+			'at-your-window': 'Закоханий просить жінку не зважати на плач під її вікном. Вірш зі збірки Франка про нещасливе кохання.',
+			'joy-and-sorrow': 'Два почуття обіймаються й водночас борються. За цим віршем Олесь назвав свою першу книжку.',
+			hope: 'Далеко від України хтось мріє побачити її ще раз. Леся Українка написала цей вірш дитиною, коли заарештували й заслали її тітку.',
+			cranes: 'Журавлі летять у вирій, і в їхньому крику чути страх померти на чужині. Покладений на музику, вірш став однією з найвідоміших українських пісень прощання.',
+			'cherry-orchard': 'Теплий вечір у селі: вечеря, соловейко, діти сплять. Шевченко написав цей вірш у петербурзькій в’язниці.',
+			asters: 'Осінні квіти мріють про сонце й весну. Написано 1905 року, коли в Російській імперії тривала революція.',
+			testament: 'Поет каже, де його поховати й що мають зробити живі. Мабуть, найвідоміший український вірш.',
+			'contra-spem-spero': 'Назва латинська: «Без надії сподіваюсь». Леся Українка, тяжко хвора з дитинства, написала цей вірш у дев’ятнадцять років.'
+		},
+		notes: 'Слова в цьому вірші',
+		notesLead: 'Давні й поетичні слова та короткі форми, які зберігають ритм.',
+		next: 'Наступний вірш:',
+		colophon: 'Про цей текст',
+		from: 'Джерело:',
+		fromSite: ', за текстом українських Вікіджерел.',
+		publicDomain: (died) => `Автор помер ${died} року, вірш є суспільним надбанням.`,
+		changes: 'Небокрай подав його сучасним правописом, додав наголоси, англійський переклад і пояснення слів. Переклад передає кожен рядок близько до тексту й не римується.',
+		unchecked: 'Наголоси, переклад і пояснення створено за допомогою ШІ, і носій мови їх ще не перевіряв.'
 	},
 	read: {
 		title: 'Оповідання',
@@ -3918,7 +3982,7 @@ const uk: Messages = {
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
 			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень',
 			stress: 'Вправи на наголос в українських словах', points: 'Пояснення української граматики',
-			ownText: 'Читайте свій український текст', words: 'Усі українські слова за літерами'
+			ownText: 'Читайте свій український текст', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
 		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
@@ -3928,6 +3992,10 @@ const uk: Messages = {
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		ownText: 'Вставте будь-який український текст і читайте його: натисніть на слово, щоб побачити значення, дізнайтеся, яку частку тексту ви вже знаєте, і збережіть слова, які варто вивчити.',
+		poems: 'Десять класичних українських віршів для дорослих: Шевченко, Леся Українка, Франко та інші. З наголосами, англійським перекладом кожного рядка й поясненням слів.',
+		poemTitle: (title, author) => `${title}, ${author}: вірш з англійським перекладом`,
+		poem: (title, author) =>
+			`${title} (${author}): український текст із наголосами, англійський переклад кожного рядка й пояснення слів.`,
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',

@@ -32,6 +32,8 @@ const PAGES = [
 	'/stress',
 	'/dialogues',
 	'/dialogues/cafe',
+	'/poems',
+	'/poems/hope',
 	'/grammar',
 	'/common-words',
 	'/about',

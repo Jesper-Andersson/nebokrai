@@ -19,7 +19,7 @@
 	import { isRead } from '#lib/review/progress.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { knownShare } from '#lib/texts.ts';
+	import { knownShare, learningShare } from '#lib/texts.ts';
 
 	let { data } = $props();
 
@@ -44,7 +44,9 @@
 	});
 	const now = Date.now();
 	let known = $derived(
-		hasCards ? new Map(data.texts.map((t) => [t.slug, percent(knownShare(t.vocab, review.cards, now))])) : null
+		hasCards ? new Map(data.texts.map((t) => [t.slug, {
+			known: percent(knownShare(t.vocab, review.cards, now)), learning: percent(learningShare(t.vocab, review.cards, now))
+		}])) : null
 	);
 </script>
 
@@ -87,9 +89,9 @@
 						<span class="read"><Icon name="check" size={14} /> {m.read.isRead}</span>
 					{/if}
 					<span class="facts">
-						{#if share !== undefined}
-							<span class="meter" aria-hidden="true"><span style:width="{share}%"></span></span>
-							{m.read.known(share)}
+						{#if share}
+							<span class="meter" aria-hidden="true"><span style:width="{share.known}%"></span><i style:width="{share.learning}%"></i></span>
+							{m.read.known(share.known)}{#if share.learning}{' · '}{m.read.learning(share.learning)}{/if}
 						{:else}
 							{m.read.level(text.level ?? 0)} · {m.read.words(text.tokens)}
 						{/if}
@@ -207,8 +209,9 @@
 		font-weight: 600;
 	}
 
+	/* Known, then what is being learnt, as the bar on /learn has them */
 	.meter {
-		display: inline-block;
+		display: inline-flex;
 		width: 3.5rem;
 		height: 4px;
 		border-radius: var(--radius-pill);
@@ -216,10 +219,14 @@
 		overflow: hidden;
 	}
 
-	.meter span {
-		display: block;
+	.meter span,
+	.meter i {
 		height: 100%;
 		background: var(--accent);
+	}
+
+	.meter i {
+		opacity: 0.45;
 	}
 
 	.muted {

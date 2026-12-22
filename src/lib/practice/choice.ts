@@ -6,7 +6,11 @@
 //   Він нарешті ___ цю книжку. чита́в / прочита́в     finished at last
 //
 // The sentences are written by hand, a list to a file: which of two verbs of
-// a pair (aspect.ts), and which verb of motion (motion.ts). They are not drawn from Tatoeba, because in most real
+// a pair (aspect.ts), which verb of motion (motion.ts) and with which prefix
+// (prefixes.ts). The lessons on longer sentences ask the same way for a word
+// that is no verb, or for a whole clause: який (relative.ts), якщо and якби,
+// що and щоб (conditions.ts), a participle (participles.ts), a verbal adverb
+// (verbal-adverbs.ts). They are not drawn from Tatoeba, because in most real
 // sentences either verb is good Ukrainian and only the meaning differs; here
 // each has to have a clue that leaves one. A verb is always chosen, never
 // typed: to type it a learner would have to be told which verb.
@@ -15,7 +19,12 @@
 // it.
 import { plain } from '../search/normalize.ts';
 import { ASPECT_PICKS, ASPECT_RULES } from './aspect.ts';
+import { CONDITION_PICKS, CONDITION_RULES } from './conditions.ts';
 import { MOTION_PICKS, MOTION_RULES } from './motion.ts';
+import { PARTICIPLE_PICKS, PARTICIPLE_RULES } from './participles.ts';
+import { PREFIX_PICKS, PREFIX_RULES } from './prefixes.ts';
+import { RELATIVE_PICKS, RELATIVE_RULES } from './relative.ts';
+import { VERBAL_ADVERB_PICKS, VERBAL_ADVERB_RULES } from './verbal-adverbs.ts';
 import type { Example } from './intros.ts';
 import type { Gap, Random } from './round.ts';
 
@@ -41,8 +50,12 @@ export interface ChoiceRule {
 	example: string;
 }
 
-const PICKS: Readonly<Record<string, readonly Pick[]>> = { ...ASPECT_PICKS, ...MOTION_PICKS };
-const RULES: Readonly<Record<string, readonly ChoiceRule[]>> = { ...ASPECT_RULES, ...MOTION_RULES };
+const PICKS: Readonly<Record<string, readonly Pick[]>> = {
+	...ASPECT_PICKS, ...MOTION_PICKS, ...PREFIX_PICKS, ...RELATIVE_PICKS, ...CONDITION_PICKS, ...PARTICIPLE_PICKS, ...VERBAL_ADVERB_PICKS
+};
+const RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
+	...ASPECT_RULES, ...MOTION_RULES, ...PREFIX_RULES, ...RELATIVE_RULES, ...CONDITION_RULES, ...PARTICIPLE_RULES, ...VERBAL_ADVERB_RULES
+};
 
 export const isChoicePoint = (point: string): boolean => point in PICKS;
 export const picksOf = (point: string): readonly Pick[] => PICKS[point] ?? [];

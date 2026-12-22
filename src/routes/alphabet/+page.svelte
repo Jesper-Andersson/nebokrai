@@ -26,11 +26,11 @@
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { reading } from '#lib/alphabet/answers.ts';
 	import {
-		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, newRound, next, nextGroups, poolFor, readable,
+		MIN_WORDS, ROUND, byChoice, choices, finished, grade, isRight, meets, newRound, nextGroups, step, poolFor, readable,
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
-	import { countLetters, letterInfo, lettersOf, pair, written, type GroupId } from '#lib/alphabet/letters.ts';
+	import { countLetters, letterInfo, lettersOf, pair, written } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -89,6 +89,8 @@
 	/** What the round draws on: fixed when it starts. */
 	let pool = $state.raw<Pool>({ letters: [], words: [] });
 	let prompt = $state.raw<Prompt | null>(null);
+	/** The prompt is a letter being met: shown with its reading, to be asked a little later. */
+	let meeting = $state(false);
 	let offered = $state.raw<string[]>([]);
 	let result = $state.raw<{ correct: boolean; given: string } | null>(null);
 	/** Counts the prompts shown, so that each has a drill of its own. */
@@ -126,12 +128,22 @@
 
 	function ask() {
 		clearTimeout(timer);
-		prompt = next(round, pool, alphabet.practised, Math.random);
-		offered = byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random, options.hand) : [];
+		({ prompt, meet: meeting } = step(round, pool, alphabet.practised, Math.random, options.hand));
+		offered = !meeting && byChoice(prompt, options) ? choices(prompt, options.direction, pool, Math.random, options.hand) : [];
 		result = null;
 		held = false;
 		shown += 1;
 		if (prompt.kind === 'word') void fetchCard(prompt.item);
+		const url = meeting && options.sound ? soundOf(prompt) : undefined;
+		if (url) play(url);
+	}
+
+	/** The new letter has been looked at: on to the next. */
+	function gotIt() {
+		if (!prompt || !meeting) return;
+		round = meets(round, prompt);
+		ask();
+		void tick().then(() => bringIntoView(bar));
 	}
 
 	function start() {
@@ -189,7 +201,7 @@
 	}
 
 	function answer(given: string) {
-		if (!prompt || result) return;
+		if (!prompt || result || meeting) return;
 		const correct = isRight(prompt, options, given);
 		const after = grade(round, alphabet.practised, prompt, correct);
 		round = after.round;
@@ -232,10 +244,6 @@
 	let bar: HTMLElement | undefined = $state();
 
 	onMount(() => () => clearTimeout(timer));
-
-	function toggleGroup(group: GroupId, on: boolean) {
-		alphabet.change({ groups: on ? [...options.groups, group] : options.groups.filter((id) => id !== group) });
-	}
 
 	function forget() {
 		if (confirm(m.alphabet.forgetConfirm)) alphabet.forget();
@@ -326,7 +334,7 @@
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
 		<div class="begin no-print">
-			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready} onclick={start}>
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready || !letters.length} onclick={start}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
 			<button
@@ -346,7 +354,7 @@
 		</div>
 		<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained.
 		     Beside Start, not in the fold, where it would go unread. -->
-		{#if options.direction === 'read' && options.content !== 'letters' && canRead !== null && canRead < MIN_WORDS}
+		{#if letters.length && options.direction === 'read' && options.content !== 'letters' && canRead !== null && canRead < MIN_WORDS}
 			<p class="muted" role="status">{m.alphabet.wordsTooFew(canRead)}</p>
 		{/if}
 
@@ -418,7 +426,7 @@
 			hand={options.hand}
 			chosen={options.groups}
 			onhand={(hand) => alphabet.change({ hand })}
-			ontoggle={toggleGroup}
+			onchoose={(groups) => alphabet.change({ groups })}
 			onplay={play}
 		/>
 
@@ -440,12 +448,13 @@
 				hand={options.hand}
 				choice={byChoice(prompt, options)}
 				{offered}
+				{meeting}
 				{result}
 				card={prompt.kind === 'word' ? cards.get(prompt.item) : undefined}
 				sound={soundOf(prompt)}
 				check={(typed) => prompt !== null && isRight(prompt, options, typed)}
 				onanswer={answer}
-				onnext={goOn}
+				onnext={meeting ? gotIt : goOn}
 				onplay={(url) => {
 					held = true;
 					clearTimeout(timer);

@@ -1,18 +1,18 @@
 <!-- "Pick up where you left off", under the word of the day on the search
-     page: a line each for the flashcards, the grammar rules and the saved
-     words, with what is waiting there and the way in.
+     page: a line each for what there is to do today, and the saved words.
 
-       Flashcards        12 cards to review     Review →
-       Grammar           3 rules to practise    Practise →
-       Saved words       34 words               Open →
+       Next letters            7 of 33 letters started     Start →
+       12 cards to review      Flashcards                  Review →
+       Lesson 2: Where to      Grammar                     Start →
+       Saved words             34 words                    Open →
 
-     and above them, on a day when first phrases practised earlier are to be
-     practised again (phrases.ts), a line for those.
-
-     For someone who has been here before: a line is shown once its part has
-     been begun. One who has begun but has no card yet, having practised only
-     letters or phrases or taken only the placement test, gets their next step
-     in the same lines (learn/start.ts nextSteps).
+     For someone who has been here before: what is left of today's list, the
+     same as /learn has, in its words and its order (learn/today.ts), and the
+     saved words. Until 2026-12-22 this page counted for itself, and after a
+     first flashcard it said "No cards to review today" and nothing more, while
+     /learn went on to the letters. With the list done, one line says so. The
+     list comes in a file of its own, which a newcomer never fetches: the
+     lessons' names are in it.
 
      A newcomer, as /learn counts one (isNewcomer), gets the ways in (user,
      2026-12-21): the first phrases, which ask nothing, then the three that
@@ -42,18 +42,17 @@
 	import { linkTo } from '#lib/link.ts';
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { Alphabet } from '#lib/alphabet.svelte.ts';
-	import { knownAmong, metAmong } from '#lib/alphabet/drill.ts';
+	import { page } from '$app/state';
 	import { ALPHABET_LETTERS } from '#lib/alphabet/letters.ts';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { FOLLOW_KEY, isNewcomer, nextSteps, readsLetters } from '#lib/learn/start.ts';
-	import { dueGroups, groupPath, nextGroup, type Progress } from '#lib/phrases.ts';
-	import { dueRules } from '#lib/practice/due.ts';
-	import { POINTS, isPointKey } from '#lib/practice/points.ts';
-	import { plan } from '#lib/review/cards.ts';
-	import { PAST_DECKS, reviewWords, withStartDeck } from '#lib/review/decks.ts';
-	import { dayNumber } from '#lib/review/fsrs.ts';
+	import { FOLLOW_KEY, isNewcomer } from '#lib/learn/start.ts';
+	import type { taskText } from '#lib/learn/today-text.ts';
+	import type { LearnDay } from '#lib/learn/today.svelte.ts';
+	import { readKept } from '#lib/placement-kept.ts';
+	import { groupPath } from '#lib/phrases.ts';
+	import { isPointKey } from '#lib/practice/points.ts';
+	import { withStartDeck } from '#lib/review/decks.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -79,58 +78,58 @@
 	// Set in the browser only: the server knows of no card, and a time of its
 	// own would not match the browser's
 	let now = $state(0);
+	/** A placement test begun here and not finished: said on its line below. */
+	let placementLeft = $state(false);
 	onMount(() => {
 		now = Date.now();
+		placementLeft = readKept(() => localStorage, page.data.user?.id ?? null, now) !== null;
 	});
-	let phrases = $derived<Progress>(review.progress.phrases?.sets ?? {});
-
-	let phrasesDue = $derived(now ? dueGroups(phrases, dayNumber(now)) : []);
 
 	let keys = $derived([...review.cards.keys()]);
-	let wordsBegun = $derived(keys.some((key) => !isPointKey(key)));
-	let rules = $derived(keys.filter(isPointKey));
-
-	/** As the header counts them: on a learning step or due, in every deck not paused. New words wait and are not counted. */
-	let cardsDue = $derived.by(() => {
-		if (!now || !wordsBegun || !saved.ready) return 0;
-		const words = reviewWords(review.settings, saved.items.map((item) => item.word), saved.lists, review.common);
-		const today = plan(review.cards, words, 0, now);
-		return today.learning.length + today.due.length;
-	});
-	let rulesDue = $derived(dueRules(POINTS.map(({ id }) => id), review.cards, now).length);
 	let savedCount = $derived(saved.ready ? saved.items.length : 0);
-
-	let begun = $derived(wordsBegun || rules.length > 0 || savedCount > 0);
-	let phrasesBegun = $derived(Object.keys(phrases).length > 0);
-	/** Nothing done yet, whatever is saved. Before the browser's own copy is read, as the server has it. */
-	let fresh = $derived(now ? isNewcomer({
-		words: wordsBegun,
-		rules: rules.length > 0,
+	/** Nothing done yet and nothing saved. Before the browser's own copy is read, as the server has it. */
+	let newcomer = $derived(now ? isNewcomer({
+		words: keys.some((key) => !isPointKey(key)),
+		rules: keys.some(isPointKey),
 		placed: (review.progress.placement?.results.length ?? 0) > 0,
-		phrases: phrasesBegun,
+		saved: savedCount > 0,
+		phrases: Object.keys(review.progress.phrases?.sets ?? {}).length > 0,
 		reviewDays: review.days,
 		practisedDays: review.practisedDays
 	}) : first);
-	let newcomer = $derived(fresh && !begun);
 
-	// --- The next step of one who has begun and has no card yet ---
+	// --- Today's list, for one who has begun ---
 
-	const LETTERS = ALPHABET_LETTERS.map(({ letter }) => letter);
-	let letters = $derived(review.progress.alphabet?.letters ?? {});
-	let known = $derived(knownAmong(letters, LETTERS));
-	let met = $derived(metAmong(letters, LETTERS));
-	let phrasesNext = $derived(nextGroup(phrases));
-	let steps = $derived(now ? nextSteps({
-		started: !fresh,
-		cards: keys.length > 0,
-		phrases: phrasesBegun && phrasesNext !== null && !phrasesDue.length,
-		reads: readsLetters({ known, total: LETTERS.length, skipped: review.progress.alphabet?.skipped ?? false }, review.start),
-		words: review.start < PAST_DECKS
-	}) : []);
-	// A thousand is written 1,000 in English and 1000 in Ukrainian
-	const number = (n: number) => (settings.lang === 'uk' ? String(n) : n.toLocaleString('en'));
-
-	let shown = $derived(now > 0 && !newcomer && (begun || phrasesDue.length > 0 || steps.length > 0));
+	let day = $state.raw<LearnDay | null>(null);
+	let textOf = $state.raw<typeof taskText | null>(null);
+	let asked = false;
+	$effect(() => {
+		if (!now || newcomer || asked) return;
+		asked = true;
+		void Promise.all([import('#lib/learn/today.svelte.ts'), import('#lib/learn/today-text.ts')]).then(([today, text]) => {
+			const made = new today.LearnDay(review, saved);
+			made.load(page.data.user?.id ?? null);
+			day = made;
+			textOf = text.taskText;
+		}).catch(() => {
+			// No connection: the saved words' line, and /learn is in the header
+		});
+	});
+	// Kept to the hour: a page left open, or come back to with the Back button,
+	// said the next morning that everything was done for today
+	$effect(() => {
+		const made = day;
+		if (!made) return;
+		const tick = () => (made.now = Date.now());
+		const timer = setInterval(tick, 60_000);
+		window.addEventListener('pageshow', tick);
+		return () => {
+			clearInterval(timer);
+			window.removeEventListener('pageshow', tick);
+		};
+	});
+	let left = $derived(day?.tasks.filter((task) => !task.done) ?? []);
+	let shown = $derived(!newcomer && (day !== null || savedCount > 0));
 
 	/** As /learn's follow(true): the levelled path is wanted, so /learn leads with it from now on. */
 	function follow() {
@@ -146,19 +145,23 @@
 	 * reviews are loaded here and not before, so the dictionary page costs the
 	 * account nothing until someone asks for flashcards.
 	 */
-	async function toWords(event: MouseEvent) {
+	async function toWords(event: MouseEvent, href = '/review?start') {
 		event.preventDefault();
 		await review.load();
-		const decks = withStartDeck(review.settings, review.start);
-		if (decks) review.change(decks);
-		await goto(linkTo('/review?start'));
+		if (day) day.startWords();
+		else {
+			const decks = withStartDeck(review.settings, review.start);
+			if (decks) review.change(decks);
+		}
+		await goto(linkTo(href));
 	}
 
-	/** As /learn's readsCyrillic: the letters are known, so straight to the words. */
+	/**
+	 * The first words, and the letters still to learn after them. Until
+	 * 2026-12-22 this also noted that the learner reads Cyrillic, which nothing
+	 * on the line says, and the alphabet was gone from a beginner's plan.
+	 */
 	function firstWords(event: MouseEvent) {
-		const alphabet = new Alphabet(review);
-		alphabet.load();
-		alphabet.skip();
 		follow();
 		return toWords(event);
 	}
@@ -183,9 +186,10 @@
 		<p class="lead">{m.home.newHereLead}</p>
 		<ul>
 			{@render line(groupPath('hello'), m.home.start.phrases, m.home.start.phrasesText, m.home.start.phrasesGo, follow)}
-			{@render line('/alphabet', m.home.start.letters, m.home.start.lettersText(LETTERS.length), m.home.start.lettersGo, follow)}
+			{@render line('/alphabet', m.home.start.letters, m.home.start.lettersText(ALPHABET_LETTERS.length), m.home.start.lettersGo, follow)}
 			{@render line('/review?start', m.home.start.words, m.home.start.wordsText, m.home.start.wordsGo, firstWords)}
-			{@render line('/placement', m.home.start.placement, m.home.start.placementText, m.home.start.placementGo, follow)}
+			{@render line('/placement', m.home.start.placement,
+				placementLeft ? m.learn.today.placementKept : m.home.start.placementText, placementLeft ? m.placement.resume : m.home.start.placementGo, follow)}
 		</ul>
 	</section>
 {/snippet}
@@ -198,29 +202,14 @@
 	<section class="ui-page" aria-labelledby="pick-up">
 		<h2 class="ui-label" id="pick-up">{m.home.pickUp}</h2>
 		<ul>
-			{#if phrasesDue.length}
-				{@render line(groupPath(phrasesDue[0]), m.home.start.phrases, m.phrases.groupsDue(phrasesDue.length), m.learn.action.rulesGo)}
-			{/if}
-			{#each steps as step (step)}
-				{#if step === 'phrases' && phrasesNext}
-					{@render line(groupPath(phrasesNext), m.home.start.phrases, m.phrases.next(m.phrases.group[phrasesNext]), m.home.start.phrasesGo)}
-				{:else if step === 'letters'}
-					{@render line(met ? '/alphabet?next' : '/alphabet', m.home.start.letters,
-						met < LETTERS.length ? m.learn.today.met(met, LETTERS.length) : m.learn.today.known(known, LETTERS.length),
-						m.home.start.lettersGo)}
-				{:else if step === 'words'}
-					{@render line('/review?start', m.home.start.words,
-						review.start > 1 ? m.path.startingFrom(number(review.start)) : m.home.start.wordsText, m.home.start.wordsGo, toWords)}
-				{:else if step === 'grammar'}
-					{@render line('/practice', m.learn.kind.grammar, m.home.start.grammarText, m.learn.action.rulesGo)}
-				{/if}
-			{/each}
-			{#if wordsBegun}
-				{@render line('/review', m.learn.kind.cards, cardsDue ? m.learn.action.cardsDue(cardsDue) : m.learn.action.cardsNone, m.learn.action.cardsGo)}
-			{/if}
-			{#if rules.length}
-				{@render line(rulesDue ? '/practice?start' : '/practice', m.learn.kind.grammar,
-					rulesDue ? m.learn.action.rulesDue(rulesDue) : m.learn.action.rulesNone, m.learn.action.rulesGo)}
+			{#if day && textOf}
+				{#each left as task (task.kind)}
+					{@const text = textOf(m, task, day.about)}
+					{@render line(text.href, text.name, text.about, text.go,
+						task.kind === 'words' && !task.due ? (event) => toWords(event, text.href) : undefined)}
+				{:else}
+					{#if day.tasks.length}{@render line('/learn', m.learn.today.title, m.learn.today.allDone, m.learn.today.see)}{/if}
+				{/each}
 			{/if}
 			{#if savedCount}
 				{@render line('/saved', m.pageTitle.saved, m.home.savedCount(savedCount), m.home.savedGo)}

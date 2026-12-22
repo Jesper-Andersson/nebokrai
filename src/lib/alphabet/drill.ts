@@ -185,11 +185,13 @@ export interface Round {
 	last: Prompt | null;
 	/** What was answered wrongly and is to come back, once `wait` other prompts have been asked. */
 	again: { prompt: Prompt; wait: number }[];
+	/** Letters shown before they were asked (meets), in this round. */
+	shown: string[];
 	/** Everything answered wrongly in the round, each once, in the order it was missed. */
 	missed: Prompt[];
 }
 
-export const newRound = (): Round => ({ asked: 0, right: 0, wrong: 0, streak: 0, best: 0, last: null, again: [], missed: [] });
+export const newRound = (): Round => ({ asked: 0, right: 0, wrong: 0, streak: 0, best: 0, last: null, again: [], shown: [], missed: [] });
 
 export const finished = (round: Round): boolean => round.asked >= ROUND;
 
@@ -236,6 +238,49 @@ export function next(round: Round, pool: Pool, progress: Progress, random: Rando
 	return { kind: 'letter', item: weighted(fresh('letter', pool.letters), (l) => weightOf(progress, l), random) };
 }
 
+/** So many letters at most are shown and wait to be asked. */
+const HELD_IN_MIND = 2;
+
+/**
+ * Whether a letter is to be shown with its reading before it is asked for the
+ * first time. Not the first group's: they look like the Latin letters they
+ * are read as, and are right at a guess; written by
+ * `hand` they do not (т is an m). In a trial round of the second group
+ * six of seven new letters were wrong at first sight (2026-12-22).
+ *
+ * What studies say is mixed: guessing first helped people recognise a foreign
+ * word later (Potts and Shanks, 2014), and made them worse at recalling what
+ * went with it than reading it did
+ * (https://pmc.ncbi.nlm.nih.gov/articles/PMC8673917). Reading a letter is the
+ * second of these. None of them is about letters.
+ */
+export function isToMeet(round: Round, progress: Progress, prompt: Prompt, hand = false): boolean {
+	return prompt.kind === 'letter' && stateOf(progress[prompt.item]) === 'new'
+		&& (hand || letterInfo(prompt.item)?.group !== 'same') && !round.shown.includes(prompt.item);
+}
+
+/**
+ * The next prompt, and whether it is a letter to be met rather than asked.
+ * With HELD_IN_MIND letters met and waiting, the one that has waited longest
+ * is asked instead of a third being shown.
+ */
+export function step(
+	round: Round, pool: Pool, progress: Progress, random: Random, hand = false
+): { prompt: Prompt; meet: boolean } {
+	const prompt = next(round, pool, progress, random);
+	if (!isToMeet(round, progress, prompt, hand)) return { prompt, meet: false };
+	const waiting = round.again.filter((entry) => round.shown.includes(entry.prompt.item));
+	const oldest = waiting.find((entry) => !same(round.last, entry.prompt));
+	if (waiting.length >= HELD_IN_MIND && oldest) return { prompt: oldest.prompt, meet: false };
+	return { prompt, meet: true };
+}
+
+/** The round once a letter has been met: it is asked after COMES_BACK others. It counts for nothing yet. */
+export function meets(round: Round, prompt: Prompt): Round {
+	const again = round.again.map((entry) => ({ ...entry, wait: entry.wait - 1 }));
+	return { ...round, last: prompt, shown: [...round.shown, prompt.item], again: [...again, { prompt, wait: COMES_BACK }] };
+}
+
 /**
  * The round and the progress after an answer. Only a letter's own prompt
  * moves its box: a word read wrongly does not say which letter was at fault.
@@ -270,6 +315,7 @@ export function grade(
 			best: Math.max(round.best, streak),
 			last: prompt,
 			again,
+			shown: round.shown,
 			missed: correct || round.missed.some((p) => same(p, prompt)) ? round.missed : [...round.missed, prompt]
 		},
 		progress: marks

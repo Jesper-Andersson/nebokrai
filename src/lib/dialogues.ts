@@ -1,4 +1,4 @@
-// Everyday dialogues (/dialogues): six short conversations to hear, read and
+// Everyday dialogues (/dialogues): eleven short conversations to hear, read and
 // then take part in. They follow the first phrases (phrases.ts) and use many
 // of them where they are said.
 //
@@ -20,10 +20,14 @@
 //   woman would have to say as я зрозуміла.
 // - A word of more than one syllable has its stress marked, as in the stories.
 //
+// The last five are for someone moving to Ukraine (moving.ts, /moving-to-ukraine).
+// They teach what is said and not what is required: which papers an office asks
+// for differs and changes, and the page says so.
+//
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import { returning, type Progress } from './returns.ts';
 
-export const DIALOGUE_IDS = ['cafe', 'shop', 'directions', 'meeting', 'doctor', 'grandma'] as const;
+export const DIALOGUE_IDS = ['cafe', 'shop', 'directions', 'meeting', 'doctor', 'grandma', 'taxi', 'flat', 'repair', 'parcel', 'office'] as const;
 export type DialogueId = (typeof DIALOGUE_IDS)[number];
 
 export interface Line {
@@ -116,6 +120,76 @@ export const DIALOGUES: Readonly<Record<DialogueId, readonly Line[]>> = {
 		До́бре. Бережи́ себе́, со́нечко. = Good. Take care, sweetheart.
 		> І ти бережи́ себе́. Я тебе́ люблю́! = You take care too. I love you!
 		І я тебе́! Цілу́ю! = I love you too! Kisses!
+	`),
+	taxi: dialogue(`
+		До́брий день! Ви замовля́ли таксі́? = Hello! Did you order a taxi?
+		> До́брий день! Так, на ву́лицю Шевче́нка, сім. = Hello! Yes, to 7 Shevchenko Street.
+		Сіда́йте. Бага́ж є? = Get in. Any luggage?
+		> Так, одна́ валі́за. Мо́жна в бага́жник? = Yes, one suitcase. Can it go in the boot?
+		Звича́йно. Вам до яко́го під’ї́зду? = Of course. Which entrance do you need?
+		> До дру́гого. До́вго ї́хати? = The second one. Is it a long drive?
+		Хвили́н два́дцять, за́раз зато́ри. = About twenty minutes, there’s traffic at the moment.
+		> Нічо́го, я не поспіша́ю. = That’s fine, I’m in no hurry.
+		Ось ми й приї́хали. З вас сто вісімдеся́т гри́вень. = Here we are. That’s a hundred and eighty hryvnias.
+		> Ось, будь ла́ска. Ре́шти не тре́ба. = Here you are. Keep the change.
+		Дя́кую! Допомогти́ з валі́зою? = Thank you! Shall I help with the suitcase?
+		> Так, дя́кую. На все до́бре! = Yes, thank you. All the best!
+	`),
+	flat: dialogue(`
+		До́брий день! Ви що́до кварти́ри? = Hello! Are you here about the flat?
+		> До́брий день! Так. Мо́жна подиви́тися? = Hello! Yes. May I have a look?
+		Звича́йно, прохо́дьте. Тут кімна́та, а там ку́хня. = Of course, come in. The room is here, and the kitchen is there.
+		> Га́рна кварти́ра. Скі́льки вона́ ко́штує на мі́сяць? = It’s a nice flat. How much is it per month?
+		П’ятна́дцять ти́сяч гри́вень, комуна́льні окре́мо. = Fifteen thousand hryvnias, bills not included.
+		> А заста́ва потрі́бна? = And is there a deposit?
+		Так, за оди́н мі́сяць. = Yes, one month’s rent.
+		> Інтерне́т уже́ є? = Is there internet already?
+		Є, і пра́льна маши́на теж. = There is, and a washing machine too.
+		> Чудо́во. Коли́ мо́жна заї́хати? = Great. When can I move in?
+		Хоч за́втра. Споча́тку підпи́шемо догові́р. = Tomorrow, if you like. First we’ll sign the contract.
+		> До́бре, дя́кую! = OK, thank you!
+	`),
+	repair: dialogue(`
+		Алло́, слу́хаю. = Hello?
+		> До́брий день! Це А́лекс із двадця́тої кварти́ри. = Hello! This is Alex from flat twenty.
+		До́брий день! Щось тра́пилося? = Hello! Has something happened?
+		> Так. У ме́не нема́є гаря́чої води́. = Yes. I have no hot water.
+		Давно́ її́ нема́є? = How long has it been off?
+		> Ще з учо́ра. І кран на ку́хні тече́. = Since yesterday. And the kitchen tap is leaking.
+		Зрозумі́ло. Я ви́кличу ма́йстра. = I see. I’ll call someone to fix it.
+		> Дя́кую. Коли́ він при́йде? = Thank you. When will he come?
+		Сього́дні пі́сля тре́тьої. Ви бу́дете вдо́ма? = Today after three. Will you be at home?
+		> Так, я бу́ду вдо́ма. = Yes, I’ll be at home.
+		До́бре. Він вам зателефону́є. = Good. He’ll ring you.
+		> Ду́же дя́кую! До поба́чення. = Thank you very much! Goodbye.
+	`),
+	parcel: dialogue(`
+		До́брий день! Отри́мати чи відпра́вити? = Hello! Collecting or sending?
+		> До́брий день! Отри́мати. Ось но́мер накладно́ї. = Hello! Collecting. Here’s the tracking number.
+		Ва́ше прі́звище та но́мер телефо́ну? = Your surname and phone number?
+		> Сміт. А но́мер ось тут. = Smith. And the number is here.
+		Дя́кую. Ма́єте докуме́нт? = Thank you. Do you have any ID?
+		> Так, ось мій па́спорт. = Yes, here’s my passport.
+		Доста́вку ще не опла́чено. З вас дев’яно́сто гри́вень. = Delivery hasn’t been paid for yet. That’s ninety hryvnias.
+		> До́бре. Мо́жна ка́рткою? = OK. Can I pay by card?
+		Так, приклада́йте. Ось ва́ша поси́лка. = Yes, tap it here. Here’s your parcel.
+		> Мо́жна розпакува́ти її́ тут? = Can I open it here?
+		Звича́йно. Переві́рте, чи все гара́зд. = Of course. Check that everything is all right.
+		> Усе́ гара́зд, дя́кую! = Everything’s fine, thank you!
+	`),
+	office: dialogue(`
+		До́брий день! Ви за за́писом? = Hello! Do you have an appointment?
+		> До́брий день! Так, на деся́ту годи́ну. = Hello! Yes, for ten o’clock.
+		З яко́го пита́ння ви прийшли́? = What have you come about?
+		> Хо́чу зареєструва́ти мі́сце прожива́ння. = I want to register my address.
+		Ва́ші докуме́нти, будь ла́ска. = Your documents, please.
+		> Ось па́спорт і по́свідка. = Here are my passport and residence permit.
+		Дя́кую. Тепе́р запо́вніть цю зая́ву. = Thank you. Now fill in this form.
+		> Ви́бачте, що тут тре́ба написа́ти? = Sorry, what do I need to write here?
+		Ва́ше прі́звище та адре́су. І розпиші́ться внизу́. = Your surname and address. And sign at the bottom.
+		> Гото́во. Коли́ мені́ прийти́ ще раз? = Done. When should I come back?
+		У п’я́тницю. Ми вам зателефону́ємо. = On Friday. We’ll ring you.
+		> Зрозумі́ло, дя́кую! = I see, thank you!
 	`)
 };
 

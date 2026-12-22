@@ -270,7 +270,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); the site plays
 				copies cut down to the letter and cleaned of noise, under the same licence.
-				The dialogues, and the first phrases that have no recording, are read by a computer voice:
+				The dialogues, the replies on the way through moving to Ukraine, and the first phrases that have no recording, are read by a computer voice:
 				<a href="https://huggingface.co/rhasspy/piper-voices">ukrainian_tts for Piper</a>, trained on recordings
 				given to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).
 			</dd>

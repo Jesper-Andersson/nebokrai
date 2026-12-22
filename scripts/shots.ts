@@ -37,6 +37,8 @@ const PAGES = [
 	'/teachers',
 	'/dialogues',
 	'/dialogues/cafe',
+	'/moving-to-ukraine',
+	'/moving-to-ukraine/taxi',
 	'/poems',
 	'/poems/hope',
 	'/modern-texts',

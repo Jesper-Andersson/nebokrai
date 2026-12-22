@@ -15,6 +15,7 @@ import { POEM_IDS, poemPath } from './poems.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { WORD_TOPIC_IDS, topicPath } from './word-topics.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
+import { ANSWERS_PATH, ANSWER_IDS, answerPath } from './in-ukrainian/list.ts';
 import type { Db } from './search/db.ts';
 import { wordPath } from './search/slug.ts';
 import type { VesumWord } from './search/vesum-word.ts';
@@ -84,6 +85,18 @@ export function wordTitle(m: Messages, entry: WordEntry): string {
 	return full.length <= TITLE_LENGTH ? full : `${start} · ${m.meta.site}`;
 }
 
+/** “Friend” in Ukrainian: друг (druh), подруга (podruha). As many of the words as a search result shows, the first always. */
+export function answerTitle(m: Messages, term: string, words: readonly string[]): string {
+	const room = TITLE_LENGTH - ` · ${m.meta.site}`.length;
+	const each = words.map((word) => `${word.replaceAll(STRESS, '')} (${titleLatin(word.replaceAll(STRESS, ''))})`);
+	let title = `${m.answers.title(term)}: ${each[0]}`;
+	for (const next of each.slice(1)) {
+		if (`${title}, ${next}`.length > room) break;
+		title += `, ${next}`;
+	}
+	return title;
+}
+
 /** Where a word stands among the lists: each step's name and address, the outermost first. */
 export interface Crumb {
 	name: string;
@@ -149,13 +162,15 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 /** The pages for everyone, apart from the words. /saved and /report are left out on purpose. */
 const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/read/your-text', '/resources', '/support', '/about', '/sources', '/privacy',
-	'/words', '/updates', '/placement', '/stress',
+	'/words', '/updates', '/placement', '/stress', '/look-alikes',
 	// The first phrases, a page for each group
 	...GROUP_IDS.map(groupPath),
 	// The everyday dialogues, the list and a page each
 	'/dialogues', ...DIALOGUE_IDS.map(dialoguePath),
 	// The poems, the same way
 	'/poems', ...POEM_IDS.map(poemPath),
+	// What an English word is in Ukrainian, the list and a page each
+	ANSWERS_PATH, ...ANSWER_IDS.map(answerPath),
 	// The words by topic, the list and a page each
 	'/topics', ...WORD_TOPIC_IDS.map(topicPath),
 	// The grammar points, a page each (practice/intros.ts)

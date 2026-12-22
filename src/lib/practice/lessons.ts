@@ -20,7 +20,8 @@ import type { PointState } from './round.ts';
 
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
- * and who-whom), the verbs' own endings (endings.ts, past.ts), the adjectives (adjectives.ts), which of two verbs
+ * and who-whom), the verbs' own endings (endings.ts, past.ts, future.ts, commands.ts), the adjectives (adjectives.ts,
+ * comparisons.ts) with мій and its like (possessives.ts), which of two verbs
  * fits (choice.ts), or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
 export type LessonGroup = 'preposition' | 'endings' | 'adjectives' | 'choice' | 'government';
@@ -40,13 +41,19 @@ export const LESSONS: readonly Lesson[] = [
 	// Early, as a sentence of one's own needs a verb; its page was there before it (intros.ts)
 	{ id: PRESENT_TENSE, group: 'endings', points: ['present-aty', 'present-uvaty', 'present-yty'] },
 	{ id: 'past-tense', group: 'endings', points: ['past-who', 'past-self', 'past-sia', 'past-ity'] },
+	// In the nominative alone, so before the lessons on the cases of people
+	{ id: 'possessives', group: 'adjectives', points: ['poss-my', 'poss-our', 'poss-his', 'poss-their'] },
 	cases('who-whom', ['who-acc']),
 	// After the accusative of nouns, which its last rule leans on
 	{ id: 'adjectives', group: 'adjectives', points: ['adj-hard', 'adj-soft', 'adj-acc'] },
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),
-	{ id: 'aspect', group: 'choice', points: ['aspect-habit', 'aspect-process'] },
+	{ id: 'future-tense', group: 'endings', points: ['future-budu', 'future-done', 'future-done-yty', 'future-go'] },
+	{ id: 'commands', group: 'endings', points: ['command-ai', 'command-y', 'command-soft'] },
+	{ id: 'comparisons', group: 'adjectives', points: ['comp-ish', 'comp-own', 'comp-most'] },
+	// After the future, which its last rule leans on
+	{ id: 'aspect', group: 'choice', points: ['aspect-habit', 'aspect-process', 'aspect-future'] },
 	{ id: 'motion', group: 'choice', points: ['motion-way', 'motion-foot', 'motion-ride', 'motion-four'] },
 	cases('for-about', ['dlia-gen', 'bez-gen', 'pro-acc', 'za-acc']),
 	cases('before-after', ['pislia-gen', 'pered-ins', 'cherez-acc']),

@@ -3,10 +3,12 @@
 // (читати) shows an action going on or repeated, the perfective (прочитати)
 // one that is done, once.
 //
-// Two rules, each a choice between the two and not a rule for one of them: a
+// Three rules, each a choice between the two and not a rule for one of them: a
 // round of "щодня takes the imperfective" would have the same answer ten
-// times. Both are in the past, where the two verbs are in the same form and
-// nothing but the meaning tells them apart; a perfective has no present.
+// times. Two are in the past, where the two verbs are in the same form and
+// nothing but the meaning tells them apart; a perfective has no present. The
+// third is in the future, where the form differs too: буду читати, but
+// прочитаю.
 //
 // What the research supports (looked up 2026-12-22): English-speaking
 // beginners in Russian, whose verbs come in the same kind of pairs, use the
@@ -14,15 +16,18 @@
 // Language Sciences 2023, 10.3389/flang.2023.1119026), so half of the
 // sentences here want the perfective. No study was found that tests this
 // kind of exercise, for Ukrainian or for Russian: choosing by a clue word is
-// how textbooks teach it, and our own guess.
+// how textbooks teach it, and our own guess. The 2024 State Standard has both futures at A1 and the pairs at A2.
 //
 // Each sentence has to be wrong with the other verb. Left out, because both
 // are good Ukrainian: вже and ніколи не (Я вже читав цю книжку), вчора alone,
 // and коли before the other action. за with a time can also tell of a habit
 // (we used to clean it in ten minutes), so those sentences name one day or
-// one thing. нарешті alone would allow "at last he was reading"; there the
-// English settles it. The English is shown with the question,
-// so a sentence must be one-sided in the meaning it gives.
+// one thing. завжди with the future: вона завжди допоможе is a promise.
+// за годину is left out there too, as it also says an hour from now: ми будемо
+// готувати вечерю за годину. за один вечір can only be how long it takes.
+// нарешті alone would allow "at last he was reading"; there the English settles
+// it. The English is shown with the question, so a sentence must be one-sided in
+// the meaning it gives.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
 import type { ChoiceRule, Pick } from './choice.ts';
@@ -84,6 +89,32 @@ export const ASPECT_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Сьогодні він [ви́пив] чай {за одну хвилину}.', 'пив', 'ви́пити', 'пи́ти', 'Today he drank his tea in one minute.'],
 			['Я {нарешті} [поми́ла] посуд.', 'ми́ла', 'поми́ти', 'ми́ти', 'I finally finished washing the dishes.']
 		])
+	],
+	'aspect-future': [
+		...picks('future-lasting', [
+			['Завтра я {цілий день} [бу́ду чита́ти] цю книжку.', 'прочита́ю', 'чита́ти', 'прочита́ти', 'I’ll be reading this book all day tomorrow.'],
+			['Улітку ми {щодня} [бу́демо готува́ти] вечерю разом.', 'приготу́ємо', 'готува́ти', 'приготува́ти', 'In summer we’ll make dinner together every day.'],
+			['Вона {весь вечір} [бу́де писа́ти] статтю.', 'напи́ше', 'писа́ти', 'написа́ти', 'She’ll be writing the article all evening.'],
+			['Ми {дві години} [бу́демо прибира́ти] кухню.', 'приберемо́', 'прибира́ти', 'прибра́ти', 'We’ll be cleaning the kitchen for two hours.'],
+			['Тепер я {щодня} [бу́ду дзвони́ти] мамі.', 'подзвоню́', 'дзвони́ти', 'подзвони́ти', 'From now on I’ll call Mum every day.'],
+			['Вони {довго} [бу́дуть будува́ти] цей міст.', 'збуду́ють', 'будува́ти', 'збудува́ти', 'They’ll be building this bridge for a long time.'],
+			['Тепер я {щовечора} [бу́ду ми́ти] посуд.', 'поми́ю', 'ми́ти', 'поми́ти', 'From now on I’ll wash the dishes every evening.'],
+			['Він {увесь ранок} [бу́де роби́ти] домашнє завдання.', 'зро́бить', 'роби́ти', 'зроби́ти', 'He’ll be doing his homework all morning.'],
+			['Діти {цілу годину} [бу́дуть малюва́ти] кота.', 'намалю́ють', 'малюва́ти', 'намалюва́ти', 'The children will be drawing a cat for a whole hour.'],
+			['Я {довго} [бу́ду вчи́ти] цей вірш.', 'ви́вчу', 'вчи́ти', 'ви́вчити', 'I’ll be learning this poem for a long time.']
+		]),
+		...picks('future-done', [
+			['Завтра я {нарешті} [прочита́ю] цю книжку {до кінця}.', 'бу́ду чита́ти', 'прочита́ти', 'чита́ти', 'Tomorrow I’ll finally read this book to the end.'],
+			['Ми [приготу́ємо] вечерю {й покличемо вас}.', 'бу́демо готува́ти', 'приготува́ти', 'готува́ти', 'We’ll make dinner and call you.'],
+			['Вона [напи́ше] цю статтю {й одразу надішле її нам}.', 'бу́де писа́ти', 'написа́ти', 'писа́ти', 'She’ll write this article and send it to us straight away.'],
+			['Ми [приберемо́] кухню {й підемо гуляти}.', 'бу́демо прибира́ти', 'прибра́ти', 'прибира́ти', 'We’ll clean the kitchen and go for a walk.'],
+			['Я [подзвоню́] мамі {й одразу повернуся}.', 'бу́ду дзвони́ти', 'подзвони́ти', 'дзвони́ти', 'I’ll call Mum and come straight back.'],
+			['Вони {нарешті} [збуду́ють] цей міст {до кінця}.', 'бу́дуть будува́ти', 'збудува́ти', 'будува́ти', 'They’ll finally finish building this bridge.'],
+			['Я [поми́ю] посуд {і піду спати}.', 'бу́ду ми́ти', 'поми́ти', 'ми́ти', 'I’ll wash the dishes and go to bed.'],
+			['Він [зро́бить] домашнє завдання {й піде гуляти}.', 'бу́де роби́ти', 'зроби́ти', 'роби́ти', 'He’ll do his homework and go for a walk.'],
+			['Діти {швидко} [намалю́ють] кота {й підуть гуляти}.', 'бу́дуть малюва́ти', 'намалюва́ти', 'малюва́ти', 'The children will quickly draw a cat and go out to play.'],
+			['Я [ви́вчу] цей вірш {за один вечір}.', 'бу́ду вчи́ти', 'ви́вчити', 'вчи́ти', 'I’ll learn this poem in one evening.']
+		])
 	]
 };
 
@@ -95,5 +126,9 @@ export const ASPECT_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
 	'aspect-process': [
 		{ when: 'aspect-lasting', clues: 'довго, цілий день, дві години, все ще', example: 'довго [чита́в]' },
 		{ when: 'aspect-done', clues: 'нарешті, за годину', example: 'нарешті [прочита́в]' }
+	],
+	'aspect-future': [
+		{ when: 'future-lasting', clues: 'щодня, довго, цілий день', example: '[бу́ду чита́ти] цілий день' },
+		{ when: 'future-done', clues: 'до кінця; … і піду', example: '[прочита́ю] до кінця' }
 	]
 };

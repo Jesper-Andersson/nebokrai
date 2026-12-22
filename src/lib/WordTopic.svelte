@@ -24,6 +24,7 @@
 	import PlayAll from '#lib/PlayAll.svelte';
 	import RoundEnd from '#lib/RoundEnd.svelte';
 	import SaidPhrase from '#lib/SaidPhrase.svelte';
+	import { TOPIC_MEANINGS } from '#lib/chosen-meanings.ts';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import SayRound from '#lib/SayRound.svelte';
 	import { dialoguePath } from '#lib/dialogues.ts';
@@ -93,7 +94,7 @@
 		}
 		adding = true;
 		added = true;
-		const count = await saved.importWords(words, title);
+		const count = await saved.importWords(words, title, TOPIC_MEANINGS);
 		adding = false;
 		if (count === null) {
 			added = false;
@@ -184,7 +185,7 @@
 	</header>
 
 	{#if !round}
-		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} />{/snippet}
+		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
 		<HearList {items} {listening} href={(item) => (offline ? undefined : wordPath(item.word))} action={offline ? undefined : bookmark} />
 
 		<div class="buttons">

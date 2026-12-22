@@ -76,3 +76,13 @@ test('only what is missing is asked for, and what is no longer coming is let go'
 	await dropKept();
 	assert.equal((await keptCards()).size, 0);
 });
+
+test('a card kept with another meaning is asked for again', async () => {
+	const than = { word: 'ніж', headword: 'ніж', pos: 'conj', glosses: ['than'] } as WordCard;
+	const knife = { ...than, pos: 'noun', glosses: ['knife'] };
+	await keepCards(['ніж'], async () => [than], T0);
+	const meaningOf = () => 'noun|ніж|knife';
+	await keepCards(['ніж'], async () => [knife], T0 + 1, meaningOf);
+	assert.deepEqual((await keptCards()).get('ніж')?.glosses, ['knife']);
+	await keepCards(['ніж'], async () => assert.fail('kept already'), T0 + 2, meaningOf);
+});

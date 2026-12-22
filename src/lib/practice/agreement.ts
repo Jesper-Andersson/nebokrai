@@ -1,6 +1,8 @@
 // A word that takes its ending from another word in the sentence, for the
 // practice page (/practice): a verb in the past tense from who did it (past.ts),
-// an adjective from its noun (adjectives.ts).
+// in the future from who will (future.ts), a command from who is spoken to
+// (commands.ts), an adjective from its noun (adjectives.ts,
+// comparisons.ts), and мій or його from the thing or the owner (possessives.ts).
 //
 //   Сестра ___ музику.       слухати   слухала
 //   Оля: «Я ___ цей фільм».  бачити    бачила
@@ -20,19 +22,19 @@
 //
 // A rule needs MAX_GAPS sentences (gaps.ts), as many as one request may ask for.
 //
-// A word's four forms are made by its rule, with stress, and a test holds them
-// to the dictionary's. A round gets the word's other forms from the dictionary
+// A word's forms, four or the future's six, are made by its rule, with stress,
+// and a test holds them to the dictionary's. Four are offered to choose from. A round gets the word's other forms from the dictionary
 // (gaps.ts), so that a typed читаю is known as a form of читати.
 //
 // Nothing here imports from Svelte or reads the database, so `npm test` runs
 // it.
 import { plain } from '../search/normalize.ts';
 import type { Example } from './intros.ts';
-import type { Gap, Random } from './round.ts';
+import { endingOf, type Gap, type Random } from './round.ts';
 
 /** One rule: its rows, and how a word is put in each. */
 export interface AgreementRule {
-	pos: 'verb' | 'adj';
+	pos: 'verb' | 'adj' | 'pron';
 	/** Who or what each row is for, in Ukrainian, with its ending: він -в. A row's `form` is its place in `forms`. */
 	rows: readonly { who: string; ending: string; form: number }[];
 	/** The word its card shows in every row: читати. */
@@ -65,6 +67,9 @@ export function readMarked(uk: string): { text: string; start: number; answer: s
 	};
 }
 
+/** How many forms are offered to choose from. */
+const CHOICES = 4;
+
 /** What a round has asked so far: how often each ending of a rule, each sentence and each word. */
 export type AgreementAsked = Map<string, number>;
 
@@ -85,6 +90,7 @@ export function agreementGap(point: string, rule: AgreementRule, sentence: Agree
 	const forms = rule.forms(headword);
 	const own = [word, ...forms.map(plain)];
 	const at = forms.findIndex((form) => plain(form) === plain(answer));
+	const others = shuffled(forms.filter((_, i) => i !== at), random).slice(0, CHOICES - 1);
 	return {
 		point,
 		uk: text,
@@ -96,7 +102,7 @@ export function agreementGap(point: string, rule: AgreementRule, sentence: Agree
 		number: rule.rows.some(({ who, form }) => form === at && /вони|книги/.test(who)) ? 'plural' : 'singular',
 		word,
 		headword,
-		choices: shuffled(forms, random),
+		choices: shuffled([forms[at], ...others], random),
 		forms: [...new Set(own)],
 		tatoeba_id: 0,
 		// The word that decides stands in bold, as a pattern's verb does
@@ -134,13 +140,23 @@ export function drawAgreement(point: string, rule: AgreementRule, random: Random
 export const agreementRows = (rule: AgreementRule): { person: string; stem: string; ending: string }[] =>
 	rule.rows.map(({ who, ending }) => ({ person: who, stem: rule.stem(rule.shown), ending }));
 
-/** A lesson's tables: the rules whose rows are for the same people share one, a column to a rule. */
+/**
+ * Letters across a table, at most, for a phone 390px wide: the four verbs of
+ * the future (future.ts) ran 90px off it, and новіший, більший and найкращий
+ * side by side, 30 letters with their nouns, stood on the panel's edge.
+ */
+const ACROSS = 27;
+const longest = (words: readonly string[]) => Math.max(...words.map((word) => word.length));
+const letters = (who: readonly string[], columns: readonly { word: string; cells: { stem: string; ending: string }[] }[]) =>
+	longest(who) + columns.reduce((sum, { word, cells }) => sum + longest([word, ...cells.map(({ stem, ending }) => stem + ending)]), 0);
+
+/** A lesson's tables: the rules whose rows are for the same people share one, a column to a rule, as far as a phone has room. */
 export function agreementTables(rules: readonly AgreementRule[]): { who: readonly string[]; columns: { word: string; cells: { stem: string; ending: string }[] }[] }[] {
 	const out: ReturnType<typeof agreementTables> = [];
 	for (const rule of rules) {
 		const who = rule.rows.map((row) => row.who);
 		const column = { word: rule.shown, cells: agreementRows(rule).map(({ stem, ending }) => ({ stem, ending })) };
-		const table = out.find((each) => each.who.join() === who.join());
+		const table = out.find((each) => each.who.join() === who.join() && letters(who, [...each.columns, column]) <= ACROSS);
 		if (table) table.columns.push(column);
 		else out.push({ who, columns: [column] });
 	}
@@ -151,6 +167,6 @@ export function agreementTables(rules: readonly AgreementRule[]): { who: readonl
 export const agreementExamples = (points: readonly (readonly [id: string, rule: AgreementRule])[]): Example[] =>
 	points.flatMap(([point, rule]) => {
 		const [first, ...rest] = rule.sentences.map((sentence) => agreementGap(point, rule, sentence, () => 0));
-		const second = rest.find((gap) => gap.choices.indexOf(gap.answer) !== first.choices.indexOf(first.answer))!;
+		const second = rest.find((gap) => endingOf(gap).ending !== endingOf(first).ending)!;
 		return [first, second].map(({ uk, en, start, length, word, stem }) => ({ point, uk, en, start, length, word, stem, tatoeba_id: 0 }));
 	});

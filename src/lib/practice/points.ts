@@ -14,7 +14,8 @@
 // Three are the present tense's endings (endings.ts): the form a verb takes
 // for its subject, я читаю, ти говориш. They ask for no case; `endings` stands
 // where the others name one. Four more are the past tense's, where the ending
-// goes by gender and number (past.ts): він читав, вона читала; and three the adjectives', which go by
+// goes by gender and number (past.ts): він читав, вона читала; four the future's (future.ts): я буду,
+// я прочитаю; three the commands' (commands.ts): читай, читайте; and three the adjectives', which go by
 // their noun (adjectives.ts): нова книга.
 //
 // Some are a choice between verbs (choice.ts): читати or прочитати, йти or
@@ -33,7 +34,7 @@ export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'i
 /**
  * What a point is about: the case after a preposition, the form a number
  * asks of its noun, which of two nouns does what (roles.ts), the case after
- * немає (absence.ts), the ending a verb takes for its subject (endings.ts, past.ts)
+ * немає (absence.ts), the ending a verb takes for its subject (endings.ts, past.ts, future.ts, commands.ts)
  * or an adjective for its noun (adjectives.ts),
  * or which of two or more verbs fits (choice.ts).
  */
@@ -118,6 +119,10 @@ export const POINTS: readonly Point[] = [
 	endings('past-self', 'я / ти / ви', '-в, -ла; -ли', 'я читала'),
 	endings('past-sia', '-тися', '-вся, -лася…', 'він дивився'),
 	endings('past-ity', '-йти / піти', '-шов, -шла…', 'вона прийшла'),
+	endings('poss-my', 'мій / твій', '-ій, -оя, -оє, -ої', 'моя сестра'),
+	endings('poss-our', 'наш / ваш', '-ш, -ша, -ше, -ші', 'наше місто'),
+	endings('poss-his', 'його / її', 'його, її', 'його сестра'),
+	endings('poss-their', 'їхній', '-ій, -я, -є, -і', 'їхні діти'),
 	roles('who-acc', 'хто кого', 'accusative', 'собаку бачить кіт'),
 	endings('adj-hard', '-ий', '-ий, -а, -е, -і', 'нова книга'),
 	endings('adj-soft', '-ій', '-ій, -я, -є, -і', 'синє небо'),
@@ -129,8 +134,19 @@ export const POINTS: readonly Point[] = [
 	number('one-nom', '1, 21, 31…', 'nominative', 'singular', '1 книга'),
 	number('few-nom', '2, 3, 4, 22…', 'nominative', 'plural', '2 книги'),
 	number('many-gen', '5–20, 25…', 'genitive', 'plural', '5 книг'),
+	endings('future-budu', 'буду', '-ду, -деш, -де…', 'я буду читати'),
+	endings('future-done', '-ати / -яти', '-ю, -єш, -є…', 'я прочитаю'),
+	endings('future-done-yty', '-ити', '-ю, -иш, -ить…', 'ти подзвониш'),
+	endings('future-go', 'піти / поїхати', '-ду, -деш, -де…', 'я піду'),
+	endings('command-ai', '-й', '-й, -йте', 'читай'),
+	endings('command-y', '-и', '-и, -іть', 'скажіть'),
+	endings('command-soft', '-ь', '-ь, -ьте', 'сядьте'),
+	endings('comp-ish', '-іший', '-іший, -іша…', 'тепліша вода'),
+	endings('comp-own', 'більший / кращий', '-ий, -а, -е, -і', 'більше місто'),
+	endings('comp-most', 'най-', '-ий, -а, -е, -і', 'найкращий друг'),
 	choice('aspect-habit', 'щодня / раптом', 'читати · прочитати', 'щодня читав'),
 	choice('aspect-process', 'довго / нарешті', 'читати · прочитати', 'нарешті прочитав'),
+	choice('aspect-future', 'цілий день / до кінця', 'читати · прочитати', 'завтра прочитаю'),
 	choice('motion-way', 'пішки / поїздом', 'йти · їхати', 'їду трамваєм'),
 	choice('motion-foot', 'завтра / часто', 'йти · ходити', 'часто ходжу'),
 	choice('motion-ride', 'завтра / часто', 'їхати · їздити', 'часто їжджу'),

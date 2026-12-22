@@ -5,6 +5,8 @@
 export interface SavedWord {
 	word: string;
 	saved_at: number;
+	/** Which of the spelling's meanings it was saved with (meaning.ts). Absent from words saved before 2026-12-23 and from imported ones: they show the commonest. */
+	meaning?: string;
 }
 
 /** When each word was last exported, in milliseconds: `{ "книга": 1794400000000 }`. */

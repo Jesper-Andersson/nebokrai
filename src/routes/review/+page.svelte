@@ -40,6 +40,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
 	import { COMMON_PER_PAGE, COMMON_WORDS, commonPath } from '#lib/browse.ts';
+	import MeaningPicker from '#lib/MeaningPicker.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PaceEstimate from '#lib/PaceEstimate.svelte';
 	import RecallCard from '#lib/RecallCard.svelte';
@@ -98,7 +99,9 @@
 	/** Words the dictionary no longer has: they are passed over. */
 	let gone = $state.raw(new Set<string>());
 	let failed = $state(false);
+	/** The words asked for, each with the meaning it was asked with: one changed is asked for again. */
 	const asked = new Set<string>();
+	const askKey = (word: string) => `${word}\n${saved.meaningOf(word) ?? ''}`;
 
 	// Moved on by every answer, and by the clock while the page is open, so a
 	// card on a learning step turns up when its minutes have passed.
@@ -468,10 +471,11 @@
 	// Ask for what today's cards show, a few hundred at a time.
 	$effect(() => {
 		if (!started) return;
-		const missing = [...today.learning, ...today.due].map((card) => card.word).concat(today.fresh)
-			.filter((word) => !asked.has(word));
+		// The card on show too: just answered, or with its meaning changed on its back
+		const coming = [...today.learning, ...today.due].map((card) => card.word).concat(today.fresh, current?.word ?? []);
+		const missing = [...new Set(coming)].filter((word) => !asked.has(askKey(word)));
 		if (!missing.length) return;
-		for (const word of missing) asked.add(word);
+		for (const word of missing) asked.add(askKey(word));
 		void fetchContent(missing);
 	});
 
@@ -479,7 +483,7 @@
 		const res = await fetch('/api/words/cards', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ words, recall: true })
+			body: JSON.stringify({ words, recall: true, meanings: saved.meaningsOf(words) })
 		});
 		if (!res.ok) throw new Error(String(res.status));
 		return (await res.json()).words;
@@ -507,7 +511,7 @@
 			const have = await keptCards();
 			content = new Map([...wanted.flatMap((word) => (have.has(word) ? [[word, have.get(word)!] as const] : [])), ...content]);
 			// Asked again by "Try again".
-			for (const word of wanted) if (!content.has(word)) asked.delete(word);
+			for (const word of wanted) if (!content.has(word)) asked.delete(askKey(word));
 			failed = wanted.some((word) => !content.has(word));
 		}
 	}
@@ -515,7 +519,7 @@
 	// For a day without a connection: the coming cards and the page itself are
 	// kept, for someone who has begun some. When the decks are here, from all of
 	// them though this visit may be for one, and again when they change: until
-	// 2026-12-23 it was once a visit, and a deck ticked just before the train
+	// 2026-12-22 it was once a visit, and a deck ticked just before the train
 	// left had no cards on it.
 	let begun = $derived(review.cards.size > 0);
 	let keeping: Promise<void> = Promise.resolve();
@@ -531,7 +535,9 @@
 			const ahead = wordsAhead(review.cards, all, fresh, new_per_day, Date.now(), review.related);
 			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
-			keeping = keeping.then(() => keepCards(ahead, askCards)).then(() => askToKeep(KEEP_PAGE)).catch(() => {});
+			keeping = keeping
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word)))
+				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
 		}, 500);
 		return () => clearTimeout(timer);
 	});
@@ -836,7 +842,7 @@
 			return;
 		}
 		// Not while typing in the quick search or another field.
-		if (event.target instanceof Element && event.target.closest('input, textarea, select, [role="dialog"]')) return;
+		if (event.target instanceof Element && event.target.closest('input, textarea, select, [role="dialog"], [role="menu"]')) return;
 		const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
 		// Ctrl+Z as everywhere else, whatever the keys are.
 		const action = plain ? actionFor(keys, event.code) : !event.altKey && event.code === 'KeyZ' ? 'undo' : null;
@@ -1279,6 +1285,7 @@
 								flipped = true;
 							}}
 							onplay={play}
+							foot={otherMeaning}
 						/>
 					{:else if byEar && !flipped && info.audio_url}
 						{@const url = info.audio_url}
@@ -1321,6 +1328,7 @@
 									<span class="muted" lang="en">{info.example.en}</span>
 								</p>
 							{/if}
+							{@render otherMeaning(info)}
 							<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>
 						</div>
 					{/if}
@@ -1440,6 +1448,11 @@
 <!-- The day so far: a piece for each round of ROUND cards, filled as it is
      done, the one under way partly. The line under it says the same in words,
      so the bar is not read out. -->
+<!-- For a saved word with several meanings. Not offline, where the card could not change with it -->
+{#snippet otherMeaning(card: WordCard)}
+	{#if card.entries && saved.has(card.word) && !review.offline}<MeaningPicker shown={card} entries={card.entries} />{/if}
+{/snippet}
+
 {#snippet dayBar()}
 	<div class="day" aria-hidden="true">
 		{#each dayPieces as full, i (i)}<span style:--full={full}></span>{/each}

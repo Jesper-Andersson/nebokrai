@@ -710,6 +710,12 @@
 			display: none;
 		}
 
+		/* The link pushed the tools to the right edge; without it the name does.
+		   Search and settings stood in the middle of the bar. */
+		:global(html[data-practising]) .logo {
+			margin-right: auto;
+		}
+
 		:global(html[data-practising]) header::after {
 			content: '';
 			position: absolute;
@@ -720,4 +726,13 @@
 		}
 	}
 
+	/* Text set large on a phone, or a page zoomed far in: the tabs wrap, and at
+	   200% the bar took 240 of a phone's 800px for as long as the page was
+	   read. It scrolls away with the page there. The same condition is in
+	   app.css, where --header-height is what a link or Tab stops below. */
+	@media (max-width: 17rem), (max-height: 20rem) {
+		header {
+			position: relative;
+		}
+	}
 </style>

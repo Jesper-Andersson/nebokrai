@@ -5,6 +5,7 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import ListPage from '#lib/ListPage.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { COMMON_PER_PAGE, commonPath } from '#lib/browse.ts';
 	import { showCurrent } from '#lib/scroll-row.ts';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
@@ -38,7 +39,9 @@
 <ListPage
 	title={m.browse.commonTitle}
 	metaTitle={data.page > 1 ? `${m.browse.commonTitle}: ${range(data.page)}` : m.browse.commonTitle}
-	description={m.meta.commonWords}
+	description={data.page > 1
+		? m.meta.commonWordsPage(range(data.page), data.words.slice(0, 4).map((entry) => entry.word).join(', '))
+		: m.meta.commonWords}
 >
 	<p class="lead">{m.browse.commonLead} <a href="/review">{m.review.practiseCommon}</a>.
 		{m.browse.commonMore} <a href="/words">{m.browse.commonAll}</a>.
@@ -53,7 +56,7 @@
 					<Headword text={entry.headword} size="sm" href={wordPath(entry.word)} />
 					<i>{parts(entry.pos)}</i>
 				</span>
-				<span class="gloss" lang="en">{entry.gloss}</span>
+				<span class="gloss" lang="en"><Mixed text={entry.gloss} lang="en" /></span>
 			</li>
 		{/each}
 	</ol>

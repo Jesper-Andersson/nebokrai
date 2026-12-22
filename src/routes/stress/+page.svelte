@@ -189,7 +189,7 @@
 	}
 </script>
 
-<PageMeta title="{m.pageTitle.stress} · {m.meta.site}" description={m.meta.stress} />
+<PageMeta title="{m.meta.title.stress} · {m.meta.site}" description={m.meta.stress} />
 
 <div class="ui-page page">
 	<h1 class={stage === 'round' ? 'ui-sr-only' : 'ui-title'}>{m.pageTitle.stress}</h1>
@@ -279,13 +279,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		max-width: var(--prose);
-		padding-top: 1.75rem;
-	}
-
-	@media (max-width: 600px) {
-		.page {
-			padding-top: 1rem;
-		}
+		padding-top: var(--page-top);
 	}
 
 	p,

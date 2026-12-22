@@ -47,7 +47,7 @@
 	);
 </script>
 
-<PageMeta title="{m.pageTitle.read} · {m.meta.site}" description={m.meta.read} />
+<PageMeta title="{m.meta.title.read} · {m.meta.site}" description={m.meta.read} />
 
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>
@@ -79,7 +79,7 @@
 							<span class="cover blank" aria-hidden="true"></span>
 						{/if}
 						<b lang="uk"><Stressed text={text.title} /></b>
-						<span class="english">{text.title_en}</span>
+						<span class="english" lang="en">{text.title_en}</span>
 					</a>
 					{#if isRead(review.progress.reading, text.slug)}
 						<span class="read"><Icon name="check" size={14} /> {m.read.isRead}</span>
@@ -105,6 +105,7 @@
 <style>
 	.page {
 		max-width: var(--frame-width);
+		padding-top: var(--page-top);
 	}
 
 	.lead {

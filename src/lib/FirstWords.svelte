@@ -60,8 +60,9 @@
 
 	.head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0 0.75rem;
 	}
 
 	/* No hairline after the heading, as in PickUp.svelte: the rules here stand between words */
@@ -77,10 +78,10 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
+		padding-block: 0.25rem;
 		font-size: var(--text-sm);
 		color: var(--accent);
 		font-weight: 600;
-		white-space: nowrap;
 	}
 
 	@media (hover: hover) {

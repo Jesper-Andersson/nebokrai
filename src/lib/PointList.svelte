@@ -15,6 +15,7 @@
      shows one (routes/grammar/[lesson]/+page.svelte). -->
 <script lang="ts">
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { LEVELS, POINTS_PATH, TOPICS, introOf, introPath, introTitle, type Intro, type Level } from '#lib/practice/intros.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -51,7 +52,7 @@
 			{#each topic.points as point (point.id)}
 				<li>
 					<a href={introPath(point.id)} class={{ here: point.id === current }} aria-current={point.id === current ? 'page' : undefined}>
-						<span>{introTitle(point, settings.lang)}</span>
+						<span><Mixed text={introTitle(point, settings.lang)} /></span>
 						<span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span>
 					</a>
 				</li>
@@ -117,7 +118,9 @@
 	}
 
 	.chip {
-		padding: 0.1rem 0.6rem;
+		/* 24px is the least a finger can be asked to hit (WCAG 2.5.8); these were 22 */
+		min-height: 1.75rem;
+		padding: 0.1rem 0.7rem;
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-pill);
 		background: var(--surface);
@@ -177,7 +180,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		margin-top: 0.8rem;
+		margin-top: 0.7rem;
+		padding-block: 0.25rem;
 		color: var(--accent);
 	}
 </style>

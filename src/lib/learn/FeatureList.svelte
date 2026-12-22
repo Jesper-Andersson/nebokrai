@@ -3,7 +3,7 @@
      going from one to another does not mean going back first.
 
        Words             Flashcards 24 due     Common words
-       Speaking          First phrases 39      Dialogues 5
+       Speaking          First phrases 48      Dialogues 6
 
      On /learn the names carry what is known of each. `end` is for the other
      pages: a block of its own after the page, as wide as that page is, with

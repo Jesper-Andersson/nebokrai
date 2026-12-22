@@ -21,6 +21,7 @@
 	import { page } from '$app/state';
 	import GrammarComments from '#lib/GrammarComments.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PointList from '#lib/PointList.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
@@ -123,11 +124,11 @@
 	});
 </script>
 
-{#snippet rich(list: Part[])}{#each list as part, i (i)}{#if part.mark}<b class="e" lang="uk">{part.text}</b>{:else if part.uk}<span class="uk" lang="uk">{part.text}</span>{:else if part.term}<Term id={part.term as TermId}>{part.text}</Term>{:else}{part.text}{/if}{/each}{/snippet}
+{#snippet rich(list: Part[])}{#each list as part, i (i)}{#if part.mark}<b class="e" lang="uk">{part.text}</b>{:else if part.uk}<span class="uk" lang="uk">{part.text}</span>{:else if part.term}<Term id={part.term as TermId}>{part.text}</Term>{:else}<Mixed text={part.text} lang="en" />{/if}{/each}{/snippet}
 
 {#snippet notes(list: typeof intro.notes)}
 	{#each list as item, i (i)}
-		{#if item.title}<h2 lang="en">{item.title}</h2>{/if}
+		{#if item.title}<h2 lang="en"><Mixed text={item.title} lang="en" /></h2>{/if}
 		<p lang="en">{@render rich(parts(item.body))}</p>
 	{/each}
 {/snippet}
@@ -137,7 +138,7 @@
 	<PointList current={data.id} variant="panel" />
 {/snippet}
 
-<TextPage title={introTitle(intro, settings.lang)} description={m.meta.grammarPoint(introTitle(intro, settings.lang))} {aside}>
+<TextPage title={introTitle(intro, settings.lang)} metaTitle={m.meta.pointTitle(intro)} description={m.meta.grammarPoint(introTitle(intro, settings.lang))} {aside}>
 	<!-- One line under the title (user's pick, 2026-11-18): where the point is
 	     listed, its level (linked to where the level comes from) and a later
 	     part's own level -->
@@ -165,7 +166,7 @@
 			<p class="how" lang="en">{@render rich(parts(PRESENT_HOW))}</p>
 			<table>
 				<thead>
-					<tr><td></td><th scope="col">{m.intro.firstSet}</th><th scope="col">{m.intro.secondSet}</th></tr>
+					<tr><td></td><th scope="col"><Mixed text={m.intro.firstSet} /></th><th scope="col"><Mixed text={m.intro.secondSet} /></th></tr>
 				</thead>
 				<tbody>
 					{#each PERSONS as person, i (person)}
@@ -180,7 +181,7 @@
 			</table>
 		{:else if group === 'choice'}
 			<!-- A choice of verb: what is meant, the words that say so, and the verb -->
-			<table>
+			<table class="stack">
 				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
 				<tbody>
 					{#each choices as rule (rule.when)}
@@ -194,7 +195,7 @@
 			</table>
 		{:else}
 			<!-- One row a rule, with its own short example (user's pick, 2026-11-18) -->
-			<table class="rules">
+			<table class={['stack rules', { patterns: group === 'government' }]}>
 				<tbody>
 					{#each points as point (point.id)}
 						<tr>
@@ -240,7 +241,7 @@
 		<ul class="examples">
 			{#if present}
 				{#each PRESENT_EXAMPLES as example (example.uk)}
-					<li><span class="sentence">{@render rich(markedParts(example.uk))}</span><span class="en" lang="en">{example.en}</span></li>
+					<li><span class="sentence">{@render rich(markedParts(example.uk))}</span><span class="en" lang="en"><Mixed text={example.en} lang="en" /></span></li>
 				{/each}
 			{:else}
 				{#each data.examples as example (example.uk)}
@@ -269,7 +270,7 @@
 
 	<h2>{m.intro.seeAlso}</h2>
 	<ul class="see">
-		{#each seeAlso as link (link.href)}<li><a href={link.href}>{link.text}</a></li>{/each}
+		{#each seeAlso as link (link.href)}<li><a href={link.href}><Mixed text={link.text} /></a></li>{/each}
 	</ul>
 
 	<!-- Reading on in order: the points before and after this one in its group -->
@@ -277,12 +278,12 @@
 		<nav class="neighbours" aria-label={m.intro.topics[topic]}>
 			{#if neighbours.previous}
 				<a class="prev" href={introPath(neighbours.previous.id)}>
-					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span>{introTitle(neighbours.previous, settings.lang)}</span>
+					<small>{m.intro.previousIn(m.intro.topics[topic])}</small><span><Mixed text={introTitle(neighbours.previous, settings.lang)} /></span>
 				</a>
 			{/if}
 			{#if neighbours.next}
 				<a class="next" href={introPath(neighbours.next.id)}>
-					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span>{introTitle(neighbours.next, settings.lang)}</span>
+					<small>{m.intro.nextIn(m.intro.topics[topic])}</small><span><Mixed text={introTitle(neighbours.next, settings.lang)} /></span>
 				</a>
 			{/if}
 		</nav>
@@ -291,7 +292,7 @@
 	<!-- What the rule can be checked against: a line at the foot, not a part to read -->
 	<p class="sources">
 		{m.intro.sources}
-		{#each intro.sources as source, i (source.url)}{#if i}{' · '}{/if}<a href={source.url} target="_blank" rel="noopener" lang="en">{source.title}</a>{/each}
+		{#each intro.sources as source, i (source.url)}{#if i}{' · '}{/if}<a href={source.url} target="_blank" rel="noopener" lang="en"><Mixed text={source.title} lang="en" /></a>{/each}
 	</p>
 
 	<!-- Learners' questions and tips, folded away under one line (user's pick,
@@ -374,6 +375,8 @@
 	   "A": tables have no frame elsewhere, this one has a ground) */
 	.rule {
 		display: grid;
+		/* Never wider than the page: a long line in a table wraps instead */
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.6rem;
 		margin: 1.25rem 0 0.5rem;
 		padding: 1.1rem 1.25rem 0.9rem;
@@ -415,6 +418,40 @@
 
 	.rules td.uk {
 		white-space: nowrap;
+	}
+
+	/* A verb's pattern is long («розраховувати + на кого? на що?»): the four in
+	   one line ran past the panel's edge on a laptop too. Two lines a row, in
+	   columns that line up: the pattern and its case, the meaning and the example. */
+	@media (min-width: 40.01rem) {
+		.patterns,
+		.patterns tbody {
+			display: block;
+		}
+
+		.patterns tr {
+			display: grid;
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			align-items: baseline;
+			gap: 0 1rem;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid var(--border-strong);
+		}
+
+		.patterns tr:last-child {
+			border-bottom: 0;
+		}
+
+		.patterns tr > :is(th, td) {
+			padding: 0;
+			border: 0;
+			white-space: normal;
+		}
+
+		.patterns .case {
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
 	}
 
 	/* One case's endings at a time, chosen like the level chips */
@@ -525,7 +562,9 @@
 
 	/* Each Tatoeba sentence names its source, as its licence asks: quietly */
 	.en .credit {
+		display: inline-block;
 		margin-left: 0.4rem;
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
 	}
@@ -540,6 +579,7 @@
 
 	/* Not the sheet's underlined accent link: the quiet way past the page */
 	.go .skip {
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-family: var(--font-text);
 		font-size: var(--text-sm);
@@ -586,6 +626,71 @@
 
 		.go .ui-btn {
 			justify-content: center;
+		}
+	}
+
+	/* A phone: each rule is a row of its own lines, the rule and its case and
+	   under them the example. Side by side the three ran off the page in 10 of
+	   the 23 lessons at 390px and in 12 with Ukrainian case names, "Looking,
+	   waiting, hoping" to 645px, and took the case and the example with them.
+	   In rem, so that a wider window with its text set large stacks them too.
+	   Browsers keep a table's rows and cells for a screen reader whatever
+	   their display says (Safari since 17). */
+	@media (max-width: 40rem) {
+		.stack,
+		.stack tbody {
+			display: block;
+		}
+
+		.stack tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0 0.75rem;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid var(--border-strong);
+		}
+
+		.stack tr:last-child {
+			border-bottom: 0;
+		}
+
+		.rule .stack :is(th, td) {
+			width: auto;
+			min-width: 0;
+			padding: 0;
+			border: 0;
+			white-space: normal;
+		}
+
+		.stack .case {
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
+
+		.stack td.uk {
+			flex-basis: 100%;
+		}
+	}
+
+	/* The narrowest phones, and any with its text set large: the endings' three
+	   columns no longer fit either, and the kinds of word go under them */
+	@media (max-width: 21rem) {
+		.rule table:not(.stack) tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			border-bottom: 1px solid var(--border-strong);
+		}
+
+		.rule table:not(.stack) tr:last-child,
+		.rule table:not(.stack) :is(th, td) {
+			border-bottom: 0;
+		}
+
+		.rule .kind {
+			flex-basis: 100%;
+			padding-top: 0;
 		}
 	}
 </style>

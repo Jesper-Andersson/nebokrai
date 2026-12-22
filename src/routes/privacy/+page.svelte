@@ -1,7 +1,7 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
      again whenever users.ts (accounts and comments), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/) or the report endpoint
-     changes what is kept, or a page starts loading something from another
-     site. It was a section of the About page until 2026-11-13. -->
+     changes what is kept, a page starts loading something from another
+     site, or the recorder (record.ts) does anything with a recording but play it. It was a section of the About page until 2026-11-13. -->
 <script lang="ts">
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -67,6 +67,15 @@
 			слова, які зберігаємо, і поступ карток. Слова, яких немає в словнику, надсилаються окремо, без
 			решти картки й без жодних відомостей про вас, щоб ми могли додати їх до словника. Слово, яке ви
 			вилучили з імпорту, не надсилається.
+		</p>
+
+		<h2>Запис вашого голосу</h2>
+		<p>
+			На сторінці слова можна записати свою вимову й порівняти її зі зразком. Мікрофон вмикається
+			лише після того, як ви натиснете «Записати», і тільки якщо ви дозволили це браузеру, а
+			вимикається, щойно запис закінчено. Запис лишається в пам’яті вашого браузера: ми його не
+			отримуємо, не зберігаємо й не оцінюємо, і він зникає, коли ви робите новий запис, закриваєте
+			панель запису або залишаєте сторінку.
 		</p>
 
 		<h2>Підрахунок відвідувань</h2>
@@ -189,6 +198,14 @@
 			to save and the progress of their cards. Words the dictionary does not have are sent on their
 			own, without the rest of the card and without anything about you, so that we can add them to
 			the dictionary. A word you leave out of the import is not sent.
+		</p>
+
+		<h2>Recording your voice</h2>
+		<p>
+			On a word’s page you can record yourself and compare it with the speaker. The microphone is
+			on only after you press Record and your browser has your permission, and goes off as soon as
+			the recording ends. The recording stays in your browser’s memory: we do not receive, store or
+			score it, and it is gone when you record again, close the recorder or leave the page.
 		</p>
 
 		<h2>Counting visits</h2>

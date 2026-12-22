@@ -32,7 +32,11 @@ const HEADERS: Record<string, string> = {
 	'referrer-policy': 'strict-origin-when-cross-origin',
 	// A window this site opens, or is opened from, gets no handle on it
 	'cross-origin-opener-policy': 'same-origin',
-	'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()'
+	// The microphone is for hearing oneself beside a recording on a word's page
+	// (RecordCompare.svelte), and the browser still asks. It is allowed on every
+	// page because the header of the page a visit began on holds for the rest of
+	// it: coming from the search, the word's own header is never read.
+	'permissions-policy': 'camera=(), microphone=(self), geolocation=(), payment=()'
 };
 
 // Not pages to find through a search engine: the API, a visitor's own list

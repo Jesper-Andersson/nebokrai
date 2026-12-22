@@ -1,0 +1,13 @@
+{
+	"time": "22:52",
+	"kind": "new",
+	"title": {
+		"en": "Hear every dialogue and first phrase",
+		"uk": "Слухайте всі діалоги й перші фрази"
+	},
+	"body": {
+		"en": "A computer voice now reads the lines that have no recording, so they play even where your browser has no Ukrainian voice.",
+		"uk": "Комп’ютерний голос тепер читає те, що не має запису, тож усе можна прослухати, навіть якщо у вашому браузері немає українського голосу."
+	},
+	"href": "/dialogues"
+}

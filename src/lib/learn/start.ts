@@ -15,8 +15,8 @@ export interface Begun {
 	phrases: boolean;
 	/** Reviews by day (Review.days): a day with a review, or one taken back, is a day begun. */
 	reviewDays: DayCounts;
-	/** Days a round of the letters was finished on (Review.letterDays). */
-	letterDays: DayList;
+	/** Days a round or a story was finished on (Review.practisedDays). */
+	practisedDays: DayList;
 }
 
 /**
@@ -26,10 +26,12 @@ export interface Begun {
  * "I'm new" led to /alphabet and back to the same question. Opening /alphabet
  * without finishing a round still leaves a newcomer. The phrases count since
  * 2026-12-22, for the same reason: "I'm new" leads to them first by now, and
- * after a whole round /learn asked its question again.
+ * after a whole round /learn asked its question again. And so does whatever else
+ * makes a day practised, a dialogue, the stress or a story: a newcomer's page has
+ * no weekly goal to show the day on.
  */
 export const isNewcomer = (begun: Begun): boolean =>
-	!(begun.words || begun.rules || begun.placed || begun.phrases || Object.keys(begun.reviewDays).length > 0 || begun.letterDays.length > 0);
+	!(begun.words || begun.rules || begun.placed || begun.phrases || Object.keys(begun.reviewDays).length > 0 || begun.practisedDays.length > 0);
 
 /**
  * The learner's word on the levelled path, kept in this browser (`path-follow`):

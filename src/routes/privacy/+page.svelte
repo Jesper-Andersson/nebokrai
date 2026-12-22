@@ -1,5 +1,5 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
-     again whenever users.ts (accounts and comments), review/progress.ts (what an account keeps of the practice), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text) or the report endpoint
+     again whenever users.ts (accounts and comments), review/progress.ts (what an account keeps of the practice), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text), shared-list.ts (a list shared by link) or the report endpoint
      changes what is kept, a page starts loading something from another
      site, or the recorder (record.ts) does anything with a recording but play it.
      Google Play links to #delete-account as the way to delete an account without
@@ -46,6 +46,17 @@
 			браузері залишаються зміни до списку збережених слів, доки не потраплять до облікового запису.
 			Незакінчений тест на рівень залишається в цьому браузері до двох тижнів, щоб ви могли його
 			продовжити.
+		</p>
+
+		<h2>Список за посиланням</h2>
+		<p>
+			Коли ви ділитеся списком, його назва й слова містяться в самому посиланні. Нам при цьому нічого
+			не надсилається: ми не зберігаємо посилання й не знаємо, що ви поділилися списком. Кожен, хто має
+			посилання, може побачити назву й слова, але не те, хто склав список, хіба що ви самі вкажете своє
+			ім’я в назві. Оскільки список міститься в самому посиланні, надіслане посилання не можна вимкнути:
+			воно працює навіть після того, як ви видалите список чи обліковий запис. Коли хтось відкриває
+			посилання, сторінка надсилає нам слова, але не назву списку, щоб знайти їхні значення й записи
+			вимови; ці слова ми не зберігаємо.
 		</p>
 
 		<h2 id="delete-account">Видалення облікового запису</h2>
@@ -211,9 +222,9 @@
 			Google or GitHub, we store that service’s id for you, your name, your saved words, the names
 			you give your lists, which words you have exported, your flashcard reviews, your placement
 			test result, how well you know each letter of the alphabet, which stories you have marked as
-			read, which first phrases and dialogues you have practised and when, and your last answer to
-			each question of the stress practice, so that they follow you to every device. We do not ask
-			for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
+			read, which first phrases and dialogues you have practised and when, your last answer to
+			each question of the stress practice, and the days you practised on, so that they follow
+			you to every device. We do not ask for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
 			the last day, week and month: totals only, naming no account.
 		</p>
@@ -223,6 +234,17 @@
 			answers stay in this browser, shown to no one, until you log in to the same account again. So
 			does a change to your saved words that has not reached it. A placement test you have not
 			finished stays in this browser for up to two weeks, so that you can go on with it.
+		</p>
+
+		<h2>Sharing a list by link</h2>
+		<p>
+			When you share a list, its name and its words are inside the link itself. Sharing sends us
+			nothing: we do not keep the link, and do not know that you shared the list. Anyone with the link
+			can see the name and the words, but not who made the list, unless you put your own name in the
+			list’s name. Because the list is inside the link, a link you have sent cannot be switched off: it
+			works even after you delete the list or your account. When someone opens the link, the page sends
+			us the words, but not the list’s name, to look up their meanings and recordings; we do not keep
+			these words.
 		</p>
 
 		<h2 id="delete-account">Deleting your account</h2>

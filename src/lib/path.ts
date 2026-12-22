@@ -21,7 +21,7 @@ import { readsLetters } from './learn/start.ts';
 import { lessonHref } from './practice/intros.ts';
 import { lessonRows, type LessonGroup } from './practice/lessons.ts';
 import { cardKey, type Point } from './practice/points.ts';
-import { stateOf as pointState, type PointState } from './practice/round.ts';
+import { stateOf as pointState, wantsAgain, type PointState } from './practice/round.ts';
 import { COMMON_DECKS, type CommonDeckId } from './review/decks.ts';
 import type { ReviewCard } from './review/fsrs.ts';
 
@@ -40,7 +40,8 @@ export interface PathLesson {
 	group: LessonGroup;
 	/** Its place in its group's list, from 1. */
 	n: number;
-	points: readonly { state: PointState }[];
+	/** `again`: held after one round, and wants another on another day (round.ts wantsAgain). */
+	points: readonly { state: PointState; again?: 'now' | 'tomorrow' | null }[];
 	/** Passed in the placement test: done without a card. */
 	placed?: boolean;
 }
@@ -81,6 +82,8 @@ export interface Criterion {
 	href: string;
 	/** For lessons, the first not yet done, by id: what the next step opens. */
 	lesson?: string;
+	/** For that lesson, when all it wants is a second round: whether it can be had now or only tomorrow. */
+	again?: 'now' | 'tomorrow';
 }
 
 export interface Stage {
@@ -98,7 +101,10 @@ export interface Path {
 	stages: Stage[];
 	/** The furthest stage reached, or null before the first. */
 	current: StageId | null;
-	/** The stage after it and its first criterion not yet done: the one next step. Null at the end. */
+	/**
+	 * The stage after it and its first criterion not yet done: the one next step. One that can only go on
+	 * tomorrow stands back for the others. Null at the end.
+	 */
 	next: { stage: StageId; criterion: Criterion } | null;
 }
 
@@ -168,9 +174,17 @@ function placedIn(deck: CommonDeckId, start: number): number {
 	return Math.max(0, Math.min(start - 1, to) - from + 1);
 }
 
-/** A lesson is done when every rule in it is being learnt or known, or the test placed it. */
+const held = ({ state }: { state: PointState }) => state === 'learning' || state === 'known';
+
+/** A lesson is done when every rule in it is being learnt or known and has held on a second day, or the test placed it. */
 export function lessonDone(lesson: PathLesson): boolean {
-	return !!lesson.placed || lesson.points.every(({ state }) => state === 'learning' || state === 'known');
+	return !!lesson.placed || lesson.points.every((point) => held(point) && !point.again);
+}
+
+/** For a lesson whose rules all hold and that only wants a second round: when. Now, if any of them can be had now. */
+function againOf(lesson: PathLesson): 'now' | 'tomorrow' | undefined {
+	if (lessonDone(lesson) || !lesson.points.every(held)) return undefined;
+	return lesson.points.some(({ again }) => again === 'now') ? 'now' : 'tomorrow';
 }
 
 function criterion(need: Need, input: PathInput): Criterion | null {
@@ -199,11 +213,14 @@ function criterion(need: Need, input: PathInput): Criterion | null {
 			const asked = upTo === 'all' ? ofGroup : ofGroup.filter((lesson) => lesson.n <= upTo);
 			if (!asked.length) return null;
 			const done = asked.filter(lessonDone);
-			const first = asked.find((lesson) => !lessonDone(lesson));
+			const open = asked.filter((lesson) => !lessonDone(lesson));
+			// Not the one just practised, while another can be begun today
+			const first = open.find((lesson) => againOf(lesson) !== 'tomorrow') ?? open[0];
+			const again = first && againOf(first);
 			return {
 				kind: 'lessons', key: `${need.group}:${need.upTo}`, have: done.length, need: asked.length,
 				done: done.length === asked.length, href: first ? lessonHref(first, input.lessons) : '/practice',
-				...(first ? { lesson: first.id } : {})
+				...(first ? { lesson: first.id } : {}), ...(again ? { again } : {})
 			};
 		}
 		case 'texts': {
@@ -244,7 +261,8 @@ export function pathOf(input: PathInput, reached: readonly string[] = []): Path 
 	}
 	const stages = built.map((stage, i) => ({ ...stage, reached: i <= furthest }));
 	const after = stages[furthest + 1];
-	const step = after?.criteria.find((c) => !c.done);
+	const left = after?.criteria.filter((c) => !c.done) ?? [];
+	const step = left.find((c) => c.again !== 'tomorrow') ?? left[0];
 	return {
 		stages,
 		current: furthest >= 0 ? stages[furthest].id : null,
@@ -309,7 +327,8 @@ export const atStart = (path: Path): boolean => {
  */
 export function grammarHolds(stage: Stage): boolean {
 	const words = stage.criteria.filter((c) => c.kind === 'deck');
-	return words.length > 0 && words.every((c) => c.done) && stage.criteria.find((c) => !c.done)?.kind === 'lessons';
+	const first = stage.criteria.find((c) => !c.done);
+	return words.length > 0 && words.every((c) => c.done) && first?.kind === 'lessons' && first.again !== 'tomorrow';
 }
 
 /** What the pages hold, as `learnerInput` needs it. */
@@ -332,12 +351,15 @@ export interface LearnerState {
 /** The path's input from what /learn and /placement hold. */
 export function learnerInput(state: LearnerState): PathInput {
 	const { cards, common, frequency, letters, start, offered, placed, texts, now } = state;
-	const held = (point: Point) => pointState(cards.get(cardKey(point.id)), now);
+	const card = (point: Point) => cards.get(cardKey(point.id));
 	return {
 		letters,
 		decks: deckCounts(cards, common, now),
 		start,
-		lessons: lessonRows(offered, held, placed),
+		lessons: lessonRows(offered, (point) => pointState(card(point), now), placed).map((lesson) => ({
+			...lesson,
+			points: lesson.points.map((each) => ({ ...each, again: wantsAgain(card(each.point), now) }))
+		})),
 		...(texts ? { texts } : {}),
 		...(frequency
 			? {

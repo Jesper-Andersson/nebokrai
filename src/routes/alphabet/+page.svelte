@@ -214,13 +214,12 @@
 		clearTimeout(timer);
 		if (stage !== 'drill' || !result) return;
 		if (finished(round)) {
-			// The day counts as practised (/learn's weekly goal); a round stopped part way does not
+			// The day counts as practised (/learn's weekly goal); a round stopped part way does not.
+			// The round's letters go to the account with it
 			review.finishLetterRound(Date.now());
 			canNow = wordsToRead(alphabet.practised, pool.letters, Math.random);
 			stage = 'summary';
 			sendFinished('alphabet');
-			// The round's letters go to the account
-			void review.sync();
 			prompt = null;
 			result = null;
 		} else {

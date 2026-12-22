@@ -108,7 +108,9 @@
 		// The page may have been open since yesterday
 		today = dayNumber(Date.now());
 		const after = practised(progress, id, today);
-		if (after !== progress) review.changeProgress('phrases', withSets(review.progress.phrases, after, Date.now()));
+		if (after !== progress) review.changeProgress('phrases', withSets(review.progress.phrases, after, Date.now()), false);
+		// Also when practised before its day, which leaves the group as it was
+		review.finishRound(Date.now());
 	}
 
 	function backToList() {
@@ -184,7 +186,11 @@
 				{m.phrases.practise(phrases.length)}
 			</button>
 		</div>
-		{#if listening.voiced}<p class="small">{listening.mute ? m.phrases.noVoice : m.phrases.voice}</p>{/if}
+		{#if listening.voiced}
+			<p class="small">{listening.mute ? m.phrases.noVoice : m.phrases.voice}</p>
+		{:else if listening.made}
+			<p class="small">{m.phrases.made}</p>
+		{/if}
 
 		<nav aria-labelledby="phrase-groups">
 			<h2 class="ui-label" id="phrase-groups">{m.phrases.groups}</h2>

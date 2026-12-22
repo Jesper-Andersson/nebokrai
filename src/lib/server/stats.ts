@@ -206,7 +206,7 @@ export function statsDay(now: number): string {
 // The site's own sections. Anything else (a mistyped address, a scanner
 // trying /wp-admin) is counted as OTHER, so the table cannot fill with junk.
 const SECTIONS = new Set([
-	'', 'about', 'alphabet', 'common-words', 'dialogues', 'grammar', 'import', 'in-ukrainian', 'learn', 'list', 'look-alikes', 'phrases', 'placement', 'poems', 'practice', 'privacy',
+	'', 'about', 'alphabet', 'common-words', 'dialogues', 'grammar', 'import', 'in-ukrainian', 'learn', 'list', 'look-alikes', 'modern-texts', 'phrases', 'placement', 'poems', 'practice', 'privacy',
 	'read', 'report', 'resources', 'review', 'saved', 'sources', 'stress', 'support', 'topics', 'words'
 ]);
 
@@ -573,7 +573,7 @@ export interface Ranked {
 	visitors?: number;
 }
 
-const LEARN = new Set(['learn', 'list', 'dialogues', 'phrases', 'placement', 'poems', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words', 'stress', 'topics', 'in-ukrainian', 'look-alikes']);
+const LEARN = new Set(['learn', 'list', 'dialogues', 'modern-texts', 'phrases', 'placement', 'poems', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words', 'stress', 'topics', 'in-ukrainian', 'look-alikes']);
 
 /** Which part of the site a counted path is in: /word/voda and /words/a are words, / is search. */
 export function sectionOf(path: string): Section {

@@ -5,6 +5,7 @@
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
 import type { GroupId } from './phrases.ts';
 import type { DialogueId } from './dialogues.ts';
+import type { TextId, TextKind } from './modern-texts.ts';
 import type { PoemId } from './poems.ts';
 import type { WordTopicId } from './word-topics.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
@@ -414,7 +415,7 @@ const en = {
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
+				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1965,6 +1966,7 @@ const en = {
 		'grammar/points': 'Grammar explanations',
 		'read/your-text': 'Read your own text',
 		poems: 'Poems',
+		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
 		'look-alikes': 'Look-alike words',
 		list: 'Shared list'
@@ -2038,6 +2040,35 @@ const en = {
 		fromSite: ', as Ukrainian Wikisource has it.',
 		publicDomain: (died: number) => `The author died in ${died}, and the poem is in the public domain.`,
 		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.',
+		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
+	},
+	/** /modern-texts, prose of today for adults, and /modern-texts/<text>, one of them (modern-texts.ts, which has the texts and the notes on their words). */
+	modernTexts: {
+		lead: 'Eight short texts by Ukrainians of today, written for other adults and not for learners. Read them in Ukrainian, press any word, and turn on the English when you need it.',
+		/** On the Stories page, after the link here, whose text is the page's name. */
+		invite: 'A letter, essays and a comic diary, for when the stories feel childish.',
+		/** What sort of text it is: "Letter · 214 words". */
+		kind: { letter: 'Letter', essay: 'Essay', post: 'Blog post', story: 'Humour' } as Record<TextKind, string>,
+		/** What a text is about: on the list, and under its title. */
+		about: {
+			'frozen-thames': 'When the Thames still froze, Londoners held fairs on it. One of them ended badly for a pub.',
+			'a-letter-about-chernihiv': 'Hanna tells her sister where to spend a week’s holiday, and what it will cost.',
+			'life-in-a-flat': 'The first of two answers to one question: is it better to live in a flat or in a house? Burglars, weeds and crowded buses decide it.',
+			'life-in-a-house': 'The second answer, from someone who has never lived in a flat. The roof needs patching, and that is fine.',
+			'chinese-style-chicken': 'How a busy person came to love a dish that takes up to two hours.',
+			'the-day-i-felt-happy': 'After two months of illness, a woman walks along the shore and notices that nothing hurts.',
+			'a-programmers-diary': 'A month at a company with no plan, no specification and one manager after another. Much of it is office and gamers’ slang.',
+			'two-summits': 'Friends set out for a mountain in the Carpathians, in the wrong shoes and too late in the morning.'
+		} as Record<TextId, string>,
+		notes: 'Words in this text',
+		notesLead: 'Everyday turns of phrase, slang, names, and words used here in a less common sense.',
+		next: 'Next text:',
+		colophon: 'About this text',
+		/** Around two links: Written by a volunteer for <UA-GEC>, …, and published under <CC BY 4.0>. */
+		from: 'Given by a native speaker to',
+		fromCorpus: '(text',
+		fromEnd: '), a collection of Ukrainian texts corrected by proofreaders. It does not name its authors. Licence:',
+		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.',
 		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
 	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
@@ -2126,7 +2157,7 @@ const en = {
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic',
 			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
-			ownText: 'Read your own Ukrainian text', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
+			ownText: 'Read your own Ukrainian text', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
 		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
@@ -2146,6 +2177,11 @@ const en = {
 		poemTitle: (title: string, author: string) => `${title}, ${author}: poem with English translation`,
 		poem: (title: string, author: string, english: string) =>
 			`${title} (${english}) by ${author}: the Ukrainian text with stress marks, an English line for each line, and a meaning for every word.`,
+		modernTexts: 'Eight short texts by Ukrainians of today, for adults who learn the language: a letter, essays and a comic diary, with stress marks, English and the hard words explained.',
+		/** One modern text's page: Чому я живу в квартирі (Why I live in a flat): Ukrainian text with English translation */
+		modernTextTitle: (title: string, english: string) => `${title} (${english}): Ukrainian text with English translation`,
+		modernText: (title: string, english: string, words: number) =>
+			`${title} (${english}): ${words} words of everyday modern Ukrainian with stress marks, the English of each paragraph, and a meaning for every word.`,
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
@@ -2765,7 +2801,7 @@ const uk: Messages = {
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
 				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
+				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', modern: 'Сучасні тексти', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -4100,6 +4136,7 @@ const uk: Messages = {
 		'grammar/points': 'Пояснення граматики',
 		'read/your-text': 'Читайте свій текст',
 		poems: 'Вірші',
+		'modern-texts': 'Сучасні тексти',
 		'in-ukrainian': 'Яке слово вибрати',
 		'look-alikes': 'Оманливо схожі слова',
 		list: 'Список за посиланням'
@@ -4157,6 +4194,30 @@ const uk: Messages = {
 		fromSite: ', за текстом українських Вікіджерел.',
 		publicDomain: (died) => `Автор помер ${died} року, вірш є суспільним надбанням.`,
 		changes: 'Небокрай подав його сучасним правописом, додав наголоси, англійський переклад і пояснення слів. Переклад передає кожен рядок близько до тексту й не римується.',
+		unchecked: 'Наголоси, переклад і пояснення створено за допомогою ШІ, і носій мови їх ще не перевіряв.'
+	},
+	modernTexts: {
+		lead: 'Вісім коротких текстів, які сучасні українці написали для дорослих читачів, а не для учнів. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
+		invite: 'Лист, есеї та жартівливий щоденник, якщо оповідання здаються надто дитячими.',
+		kind: { letter: 'Лист', essay: 'Есей', post: 'Допис', story: 'Гумор' },
+		about: {
+			'frozen-thames': 'Коли Темза ще замерзала, лондонці влаштовували на ній ярмарки. Один із них погано скінчився для пабу.',
+			'a-letter-about-chernihiv': 'Ганна радить сестрі, куди поїхати у відпустку на тиждень і скільки це коштуватиме.',
+			'life-in-a-flat': 'Перша з двох відповідей на одне запитання: де краще жити, у квартирі чи в будинку? Вирішують злодії, бур’яни й тісний транспорт.',
+			'life-in-a-house': 'Друга відповідь: її автор ніколи не жив у квартирі. Дах треба латати, і це нормально.',
+			'chinese-style-chicken': 'Як вічно зайнята людина полюбила страву, яку готують до двох годин.',
+			'the-day-i-felt-happy': 'Після двох місяців хвороби жінка йде берегом моря й помічає, що в неї нічого не болить.',
+			'a-programmers-diary': 'Місяць у компанії без плану, без технічного завдання і з менеджерами, що змінюють один одного. Багато офісного й геймерського сленгу.',
+			'two-summits': 'Друзі вирушають на гору в Карпатах: не в тому взутті й запізно вранці.'
+		},
+		notes: 'Слова в цьому тексті',
+		notesLead: 'Розмовні вислови, сленг, назви та слова, ужиті тут у менш звичному значенні.',
+		next: 'Наступний текст:',
+		colophon: 'Про цей текст',
+		from: 'Цей текст носій мови передав до',
+		fromCorpus: '(номер',
+		fromEnd: '), корпусу українських текстів, які виправили коректори. Імен авторів там не вказано. Ліцензія:',
+		changes: 'Де було треба, Небокрай виправив ще кілька помилок, скоротив текст, дав йому назву й поділив на абзаци. Він також додав наголоси, англійський переклад і пояснення слів. Думки в тексті належать його авторові.',
 		unchecked: 'Наголоси, переклад і пояснення створено за допомогою ШІ, і носій мови їх ще не перевіряв.'
 	},
 	read: {
@@ -4220,7 +4281,7 @@ const uk: Messages = {
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
 			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами',
 			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
-			ownText: 'Читайте свій український текст', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
+			ownText: 'Читайте свій український текст', poems: 'Українські вірші з англійським перекладом', modernTexts: 'Сучасні українські тексти з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
 		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
@@ -4234,6 +4295,10 @@ const uk: Messages = {
 		poemTitle: (title, author) => `${title}, ${author}: вірш з англійським перекладом`,
 		poem: (title, author) =>
 			`${title} (${author}): український текст із наголосами, англійський переклад кожного рядка й пояснення слів.`,
+		modernTexts: 'Вісім коротких текстів сучасних українців для дорослих, які вивчають мову: лист, есеї та жартівливий щоденник, з наголосами, англійським перекладом і поясненням складних слів.',
+		modernTextTitle: (title, english) => `${title} (${english}): український текст з англійським перекладом`,
+		modernText: (title, english, words) =>
+			`${title} (${english}): ${counted(words, 'слово', 'слова', 'слів')} живої сучасної мови з наголосами, англійським перекладом кожного абзацу й поясненням слів.`,
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',

@@ -93,6 +93,15 @@
 				сучасним правописом, додав наголоси, англійський переклад і пояснення слів.
 			</dd>
 
+			<dt>Сучасні тексти</dt>
+			<dd>
+				<a href={linkTo('/modern-texts')}>Сучасні тексти</a> взято з
+				<a href="https://github.com/grammarly/ua-gec">UA-GEC</a>, корпусу текстів, які передали волонтери й
+				виправили коректори (автори корпусу — Олексій Сивокон, Олена Нагорна, Павло Кучмійчук і Анастасія Осідач,
+				Grammarly), за ліцензією <a href="https://creativecommons.org/licenses/by/4.0/deed.uk" rel="license">CC BY 4.0</a>.
+				Небокрай виправив ще кілька помилок, місцями скоротив тексти, додав наголоси, англійський переклад і пояснення слів.
+			</dd>
+
 			<dt>Частотність слів</dt>
 			<dd>
 				<a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> Гермита Дейва
@@ -297,6 +306,16 @@
 				Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
 				Ukrainian Wikisource; each poem’s page names its book and links to it. Nebokrai put the poems into today’s
 				spelling and added the stress marks, the English and the notes on the words.
+			</dd>
+
+			<dt>Modern texts</dt>
+			<dd>
+				The <a href={linkTo('/modern-texts')}>modern texts</a> are from
+				<a href="https://github.com/grammarly/ua-gec">UA-GEC</a>, a corpus of texts given by volunteers and corrected by
+				proofreaders (by Oleksiy Syvokon, Olena Nahorna, Pavlo Kuchmiichuk and Nastasiia Osidach, Grammarly), under the
+				<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0 licence</a>. Nebokrai corrected a
+				few more mistakes, shortened the texts in places, and added the stress marks, the English and the notes on the
+				words.
 			</dd>
 
 			<dt>Word frequency</dt>

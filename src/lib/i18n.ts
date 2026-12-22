@@ -402,7 +402,7 @@ const en = {
 		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
 		verbEndings: 'Verb endings',
 		/** Over the lesson on adjectives, which take their ending from the noun (нова книга). */
-		adjectives: 'Adjectives',
+		adjectives: 'Adjectives and possessives',
 		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
 		verbChoice: 'Choosing the verb',
 		/** Each lesson in a word or two, in the list beside the open one. */
@@ -1581,6 +1581,13 @@ const en = {
 			'command-ai': 'commands in -й: -те is added for ви',
 			'command-y': 'commands in -и: it becomes -іть for ви',
 			'command-soft': 'commands in -ь: -те is added for ви',
+			'poss-my': 'my, your: by the thing owned',
+			'poss-our': 'our, your: by the thing owned',
+			'poss-his': 'his or her: by the owner, and never changing',
+			'poss-their': 'their: by the thing owned',
+			'comp-ish': 'newer, warmer: -іш- before the ending',
+			'comp-own': 'bigger, better, older: -ш- alone, or a stem of their own',
+			'comp-most': 'the biggest, the best: най- in front',
 			'adj-hard': 'most adjectives: the ending goes by the noun',
 			'adj-soft': 'soft adjectives, such as синій',
 			'adj-acc': 'the adjective of what you see, have or read (accusative)',
@@ -1650,6 +1657,13 @@ const en = {
 			'command-ai': 'This verb takes -й for ти and -йте for ви.',
 			'command-y': 'This verb takes -и for ти and -іть for ви.',
 			'command-soft': 'This verb takes -ь for ти and -ьте for ви.',
+			'poss-my': 'It is -ій, -оя, -оє or -ої, by the thing owned.',
+			'poss-our': 'It is наш, наша, наше or наші, and ваш the same way.',
+			'poss-his': 'His is його, and her is її.',
+			'poss-their': 'It is їхній, їхня, їхнє or їхні.',
+			'comp-ish': 'Take off -ий, then add -іший, -іша, -іше or -іші.',
+			'comp-own': 'This adjective does not take -іш-: learn its form for more whole.',
+			'comp-most': 'Put най- before the word for more: кращий, найкращий.',
 			'adj-hard': 'This adjective takes -ий, -а, -е or -і.',
 			'adj-soft': 'This adjective is soft: -ій, -я, -є or -і.',
 			'adj-acc': 'In the accusative it takes -ий, -ого, -у or -е.'
@@ -1932,7 +1946,7 @@ const en = {
 		topics: {
 			verbs: 'Verbs',
 			'verb-cases': 'Verbs and their cases',
-			adjectives: 'Adjectives',
+			adjectives: 'Adjectives and possessives',
 			prepositions: 'Prepositions',
 			sentences: 'Sentences',
 			numbers: 'Numbers'
@@ -2935,7 +2949,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
-		adjectives: 'Прикметники',
+		adjectives: 'Прикметники та присвійні займенники',
 		verbChoice: 'Вибір дієслова',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
@@ -3961,6 +3975,13 @@ const uk: Messages = {
 			'command-ai': 'наказовий спосіб на -й: з «ви» додається -те',
 			'command-y': 'наказовий спосіб на -и: з «ви» закінчення -іть',
 			'command-soft': 'наказовий спосіб на -ь: з «ви» додається -те',
+			'poss-my': '«мій», «твій»: форма залежить від того, що належить',
+			'poss-our': '«наш», «ваш»: форма залежить від того, що належить',
+			'poss-his': '«його» чи «її»: залежить від власника, форма незмінна',
+			'poss-their': '«їхній»: форма залежить від того, що належить',
+			'comp-ish': 'вищий ступінь порівняння із суфіксом -іш-',
+			'comp-own': 'вищий ступінь порівняння із суфіксом -ш- або іншою основою',
+			'comp-most': 'найвищий ступінь порівняння: префікс най-',
 			'adj-hard': 'тверда група: закінчення залежить від іменника',
 			'adj-soft': 'м’яка група, як-от «синій»',
 			'adj-acc': 'прикметник з іменником у знахідному відмінку',
@@ -4019,6 +4040,13 @@ const uk: Messages = {
 			'command-ai': 'Це дієслово має -й з «ти» і -йте з «ви».',
 			'command-y': 'Це дієслово має -и з «ти» і -іть з «ви».',
 			'command-soft': 'Це дієслово має -ь з «ти» і -ьте з «ви».',
+			'poss-my': 'Тут -ій, -оя, -оє або -ої, залежно від іменника.',
+			'poss-our': 'Тут «наш», «наша», «наше» або «наші», і так само «ваш».',
+			'poss-his': 'Про нього кажуть «його», а про неї — «її».',
+			'poss-their': 'Тут «їхній», «їхня», «їхнє» або «їхні».',
+			'comp-ish': 'Відкиньте -ий і додайте -іший, -іша, -іше або -іші.',
+			'comp-own': 'Цей прикметник утворює вищий ступінь не з -іш-: його форму треба запам’ятати.',
+			'comp-most': 'Додайте най- до форми вищого ступеня: кращий, найкращий.',
 			'adj-hard': 'Цей прикметник має закінчення -ий, -а, -е або -і.',
 			'adj-soft': 'Це прикметник м’якої групи: -ій, -я, -є або -і.',
 			'adj-acc': 'У знахідному відмінку закінчення -ий, -ого, -у або -е.'
@@ -4267,7 +4295,7 @@ const uk: Messages = {
 		topics: {
 			verbs: 'Дієслова',
 			'verb-cases': 'Дієслова та відмінки',
-			adjectives: 'Прикметники',
+			adjectives: 'Прикметники та присвійні займенники',
 			prepositions: 'Прийменники',
 			sentences: 'Речення',
 			numbers: 'Числа'

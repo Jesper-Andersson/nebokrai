@@ -20,6 +20,7 @@
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import RecordCompare from '#lib/RecordCompare.svelte';
 	import RelatedWords from '#lib/RelatedWords.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import Sentence from '#lib/Sentence.svelte';
@@ -167,6 +168,10 @@
 	// beside its headword), by its id; one entry at a time.
 	let suggesting = $state<number | null>(null);
 
+	// The entry whose recording the learner compares themselves with, by its id;
+	// one at a time, as there is one microphone.
+	let recording = $state<number | null>(null);
+
 	let varied = $derived(new Set(data.entries.map((e) => e.headword)).size > 1);
 	let stressedApart = $derived(
 		data.entries.some((a, i) => data.entries.slice(i + 1).some((b) => differOnlyByStress(a.headword, b.headword)))
@@ -259,6 +264,22 @@
 								</button>
 							{/snippet}
 						</Tip>
+						<!-- Only beside a person's recording: the computer voice is no model to copy -->
+						{#if entry.audio_url}
+							<Tip label={m.record.toggle}>
+								{#snippet trigger(props)}
+									<button
+										{...mergeProps(props, { onclick: () => (recording = recording === entry.id ? null : entry.id) })}
+										type="button"
+										class="ui-icon-btn"
+										aria-expanded={recording === entry.id}
+										aria-label={m.record.toggle}
+									>
+										<Icon name="mic" size={21} />
+									</button>
+								{/snippet}
+							</Tip>
+						{/if}
 						<SaveButton word={entry.word} headword={entry.headword} size={21} />
 						<!-- стан has five entries on one page: a shared link opens at this one -->
 						<ShareButton
@@ -287,6 +308,9 @@
 						{#if settings.roman === 'on' && entry.roman}<span class="roman">{entry.roman}</span>{/if}
 						{#if settings.ipa === 'on' && entry.ipa}<span class="ipa">{entry.ipa}</span>{/if}
 					</p>
+				{/if}
+				{#if entry.audio_url && recording === entry.id}
+					<RecordCompare headword={entry.headword} url={entry.audio_url} />
 				{/if}
 				<div class="grammar">
 					<Grammar pos={entry.pos} tags={entry.tags} headForms={lineForms} takes={takesOf(entry)} />

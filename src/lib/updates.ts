@@ -43,6 +43,16 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-22-record-yourself',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Record yourself and compare', uk: 'Запишіть свою вимову й порівняйте' },
+		body: {
+			en: 'Press the microphone on the page of a word with a recording, say the word, and hear the speaker and yourself in turn. Your recording never leaves your browser.',
+			uk: 'На сторінці слова, що має запис, натисніть мікрофон, вимовте слово й послухайте по черзі зразок і себе. Ваш запис нікуди не надсилається з браузера.'
+		}
+	},
+	{
 		id: '2026-12-21-first-phrases',
 		date: '2026-12-21',
 		kind: 'new',

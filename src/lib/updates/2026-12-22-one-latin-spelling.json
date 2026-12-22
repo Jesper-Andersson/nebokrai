@@ -1,0 +1,13 @@
+{
+	"time": "13:35",
+	"kind": "changed",
+	"title": {
+		"en": "Read one Latin spelling on every page",
+		"uk": "Однаковий запис латиницею на всіх сторінках"
+	},
+	"body": {
+		"en": "дякую is now dyákuyu in the dictionary, phrases, dialogues and flashcards, with the same letters as on the alphabet page. Searches in the older spellings still work.",
+		"uk": "Слово «дякую» тепер записано як dyákuyu в словнику, фразах, діалогах і на картках, тими самими літерами, що й на сторінці абетки. Пошук розуміє й попередні варіанти запису."
+	},
+	"href": "/phrases"
+}

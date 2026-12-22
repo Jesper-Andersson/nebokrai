@@ -45,16 +45,22 @@ export type Sound = Pick<HTMLAudioElement, 'src' | 'play' | 'pause' | 'load' | '
 export function wordPlayer(duck: () => () => void, create: () => Sound = () => new Audio()) {
 	let sound: Sound | null = null;
 	let release = () => {};
+	/** Told when the word has sounded to its end; not when it is cut short. */
+	let heard = () => {};
 
 	function element(): Sound {
 		if (sound) return sound;
 		sound = create();
-		sound.addEventListener('ended', () => release());
+		sound.addEventListener('ended', () => {
+			release();
+			heard();
+		});
 		sound.addEventListener('error', () => release());
 		return sound;
 	}
 
 	function stop() {
+		heard = () => {};
 		sound?.pause();
 		release();
 	}
@@ -64,8 +70,9 @@ export function wordPlayer(duck: () => () => void, create: () => Sound = () => n
 			if (!sound) element().load();
 		},
 		stop,
-		async play(url: string): Promise<Played> {
+		async play(url: string, whole: () => void = () => {}): Promise<Played> {
 			stop();
+			heard = whole;
 			const up = duck();
 			release = up;
 			const one = element();

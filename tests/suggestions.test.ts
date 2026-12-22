@@ -18,6 +18,7 @@ import {
 	correctionRow,
 	countSuggestions,
 	countWordAsks,
+	forgetSender,
 	wiktionaryDraft,
 	listSuggestions,
 	reviewSuggestion,
@@ -219,4 +220,18 @@ test('an accepted new word becomes a draft Wiktionary entry', async () => {
 	assert.match(wiktionaryDraft(unsure) ?? '', /^===<!-- part of speech -->===$/m);
 	assert.equal(wiktionaryDraft((await listSuggestions(db, 'new', 1))[0]), wiktionaryDraft(unsure));
 	assert.equal(wiktionaryDraft({ ...noun, target: 'meaning' }), null);
+});
+
+test('a deleted account is taken off the suggestions it sent, and off no others', async () => {
+	const db = openMemorySuggestions();
+	await addSuggestion(db, suggestion({ user_id: 'gone' }));
+	await addSuggestion(db, suggestion({ user_id: 'stays', name: 'Тарас' }));
+	await addSuggestion(db, suggestion());
+	await forgetSender(db, 'gone');
+	const rows = await listSuggestions(db, 'new');
+	assert.deepEqual(rows.map((s) => [s.user_id, s.name, s.proposed]), [
+		[null, 'Ольга', 'Вода зимна.'],
+		['stays', 'Тарас', 'Вода зимна.'],
+		[null, null, 'Вода зимна.']
+	]);
 });

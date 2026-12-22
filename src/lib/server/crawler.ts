@@ -17,10 +17,13 @@ import { rateKey } from './request.ts';
 /**
  * The addresses that read the dictionary on every request. Other pages read
  * nothing or are cached whole (/common-words, /phrases, /learn), and the signed-in
- * features are a visitor's own. /api/report has a limit of its own.
+ * features are a visitor's own. /api/report and /api/words/missing have limits
+ * of their own. The word lists, practice and the placement test are asked for
+ * less often but read more: the flashcards of 500 words read 25,000 rows
+ * (measured 2026-12-21), and nothing keeps their answers.
  * /word/kalyna/__data.json is the same page fetched by the app, and counts.
  */
-const COUNTED = /^\/(word|api\/word|api\/search|api\/gloss)(\/|$)/;
+const COUNTED = /^\/(word|api\/(word|search|gloss|practice|placement|words\/(match|cards|summary)))(\/|$)/;
 
 export function isCounted(url: URL): boolean {
 	return COUNTED.test(url.pathname) || (url.pathname === '/' && url.searchParams.has('q'));

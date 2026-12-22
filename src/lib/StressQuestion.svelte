@@ -251,7 +251,7 @@
 		justify-items: center;
 		gap: 0.8rem;
 		width: 100%;
-		min-height: 7.5rem;
+		min-height: 9rem;
 	}
 
 	.told {

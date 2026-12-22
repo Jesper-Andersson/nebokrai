@@ -892,6 +892,9 @@ NOT_VOCABULARY = ("character", "symbol", "punct", "suffix", "prefix", "interfix"
 RELATIONS = {"synonyms": "synonym", "antonyms": "antonym", "derived": "derived", "related": "related"}
 BOTH_WAYS = ("synonym", "antonym")
 RELATION_NOISE = {"synonym", "synonym-of"}  # says again what `kind` says
+# Links Wiktionary gives that are wrong, as (word, kind, linked word): its автострада (a motorway) names
+# манівець and манівці (roundabout byways), nearly the opposite, and the link was then shown both ways.
+WRONG_RELATIONS = (("автострада", "synonym", "манівець"), ("автострада", "synonym", "манівці"))
 
 
 def related_words(source, sense_n):
@@ -945,6 +948,10 @@ def finish_relations(db):
             if STRESS in headword and strip_stress(headword) == word:
                 stressed.append((headword, rid))
     db.executemany("UPDATE relations SET word=? WHERE id=?", stressed)
+
+    db.executemany("DELETE FROM relations WHERE kind=? AND plain=?"
+                   " AND entry_id IN (SELECT id FROM entries WHERE word=?)",
+                   [(kind, linked, word) for word, kind, linked in WRONG_RELATIONS])
 
     marks = ",".join("?" * len(BOTH_WAYS))
     have = set(db.execute(f"SELECT entry_id, kind, plain FROM relations WHERE kind IN ({marks})", BOTH_WAYS))

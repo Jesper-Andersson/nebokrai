@@ -84,3 +84,17 @@ test('a recording that is not heard says why, and gives the radio back', async (
 		assert.equal(ducks, 0);
 	}
 });
+
+test('what comes after a word waits for its end, and not for a word cut short', async () => {
+	const { sound, tell } = fake(() => Promise.resolve());
+	const player = wordPlayer(() => () => {}, () => sound);
+	const heard: string[] = [];
+	await player.play('a.mp3', () => void heard.push('a'));
+	await player.play('b.mp3', () => void heard.push('b'));
+	tell('ended');
+	assert.deepEqual(heard, ['b']);
+	await player.play('c.mp3', () => void heard.push('c'));
+	player.stop();
+	tell('ended');
+	assert.deepEqual(heard, ['b']);
+});

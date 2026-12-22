@@ -11,8 +11,10 @@ const BROWSERS = [
 	'C:/Program Files/Google/Chrome/Application/chrome.exe',
 	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-	'/usr/bin/chromium',
-	'/usr/bin/google-chrome'
+	// Before Chromium: Ubuntu lets Google's package start its sandbox, and on
+	// GitHub's runner the Chromium beside it stopped with "No usable sandbox"
+	'/usr/bin/google-chrome',
+	'/usr/bin/chromium'
 ];
 
 /** The browser at `path`, or an installed one; undefined when there is none. */

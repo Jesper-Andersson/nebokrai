@@ -117,7 +117,9 @@
 	}
 
 	.chip {
-		padding: 0.1rem 0.6rem;
+		/* 24px is the least a finger can be asked to hit (WCAG 2.5.8); these were 22 */
+		min-height: 1.75rem;
+		padding: 0.1rem 0.7rem;
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-pill);
 		background: var(--surface);
@@ -177,7 +179,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		margin-top: 0.8rem;
+		margin-top: 0.7rem;
+		padding-block: 0.25rem;
 		color: var(--accent);
 	}
 </style>

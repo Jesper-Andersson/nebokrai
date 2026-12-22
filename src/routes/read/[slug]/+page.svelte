@@ -322,6 +322,7 @@
 <style>
 	.page {
 		max-width: var(--prose);
+		padding-top: var(--page-top);
 	}
 
 	.back {

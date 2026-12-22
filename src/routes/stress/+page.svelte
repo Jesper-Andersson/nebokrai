@@ -280,13 +280,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		max-width: var(--prose);
-		padding-top: 1.75rem;
-	}
-
-	@media (max-width: 600px) {
-		.page {
-			padding-top: 1rem;
-		}
+		padding-top: var(--page-top);
 	}
 
 	p,

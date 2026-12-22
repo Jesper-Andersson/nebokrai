@@ -138,6 +138,7 @@
 
 	.control {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 	}
@@ -170,6 +171,7 @@
 
 	ul {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1.1rem 1.75rem;
 		margin: 0;
 		padding: 0;
@@ -228,6 +230,7 @@
 
 	.tags {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.3rem;
 	}
@@ -235,6 +238,7 @@
 	/* Each half is rounded at its outer end, so a pill of one half is round at both */
 	.price {
 		display: inline-flex;
+		flex-wrap: wrap;
 		font-size: var(--text-xs);
 		font-weight: 700;
 		line-height: 1.5;

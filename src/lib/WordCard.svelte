@@ -317,7 +317,7 @@
 	/* Quiet, as the related-word links are: it is there for who wants it */
 	.more {
 		display: inline-block;
-		padding-left: 1.3em;
+		padding: 0.2rem 0 0.2rem 1.3em;
 		color: var(--muted);
 		font-size: var(--text-sm);
 		text-decoration: underline;

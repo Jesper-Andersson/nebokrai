@@ -657,8 +657,6 @@
 		margin-bottom: 1.25rem;
 		padding: 1.5rem 1.75rem 1.1rem;
 		line-height: 1.5;
-		/* A link from the list of entries stops below the sticky header */
-		scroll-margin-top: 4.5rem;
 	}
 
 	article a,
@@ -710,7 +708,9 @@
 
 	.actions {
 		display: flex;
-		flex: none;
+		/* Its buttons go to a second line where text set large leaves no room for five */
+		flex: 0 1 auto;
+		flex-wrap: wrap;
 		gap: 0.1rem;
 	}
 
@@ -933,6 +933,7 @@
 	}
 
 	section a.credit {
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
 	}

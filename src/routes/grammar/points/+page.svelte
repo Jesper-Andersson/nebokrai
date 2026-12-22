@@ -256,6 +256,7 @@
 
 	.chips .from {
 		margin-left: auto;
+		padding-block: 0.15rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
 	}

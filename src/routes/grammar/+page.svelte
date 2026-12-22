@@ -140,9 +140,6 @@
 	.sheet {
 		padding: 1.5rem 1.75rem;
 		line-height: 1.55;
-		/* A link to a group stops below the sticky header, which is one line tall
-		   on a wide window, two under 1000px and three on a phone */
-		scroll-margin-top: 4.5rem;
 	}
 
 	p {
@@ -238,8 +235,9 @@
 	/* The head of a group's sheet: its number in a ring, its name, the way back */
 	section header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.7rem;
+		gap: 0 0.7rem;
 	}
 
 	section .n {
@@ -254,6 +252,9 @@
 	}
 
 	h2 {
+		/* A long name breaks beside its number; with text set large the way back goes under them */
+		flex: 0 1 auto;
+		max-width: calc(100% - 2.6rem);
 		margin: 0;
 		font-family: var(--font-heading);
 		font-size: 1.45rem;
@@ -263,6 +264,7 @@
 
 	.back {
 		margin-left: auto;
+		padding-block: 0.15rem;
 		color: var(--muted);
 		font-size: var(--text-sm);
 		font-weight: 600;
@@ -290,7 +292,6 @@
 		margin-inline: -0.75rem;
 		padding: 0.8rem 0.75rem;
 		border-top: 1px solid var(--border);
-		scroll-margin-top: 4.5rem;
 	}
 
 	/* The word a link led to */
@@ -455,20 +456,6 @@
 		.count,
 		.back {
 			display: none;
-		}
-	}
-
-	@media (max-width: 1000px) {
-		.sheet,
-		dl div {
-			scroll-margin-top: 6.5rem;
-		}
-	}
-
-	@media (max-width: 740px) {
-		.sheet,
-		dl div {
-			scroll-margin-top: 8.75rem;
 		}
 	}
 

@@ -180,7 +180,7 @@
 			</table>
 		{:else if group === 'choice'}
 			<!-- A choice of verb: what is meant, the words that say so, and the verb -->
-			<table>
+			<table class="stack">
 				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
 				<tbody>
 					{#each choices as rule (rule.when)}
@@ -194,7 +194,7 @@
 			</table>
 		{:else}
 			<!-- One row a rule, with its own short example (user's pick, 2026-11-18) -->
-			<table class="rules">
+			<table class={['stack rules', { patterns: group === 'government' }]}>
 				<tbody>
 					{#each points as point (point.id)}
 						<tr>
@@ -374,6 +374,8 @@
 	   "A": tables have no frame elsewhere, this one has a ground) */
 	.rule {
 		display: grid;
+		/* Never wider than the page: a long line in a table wraps instead */
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.6rem;
 		margin: 1.25rem 0 0.5rem;
 		padding: 1.1rem 1.25rem 0.9rem;
@@ -415,6 +417,40 @@
 
 	.rules td.uk {
 		white-space: nowrap;
+	}
+
+	/* A verb's pattern is long («розраховувати + на кого? на що?»): the four in
+	   one line ran past the panel's edge on a laptop too. Two lines a row, in
+	   columns that line up: the pattern and its case, the meaning and the example. */
+	@media (min-width: 40.01rem) {
+		.patterns,
+		.patterns tbody {
+			display: block;
+		}
+
+		.patterns tr {
+			display: grid;
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			align-items: baseline;
+			gap: 0 1rem;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid var(--border-strong);
+		}
+
+		.patterns tr:last-child {
+			border-bottom: 0;
+		}
+
+		.patterns tr > :is(th, td) {
+			padding: 0;
+			border: 0;
+			white-space: normal;
+		}
+
+		.patterns .case {
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
 	}
 
 	/* One case's endings at a time, chosen like the level chips */
@@ -525,7 +561,9 @@
 
 	/* Each Tatoeba sentence names its source, as its licence asks: quietly */
 	.en .credit {
+		display: inline-block;
 		margin-left: 0.4rem;
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
 	}
@@ -540,6 +578,7 @@
 
 	/* Not the sheet's underlined accent link: the quiet way past the page */
 	.go .skip {
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-family: var(--font-text);
 		font-size: var(--text-sm);
@@ -586,6 +625,71 @@
 
 		.go .ui-btn {
 			justify-content: center;
+		}
+	}
+
+	/* A phone: each rule is a row of its own lines, the rule and its case and
+	   under them the example. Side by side the three ran off the page in 10 of
+	   the 23 lessons at 390px and in 12 with Ukrainian case names, "Looking,
+	   waiting, hoping" to 645px, and took the case and the example with them.
+	   In rem, so that a wider window with its text set large stacks them too.
+	   Browsers keep a table's rows and cells for a screen reader whatever
+	   their display says (Safari since 17). */
+	@media (max-width: 40rem) {
+		.stack,
+		.stack tbody {
+			display: block;
+		}
+
+		.stack tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0 0.75rem;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid var(--border-strong);
+		}
+
+		.stack tr:last-child {
+			border-bottom: 0;
+		}
+
+		.rule .stack :is(th, td) {
+			width: auto;
+			min-width: 0;
+			padding: 0;
+			border: 0;
+			white-space: normal;
+		}
+
+		.stack .case {
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
+
+		.stack td.uk {
+			flex-basis: 100%;
+		}
+	}
+
+	/* The narrowest phones, and any with its text set large: the endings' three
+	   columns no longer fit either, and the kinds of word go under them */
+	@media (max-width: 21rem) {
+		.rule table:not(.stack) tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			border-bottom: 1px solid var(--border-strong);
+		}
+
+		.rule table:not(.stack) tr:last-child,
+		.rule table:not(.stack) :is(th, td) {
+			border-bottom: 0;
+		}
+
+		.rule .kind {
+			flex-basis: 100%;
+			padding-top: 0;
 		}
 	}
 </style>

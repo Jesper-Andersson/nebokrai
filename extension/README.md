@@ -70,14 +70,14 @@ Each store step is the owner's to take. Before the first submission:
       https://chromewebstore.google.com/detail/nebokrai-ukrainian-pop-up/lejebpdfdmifdnmemdnmjajemibffmgm
       (item id `lejebpdfdmifdnmemdnmjajemibffmgm`). 0.1.3 carries the fix for saving a word, and 0.1.4 keeps the card to the reader: upload it as
       soon as it is merged.
-- [x] Firefox Add-ons: 0.1.2 submitted on 2026-11-16, in review. The listing will be
+- [x] Firefox Add-ons: 0.1.2 submitted on 2026-11-16 and public (seen 2026-12-22) at
       https://addons.mozilla.org/firefox/addon/nebokrai/ (slug `nebokrai`; the store allows 30 characters).
 - [ ] Firefox for Android: not offered yet. It needs `gecko_android` in `wxt.config.ts`, a lookup on a
       long-press selection (a double-tap zooms instead), and a test on a phone.
 - [ ] Edge Add-ons: the Chrome package as it is.
 - [x] Once a store has it: put the address of its listing in src/lib/extension.ts. That switches on the /extension
       page, its links on About and in the footer, and the hint in the card on the site. Chrome's is in since
-      2026-11-17; Firefox's and Edge's go in as those stores publish.
+      2026-11-17 and Firefox's since 2026-12-22; Edge's goes in when that store publishes.
 
 The extension is free and carries no advertising, as the site is: VESUM's licence asks for that
 ([`docs/sources-and-licences.md`](../docs/sources-and-licences.md)).

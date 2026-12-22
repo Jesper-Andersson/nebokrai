@@ -25,6 +25,12 @@ test('a phone and Safari are offered nothing', () => {
 	for (const ua of [UA.safari, UA.androidChrome, UA.androidFirefox, UA.iphone, '']) assert.equal(browserOf(ua), null);
 });
 
+test('Chrome and Firefox each lead to their own listing', () => {
+	const url = (browser: string) => offered().find((store) => store.browser === browser)?.url ?? '';
+	assert.match(url('chrome'), /^https:\/\/chromewebstore\.google\.com\/detail\//);
+	assert.match(url('firefox'), /^https:\/\/addons\.mozilla\.org\/firefox\/addon\//);
+});
+
 test('nothing is offered until a store has the extension', () => {
 	const published = STORES.filter((store) => store.url);
 	assert.equal(EXTENSION_LIVE, published.length > 0);

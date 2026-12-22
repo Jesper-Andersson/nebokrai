@@ -7,11 +7,14 @@
 
      The page that shows it decides what the round is over: every rule on
      offer, one rule or one lesson's (`only`), or the rules held least well
-     (`weak`). -->
+     (`weak`). Homework (`homework`, practice/homework.ts) is a round of `only`
+     whose sentences are the same for everyone, and it ends with each answer
+     given and a text of them to send to the teacher. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
+	import HomeworkResult from '#lib/HomeworkResult.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PracticeGap from '#lib/PracticeGap.svelte';
 	import PracticeMeaning from '#lib/PracticeMeaning.svelte';
@@ -27,6 +30,7 @@
 		askWhere, byChoosing, comesBack, gradePoint, planRound, planWeak, replacement, split, type Answer, type Gap,
 		type Outcome
 	} from '#lib/practice/round.ts';
+	import { lineOf, seeded, type Homework } from '#lib/practice/homework.ts';
 	import { introPath, lessonName, lessonOfPoint } from '#lib/practice/intros.ts';
 	import { introduces } from '#lib/practice/rules.ts';
 	import { askEasy } from '#lib/practice/tips.ts';
@@ -40,6 +44,7 @@
 		offered,
 		only,
 		weak = false,
+		homework,
 		answers,
 		over = $bindable(false),
 		onstop
@@ -50,6 +55,8 @@
 		only?: readonly string[];
 		/** A round of the rules held least well. */
 		weak?: boolean;
+		/** The set of sentences everyone with the same link gets. */
+		homework?: Homework;
 		/** Answered by choosing among four forms, by typing, or by what suits each rule. */
 		answers: Answer;
 		/** Told to the page: the sentences are answered, and the score is shown. */
@@ -71,6 +78,8 @@
 	/** How many were planned: only these are graded and scored. */
 	let planned = $state(0);
 	let outcomes = $state.raw<Outcome[]>([]);
+	/** What was chosen or typed, a sentence to a place, for the end of a homework. */
+	let said = $state.raw<string[]>([]);
 	let result = $state.raw<{ outcome: Outcome; given: string } | null>(null);
 	/** Each rule's card as the round found it: a round is one review, worked out from here. */
 	let before = $state.raw(new Map<string, ReviewCard | undefined>());
@@ -85,20 +94,24 @@
 	async function start() {
 		const plan = weak
 			? planWeak(offered, review.cards, Date.now(), Math.random)
-			: planRound(offered, review.cards, Date.now(), Math.random, only);
+			: planRound(offered, review.cards, Date.now(), homework ? seeded(homework.set) : Math.random, only);
 		if (!plan.length) return onstop();
 		stage = 'loading';
 		const mine = ++asked;
 		try {
 			// Some sentences of у, на and під rules already met are asked as де? or куди?
 			// and those of a rule met now with a tip are easy ones
-			const names = askEasy(askWhere(plan, review.cards, Math.random), (point) => review.cards.has(cardKey(point)));
-			const { gaps: found } = await askJson<{ gaps: Gap[] }>(`/api/practice?points=${names.join(',')}`);
+			const names = homework
+				? askEasy(plan, () => false)
+				: askEasy(askWhere(plan, review.cards, Math.random), (point) => review.cards.has(cardKey(point)));
+			const set = homework ? `&set=${homework.set}` : '';
+			const { gaps: found } = await askJson<{ gaps: Gap[] }>(`/api/practice?points=${names.join(',')}${set}`);
 			if (mine !== asked) return;
 			if (!found.length) throw new Error('empty');
 			gaps = found;
 			planned = found.length;
 			outcomes = [];
+			said = [];
 			result = null;
 			before = new Map(found.map((g) => [g.point, review.cards.get(cardKey(g.point))]));
 			stage = 'round';
@@ -125,6 +138,7 @@
 		const missed = gap;
 		const point = gap.point;
 		outcomes = [...outcomes, outcome];
+		said = [...said, given];
 		result = { outcome, given };
 		// Every planned sentence of this rule answered so far says how the rule's one review went
 		const sofar = outcomes.slice(0, planned).filter((_, i) => gaps[i].point === point);
@@ -246,7 +260,13 @@
 	<section class="ui-card end">
 		<h2 tabindex="-1" aria-describedby="practice-score" {@attach (heading) => heading.focus()}>{m.practice.done}</h2>
 		<p id="practice-score">{m.practice.score(right, planned)}</p>
-		{#if missed.length}
+		{#if homework}
+			<HomeworkResult
+				{homework}
+				lines={gaps.slice(0, planned).map((g, i) => lineOf(g, outcomes[i], said[i]))}
+				score={m.practice.score(right, planned)}
+			/>
+		{:else if missed.length}
 			<h3 class="ui-label">{m.practice.missed}</h3>
 			<ul class="missed">
 				{#each missed as [point, sentences] (point.id)}
@@ -304,18 +324,18 @@
 					</li>
 				{/each}
 			</ul>
-			{#if toRead.length}
-				<p class="read">
-					{m.intro.readMissed}
-					{#each toRead as id, i (id)}{#if i}{' · '}{/if}<a href={linkTo(introPath(id))}>{lessonName(id, settings.lang)}</a>{/each}
-				</p>
-			{/if}
 		{:else}
 			<p class="muted">{m.practice.allRight}</p>
 		{/if}
+		{#if toRead.length}
+			<p class="read">
+				{m.intro.readMissed}
+				{#each toRead as id, i (id)}{#if i}{' · '}{/if}<a href={linkTo(introPath(id))}>{lessonName(id, settings.lang)}</a>{/each}
+			</p>
+		{/if}
 		<div class="answers">
 			<button type="button" class="ui-btn" onclick={onstop}>{m.practice.back}</button>
-			<button type="button" class="ui-btn ui-btn-primary" onclick={start}>{m.practice.again}</button>
+			<button type="button" class="ui-btn ui-btn-primary" onclick={start}>{homework ? m.practice.homework.redo : m.practice.again}</button>
 		</div>
 	</section>
 {/if}

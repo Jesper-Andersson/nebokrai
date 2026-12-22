@@ -1,0 +1,114 @@
+<!-- /topics: the words by topic (word-topics.ts), each a row that opens it, with
+     its first words. In any order: the journey may be the one needed today. How
+     many of a topic's words are saved stands under those begun. -->
+<script lang="ts">
+	import Icon from '#lib/Icon.svelte';
+	import PageMeta from '#lib/PageMeta.svelte';
+	import { messagesFor } from '#lib/i18n.ts';
+	import FeatureList from '#lib/learn/FeatureList.svelte';
+	import { useSaved } from '#lib/saved.svelte.ts';
+	import { useSettings } from '#lib/settings.ts';
+	import { WORD_TOPICS, WORD_TOPIC_IDS, topicPath, type WordTopicId } from '#lib/word-topics.ts';
+
+	const settings = useSettings();
+	const saved = useSaved();
+	let m = $derived(messagesFor(settings.lang));
+
+	const FIRST = 4;
+	const savedOf = (id: WordTopicId) => WORD_TOPICS[id].filter(({ word }) => saved.has(word)).length;
+</script>
+
+<PageMeta title="{m.meta.title.topics} · {m.meta.site}" description={m.meta.topics} />
+
+<div class="ui-page page">
+	<header>
+		<h1 class="ui-title">{m.pageTitle.topics}</h1>
+		<p class="lead">{m.topics.lead}</p>
+	</header>
+	<ul>
+		{#each WORD_TOPIC_IDS as id (id)}
+			{@const words = WORD_TOPICS[id]}
+			{@const kept = savedOf(id)}
+			<li>
+				<a href={topicPath(id)}>
+					<span class="text">
+						<b>{m.topics.name[id]}</b>
+						<span class="note" lang="uk">{words.slice(0, FIRST).map(({ word }) => word).join(', ')}…</span>
+						{#if kept}
+							<span class="note kept">
+								{#if kept === words.length}<Icon name="check" size={16} />{/if}
+								{m.topics.kept(kept, words.length)}
+							</span>
+						{/if}
+					</span>
+					<Icon name="arrow-right" size={18} />
+				</a>
+			</li>
+		{/each}
+	</ul>
+</div>
+
+<FeatureList end="prose" />
+
+<style>
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		max-width: var(--prose);
+		padding-block: var(--page-top) 2rem;
+	}
+
+	p,
+	ul {
+		margin: 0;
+	}
+
+	ul {
+		padding: 0;
+		list-style: none;
+	}
+
+	.lead {
+		margin-top: 0.3rem;
+		color: var(--on-page);
+	}
+
+	li {
+		border-bottom: 1px solid var(--border);
+	}
+
+	li a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 3.75rem;
+		padding: 0.7rem 0;
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	/* On the page and not on a card: full ink over a background photo */
+	.note {
+		display: block;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.kept {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		color: var(--ink);
+		font-weight: 700;
+	}
+
+	@media (hover: hover) {
+		li a:hover b {
+			color: var(--accent);
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+	}
+</style>

@@ -45,6 +45,11 @@
 	import ReviewHelp from '#lib/ReviewHelp.svelte';
 	import ReviewKeys from '#lib/ReviewKeys.svelte';
 	import { sendFinished } from '#lib/hit.ts';
+	import ForgetNote from '#lib/review/ForgetNote.svelte';
+	import OfflineNote from '#lib/review/OfflineNote.svelte';
+	import ReminderForm from '#lib/review/ReminderForm.svelte';
+	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
+	import { keepCards, keepPage, keptCards, wordsAhead } from '#lib/review/kept.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
@@ -281,14 +286,19 @@
 		return deck && decks.includes(deck) ? deck : null;
 	});
 
+	/** On /review/offline: what the kept cards show. Only their words are practised there, and nothing is ready before they are read. */
+	let kept = $state.raw<Map<string, WordCard> | null>(null);
+	const here = (word: string) => !gone.has(word) && (!review.offline || !!kept?.has(word));
+	onMount(() => {
+		if (review.offline) void keptCards().then((cards) => (kept = cards));
+	});
+
 	// Reviews from every deck not paused, new words from the decks ticked;
 	// one deck practised alone gives both.
 	let words = $derived(
-		(only ? wordsOf(only) : reviewWords(review.settings, savedWords, saved.lists, review.common))
-			.filter((word) => !gone.has(word)));
+		(only ? wordsOf(only) : reviewWords(review.settings, savedWords, saved.lists, review.common)).filter(here));
 	let newFrom = $derived(
-		(only ? wordsOf(only) : newWords(review.settings, savedWords, saved.lists, review.common, review.start))
-			.filter((word) => !gone.has(word)));
+		(only ? wordsOf(only) : newWords(review.settings, savedWords, saved.lists, review.common, review.start)).filter(here));
 	// /review?start=5, from today's list on /learn: a first sitting of five new
 	// words, whatever the day's number is. Without it the number stands again.
 	let few = $derived(Number(page.url.searchParams.get('start')) || Infinity);
@@ -323,7 +333,7 @@
 	/** The round Start leads to: how many cards, and the minutes at ten seconds an answer (as reviewEstimate has it). */
 	let nextRound = $derived(Math.min(left, ROUND));
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
-	let ready = $derived(review.ready && saved.ready);
+	let ready = $derived(review.ready && saved.ready && (!review.offline || kept !== null));
 	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
 	let doneToday = $derived.by(() => {
 		const day = dayNumber(now);
@@ -456,17 +466,26 @@
 		void fetchContent(missing);
 	});
 
+	async function askCards(words: string[]): Promise<WordCard[]> {
+		const res = await fetch('/api/words/cards', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ words, recall: true })
+		});
+		if (!res.ok) throw new Error(String(res.status));
+		return (await res.json()).words;
+	}
+
 	async function fetchContent(wanted: string[]) {
+		// Every word of the page without a connection is a kept one
+		if (review.offline) {
+			content = new Map([...content, ...(kept ?? [])]);
+			return;
+		}
 		try {
 			for (let i = 0; i < wanted.length; i += SUMMARY_MAX) {
 				const batch = wanted.slice(i, i + SUMMARY_MAX);
-				const res = await fetch('/api/words/cards', {
-					method: 'POST',
-					headers: { 'content-type': 'application/json' },
-					body: JSON.stringify({ words: batch, recall: true })
-				});
-				if (!res.ok) throw new Error(String(res.status));
-				const found: WordCard[] = (await res.json()).words;
+				const found = await askCards(batch);
 				content = new Map([...content, ...found.map((card) => [card.word, card] as const)]);
 				const has = new Set(found.map((card) => card.word));
 				const lost = batch.filter((word) => !has.has(word));
@@ -475,11 +494,40 @@
 				if (current && gone.has(current.word)) advance();
 			}
 		} catch {
+			// The connection may have gone since the page was opened: what is kept will do for the words it has.
+			const have = await keptCards();
+			content = new Map([...wanted.flatMap((word) => (have.has(word) ? [[word, have.get(word)!] as const] : [])), ...content]);
 			// Asked again by "Try again".
 			for (const word of wanted) if (!content.has(word)) asked.delete(word);
-			failed = true;
+			failed = wanted.some((word) => !content.has(word));
 		}
 	}
+
+	// For a day without a connection: the coming cards and the page itself are
+	// kept, for someone who has begun some. Once a visit, when the decks are
+	// here; from all of them, though this visit may be for one.
+	let keeping = false;
+	$effect(() => {
+		if (keeping || review.offline || !ready || !review.cards.size) return;
+		if (!COMMON_DECKS.every((deck) => review.common.has(deck.id))) return;
+		keeping = true;
+		untrack(() => {
+			const ahead = wordsAhead(
+				review.cards, reviewWords(review.settings, savedWords, saved.lists, review.common),
+				newWords(review.settings, savedWords, saved.lists, review.common, review.start),
+				review.settings.new_per_day, Date.now(), review.related);
+			// Nothing is said when it fails: the next visit tries again
+			void keepCards(ahead, askCards).then(keepPage).catch(() => {});
+		});
+	});
+
+	/** Signed out, with cards enough to miss, in a browser that may delete them (review/forget.ts). */
+	let atRisk = $state(false);
+	onMount(() => {
+		atRisk = !!page.data.providers?.length && !review.offline && mayForget(thisBrowser());
+	});
+	let warn = $derived(
+		atRisk && ready && !saved.signedIn && Math.max(review.cards.size, savedWords.length) >= WORTH_KEEPING);
 
 	/** A card has come up: its word to the front, with nothing answered or heard yet. */
 	function comeUp() {
@@ -873,7 +921,10 @@
 		{/if}
 	</header>
 
+	{#if review.offline}<OfflineNote busy={started} account={saved.signedIn} />{/if}
+
 	{#if !started}
+		{#if warn}<ForgetNote />{/if}
 		<!-- Before a round: the decks; Today and the pace; the settings, folded,
 		     and the calendar. One column on a phone, two or three wider. -->
 		<div class="setup">
@@ -1135,6 +1186,8 @@
 							onchange={(event) => review.change({ plan: cleanPlan(event.currentTarget.value) })}
 						/>
 						<p class="muted hint">{m.review.goal.planHint}</p>
+
+						<ReminderForm goal={review.settings.goal_days} plan={review.settings.plan} />
 
 						<h3 class="ui-label">{m.review.recall.heading}</h3>
 						<div class="switched">

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { wordSlug } from '../src/lib/search/slug.ts';
 import { formAtSlug, wordDetails, wordDetailsBySlug } from '../src/lib/search/word.ts';
-import { sitemap, wordDescription, wordTitle } from '../src/lib/seo.ts';
+import { SITEMAP_PART, sitemapIndex, sitemapPart, wordDescription, wordTitle } from '../src/lib/seo.ts';
 import { openLocal } from './local-db.ts';
 
 const hasDb = existsSync('nebokrai.db');
@@ -47,12 +47,23 @@ test('descriptions fit in a search result', { skip: !hasDb }, async () => {
 
 test('the sitemap lists every word page once', { skip: !hasDb }, async () => {
 	const db = openLocal('nebokrai.db');
-	const text = await sitemap(db, 'https://nebokrai.app');
-	const urls = [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-
-	assert.ok(text.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset '));
+	const locs = (text: string) => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+	const index = await sitemapIndex(db, 'https://nebokrai.app');
+	assert.ok(index.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex '));
+	const parts = locs(index);
+	const urls: string[] = [];
+	for (const [i, address] of parts.entries()) {
+		assert.equal(address, `https://nebokrai.app/sitemap/${i + 1}.xml`);
+		const text = await sitemapPart(db, 'https://nebokrai.app', i + 1);
+		assert.ok(text !== null);
+		assert.ok(text.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset '));
+		const part = locs(text);
+		assert.ok(part.length > 0 && part.length <= SITEMAP_PART, `part ${i + 1}: ${part.length} addresses`);
+		urls.push(...part);
+	}
+	assert.equal(await sitemapPart(db, 'https://nebokrai.app', parts.length + 1), null, 'no part after the last');
 	assert.equal(new Set(urls).size, urls.length, 'no address twice');
-	assert.ok(urls.length > 25_000 && urls.length < 50_000, `${urls.length} addresses`);
+	assert.ok(urls.length > 25_000, `${urls.length} addresses`);
 	for (const page of ['/', '/about', '/learn', '/privacy', '/resources', '/grammar', '/alphabet', '/practice', '/support', '/sources', '/word/kalyna', '/word/knyha', '/word/kyiv']) {
 		assert.ok(urls.includes(`https://nebokrai.app${page}`), page);
 	}

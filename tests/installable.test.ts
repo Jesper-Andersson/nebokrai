@@ -75,16 +75,21 @@ test('the offline page stands alone and stays out of search engines', () => {
 	assert.match(readFileSync('static/robots.txt', 'utf8'), /^Disallow: \/offline$/m);
 });
 
-test('the service worker shows the offline page and keeps no page of the site', () => {
+test('the service worker keeps no page that is anyone’s', () => {
 	const worker = readFileSync('src/service-worker/index.ts', 'utf8');
 	assert.match(worker, /const OFFLINE = '\/offline\.html';/);
-	// The only thing put in a cache is the offline page. A kept page would
-	// show one visitor's settings or saved words to the next.
-	const puts = worker.match(/\.(put|add|addAll)\(/g) ?? [];
-	assert.equal(puts.length, 1, 'one put, of the offline page');
+	// Three things are put in a cache: the offline page, the flashcards' page
+	// and that page's files. Any other page would show one visitor's settings
+	// or saved words to the next, and so would that one asked for with cookies.
+	const puts = worker.match(/\.(put|add|addAll)\([^,]*/g) ?? [];
+	assert.deepEqual(puts.sort(), ['.put(OFFLINE', '.put(OFFLINE_REVIEW', '.put(address']);
 	assert.ok(worker.includes('cache.put(OFFLINE, page)'));
+	assert.ok(worker.includes("fetch(OFFLINE_REVIEW, { credentials: 'omit', cache: 'reload' })"));
+	// The way to the flashcards is in the offline page, hidden until there are some
+	assert.match(readFileSync('static/offline.html', 'utf8'), /<a href="\/review" id="flashcards" hidden>/);
+	assert.ok(worker.includes(`replace('id="flashcards" hidden', 'id="flashcards"')`));
 	// Not the answer as it came: one that arrived by a redirect cannot answer a visit
 	assert.ok(worker.includes('new Response(await response.blob(),'));
-	// And only a visit to a page is answered by the worker at all
-	assert.ok(worker.includes("if (request.mode !== 'navigate' || request.method !== 'GET') return;"));
+	// And only a visit to a page, or a file of the build, is answered by the worker at all
+	assert.ok(worker.includes("if (request.mode !== 'navigate') return;"));
 });

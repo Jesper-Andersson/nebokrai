@@ -47,6 +47,7 @@
 	import { POINTS, cardKey, isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
 	import { dayKey } from '#lib/review/days.ts';
+	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
 	import { DIALOGUES_KEY, dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
@@ -65,6 +66,13 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	let now = $state(Date.now());
+
+	/** This browser may delete the cards of someone who stays away a week (review/forget.ts). */
+	let atRisk = $state(false);
+	onMount(() => {
+		atRisk = mayForget(thisBrowser());
+	});
+	let warn = $derived(atRisk && Math.max(review.cards.size, saved.items.length) >= WORTH_KEEPING);
 
 	/** Whether the learner asked for the levelled path, or to hide it: kept in this browser alone. */
 	let pathChoice = $state<PathChoice>(null);
@@ -218,7 +226,7 @@
 	{#if !saved.signedIn}
 		<div class="kept">
 			{#if data.providers?.length}
-				<p>{m.account.keptReviews}</p>
+				<p>{warn ? m.account.forget.text : m.account.keptReviews}</p>
 				<LoginButton />
 			{:else}
 				<p>{m.review.kept}</p>

@@ -116,6 +116,7 @@ test('sign-in returns only to a page of this site', () => {
 	const site = 'https://nebokrai.app';
 	assert.equal(returnPath(`${site}/word/voda`, site), '/word/voda');
 	assert.equal(returnPath(`${site}/?q=%D0%B2%D0%BE%D0%B4%D0%B0`, site), '/?q=%D0%B2%D0%BE%D0%B4%D0%B0');
+	assert.equal(returnPath(`${site}/review/offline`, site), '/review');
 	assert.equal(returnPath('https://example.com/word/voda', site), null);
 	assert.equal(returnPath(`${site}//example.com`, site), null);
 	assert.equal(returnPath(`${site}/login/github`, site), null);

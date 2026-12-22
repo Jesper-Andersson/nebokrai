@@ -3,17 +3,23 @@
      signed in. -->
 <script lang="ts">
 	import { messagesFor } from '#lib/i18n.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
+	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 	let failed = $state(false);
 
 	async function deleteAccount() {
 		if (!confirm(m.account.deleteConfirm)) return;
 		const res = await fetch('/api/account', { method: 'DELETE' }).catch(() => null);
-		if (res?.ok) location.href = '/';
-		else failed = true;
+		if (!res?.ok) {
+			failed = true;
+			return;
+		}
+		review.accountDeleted();
+		location.href = '/';
 	}
 </script>
 

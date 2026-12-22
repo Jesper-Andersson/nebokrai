@@ -37,9 +37,11 @@ import { SYNC_MAX, mergeCards, parseCards, type Related } from './review/cards.t
 import { COMMON_DECKS, DEFAULT_SETTINGS, parseSettings, type ReviewSettings } from './review/decks.ts';
 import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
 import { DAY, type ReviewCard } from './review/fsrs.ts';
+import { dropKept, keepDeck, keptDeck, type KeptDeck } from './review/kept.ts';
 import {
 	mergeRecords, oldLetters, parseRecords, placedOf, startOf, type ProgressKind, type ProgressRecords
 } from './review/progress.ts';
+import { isSent, parseRoom, rejoin } from './review/waiting.ts';
 
 const CARDS_KEY = 'review';
 /** The id of the account the stored cards are a copy of. Absent while signed out. */
@@ -68,6 +70,8 @@ const LETTER_DAYS_KEY = 'alphabet-days';
 const DEVICE_KEY = 'review-device';
 /** Reviews by day brought in from another app, not yet sent to the account (or kept here while signed out). */
 const IMPORTED_DAYS_KEY = 'review-days-imported';
+/** Answers put aside for an account that is no longer signed in here (review/waiting.ts). */
+const WAITING_KEY = 'review-waiting';
 /** The name the account keeps imported reviews under, as though they were one more browser. */
 export const IMPORT_DEVICE = 'anki-import';
 /** How long one exchange with the account may take before the next one is let through. */
@@ -89,6 +93,11 @@ function store(key: string, value: unknown): void {
 		// Storage blocked or full: review still works until the page is closed.
 	}
 }
+
+const readStrings = (key: string): string[] => {
+	const value = read(key);
+	return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
+};
 
 // This browser's own clock may run ahead of the server's; a day is allowed for.
 const readCards = () => new Map(parseCards(read(CARDS_KEY), Date.now() + DAY).map((card) => [card.word, card]));
@@ -141,8 +150,24 @@ export class Review {
 	#asked = new Set<string>();
 	#askedFrequency = false;
 
-	constructor(userId: string | null) {
+	/**
+	 * On /review/offline: nothing is asked of the server and nothing sent. That
+	 * page is the same for everyone and cannot say who is signed in, so the
+	 * cards belong to whoever this browser last held them for, and their
+	 * answers wait, marked as unsent, for the next page with a connection.
+	 */
+	readonly offline: boolean;
+	/**
+	 * The page cannot say who is signed in: it is the one above, or the server
+	 * could not look it up just then. That is not a sign-out, so nothing is
+	 * emptied, and nothing is sent until a page knows.
+	 */
+	readonly #unsure: boolean;
+
+	constructor(userId: string | null, offline = false, unsure = offline) {
 		this.#userId = userId;
+		this.offline = offline;
+		this.#unsure = unsure;
 	}
 
 	#setCards(cards: ReadonlyMap<string, ReviewCard>): void {
@@ -216,6 +241,59 @@ export class Review {
 		this.#setUnsentProgress(false);
 	}
 
+	/** Put aside what the account `owner` has not been sent, before its cards are emptied from here (review/waiting.ts). */
+	#putAside(owner: unknown, cards: ReadonlyMap<string, ReviewCard>): void {
+		if (typeof owner !== 'string') return;
+		const device = read(DEVICE_KEY);
+		const waiting = {
+			cards: readStrings(UNSENT_KEY).flatMap((word) => cards.get(word) ?? []),
+			device: typeof device === 'string' ? device : null,
+			days: this.#ownDays,
+			unsentDays: readStrings(UNSENT_DAYS_KEY),
+			imported: this.#importedDays,
+			progress: read(UNSENT_PROGRESS_KEY) === true ? this.progress : null
+		};
+		if (!isSent(waiting)) store(WAITING_KEY, { ...parseRoom(read(WAITING_KEY), Date.now() + DAY), [owner]: waiting });
+	}
+
+	/** Take back what was put aside for this account, now that it is signed in again. */
+	#takeWaiting(owner: string): void {
+		const { [owner]: waiting, ...others } = parseRoom(read(WAITING_KEY), Date.now() + DAY);
+		if (!waiting) return;
+		const all = rejoin(waiting, { cards: this.cards, days: this.#ownDays, imported: this.#importedDays, progress: this.progress });
+		this.#setCards(all.cards);
+		this.#setUnsent(new Set([...this.#unsent, ...waiting.cards.map((card) => card.word)]));
+		this.#ownDays = all.days;
+		store(DAYS_KEY, all.days);
+		this.#setUnsentDays(all.unsentDays);
+		this.#importedDays = all.imported;
+		store(IMPORTED_DAYS_KEY, Object.keys(all.imported).length ? all.imported : null);
+		this.#setProgress(all.progress);
+		if (waiting.progress) this.#setUnsentProgress(true);
+		// The name its days are counted under, or they would be counted twice
+		if (waiting.device) store(DEVICE_KEY, waiting.device);
+		store(WAITING_KEY, Object.keys(others).length ? others : null);
+	}
+
+	/** The account has been deleted: nothing here is to wait for it. */
+	accountDeleted(): void {
+		const { [String(this.#userId)]: _, ...others } = parseRoom(read(WAITING_KEY), Date.now() + DAY);
+		store(WAITING_KEY, Object.keys(others).length ? others : null);
+		for (const key of [UNSENT_KEY, UNSENT_DAYS_KEY, UNSENT_PROGRESS_KEY, IMPORTED_DAYS_KEY]) store(key, null);
+	}
+
+	/**
+	 * What is still to be sent, as stored. Another tab may have answered cards
+	 * without a connection, where only these marks say that the account lacks
+	 * them: a tab writing its own older marks over them would lose the answers.
+	 */
+	#readUnsent(): void {
+		if (!this.#userId) return;
+		this.#unsent = new Set(readStrings(UNSENT_KEY).filter((word) => this.cards.has(word)));
+		this.#unsentDays = new Set(readStrings(UNSENT_DAYS_KEY));
+		this.#unsentProgress = read(UNSENT_PROGRESS_KEY) === true;
+	}
+
 	/**
 	 * Browser only: read the stored cards and bring them in line with the
 	 * account. Called by the pages that show reviews, so the dictionary pages
@@ -236,9 +314,8 @@ export class Review {
 			// Saved words and their lists are this browser's own; only the common decks are on the server.
 			if (!COMMON_IDS.has(id) || this.#asked.has(id)) continue;
 			this.#asked.add(id);
-			void fetch(`/api/review/deck/${id}`)
-				.then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-				.then((found: { words: string[]; kin?: Record<string, string[]>; minor?: string[] }) => {
+			void this.#fetchDeck(id)
+				.then((found) => {
 					this.common = new Map(this.common).set(id, found.words);
 					this.related = {
 						kin: new Map([...this.related.kin, ...Object.entries(found.kin ?? {})]),
@@ -246,6 +323,22 @@ export class Review {
 					};
 				})
 				.catch(() => this.#asked.delete(id)); // asked again by the next call
+		}
+	}
+
+	/** A common deck from the server, or as it was last kept when the server cannot be reached. */
+	async #fetchDeck(id: string): Promise<KeptDeck> {
+		try {
+			if (this.offline) throw new Error('offline');
+			const res = await fetch(`/api/review/deck/${id}`);
+			if (!res.ok) throw new Error(String(res.status));
+			const found: KeptDeck = await res.json();
+			void keepDeck(id, found);
+			return found;
+		} catch (error) {
+			const kept = await keptDeck(id);
+			if (!kept) throw error;
+			return kept;
 		}
 	}
 
@@ -271,11 +364,21 @@ export class Review {
 		this.#read = true;
 		// Another tab reviewed a card or changed the settings.
 		addEventListener('storage', (event) => {
+			if (event.key === UNSENT_KEY || event.key === UNSENT_DAYS_KEY || event.key === UNSENT_PROGRESS_KEY) this.#readUnsent();
 			if (event.key === CARDS_KEY) this.cards = readCards();
 			if (event.key === SETTINGS_KEY) this.settings = parseSettings(read(SETTINGS_KEY)) ?? DEFAULT_SETTINGS;
 			if (event.key === DAYS_KEY) this.#ownDays = parseDays(read(DAYS_KEY));
 			if (event.key === LETTER_DAYS_KEY) this.letterDays = parseDayList(read(LETTER_DAYS_KEY));
 			if (event.key === PROGRESS_KEY) this.progress = parseRecords(read(PROGRESS_KEY), Date.now() + DAY);
+		});
+		// Come back to with the Back button, a page is as it was left and heard
+		// nothing of what other pages stored meanwhile.
+		addEventListener('pageshow', (event) => {
+			if (!event.persisted) return;
+			this.cards = readCards();
+			this.#ownDays = parseDays(read(DAYS_KEY));
+			this.progress = parseRecords(read(PROGRESS_KEY), Date.now() + DAY);
+			this.#readUnsent();
 		});
 		// Leaving the page: send what was answered, while there is still time to.
 		addEventListener('visibilitychange', () => {
@@ -285,6 +388,7 @@ export class Review {
 		this.settings = parseSettings(read(SETTINGS_KEY)) ?? DEFAULT_SETTINGS;
 		this.progress = parseRecords(read(PROGRESS_KEY), Date.now() + DAY);
 		const owner = read(OWNER_KEY);
+		if (this.#unsure) this.#userId = typeof owner === 'string' ? owner : null;
 		const local = readCards();
 		this.#ownDays = parseDays(read(DAYS_KEY));
 		this.#importedDays = parseDays(read(IMPORTED_DAYS_KEY));
@@ -295,10 +399,12 @@ export class Review {
 			// Just signed out: the cards were a copy of the account, and the next
 			// person at this browser must not inherit them.
 			if (owner) {
+				this.#putAside(owner, local);
 				for (const key of [OWNER_KEY, SYNCED_KEY, UNSENT_KEY]) store(key, null);
 				this.#setCards(new Map());
 				this.#dropDays();
 				this.#dropSettings();
+				void dropKept();
 			} else this.cards = local;
 			this.#takeOldLetters();
 			this.ready = true;
@@ -308,20 +414,18 @@ export class Review {
 		if (owner === this.#userId) {
 			this.cards = local;
 			this.#otherDays = parseDays(read(OTHER_DAYS_KEY));
-			const unsentDays = read(UNSENT_DAYS_KEY);
-			this.#unsentDays = new Set(Array.isArray(unsentDays) ? unsentDays.filter((d) => typeof d === 'string') : []);
-			const unsent = read(UNSENT_KEY);
-			this.#unsent = new Set(Array.isArray(unsent) ? unsent.filter((word) => local.has(word)) : []);
+			this.#readUnsent();
 			const synced = read(SYNCED_KEY);
 			this.#synced = typeof synced === 'number' ? synced : 0;
-			this.#unsentProgress = read(UNSENT_PROGRESS_KEY) === true;
 		} else if (owner) {
 			// A copy of some other account: it is not sent anywhere.
+			this.#putAside(owner, local);
 			for (const key of [OWNER_KEY, SYNCED_KEY]) store(key, null);
 			this.#setCards(new Map());
 			this.#setUnsent(new Set());
 			this.#dropDays();
 			this.#dropSettings();
+			void dropKept();
 		} else {
 			// First load after signing in: what was reviewed here while signed out joins the account.
 			this.cards = local;
@@ -329,11 +433,16 @@ export class Review {
 			this.#setUnsentDays(Object.keys(this.#ownDays));
 			this.#setUnsentProgress(Object.keys(this.progress).length > 0);
 		}
+		this.#takeWaiting(this.#userId);
 		const device = read(DEVICE_KEY);
 		this.#device = typeof device === 'string' ? device : crypto.randomUUID();
 		store(DEVICE_KEY, this.#device);
 		this.#takeOldLetters();
 		this.ready = true;
+		// Answers from a round without a connection, or from a page that could
+		// not send its last: they go from whichever page is opened next, so that
+		// someone who then logs out has not lost them. Nothing waiting, nothing asked.
+		if (this.#unsent.size || this.#unsentDays.size || this.#unsentProgress) this.#loading ??= this.sync();
 	}
 
 	/** True while the last answer for `word` can still be taken back. */
@@ -417,7 +526,11 @@ export class Review {
 
 	/** Send the account what it has not had, and take in what changed elsewhere. Does nothing signed out. */
 	sync(): Promise<void> {
-		if (!this.#userId) return Promise.resolve();
+		if (!this.#userId || this.#unsure) return Promise.resolve();
+		// Another tab has signed in to another account since: the session is
+		// theirs now, and so would everything sent from here be.
+		const owner = read(OWNER_KEY);
+		if (owner && owner !== this.#userId) return Promise.resolve();
 		// What to send is settled now, not when its turn in the queue comes: an
 		// answer given a moment after this call must wait for the next one, or
 		// it could not be undone.
@@ -511,8 +624,8 @@ const COMMON_IDS = new Set<string>(COMMON_DECKS.map((deck) => deck.id));
 
 const KEY = Symbol('review');
 
-export function provideReview(userId: string | null): Review {
-	return setContext(KEY, new Review(userId));
+export function provideReview(userId: string | null, offline = false, unsure = offline): Review {
+	return setContext(KEY, new Review(userId, offline, unsure));
 }
 
 export function useReview(): Review {

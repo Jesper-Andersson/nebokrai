@@ -36,6 +36,12 @@
 			слова чи просувалися в навчанні, наприклад проходили тест на рівень: лише загальні числа, без
 			зазначення окремих облікових записів.
 		</p>
+		<p>
+			Щоб картки працювали без інтернету, ваш браузер також зберігає ті, які знадобляться вам
+			найближчими днями. Якщо строк дії входу закінчиться або ви вийдете з облікового запису раніше,
+			ніж у ньому збережуться ваші відповіді, вони залишаться в цьому браузері й нікому не
+			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис.
+		</p>
 
 		<h2 id="delete-account">Видалення облікового запису</h2>
 		<p>
@@ -185,6 +191,11 @@
 			the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
 			the last day, week and month: totals only, naming no account.
+		</p>
+		<p>
+			So that flashcards work without a connection, your browser also keeps the cards you will need
+			in the coming days. If you are logged out before your answers have reached your account, those
+			answers stay in this browser, shown to no one, until you log in to the same account again.
 		</p>
 
 		<h2 id="delete-account">Deleting your account</h2>

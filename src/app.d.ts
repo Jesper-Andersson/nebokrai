@@ -10,6 +10,8 @@ declare global {
 			settings: import('#lib/settings.ts').Settings;
 			/** The signed-in visitor, or null. Set in hooks.server.ts from the session cookie. */
 			user: import('#lib/server/users.ts').User | null;
+			/** There is a session cookie, but the user database could not say whose. */
+			unsure?: boolean;
 		}
 		// interface PageData {}
 		// interface PageState {}

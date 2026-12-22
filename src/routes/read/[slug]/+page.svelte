@@ -32,6 +32,7 @@
 	import { percent } from '#lib/coverage.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -209,7 +210,7 @@
 		{/if}
 		<div>
 			<h1 class="ui-title" lang="uk"><Stressed text={text.title} /></h1>
-			{#if english}<p class="english-title">{text.title_en}</p>{/if}
+			{#if english}<p class="english-title" lang="en">{text.title_en}</p>{/if}
 			<p class="facts">
 				{[
 					text.level ? m.read.level(text.level) : null,
@@ -271,7 +272,7 @@
 								unknown={marks(sentence.lemmas)}
 							/>{/each}
 					</p>
-					{#if english}<p class="en">{page.en}</p>{/if}
+					{#if english}<p class="en" lang="en">{page.en}</p>{/if}
 				</div>
 			</section>
 		{/each}
@@ -281,7 +282,7 @@
 		<p class="end">
 			{#if newWords.length}
 				<button type="button" class="ui-btn" onclick={addWords} disabled={adding}>
-					{m.read.addWords(newWords.length, title)}
+					<Mixed text={m.read.addWords(newWords.length, title)} />
 				</button>
 			{:else}
 				<span class="muted">{m.read.allSaved}</span>

@@ -1295,7 +1295,7 @@
 								{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 							</p>
 							<ol class="glosses">
-								{#each glosses as gloss, i (i)}<li>{gloss}</li>{/each}
+								{#each glosses as gloss, i (i)}<li lang="en">{gloss}</li>{/each}
 							</ol>
 							{#if info.example}
 								<p class="example">
@@ -1397,7 +1397,7 @@
 	     comes, its meaning as it turns, how the round went at its end. On the
 	     page from the start, since a live region made with its words already
 	     in it is often not read; renewed with each card, so that the same word
-	     twice running is said twice. A card to type speaks through its field
+	     twice running is said twice. A card to type speaks for itself
 	     (RecallCard.svelte). The time to the next card is left out: the clock
 	     changes it every few seconds. -->
 	<p class="ui-sr-only" aria-live="polite">

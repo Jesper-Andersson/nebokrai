@@ -21,6 +21,7 @@
 	import { onMount, tick } from 'svelte';
 	import DialogueRound from '#lib/DialogueRound.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import {
@@ -223,7 +224,7 @@
 		</div>
 		<p class="note">{mute ? m.dialogues.noVoice : m.dialogues.voice}</p>
 
-		<aside class="ui-card tip"><p>{m.dialogues.tip[id]}</p></aside>
+		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
 		<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
 
 		<nav aria-labelledby="dialogue-all">

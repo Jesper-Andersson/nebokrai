@@ -11,11 +11,14 @@
 // words only; the other kinds also recognise inflected forms (кнегу -> книга).
 
 import type { Db } from './db.ts';
+import type { FoundSentence } from './sentences.ts';
 import {
 	TYPO_MIN, deletes, editsApart, fromRussianLetters, fromWrongLayout, isCyrillic,
 	looseLatin, nationalTranslit, plain, soundKey
 } from './normalize.ts';
-import { compareCodePoints, search, unfit, type SearchOptions, type SearchResult } from './search.ts';
+import {
+	compareCodePoints, englishWords, readings, search, unfit, verbBases, type SearchOptions, type SearchResult
+} from './search.ts';
 
 export type GuessKind = 'layout' | 'respelled' | 'sound' | 'typo';
 const GUESS: GuessKind[] = ['layout', 'respelled', 'sound', 'typo'];
@@ -142,11 +145,125 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 		.map((r) => r.guess);
 }
 
+// How misspelled English is put right: english_guesses() in search.py, which says how each was chosen.
+const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
+const CORRECT_MIN = 4;
+const FAR_MIN = 6;
+const OTHERS_MAX = 3;
+const COMMON_MIN = 3;
+const TYPING_MAX = 6;
+
+/** Every spelling one letter from `word`: one wrong, missing, extra, or two swapped. */
+export function oneEdit(word: string): string[] {
+	const found = new Set<string>();
+	for (let i = 0; i <= word.length; i++) {
+		const a = word.slice(0, i), b = word.slice(i);
+		if (b) found.add(a + b.slice(1));
+		if (b.length > 1) found.add(a + b[1] + b[0] + b.slice(2));
+		for (const c of LETTERS) {
+			if (b) found.add(a + c + b.slice(1));
+			found.add(a + c + b);
+		}
+	}
+	found.delete(word);
+	return [...found];
+}
+
+/** Letters wrong, missing, extra or swapped with the next between two words. */
+export function distance(a: string, b: string): number {
+	let older: number[] = [], before: number[] = [], row = Array.from({ length: b.length + 1 }, (_, j) => j);
+	for (let i = 1; i <= a.length; i++) {
+		[older, before, row] = [before, row, [i]];
+		for (let j = 1; j <= b.length; j++) {
+			row[j] = Math.min(before[j] + 1, row[j - 1] + 1, before[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], older[j - 2] + 1);
+		}
+	}
+	return row[b.length];
+}
+
+type Guess = { key: string; n: number };
+
+/** The English words `word` may be meant as, likeliest first: english_guesses() in search.py. */
+async function englishGuesses(db: Db, word: string): Promise<Guess[]> {
+	if (word.length < CORRECT_MIN) return [];
+	const starting = async (low: string) => (await db.all<Guess>(
+		"SELECT key, COUNT(*) AS n FROM search_keys WHERE key >= ? AND key < ? AND kind='english' GROUP BY key",
+		[low, low + '{'])).filter((r) => !r.key.endsWith("'s"));
+	const letters = (w: string) => [...w].sort().join('');
+	const own = letters(word);
+	const likeliest = (rows: Guess[]) => {
+		const rank = (r: Guess) => (letters(r.key) === own && r.n >= COMMON_MIN ? 0 : 1);
+		return [...new Map(rows.map((r) => [r.key, r])).values()]
+			.sort((a, b) => rank(a) - rank(b) || b.n - a.n || compareCodePoints(a.key, b.key));
+	};
+	const [whole, near] = await Promise.all([
+		starting(word),
+		db.all<Guess>(
+			'SELECT key, COUNT(*) AS n FROM search_keys WHERE key IN (SELECT value FROM json_each(?))' +
+			" AND kind='english' GROUP BY key", [JSON.stringify(oneEdit(word))])
+	]);
+	const typing = word.length <= TYPING_MAX ? whole.filter((r) => r.n >= COMMON_MIN) : [];
+	const typed = new Set(typing.map((r) => r.key));
+	let found = [...likeliest(typing), ...likeliest([...near, ...whole]).filter((r) => !typed.has(r.key))];
+	// Two letters wrong: only among the words that start alike, or the whole list would be read
+	for (const start of [3, 2]) {
+		if (found.length || word.length < FAR_MIN) break;
+		found = likeliest((await starting(word.slice(0, start)))
+			.filter((r) => Math.abs(r.key.length - word.length) <= 2 && distance(word, r.key) <= 2));
+	}
+	return found;
+}
+
+/**
+ * The query with its unknown English words put right, other readings of a
+ * single word, and whether the words put in are common; null when there is
+ * nothing to put right. tomorow -> tomorrow. A port of corrected() in search.py.
+ */
+export async function corrected(
+	db: Db, query: string
+): Promise<{ query: string; others: string[]; common: boolean } | null> {
+	const q = query.trim().toLowerCase().replaceAll('’', "'");
+	if (!/^[a-z' -]+[.!?]*$/.test(q)) return null;
+	const words = englishWords(q);
+	const asked = new Map(words.filter((w) => w.length > 1).map((w) => [w, [...readings(w), ...verbBases(w)]]));
+	const known = new Set((await db.all<{ key: string }>(
+		"SELECT DISTINCT key FROM search_keys WHERE key IN (SELECT value FROM json_each(?)) AND kind='english'",
+		[JSON.stringify([...asked.values()].flat())])).map((r) => r.key));
+	const unknown = [...asked].filter(([, keys]) => !keys.some((k) => known.has(k))).map(([w]) => w);
+	if (!unknown.length || unknown.length > 2) return null;
+	const guesses = new Map(await Promise.all(
+		unknown.map(async (w): Promise<[string, Guess[]]> => [w, await englishGuesses(db, w)])));
+	if ([...guesses.values()].some((g) => !g.length)) return null;
+	const others = words.length === 1
+		? guesses.get(words[0])!.slice(1).filter((g) => g.n >= COMMON_MIN).map((g) => g.key)
+		: [];
+	return {
+		query: words.map((w) => guesses.get(w)?.[0].key ?? w).join(' '),
+		others: others.slice(0, OTHERS_MAX),
+		common: [...guesses.values()].every((g) => g[0].n >= COMMON_MIN)
+	};
+}
+
+/** Misspelled English put right: freind is "friend". */
+export interface Corrected {
+	/** The query with the words meant. */
+	query: string;
+	/** Other words it may have been, at most three. */
+	others: string[];
+	/** What `query` finds. Empty when the results for the query as typed are not. */
+	results: SearchResult[];
+}
+
 export interface LookupResult {
 	query: string;
 	results: SearchResult[];
 	/** Guesses, filled only when no result is a sure match. */
 	suggestions: Suggestion[];
+	/** Present when the query looks like misspelled English. */
+	corrected?: Corrected;
+	/** Sentences close to a whole sentence that found nothing sure (sentences.ts). */
+	sentences?: FoundSentence[];
 }
 
 const SURE = new Set(['word', 'form', 'head', 'latin', 'english', 'latin_form', 'latin_loose']);
@@ -159,19 +276,28 @@ export async function lookup(
 	// A word only VESUM knows is no sure match: імя is a VESUM spelling, and ім'я
 	// the guess the reader wants
 	const kinds = new Set<string>(results.filter((r) => !r.vesum_only).map((r) => r.match));
-	let suggestions: Suggestion[] = [];
-	if (![...kinds].some((k) => SURE.has(k))) {
-		// Nothing, or only loose matches ("kiev" is mentioned in a few meanings but
-		// the user wants Київ). Typo guesses are the least certain, so they are
-		// offered only when there is nothing better to show, and not for several
-		// Latin words, where they would mostly be noise for English.
-		const onlyPrefix = [...kinds].every((k) => k === 'prefix');
-		const typos = onlyPrefix && (!query.trim().includes(' ') || isCyrillic(query));
-		suggestions = await suggest(db, query, {
-			limit: options.suggestions ?? 5,
-			exclude: new Set(results.map((r) => r.id)),
-			typos
-		});
+	if ([...kinds].some((k) => SURE.has(k))) return { query, results, suggestions: [] };
+	// Nothing, or only loose matches ("kiev" is mentioned in a few meanings but
+	// the user wants Київ). Typo guesses are the least certain, so they are
+	// offered only when there is nothing better to show, and not for several
+	// Latin words, where they would mostly be noise for English.
+	const onlyPrefix = [...kinds].every((k) => k === 'prefix');
+	const suggestions = await suggest(db, query, {
+		limit: options.suggestions ?? 5,
+		exclude: new Set(results.map((r) => r.id)),
+		typos: onlyPrefix && (!query.trim().includes(' ') || isCyrillic(query))
+	});
+	const answer: LookupResult = { query, results, suggestions };
+	// "dobry den" is добрий день whatever English is near it
+	if (onlyPrefix && !suggestions.some((g) => g.match === 'layout' || g.match === 'respelled')) {
+		const meant = await corrected(db, query);
+		// Beside Ukrainian words that fit, only a common English one is worth showing
+		if (meant && (meant.common || !(results.length || suggestions.length))) {
+			const found = results.length ? [] : await search(db, meant.query, options);
+			if (results.length || found.length) {
+				answer.corrected = { query: meant.query, others: meant.others, results: found };
+			}
+		}
 	}
-	return { query, results, suggestions };
+	return answer;
 }

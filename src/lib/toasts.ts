@@ -11,6 +11,8 @@ export interface ToastData {
 	/** Lists named after the title, each a link that opens it: "Saved to Їжа, Урок 3". */
 	lists?: { name: string; href: string }[];
 	undo?: () => void;
+	/** The account refused because the login has run out: links to log in stand under the title. */
+	login?: boolean;
 }
 
 /**

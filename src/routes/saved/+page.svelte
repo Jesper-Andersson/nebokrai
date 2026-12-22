@@ -201,6 +201,12 @@
 		else ticked.clear();
 	}
 
+	/** The account refused a change to many words: say so, or that the login has run out. */
+	function refused(title: string) {
+		if (saved.expired) toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } });
+		else toaster.addToast({ data: { title } });
+	}
+
 	// The ticked words leave together, with one message that brings them all back
 	function removeSelected() {
 		const { removed, answer } = saved.removeWords(selected.map((item) => item.word));
@@ -211,7 +217,7 @@
 			data: {
 				title: m.savedPage.removed(removed.items.length),
 				undo: () => void saved.restoreWords(removed).then((ok) => {
-					if (!ok) toaster.addToast({ data: { title: m.savedPage.notRestored } });
+					if (!ok) refused(m.savedPage.notRestored);
 				})
 			}
 		});
@@ -219,7 +225,7 @@
 		void answer.then((ok) => {
 			if (ok) return;
 			toaster.removeToast(shown.id);
-			toaster.addToast({ data: { title: m.toast.notRemoved } });
+			refused(m.toast.notRemoved);
 		});
 	}
 

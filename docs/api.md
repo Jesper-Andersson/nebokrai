@@ -65,7 +65,8 @@ Response `200`:
 | `glosses` | English meanings, most important first. One to dozens. |
 | `freq_rank` | 1 = most common word. `null` = too rare to rank. |
 | `match` | Why this result matched, see the next table. |
-| `matched_forms` | Present when `match` is `form` or `latin_form`: which forms of the word the query spells, see "Which form was found". |
+| `matched_forms` | Present when `match` is `form` or `latin_form`: which forms of the word the query spells, see "Which form was found". Also on a pronoun or verb found by an English form of it: `me` → я with мене́. |
+| `matched_glosses` | On a result found by an English word, the places in `glosses` of the meanings that have it: `camera` → ка́мера has `[3]`. Absent when none does (the word is known from a translation table only). |
 | `vesum_only` | Present and `true` only on VESUM-only results, and on a word Nebokrai lists as not standard Ukrainian (see below). |
 | `kind` | On a VESUM-only result, what the word is, when VESUM says: `distorted` (not standard Ukrainian), `given-name`, `patronymic`, `surname` or `abbreviation`. Absent otherwise. |
 | `use` | The Ukrainian words to say instead of a non-standard word, at most three, each `{ "word", "has_entry" }`: on the entry that answers it (`through.kind` is `nonstandard`), or on a result with `kind: "distorted"`, where it may be empty. Absent otherwise. See "Words that are not standard Ukrainian". |
@@ -105,6 +106,11 @@ gives the name, `надія` the noun "hope"); then a word found only in a meani
 marked slang, derogatory and the like goes after the others (`Russia` gives
 Росі́я before Мо́рдор), and a headword in Latin letters after the Ukrainian
 ones, and a suffix such as `-ей` after whole words (`ja` gives я first).
+
+The words listed for an everyday English search in `src/lib/search/english.json`
+come before other `latin` and `english` results: `chair` gives стіле́ць, not
+голова́ "chairperson". The same file pairs spellings that are one word
+(`colour`, `color`).
 
 `suggestions` are offered too when every result is a word only VESUM knows
 (`vesum_only`): `імя` gets the guess ім'я.
@@ -324,6 +330,24 @@ At most five, most certain first. Example for `/api/search?q=превіт`:
 
 (`head_forms` is shortened here.) `respelled` and `sound` also recognise
 inflected forms (`кнегу` → книга). `typo` covers dictionary words only.
+
+### Misspelled English
+
+`corrected` is there when nothing better than a `prefix` was found and the query
+looks like misspelled English: `{ "query", "others", "results" }`, the words
+meant (`tomorow` → `tomorrow`, `good mornig` → `good morning`), at most three
+other readings of a single word, and what `query` finds. `results` is empty
+when the results for the query as typed are not: `speek` finds спе́ка, and
+"speak" is only offered. The words come from the dictionary's own meanings. A
+word being typed is completed (`tomor` → `tomorrow`).
+
+### Whole sentences
+
+`sentences` is there when a search of several words has no sure result: at most
+three sentences near it, closest first, each `{ "uk", "en" }` with `href` when a
+page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
+Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
+example sentences (`sentences.ts`); `where is the toilet` → Де туале́т?
 
 ### Nothing found
 
@@ -1471,6 +1495,19 @@ the first set), `present-uvaty` (працювати, whose -ва- drops out) and
 its subject, and for no case. Their sentences are made too, from the phrases
 in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
 
+Four points are the past tense: `past-who` (the ending by who did it: він
+читав, вона читала), `past-self` (я, ти and ви, by the person meant),
+`past-sia` (verbs in -ся) and `past-ity` (verbs made from йти). Their
+sentences are written whole in `src/lib/practice/past.ts` and come in the
+shape of a verb's ending, below, with `cue_start` at the word that decides:
+`Кава була гаряча.`
+
+Three points are adjectives, which take their ending from the noun:
+`adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
+and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
+вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
+the noun marked as what decides: `Це нова книга.`
+
 Two points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once) and `aspect-process` (going on or finished). They ask for no
 case either. Their sentences are written whole in
@@ -1727,6 +1764,7 @@ These are pages the browser visits, not JSON endpoints.
 | `400` | `{ "error": "invalid_words" }` | `/api/words/summary` and `/api/words/cards`: `words` is not a list, or has more than 500 items. `POST /api/lists/<id>/words`: `add` or `remove` is not a list, or has more than 5,000 items. |
 | `400` | `{ "error": "invalid_list" }` | `PUT /api/lists/<id>`: the id does not have the shape above, or the name is empty or longer than 40 characters. |
 | `401` | `{ "error": "signed_out" }` | No session, or it has ended. |
+| `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |
 | `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |

@@ -13,7 +13,9 @@
 //
 // Three are the present tense's endings (endings.ts): the form a verb takes
 // for its subject, я читаю, ти говориш. They ask for no case; `endings` stands
-// where the others name one.
+// where the others name one. Four more are the past tense's, where the ending
+// goes by gender and number (past.ts): він читав, вона читала; and three the adjectives', which go by
+// their noun (adjectives.ts): нова книга.
 //
 // Some are a choice between verbs (choice.ts): читати or прочитати, йти or
 // їхати, by a clue in the sentence. They ask for no case either; `verbs` names the verbs.
@@ -31,7 +33,8 @@ export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'i
 /**
  * What a point is about: the case after a preposition, the form a number
  * asks of its noun, which of two nouns does what (roles.ts), the case after
- * немає (absence.ts), the ending a verb takes for its subject (endings.ts),
+ * немає (absence.ts), the ending a verb takes for its subject (endings.ts, past.ts)
+ * or an adjective for its noun (adjectives.ts),
  * or which of two or more verbs fits (choice.ts).
  */
 export type PointKind = 'preposition' | 'number' | 'roles' | 'absence' | 'endings' | 'choice' | 'government';
@@ -111,7 +114,14 @@ export const POINTS: readonly Point[] = [
 	endings('present-aty', '-ати / -яти', '-ю, -єш, -є…', 'я читаю'),
 	endings('present-uvaty', '-увати / -ювати', '-ю, -єш, -є…', 'я працюю'),
 	endings('present-yty', '-ити', '-ю, -иш, -ить…', 'ти говориш'),
+	endings('past-who', '-ти', '-в, -ла, -ло, -ли', 'він читав'),
+	endings('past-self', 'я / ти / ви', '-в, -ла; -ли', 'я читала'),
+	endings('past-sia', '-тися', '-вся, -лася…', 'він дивився'),
+	endings('past-ity', '-йти / піти', '-шов, -шла…', 'вона прийшла'),
 	roles('who-acc', 'хто кого', 'accusative', 'собаку бачить кіт'),
+	endings('adj-hard', '-ий', '-ий, -а, -е, -і', 'нова книга'),
+	endings('adj-soft', '-ій', '-ій, -я, -є, -і', 'синє небо'),
+	endings('adj-acc', 'кого? що?', '-ий, -ого, -у, -е', 'читаю нову книгу'),
 	absence('nemaie-gen', 'немає', 'genitive', 'немає часу'),
 	preposition('z-ins', 'з / із / зі', 'instrumental', 'з другом'),
 	preposition('z-gen', 'з / із / зі', 'genitive', 'з міста'),

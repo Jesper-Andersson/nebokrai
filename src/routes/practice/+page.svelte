@@ -4,7 +4,8 @@
      be given the ending of their subject (я читаю, ти читаєш), and pairs of
      verbs to choose from (щодня читав, нарешті прочитав). A round is
      ten sentences (PracticeRound.svelte) over a few rules: those whose day
-     has come, and up to two not met before.
+     has come, and up to two not met before. What was missed comes back at the
+     end as another sentence of the same rule.
 
      Each rule is scheduled as a flashcard is (FSRS, src/lib/review/fsrs.ts)
      and kept with the flashcards (review.svelte.ts), so an account holds it
@@ -20,7 +21,7 @@
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
@@ -88,6 +89,7 @@
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
 			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
+			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
 			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') }
 		].filter((group) => group.rows.length)
@@ -114,7 +116,11 @@
 	let over = $state(false);
 
 	// /practice?rule=<id> and ?lesson=<id>, where /learn's lessons lead: a
-	// round of that rule or that lesson starts at once. Not before the cards
+	// round of that rule or that lesson starts at once. ?start, where the rules
+	// due on /learn and the search page lead, is the round Start begins: every
+	// rule whose day has come, mixed. Mixing rules over several days beat one
+	// rule at a time for verb endings; within a single day it made no difference
+	// (https://sc-pan.github.io/pdf/PTLOR_2019W.pdf). Not before the cards
 	// are read: a round grades from them, and an empty map would make every
 	// rule new again. Once only: stopping must not start it over.
 	let linked = $derived.by(() => {
@@ -123,16 +129,22 @@
 		const lesson = LESSONS.find((each) => each.id === page.url.searchParams.get('lesson'));
 		return lesson ? lesson.points : null;
 	});
+	let mixed = $derived(page.url.searchParams.has('start'));
 	let begin = true;
 	$effect(() => {
-		if (!begin || !review.ready || !linked) return;
+		if (!begin || !review.ready || !(linked || mixed)) return;
 		begin = false;
-		round = { only: linked };
+		round = linked ? { only: linked } : {};
 	});
 
-	function stop() {
+	let startButton: HTMLButtonElement | undefined = $state();
+
+	/** Back to the lessons. The button pressed is gone, so Start takes the focus. */
+	async function stop() {
 		round = null;
 		now = Date.now();
+		await tick();
+		startButton?.focus();
 	}
 </script>
 
@@ -174,7 +186,7 @@
 						{m.practice.weak}
 					</button>
 				{/if}
-				<button type="button" class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
+				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
 					<Icon name="play" size={16} filled />
 					{m.practice.start}
 				</button>
@@ -236,9 +248,9 @@
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : m.learn.column.verb}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
 										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
-										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
+										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>

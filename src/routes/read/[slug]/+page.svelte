@@ -51,7 +51,7 @@
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
 	import { isReadAloud, knownShare, siteOf } from '#lib/texts.ts';
-	import { useToasts } from '#lib/toasts.ts';
+	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	let { data } = $props();
 
@@ -109,7 +109,8 @@
 		const words = newWords;
 		const added = await saved.importWords(words, title);
 		adding = false;
-		if (added === null) toaster.addToast({ data: { title: m.read.addFailed } });
+		if (added === null && saved.expired) toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } });
+		else if (added === null) toaster.addToast({ data: { title: m.read.addFailed } });
 		else toaster.addToast({ data: { title: m.read.added(added, title) } });
 	}
 

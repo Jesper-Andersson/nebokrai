@@ -16,8 +16,9 @@
 	import { useSettings } from '#lib/settings.ts';
 	import { speak } from '#lib/speak.ts';
 
-	let { example, rule }: { example: TipExample; rule: string } = $props();
+	let { example, rule, id }: { example: TipExample; rule: string; id?: string } = $props();
 
+	const uid = $props.id();
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 </script>
@@ -27,8 +28,10 @@
 				lang="uk">{part.text}</span
 			>{:else}{part.text}{/if}{/each}{/snippet}
 
-<aside class="tip" aria-label={m.practice.rule.new}>
-	<p class="label">{m.practice.rule.new}</p>
+<!-- Named by its first line rather than by a label, which would be all that is
+     read of it where the question is described by it (`id`) -->
+<aside class="tip" {id} aria-labelledby="{uid}-new">
+	<p class="label" id="{uid}-new">{m.practice.rule.new}</p>
 	<div class="line">
 		<p class="sentence" lang="uk">{@render rich(markedParts(example.uk))}</p>
 		<button type="button" class="ui-icon-btn" aria-label={m.practice.rule.hear} title={m.practice.rule.hear} onclick={() => speak(spoken(example.uk))}>

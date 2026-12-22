@@ -32,6 +32,8 @@
 		FIRST_SET, LEVEL_SOURCE, PERSONS, POINTS_PATH, PRESENT_EXAMPLES, PRESENT_HOW, PRESENT_TENSE, SECOND_SET, TOPICS,
 		endingStart, introOf, introPath, introTitle, lessonName, markedParts, parts, withTerms, type Example, type Part
 	} from '#lib/practice/intros.ts';
+	import { agreementTables } from '#lib/practice/agreement.ts';
+	import { agreementRule } from '#lib/practice/agreement-rules.ts';
 	import { choiceRules } from '#lib/practice/choice.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
@@ -82,10 +84,14 @@
 	/** The rows of a choice of verb. The verbs of motion end in a rule that asks all four, and its rows say what the rules before it say. */
 	let choices = $derived((data.id === 'motion' ? points.slice(-1) : points).flatMap((point) => choiceRules(point.id)));
 
+	/** Where one word takes its ending from another (він читав, вона читала; новий телефон, нова книга): a row to each gender. */
+	let agreement = $derived(agreementTables(points.map((point) => agreementRule(point.id)).filter((rule) => rule !== undefined)));
+
 	/** Where to read on: the cases' words in the glossary, the next lesson, and for verbs the present tense. */
 	let seeAlso = $derived.by(() => {
 		if (present) {
 			return [
+				{ href: introPath('past-tense'), text: introTitle(introOf('past-tense')!, settings.lang) },
 				{ href: introPath(next.id), text: introTitle(introOf(next.id)!, settings.lang) },
 				{ href: '/grammar#conjugation', text: m.intro.glossary(m.grammar.terms.conjugation.name) },
 				{ href: wordPath('читати'), text: m.intro.allForms('читати') }
@@ -93,10 +99,13 @@
 		}
 		const links = [...new Set(points.flatMap((point) => point.case ?? []))].map((kase) =>
 			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
+		if (data.id === 'adjectives') {
+			for (const id of ['adjective', 'accusative'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
+		}
 		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
-		if (group === 'government') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
+		if (group === 'government' || data.id === 'past-tense') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
 		const following = lesson ? LESSONS[LESSONS.indexOf(lesson) + 1] : undefined;
 		if (following && following.group === group) {
 			links.push({ href: introPath(following.id), text: introTitle(introOf(following.id)!, settings.lang) });
@@ -108,7 +117,8 @@
 	// Where the verb itself is chosen, all of it is.
 	const sentence = (example: Example): Part[] => {
 		const end = example.start + example.length;
-		const cut = group === 'choice' ? example.start : example.start + endingStart(example.uk.slice(example.start, end), example.word);
+		const cut = group === 'choice' ? example.start
+			: example.start + (example.stem ?? endingStart(example.uk.slice(example.start, end), example.word));
 		return [
 			{ text: example.uk.slice(0, cut), uk: true },
 			{ text: example.uk.slice(cut, end), uk: true, mark: true },
@@ -193,6 +203,25 @@
 					{/each}
 				</tbody>
 			</table>
+		{:else if agreement.length}
+			{#each agreement as table (table.who.join())}
+				<table>
+					<caption class="ui-sr-only">{m.practice.rule.endings}</caption>
+					<thead>
+						<tr><td></td>{#each table.columns as column (column.word)}<th scope="col" lang="uk">{column.word}</th>{/each}</tr>
+					</thead>
+					<tbody>
+						{#each table.who as who, i (who)}
+							<tr>
+								<th scope="row" lang="uk">{who}</th>
+								{#each table.columns as column (column.word)}
+									<td class="uk" lang="uk">{column.cells[i].stem}<b class="e">{column.cells[i].ending}</b></td>
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			{/each}
 		{:else}
 			<!-- One row a rule, with its own short example (user's pick, 2026-11-18) -->
 			<table class={['stack rules', { patterns: group === 'government' }]}>

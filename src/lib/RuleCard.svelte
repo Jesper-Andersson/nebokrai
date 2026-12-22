@@ -26,6 +26,7 @@
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
 	import Translation from '#lib/Translation.svelte';
+	import { askJson } from '#lib/ask.ts';
 	import { HINTS } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { choiceRules } from '#lib/practice/choice.ts';
@@ -69,16 +70,17 @@
 	let examples = $state.raw<Gap[] | null>(null);
 	let asked = false;
 
-	// The sentences are asked for once, as the card first opens; a few more
+	// The sentences are asked for as the card first opens; a few more
 	// than are shown, as some may be about the noun being asked for
 	async function load() {
 		if (asked) return;
 		asked = true;
 		try {
-			const res = await fetch(`/api/practice?points=${Array(6).fill(point.id).join(',')}`);
-			examples = res.ok ? examplesFor(((await res.json()) as { gaps: Gap[] }).gaps, gap) : [];
+			examples = examplesFor((await askJson<{ gaps: Gap[] }>(`/api/practice?points=${Array(6).fill(point.id).join(',')}`)).gaps, gap);
 		} catch {
+			// The rule stands without them; they are asked for again when the card is next opened
 			examples = [];
+			asked = false;
 		}
 	}
 

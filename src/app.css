@@ -96,9 +96,9 @@
 	line-gap-override: 29%;
 }
 
-/* The handwritten letters of /alphabet: Marck Script by Denis Masharov and
-   Marck Fogel, SIL Open Font License 1.1 (src/lib/assets/hand/OFL.txt), cut
-   down to the Ukrainian letters by scripts/handwriting_font.py. A browser
+/* The handwritten letters of /alphabet: Caveat, SIL Open Font License 1.1
+   (src/lib/assets/hand/OFL.txt), cut down to the Ukrainian letters by
+   scripts/handwriting_font.py, which writes г and д as people do. A browser
    fetches it only where it is shown. `block`, not `swap`: in a round the
    printed letter would be seen first, and it is the answer. */
 @font-face {

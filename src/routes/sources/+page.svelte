@@ -161,10 +161,10 @@
 		</p>
 		<p>
 			Рукописні літери на <a href="/alphabet">сторінці абетки</a> — це шрифт
-			<a href="https://fonts.google.com/specimen/Marck+Script" lang="en">Marck Script</a> Дениса Машарова
-			й Марка Фогеля, доступний за ліцензією
-			<a href="https://openfontlicense.org/" lang="en">SIL Open Font License 1.1</a>; ми залишили в ньому
-			тільки українські літери.
+			<a href="https://github.com/googlefonts/caveat" lang="en">Caveat</a> (автори — <span lang="en">The Caveat
+			Project Authors</span>), доступний за ліцензією
+			<a href="https://openfontlicense.org/" lang="en">SIL Open Font License 1.1</a>; ми залишили в ньому тільки
+			українські літери й перемалювали «г» і «д» так, як їх пишуть від руки.
 		</p>
 
 		<h2>Радіо</h2>
@@ -360,9 +360,9 @@
 		</p>
 		<p>
 			The handwritten letters on the <a href="/alphabet">alphabet page</a> are
-			<a href="https://fonts.google.com/specimen/Marck+Script">Marck Script</a> by Denis Masharov and Marck
-			Fogel, under the <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>, cut down to the
-			Ukrainian letters.
+			<a href="https://github.com/googlefonts/caveat">Caveat</a> by the Caveat Project Authors, under the
+			<a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>, cut down to the Ukrainian letters,
+			with г and д redrawn as they are written by hand.
 		</p>
 
 		<h2>Radio</h2>

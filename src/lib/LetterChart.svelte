@@ -421,8 +421,8 @@
 
 	/* The handwritten word is drawn smaller on its line than the text face */
 	.handwritten .word {
-		font-size: var(--text-lg);
-		line-height: 1.15;
+		font-size: 1.3rem;
+		line-height: 1.1;
 	}
 
 	/* Room for the whole alphabet at once: three rows of eleven, and the

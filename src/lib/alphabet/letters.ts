@@ -134,8 +134,8 @@ export const LOOKS_LIKE: Readonly<Record<string, string>> = { в: 'B', н: 'H', 
 
 /**
  * The Latin letter a handwritten one is taken for: т is written like m. The
- * shapes are those of Ukrainian school copybooks, as the font of /alphabet has
- * them (scripts/handwriting_font.py). Н is left out: written, it is no trap.
+ * shapes are those of everyday handwriting, as the font of /alphabet has them
+ * (scripts/handwriting_font.py). Н is left out: written, it is no trap.
  */
 export const HAND_LOOKS_LIKE: Readonly<Record<string, string>> = {
 	в: 'b', ґ: 'r', д: 'g', и: 'u', п: 'n', р: 'p', с: 'c', т: 'm', у: 'y', х: 'x'

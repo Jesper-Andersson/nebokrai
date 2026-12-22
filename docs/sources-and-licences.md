@@ -126,9 +126,9 @@ for the Ministry of Culture of Ukraine, which gives it for free use by anyone.
 It is served from here, so your browser asks no font service for it.
 
 The handwritten letters on the alphabet page are
-[Marck Script](https://fonts.google.com/specimen/Marck+Script) by Denis
-Masharov and Marck Fogel, under the SIL Open Font License 1.1, cut down to the
-Ukrainian letters.
+[Caveat](https://github.com/googlefonts/caveat) by the Caveat Project Authors,
+under the SIL Open Font License 1.1, cut down to the Ukrainian letters, with
+г and д redrawn as they are written by hand.
 
 ### Radio
 

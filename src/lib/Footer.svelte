@@ -33,6 +33,7 @@
 	// After them comes the one way out of the site: the community's Discord.
 	const links = $derived([
 		{ href: '/about', label: m.footer.about },
+		{ href: '/teachers', label: m.footer.teachers },
 		{ href: '/updates', label: m.footer.updates },
 		{ href: '/words', label: m.footer.words },
 		{ href: '/sources', label: m.footer.sources },

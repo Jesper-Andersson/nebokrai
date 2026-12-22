@@ -1446,6 +1446,11 @@ const en = {
 		start: (n: number) => (n === 1 ? 'Practise 1 letter' : `Practise ${n} letters`),
 		/** Over the six groups, which are chosen among. */
 		choose: 'Letters to practise',
+		/** Beside `choose`: takes every group, or none once all are taken. */
+		selectAll: 'Select all',
+		deselectAll: 'Deselect all',
+		/** With no group chosen a round cannot start. */
+		chooseOne: 'Choose at least one group to practise.',
 		/** What a tile's colour and ring mean; a count follows each. */
 		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
 		/** The chart and the rounds in printed or in handwritten letters. */
@@ -3849,6 +3854,9 @@ const uk: Messages = {
 		onwardGo: 'Перейдіть до найуживаніших слів',
 		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,
 		choose: 'Які літери тренувати',
+		selectAll: 'Вибрати всі',
+		deselectAll: 'Скасувати вибір',
+		chooseOne: 'Виберіть принаймні одну групу, щоб почати.',
 		legend: { known: 'Вивчені', learning: 'Вивчаються', round: 'У цьому раунді' },
 		styleLabel: 'Вигляд літер',
 		style: { print: 'Друковані', hand: 'Рукописні' },

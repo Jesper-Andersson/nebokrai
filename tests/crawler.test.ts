@@ -18,6 +18,7 @@ test('the routes that read the dictionary are counted', () => {
 		'/api/word/%D0%BA%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0',
 		'/api/search?q=kava',
 		'/api/gloss?w=kava',
+		'/api/words/lemmas',
 		'/api/words/match',
 		'/api/words/cards',
 		'/api/words/summary',

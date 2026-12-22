@@ -66,3 +66,65 @@ export async function matchWords(
 	}
 	return matches;
 }
+
+/** What one word of a running text may be. */
+export interface WordLemmas {
+	/** The entry words it is a form of, most common first and names last: води is вода and водити. Empty when the dictionary has none. */
+	lemmas: string[];
+	/** The rank of the first of them among the most common words; null for a rare one. */
+	rank: number | null;
+	/** `only`: every entry it may be is a name (Києва). `also`: some are, so letter case has to tell (роман, Роман). */
+	name?: 'only' | 'also';
+}
+
+// An entry that a word standing in a text never is, as in import_wiktionary.py
+// (NOT_VOCABULARY): у there is the preposition, not the letter У.
+const NOT_VOCABULARY = ['character', 'symbol', 'punct', 'suffix', 'prefix', 'interfix', 'combining_form'];
+
+/**
+ * For each word of a text a learner brings (/read/your-text), every entry it
+ * may be. The stories' words are read the same way when they are imported
+ * (form_index and Words.lemmas in data/), so a word counts as known by one
+ * rule in both: a page that only says "genitive of він" gives way to він.
+ * matchWords() is not enough here, because it picks one entry, and a learner
+ * who knows водити should not see води marked as new.
+ *
+ * One query, whatever the number of words. No guesses for a word that is not
+ * found: they cost several queries each, and a text has many such words.
+ */
+export async function lemmasOf(db: Db, written: string[]): Promise<Record<string, WordLemmas>> {
+	const keys = [...new Set(written.flatMap((w) => [plain(w), initialVariant(w) ?? []].flat()))];
+	const rows = keys.length
+		? await db.all<{ key: string; word: string; pos: string; rank: number | null; pointer: number }>(
+			`SELECT k.key, e.word, e.pos, e.freq_rank AS rank,
+			        EXISTS (SELECT 1 FROM senses s WHERE s.entry_id = e.id) AND
+			        NOT EXISTS (SELECT 1 FROM senses s WHERE s.entry_id = e.id
+			                    AND s.tags NOT LIKE '%"form-of"%' AND s.tags NOT LIKE '%"alt-of"%') AS pointer
+			 FROM search_keys k JOIN entries e ON e.id = k.entry_id
+			 WHERE k.kind IN ('word', 'form') AND k.key IN (SELECT value FROM json_each(?))
+			   AND e.pos NOT IN (SELECT value FROM json_each(?))
+			 ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id`,
+			[JSON.stringify(keys), JSON.stringify(NOT_VOCABULARY)])
+		: [];
+	const byKey = new Map<string, typeof rows>();
+	for (const row of rows) {
+		const list = byKey.get(row.key);
+		if (list) list.push(row);
+		else byKey.set(row.key, [row]);
+	}
+
+	const found: Record<string, WordLemmas> = {};
+	for (const w of new Set(written)) {
+		const own = byKey.get(plain(w)) ?? [];
+		const twin = byKey.get(initialVariant(w) ?? '') ?? [];
+		const full = own.filter((r) => !r.pointer);
+		// вміти has only "alternative form of уміти": уміти comes first, and a card for either counts
+		const readings = full.length ? full : [...twin.filter((r) => !r.pointer), ...own];
+		// роман is a novel before it is the name Роман, though the name ranks higher
+		const words = readings.filter((r) => r.pos !== 'name');
+		const ordered = [...words, ...readings.filter((r) => r.pos === 'name')];
+		found[w] = { lemmas: [...new Set(ordered.map((r) => r.word))], rank: ordered[0]?.rank ?? null };
+		if (words.length < ordered.length) found[w].name = words.length ? 'also' : 'only';
+	}
+	return found;
+}

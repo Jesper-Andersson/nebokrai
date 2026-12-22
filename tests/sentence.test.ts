@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { tokens } from '../src/lib/sentence.ts';
+import { held, tokens } from '../src/lib/sentence.ts';
 
 const words = (text: string) => tokens(text).filter((t) => t.word).map((t) => t.text);
 
@@ -28,4 +28,16 @@ test('nothing of the sentence is lost', () => {
 		{ text: 'Так', word: true }, { text: ', ', word: false },
 		{ text: 'ні', word: true }, { text: '.', word: false }
 	]);
+});
+
+test('a word keeps the marks that touch it, and the text stays the same', () => {
+	const text = '«Ми хочемо», — сказав він (у Києві)… Так!';
+	const parts = held(tokens(text));
+	assert.equal(parts.map((t) => t.open + t.text + t.close).join(''), text);
+	const marks = parts.filter((t) => t.word).map((t) => t.open + '|' + t.close);
+	assert.deepEqual(marks, ['«|', '|»,', '|', '|', '(|', '|)…', '|!']);
+	assert.deepEqual(held(tokens('')), []);
+	// What is held cannot break, so it is kept short
+	assert.equal(held(tokens('Ура' + '!'.repeat(60)))[0].close.length, 4);
+	assert.equal(held(tokens('а'.repeat(60) + '.'))[0].close, '');
 });

@@ -154,6 +154,17 @@ export const UPDATES: Update[] = [
 		}
 	},
 	{
+		id: '2026-12-22-own-text',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Read any Ukrainian text you like', uk: 'Читайте будь-який український текст' },
+		body: {
+			en: 'Paste a news story, a song or a message: press a word for its meaning, see how much you know, and save the words worth learning. The text itself stays in your browser.',
+			uk: 'Вставте новину, текст пісні чи повідомлення: дізнавайтеся значення слів, дивіться, скільки з них ви знаєте, і зберігайте потрібні. Сам текст лишається у вашому браузері.'
+		},
+		href: '/read/your-text'
+	},
+	{
 		id: '2026-12-21-first-phrases',
 		date: '2026-12-21',
 		kind: 'new',

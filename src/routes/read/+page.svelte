@@ -52,6 +52,7 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>
 	<p class="lead">{m.read.lead}</p>
+	<p class="own"><a href="/read/your-text">{m.ownText.title}</a> {m.ownText.invite}</p>
 
 	{#if data.texts.length}
 		<nav class="ui-segmented levels" aria-label={m.read.levels}>
@@ -110,6 +111,20 @@
 		margin: 0 0 var(--gap-block);
 		font-size: var(--text-lg);
 		color: var(--on-page);
+	}
+
+	/* The way to /read/your-text: over the stories, where a reader who has
+	   finished them, or finds them childish, still sees it */
+	.own {
+		margin: 0 0 var(--gap-block);
+		color: var(--on-page);
+	}
+
+	.own a {
+		margin-right: var(--gap-tight);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.levels {

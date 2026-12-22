@@ -39,6 +39,7 @@ const PAGES = [
 	'/review',
 	'/alphabet',
 	'/phrases',
+	'/stress',
 	'/dialogues',
 	'/dialogues/cafe',
 	'/grammar',

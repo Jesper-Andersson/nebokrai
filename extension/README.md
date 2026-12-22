@@ -14,6 +14,7 @@ the site (`../src/lib/sentence.ts`, `../src/lib/search/normalize.ts`, `../src/li
 built from a checkout of the whole repository, not from this folder alone.
 
 ```bash
+npm ci                 # in the repository root: writes the TypeScript settings the site's files name
 cd extension
 npm ci
 npm run build
@@ -29,6 +30,7 @@ npm run build
 For Firefox's reviewers: the source to build from is this repository at the released tag. The exact versions
 of every dependency are in `extension/package-lock.json`. The `-sources.zip` that `npm run zip` also writes holds this
 folder only, without the three site files, so it does not build by itself: do not upload that one.
+Upload `git archive --format=zip HEAD` of the released commit in its place.
 
 ## Develop
 

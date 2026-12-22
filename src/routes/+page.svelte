@@ -478,14 +478,59 @@
 	.results {
 		display: grid;
 		max-width: var(--search);
-		gap: 0.3rem;
 		margin-block: 0.5rem 0;
 		list-style: none;
 	}
 
+	/* The results are one list on one surface, a hairline between words, as a
+	   dictionary's page is, rather than a card each: a card's own frame and
+	   gap cost each word a few lines. Phones had it first (2026-11-14), wider
+	   windows since 2026-12-22. The frame is WordCard's, taken off here only. */
+	.results:has(:global(article)) {
+		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--panel);
+		box-shadow: var(--shadow);
+	}
+
+	.results :global(.ui-card) {
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	/* "Not what you wanted?" ends the sheet, with room around it */
+	.results:has(:global(article)) .note {
+		margin: 0;
+		padding-block: 1rem;
+	}
+
+	/* With no edge of its own to darken, the row under the pointer is tinted */
+	@media (hover: hover) {
+		.results :global(.ui-card:not(.plain):hover) {
+			background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+		}
+	}
+
+	.results > li + li {
+		border-top: 1px solid var(--border);
+	}
+
+	/* The sheet's edges are the search box's, and its rules run from one to the
+	   other. On a phone it reaches the window's edges instead. */
+	@media (min-width: 600.02px) {
+		.results:has(:global(article)) {
+			box-sizing: border-box;
+			width: calc(100% - 2rem);
+			padding-inline: 0;
+		}
+	}
+
 	.divider {
-		margin-top: 0.75rem;
-		color: var(--on-page);
+		padding: 0.6rem 1rem 0.3rem;
+		color: var(--muted);
 		font-size: var(--text-sm);
 		font-weight: 700;
 	}
@@ -607,33 +652,8 @@
 			padding-block: 0.6rem;
 		}
 
-		/* The results are one list on one surface, a hairline between words,
-		   rather than a card each: a card's own frame and gap cost each word
-		   a few lines. The frame is WordCard's, taken off here only. */
-		.results:has(:global(article)) {
-			gap: 0;
-			overflow: hidden;
-			border: 1px solid var(--border);
-			border-radius: var(--radius-lg);
-			background: var(--surface);
-			box-shadow: var(--shadow);
-		}
-
-		.results :global(.ui-card) {
-			border: 0;
-			border-radius: 0;
-			background: none;
-			box-shadow: none;
-		}
-
-		.results > li + li {
-			border-top: 1px solid var(--border);
-		}
-
-		.results .divider {
-			margin: 0;
-			padding: 0.6rem 0.8rem 0.3rem;
-			color: var(--muted);
+		.divider {
+			padding-inline: 0.8rem;
 		}
 	}
 </style>

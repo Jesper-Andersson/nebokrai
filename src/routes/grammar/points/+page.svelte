@@ -210,7 +210,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		background: var(--surface);
-		box-shadow: var(--shadow);
+		box-shadow: var(--shadow-pop);
 		font-size: var(--text-sm);
 	}
 

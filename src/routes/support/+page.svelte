@@ -111,10 +111,10 @@
 		text-underline-offset: 4px;
 	}
 
-	/* The same cards as the Resources page */
+	/* Rows on the sheet with a hairline between them. Each was a box of its
+	   own until 2026-12-22: eighteen boxes inside a box. */
 	.funds {
 		display: grid;
-		gap: 0.6rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -128,9 +128,11 @@
 		grid-template-columns: 2.75rem minmax(0, 1fr);
 		gap: 0.1rem 0.8rem;
 		align-items: start;
-		padding: 0.7rem 0.8rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
+		padding: 0.8rem 0;
+	}
+
+	.funds li + li {
+		border-top: 1px solid var(--border);
 	}
 
 	/* The logos are drawn for a white page, United24's in plain black, so

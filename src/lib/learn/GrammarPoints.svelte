@@ -122,14 +122,13 @@
 		padding: 1rem 1.25rem;
 	}
 
+	/* The icon by itself. It stood in a tinted square until 2026-12-22, which
+	   made more of the icon than of the words beside it. */
 	.mark {
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: var(--radius-md);
-		background: color-mix(in srgb, var(--pill-1-line) 14%, var(--surface));
-		color: var(--pill-1-line);
+		width: 2rem;
+		color: var(--ink-2);
 	}
 
 	.next-text p,

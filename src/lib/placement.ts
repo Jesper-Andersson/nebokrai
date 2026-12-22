@@ -244,6 +244,14 @@ export function placeLessons(results: readonly GrammarResult[]): { placed: strin
 	return { placed, stopped };
 }
 
+/** The place of the next item to ask after `at`, a stopped group's passed over; the items' number when none is left. `lessons` are the items'. */
+export function nextItemAfter(lessons: readonly string[], at: number, results: readonly GrammarResult[]): number {
+	const { stopped } = placeLessons(results);
+	let next = at + 1;
+	while (next < lessons.length && stopped.includes(GROUP_OF.get(lessons[next]) ?? 'preposition')) next += 1;
+	return next;
+}
+
 /**
  * Where the learner is in part 2, "Question `number` of `total`": the items
  * answered and the one on show, then those still to come, `left` being the

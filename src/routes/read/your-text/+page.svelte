@@ -37,7 +37,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordSummary } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { useToasts } from '#lib/toasts.ts';
+	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -165,7 +165,8 @@
 		const added = await saved.importWords(unsaved, m.ownText.list);
 		adding = false;
 		void keepFocus();
-		toaster.addToast({ data: { title: added === null ? m.read.addFailed : m.read.added(added, m.ownText.list) } });
+		if (added === null && saved.expired) toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } });
+		else toaster.addToast({ data: { title: added === null ? m.read.addFailed : m.read.added(added, m.ownText.list) } });
 	}
 
 	async function back(empty: boolean) {

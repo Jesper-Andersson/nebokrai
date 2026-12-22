@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import { Command, Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
+	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
@@ -29,6 +30,13 @@
 
 	let found = $state.raw<LookupResult | null>(null);
 	let failed = $state(false);
+	/** Failed for want of a connection, as far as the browser knows. */
+	let offline = $state(false);
+	/** No answer after SLOW_MS: say that it is being looked for. */
+	let slow = $state(false);
+	/** Counts the times the same search was asked again. */
+	let attempt = $state(0);
+	let lastAttempt = 0;
 	let hasRows = $derived(!!found && found.results.length + found.suggestions.length > 0);
 	// The highlighted row. Set to the first answer when answers arrive, so
 	// Enter opens the best match without an arrow key first.
@@ -37,17 +45,20 @@
 
 	$effect(() => {
 		const q = quick.query.trim();
+		// Asked again by hand, it says so at once
+		slow = attempt !== lastAttempt;
+		lastAttempt = attempt;
 		if (!q) {
+			slow = false;
 			found = null;
 			failed = false;
 			return;
 		}
 		const controller = new AbortController();
+		const waiting = setTimeout(() => (slow = true), SLOW_MS);
 		const timer = setTimeout(async () => {
 			try {
-				const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				const answer: LookupResult = await res.json();
+				const answer = await askJson<LookupResult>(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
 				found = answer;
 				failed = false;
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
@@ -55,14 +66,29 @@
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
 				selected = first ? key(first) : '';
 			} catch {
-				if (!controller.signal.aborted) failed = true;
+				if (!controller.signal.aborted) {
+					failed = true;
+					offline = !navigator.onLine;
+				}
+			} finally {
+				if (!controller.signal.aborted) {
+					clearTimeout(waiting);
+					slow = false;
+				}
 			}
 		}, 150);
 		return () => {
+			clearTimeout(waiting);
 			clearTimeout(timer);
 			controller.abort();
 		};
 	});
+
+	function again() {
+		attempt += 1;
+		// The button goes with the message; the box is where the search is
+		input?.focus();
+	}
 
 	// Start empty the next time it opens, unless it is opened with a word.
 	$effect(() => {
@@ -123,7 +149,7 @@
 		'use' in entry && entry.use ? entry.use.filter((u) => u.has_entry && plainWord(u.word) !== entry.word) : [];
 </script>
 
-<svelte:window onkeydown={onWindowKeydown} />
+<svelte:window onkeydown={onWindowKeydown} ononline={() => failed && again()} />
 
 {#snippet row(entry: Entry)}
 	{@const noMeaning = 'vesum_only' in entry && entry.vesum_only === true}
@@ -198,20 +224,26 @@
 				     holding its words, which a screen reader often does not read.
 				     Always here, so a change in it is read, as on the search page. -->
 				<p class="ui-sr-only" role="status">
-					{#if failed}{m.home.failed}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
+					{#if slow}{m.home.searching}{:else if failed}{offline ? m.home.offline : m.home.failed}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
 							? m.home.count(found.results.length + found.suggestions.length)
 							: m.home.noMatches(found.query)}{/if}
 				</p>
-				{#if failed || !found || !hasRows}
+				{#if slow || failed || !found || !hasRows}
 					<div class="ui-quick-list">
 						<p class="ui-quick-note">
-							{failed ? m.home.failed : !found ? m.quick.hint : m.home.noMatches(found.query)}
+							{slow ? m.home.searching : failed ? (offline ? m.home.offline : m.home.failed) : !found ? m.quick.hint : m.home.noMatches(found.query)}
+							{#if failed && !slow}
+								<!-- Enter is kept from the Command around it, which takes it to open the highlighted row -->
+								<button type="button" class="ui-btn ui-quick-again" onclick={again} onkeydown={(event) => event.key === 'Enter' && event.stopPropagation()}>{m.home.retry}</button>
+							{/if}
 						</p>
 					</div>
 				{/if}
-				<Command.List class="ui-quick-list" hidden={failed || !hasRows} aria-label={m.quick.results}>
+				<Command.List class="ui-quick-list" hidden={slow || failed || !hasRows} aria-label={m.quick.results}>
 					<Command.Viewport>
-						{#if found}
+						<!-- Out of the page, not only hidden, while another search is on its way
+						     or has failed: Enter in the box opened a row of the search before -->
+						{#if found && !slow && !failed}
 							{#each found.results as entry (key(entry))}
 								{@const typed = answers(entry)}
 								{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
@@ -355,6 +387,11 @@
 		padding: 1.4rem 0.65rem;
 		color: var(--muted);
 		text-align: center;
+	}
+
+	:global(.ui-quick-again) {
+		display: block;
+		margin: 0.8rem auto 0;
 	}
 
 	:global(.ui-quick-keys) {

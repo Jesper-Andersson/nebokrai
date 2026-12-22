@@ -15,6 +15,7 @@
 	import WordOfDay from '#lib/WordOfDay.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
+	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
@@ -39,6 +40,13 @@
 	let found = $state.raw<LookupResult | null>(data.found);
 	// svelte-ignore state_referenced_locally
 	let failed = $state(data.failed);
+	/** Failed for want of a connection, as far as the browser knows. */
+	let offline = $state(false);
+	/** No answer after SLOW_MS: say that it is being looked for, in place of the last search's cards. */
+	let slow = $state(false);
+	/** Counts the times the same search was asked again. */
+	let attempt = $state(0);
+	let lastAttempt = 0;
 
 	// The address follows the search box, so what is on the page can be sent
 	// to someone, and Back from a word's page returns to the same results.
@@ -64,7 +72,11 @@
 	// answers to queries that have since changed.
 	$effect(() => {
 		const q = query.trim();
+		// Asked again by hand, it says so at once
+		slow = attempt !== lastAttempt;
+		lastAttempt = attempt;
 		if (!q) {
+			slow = false;
 			found = null;
 			failed = false;
 			showInAddress('');
@@ -74,26 +86,41 @@
 		// query, or a moment ago, before a letter was typed and taken back.
 		if (untrack(() => found)?.query.trim() === q) {
 			failed = false;
+			slow = false;
 			showInAddress(q);
 			return;
 		}
 		const controller = new AbortController();
+		const waiting = setTimeout(() => (slow = true), SLOW_MS);
 		const timer = setTimeout(async () => {
 			showInAddress(q);
 			try {
-				const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				found = await res.json();
+				found = await askJson<LookupResult>(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
 				failed = false;
 			} catch {
-				if (!controller.signal.aborted) failed = true;
+				if (!controller.signal.aborted) {
+					failed = true;
+					offline = !navigator.onLine;
+				}
+			} finally {
+				if (!controller.signal.aborted) {
+					clearTimeout(waiting);
+					slow = false;
+				}
 			}
 		}, 150);
 		return () => {
+			clearTimeout(waiting);
 			clearTimeout(timer);
 			controller.abort();
 		};
 	});
+
+	function again() {
+		attempt += 1;
+		// The button goes with the message; the box is where the search is
+		input?.focus({ preventScroll: true });
+	}
 
 	// Count a search once its answer has been looked at, not per letter typed
 	// (src/lib/hit.ts). Leaving for a result counts it at once.
@@ -226,6 +253,8 @@
 
 <PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
+<svelte:window ononline={() => failed && query.trim() && (attempt += 1)} />
+
 <div class="hero">
 	<!-- One phrase on two lines: the languages in print, and the last word in
 	     the hand of the logo. The word is a drawing (title-paths.ts), so the
@@ -291,7 +320,7 @@
      the box without a word otherwise. Always in the page, so that a change
      in it is read. -->
 <p class="ui-sr-only" role="status">
-	{#if failed}{m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{found.results.length +
+	{#if slow}{m.home.searching}{:else if failed}{offline ? m.home.offline : m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{found.results.length +
 			found.suggestions.length
 			? m.home.count(found.results.length + found.suggestions.length)
 			: m.home.noMatches(found.query)}{/if}
@@ -306,8 +335,13 @@
 		<PickUp />
 		{#if data.firstWords.length}<FirstWords words={data.firstWords} />{/if}
 	{/if}
+{:else if slow}
+	<p class="note">{m.home.searching}</p>
 {:else if failed}
-	<p class="note">{m.home.failed}</p>
+	<div class="note again">
+		<p>{offline ? m.home.offline : m.home.failed}</p>
+		<button type="button" class="ui-btn" onclick={again}>{m.home.retry}</button>
+	</div>
 {:else if found}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
@@ -564,6 +598,16 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.6rem;
+	}
+
+	.note.again {
+		display: grid;
+		justify-items: center;
+		gap: 0.8rem;
+	}
+
+	.note.again p {
+		margin: 0;
 	}
 
 	.note a {

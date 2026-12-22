@@ -12,9 +12,14 @@
      press, not a tooltip, which needs a pointer. The card is drawn at the end
      of <body>, so its styles are the global `ui-gloss` classes in app.css.
      It asks /api/gloss (docs/api.md) the first time it opens, with the words
-     either side, so that ласка after будь reads as будь ла́ска, "please". -->
+     either side, so that ласка after будь reads as будь ла́ска, "please".
+     A lookup that fails says so and can be asked again: until 2026-12 it said
+     that the word was not in the dictionary, and went on saying it until the
+     page was reloaded. What comes is read out as it arrives. -->
 <script lang="ts">
 	import { Popover } from 'bits-ui';
+	import { tick } from 'svelte';
+	import { askJson, posting } from '#lib/ask.ts';
 	import { dropHint, wantsHint } from '#lib/extension.ts';
 	import type { Gloss, GlossAnswer } from '#lib/gloss.ts';
 	import { messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
@@ -63,7 +68,10 @@
 
 	let open = $state(false);
 	let answer = $state.raw<GlossAnswer | null>(null);
+	let asking = $state(false);
 	let failed = $state(false);
+	let card = $state<HTMLElement | null>(null);
+	const saidId = $props.id();
 	// The card's last line offers the browser extension, which shows this card
 	// on any page: to a visitor on a computer who has neither got it nor put
 	// the line away (extension.ts). Asked each time the card opens.
@@ -73,26 +81,34 @@
 	let others = $derived(answer ? (answer.phrase ? answer.readings : answer.readings.slice(1)) : []);
 
 	async function ask() {
+		if (asking) return;
+		asking = true;
 		const asked: Record<string, string> = { w: plain(text) };
 		if (before) asked.before = plain(before);
 		if (after) asked.after = plain(after);
 		try {
-			const response = quiet
-				? await fetch('/api/gloss', {
-						method: 'POST',
-						headers: { 'content-type': 'application/json' },
-						body: JSON.stringify(asked)
-					})
-				: await fetch(`/api/gloss?${new URLSearchParams(asked)}`);
-			if (!response.ok) throw new Error(String(response.status));
-			answer = await response.json();
+			const found = quiet
+				? await askJson<GlossAnswer>('/api/gloss', posting(asked))
+				: await askJson<GlossAnswer>(`/api/gloss?${new URLSearchParams(asked)}`);
+			// "Try again" goes when the answer comes: the keyboard stays in the card
+			const inside = card?.contains(document.activeElement);
+			answer = found;
+			failed = false;
+			await tick();
+			if (inside && !card?.contains(document.activeElement)) card?.focus();
 		} catch {
 			failed = true;
+		} finally {
+			asking = false;
 		}
 	}
 
 	function onOpenChange(now: boolean) {
-		if (now && !answer && !failed) void ask();
+		if (now && !answer) {
+			// Failed the last time: looked up afresh, not told of the old failure
+			if (!asking) failed = false;
+			void ask();
+		}
 		if (now) hint = wantsHint();
 	}
 
@@ -117,38 +133,51 @@
 	><Popover.Trigger class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
 		>{text}</Popover.Trigger
 	><Popover.Portal>
-		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8} aria-label={text}>
-			{#if main}
-				<p class="ui-gloss-head">
-					<b lang="uk"><Stressed text={main.headword} /></b>
-					<span class="ui-gloss-muted">{grammar(main)}</span>
-				</p>
-				{#if main.forms.length}
-					<p>
-						{#each main.forms as group, i (group.form)}{#if i}{' · '}{/if}<span lang="uk"
-								><Stressed text={group.form} /></span
-							>: {group.labels.join('; ')}{/each}
+		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8} aria-label={text} aria-describedby={saidId} bind:ref={card}>
+			<!-- Read out as it changes, and again as the card's description when
+			     it opens with the answer already here. The links and buttons are
+			     outside it, or they would be read as part of the meaning. -->
+			<div class="ui-gloss-said" id={saidId} role="status">
+				{#if main}
+					<p class="ui-gloss-head">
+						<b lang="uk"><Stressed text={main.headword} /></b>
+						<span class="ui-gloss-muted">{grammar(main)}</span>
 					</p>
-				{/if}
-				{#if main.through}
-					<p>
-						{#if main.through.kind === 'nonstandard'}<s lang="uk">{main.through.word}</s>{:else}<span lang="uk"><Stressed text={main.through.word} /></span>{/if}
-						{m.card.through[main.through.kind]}
-					</p>
-				{/if}
-				{#if main.meaning}
-					<p class="ui-gloss-meaning" lang="en">{main.meaning}</p>
+					{#if main.forms.length}
+						<p>
+							{#each main.forms as group, i (group.form)}{#if i}{' · '}{/if}<span lang="uk"
+									><Stressed text={group.form} /></span
+								>: {group.labels.join('; ')}{/each}
+						</p>
+					{/if}
+					{#if main.through}
+						<p>
+							{#if main.through.kind === 'nonstandard'}<s lang="uk">{main.through.word}</s>{:else}<span lang="uk"><Stressed text={main.through.word} /></span>{/if}
+							{m.card.through[main.through.kind]}
+						</p>
+					{/if}
+					{#if main.meaning}
+						<p class="ui-gloss-meaning" lang="en">{main.meaning}</p>
+					{:else}
+						<p class="ui-gloss-muted">{main.kind ? m.card.kind[main.kind] : m.card.noEntry}</p>
+					{/if}
+					{#if others.length}
+						<p class="ui-gloss-also">
+							{m.word.gloss.also}
+							{#each others as other, i (i)}{#if i}{'; '}{/if}<b lang="uk"><Stressed text={other.headword} /></b>
+								<span class="ui-gloss-muted">{posLabel(m, other.pos).toLocaleLowerCase(settings.lang)}</span
+								>{#if other.meaning}: <span lang="en">{other.meaning}</span>{/if}{/each}
+						</p>
+					{/if}
+				{:else if answer}
+					<p>{m.word.gloss.missing}</p>
+				{:else if asking || !failed}
+					<p class="ui-gloss-muted">{m.word.gloss.loading}</p>
 				{:else}
-					<p class="ui-gloss-muted">{main.kind ? m.card.kind[main.kind] : m.card.noEntry}</p>
+					<p>{m.word.gloss.failed}</p>
 				{/if}
-				{#if others.length}
-					<p class="ui-gloss-also">
-						{m.word.gloss.also}
-						{#each others as other, i (i)}{#if i}{'; '}{/if}<b lang="uk"><Stressed text={other.headword} /></b>
-							<span class="ui-gloss-muted">{posLabel(m, other.pos).toLocaleLowerCase(settings.lang)}</span
-							>{#if other.meaning}: <span lang="en">{other.meaning}</span>{/if}{/each}
-					</p>
-				{/if}
+			</div>
+			{#if main}
 				{#if !main.vesum_only}
 					<div class="ui-gloss-actions">
 						<a href={wordPath(main.word)}>{m.word.gloss.open} →</a>
@@ -163,15 +192,17 @@
 						>
 					</p>
 				{/if}
-			{:else if answer || failed}
-				<p>{m.word.gloss.missing}</p>
+			{:else if answer}
 				{#if !quiet}
 					<div class="ui-gloss-actions">
 						<button type="button" onclick={search}>{m.word.gloss.search}</button>
 					</div>
 				{/if}
-			{:else}
-				<p class="ui-gloss-muted" role="status">{m.word.gloss.loading}</p>
+			{:else if failed}
+				<!-- Stays while the word is asked again, so the keyboard keeps its place -->
+				<div class="ui-gloss-actions">
+					<button type="button" aria-disabled={asking} onclick={ask}>{m.word.gloss.retry}</button>
+				</div>
 			{/if}
 		</Popover.Content>
 	</Popover.Portal>

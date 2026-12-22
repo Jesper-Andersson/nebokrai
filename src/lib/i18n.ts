@@ -86,6 +86,11 @@ const en = {
 		/** The account refused the change, and it was undone. */
 		notSaved: 'Couldn’t save. Try again later.',
 		notRemoved: 'Couldn’t remove. Try again later.',
+		/** The login ran out while the page was open. The word follows in bold; the change is made once they log in. */
+		loginToSave: 'You’ve been logged out. Log in to save',
+		loginToRemove: 'You’ve been logged out. Log in to remove',
+		/** The same, for many words at once */
+		loginAgain: 'You’ve been logged out. Log in and try again.',
 		copied: 'Link copied',
 		notCopied: 'Couldn’t copy the link',
 		undo: 'Undo',
@@ -495,6 +500,10 @@ const en = {
 		firstWordsAll: (n: number) => `${n.toLocaleString('en-GB')} most common words`,
 		clear: 'Clear search',
 		failed: 'Search isn’t working right now. Try again in a moment.',
+		/** After a second with no answer */
+		searching: 'Searching…',
+		offline: 'You are offline. Search needs a connection.',
+		retry: 'Try again',
 		didYouMean: 'Did you mean:',
 		orDidYouMean: 'Or did you mean:',
 		noMatches: (q: string) => `No matches for “${q}”.`,
@@ -574,6 +583,9 @@ const en = {
 			missing: 'This word is not in the dictionary yet.',
 			search: 'Search for it',
 			loading: 'Looking it up…',
+			/** The lookup failed, which says nothing about the word */
+			failed: 'The word couldn’t be looked up.',
+			retry: 'Try again',
 			/** The card's last line, offering the browser extension: "Want this card on any page? Get the extension" */
 			hint: 'Want this card on any page?',
 			getExtension: 'Get the extension',
@@ -1730,7 +1742,7 @@ const en = {
 	/** The placement test (/placement, src/lib/placement.ts). */
 	placement: {
 		title: 'Find your starting point',
-		lead: 'Say whether you know each of 80 words. Some are made up, so answer honestly. A few grammar questions follow.',
+		lead: 'Say whether you know each of 80 words. Some are made up, so answer honestly. Up to 30 grammar questions follow.',
 		note: 'Takes 5–7 minutes. The result only decides where your decks and lessons start.',
 		start: 'Start',
 		notNow: 'Not now',
@@ -1745,6 +1757,15 @@ const en = {
 		know: 'I know it',
 		notSure: 'Not sure',
 		stop: 'Stop',
+		/** A test begun earlier, over the button that goes on with it. */
+		leftAtWord: (n: number, of: number) => `You stopped at word ${n} of ${of}. Your answers are still here.`,
+		leftAtQuestion: (n: number, of: number) => `You stopped at grammar question ${n} of ${of}. Your answers are still here.`,
+		leftAtEnd: 'You have answered everything. Only the result is left to work out.',
+		resume: 'Continue',
+		startOver: 'Start a new test',
+		/** The answers are all in, and the server could not be asked to score them. */
+		unscoredTitle: 'Your result isn’t ready yet',
+		unscored: 'It couldn’t be worked out. Your answers are kept in this browser: check your connection and try again.',
 		/** After fifteen words all answered "Not sure": ends the test, placed at the beginning */
 		knowNone: 'I don’t know these words yet: finish here',
 		scoring: 'Working out your result…',
@@ -1889,7 +1910,7 @@ const en = {
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, grammar terms explained, and grammar practice.',
-		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and a few grammar questions says where your flashcards and grammar lessons should start.',
+		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and up to 30 grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',
 		sources: 'Where Nebokrai’s words, frequency ranks, example sentences and recordings come from, and the licence of each source.',
 		privacy: 'What Nebokrai keeps and what it does not: no ads and no third-party trackers, cookies only for logging in and settings, and what an account or a report stores.',
@@ -1992,6 +2013,12 @@ const en = {
 		missing: 'The address may be mistyped, or the page may have moved.',
 		noWord: (word: string) => `The dictionary has no page for “${word}”. A search may find it under another spelling.`,
 		failed: 'The page couldn’t be shown. Try again in a moment.',
+		offlineTitle: 'You are offline',
+		/** Before the next line, when they have pressed Try again to no avail */
+		stillOffline: 'Still no connection.',
+		offline: 'This page needs a connection. It will open by itself when you are back online.',
+		retry: 'Try again',
+		toFlashcards: 'Practise your flashcards',
 		searchFor: (word: string) => `Search for “${word}”`,
 		toDictionary: 'To the dictionary',
 		toLearn: 'To Learn',
@@ -2204,6 +2231,9 @@ const uk: Messages = {
 		removed: 'Прибрано зі збереженого',
 		notSaved: 'Не вдалося зберегти. Спробуйте пізніше.',
 		notRemoved: 'Не вдалося прибрати. Спробуйте пізніше.',
+		loginToSave: 'Строк дії входу закінчився. Увійдіть, щоб зберегти слово',
+		loginToRemove: 'Строк дії входу закінчився. Увійдіть, щоб прибрати слово',
+		loginAgain: 'Строк дії входу закінчився. Увійдіть і спробуйте ще раз.',
 		copied: 'Посилання скопійовано',
 		notCopied: 'Не вдалося скопіювати посилання',
 		undo: 'Скасувати',
@@ -2557,6 +2587,9 @@ const uk: Messages = {
 		firstWordsAll: (n) => `${n.toLocaleString('uk-UA')} найуживаніших`,
 		clear: 'Очистити пошук',
 		failed: 'Пошук зараз не працює. Спробуйте ще раз за хвилину.',
+		searching: 'Шукаю…',
+		offline: 'Немає з’єднання. Для пошуку потрібен інтернет.',
+		retry: 'Спробувати ще раз',
 		didYouMean: 'Можливо, ви мали на увазі:',
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
@@ -2617,6 +2650,8 @@ const uk: Messages = {
 			missing: 'Цього слова в словнику ще немає.',
 			search: 'Пошукати його',
 			loading: 'Шукаю…',
+			failed: 'Не вдалося завантажити слово.',
+			retry: 'Спробувати ще раз',
 			hint: 'Хочете таку картку на будь-якій сторінці?',
 			getExtension: 'Встановити розширення',
 			hideHint: 'Приховати'
@@ -3627,7 +3662,7 @@ const uk: Messages = {
 	},
 	placement: {
 		title: 'З’ясуйте, з чого почати',
-		lead: 'Скажіть про кожне з 80 слів, чи знаєте його. Деякі вигадані, тож відповідайте чесно. Потім буде кілька запитань із граматики.',
+		lead: 'Скажіть про кожне з 80 слів, чи знаєте його. Деякі вигадані, тож відповідайте чесно. Потім буде до 30 запитань із граматики.',
 		note: 'Тест триває 5–7 хвилин. Результат визначає лише те, звідки починаються ваші колоди й уроки.',
 		start: 'Почати',
 		notNow: 'Не зараз',
@@ -3641,6 +3676,13 @@ const uk: Messages = {
 		know: 'Знаю',
 		notSure: 'Не знаю напевно',
 		stop: 'Зупинити',
+		leftAtWord: (n, of) => `Ви зупинилися на слові ${n} з ${of}. Ваші відповіді збережено.`,
+		leftAtQuestion: (n, of) => `У частині з граматики ви зупинилися на запитанні ${n} з ${of}. Ваші відповіді збережено.`,
+		leftAtEnd: 'Ви відповіли на всі запитання. Залишилося лише порахувати результат.',
+		resume: 'Продовжити',
+		startOver: 'Почати новий тест',
+		unscoredTitle: 'Результат ще не готовий',
+		unscored: 'Не вдалося порахувати результат. Ваші відповіді збережено в цьому браузері: перевірте з’єднання й спробуйте ще раз.',
 		knowNone: 'Я ще не знаю цих слів: завершити',
 		scoring: 'Рахуємо результат…',
 		knowRange: (from, to) => `Ви, найпевніше, знаєте ${from}–${to} слів`,
@@ -3751,7 +3793,7 @@ const uk: Messages = {
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
-		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і кількох запитань з граматики покаже, з чого почати картки й уроки граматики.',
+		placement: 'Уже трохи знаєте українську? Тест на 5–7 хвилин із 80 слів і щонайбільше 30 запитань з граматики покаже, з чого почати картки й уроки граматики.',
 		extension: 'Безплатне розширення для Chrome, Firefox та Edge: двічі клацніть українське слово на будь-якій сторінці, щоб побачити його значення, наголос і форму та зберегти до своїх списків.',
 		sources: 'Звідки в Небокраї слова, частотність, приклади речень і записи вимови та за якою ліцензією кожне джерело.',
 		privacy: 'Що Небокрай зберігає, а що ні: без реклами й сторонніх трекерів, файли cookie лише для входу й налаштувань, і що зберігають обліковий запис та повідомлення.',
@@ -3847,6 +3889,11 @@ const uk: Messages = {
 		missing: 'Можливо, в адресі помилка або сторінку перенесено.',
 		noWord: (word: string) => `У словнику немає сторінки для «${word}». Пошук може знайти це слово в іншому написанні.`,
 		failed: 'Не вдалося показати сторінку. Спробуйте ще раз за хвилину.',
+		offlineTitle: 'Немає з’єднання',
+		stillOffline: 'З’єднання досі немає.',
+		offline: 'Для цієї сторінки потрібен інтернет. Вона відкриється сама, щойно з’єднання відновиться.',
+		retry: 'Спробувати ще раз',
+		toFlashcards: 'Повторити картки',
 		searchFor: (word: string) => `Шукати «${word}»`,
 		toDictionary: 'До словника',
 		toLearn: 'До навчання',

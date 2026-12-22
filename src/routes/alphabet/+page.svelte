@@ -14,7 +14,7 @@
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup, Switch } from 'bits-ui';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import AlphabetDrill from '#lib/AlphabetDrill.svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -36,6 +36,7 @@
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { bringIntoView, practising } from '#lib/round-layout.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -218,8 +219,14 @@
 			void review.sync();
 			prompt = null;
 			result = null;
-		} else ask();
+		} else {
+			ask();
+			void tick().then(() => bringIntoView(bar));
+		}
 	}
+
+	/** The bar over the round: the next letter is brought back under it. */
+	let bar: HTMLElement | undefined = $state();
 
 	onMount(() => () => clearTimeout(timer));
 
@@ -284,10 +291,7 @@
 		     counters that began at nought; the bar says how far, and the score
 		     is given when the round ends. -->
 		<h1 class="ui-sr-only">{m.pageTitle.alphabet}</h1>
-		<div class="bar">
-			<button type="button" class="ui-icon-btn" aria-label={m.alphabet.stop} title={m.alphabet.stop} onclick={stop}>
-				<Icon name="x" />
-			</button>
+		<div class="ui-round-bar bar" bind:this={bar} {@attach practising}>
 			<div
 				class="progress"
 				role="progressbar"
@@ -300,6 +304,7 @@
 				<span style:width="{(round.asked / ROUND) * 100}%"></span>
 			</div>
 			{@render volume()}
+			<button type="button" class="ui-btn" onclick={stop}>{m.practice.stop}</button>
 		</div>
 	{:else}
 		<h1 class="ui-title">{m.pageTitle.alphabet}</h1>
@@ -506,15 +511,6 @@
 		max-width: var(--frame-width);
 	}
 
-	/* Over a round: stop, how far it has come, how loud it is */
-	.bar {
-		display: flex;
-		/* With the text made large the volume goes under the bar, which it squeezed to nothing */
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
 	.progress {
 		flex: 1 1 7rem;
 		height: 0.6rem;
@@ -711,6 +707,17 @@
 	@media (pointer: coarse) {
 		.volume input {
 			height: 2.75rem;
+		}
+	}
+
+	/* A phone: how far, how loud and Stop on one line */
+	@media (max-width: 600px) {
+		.bar .progress {
+			flex-basis: 3rem;
+		}
+
+		.bar .volume input {
+			width: 4rem;
 		}
 	}
 

@@ -1049,6 +1049,43 @@ select {
 	}
 }
 
+/* The bar over a round of practice: how far it has come, and the way out */
+.ui-round-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+}
+
+/* The foot of a round's card: the button that goes on, with the verdict over
+   it. On a phone it runs the screen's full width and stays in sight however
+   long the question is (round-layout.ts says what it was like without). The
+   card sets --card-pad, its side padding, which the foot reaches out over. */
+@media (max-width: 600px) {
+	.ui-dock {
+		position: sticky;
+		z-index: 5;
+		bottom: 0;
+		box-sizing: border-box;
+		/* The card's padding and border, and the page's gutter (.ui-page) */
+		width: auto;
+		margin-inline: calc(-1 * var(--card-pad, 0px) - 0.75rem);
+		padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--border);
+		background: var(--surface);
+		justify-self: stretch;
+	}
+}
+
+/* With text set large the foot took 412 of a phone's 640px: there it scrolls
+   with the page, as the header does (Header.svelte) */
+@media (max-width: 17rem), (max-height: 20rem) {
+	.ui-dock {
+		position: static;
+	}
+}
+
 /* A small thing to click: a search to try, a kind of report. Pressed or
    chosen, it fills with the accent colour. A chip may be a button
    (aria-pressed) or a label around a hidden radio button. */

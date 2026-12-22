@@ -192,7 +192,8 @@
 {/snippet}
 
 <div class="ui-page page">
-	<header>
+	<!-- Read out but not shown in a round, which begins at its first line -->
+	<header class={{ 'ui-sr-only': round && !over }}>
 		<p class="place">{m.dialogues.place(DIALOGUE_IDS.indexOf(id) + 1, DIALOGUE_IDS.length)}</p>
 		<h1 class="ui-title">{m.dialogues.name[id]}</h1>
 		<p class="lead">{m.dialogues.scene[id]}</p>
@@ -475,6 +476,17 @@
 
 		.line.mine {
 			margin-inline-start: 1rem;
+		}
+	}
+
+	/* Text set large on a phone: beside the button a line had no room for its
+	   words, which ran out of it. The button stands over them there. */
+	@media (max-width: 17rem) {
+		.line,
+		.line.mine {
+			grid-template-columns: minmax(0, 1fr);
+			margin-inline: 0;
+			padding-inline: 0.6rem;
 		}
 	}
 </style>

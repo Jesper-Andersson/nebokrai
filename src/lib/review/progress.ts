@@ -1,6 +1,7 @@
 // The learner's progress outside the cards, as it is stored and exchanged:
-// the placement test's results, the alphabet trainer's letters and the texts
-// read. Each is a record of its own, kept in the account as one row
+// the placement test's results, the alphabet trainer's letters, the texts
+// read, the first phrases and dialogues practised, and the answers of the
+// stress practice. Each is a record of its own, kept in the account as one row
 // (user_progress, server/users.ts) and joined with the browser's copy by
 // POST /api/review/sync, so letters learnt on a phone are known on the laptop.
 //
@@ -12,8 +13,9 @@
 import { parseProgress as parseLetters, type Mark, type Progress as Letters } from '../alphabet/drill.ts';
 import { LESSONS } from '../practice/lessons.ts';
 import { MAX_START } from '../placement.ts';
+import { GAPS, type Practised } from '../returns.ts';
 
-export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading'] as const;
+export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'stress'] as const;
 export type ProgressKind = (typeof PROGRESS_KINDS)[number];
 
 // --- Placement ---
@@ -77,10 +79,45 @@ const TEXT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** The easiest and the hardest of the Storybooks levels. */
 const TEXT_LEVELS = [1, 5] as const;
 
+// --- First phrases and dialogues ---
+
+/** What comes back in whole sets (returns.ts): the groups of the first phrases, or the dialogues. */
+export interface SetsRecord {
+	/**
+	 * By the set's id. Any id that could be one is kept: this file is part of
+	 * every page, and the lists of ids would bring all their text with them.
+	 */
+	sets: Record<string, Practised>;
+	updated_at: number;
+}
+
+const MAX_SETS = 200;
+const SET_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+// --- Word stress ---
+
+/** One question of the stress practice, by its first try the last time it was asked. */
+export interface StressMark {
+	at: number;
+	right: boolean;
+}
+
+export interface StressRecord {
+	/** By the question's id: word:вода, plural:рука (stress/round.ts Question). */
+	asked: Record<string, StressMark>;
+	updated_at: number;
+}
+
+export const MAX_ASKED = 1000;
+const QUESTION_ID = /^[a-z]{1,16}:[^\s"\\]{1,40}$/u;
+
 export interface ProgressRecords {
 	placement?: PlacementRecord;
 	alphabet?: AlphabetRecord;
 	reading?: ReadingRecord;
+	phrases?: SetsRecord;
+	dialogues?: SetsRecord;
+	stress?: StressRecord;
 }
 
 const whole = (x: unknown, min: number, max: number): x is number =>
@@ -88,6 +125,8 @@ const whole = (x: unknown, min: number, max: number): x is number =>
 /** A time, never after `now`: a clock that runs ahead must not win every later comparison. */
 const time = (x: unknown, now: number): number => (whole(x, 1, Number.MAX_SAFE_INTEGER) ? Math.min(x, now) : 0);
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+
+const DAY = 24 * 60 * 60 * 1000;
 
 const LESSON_IDS = new Set(LESSONS.map((lesson) => lesson.id));
 
@@ -132,6 +171,38 @@ export function parseReading(value: unknown, now = Date.now()): ReadingRecord | 
 	return { texts, updated_at: time(value.updated_at, now) };
 }
 
+export function parseSets(value: unknown, now = Date.now()): SetsRecord | null {
+	if (!isObject(value) || !isObject(value.sets)) return null;
+	const sets: Record<string, Practised> = {};
+	// The learner's own date, which may be a day ahead of the server's
+	const latest = Math.floor(now / DAY) + 1;
+	for (const [id, mark] of Object.entries(value.sets).slice(0, MAX_SETS)) {
+		if (!SET_ID.test(id) || !isObject(mark)) continue;
+		const { times, day } = mark;
+		if (!whole(times, 1, Number.MAX_SAFE_INTEGER) || !whole(day, 1, Number.MAX_SAFE_INTEGER)) continue;
+		sets[id] = { times: Math.min(times, GAPS.length + 1), day: Math.min(day, latest) };
+	}
+	return { sets, updated_at: time(value.updated_at, now) };
+}
+
+/** The newest MAX_ASKED of the questions asked. */
+function newest(asked: Record<string, StressMark>): Record<string, StressMark> {
+	const all = Object.entries(asked);
+	if (all.length <= MAX_ASKED) return asked;
+	return Object.fromEntries(all.sort(([, a], [, b]) => b.at - a.at).slice(0, MAX_ASKED));
+}
+
+export function parseStress(value: unknown, now = Date.now()): StressRecord | null {
+	if (!isObject(value) || !isObject(value.asked)) return null;
+	const asked: Record<string, StressMark> = {};
+	for (const [id, mark] of Object.entries(value.asked)) {
+		if (!QUESTION_ID.test(id) || !isObject(mark) || typeof mark.right !== 'boolean') continue;
+		const at = time(mark.at, now);
+		if (at) asked[id] = { at, right: mark.right };
+	}
+	return { asked: newest(asked), updated_at: time(value.updated_at, now) };
+}
+
 /** Every record sent, each read as above; a record that is not one is left out. */
 export function parseRecords(value: unknown, now = Date.now()): ProgressRecords {
 	if (!isObject(value)) return {};
@@ -139,9 +210,15 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	const placement = parsePlacement(value.placement, now);
 	const alphabet = parseAlphabet(value.alphabet, now);
 	const reading = parseReading(value.reading, now);
+	const phrases = parseSets(value.phrases, now);
+	const dialogues = parseSets(value.dialogues, now);
+	const stress = parseStress(value.stress, now);
 	if (placement) records.placement = placement;
 	if (alphabet) records.alphabet = alphabet;
 	if (reading) records.reading = reading;
+	if (phrases) records.phrases = phrases;
+	if (dialogues) records.dialogues = dialogues;
+	if (stress) records.stress = stress;
 	return records;
 }
 
@@ -182,15 +259,46 @@ export function mergeReading(a: ReadingRecord, b: ReadingRecord): ReadingRecord 
 	return { texts: Object.fromEntries(kept), updated_at: Math.max(a.updated_at, b.updated_at) };
 }
 
+/**
+ * Every set practised in either copy; of one practised in both, the copy with
+ * more rounds, and of as many the later day. Not the later day first: one
+ * round on a new phone, before it had heard from the account, would send a
+ * group back from its last repeat to its first.
+ */
+export function mergeSets(a: SetsRecord, b: SetsRecord): SetsRecord {
+	const sets: Record<string, Practised> = { ...a.sets };
+	for (const [id, mark] of Object.entries(b.sets)) {
+		const had = sets[id];
+		if (!had || mark.times > had.times || (mark.times === had.times && mark.day > had.day)) sets[id] = mark;
+	}
+	return { sets, updated_at: Math.max(a.updated_at, b.updated_at) };
+}
+
+/** Every question asked in either copy, by its later answer. Of two at the same moment a miss, which only asks it again. */
+export function mergeStress(a: StressRecord, b: StressRecord): StressRecord {
+	const asked: Record<string, StressMark> = { ...a.asked };
+	for (const [id, mark] of Object.entries(b.asked)) {
+		const had = asked[id];
+		if (!had || mark.at > had.at || (mark.at === had.at && !mark.right)) asked[id] = mark;
+	}
+	return { asked: newest(asked), updated_at: Math.max(a.updated_at, b.updated_at) };
+}
+
 /** Two copies of every record as one. */
 export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRecords {
 	const out: ProgressRecords = {};
 	const placement = a.placement && b.placement ? mergePlacement(a.placement, b.placement) : a.placement ?? b.placement;
 	const alphabet = a.alphabet && b.alphabet ? mergeAlphabet(a.alphabet, b.alphabet) : a.alphabet ?? b.alphabet;
 	const reading = a.reading && b.reading ? mergeReading(a.reading, b.reading) : a.reading ?? b.reading;
+	const phrases = a.phrases && b.phrases ? mergeSets(a.phrases, b.phrases) : a.phrases ?? b.phrases;
+	const dialogues = a.dialogues && b.dialogues ? mergeSets(a.dialogues, b.dialogues) : a.dialogues ?? b.dialogues;
+	const stress = a.stress && b.stress ? mergeStress(a.stress, b.stress) : a.stress ?? b.stress;
 	if (placement) out.placement = placement;
 	if (alphabet) out.alphabet = alphabet;
 	if (reading) out.reading = reading;
+	if (phrases) out.phrases = phrases;
+	if (dialogues) out.dialogues = dialogues;
+	if (stress) out.stress = stress;
 	return out;
 }
 
@@ -269,3 +377,36 @@ export const isRead = (record: ReadingRecord | undefined, id: string): boolean =
 /** The texts read, as the path counts them (path.ts TextRead). */
 export const textsRead = (record: ReadingRecord | undefined): TextMark[] =>
 	Object.values(record?.texts ?? {}).filter((mark) => mark.read);
+
+/** The record with its sets as they stand after a round (returns.ts practised). */
+export const withSets = (
+	record: SetsRecord | undefined, sets: Readonly<Partial<Record<string, Practised>>>, now: number
+): SetsRecord => ({
+	sets: { ...record?.sets, ...sets } as Record<string, Practised>,
+	updated_at: Math.max(now, record?.updated_at ?? 0)
+});
+
+/** The record with one more answer; past MAX_ASKED questions the oldest are let go. */
+export function withAnswer(record: StressRecord | undefined, id: string, right: boolean, now: number): StressRecord {
+	// Later than the answer it replaces, whatever this device's clock says
+	const at = Math.max(now, (record?.asked[id]?.at ?? 0) + 1);
+	return { asked: newest({ ...record?.asked, [id]: { at, right } }), updated_at: Math.max(at, record?.updated_at ?? 0) };
+}
+
+/**
+ * The first phrases, dialogues and stress practice as each page kept them
+ * until 2026-12-22, in an entry of its own in the browser's storage. Like
+ * oldLetters, with the earliest time there is.
+ */
+export function oldPractice(phrases: unknown, dialogues: unknown, stress: unknown): ProgressRecords {
+	const all = parseRecords({
+		phrases: { sets: phrases, updated_at: 1 },
+		dialogues: { sets: dialogues, updated_at: 1 },
+		stress: { asked: stress, updated_at: 1 }
+	});
+	const out: ProgressRecords = {};
+	if (Object.keys(all.phrases?.sets ?? {}).length) out.phrases = all.phrases;
+	if (Object.keys(all.dialogues?.sets ?? {}).length) out.dialogues = all.dialogues;
+	if (Object.keys(all.stress?.asked ?? {}).length) out.stress = all.stress;
+	return out;
+}

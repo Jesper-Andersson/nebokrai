@@ -9,8 +9,8 @@
      word told from another by its stress. A missed one comes back at the end
      until it is right, and first in a later round.
 
-     What was missed is kept in this browser alone, as the first phrases'
-     progress is. It is not a flashcard: the word's card asks for its meaning,
+     What was missed is a progress record (review/progress.ts), kept in the
+     account when signed in, as the first phrases' progress is. It is not a flashcard: the word's card asks for its meaning,
      and a miss of the stress must not send that back to the start. -->
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -18,6 +18,7 @@
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import StressQuestion from '#lib/StressQuestion.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -27,12 +28,13 @@
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { withAnswer } from '#lib/review/progress.ts';
 	import { wordPlayer } from '#lib/review/sound.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import {
-		PROGRESS_KEY, parseProgress, planRound, remember, wordQuestion, wordsToAsk, type Progress, type Question
+		planRound, wordQuestion, wordsToAsk, type Progress, type Question
 	} from '#lib/stress/round.ts';
 
 	const settings = useSettings();
@@ -46,7 +48,7 @@
 	/** How long Start waits, in all, for the learner's cards, the common words and their meanings before it asks the nouns alone. */
 	const WORDS_WAIT_MS = 4000;
 
-	let progress = $state.raw<Progress>({});
+	let progress = $derived<Progress>(review.progress.stress?.asked ?? {});
 	let sound = $state(true);
 
 	const player = wordPlayer(() => radio.duck());
@@ -55,10 +57,9 @@
 		void review.load();
 		review.fetchDecks([COMMON]);
 		try {
-			progress = parseProgress(localStorage.getItem(PROGRESS_KEY));
 			sound = localStorage.getItem(SOUND_KEY) !== '0';
 		} catch {
-			// Storage blocked: every question is new, and the sound stays on
+			// Storage blocked: the sound stays on
 		}
 		return () => {
 			started += 1;
@@ -151,12 +152,8 @@
 		// The first try of a round is what is remembered: right the second time, just told, says little
 		if (!missed.includes(question)) {
 			if (!right) missed = [...missed, question];
-			progress = remember(progress, question.id, right, Date.now());
-			try {
-				localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-			} catch {
-				// Storage blocked or full: remembered until the page is closed
-			}
+			// Sent with the round's end, or when the page is left
+			review.changeProgress('stress', withAnswer(review.progress.stress, question.id, right, Date.now()), false);
 		}
 		if (sound && question.audio) void player.play(question.audio);
 	}
@@ -171,6 +168,7 @@
 		if (queue.length) return;
 		leave('summary');
 		sendFinished('stress');
+		void review.sync();
 	}
 
 	function leave(to: 'setup' | 'summary') {
@@ -229,6 +227,7 @@
 			</dl>
 		</section>
 		<p class="kept">{m.stress.kept}</p>
+		<KeptNote />
 	{:else if stage === 'round' && question}
 		<div class="bar">
 			<span class="ui-badge">{m.alphabet.count(finished + 1, total)}</span>

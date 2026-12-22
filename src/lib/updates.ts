@@ -120,6 +120,16 @@ export const UPDATES: Update[] = [
 		href: '/practice'
 	},
 	{
+		id: '2026-12-22-faster-pages',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Searches and word pages open faster', uk: 'Пошук і сторінки слів відкриваються швидше' },
+		body: {
+			en: 'Search results, word pages and stories open sooner when nobody has asked for them lately, and the text moves less while a page loads.',
+			uk: 'Результати пошуку, сторінки слів та оповідання відкриваються швидше, якщо їх давно ніхто не відкривав, а текст менше зсувається під час завантаження.'
+		}
+	},
+	{
 		id: '2026-12-22-everyday-dialogues',
 		date: '2026-12-22',
 		kind: 'new',

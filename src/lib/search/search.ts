@@ -559,10 +559,6 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	} else {
 		const words = q.toLowerCase().match(/[a-z]+(?:[-'][a-z]+)*/g) ?? [];
 		const oneWord = !q.includes(' ');
-		if (key && oneWord) {
-			add(await db.all<KeyRow>(
-				"SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('latin','latin_form')", [key]));
-		}
 		// English: every word of the query must appear in the entry's meanings,
 		// as typed or, for a plural, in the singular (siblings, sibling).
 		const meaningful = words.filter((w) => !ENGLISH_FILLER.has(w));
@@ -570,11 +566,21 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		const keys = content.map((w) => [w, ...singulars(w)]);
 		if (content.length === 1) bases = verbBases(content[0]);
 		if (Object.hasOwn(PRONOUNS, q) && keys.length) keys[0].push(PRONOUNS[q]);
-		// One query for every key: the words, their singulars and their verbs
+		// One query for every key: the words, their singulars and their verbs. It is
+		// asked together with the romanised word, which it does not depend on.
 		const pronouns = new Set(Object.values(PRONOUNS));
-		const rows = content.length === 0 ? [] : (await db.all<{ entry_id: number; key: string; kind: string }>(
-			"SELECT entry_id, key, kind FROM search_keys WHERE key IN (SELECT value FROM json_each(?))" +
-			" AND kind IN ('english', 'word')", [JSON.stringify([...keys.flat(), ...bases])]))
+		const [latin, named] = await Promise.all([
+			key && oneWord
+				? db.all<KeyRow>("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('latin','latin_form')", [key])
+				: [],
+			content.length
+				? db.all<{ entry_id: number; key: string; kind: string }>(
+						"SELECT entry_id, key, kind FROM search_keys WHERE key IN (SELECT value FROM json_each(?))" +
+						" AND kind IN ('english', 'word')", [JSON.stringify([...keys.flat(), ...bases])])
+				: []
+		]);
+		add(latin);
+		const rows = named
 			.filter((r) => r.kind === 'english' || pronouns.has(r.key));
 		let common: number[] | null = null; // entries whose meanings have every word of the query
 		for (const ks of keys) {
@@ -592,15 +598,18 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		}
 	}
 
-	// Load every matched entry and its meanings in two queries. The ids travel as
-	// one JSON parameter, because D1 allows only 100 bound parameters per query.
+	// Load every matched entry and its meanings in two queries, asked together so
+	// the visitor waits for one trip to the database. The ids travel as one JSON
+	// parameter, because D1 allows only 100 bound parameters per query.
 	const ids = JSON.stringify([...hits.keys()]);
-	const entries = hits.size === 0 ? [] : await db.all<EntryRow>(
-		`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
-		 WHERE id IN (SELECT value FROM json_each(?))`, [ids]);
-	const senseRows = hits.size === 0 ? [] : await db.all<{ entry_id: number; gloss: string; tags: string }>(
-		`SELECT entry_id, gloss, tags FROM senses
-		 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n`, [ids]);
+	const [entries, senseRows] = hits.size === 0 ? [[], []] : await Promise.all([
+		db.all<EntryRow>(
+			`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
+			 WHERE id IN (SELECT value FROM json_each(?))`, [ids]),
+		db.all<{ entry_id: number; gloss: string; tags: string }>(
+			`SELECT entry_id, gloss, tags FROM senses
+			 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n`, [ids])
+	]);
 	const sensesOf = new Map<number, { gloss: string; tags: string[] }[]>();
 	for (const { entry_id, gloss, tags } of senseRows) {
 		const sense = { gloss, tags: JSON.parse(tags) as string[] };

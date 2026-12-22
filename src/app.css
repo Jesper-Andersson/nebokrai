@@ -145,6 +145,153 @@
 	size-adjust: 106%;
 }
 
+/* The letters a page is drawn in until the fonts above arrive, one to two
+   seconds later on a slow phone. They used to be the system's own, which run
+   narrower or wider: lines broke in other places when the real ones came, and
+   the text moved under the reader's eyes. On the story of the bun (/read/korzhyk)
+   that scored 0.2 as a layout shift, where 0.1 is the most a page should have.
+
+   So each font has a stand-in: a font the device has, drawn at the size where
+   its lines are as long as ours. Arial and Times New Roman are on Windows,
+   macOS and iOS; Android has Roboto and Noto Serif.
+
+   `size-adjust` is the average width of a character in our font divided by
+   that in the device's, over the site's own texts in English and Ukrainian.
+   The other three are our font's vertical measures divided by `size-adjust`,
+   which would otherwise scale them too. Not for symbols and other alphabets
+   (`unicode-range`): those the system still chooses a font for itself. */
+@font-face {
+	font-family: 'Fixel Text Arial';
+	src: local('Arial'), local('ArialMT');
+	font-weight: 400;
+	size-adjust: 103.2%;
+	ascent-override: 87.2%;
+	descent-override: 18.4%;
+	line-gap-override: 28.1%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Text Roboto';
+	src: local('Roboto'), local('Roboto-Regular');
+	font-weight: 400;
+	size-adjust: 102.5%;
+	ascent-override: 87.8%;
+	descent-override: 18.5%;
+	line-gap-override: 28.3%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Text Arial';
+	src: local('Arial Bold'), local('Arial-BoldMT');
+	font-weight: 600;
+	size-adjust: 97.4%;
+	ascent-override: 92.4%;
+	descent-override: 19.5%;
+	line-gap-override: 29.8%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Text Roboto';
+	src: local('Roboto Bold'), local('Roboto-Bold');
+	font-weight: 600;
+	size-adjust: 102.9%;
+	ascent-override: 87.5%;
+	descent-override: 18.5%;
+	line-gap-override: 28.2%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Text Arial';
+	src: local('Arial Bold'), local('Arial-BoldMT');
+	font-weight: 700;
+	size-adjust: 98.2%;
+	ascent-override: 91.6%;
+	descent-override: 19.3%;
+	line-gap-override: 29.5%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Text Roboto';
+	src: local('Roboto Bold'), local('Roboto-Bold');
+	font-weight: 700;
+	size-adjust: 103.7%;
+	ascent-override: 86.8%;
+	descent-override: 18.3%;
+	line-gap-override: 28.0%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Display Arial';
+	src: local('Arial Bold'), local('Arial-BoldMT');
+	font-weight: 800;
+	size-adjust: 104.1%;
+	ascent-override: 86.5%;
+	descent-override: 18.3%;
+	line-gap-override: 27.9%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Fixel Display Roboto';
+	src: local('Roboto Bold'), local('Roboto-Bold');
+	font-weight: 800;
+	size-adjust: 109.9%;
+	ascent-override: 81.9%;
+	descent-override: 17.3%;
+	line-gap-override: 26.4%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Zakon Times';
+	src: local('Times New Roman'), local('TimesNewRomanPSMT');
+	font-weight: 400;
+	size-adjust: 122.1%;
+	ascent-override: 67.7%;
+	descent-override: 21.7%;
+	line-gap-override: 18.2%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Zakon Noto';
+	src: local('Noto Serif'), local('NotoSerif-Regular'), local('NotoSerif');
+	font-weight: 400;
+	size-adjust: 102.6%;
+	ascent-override: 80.5%;
+	descent-override: 25.8%;
+	line-gap-override: 21.7%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Zakon Times';
+	src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT');
+	font-weight: 700;
+	size-adjust: 118.4%;
+	ascent-override: 69.8%;
+	descent-override: 22.4%;
+	line-gap-override: 18.8%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
+@font-face {
+	font-family: 'Zakon Noto';
+	src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+	font-weight: 700;
+	size-adjust: 100.9%;
+	ascent-override: 81.9%;
+	descent-override: 26.3%;
+	line-gap-override: 22.1%;
+	unicode-range: U+20-24F, U+300-301, U+400-4FF, U+2010-2026;
+}
+
 /* Font roles. Components use these, never a family name.
 
    Text in Fixel does not ask for `font-variant-numeric: tabular-nums`. Fixel's
@@ -154,10 +301,10 @@
    differ little in width; the serif's tabular figures are plain and are used
    for the counts on the flashcards page. */
 :root {
-	--font-text: 'Fixel Text', system-ui, sans-serif;
+	--font-text: 'Fixel Text', 'Fixel Text Arial', 'Fixel Text Roboto', system-ui, sans-serif;
 	/* The serif of the Font setting, the default; the two roles below take it
 	   unless the visitor picks Sans-serif */
-	--font-serif: 'Zakon', Georgia, serif;
+	--font-serif: 'Zakon', 'Zakon Times', 'Zakon Noto', Georgia, serif;
 	/* Page titles */
 	--font-heading: var(--font-serif);
 	/* Ukrainian example sentences and the running text of pages of text */
@@ -165,7 +312,8 @@
 	/* Ukrainian headwords. Under Serif they are tried in Zakon Bold (asked for
 	   at weight 800, they take Zakon's 700); under Sans-serif, Fixel Display
 	   ExtraBold, the only weight of it loaded */
-	--font-display: 'Fixel Display', 'Fixel Text', system-ui, sans-serif;
+	--font-display:
+		'Fixel Display', 'Fixel Display Arial', 'Fixel Display Roboto', 'Fixel Text', system-ui, sans-serif;
 	--font-headword: var(--font-serif);
 	/* Neither family has the phonetic alphabet; these do where installed */
 	--font-ipa: 'Gentium Plus', 'Charis SIL', 'Doulos SIL', 'Segoe UI', sans-serif;

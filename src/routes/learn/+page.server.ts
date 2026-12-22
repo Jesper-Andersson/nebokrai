@@ -10,13 +10,10 @@ import type { PageServerLoad } from './$types';
 //
 // `stories` is how many stories /read has, for its door: 0 when the database
 // has no stories' tables yet (data/import_stories.py not run on it).
-export const load: PageServerLoad = async ({ url }) => ({
-	sentences: await cachedJson(`${url.origin}/cache/practice`, async () => {
-		const { db } = await getDatabases();
-		return pointCounts(db);
-	}),
-	stories: await cachedJson(`${url.origin}/cache/read-count`, async () => {
-		const { db } = await getDatabases();
-		return countTexts(db);
-	})
-});
+export const load: PageServerLoad = async ({ url }) => {
+	const [sentences, stories] = await Promise.all([
+		cachedJson(`${url.origin}/cache/practice`, async () => pointCounts((await getDatabases()).db)),
+		cachedJson(`${url.origin}/cache/read-count`, async () => countTexts((await getDatabases()).db))
+	]);
+	return { sentences, stories };
+};

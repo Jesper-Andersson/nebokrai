@@ -172,8 +172,9 @@ export async function wordDetails(db: Db, word: string): Promise<WordEntry[]> {
 		        ${offensive}
 		 FROM entries WHERE id IN (SELECT entry_id FROM search_keys WHERE key = ? AND kind = 'word')
 		 ORDER BY freq_rank IS NULL, freq_rank, id`, [plain(word)])));
-	const loaded = [];
-	for (const r of rows) {
+	// Every entry at once: each question is a trip to the database, 0.15 s of it
+	// from the other side of the Atlantic, and замок has several entries.
+	const loaded = await Promise.all(rows.map(async (r) => {
 		const [senses, forms, examples, relations] = await Promise.all([
 			db.all<Record<string, any>>(
 				'SELECT n, gloss, tags, examples FROM senses WHERE entry_id=? ORDER BY n', [r.id]),
@@ -182,8 +183,8 @@ export async function wordDetails(db: Db, word: string): Promise<WordEntry[]> {
 				`SELECT uk, en, tatoeba_id, ${columns} FROM examples WHERE entry_id=? ORDER BY id`, [r.id])),
 			relationRows(db, r.id)
 		]);
-		loaded.push({ r, senses, forms, examples, relations, headForms: JSON.parse(r.head_forms) as HeadForm[] });
-	}
+		return { r, senses, forms, examples, relations, headForms: JSON.parse(r.head_forms) as HeadForm[] };
+	}));
 
 	// Which of the words these entries point at have a page of their own: one
 	// question for the whole page.

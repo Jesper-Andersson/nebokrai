@@ -11,20 +11,18 @@
 // An answer older than an hour is still handed out, for up to a day, while a
 // new one is made for the next visitor (kept.ts says why and by what rules).
 //
-// After the dictionary is replaced (data/README.md, "Publishing to D1"),
-// answers can be up to an hour old, with the entry ids of the old build: a
-// release is a new build of the site, and an answer from another build is
-// dropped after its hour. A row changed in the live database without a deploy
-// is different: the first visitor in each data centre after the hour can still
-// be given the old answer, and the one after them gets the new.
+// Each answer is kept with a hash of the code and the dictionary that made it
+// (scripts/answer-code.ts). A release that changes either makes its answers
+// again at once, and any other release leaves them be. A row changed in the
+// live database without a release is seen by neither: the answer is renewed by
+// its age, so the first visitor in each data centre after the hour can still be
+// given the old one, the visitor after them gets the new, and after a day the
+// old one is given to nobody.
+//
 // A page's data is kept under an address of its own, not the page's:
 // /word/khokhol reads /cache/word/khokhol (cachedJson below), and the API
 // answers under their own URLs. So a purge of the page's URL never reaches
 // it; purge everything, or the prefix nebokrai.app/cache/, in the dashboard.
-// After the release of 17 November 2026 a dashboard purge still left хохол
-// and канєшно old in at least one data centre until their hour ran out:
-// check a word the release changed before calling it live, and keep the old
-// database, the way back, until that word shows the new build.
 // /api/coverage is kept for a day, by browsers too, not an hour: after a
 // release its table can be a day old, which moves the percentage by a hair.
 //
@@ -33,12 +31,17 @@
 // wrangler.jsonc: pages differ by cookie (theme, language) and must not be
 // cached; only what is the same for every visitor goes through this file.
 import { waitUntil } from 'cloudflare:workers';
-import { dev, version } from '$app/env';
+import { dev } from '$app/env';
 import { kept, type EdgeCache } from './kept.ts';
 
 const HOUR = 60 * 60;
 /** Browsers keep an answer for five minutes; it is fresh for an hour at Cloudflare. */
 const CACHE_CONTROL = `public, max-age=300, s-maxage=${HOUR}`;
+
+const edge = () =>
+	// Not in dev: the adapter provides a stand-in cache there, and an hour-old
+	// answer is the last thing wanted while changing the search.
+	dev ? undefined : (globalThis.caches as { default?: EdgeCache } | undefined)?.default;
 
 /**
  * Answer from the cache, or call `produce` and remember its answer if it is a 200.
@@ -47,24 +50,28 @@ const CACHE_CONTROL = `public, max-age=300, s-maxage=${HOUR}`;
  * Never pass the request's own URL: extra parameters (`&x=1`, `&x=2`) would
  * each get an entry of their own and reach the database every time.
  *
- * `cacheControl` is for an answer that goes stale sooner than the dictionary
- * does: the song a radio station is playing lasts seconds, not an hour.
+ * `code` is always `__ANSWER_CODE__`, written in the file that has `produce`:
+ * the build puts the hash of that file there. Two files that shared a key would
+ * each throw out the other's answer, so what several pages show has a file of
+ * its own (counts.ts, common-list.ts).
  */
-export async function cached(
-	key: string,
-	produce: () => Promise<Response>,
-	cacheControl: string = CACHE_CONTROL
-): Promise<Response> {
-	// Not in dev: the adapter provides a stand-in cache there, and an hour-old
-	// answer is the last thing wanted while changing the search.
-	const cache = dev ? undefined : (globalThis.caches as { default?: EdgeCache } | undefined)?.default;
+export async function cached(key: string, code: string, produce: () => Promise<Response>): Promise<Response> {
+	const cache = edge();
 	if (!cache) return produce();
+	return kept({ cache, code, later: waitUntil, now: Date.now }, key, produce, CACHE_CONTROL);
+}
 
-	// An answer with a lifetime of its own (the song playing now) must not
-	// outlive it, so only the dictionary's answers are handed out past their hour.
-	if (cacheControl === CACHE_CONTROL) {
-		return kept({ cache, build: version, later: waitUntil, now: Date.now }, key, produce, cacheControl);
-	}
+/**
+ * The same for an answer with a lifetime of its own, `cacheControl`, which it
+ * must not outlive: the song a radio station is playing lasts seconds.
+ */
+export async function cachedFor(
+	key: string,
+	cacheControl: string,
+	produce: () => Promise<Response>
+): Promise<Response> {
+	const cache = edge();
+	if (!cache) return produce();
 
 	// A cache that fails must not take the player down with it.
 	try {
@@ -83,11 +90,11 @@ export async function cached(
 }
 
 /**
- * The same for a value that is not an answer of its own but part of a page:
+ * As `cached`, for a value that is not an answer of its own but part of a page:
  * the words under a letter, which several pages are cut from. `key` is an
  * address used only as the value's name in the cache; nothing is served there.
  */
-export async function cachedJson<T>(key: string, produce: () => Promise<T>): Promise<T> {
-	const response = await cached(key, async () => Response.json(await produce()));
+export async function cachedJson<T>(key: string, code: string, produce: () => Promise<T>): Promise<T> {
+	const response = await cached(key, code, async () => Response.json(await produce()));
 	return response.json();
 }

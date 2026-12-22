@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const page = params.page === undefined ? 1 : /^[1-9]\d?$/.test(params.page) ? Number(params.page) : 0;
 
 	// All of the letter is read to put it in order; kept, so its pages share one reading
-	const words = await cachedJson(`${url.origin}/cache/words/${encodeURIComponent(letter)}`, async () =>
+	const words = await cachedJson(`${url.origin}/cache/words/${encodeURIComponent(letter)}`, __ANSWER_CODE__, async () =>
 		wordsUnder((await getDatabases()).db, letter));
 	const pages = guideWords(words);
 	if (page < 1 || page > pages.length) error(404, 'No such page of this letter.');

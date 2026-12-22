@@ -6,7 +6,7 @@
 // this cannot be made to fetch an address of someone's choosing.
 import { nowPlaying } from '#lib/radio-now.ts';
 import { stationById } from '#lib/radio.ts';
-import { cached } from '#lib/server/cache.ts';
+import { cachedFor } from '#lib/server/cache.ts';
 import type { RequestHandler } from './$types';
 
 // A song lasts minutes and the player asks every 20 seconds. Kept for 15, the
@@ -17,9 +17,9 @@ export const GET: RequestHandler = async ({ params, url, fetch }) => {
 	const station = stationById(params.id);
 	if (!station) return Response.json({ error: 'not_found', station: params.id }, { status: 404 });
 
-	return cached(
+	return cachedFor(
 		`${url.origin}/api/radio/now/${station.id}`,
-		async () => Response.json({ station: station.id, title: await nowPlaying(station, fetch) }),
-		CACHE_CONTROL
+		CACHE_CONTROL,
+		async () => Response.json({ station: station.id, title: await nowPlaying(station, fetch) })
 	);
 };

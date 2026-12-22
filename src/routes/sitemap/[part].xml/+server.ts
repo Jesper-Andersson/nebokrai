@@ -10,7 +10,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 	// Only a number written plainly, and not a long one: anything else would
 	// reach the database at an address of its own
 	if (!/^[1-9]\d?$/.test(params.part)) error(404);
-	return cached(`${url.origin}/sitemap/${params.part}.xml`, async () => {
+	return cached(`${url.origin}/sitemap/${params.part}.xml`, __ANSWER_CODE__, async () => {
 		const { db } = await getDatabases();
 		const text = await sitemapPart(db, url.origin, Number(params.part));
 		if (text === null) error(404);

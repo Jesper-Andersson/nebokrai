@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		// Written by hand too: two of each rule
 		examples = agreementExamples(lesson.points.map((id) => [id, agreementRule(id)!]));
 	} else if (lesson && lesson.id !== PRESENT_TENSE) {
-		examples = await cachedJson(`${url.origin}/cache/grammar/${intro.id}`, async () => {
+		examples = await cachedJson(`${url.origin}/cache/grammar/${intro.id}`, __ANSWER_CODE__, async () => {
 			const { db } = await getDatabases();
 			return drawExamples(db, lesson.points, seededRandom(intro.id));
 		});

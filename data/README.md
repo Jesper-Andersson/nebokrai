@@ -989,11 +989,12 @@ back is one deploy.
 
 1. Put the new database's name and id in `wrangler.jsonc` (binding `DB`).
 2. Merge that change into `main`, which deploys it, or run `npm run deploy`.
-3. Purge the cache in the Cloudflare dashboard: purge everything, or the
-   prefix `nebokrai.app/cache/`, where word pages keep their data (a purge of
-   a page's own URL misses it; see `src/lib/server/cache.ts`). Search answers
-   are cached for an hour and entry ids change with every rebuild, so until the
-   purge a cached answer can carry an id that now belongs to another word.
+3. Nothing to purge: answers kept from the old database are not used once the
+   new id is live (`scripts/answer-code.ts`). A browser holds a search for five
+   minutes more, and `/api/coverage` is kept for a day. Only a change made in
+   the live database without a release takes longer, up to a day; to show it at
+   once, purge everything or the prefix `nebokrai.app/cache/` in the Cloudflare
+   dashboard (a purge of a page's own URL misses it).
 4. When a word the rebuild changed shows the new build on its live page,
    delete the old database:
    `npx wrangler d1 delete nebokrai-dict-<old date>`.

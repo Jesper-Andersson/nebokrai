@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const limit = Number.isInteger(asked) && asked > 0 ? Math.min(asked, 50) : 20;
 
 	const key = `${url.origin}/api/search?${new URLSearchParams({ q: query, limit: String(limit) })}`;
-	return cached(key, async () => {
+	return cached(key, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
 		return Response.json(await withSentences(db, await lookup(db, query, { limit, vesum })));
 	});

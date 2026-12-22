@@ -14,10 +14,10 @@ function site() {
 		match: async (key) => store.get(key)?.clone(),
 		put: async (key, response) => void store.set(key, response)
 	};
-	const state = { made: 0, seconds: 1_000_000, build: 'one', fail: false, status: 200, store };
+	const state = { made: 0, seconds: 1_000_000, code: 'one', fail: false, status: 200, store };
 	const ask = async (key: string) => {
 		const response = await kept(
-			{ cache, build: state.build, later: (w) => void work.push(w), now: () => state.seconds * 1000 },
+			{ cache, code: state.code, later: (w) => void work.push(w), now: () => state.seconds * 1000 },
 			key,
 			async () => {
 				state.made += 1;
@@ -72,14 +72,32 @@ test('an answer older than a day is not used', async () => {
 	assert.equal((await ask('d')).body, 2);
 });
 
-test('after a release an old answer lasts its hour and no longer', async () => {
+test('an answer made by other code or from another dictionary is made again at once', async () => {
 	const { state, ask, settle } = site();
 	await ask('e');
 	await settle();
-	state.build = 'two';
-	assert.equal((await ask('e')).body, 1);
-	state.seconds += FRESH + 1;
+	state.code = 'two';
 	assert.equal((await ask('e')).body, 2);
+	await settle();
+	assert.equal((await ask('e')).body, 2);
+});
+
+test('a correction to the live database shows within a day, however rarely the word is asked for', async () => {
+	for (const hours of [2, 12, 23.9]) {
+		const { state, ask, settle } = site();
+		const key = `correction ${hours}`;
+		await ask(key);
+		await settle();
+		state.seconds += hours * 3600;
+		await ask(key);
+		await settle();
+		assert.equal((await ask(key)).body, 2, `second visitor after ${hours} hours`);
+	}
+	const { state, ask, settle } = site();
+	await ask('correction');
+	await settle();
+	state.seconds += 24 * 3600;
+	assert.equal((await ask('correction')).body, 2, 'first visitor after a day');
 });
 
 test('when renewing fails the old answer stays, and the next visitor tries again', async () => {

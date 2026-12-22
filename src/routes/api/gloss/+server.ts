@@ -19,7 +19,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const params = new URLSearchParams({ w: word });
 	if (before) params.set('before', before);
 	if (after) params.set('after', after);
-	return cached(`${url.origin}/api/gloss?${params}`, async () => {
+	return cached(`${url.origin}/api/gloss?${params}`, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
 		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined));
 	});

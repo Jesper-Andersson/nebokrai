@@ -1,7 +1,4 @@
-import { pointCounts } from '#lib/practice/gaps.ts';
-import { cachedJson } from '#lib/server/cache.ts';
-import { getDatabases } from '#lib/server/db.ts';
-import { countTexts } from '#lib/texts.ts';
+import { sentenceCounts, storyCount } from '#lib/server/counts.ts';
 import type { PageServerLoad } from './$types';
 
 // Which grammar points have sentences: a rule with none is never asked, so
@@ -12,8 +9,8 @@ import type { PageServerLoad } from './$types';
 // has no stories' tables yet (data/import_stories.py not run on it).
 export const load: PageServerLoad = async ({ url }) => {
 	const [sentences, stories] = await Promise.all([
-		cachedJson(`${url.origin}/cache/practice`, async () => pointCounts((await getDatabases()).db)),
-		cachedJson(`${url.origin}/cache/read-count`, async () => countTexts((await getDatabases()).db))
+		sentenceCounts(url.origin),
+		storyCount(url.origin)
 	]);
 	return { sentences, stories };
 };

@@ -35,7 +35,7 @@
 		if (key === value) return;
 		if (await saved.setMeaning(shown.word, key)) return;
 		toaster.addToast(saved.expired
-			? { closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } }
+			? { closeDelay: UNDO_DELAY, data: { title: m.toast.loginToSave, headword: shown.headword, login: true } }
 			: { data: { title: m.toast.notSaved, headword: shown.headword } });
 	}
 </script>

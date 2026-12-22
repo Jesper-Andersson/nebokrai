@@ -392,7 +392,7 @@ Each count is credited to the entry the spelling belongs to (читаю counts f
 Checked on 2026-12-22 against Ukrainian-IU, a corpus whose dictionary forms
 were tagged by hand (used for this check alone; its licence is
 non-commercial): of the first 2,000 words, those the corpus never has fell from
-208 to 186.
+208 to 167.
 
 The ranking is good for ordering search results and picking common words. It
 is not exact: subtitles over-represent spoken language, and some oddities

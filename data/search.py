@@ -331,7 +331,7 @@ def instead(db, vesum, lemma, pos, ours):
         return stub, None
     row = db.execute(
         "SELECT k.entry_id FROM search_keys k JOIN entries e ON e.id = k.entry_id WHERE k.key=? AND k.kind='word'"
-        " ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id LIMIT 1", (plain(first["word"]),)).fetchone()
+        " ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id LIMIT 1", (plain(first["word"]).removesuffix(" ..."),)).fetchone()  # мене́ зва́ти ... is keyed without its dots
     return row[0], stub["use"]
 
 
@@ -477,11 +477,12 @@ def search(db, query, limit=20, vesum=None):
     through = {}  # entry id -> the word that led to it, which is not one of its forms
     use_of = {}  # entry id -> the Ukrainian words offered, when it answers a non-standard word
 
-    def answer(lemma, pos, ours):
-        """A word with no entry: the Ukrainian word's entry, or a bare result."""
+    def answer(lemma, pos, ours, entry_only=False):
+        """A word with no entry: the Ukrainian word's entry, or a bare result (none with `entry_only`)."""
         found, use = instead(db, vesum, lemma, pos, ours)
         if use is None:
-            stubs.append(found)
+            if not entry_only:
+                stubs.append(found)
             return
         add([(found, "form")])
         through.setdefault(found, dict(word=lemma, kind="nonstandard"))
@@ -493,6 +494,12 @@ def search(db, query, limit=20, vesum=None):
         # made from translation tables: походити is one, and ходити names it.
         add(db.execute("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')",
                        (key,)))
+        # Nebokrai's own answer comes before VESUM's forms: меня is a form of the
+        # surname Мень there, and парень of a rare noun парня, but whoever types
+        # them means мене and хлопець.
+        own = None if hits else nonstandard(db, key)
+        if own:
+            answer(key, "", own, entry_only=True)
         if not hits and vesum is not None:
             for lemma, pos in vesum.execute(
                     "SELECT DISTINCT lemma, pos FROM vesum_forms WHERE form=? ORDER BY lemma, pos", (key,)):
@@ -524,9 +531,8 @@ def search(db, query, limit=20, vesum=None):
         # криша without vesum.db, or бебісіттер, which VESUM does not know:
         # Nebokrai's own list still says what to write instead.
         if not hits and not stubs:
-            ours = nonstandard(db, key)
-            if ours is not None:
-                answer(key, "", ours)
+            if own is not None:
+                answer(key, "", own)
         if len(hits) < limit:
             add(prefixed(db, "word", key, key + "￿", limit, hits), RANK["prefix"])
     else:

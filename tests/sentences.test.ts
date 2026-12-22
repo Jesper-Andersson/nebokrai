@@ -1,0 +1,62 @@
+// Sentences near a whole one that was searched for (src/lib/search/sentences.ts)
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { SAYINGS } from '../src/lib/search/sayings.ts';
+import { alike, sentencesFor, withSentences } from '../src/lib/search/sentences.ts';
+import { shownMeanings } from '../src/lib/search/meanings.ts';
+import { lookup } from '../src/lib/search/suggest.ts';
+import { openLocal } from './local-db.ts';
+
+test('every saying has its stress marks and its English', () => {
+	for (const { uk, en } of SAYINGS) {
+		assert.ok(uk && en, `${uk} = ${en}`);
+		// A word of two or more syllables has one stress mark
+		for (const word of uk.match(/[\p{L}\u0301’'-]+/gu) ?? []) {
+			const syllables = word.match(/[аеиіоуяюєї]/gi)?.length ?? 0;
+			assert.equal(word.split('\u0301').length - 1, syllables > 1 ? 1 : 0, word);
+		}
+	}
+});
+
+test('how alike two sentences are', () => {
+	const words = (text: string) => text.split(' ');
+	assert.equal(alike(words('where is toilet'), words('where is toilet'), false), 1);
+	// A plural and a past form are the same word
+	assert.ok(alike(words('two dogs barked'), words('two dog bark'), false) > 0.95);
+	// Small words alone are not much
+	assert.ok(alike(words('where is toilet'), words('where is station'), false) < 0.5);
+});
+
+test('the meaning that matched has a place on the card', () => {
+	const at = (count: number, matched: number[] | undefined) =>
+		shownMeanings(count, matched, 2).map((m) => `${m.at}${m.sought ? '!' : ''}`);
+	assert.deepEqual(at(5, undefined), ['0', '1']);
+	assert.deepEqual(at(5, [3]), ['0', '3!']);
+	assert.deepEqual(at(5, [1]), ['0', '1!']);
+	assert.deepEqual(at(5, [0, 3]), ['0', '1']);
+	assert.deepEqual(at(1, [0]), ['0']);
+	assert.deepEqual(at(0, undefined), []);
+});
+
+const skip = existsSync('nebokrai.db') ? false : 'nebokrai.db is missing';
+
+test('a whole sentence finds one like it', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const first = async (query: string) =>
+		(await withSentences(db, await lookup(db, query))).sentences?.[0]?.uk.replaceAll('\u0301', '');
+	assert.equal(await first('what is your name'), 'Як вас звати?');
+	assert.equal(await first('What’s your name?'), 'Як вас звати?');
+	assert.equal(await first('where is the toilet'), 'Де туалет?');
+	assert.equal(await first('скільки коштує'), 'Скільки це коштує?');
+	assert.equal(await first('where are you from'), 'Звідки ви?');
+	// An entry that means just that needs none, nor does one word
+	assert.equal(await first('I love you'), undefined);
+	assert.equal(await first('kava'), undefined);
+	// Nothing near is nothing, not a guess
+	assert.equal(await first('colourful green ideas sleep'), undefined);
+	assert.deepEqual(await sentencesFor(db, 'to the of'), []);
+	const examples = await sentencesFor(db, 'I learned to live without her');
+	assert.ok(examples[0].tatoeba_id);
+});

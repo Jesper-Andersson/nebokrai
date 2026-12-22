@@ -500,6 +500,16 @@ const en = {
 		noMatches: (q: string) => `No matches for “${q}”.`,
 		/** Before the words of a phrase that found nothing, each a button that searches it */
 		wordByWord: 'Look it up word by word:',
+		/** Over the results of misspelled English put right: tomorow, tomorrow */
+		showingFor: (q: string, meant: string) => `No matches for “${q}”. Showing “${meant}”.`,
+		/** Before other words it may have been, each a button that searches it */
+		orEnglish: 'Or:',
+		/** The same, where Ukrainian words start with what was typed (speek, спека) */
+		meantEnglish: 'Looking for an English word?',
+		/** Over sentences near a whole sentence that was searched for */
+		sentences: 'Sentences close to this:',
+		/** After a Ukrainian sentence that found nothing: leads to /read/your-text */
+		readText: 'Read a whole text with its words explained',
 		/** Said to a screen reader when a search's cards arrive */
 		count: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
 		reportMissing: 'Tell us this word is missing'
@@ -1353,7 +1363,11 @@ const en = {
 			'many-gen': 'five and more, and 11 to 14: the plural in the genitive'
 		} as Record<string, string>,
 		count: (n: number, total: number) => `${n} of ${total}`,
+		/** In place of the count, over the sentences asked for those missed. */
+		onceMore: (n: number, total: number) => `Once more: ${n} of ${total}`,
 		stop: 'Stop',
+		/** Read by a screen reader where the word is left out of the sentence. */
+		gap: 'missing word',
 		ask: { choice: 'Which form fits the gap?', type: 'Type the word in the form that fits the gap' },
 		/** Beside the word to put in, when the gap wants its plural. */
 		plural: 'plural',
@@ -2602,6 +2616,11 @@ const uk: Messages = {
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
 		wordByWord: 'Шукати по одному слову:',
+		showingFor: (q: string, meant: string) => `За запитом «${q}» нічого не знайдено. Показано результати для «${meant}».`,
+		orEnglish: 'Або:',
+		meantEnglish: 'Шукаєте англійське слово?',
+		sentences: 'Схожі речення:',
+		readText: 'Читати цілий текст із поясненням слів',
 		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},
@@ -3348,7 +3367,9 @@ const uk: Messages = {
 			'many-gen': 'п’ять і більше, а також 11–14: множина в родовому відмінку'
 		},
 		count: (n, total) => `${n} з ${total}`,
+		onceMore: (n, total) => `Ще раз: ${n} з ${total}`,
 		stop: 'Зупинити',
+		gap: 'пропущене слово',
 		ask: { choice: 'Яка форма пасує до пропуску?', type: 'Наберіть слово у формі, що пасує до пропуску' },
 		plural: 'множина',
 		hint: 'Показати відмінок',

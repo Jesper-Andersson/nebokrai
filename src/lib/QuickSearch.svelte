@@ -11,6 +11,7 @@
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
+	import { shownMeanings } from '#lib/search/meanings.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
 	import type { LookupResult, Suggestion } from '#lib/search/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -29,7 +30,9 @@
 
 	let found = $state.raw<LookupResult | null>(null);
 	let failed = $state(false);
-	let hasRows = $derived(!!found && found.results.length + found.suggestions.length > 0);
+	// What misspelled English is taken to mean stands in for results where there are none
+	let rows = $derived(found ? (found.results.length ? found.results : found.corrected?.results ?? []) : []);
+	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) > 0);
 	// The highlighted row. Set to the first answer when answers arrive, so
 	// Enter opens the best match without an arrow key first.
 	let selected = $state('');
@@ -51,9 +54,9 @@
 				found = answer;
 				failed = false;
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
-				const all = [...answer.results, ...answer.suggestions];
+				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
-				selected = first ? key(first) : '';
+				selected = first ? key(first) : answer.sentences ? 'sentences' : '';
 			} catch {
 				if (!controller.signal.aborted) failed = true;
 			}
@@ -108,16 +111,27 @@
 		void goto(wordPath(entry.word));
 	}
 
+	function all(query: string) {
+		searches.leaving();
+		quick.open = false;
+		void goto(`/?q=${encodeURIComponent(query)}`);
+	}
+
 	// The entry that answers a Russian word or surzhyk (дах for криша), and the
 	// other Ukrainian words offered beside it that have a page of their own
 	const answers = (entry: Entry) =>
 		'through' in entry && entry.through?.kind === 'nonstandard' ? entry.through : undefined;
 	// Two meanings, each rude one with its mark before it as on the word's page: (vulgar) bitch
-	const meanings = (entry: Entry) =>
-		entry.glosses.slice(0, 2).map((gloss, i) => {
+	// On one line cut short, so the meaning searched for comes first
+	const meanings = (entry: Entry) => {
+		const matched = 'matched_glosses' in entry ? entry.matched_glosses : undefined;
+		const shown = shownMeanings(entry.glosses.length, matched, 2).sort((a, b) => Number(b.sought) - Number(a.sought));
+		return shown.map(({ at: i }) => {
+			const gloss = entry.glosses[i];
 			const mark = 'rude' in entry ? entry.rude?.[i] : null;
 			return mark ? `(${tagLabel(m, settings.lang, mark)}) ${gloss}` : gloss;
 		}).join('; ');
+	};
 	const plainWord = (word: string) => word.replace(/\u0301/g, '');
 	const others = (entry: Entry) =>
 		'use' in entry && entry.use ? entry.use.filter((u) => u.has_entry && plainWord(u.word) !== entry.word) : [];
@@ -199,7 +213,12 @@
 				     Always here, so a change in it is read, as on the search page. -->
 				<p class="ui-sr-only" role="status">
 					{#if failed}{m.home.failed}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
-							? m.home.count(found.results.length + found.suggestions.length)
+							? [
+									found.corrected?.results.length && m.home.showingFor(found.query.trim(), found.corrected.query),
+									rows.length + found.suggestions.length > 0 && m.home.count(rows.length + found.suggestions.length),
+									found.sentences && m.home.sentences,
+									...(found.sentences ?? []).map((s) => s.en)
+								].filter(Boolean).join(' ')
 							: m.home.noMatches(found.query)}{/if}
 				</p>
 				{#if failed || !found || !hasRows}
@@ -212,14 +231,44 @@
 				<Command.List class="ui-quick-list" hidden={failed || !hasRows} aria-label={m.quick.results}>
 					<Command.Viewport>
 						{#if found}
-							{#each found.results as entry (key(entry))}
-								{@const typed = answers(entry)}
-								{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
-							{/each}
+							{#if found.corrected?.results.length}
+								<!-- Misspelled English: what the word meant finds, under a line that says so -->
+								<Command.Group>
+									<Command.GroupHeading class="ui-quick-heading">
+										{m.home.showingFor(found.query.trim(), found.corrected.query)}
+									</Command.GroupHeading>
+									<Command.GroupItems>
+										{#each rows as entry (key(entry))}{@render row(entry)}{/each}
+									</Command.GroupItems>
+								</Command.Group>
+							{:else}
+								{#each rows as entry (key(entry))}
+									{@const typed = answers(entry)}
+									{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
+								{/each}
+							{/if}
+							{#if found.sentences}
+								<!-- A sentence has no page of its own: any of them opens the search page with them all -->
+								<Command.Group>
+									<Command.GroupHeading class="ui-quick-heading">{m.home.sentences}</Command.GroupHeading>
+									<Command.GroupItems>
+										{#each found.sentences as sentence, i (sentence.uk)}
+											<Command.Item
+												class="ui-quick-item"
+												value={i ? `sentences-${i}` : 'sentences'}
+												onSelect={() => all(found!.query)}
+											>
+												<span lang="uk">{sentence.uk}</span>
+												<span class="ui-quick-gloss" lang="en">{sentence.en}</span>
+											</Command.Item>
+										{/each}
+									</Command.GroupItems>
+								</Command.Group>
+							{/if}
 							{#if found.suggestions.length}
 								<Command.Group>
 									<Command.GroupHeading class="ui-quick-heading">
-										{found.results.length ? m.home.orDidYouMean : m.home.didYouMean}
+										{rows.length ? m.home.orDidYouMean : m.home.didYouMean}
 									</Command.GroupHeading>
 									<Command.GroupItems>
 										{#each found.suggestions as entry (key(entry))}

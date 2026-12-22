@@ -751,6 +751,14 @@ are under each story's licence; Global Storybooks is to be asked first.
    (`RUDE`), or marked offensive, after everything else: `Ukraine` gives
    Украї́на and its mentions before Уркаї́на, `guy` хло́пець before хуй
 
+Before step 3 come the words `src/lib/search/english.json` lists for an everyday
+English search, where commonness gives another: `chair` стіле́ць, `phone`
+телефо́н, `me` я (with мене́ as the form found). The file is written by hand;
+add a line when an everyday search leads with the wrong word, and the search to
+`tests/english-searches.tsv`, which holds some 480 searches with the words that
+may come first. Its second list pairs spellings that are one word (`colour`,
+`color`). With Latin letters, word parts (-ам for `am`) go after whole words.
+
 Within each step, more common words come first. The commonness count is of
 spellings, so homographs share it, and these come first among equals:
 
@@ -769,7 +777,9 @@ spellings, so homographs share it, and these come first among equals:
 - a whole word before a bare suffix: `ja` gives я before -ей
 
 `lookup()` adds "did you mean" guesses when no result is sure; a word only
-VESUM knows is not sure (`імя` gets ім'я).
+VESUM knows is not sure (`імя` gets ім'я). It puts misspelled English right as
+well (`corrected`: `tomorow`, "tomorrow"), from the English words the meanings
+already have, so there is nothing to build for it.
 
 A result found through an inflected form also says which form the query is
 (`matched_forms`): `руки` is both руки́, the genitive singular of рука, and

@@ -68,6 +68,14 @@ marks highly offensive, or one of the few unlabelled words in NOT_OFFERED, is
 never offered as a prefix or a guess: лол does not offer лоліко́н. Typed in full,
 it is found like any other word.
 
+An everyday English search whose answer commonness gets wrong is in a list
+made by hand, src/lib/search/english.json, and the words listed go first: chair
+стіле́ць, not голова́ "chairperson". The same file pairs British and American
+spellings (colour, color). A meaning known only from a translation table, with
+no meaning in the entry that has the word, counts as rarer (LATER_SENSE), and
+with Latin letters word parts (-ам for "am") go after whole words.
+`matched_glosses` says which meanings of an entry the English words are in.
+
 A result found through an inflected form (steps 2 and 4) says which form in
 `matched_forms`: "книги" is the genitive singular кни́ги and the nominative
 plural кни́ги of книга.
@@ -93,6 +101,7 @@ import json
 import re
 import sqlite3
 import sys
+from pathlib import Path
 
 from import_wiktionary import (KEYBOARD, TYPO_MIN, deletes, edits_apart, from_russian_letters,
                                loose_latin, national_translit, plain, sound_key, strip_stress)
@@ -436,6 +445,31 @@ def verb_bases(word):
 PRONOUNS = {"I": "я"}
 
 
+# Which words answer an everyday English search, best first, where commonness
+# alone gives another: "chair" gave голова́ (chairperson) before стіле́ць, and
+# "phone" never gave телефо́н, whose meaning says "telephone". search.ts reads
+# the same file. An item is `word`, `word/pos` where several entries have the
+# spelling, or `word/pos/form` where the English word is one form of it: "me"
+# is я, and the result says мене́. An item with no entry is passed over.
+# "spellings" are pairs that are one word, British and American mostly: the
+# meanings say "color", and "colour" found only the verb "to colour".
+_LISTS = json.loads((Path(__file__).parent.parent / "src/lib/search/english.json").read_text(encoding="utf-8"))
+ENGLISH_FIRST = {q: [(item.split("/") + ["", ""])[:3] for item in items] for q, items in _LISTS["first"].items()}
+SPELLINGS = {}
+for _a, _b in _LISTS["spellings"]:
+    SPELLINGS.setdefault(_a, []).append(_b)
+    SPELLINGS.setdefault(_b, []).append(_a)
+
+ENGLISH_WORD = re.compile(r"[a-z]+(?:[-'][a-z]+)*")
+
+
+def readings(word):
+    """An English word as typed, in the singular, and each in its other
+    spelling: colours -> colours, colour, color."""
+    found = [word, *singulars(word)]
+    return found + [other for w in found for other in SPELLINGS.get(w, [])]
+
+
 # The `source` of the entries made from translation tables and from Ukrainian
 # Wiktionary (THIN_SOURCES in import_wiktionary.py): no forms, no frequency rank.
 THIN = ("wiktionary-translations", "ukwiktionary")
@@ -463,6 +497,9 @@ def search(db, query, limit=20, vesum=None):
     if not q:
         return []
     cyrillic = bool(re.search(r"[Ѐ-ӿ]", q))
+    if not cyrillic:
+        q = q.replace("’", "'")  # a phone types don’t, and the keys say don't
+    lower = q.lower().rstrip(".…!?").strip()
     hits = {}  # entry_id -> best rank
 
     def add(rows, rank=None):
@@ -476,6 +513,8 @@ def search(db, query, limit=20, vesum=None):
     bases, by_base = [], set()  # the verbs a past or -ing form may be, and the entries only they find
     through = {}  # entry id -> the word that led to it, which is not one of its forms
     use_of = {}  # entry id -> the Ukrainian words offered, when it answers a non-standard word
+    first = []  # the words ENGLISH_FIRST puts first for this query
+    keys = {}  # each English word of the query -> the keys that answer it
 
     def answer(lemma, pos, ours, entry_only=False):
         """A word with no entry: the Ukrainian word's entry, or a bare result (none with `entry_only`)."""
@@ -536,15 +575,20 @@ def search(db, query, limit=20, vesum=None):
         if len(hits) < limit:
             add(prefixed(db, "word", key, key + "￿", limit, hits), RANK["prefix"])
     else:
-        words = re.findall(r"[a-z]+(?:[-'][a-z]+)*", q.lower())
+        words = ENGLISH_WORD.findall(q.lower())
         key = loose_latin(q)
         if key and " " not in q:
             add(db.execute("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('latin','latin_form')",
                            (key,)))
         # English: every word of the query must appear in the entry's meanings,
         # as typed or, for a plural, in the singular (siblings, sibling).
+        # One-letter words have no key, so "I love you" asks for love and you.
         content = [w for w in words if w not in ("to", "a", "an", "the")] or words
-        keys = {w: [w, *singulars(w)] for w in content}
+        content = [w for w in content if len(w) > 1] or content
+        keys = {w: readings(w) for w in content}
+        bare = re.sub(r"^(?:an?|the) ", "", lower)
+        first = next((ENGLISH_FIRST[w] for w in readings(bare) if w in ENGLISH_FIRST), [])
+        listed = {word for word, _, _ in first}
         if len(content) == 1:
             bases = verb_bases(content[0])
         if q in PRONOUNS:
@@ -552,8 +596,9 @@ def search(db, query, limit=20, vesum=None):
         # One query for every key: the words, their singulars and their verbs
         rows = db.execute(
             "SELECT entry_id, key, kind FROM search_keys WHERE key IN (SELECT value FROM json_each(?))"
-            " AND kind IN ('english', 'word')", (json.dumps([k for ks in keys.values() for k in ks] + bases),)
+            " AND kind IN ('english', 'word')", (json.dumps([k for ks in keys.values() for k in ks] + bases + sorted(listed)),)
         ).fetchall()
+        add(((eid, "english") for eid, k, kind in rows if kind == "word" and k in listed))
         rows = [(eid, k) for eid, k, kind in rows if kind == "english" or k in PRONOUNS.values()]
         sets = [{eid for eid, k in rows if k in ks} for ks in keys.values()]
         if sets:
@@ -567,9 +612,10 @@ def search(db, query, limit=20, vesum=None):
     # A meaning that is exactly the query, or the query with its last word in
     # the singular: "sibling" is exactly what "siblings" asks for. A verb's
     # meaning is written "to hurt", and that is what "hurt" asks for too.
-    lower = q.lower().rstrip(".…!?").strip()
     *before, last = lower.split(" ")
     wanted = {lower} | {" ".join([*before, s]) for s in singulars(last)}
+    wanted |= {" ".join([*words[:i], other, *words[i + 1:]]) for words in [w.split(" ") for w in wanted]
+               for i, w in enumerate(words) for other in SPELLINGS.get(w, [])}
     as_verb = {"to " + w for w in wanted if not w.startswith("to ")}
     defining = 10**9  # the commonest ranked word whose meaning is the query itself, or starts its list
     # Ukrainian letters ask for the words spelled with their capitals, or without
@@ -579,6 +625,13 @@ def search(db, query, limit=20, vesum=None):
         "SELECT word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries WHERE id=?",
         (eid,)).fetchone(), [(g, json.loads(t)) for g, t in db.execute(
             "SELECT gloss, tags FROM senses WHERE entry_id=? ORDER BY n", (eid,))]) for eid in hits}
+    # The entry each listed word is: the commonest of those with its spelling and part of speech
+    put_first = {}  # entry id -> (its place in the list, the form to say)
+    for i, (word, pos, form) in enumerate(first):
+        same = [(e[5] if e[5] is not None else 10**9, eid) for eid, (e, _) in loaded.items()
+                if plain(e[0]) == word and (not pos or e[2] == pos)]
+        if same:
+            put_first.setdefault(min(same)[1], (i, form))
     # "went" means nothing of its own, so it is "go"; "thought" is ду́мка
     if by_base:
         own = any((wanted | as_verb) & {p for g, _ in loaded[eid][1] for p, _ in exact_parts(g)}
@@ -592,8 +645,10 @@ def search(db, query, limit=20, vesum=None):
 
     results = []
     for eid, rank in hits.items():
-        if eid not in english and rank == RANK["english"]:
-            continue  # found only by a verb the query is not
+        if eid in put_first:
+            rank = RANK["english"]
+        elif eid not in english and rank == RANK["english"]:
+            continue  # found only by a verb the query is not, or a namesake of a listed word
         (word, headword, pos, tags, head_forms, freq_rank, offensive), senses = loaded[eid]
         glosses = [g for g, _ in senses]
         # Within one kind of match, common words come first. For English queries,
@@ -617,14 +672,28 @@ def search(db, query, limit=20, vesum=None):
             verb = not any(wanted & {p for p, _ in ps} for _, _, ps in parts)
             if freq_rank is not None and any(first and p in wanted for _, _, ps in parts for p, first in ps):
                 defining = min(defining, freq_rank)
-            if not matched and eid in by_base:
+            if not matched and eid in by_base and eid not in put_first:
                 continue  # "went" asks for "to go", not for every meaning that mentions going
-            if not matched:
+            if not matched and eid in put_first:
+                matched = senses[:1]
+            elif not matched:
                 matched = senses
                 rank = RANK["latin_loose"] if loose else RANK["english_mention"]
             else:
                 # A later meaning, or a later item of a list, counts as rarer
                 score = common * later([[p for p, _ in ps] for _, _, ps in parts], wanted | as_verb)
+        # Which meanings the English words are in, for the card to show: "camera"
+        # is the fourth of ка́мера's. Every word of the query, or any of them
+        # where no one meaning has them all.
+        meant = []
+        if rank == RANK["english"]:
+            meant = [i for i, (g, t) in enumerate(senses) if (wanted | as_verb) & {p for p, _ in exact_parts(g)}]
+        if rank in (RANK["english"], RANK["english_mention"]) and not meant:
+            said = [set(ENGLISH_WORD.findall(g.lower())) for g in glosses]
+            asked = [*keys.values(), bases]
+            hit = [[any(k in words for k in ks) for ks in asked] for words in said]
+            meant = ([i for i, h in enumerate(hit) if all(h[:-1])]
+                     or [i for i, h in enumerate(hit) if any(h)])
         # An old word goes after the modern ones. The commonness count is of
         # spellings, so an old homograph borrows its rank: світ "light" (archaic)
         # has the count of світ "world", ум (dated) that of the Russian word.
@@ -639,6 +708,13 @@ def search(db, query, limit=20, vesum=None):
             # "Minsk (attributive)" is мі́нський: the place comes first
             if all("attributive" in g for g, _ in matched):
                 place = RANK["latin_loose"]
+            if eid in put_first:
+                place = RANK["head"] + (1 + put_first[eid][0]) / 100
+        elif rank == RANK["english_mention"] and not meant:
+            # Known only from a translation table, and no meaning shown says why, as
+            # те́мний "dark" for "blue": counts as rarer. Not after all the others,
+            # where хло́пець would be lost for "guy" and ма́ма for "mother"
+            score = common * LATER_SENSE
         elif rank in (RANK["latin_form"], RANK["latin_loose"]):
             # A form and a loose spelling are one step, the commoner first
             place = RANK["latin_form"]
@@ -651,6 +727,10 @@ def search(db, query, limit=20, vesum=None):
             place = RANK["prefix"] + 1
         # ja is я before the suffixes -ей, -ь and -ій, whose forms it spells
         affix = word.startswith("-") or word.endswith("-")
+        # "am" and "is" gave suffixes first: with Latin letters a word part goes
+        # after every whole word, unless its hyphen was typed
+        if affix and not cyrillic and "-" not in (q[0], q[-1]):
+            place = max(place, RANK["prefix"])
         tie = (label is not None, cyrillic and word != typed, affix, marked, not re.search(r"[Ѐ-ӿ]", word), score)
         result = dict(id=eid, word=word, headword=headword, pos=pos,
                       tags=json.loads(tags), head_forms=json.loads(head_forms),
@@ -662,6 +742,10 @@ def search(db, query, limit=20, vesum=None):
             result["rude"] = rude
         if rank in (RANK["form"], RANK["latin_form"]):
             result["matched_forms"] = matched_forms(db, eid, key, cyrillic)
+        if meant:
+            result["matched_glosses"] = meant
+        if eid in put_first and put_first[eid][1]:
+            result["matched_forms"] = matched_forms(db, eid, put_first[eid][1], True)
         if eid in through and rank == RANK["form"]:
             result["through"] = through[eid]
             if through[eid]["kind"] == "head":
@@ -771,23 +855,121 @@ def suggest(db, query, limit=5, exclude=(), typos=True):
     return [r[4] for r in results[:limit]]
 
 
+LETTERS = "abcdefghijklmnopqrstuvwxyz"
+CORRECT_MIN = 4     # shorter words are one letter from too many others
+FAR_MIN = 6         # two letters wrong only from here: wensday, restaraunt
+OTHERS_MAX = 3
+COMMON_MIN = 3      # a word this many entries use is likely meant; pryvt is no "pryst"
+TYPING_MAX = 6      # up to here a word may still be being typed: hosp is hospital before host
+
+
+def one_edit(word):
+    """Every spelling one letter from `word`: one wrong, missing, extra, or two swapped."""
+    cuts = [(word[:i], word[i:]) for i in range(len(word) + 1)]
+    found = {a + b[1:] for a, b in cuts if b}
+    found |= {a + b[1] + b[0] + b[2:] for a, b in cuts if len(b) > 1}
+    found |= {a + c + b[1:] for a, b in cuts if b for c in LETTERS}
+    found |= {a + c + b for a, b in cuts for c in LETTERS}
+    return found - {word}
+
+
+def distance(a, b):
+    """Letters wrong, missing, extra or swapped with the next between two words."""
+    before, row = [], list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        older, before, row = before, row, [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            row[j] = min(before[j] + 1, row[j - 1] + 1, before[j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                row[j] = min(row[j], older[j - 2] + 1)
+    return row[-1]
+
+
+def english_guesses(db, word):
+    """The English words `word` may be meant as, likeliest first, each with the
+    number of entries that use it. They are the words of the dictionary's own
+    meanings, so whatever is offered finds something. One with the same letters
+    in another order comes first (freind, thristy), then the more used: of 91
+    misspellings tried (2026-12-22) that put the right one first more often than
+    going by the commonest entry. A short word still being typed is offered
+    whole before any of them (tomor -> tomorrow, not tumor)."""
+    if len(word) < CORRECT_MIN:
+        return []
+
+    def starting(low):
+        return [(k, n) for k, n in db.execute(
+            "SELECT key, COUNT(*) FROM search_keys WHERE key >= ? AND key < ? AND kind='english' GROUP BY key",
+            (low, low + "{")) if not k.endswith("'s")]
+
+    def likeliest(rows):
+        return sorted(set(rows), key=lambda r: (
+            sorted(r[0]) != sorted(word) or r[1] < COMMON_MIN, -r[1], r[0]))
+    whole = starting(word)
+    near = db.execute(
+        "SELECT key, COUNT(*) FROM search_keys WHERE key IN (SELECT value FROM json_each(?))"
+        " AND kind='english' GROUP BY key", (json.dumps(sorted(one_edit(word))),)).fetchall()
+    typing = [r for r in whole if r[1] >= COMMON_MIN] if len(word) <= TYPING_MAX else []
+    found = likeliest(typing) + [r for r in likeliest(near + whole) if r not in typing]
+    # Two letters wrong: only among the words that start alike, or the whole list would be read
+    for start in (3, 2):
+        if not found and len(word) >= FAR_MIN:
+            found = likeliest([(k, n) for k, n in starting(word[:start])
+                               if abs(len(k) - len(word)) <= 2 and distance(word, k) <= 2])
+    return found
+
+
+def corrected(db, query):
+    """(the query with its unknown English words put right, other readings,
+    whether the words put in are common), or None: tomorow -> tomorrow, "good
+    mornig" -> "good morning". Other readings are given for a single word only."""
+    q = query.strip().lower().replace("’", "'")
+    if not re.fullmatch(r"[a-z' -]+[.!?]*", q):
+        return None
+    words = ENGLISH_WORD.findall(q)
+    asked = {w: readings(w) + verb_bases(w) for w in words if len(w) > 1}
+    known = {k for k, in db.execute(
+        "SELECT DISTINCT key FROM search_keys WHERE key IN (SELECT value FROM json_each(?)) AND kind='english'",
+        (json.dumps([k for ks in asked.values() for k in ks]),))}
+    unknown = [w for w, ks in asked.items() if not known & set(ks)]
+    if not unknown or len(unknown) > 2:
+        return None
+    guesses = {w: english_guesses(db, w) for w in unknown}
+    if not all(guesses.values()):
+        return None
+    others = [k for k, n in guesses[words[0]][1:] if n >= COMMON_MIN] if len(words) == 1 else []
+    return (" ".join(guesses[w][0][0] if w in guesses else w for w in words), others[:OTHERS_MAX],
+            all(g[0][1] >= COMMON_MIN for g in guesses.values()))
+
+
 def lookup(db, query, limit=20, vesum=None, suggestions=5):
     """What the site's search endpoint returns: results, plus guesses when no
-    result is a sure match."""
+    result is a sure match. `corrected` is there when the query looks like
+    misspelled English: the words meant, and their results where there is
+    nothing better to show. A test of six learners' dictionaries found that
+    they seldom put the word meant first (Lew and Mitton)."""
     results = search(db, query, limit=limit, vesum=vesum)
     # A word only VESUM knows is no sure match: імя is a VESUM spelling, and
     # ім'я the guess the reader wants
     kinds = {r["match"] for r in results if not r.get("vesum_only")}
+    answer = {"query": query, "results": results, "suggestions": []}
     if kinds & {"word", "form", "head", "latin", "english", "latin_form", "latin_loose"}:
-        guesses = []  # a sure match: no second-guessing
-    else:
-        # Nothing, or only loose matches ("kiev" is mentioned in a few meanings
-        # but the user wants Київ). Typo guesses are the least certain, so they
-        # are offered only when there is nothing better to show.
-        # A typo guess for several Latin words would mostly be noise for English.
-        typos = not (kinds - {"prefix"}) and (" " not in query.strip() or bool(re.search(r"[Ѐ-ӿ]", query)))
-        guesses = suggest(db, query, limit=suggestions, exclude={r["id"] for r in results}, typos=typos)
-    return {"query": query, "results": results, "suggestions": guesses}
+        return answer  # a sure match: no second-guessing
+    # Nothing, or only loose matches ("kiev" is mentioned in a few meanings
+    # but the user wants Київ). Typo guesses are the least certain, so they
+    # are offered only when there is nothing better to show.
+    # A typo guess for several Latin words would mostly be noise for English.
+    only_prefix = not kinds - {"prefix"}
+    typos = only_prefix and (" " not in query.strip() or bool(re.search(r"[Ѐ-ӿ]", query)))
+    answer["suggestions"] = suggest(db, query, limit=suggestions, exclude={r["id"] for r in results}, typos=typos)
+    # "dobry den" is добрий день whatever English is near it
+    if only_prefix and not any(g["match"] in ("layout", "respelled") for g in answer["suggestions"]):
+        meant = corrected(db, query)
+        # Beside Ukrainian words that fit, only a common English one is worth showing
+        if meant and (meant[2] or not (results or answer["suggestions"])):
+            found = [] if results else search(db, meant[0], limit=limit, vesum=vesum)
+            if results or found:
+                answer["corrected"] = {"query": meant[0], "others": meant[1], "results": found}
+    return answer
 
 
 if __name__ == "__main__":
@@ -805,6 +987,9 @@ if __name__ == "__main__":
     db = sqlite3.connect(args.database)
     vesum = sqlite3.connect(args.vesum) if args.vesum else None
     answer = lookup(db, " ".join(args.query), limit=8, vesum=vesum)
+    if answer.get("corrected"):
+        print(f"no matches; did you mean {answer['corrected']['query']}?")
+        answer["results"] = answer["results"] or answer["corrected"]["results"]
     for r in answer["suggestions"]:
         print(f"did you mean {r['headword']}?  [{r['pos']}; {r['match']}]  {'; '.join(r['glosses'][:2])[:60]}")
     for r in answer["results"]:

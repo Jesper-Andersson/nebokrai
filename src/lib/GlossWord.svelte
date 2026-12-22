@@ -24,6 +24,7 @@
 	import { dropHint, wantsHint } from '#lib/extension.ts';
 	import type { Gloss, GlossAnswer } from '#lib/gloss.ts';
 	import { messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
+	import { meaningKey } from '#lib/meaning.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -57,9 +58,10 @@
 		quiet?: boolean;
 		/**
 		 * What the word means here, written by hand (poems.ts), in place of the
-		 * dictionary's answer, which is not asked for. `entry` is the word to open.
+		 * dictionary's answer, which is not asked for. `entry` is the word to open,
+		 * and `meaning` the one of its meanings to save it with (meaning.ts).
 		 */
-		note?: { text: string; entry?: string };
+		note?: { text: string; entry?: string; meaning?: string };
 	} = $props();
 
 	const settings = useSettings();
@@ -192,14 +194,14 @@
 				{#if note.entry}
 					<div class="ui-gloss-actions">
 						<a href={linkTo(wordPath(note.entry))}>{m.word.gloss.open} →</a>
-						<SaveButton word={note.entry} headword={note.entry} size={18} />
+						<SaveButton word={note.entry} headword={note.entry} meaning={note.meaning} size={18} />
 					</div>
 				{/if}
 			{:else if main}
 				{#if !main.vesum_only}
 					<div class="ui-gloss-actions">
 						<a href={linkTo(wordPath(main.word))}>{m.word.gloss.open} →</a>
-						<SaveButton word={main.word} headword={main.headword} size={18} />
+						<SaveButton word={main.word} headword={main.headword} meaning={meaningKey(main, main.meaning)} size={18} />
 					</div>
 				{/if}
 				{#if hint}

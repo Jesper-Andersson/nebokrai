@@ -490,7 +490,13 @@ test('word cards', { skip }, async () => {
 	const got = await wordCards(db, ['читати', 'qqqq', 'калина', 'стан']);
 	// The same words in the same order as the summaries, and the same entry for стан
 	const summaries = await wordSummaries(db, ['читати', 'qqqq', 'калина', 'стан']);
-	assert.deepEqual(got.map(({ word, headword, pos, glosses }) => ({ word, headword, pos, glosses })), summaries);
+	assert.deepEqual(got.map(({ word, headword, pos, glosses }) => ({ word, headword, pos, glosses })),
+		summaries.map(({ word, headword, pos, glosses }) => ({ word, headword, pos, glosses })));
+	// What else стан can mean goes with a card on /review, as it does with a summary; an export does without
+	const review = await wordCards(db, ['читати', 'qqqq', 'калина', 'стан'], { recall: true });
+	assert.deepEqual(review.map((c) => c.entries), summaries.map((s) => s.entries));
+	assert.ok(summaries[2].entries!.length > 1);
+	assert.ok(got.every((c) => !('entries' in c)));
 
 	const [read, kalyna] = got;
 	assert.equal(kalyna.pos, 'noun');

@@ -21,6 +21,7 @@
      of an answer is said by the card's own live region: it used to hear "Type
      the word", and after it only "back in 10 min, Again". -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { linkTo } from '#lib/link.ts';
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -45,7 +46,8 @@
 		others,
 		step = $bindable(),
 		ondone,
-		onplay
+		onplay,
+		foot
 	}: {
 		info: WordCard;
 		recall: Recall;
@@ -57,6 +59,8 @@
 		step: 'word' | 'form' | 'done';
 		ondone: (recalled: Recalled) => void;
 		onplay: (url: string) => void;
+		/** What stands over the link to the dictionary once the card is answered. */
+		foot?: Snippet<[WordCard]>;
 	} = $props();
 
 	const uid = $props.id();
@@ -330,7 +334,7 @@
 				</p>
 			{/if}
 
-			{#if step === 'done'}<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>{/if}
+			{#if step === 'done'}{@render foot?.(info)}<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>{/if}
 		</div>
 	{/if}
 

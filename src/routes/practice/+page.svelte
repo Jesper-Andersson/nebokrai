@@ -33,7 +33,7 @@
 	} from '#lib/practice/lessons.ts';
 	import { introPath, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
-	import { stateOf, type PointState } from '#lib/practice/round.ts';
+	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import type { PageProps } from './$types';
@@ -57,7 +57,7 @@
 
 	// How to answer is this browser's to remember, as the alphabet trainer's choices are
 	const ANSWER_KEY = 'practice-answer';
-	let byChoice = $state(true);
+	let answers = $state<Answer>('auto');
 	/** The lesson last opened, here or on /learn. */
 	let chosen = $state<string | null>(null);
 
@@ -65,16 +65,16 @@
 		void review.load();
 		chosen = readOpenLesson();
 		try {
-			byChoice = localStorage.getItem(ANSWER_KEY) !== 'type';
+			answers = parseAnswer(localStorage.getItem(ANSWER_KEY));
 		} catch {
-			// Storage blocked: answers are chosen
+			// Storage blocked: each rule is answered as suits it
 		}
 	});
 
 	function setAnswer(value: string) {
-		byChoice = value !== 'type';
+		answers = parseAnswer(value);
 		try {
-			localStorage.setItem(ANSWER_KEY, byChoice ? 'choice' : 'type');
+			localStorage.setItem(ANSWER_KEY, answers);
 		} catch {
 			// Storage blocked: the choice lasts until the page is closed
 		}
@@ -150,7 +150,7 @@
 	{#if !offered.length}
 		<p class="note">{m.practice.none}</p>
 	{:else if round}
-		<PracticeRound offered={round.only ? offered : picks} {...round} choice={byChoice} bind:over onstop={stop} />
+		<PracticeRound offered={round.only ? offered : picks} {...round} {answers} bind:over onstop={stop} />
 	{:else}
 		<section class="ui-card toolbar" aria-busy={!review.ready}>
 			<div class="answer">
@@ -159,9 +159,11 @@
 					class="ui-segmented"
 					orientation="horizontal"
 					aria-labelledby="practice-answer"
-					value={byChoice ? 'choice' : 'type'}
+					aria-describedby={answers === 'auto' ? 'practice-auto' : undefined}
+					value={answers}
 					onValueChange={setAnswer}
 				>
+					<RadioGroup.Item class="ui-segment" value="auto">{m.practice.answer.auto}</RadioGroup.Item>
 					<RadioGroup.Item class="ui-segment" value="choice">
 						<Icon name="list" size={16} />
 						{m.practice.answer.choice}
@@ -185,6 +187,7 @@
 					{m.practice.start}
 				</button>
 			</div>
+			{#if answers === 'auto'}<p class="muted auto" id="practice-auto">{m.practice.autoNote}</p>{/if}
 		</section>
 
 		{#each groups as group (group.id)}
@@ -385,6 +388,11 @@
 		justify-content: space-between;
 		gap: 0.75rem 1rem;
 		padding: 0.75rem 1rem;
+	}
+
+	/* On a line of its own under the choices */
+	.auto {
+		flex-basis: 100%;
 	}
 
 	.answer,
@@ -675,10 +683,23 @@
 			padding: 0.8rem;
 		}
 
-		/* With the text made large, the choice goes under its label */
+		/* The three ways need the whole line: under their label, without their marks */
 		.answer {
-			flex-wrap: wrap;
-			justify-content: space-between;
+			display: grid;
+			gap: 0.4rem;
+		}
+
+		.answer :global(.ui-segment svg) {
+			display: none;
+		}
+
+		/* What Automatic means stays by it, over Start */
+		.auto {
+			flex-basis: auto;
+		}
+
+		.go {
+			order: 1;
 		}
 
 		.answer :global(.ui-segmented) {

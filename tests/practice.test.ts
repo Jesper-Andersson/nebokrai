@@ -14,8 +14,8 @@ import { COUNTED, drawNumber, isNumberPoint, numberCount, stressLike } from '../
 import { POINTS, cardKey, isNumber, isPointKey, pointOf } from '../src/lib/practice/points.ts';
 import { plan } from '../src/lib/review/cards.ts';
 import {
-	ROUND, asInGap, askWhere, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, planRound, planWeak, ratingOf,
-	replacement, split,
+	ROUND, asInGap, askWhere, byChoosing, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, planRound, planWeak, ratingOf,
+	parseAnswer, replacement, split,
 	stateOf, struckEnding, type Gap
 } from '../src/lib/practice/round.ts';
 import { WHERE, whereAnswer } from '../src/lib/practice/where.ts';
@@ -268,6 +268,17 @@ test('nine of ten right keeps a rule that was held, and none right does not', ()
 	assert.ok(slip.stability >= held.stability);
 	assert.equal(stateOf(slip, NOW), 'known');
 	assert.equal(stateOf(gradePoint('bez-gen', held, Array(10).fill('missed'), NOW), NOW), 'weak');
+});
+
+test('a rule is chosen until it has held a week and then typed, unless the learner says how', () => {
+	const held = (stability: number) => ({ ...gradePoint('bez-gen', undefined, ['right'], NOW), state: REVIEW, step: 0, stability }) as const;
+	assert.ok(byChoosing('auto', undefined));
+	assert.ok(byChoosing('auto', held(6)));
+	assert.ok(!byChoosing('auto', held(7)));
+	assert.ok(byChoosing('choice', held(30)));
+	assert.ok(!byChoosing('type', undefined));
+	// What a browser kept before there were three
+	assert.deepEqual(['choice', 'type', null, 'x'].map(parseAnswer), ['choice', 'type', 'auto', 'auto']);
 });
 
 test('a missed sentence comes back until it is right, for half a round more at most', () => {

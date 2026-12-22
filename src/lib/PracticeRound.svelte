@@ -22,7 +22,8 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { cardKey, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import {
-		askWhere, comesBack, gradePoint, planRound, planWeak, replacement, split, type Gap, type Outcome
+		askWhere, byChoosing, comesBack, gradePoint, planRound, planWeak, replacement, split, type Answer, type Gap,
+		type Outcome
 	} from '#lib/practice/round.ts';
 	import { introPath, lessonName, lessonOfPoint } from '#lib/practice/intros.ts';
 	import { introduces } from '#lib/practice/rules.ts';
@@ -37,7 +38,7 @@
 		offered,
 		only,
 		weak = false,
-		choice,
+		answers,
 		over = $bindable(false),
 		onstop
 	}: {
@@ -47,8 +48,8 @@
 		only?: readonly string[];
 		/** A round of the rules held least well. */
 		weak?: boolean;
-		/** Answered by choosing among four forms; otherwise by typing. */
-		choice: boolean;
+		/** Answered by choosing among four forms, by typing, or by what suits each rule. */
+		answers: Answer;
 		/** Told to the page: the sentences are answered, and the score is shown. */
 		over?: boolean;
 		/** The round was stopped, or left when it was over. */
@@ -70,7 +71,7 @@
 	let outcomes = $state.raw<Outcome[]>([]);
 	let result = $state.raw<{ outcome: Outcome; given: string } | null>(null);
 	/** Each rule's card as the round found it: a round is one review, worked out from here. */
-	let before = new Map<string, ReviewCard | undefined>();
+	let before = $state.raw(new Map<string, ReviewCard | undefined>());
 	/** Sentences asked for before the last "Another round" must not be shown when they arrive. */
 	let asked = 0;
 
@@ -236,7 +237,7 @@
 			{:else if gap.kind === 'verb'}
 				<PracticeVerb {gap} {point} {first} {result} onanswer={answer} onnext={goOn} />
 			{:else}
-				<PracticeGap {gap} {point} {choice} {first} {result} onanswer={answer} onnext={goOn} onresize={() => place('instant')} />
+				<PracticeGap {gap} {point} choice={byChoosing(answers, before.get(gap.point))} {first} {result} onanswer={answer} onnext={goOn} onresize={() => place('instant')} />
 			{/if}
 		{/key}
 	{/if}

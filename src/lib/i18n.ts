@@ -1297,7 +1297,9 @@ const en = {
 	practice: {
 		none: 'There are no sentences to practise with yet.',
 		answerLabel: 'Answer by',
-		answer: { choice: 'Choosing', type: 'Typing' },
+		answer: { auto: 'Automatic', choice: 'Choosing', type: 'Typing' },
+		/** Under the three, while Automatic is on. */
+		autoNote: 'You choose the answer at first, and type it once you have known a rule for a week.',
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
 		/** Starts a round of the rules held least well, and what such a round is. */
@@ -3302,7 +3304,8 @@ const uk: Messages = {
 	practice: {
 		none: 'Речень для вправ поки що немає.',
 		answerLabel: 'Відповідь',
-		answer: { choice: 'Вибирати', type: 'Вводити' },
+		answer: { auto: 'Автоматично', choice: 'Вибирати', type: 'Вводити' },
+		autoNote: 'Спершу ви вибираєте відповідь, а коли пам’ятаєте правило вже тиждень, вводите її самі.',
 		start: 'Почати раунд',
 		met: (n, total) => `Знайомі правила: ${n} з ${total}`,
 		weak: 'Слабкі місця',

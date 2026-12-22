@@ -1,0 +1,13 @@
+{
+	"time": "13:38",
+	"kind": "new",
+	"title": {
+		"en": "Listen to a story before you read it",
+		"uk": "Послухайте оповідання, перш ніж читати"
+	},
+	"body": {
+		"en": "Turn on “Listen first” in a story that is read aloud, and the text of each page shows once you have heard it.",
+		"uk": "Увімкніть «Спершу послухати» на сторінці озвученого оповідання, і текст кожної сторінки з’являтиметься, щойно ви її прослухаєте."
+	},
+	"href": "/read"
+}

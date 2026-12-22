@@ -22,7 +22,7 @@
 	onMount(() => void review.load());
 </script>
 
-<PageMeta title="{m.pageTitle.dialogues} · {m.meta.site}" description={m.meta.dialogues} />
+<PageMeta title="{m.meta.title.dialogues} · {m.meta.site}" description={m.meta.dialogues} />
 
 <div class="ui-page page">
 	<header>
@@ -54,7 +54,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		max-width: var(--prose);
-		padding-block: 1.75rem 2rem;
+		padding-block: var(--page-top) 2rem;
 	}
 
 	p,

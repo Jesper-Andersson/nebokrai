@@ -1,0 +1,13 @@
+{
+	"time": "13:35",
+	"kind": "changed",
+	"title": {
+		"en": "Get another try at the grammar you missed",
+		"uk": "Спробуйте ще раз там, де помилилися"
+	},
+	"body": {
+		"en": "A grammar round now ends with another sentence for what you missed, and one slip no longer undoes a rule you know well.",
+		"uk": "Наприкінці раунду граматики помилки тепер повертаються в нових реченнях, а один промах уже не перекреслює добре засвоєного правила."
+	},
+	"href": "/practice"
+}

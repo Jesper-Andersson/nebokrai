@@ -1,5 +1,6 @@
 <!-- A round of grammar practice: ten sentences (PracticeGap.svelte) over the
-     rules round.ts picks, then what was missed. The round begins as soon as
+     rules round.ts picks, then another sentence for each one missed, then the
+     score. The round begins as soon as
      this is shown: it plans its rules, asks /api/practice for the sentences,
      and after each answer gives the rule's card to the flashcards
      (review.svelte.ts), where a round is one review of each of its rules.
@@ -21,11 +22,13 @@
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { cardKey, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
-	import { askWhere, gradePoint, planRound, planWeak, split, type Gap, type Outcome } from '#lib/practice/round.ts';
+	import {
+		askWhere, comesBack, gradePoint, planRound, planWeak, replacement, split, type Gap, type Outcome
+	} from '#lib/practice/round.ts';
 	import { introPath, lessonName, lessonOfPoint } from '#lib/practice/intros.ts';
 	import { introduces } from '#lib/practice/rules.ts';
 	import { askEasy } from '#lib/practice/tips.ts';
-	import { whereAnswer } from '#lib/practice/where.ts';
+	import { WHERE_MARK, whereAnswer } from '#lib/practice/where.ts';
 	import type { ReviewCard } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -61,7 +64,10 @@
 	$effect(() => {
 		over = stage === 'summary';
 	});
+	/** The sentences planned, and after them those asked in place of the ones missed. */
 	let gaps = $state.raw<Gap[]>([]);
+	/** How many were planned: only these are graded and scored. */
+	let planned = $state(0);
 	let outcomes = $state.raw<Outcome[]>([]);
 	let result = $state.raw<{ outcome: Outcome; given: string } | null>(null);
 	/** Each rule's card as the round found it: a round is one review, worked out from here. */
@@ -89,10 +95,13 @@
 			if (mine !== asked) return;
 			if (!found.length) throw new Error('empty');
 			gaps = found;
+			planned = found.length;
 			outcomes = [];
 			result = null;
 			before = new Map(found.map((g) => [g.point, review.cards.get(cardKey(g.point))]));
 			stage = 'round';
+			await tick();
+			place('instant');
 		} catch {
 			if (mine === asked) stage = 'failed';
 		}
@@ -111,12 +120,36 @@
 
 	function answer(outcome: Outcome, given: string) {
 		if (!gap || result) return;
+		const missed = gap;
 		const point = gap.point;
 		outcomes = [...outcomes, outcome];
 		result = { outcome, given };
-		// Every sentence of this rule answered so far says how the rule's one review went
-		const sofar = outcomes.filter((_, i) => gaps[i].point === point);
+		// Every planned sentence of this rule answered so far says how the rule's one review went
+		const sofar = outcomes.slice(0, planned).filter((_, i) => gaps[i].point === point);
 		review.record(gradePoint(point, before.get(point), sofar, Date.now()));
+		if (comesBack(outcome, gaps.length, planned)) {
+			// Its place is taken by the sentence missed, and by another once one
+			// arrives: the round neither waits for it nor fails without a connection
+			gaps = [...gaps, missed];
+			void swap(gaps.length - 1, missed);
+		}
+	}
+
+	/** Draw another sentence of the rule for the one at `index`, while it has not been shown. */
+	async function swap(index: number, missed: Gap) {
+		const mine = asked;
+		const name = missed.kind === 'where' ? missed.point + WHERE_MARK : missed.point;
+		// Several, as some may have been shown already or ask for another ending
+		const [asking] = askEasy([name], () => before.get(missed.point) !== undefined);
+		try {
+			const res = await fetch(`/api/practice?points=${Array(6).fill(asking).join(',')}`);
+			if (!res.ok) return;
+			const found: Gap[] = (await res.json()).gaps;
+			if (mine !== asked || at >= index) return;
+			gaps = gaps.with(index, replacement(missed, found, gaps));
+		} catch {
+			// No connection: the sentence missed is asked again
+		}
 	}
 
 	/** How far the round has come: the next sentence is brought back to it if it was scrolled past. */
@@ -130,27 +163,47 @@
 			sendFinished('practice');
 		}
 		await tick();
-		// On a phone Next may sit below the sentence's first screen: the next
-		// sentence must not start out of sight above it, under the sticky header
-		if (!bar) return;
-		const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-		const off = bar.getBoundingClientRect().top - header - 8;
-		if (off < 0) {
-			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-			window.scrollBy({ top: off, behavior: still ? 'instant' : 'smooth' });
-		}
+		place(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
 	}
 
-	let right = $derived(outcomes.filter((outcome) => outcome !== 'missed').length);
+	/**
+	 * Bring the sentence into sight. On a phone Next may sit below the
+	 * sentence's first screen: the next sentence must not start above it, under
+	 * the sticky header. And where the gap is typed into it must stand clear of
+	 * the on-screen keyboard: under a new rule's tip, at 375 × 548, the
+	 * keyboard hid it whole, and what was typed could not be seen (2026-12-22).
+	 */
+	function place(behavior: ScrollBehavior) {
+		if (!bar) return;
+		const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+		let off = Math.min(0, bar.getBoundingClientRect().top - header - 8);
+		const field = document.querySelector('[data-practice-field]');
+		const dock = document.querySelector<HTMLElement>('[data-practice-dock]');
+		if (field && dock) {
+			const covered = getComputedStyle(dock).position === 'sticky' ? dock.offsetHeight : 0;
+			const foot = innerHeight - covered;
+			off = Math.max(off, field.getBoundingClientRect().bottom + 20 - foot);
+			// The word to put in and a hint too, as far as the gap stays in sight above them
+			const room = field.getBoundingClientRect().top - header - 8;
+			for (const each of document.querySelectorAll('[data-practice-show]')) {
+				off = Math.max(off, Math.min(room, each.getBoundingClientRect().bottom + 8 - foot));
+			}
+		}
+		if (off) window.scrollBy({ top: off, behavior });
+	}
+
+	let right = $derived(outcomes.slice(0, planned).filter((outcome) => outcome !== 'missed').length);
 	/** The sentences missed, under their rules. */
 	let missed = $derived.by(() => {
 		const by = new Map<Point, Gap[]>();
-		gaps.forEach((g, i) => {
+		gaps.slice(0, planned).forEach((g, i) => {
 			const point = pointOf(g.point);
 			if (outcomes[i] === 'missed' && point) by.set(point, [...(by.get(point) ?? []), g]);
 		});
 		return [...by];
 	});
+	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
+
 	/** The pages of the lessons that had a miss, once each: the moment an explanation is most wanted. */
 	let toRead = $derived([...new Set(missed.map(([point]) => lessonOfPoint(point.id)).filter((id) => id !== undefined))]);
 </script>
@@ -161,7 +214,7 @@
 			<p role="alert">{m.practice.failed}</p>
 			<div class="answers">
 				<button type="button" class="ui-btn" onclick={onstop}>{m.practice.back}</button>
-				<button type="button" class="ui-btn ui-btn-primary" onclick={start}>{m.practice.retry}</button>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={start} {@attach focus}>{m.practice.retry}</button>
 			</div>
 		{:else}
 			<p class="muted" role="status">{m.practice.loading}</p>
@@ -170,7 +223,9 @@
 {:else if stage === 'round' && gap}
 	{@const point = pointOf(gap.point)}
 	<div class="bar" bind:this={bar}>
-		<span class="ui-badge">{m.practice.count(Math.min(at + 1, gaps.length), gaps.length)}</span>
+		<span class="ui-badge"
+			>{at < planned ? m.practice.count(at + 1, planned) : m.practice.onceMore(at - planned + 1, gaps.length - planned)}</span
+		>
 		<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
 	</div>
 	{#if point}
@@ -180,14 +235,15 @@
 			{:else if gap.kind === 'verb'}
 				<PracticeVerb {gap} {point} {first} {result} onanswer={answer} onnext={goOn} />
 			{:else}
-				<PracticeGap {gap} {point} {choice} {first} {result} onanswer={answer} onnext={goOn} />
+				<PracticeGap {gap} {point} {choice} {first} {result} onanswer={answer} onnext={goOn} onresize={() => place('instant')} />
 			{/if}
 		{/key}
 	{/if}
 {:else}
-	<section class="ui-card end" role="status">
-		<h2>{m.practice.done}</h2>
-		<p>{m.practice.score(right, outcomes.length)}</p>
+	<!-- The Next that had the focus is gone: the heading takes it, and the score is read with it -->
+	<section class="ui-card end">
+		<h2 tabindex="-1" aria-describedby="practice-score" {@attach (heading) => heading.focus()}>{m.practice.done}</h2>
+		<p id="practice-score">{m.practice.score(right, planned)}</p>
 		{#if missed.length}
 			<h3 class="ui-label">{m.practice.missed}</h3>
 			<ul class="missed">
@@ -297,6 +353,11 @@
 		text-align: center;
 	}
 
+	/* Focused by the page, not by the reader's Tab: no ring around a title */
+	.end h2:focus {
+		outline: none;
+	}
+
 	.end h2 {
 		font-family: var(--font-heading);
 		font-size: var(--text-lg);
@@ -312,6 +373,9 @@
 	}
 
 	.read a {
+		/* 24px high, enough for a thumb */
+		display: inline-block;
+		padding-block: 0.2rem;
 		color: var(--accent);
 	}
 

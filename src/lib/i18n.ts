@@ -565,6 +565,9 @@ const en = {
 	},
 	word: {
 		back: 'Back to search',
+		/** The links beside it, to the lists the word stands in: All words › К, Common words */
+		lists: 'This word in the dictionary’s lists',
+		common: 'Common words',
 		entries: 'Entries on this page',
 		playRecording: 'Play recording',
 		playVoice: 'Play computer voice',
@@ -1088,7 +1091,8 @@ const en = {
 			thanks: 'Thanks and sorry',
 			'yes-no': 'Yes, no and how are you',
 			meeting: 'Meeting people',
-			'out-and-about': 'Out and about, and wishes'
+			'out-and-about': 'Out and about, and wishes',
+			family: 'Family and loved ones'
 		} as Record<GroupId, string>,
 		lead: 'Listen to each one, wait a moment, then say it aloud. Practise them when you are ready.',
 		playAll: 'Play all',
@@ -1096,6 +1100,7 @@ const en = {
 		practise: (n: number) => `Practise these ${n}`,
 		/** Under the list, when a phrase of the group has no recording. */
 		voice: 'Phrases without a recording are read by your browser’s Ukrainian voice, if it has one.',
+		noVoice: 'Your browser has no Ukrainian voice, so phrases without a recording cannot be played here.',
 		groups: 'All the phrases',
 		/** Read after a group's name that has been practised, where others see a tick. */
 		practised: 'practised',
@@ -1105,11 +1110,13 @@ const en = {
 		words: 'Learn your first words',
 		/** In a round */
 		ask: 'What does this mean?',
+		/** In a later round, where the phrase is said from memory; the rest of that round's words are the dialogues' */
+		show: 'Show the phrase',
 		back: 'Back to the list',
 		score: (right: number, total: number) => `${right} of ${total} right the first time.`,
 		next: (group: string) => `Next: ${group}`,
 		/** Coming back to a group on a later day */
-		again: 'Time to practise these again. See what you remember before you listen.',
+		again: 'Time to practise these again. This time, say each one from memory.',
 		dueMark: 'practise again',
 		returns: (days: number) =>
 			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn and search pages.`,
@@ -1126,14 +1133,16 @@ const en = {
 			shop: 'At the shop',
 			directions: 'Asking the way',
 			meeting: 'Meeting someone',
-			doctor: 'At the doctor’s'
+			doctor: 'At the doctor’s',
+			grandma: 'Calling Grandma'
 		} as Record<DialogueId, string>,
 		scene: {
 			cafe: 'You order a coffee and something to go with it.',
 			shop: 'You buy apples, bread and milk.',
 			directions: 'You ask a passer-by how to get to the station.',
 			meeting: 'You get to know Marta, who is about your age.',
-			doctor: 'You have a sore throat and see a doctor.'
+			doctor: 'You have a sore throat and see a doctor.',
+			grandma: 'You ring your grandmother to ask how she is.'
 		} as Record<DialogueId, string>,
 		/** One thing worth knowing about the dialogue's Ukrainian, under it. */
 		tip: {
@@ -1141,10 +1150,11 @@ const en = {
 			shop: '«Будь ласка» does two jobs here: “please” when you ask for something, and “here you are” when you hand it over.',
 			directions: '«Хвилин десять» is “about ten minutes”. With the number first, «десять хвилин», it is simply “ten minutes”.',
 			meeting: 'Marta says «ти», as people of the same age often do. To an older person, a stranger or an official, say «ви». Put in your own name and country; after «з» the country is in the genitive: Канада, «з Канади».',
-			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.'
+			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.',
+			grandma: 'Speaking to someone usually changes the word: бабуся becomes «бабусю!», мама «мамо!» and тато «тату!». Most people say «ти» to their own grandmother, though some families say «ви». With your partner’s grandmother, start with «ви».'
 		} as Record<DialogueId, string>,
 		/** Who the learner talks with. */
-		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor' } as Record<DialogueId, string>,
+		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma' } as Record<DialogueId, string>,
 		you: 'You',
 		lead: 'Listen to a conversation, then say your own part from memory.',
 		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
@@ -1355,7 +1365,11 @@ const en = {
 			'many-gen': 'five and more, and 11 to 14: the plural in the genitive'
 		} as Record<string, string>,
 		count: (n: number, total: number) => `${n} of ${total}`,
+		/** In place of the count, over the sentences asked for those missed. */
+		onceMore: (n: number, total: number) => `Once more: ${n} of ${total}`,
 		stop: 'Stop',
+		/** Read by a screen reader where the word is left out of the sentence. */
+		gap: 'missing word',
 		ask: { choice: 'Which form fits the gap?', type: 'Type the word in the form that fits the gap' },
 		/** Beside the word to put in, when the gap wants its plural. */
 		plural: 'plural',
@@ -1859,6 +1873,12 @@ const en = {
 		/** Under the player. The first once the visitor has 20 cards, when the underlines begin. */
 		key: 'Underlined words are ones you have not learnt yet. Press any word for its meaning.',
 		keyNew: 'Press any word for its meaning.',
+		/** A switch by the player: the text waits until it has been heard. */
+		listenFirst: 'Listen first',
+		/** Under the player, in place of the two above, while that is on. */
+		keyListen: 'Press Play. The text of each page shows once you have heard it.',
+		showText: 'Show the text',
+		showPage: (n: number) => `Show the text of page ${n}`,
 		addWords: (n: number, title: string) =>
 			n === 1 ? `Add the new word to “${title}”` : `Add the ${n} new words to “${title}”`,
 		added: (n: number, title: string) =>
@@ -1900,6 +1920,26 @@ const en = {
 		/** Which language these messages are, for text written outside them (lesson titles) */
 		lang: 'en' as 'en' | 'uk',
 		homeTitle: 'Nebokrai: Ukrainian–English dictionary with stress and declension',
+		/**
+		 * A page's title in the browser tab and in search results, where its
+		 * heading (pageTitle) leaves out what someone would search for: "Stories"
+		 * is enough on the site, but says nothing in a list of other sites' pages.
+		 */
+		title: {
+			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
+			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
+			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
+			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues',
+			stress: 'Ukrainian word stress practice', points: 'Ukrainian grammar explained',
+			ownText: 'Read your own Ukrainian text', words: 'All Ukrainian words by letter'
+		},
+		/** Ukrainian words beginning with П */
+		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
+		/** Анансі і Мудрість (Anansi and Wisdom): story in Ukrainian with audio. Not "Ukrainian story": many are from Africa. */
+		storyTitle: (title: string, english: string, aloud: boolean) =>
+			`${title} (${english}): story in Ukrainian${aloud ? ' with audio' : ''}`,
+		/** A lesson's name for a search engine; its page's heading says what the lesson lets you say. */
+		pointTitle: (intro: { titleUk: string; searchTitle: string }) => intro.searchTitle,
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
@@ -1923,6 +1963,9 @@ const en = {
 		support: 'Where to donate to Ukraine: United24 and other funds for defence, medicine, aid, children, education, animals, rebuilding, culture and veterans.',
 		commonWords: 'The 1,000 most common Ukrainian words in order of frequency, each with its stress mark, part of speech and meaning in English.',
 		words: 'Browse the whole Ukrainian–English dictionary by letter: every word in alphabetical order, each with its stress, forms and meanings.',
+		/** A later page of the common words: which places it holds, and the words it begins with */
+		commonWordsPage: (range: string, words: string) =>
+			`The most common Ukrainian words, numbers ${range}: ${words} and more, each with its stress mark, part of speech and meaning in English.`,
 		/** Ukrainian words beginning with П, from па to перев */
 		letter: (letter: string, first: string, last: string) =>
 			`Ukrainian words beginning with ${letter}, from ${first} to ${last}, each with its meaning in English, stress and forms.`,
@@ -1931,17 +1974,19 @@ const en = {
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
-		dialogues: 'Five short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone and at the doctor’s. Listen, read, then say your own part.',
+		dialogues: 'Six short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone, at the doctor’s and calling Grandma. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
+		/** A later group of the phrases, with its first few */
+		phraseGroup: (phrases: string) =>
+			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
 		updates: 'What is new on Nebokrai: the features added and the things changed, by date, newest first, each with a link to where it can be seen.',
 		/** What static/og.png shows, for those who cannot see it (scripts/og-image.ts draws it). */
 		picture: 'Nebokrai, a Ukrainian–English dictionary. The entry for небокрай, “horizon”, with its stress marked and an example sentence.',
-		/** книга: meaning in English, stress and declension */
-		wordTitle: (word: string, has: WordFacts) =>
-			`${word}: ${listOf(['meaning in English', has.stress && 'stress', has.table], 'and')}`,
+		/** What a word's title promises after its meaning: stress and declension */
+		wordTitleShows: (has: WordFacts) => listOf([has.stress && 'stress', has.table], 'and'),
 		/** книжечка: declension. A word only VESUM knows, which has no meaning to promise. */
 		vesumTitle: (word: string, table: WordFacts['table']) =>
 			`${word}: ${table ?? 'Ukrainian word'}`,
@@ -2637,6 +2682,8 @@ const uk: Messages = {
 	},
 	word: {
 		back: 'До пошуку',
+		lists: 'Це слово в переліках словника',
+		common: 'Найуживаніші слова',
 		entries: 'Статті на цій сторінці',
 		playRecording: 'Прослухати запис',
 		playVoice: 'Прослухати синтезовану вимову',
@@ -3107,23 +3154,26 @@ const uk: Messages = {
 			thanks: 'Подяка й вибачення',
 			'yes-no': '«Так», «ні» та «як справи?»',
 			meeting: 'Знайомство',
-			'out-and-about': 'У місті та побажання'
+			'out-and-about': 'У місті та побажання',
+			family: 'Для рідних і коханих'
 		},
 		lead: 'Послухайте фразу, трохи зачекайте й повторіть її вголос. Коли будете готові, потренуйтеся.',
 		playAll: 'Прослухати всі',
 		stopAll: 'Зупинити',
 		practise: (n) => `Тренувати ${counted(n, 'фразу', 'фрази', 'фраз')}`,
 		voice: 'Фрази без запису читає український голос вашого браузера, якщо він є.',
+		noVoice: 'У вашому браузері немає українського голосу, тому фрази без запису прослухати тут не можна.',
 		groups: 'Усі фрази',
 		practised: 'потреновано',
 		onward: 'Готові йти далі?',
 		letters: 'Вивчити літери',
 		words: 'Вивчити перші слова',
 		ask: 'Що це означає?',
+		show: 'Показати фразу',
 		back: 'Назад до списку',
 		score: (right, total) => `З першого разу правильно: ${right} з ${total}.`,
 		next: (group) => `Далі: ${group}`,
-		again: 'Час потренувати ці фрази ще раз. Перш ніж слухати, перевірте, що ви пам’ятаєте.',
+		again: 'Час потренувати ці фрази ще раз. Цього разу скажіть кожну з пам’яті.',
 		dueMark: 'потренувати ще раз',
 		returns: (days) =>
 			`Потренуйте ці фрази знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання та на сторінці пошуку.`,
@@ -3138,23 +3188,26 @@ const uk: Messages = {
 			shop: 'У магазині',
 			directions: 'Як пройти?',
 			meeting: 'Знайомство',
-			doctor: 'У лікаря'
+			doctor: 'У лікаря',
+			grandma: 'Дзвінок до бабусі'
 		},
 		scene: {
 			cafe: 'Ви замовляєте каву й щось до неї.',
 			shop: 'Ви купуєте яблука, хліб і молоко.',
 			directions: 'Ви питаєте в перехожого, як дійти до вокзалу.',
 			meeting: 'Ви знайомитеся з Мартою. Вона приблизно вашого віку.',
-			doctor: 'У вас болить горло, і ви прийшли до лікаря.'
+			doctor: 'У вас болить горло, і ви прийшли до лікаря.',
+			grandma: 'Ви телефонуєте бабусі, щоб дізнатися, як вона.'
 		},
 		tip: {
 			cafe: '«Мені каву» — звичний спосіб щось замовити. Те, що ви просите, стоїть у знахідному відмінку: не «кава», а «каву».',
 			shop: '«Будь ласка» тут має два значення: так кажуть, коли просять і коли щось подають.',
 			directions: '«Хвилин десять» означає «приблизно десять хвилин». Якщо число стоїть першим, «десять хвилин», то це просто десять хвилин.',
 			meeting: 'Марта каже «ти», як часто роблять ровесники. До старших, незнайомих і в офіційних розмовах звертайтеся на «ви». Підставте своє ім’я та країну; після «з» вона стоїть у родовому відмінку: Канада, «з Канади».',
-			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.'
+			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.',
+			grandma: 'Коли ми до когось звертаємося, слово стоїть у кличному відмінку: бабуся — «бабусю!», мама — «мамо!», тато — «тату!». До своєї бабусі здебільшого звертаються на «ти», хоча в деяких родинах — на «ви». З бабусею коханої людини починайте з «ви».'
 		},
-		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар' },
+		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар', grandma: 'Бабуся' },
 		you: 'Ви',
 		lead: 'Послухайте розмову, а тоді скажіть свої репліки з пам’яті.',
 		unchecked: 'Ці діалоги написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.',
@@ -3334,7 +3387,9 @@ const uk: Messages = {
 			'many-gen': 'п’ять і більше, а також 11–14: множина в родовому відмінку'
 		},
 		count: (n, total) => `${n} з ${total}`,
+		onceMore: (n, total) => `Ще раз: ${n} з ${total}`,
 		stop: 'Зупинити',
+		gap: 'пропущене слово',
 		ask: { choice: 'Яка форма пасує до пропуску?', type: 'Наберіть слово у формі, що пасує до пропуску' },
 		plural: 'множина',
 		hint: 'Показати відмінок',
@@ -3756,6 +3811,10 @@ const uk: Messages = {
 		speed: 'Швидкість читання',
 		key: 'Підкреслені слова ви ще не вивчили. Натисніть на будь-яке слово, щоб побачити його значення.',
 		keyNew: 'Натисніть на будь-яке слово, щоб побачити його значення.',
+		listenFirst: 'Спершу послухати',
+		keyListen: 'Натисніть «Слухати»: текст кожної сторінки з’явиться, щойно ви її прослухаєте.',
+		showText: 'Показати текст',
+		showPage: (n) => `Показати текст сторінки ${n}`,
 		addWords: (n, title) =>
 			n === 1 ? `Додати нове слово до списку «${title}»` : `Додати ${counted(n, 'нове слово', 'нові слова', 'нових слів')} до списку «${title}»`,
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
@@ -3785,6 +3844,17 @@ const uk: Messages = {
 		site: 'Небокрай',
 		lang: 'uk',
 		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
+		title: {
+			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
+			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
+			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
+			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень',
+			stress: 'Вправи на наголос в українських словах', points: 'Пояснення української граматики',
+			ownText: 'Читайте свій український текст', words: 'Усі українські слова за літерами'
+		},
+		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
+		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
+		pointTitle: (intro) => `${intro.titleUk} · Українська граматика`,
 		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
@@ -3806,6 +3876,8 @@ const uk: Messages = {
 		support: 'Куди зробити внесок для України: United24 та інші фонди для оборони, медицини, допомоги, дітей, освіти, тварин, відбудови, культури й ветеранів.',
 		commonWords: '1000 найуживаніших українських слів за частотою, кожне з наголосом, частиною мови та значенням англійською.',
 		words: 'Увесь українсько-англійський словник за літерами: кожне слово за абеткою, з наголосом, формами та значеннями.',
+		commonWordsPage: (range, words) =>
+			`Найуживаніші українські слова, місця ${range}: ${words} та інші, кожне з наголосом, частиною мови та значенням англійською.`,
 		letter: (letter, first, last) =>
 			`Українські слова на літеру ${letter}, від «${first}» до «${last}», кожне зі значенням англійською, наголосом і формами.`,
 		other: 'Статті словника, що не починаються з української літери: знаки та слова, записані іншими абетками.',
@@ -3813,18 +3885,18 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
-		dialogues: 'П’ять коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство та в лікаря. Слухайте, читайте й кажіть свої репліки.',
+		dialogues: 'Шість коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство, у лікаря та дзвінок до бабусі. Слухайте, читайте й кажіть свої репліки.',
+		phraseGroup: (phrases) =>
+			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
 		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
 		picture: 'Небокрай, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
-		wordTitle: (word, has) =>
-			`${word}: ${listOf([
-				'значення англійською', has.stress && 'наголос',
-				has.table && (has.table === 'conjugation' ? 'дієвідмінювання' : 'відмінювання')
-			], 'і')}`,
+		wordTitleShows: (has) => listOf([
+			has.stress && 'наголос', has.table && (has.table === 'conjugation' ? 'дієвідмінювання' : 'відмінювання')
+		], 'і'),
 		vesumTitle: (word, table) =>
 			`${word}: ${table === 'conjugation' ? 'дієвідмінювання' : table ? 'відмінювання' : 'українське слово'}`,
 		vesumDescription: (word, pos, table) =>

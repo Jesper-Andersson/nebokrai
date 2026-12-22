@@ -93,6 +93,8 @@
 	}
 
 	.credit {
+		display: inline-block;
+		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
 		text-decoration: underline;

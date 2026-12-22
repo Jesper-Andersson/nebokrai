@@ -393,7 +393,7 @@
 
 		<h2>Found a mistake?</h2>
 		<p>
-			Most mistakes come from the sources. You can <a href="/report">report an issue</a>, and many
+			Most mistakes come from the sources. You can <a href="/report">report a problem</a>, and many
 			mistakes can be fixed directly on Wiktionary or Tatoeba, which improves them for everyone.
 		</p>
 	{/if}

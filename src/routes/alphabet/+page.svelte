@@ -19,6 +19,7 @@
 	import AlphabetDrill from '#lib/AlphabetDrill.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import KeptNote from '#lib/KeptNote.svelte';
 	import LetterChart from '#lib/LetterChart.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
@@ -415,11 +416,11 @@
 			<a href={RECORDINGS_CREDIT.category}>{RECORDINGS_CREDIT.author}</a>,
 			<a href={RECORDINGS_CREDIT.licenceUrl}>{RECORDINGS_CREDIT.licence}</a>, {m.alphabet.commons}.
 			{m.alphabet.recordingsCut}
-			{m.alphabet.kept}
 			{#if Object.keys(alphabet.progress).length}
 				<button type="button" class="link" onclick={forget}>{m.alphabet.forget}</button>
 			{/if}
 		</p>
+		<KeptNote />
 	{:else if stage === 'drill' && prompt}
 		{#key shown}
 			<AlphabetDrill

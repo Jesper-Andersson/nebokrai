@@ -10,7 +10,7 @@ that sends email. `wrangler.jsonc` describes all of it.
 | `DB` | `nebokrai-dict-<date>` | the dictionary (`nebokrai.db`) |
 | `VESUM` | `nebokrai-vesum-<date>` | VESUM forms (`vesum.db`), apart for its licence |
 | `USERS` | `nebokrai-users` | accounts, sessions, saved words |
-| `REPORTS` | `nebokrai-reports` | "Report an issue" reports |
+| `REPORTS` | `nebokrai-reports` | "Report a problem" reports |
 
 **Merging into `main` deploys.** Once CI's checks pass on `main`, its
 `deploy` job builds the site, publishes it with `wrangler deploy` and checks

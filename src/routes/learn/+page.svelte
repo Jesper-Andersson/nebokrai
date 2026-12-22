@@ -32,7 +32,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
-	import LoginButton from '#lib/LoginButton.svelte';
+	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
 	import { metAmong, stateOf as letterState } from '#lib/alphabet/drill.ts';
@@ -230,22 +230,6 @@
 
 <PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
-<!-- Where the reviews are kept, and the Log in button that keeps them in an
-     account (user, 2026-11-16). Where accounts are not set up there is no
-     button, and the note does not ask the visitor to log in. -->
-{#snippet keptHere()}
-	{#if !saved.signedIn}
-		<div class="kept">
-			{#if data.providers?.length}
-				<p>{warn ? m.account.forget.text : m.account.keptReviews}</p>
-				<LoginButton />
-			{:else}
-				<p>{m.review.kept}</p>
-			{/if}
-		</div>
-	{/if}
-{/snippet}
-
 <!-- First phrases or dialogues practised on an earlier day, to be practised again today -->
 {#snippet again(href: string, mark: 'speaker' | 'message', title: string, which: string[])}
 	<a class="choice again" {href}>
@@ -298,7 +282,7 @@
 				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list', () => follow(true))}
 			</ul>
 			<FeatureList {known} />
-			{@render keptHere()}
+			<div class="kept"><KeptNote newcomer {warn} /></div>
 		</div>
 	{:else if calm}
 		<div class="main calm">
@@ -320,7 +304,7 @@
 				<button type="button" class="quiet" onclick={() => showEverything(true)}>{m.learn.today.everything}</button>
 				<button type="button" class="quiet" onclick={() => alphabet.skip()}>{m.learn.start.reads.name}</button>
 			</p>
-			{@render keptHere()}
+			<div class="kept"><KeptNote {warn} /></div>
 		</div>
 	{:else}
 		<!-- No heading on show: the lit tab says where this is. Kept for those
@@ -329,7 +313,7 @@
 		<aside class="rail">
 			<!-- Where all this is kept, for someone who has no account to keep it
 			     in: first in the rail, and first on a phone (user, 2026-11-16) -->
-			{@render keptHere()}
+			<div class="kept"><KeptNote {warn} /></div>
 			<div class="goal-slot"><GoalCard {now} {ready} /></div>
 			<div class="activity-slot"><ActivityCard {now} {ready} /></div>
 		</aside>
@@ -403,29 +387,6 @@
 		}
 	}
 
-	/* The note with a small Log in button beside it, on one line where there
-	   is room (user, 2026-11-16); in the narrow rail the button wraps under */
-	.kept {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 0.9rem;
-		padding-inline: 0.25rem;
-	}
-
-	.kept :global(.ui-btn) {
-		padding-block: 0.3rem;
-		font-size: var(--text-sm);
-	}
-
-	.kept p {
-		flex: 1 1 14rem;
-		margin: 0;
-		color: var(--on-page);
-		font-size: var(--text-sm);
-		line-height: 1.45;
-	}
-
 	/* Today's list: the whole page, and past the letters, for those who want either */
 	.ways {
 		display: flex;
@@ -461,6 +422,11 @@
 
 	.start {
 		gap: 1.5rem;
+	}
+
+	/* Logged in, there is no note, and its place takes no room */
+	.kept:empty {
+		display: none;
 	}
 
 	/* The newcomer's note goes to the foot, under a rule */

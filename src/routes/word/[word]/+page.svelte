@@ -487,7 +487,7 @@
 			<footer>
 				<span>
 					{#if entry.source === 'nebokrai'}
-						{m.word.from} <a href="/sources">{m.word.ownEntry}</a>
+						<a href="/sources">{m.word.ownEntry}</a>
 					{:else if entry.source === FROM_TRANSLATIONS}
 						{m.word.from} <a href={wiktionaryMentions(entry.word)}>{m.word.wiktionaryTables}</a>
 					{:else if entry.source === FROM_UK_WIKTIONARY}

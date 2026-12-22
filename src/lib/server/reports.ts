@@ -1,4 +1,4 @@
-// Where "Report an issue" reports are kept: a private database of their own,
+// Where "Report a problem" reports are kept: a private database of their own,
 // never nebokrai.db. The dictionary database is rebuilt from open data and
 // published under CC BY-SA; reports hold personal data (an optional email) and
 // must survive rebuilds.

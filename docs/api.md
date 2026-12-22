@@ -762,7 +762,7 @@ Response `200`: `{ "ok": true, "comment": { "id": 8, "name": null, "body": "…"
 ### `POST /api/comments/<id>/report`
 
 Reports comment `<id>`. No body. The comment stays up and its count goes up;
-the first report also reaches the keeper as a "Report an issue" report.
+the first report also reaches the keeper as a "Report a problem" report.
 Response `200`: `{ "ok": true }`. A comment that does not exist or is hidden
 gets `404 not_found`; more than 20 reports in ten minutes from one address get
 `429 too_many`. The page remembers in the browser which comments it reported,

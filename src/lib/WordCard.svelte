@@ -10,6 +10,7 @@
      says so in a badge beside the headword, and its headword and meanings
      are set in the muted grey: свейський under шведський for "swedish". -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { groupMatched } from '#lib/forms.ts';
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
@@ -107,7 +108,7 @@
 		{#if also.length}
 			<span class="form">
 				{m.card.alsoUse}
-				{#each also as u, i (u.word)}{#if i}{', '}{/if}{#if u.has_entry}<a class="also" lang="uk" href={wordPath(u.word.replace(/\u0301/g, ''))}><Stressed text={u.word} /></a>{:else}<span lang="uk"><Stressed text={u.word} /></span>{/if}{/each}
+				{#each also as u, i (u.word)}{#if i}{', '}{/if}{#if u.has_entry}<a class="also" lang="uk" href={linkTo(wordPath(u.word.replace(/\u0301/g, '')))}><Stressed text={u.word} /></a>{:else}<span lang="uk"><Stressed text={u.word} /></span>{/if}{/each}
 			</span>
 		{/if}
 	{:else}
@@ -161,7 +162,7 @@
 				{/each}
 			</ol>
 			{#if more > 0}
-				<a class="more" href={wordPath(entry.word)}>{m.card.moreMeanings(more)}</a>
+				<a class="more" href={linkTo(wordPath(entry.word))}>{m.card.moreMeanings(more)}</a>
 			{/if}
 		{/if}
 	</div>
@@ -174,7 +175,7 @@
 
 			<div class="actions">
 				<SaveButton word={entry.word} headword={entry.headword} size={20} />
-				<a class="ui-icon-btn" href={wordPath(entry.word)} aria-label={m.card.details} title={m.card.details}>
+				<a class="ui-icon-btn" href={linkTo(wordPath(entry.word))} aria-label={m.card.details} title={m.card.details}>
 					<Icon name="chevron-right" size={20} />
 				</a>
 			</div>

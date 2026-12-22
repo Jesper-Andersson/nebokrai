@@ -3,6 +3,7 @@
 
        In Russian, город means “city”. In Ukrainian that is мі́сто. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Stressed from '#lib/Stressed.svelte';
 	import type { AlikeNote } from '#lib/alike/notes.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -18,7 +19,7 @@
 
 <span class="alike">{m.alike.inLang[note.lang]} <b lang={note.lang}>{note.word}</b>
 	{note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">“{note.means}”</span>.
-	{m.alike.say} <a lang="uk" href={wordPath(unstressed(note.say))}><Stressed text={note.say} /></a>.</span>
+	{m.alike.say} <a lang="uk" href={linkTo(wordPath(unstressed(note.say)))}><Stressed text={note.say} /></a>.</span>
 
 <style>
 	b,

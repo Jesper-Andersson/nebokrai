@@ -3,6 +3,7 @@
      has a Turnstile secret, the form carries Cloudflare's bot check and
      sends its token along (src/lib/Turnstile.svelte). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -127,11 +128,11 @@
 			<!-- The way back to what the report was about, so the page is not an end -->
 			<p class="onward">
 				{#if data.entry}
-					<a class="ui-btn ui-btn-primary" href={wordPath(data.entry.word)}>{m.report.toWord}</a>
+					<a class="ui-btn ui-btn-primary" href={linkTo(wordPath(data.entry.word))}>{m.report.toWord}</a>
 				{:else if data.query}
-					<a class="ui-btn ui-btn-primary" href="/?q={encodeURIComponent(data.query)}">{m.word.back}</a>
+					<a class="ui-btn ui-btn-primary" href={linkTo(`/?q=${encodeURIComponent(data.query)}`)}>{m.word.back}</a>
 				{:else}
-					<a class="ui-btn ui-btn-primary" href="/">{m.nav.dictionary}</a>
+					<a class="ui-btn ui-btn-primary" href={linkTo('/')}>{m.nav.dictionary}</a>
 				{/if}
 				<button type="button" class="ui-btn" onclick={reset}>{m.report.another}</button>
 			</p>

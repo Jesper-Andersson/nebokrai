@@ -1,8 +1,10 @@
 // The visitor's settings. They live in cookies so the server can render the
-// page in the right theme and language (hooks.server.ts).
+// page in the right theme (hooks.server.ts). The language is in the page's
+// address; its cookie remembers the choice for the next visit (address.ts).
 import { getContext, setContext } from 'svelte';
+import type { Lang } from './address.ts';
 
-export type Lang = 'en' | 'uk';
+export type { Lang };
 export type Theme = 'system' | 'light' | 'sepia' | 'dark';
 /** On-screen keyboard layout: standard ЙЦУКЕН, or phonetic (xkb "homophonic"). */
 export type KeyboardLayout = 'standard' | 'phonetic';
@@ -22,7 +24,8 @@ export const FONTS: FontChoice[] = ['serif', 'sans'];
 export type OnOff = 'off' | 'on';
 
 export interface Settings {
-	lang: Lang;
+	/** Read from the page's address and never set: readIn in link.ts goes to the other language's. */
+	readonly lang: Lang;
 	theme: Theme;
 	layout: KeyboardLayout;
 	background: Background;
@@ -65,12 +68,12 @@ export interface Settings {
 	revealed: OnOff;
 }
 
-export function readSettings(cookie: (name: string) => string | undefined): Settings {
+/** `lang` is the page's, which its address says (address.ts), not the cookie. */
+export function readSettings(cookie: (name: string) => string | undefined, lang: Lang): Settings {
 	const theme = cookie('theme');
 	const background = cookie('bg');
 	const seen = cookie('seen') ?? '';
 	const closed = cookie('closed') ?? '';
-	const lang: Lang = cookie('lang') === 'uk' ? 'uk' : 'en';
 	const blur = cookie('blur');
 	return {
 		lang,
@@ -111,7 +114,6 @@ export function applySetting<K extends keyof Settings>(name: K, value: Settings[
 		}
 	} else if (name === 'lang') {
 		document.cookie = `lang=${value}; path=/; max-age=${YEAR}; samesite=lax`;
-		root.setAttribute('lang', value);
 	} else if (name === 'background') {
 		// <html data-bg="field"> puts the photo behind the page (app.css).
 		if (value === 'plain') {

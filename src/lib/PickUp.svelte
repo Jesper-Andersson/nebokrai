@@ -39,6 +39,7 @@
      saved.svelte.ts), so they arrive when the page has loaded. Ruled lines on
      the page, with no frame: the word of the day above is the page's one card. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
@@ -150,7 +151,7 @@
 		await review.load();
 		const decks = withStartDeck(review.settings, review.start);
 		if (decks) review.change(decks);
-		await goto('/review?start');
+		await goto(linkTo('/review?start'));
 	}
 
 	/** As /learn's readsCyrillic: the letters are known, so straight to the words. */
@@ -168,7 +169,7 @@
      the far end of a wide line. -->
 {#snippet line(href: string, name: string, waits: string, go: string, onclick?: (event: MouseEvent) => void)}
 	<li>
-		<a {href} {onclick}>
+		<a href={linkTo(href)} {onclick}>
 			<b>{name}</b>
 			<span class="waits">{waits}</span>
 			<span class="go">{go} <Icon name="arrow-right" size={16} /></span>

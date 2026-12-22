@@ -7,6 +7,7 @@
      research behind the goal found that a broken streak lowers later
      practice, and that one missed day barely slows a habit. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { keyOfDay, weekProgress, weekStart } from '#lib/review/days.ts';
@@ -83,11 +84,11 @@
 
 	<p class="month">
 		{#if !ready}–{:else if progress.month}<b>{m.review.heatmap.days(progress.month)}</b> {m.review.goal.thisMonth}{:else}{m.review.goal.noneThisMonth}{/if}
-		{#if !goal}<br /><a href="/review#weekly-goal">{m.review.goal.set} →</a>{/if}
+		{#if !goal}<br /><a href={linkTo('/review#weekly-goal')}>{m.review.goal.set} →</a>{/if}
 	</p>
 
 	<!-- To where the goal and the plan are set, on /review -->
-	<a class="ui-icon-btn cog" href="/review#weekly-goal" aria-label={m.review.goal.settings} title={m.review.goal.settings}>
+	<a class="ui-icon-btn cog" href={linkTo('/review#weekly-goal')} aria-label={m.review.goal.settings} title={m.review.goal.settings}>
 		<Icon name="cog" size={16} />
 	</a>
 </section>

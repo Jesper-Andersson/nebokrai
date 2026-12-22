@@ -8,6 +8,7 @@
      yet known (openLesson in lessons.ts); a lesson not begun opens its page
      first (lessonHref in intros.ts). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -57,8 +58,8 @@
 	<div class="head">
 		<h2 id="learn-points">{m.learn.points.title}</h2>
 		<span class="links">
-			<a href="/practice">{m.learn.points.allLessons(LESSONS.length)}</a>
-			<a href={POINTS_PATH}>{m.learn.points.allPoints(INTROS.length)}</a>
+			<a href={linkTo('/practice')}>{m.learn.points.allLessons(LESSONS.length)}</a>
+			<a href={linkTo(POINTS_PATH)}>{m.learn.points.allPoints(INTROS.length)}</a>
 		</span>
 	</div>
 
@@ -75,7 +76,7 @@
 						{#if due.length > SHOWN_RULES}· +{due.length - SHOWN_RULES}{/if}
 					</p>
 				</div>
-				<a class="ui-btn ui-btn-primary" href="/practice?start" aria-label="{m.learn.action.rulesGo}: {m.learn.action.rulesDue(due.length)}">
+				<a class="ui-btn ui-btn-primary" href={linkTo('/practice?start')} aria-label="{m.learn.action.rulesGo}: {m.learn.action.rulesDue(due.length)}">
 					{m.learn.action.rulesGo} <Icon name="arrow-right" size={16} />
 				</a>
 			</div>
@@ -84,7 +85,7 @@
 			<span class="mark" aria-hidden="true"><Icon name="book" size={24} /></span>
 			<div class="next-text">
 				<p class="label">{m.learn.points.next}</p>
-				<h3><a href={introPath(next.id)}>{lessonName(next.id, settings.lang)}</a></h3>
+				<h3><a href={linkTo(introPath(next.id))}>{lessonName(next.id, settings.lang)}</a></h3>
 				<p class="muted">
 					{ready ? m.learn.rulesKnown(next.known, next.points.length) : ''}
 					{#if ready && next.placed}· {m.path.knownFromTest}{/if}
@@ -92,7 +93,7 @@
 				</p>
 			</div>
 			<!-- A lesson not begun opens its page first (intros.ts, lessonHref) -->
-			<a class={['ui-btn', { 'ui-btn-primary': !due.length }]} href={ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`}>
+			<a class={['ui-btn', { 'ui-btn-primary': !due.length }]} href={linkTo(ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`)}>
 				{m.learn.practise} <Icon name="arrow-right" size={16} />
 			</a>
 		</div>

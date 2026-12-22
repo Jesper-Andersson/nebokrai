@@ -9,6 +9,7 @@
      offer, one rule or one lesson's (`only`), or the rules held least well
      (`weak`). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -306,7 +307,7 @@
 			{#if toRead.length}
 				<p class="read">
 					{m.intro.readMissed}
-					{#each toRead as id, i (id)}{#if i}{' · '}{/if}<a href={introPath(id)}>{lessonName(id, settings.lang)}</a>{/each}
+					{#each toRead as id, i (id)}{#if i}{' · '}{/if}<a href={linkTo(introPath(id))}>{lessonName(id, settings.lang)}</a>{/each}
 				</p>
 			{/if}
 		{:else}

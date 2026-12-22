@@ -2,6 +2,7 @@
      in the visitor's own calendar (review/reminder.ts). Nothing chosen here is
      kept: once the event is made, the calendar has it. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { daysForGoal, complete, googleLink, reminderFile, WEEK, type Reminder } from '#lib/review/reminder.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { weekday } from '#lib/learn/days.ts';
@@ -25,7 +26,7 @@
 			? weekday(locale, 4 + ((day + 6) % 7), 'short')
 			: new Date(Date.UTC(1970, 0, 5 + ((day + 6) % 7))).toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' });
 
-	const reminder = (): Reminder => ({ time, days, plan, title: m.event, url: `${location.origin}/review` });
+	const reminder = (): Reminder => ({ time, days, plan, title: m.event, url: location.origin + linkTo('/review') });
 
 	function save() {
 		const url = URL.createObjectURL(

@@ -1,5 +1,6 @@
 <!-- The funds, and the rule for adding one, are in src/lib/charities.ts. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { AREAS, CHECKED } from '#lib/charities.ts';
 	import Headword from '#lib/Headword.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -70,7 +71,7 @@
 		</p>
 		<p>
 			Якщо посилання не працює або тут бракує організації,
-			<a href="/report?kind=site">напишіть нам</a>.
+			<a href={linkTo('/report?kind=site')}>напишіть нам</a>.
 		</p>
 	{:else}
 		<h2>About this list</h2>
@@ -84,7 +85,7 @@
 		</p>
 		<p>
 			If a link is broken or an organisation is missing,
-			<a href="/report?kind=site">tell us</a>.
+			<a href={linkTo('/report?kind=site')}>tell us</a>.
 		</p>
 	{/if}
 </TextPage>

@@ -12,6 +12,7 @@
 // this is a brake, not a wall.
 //
 // Nothing here imports from SvelteKit, so `npm test` can run it.
+import { barePath } from '../address.ts';
 import { rateKey } from './request.ts';
 
 /**
@@ -22,12 +23,14 @@ import { rateKey } from './request.ts';
  * less often but read more (a text of your own at /read/your-text asks for a few
  * lists of up to 500 words): the flashcards of 500 words read 25,000 rows
  * (measured 2026-12-21), and nothing keeps their answers.
- * /word/kalyna/__data.json is the same page fetched by the app, and counts.
+ * /word/kalyna/__data.json is the same page fetched by the app, and counts,
+ * and so does /uk/word/kalyna, the page in Ukrainian.
  */
 const COUNTED = /^\/(word|api\/(word|search|gloss|practice|placement|words\/(match|cards|summary|lemmas)))(\/|$)/;
 
 export function isCounted(url: URL): boolean {
-	return COUNTED.test(url.pathname) || (url.pathname === '/' && url.searchParams.has('q'));
+	const path = barePath(url.pathname);
+	return COUNTED.test(path) || (path === '/' && url.searchParams.has('q'));
 }
 
 /**

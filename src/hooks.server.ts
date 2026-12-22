@@ -1,6 +1,6 @@
-// Reads the visitor's settings (theme, interface language, background) from
-// cookies and writes them into the page before it is sent, so the first paint
-// is already in the right theme and language. The settings menu sets the cookies.
+// Reads the visitor's settings (theme, background) from cookies, and the
+// language from the address (src/lib/address.ts), and writes them into the page
+// before it is sent, so the first paint is already in the right theme and language. The settings menu sets the cookies.
 //
 // Also finds out who is signed in, from the session cookie. A visitor without
 // that cookie costs no database query.
@@ -14,6 +14,7 @@
 import { env } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { barePath, isPagePath, langOf, leavesUkrainian, localPath, requestLang } from '#lib/address.ts';
 import { isCounted, limitKey, tooMany } from '#lib/server/crawler.ts';
 import { clearSessionCookie, setSessionCookie } from '#lib/server/oauth.ts';
 import { mayWrite } from '#lib/server/request.ts';
@@ -48,7 +49,7 @@ const HEADERS: Record<string, string> = {
 const NOT_FOR_SEARCH = /^\/(api|saved|review|import|report|login|auth|logout|dev|stats|suggestions)(\/|$)/;
 // Nor is a search made from the address (/?q=kava): the page to find is the
 // search page itself, and the words have pages of their own.
-const isSearch = (url: URL) => url.pathname === '/' && url.searchParams.has('q');
+const isSearch = (url: URL) => barePath(url.pathname) === '/' && url.searchParams.has('q');
 
 // How long a page waits to learn who is signed in. A lookup takes a few
 // milliseconds; this is for the day it takes for ever.
@@ -57,7 +58,7 @@ const SESSION_WAIT_MS = 3000;
 export const handle: Handle = async ({ event, resolve }) => {
 	const response = await answer({ event, resolve });
 	for (const [name, value] of Object.entries(HEADERS)) response.headers.set(name, value);
-	if (NOT_FOR_SEARCH.test(event.url.pathname) || isSearch(event.url)) {
+	if (NOT_FOR_SEARCH.test(barePath(event.url.pathname)) || isSearch(event.url)) {
 		response.headers.set('x-robots-tag', 'noindex');
 	}
 	if (event.url.protocol === 'https:') {
@@ -119,7 +120,26 @@ const answer: Handle = async ({ event, resolve }) => {
 		return Response.json({ error: 'cross_site' }, { status: 403 });
 	}
 
-	const settings = readSettings((name) => event.cookies.get(name));
+	const chosen = event.cookies.get('lang');
+	const { pathname, search } = event.url;
+	// Whoever chose Ukrainian reads it at a bare address too, an old bookmark or a
+	// link from elsewhere: they go on to the Ukrainian one. Only a page opened in
+	// full by a browser. Nobody is sent anywhere for what their browser or country
+	// suggests, which Google advises against, and nobody is sent from /uk to
+	// English: a crawler or a first visitor stays at the address they asked for.
+	if (
+		chosen === 'uk' && event.request.method === 'GET' && !event.isDataRequest && !event.isSubRequest &&
+		isPagePath(pathname) && langOf(pathname) === 'en' && event.request.headers.get('accept')?.includes('text/html') &&
+		!leavesUkrainian(event.url, event.request.headers.get('referer'))
+	) {
+		return new Response(null, {
+			status: 302,
+			headers: { location: localPath(pathname + search, 'uk'), 'cache-control': 'private, no-store', vary: 'cookie, referer' }
+		});
+	}
+
+	const lang = requestLang(event.url, event.request.headers.get('referer'), chosen);
+	const settings = readSettings((name) => event.cookies.get(name), lang);
 	event.locals.settings = settings;
 
 	event.locals.user = null;

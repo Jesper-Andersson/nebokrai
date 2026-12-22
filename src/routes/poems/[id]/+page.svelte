@@ -19,6 +19,7 @@
      Nobody reads the poems aloud, and the page says so by having no button: a
      browser's voice puts its own stress on a word, which breaks a verse. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
@@ -55,7 +56,7 @@
 <PageMeta title="{m.meta.poemTitle(title, author[settings.lang])} · {m.meta.site}" description={m.meta.poem(title, author[settings.lang], poem.titleEn)} />
 
 <article class="ui-page page">
-	<p class="back"><a href="/poems"><Icon name="arrow-left" size={14} /> {m.pageTitle.poems}</a></p>
+	<p class="back"><a href={linkTo('/poems')}><Icon name="arrow-left" size={14} /> {m.pageTitle.poems}</a></p>
 
 	<header>
 		<h1 class="ui-title" lang="uk"><Stressed text={poem.title} /></h1>
@@ -101,7 +102,7 @@
 
 	{#if following}
 		<p class="next">
-			<a class="ui-btn" href={poemPath(following)}>
+			<a class="ui-btn" href={linkTo(poemPath(following))}>
 				<span>{m.poems.next} <span lang="uk">{POEMS[following].title.replaceAll('\u0301', '')}</span></span>
 				<Icon name="arrow-right" size={16} />
 			</a>
@@ -115,7 +116,7 @@
 			{m.poems.publicDomain(author.died)}
 		</p>
 		<p>{m.poems.changes}</p>
-		<p>{m.poems.unchecked} <a href="/report">{m.dialogues.report}</a></p>
+		<p>{m.poems.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 	</footer>
 </article>
 

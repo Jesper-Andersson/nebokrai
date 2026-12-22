@@ -3,6 +3,7 @@
      and says so, because a desktop share sheet offers little that pasting
      does not. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { mergeProps } from 'bits-ui';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -22,7 +23,7 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	async function share() {
-		const url = location.origin + path;
+		const url = location.origin + linkTo(path);
 		if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
 			// Closing the sheet without choosing rejects the promise: not an error
 			await navigator.share({ title: `${headword} · ${m.meta.site}`, url }).catch(() => {});

@@ -1939,8 +1939,8 @@ const en = {
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
-	 * a description of about 150 characters (PageMeta.svelte, seo.ts). Search
-	 * engines send no cookies, so they read the English ones.
+	 * a description of about 150 characters (PageMeta.svelte, seo.ts). A search
+	 * engine finds each language at its own address (address.ts).
 	 */
 	/** /read/your-text: a text the learner pastes (src/lib/own-text.ts). The rest of its words are those of `read`. */
 	ownText: {

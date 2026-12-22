@@ -2,6 +2,7 @@
      its page (routes/grammar/cases/[case]). In the order of a declension
      table, as every word's page has them. `current` marks the page being read. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { CASES, HINTS, casePath, type CaseId } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -15,7 +16,7 @@
 <ul>
 	{#each CASES as id (id)}
 		<li>
-			<a href={casePath(id)} class={{ here: id === current }} aria-current={id === current ? 'page' : undefined}>
+			<a href={linkTo(casePath(id))} class={{ here: id === current }} aria-current={id === current ? 'page' : undefined}>
 				<span class="name">{m.grammar.terms[id].name}</span>
 				{#if HINTS[id]}<span class="question" lang="uk">{HINTS[id]}</span>{/if}
 			</a>

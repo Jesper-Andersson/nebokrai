@@ -4,6 +4,7 @@
      in the gloss card all lead here. It exists only once a store has the
      extension: see src/lib/extension.ts. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import TextPage from '#lib/TextPage.svelte';
 	import { offered } from '#lib/extension.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -84,7 +85,7 @@
 		<h2>Зберігайте, читаючи</h2>
 		<p>
 			Якщо ви ввійшли на цьому сайті, закладка на картці збереже слово до ваших списків: для
-			<a href="/review">карток</a> чи експорту в Anki.
+			<a href={linkTo('/review')}>карток</a> чи експорту в Anki.
 		</p>
 
 		<h2>Налаштуйте під себе</h2>
@@ -96,7 +97,7 @@
 		<h2>Що надсилається</h2>
 		<p>
 			Лише слово, про яке ви питаєте, і по одному слову з кожного боку від нього, і лише тоді, коли ви
-			питаєте. Докладніше на сторінці <a href="/privacy">Приватність</a>.
+			питаєте. Докладніше на сторінці <a href={linkTo('/privacy')}>Приватність</a>.
 		</p>
 	{:else}
 		<h2>What the card tells you</h2>
@@ -109,7 +110,7 @@
 		<h2>Save as you read</h2>
 		<p>
 			Logged in here, a bookmark on the card saves the word to your lists, ready for
-			<a href="/review">flashcards</a> or an Anki export.
+			<a href={linkTo('/review')}>flashcards</a> or an Anki export.
 		</p>
 
 		<h2>Make it yours</h2>
@@ -120,7 +121,7 @@
 		<h2>What it sends</h2>
 		<p>
 			Only the word you ask about and the word on each side of it, and only when you ask.
-			<a href="/privacy">Privacy</a> has the details.
+			<a href={linkTo('/privacy')}>Privacy</a> has the details.
 		</p>
 	{/if}
 </TextPage>

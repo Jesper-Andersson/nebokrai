@@ -6,6 +6,7 @@
      What was missed is not kept: the bookmark beside a word puts it among the
      flashcards, which bring it back. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick } from 'svelte';
 	import { RadioGroup } from 'bits-ui';
 	import AlikeRound from '#lib/AlikeRound.svelte';
@@ -88,7 +89,7 @@
 				<span lang="en">{foreign.means}</span>
 				<Icon name="arrow-right" size={14} />
 				<span class="ui-sr-only">{m.alike.say}</span>
-				<a lang="uk" href={wordPath(unstressed(foreign.say))}>{foreign.say}</a>
+				<a lang="uk" href={linkTo(wordPath(unstressed(foreign.say)))}>{foreign.say}</a>
 			</p>
 		</div>
 		<SaveButton word={unstressed(each.word)} headword={each.word} size={20} />

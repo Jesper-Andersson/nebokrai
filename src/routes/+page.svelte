@@ -3,6 +3,7 @@
      day stands where the answers will. The keyboard's open and closed state
      is a Melt Collapsible. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick, untrack } from 'svelte';
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { rememberSearch } from '#lib/last-search.ts';
@@ -57,7 +58,8 @@
 	// The address is replaced, not added to: Back must leave the search, not
 	// step through it letter by letter. Shallow: nothing is loaded for it.
 	function showInAddress(q: string) {
-		const address = q ? `/?q=${encodeURIComponent(q)}` : '/';
+		// Untracked: the effect that calls this is about the search, not the address it writes
+		const address = untrack(() => linkTo(q ? `/?q=${encodeURIComponent(q)}` : '/'));
 		if (location.pathname + location.search === address) return;
 		void goto(address, { shallow: true, replace: true }).catch(() => {});
 	}
@@ -370,7 +372,7 @@
 		{#if found.alike && !found.results.length}{@render alike(found.alike)}{/if}
 		<!-- "friend" is друг or подруга: the page that says when to use which -->
 		{#if answer}
-			<li class="note which"><a href={answerPath(answer)}>{m.answers.which(termOf(answer))}</a></li>
+			<li class="note which"><a href={linkTo(answerPath(answer))}>{m.answers.which(termOf(answer))}</a></li>
 		{/if}
 		{#if found.corrected}
 			{@const { query: meant, others, results } = found.corrected}
@@ -435,7 +437,7 @@
 					</span>
 				{/if}
 				{#if isCyrillic(found.query) && apart(found.query).length}
-					<span class="add"><a href="/read/your-text">{m.home.readText}</a></span>
+					<span class="add"><a href={linkTo('/read/your-text')}>{m.home.readText}</a></span>
 				{/if}
 				{#if canAddWord(found.query)}
 					<!-- A word in Ukrainian letters: ask for it here. English words ask
@@ -447,7 +449,7 @@
 						<AddWord english={found.query} label={m.addWord.addEnglish(found.query.trim())} />
 					</span>
 				{:else}
-					<a href="/report?kind=missing&q={encodeURIComponent(found.query)}">{m.home.reportMissing}</a>
+					<a href={linkTo(`/report?kind=missing&q=${encodeURIComponent(found.query)}`)}>{m.home.reportMissing}</a>
 				{/if}
 			</li>
 		{/if}

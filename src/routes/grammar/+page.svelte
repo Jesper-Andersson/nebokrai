@@ -9,6 +9,7 @@
      group then has a sheet of its own, with the word on the left and what it
      means on the right, as a glossary is set. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
@@ -65,9 +66,9 @@
 		</nav>
 
 		<!-- The grammar points, each a page of its own, listed on a page of their own -->
-		<p class="practise"><a href={POINTS_PATH}>{m.intro.points}</a></p>
+		<p class="practise"><a href={linkTo(POINTS_PATH)}>{m.intro.points}</a></p>
 		<!-- From reading a rule to using it: the exercises are a page away -->
-		<p class="practise"><a href="/practice">{m.grammar.practise}</a></p>
+		<p class="practise"><a href={linkTo('/practice')}>{m.grammar.practise}</a></p>
 	</header>
 
 	{#each groups as group, i (group)}
@@ -93,7 +94,7 @@
 						<tbody>
 							{#each CASES as id (id)}
 								<tr>
-									<th scope="row"><a href={casePath(id)}>{m.grammar.terms[id].name}</a></th>
+									<th scope="row"><a href={linkTo(casePath(id))}>{m.grammar.terms[id].name}</a></th>
 									<td lang="uk">{HINTS[id] ?? '—'}</td>
 									<td>
 										<b lang="uk">{EXAMPLES[id]?.uk}</b>
@@ -123,7 +124,7 @@
 							{#if pointsFor(id).length}
 								<p class="used">
 									{m.intro.usedIn}
-									{#each pointsFor(id) as link, i (link.href)}{#if i}{' · '}{/if}<a href={link.href}>{link.text}</a>{/each}
+									{#each pointsFor(id) as link, i (link.href)}{#if i}{' · '}{/if}<a href={linkTo(link.href)}>{link.text}</a>{/each}
 								</p>
 							{/if}
 						</dd>

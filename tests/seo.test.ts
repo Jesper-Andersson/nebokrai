@@ -55,12 +55,13 @@ test('a word title has the spelling and the meaning people search for', () => {
 test('a word leads back to the lists it stands in', () => {
 	assert.deepEqual(wordTrail(en, 'Київ'), [{ name: 'All words', path: '/words' }, { name: 'К', path: '/words/к' }]);
 	assert.equal(wordTrail(en, 'QR-код')[1].path, '/words/other');
-	const html = trailData('https://nebokrai.app', wordTrail(en, 'книга'), 'книга');
+	const html = trailData('https://nebokrai.app', wordTrail(en, 'книга'), 'книга', 'en');
 	const data = JSON.parse(html.replace(/^<script type="application\/ld\+json">|<\/script>$/g, ''));
 	assert.deepEqual(data.itemListElement.map((step: { item: string }) => step.item),
 		['https://nebokrai.app/words', 'https://nebokrai.app/words/%D0%BA', 'https://nebokrai.app/word/knyha']);
+	assert.match(trailData('https://nebokrai.app', wordTrail(uk, 'книга'), 'книга', 'uk'), /nebokrai\.app\/uk\/word\/knyha"/);
 	// An entry cannot close the element it is written in
-	assert.equal(trailData('https://nebokrai.app', [], '</script>').match(/<\/script>/g)?.length, 1);
+	assert.equal(trailData('https://nebokrai.app', [], '</script>', 'en').match(/<\/script>/g)?.length, 1);
 });
 
 test('an address in another Latin spelling finds its word', { skip: !hasDb }, async () => {
@@ -106,7 +107,7 @@ test('the sitemap lists every word page once', { skip: !wholeDictionary() && 'ne
 	assert.equal(await sitemapPart(db, 'https://nebokrai.app', parts.length + 1), null, 'no part after the last');
 	assert.equal(new Set(urls).size, urls.length, 'no address twice');
 	assert.ok(urls.length > 25_000, `${urls.length} addresses`);
-	for (const page of ['/', '/about', '/learn', '/privacy', '/resources', '/grammar', '/alphabet', '/practice', '/support', '/sources', '/word/kalyna', '/word/knyha', '/word/kyiv']) {
+	for (const page of ['/', '/about', '/learn', '/privacy', '/resources', '/grammar', '/alphabet', '/practice', '/support', '/sources', '/word/kalyna', '/word/knyha', '/word/kyiv', '/uk', '/uk/learn', '/uk/grammar/cases/genitive']) {
 		assert.ok(urls.includes(`https://nebokrai.app${page}`), page);
 	}
 	// The pages that list the words: the common ones, and each letter's, as
@@ -120,7 +121,7 @@ test('the sitemap lists every word page once', { skip: !wholeDictionary() && 'ne
 	for (const page of ['/common-words/1', '/common-words/11', '/words/%D0%BF/1', '/words/%D0%BF/13', '/words/%D1%8C/2']) {
 		assert.ok(!urls.includes(`https://nebokrai.app${page}`), page);
 	}
-	for (const page of ['/saved', '/report']) assert.ok(!urls.includes(`https://nebokrai.app${page}`), page);
+	for (const page of ['/saved', '/report', '/uk/saved', '/uk/word/knyha']) assert.ok(!urls.includes(`https://nebokrai.app${page}`), page);
 	// Nothing that would break the XML or need escaping in an address. The
 	// brackets are for the one entry spelled ")))", the smiley.
 	assert.ok(urls.every((url) => /^https:\/\/nebokrai\.app\/[A-Za-z0-9\-/%._~()]*$/.test(url)));

@@ -17,6 +17,7 @@
      that the word was not in the dictionary, and went on saying it until the
      page was reloaded. What comes is read out as it arrives. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { Popover } from 'bits-ui';
 	import { tick } from 'svelte';
 	import { askJson, posting } from '#lib/ask.ts';
@@ -190,20 +191,20 @@
 			{#if note}
 				{#if note.entry}
 					<div class="ui-gloss-actions">
-						<a href={wordPath(note.entry)}>{m.word.gloss.open} →</a>
+						<a href={linkTo(wordPath(note.entry))}>{m.word.gloss.open} →</a>
 						<SaveButton word={note.entry} headword={note.entry} size={18} />
 					</div>
 				{/if}
 			{:else if main}
 				{#if !main.vesum_only}
 					<div class="ui-gloss-actions">
-						<a href={wordPath(main.word)}>{m.word.gloss.open} →</a>
+						<a href={linkTo(wordPath(main.word))}>{m.word.gloss.open} →</a>
 						<SaveButton word={main.word} headword={main.headword} size={18} />
 					</div>
 				{/if}
 				{#if hint}
 					<p class="ui-gloss-hint">
-						<span>{m.word.gloss.hint} <a href="/extension" onclick={dropHint}>{m.word.gloss.getExtension}</a></span>
+						<span>{m.word.gloss.hint} <a href={linkTo('/extension')} onclick={dropHint}>{m.word.gloss.getExtension}</a></span>
 						<button type="button" aria-label={m.word.gloss.hideHint} title={m.word.gloss.hideHint} onclick={putHintAway}
 							><Icon name="x" size={14} /></button
 						>

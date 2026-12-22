@@ -9,6 +9,7 @@
      progress (review.svelte.ts), and the words that matched nothing are sent
      to POST /api/words/missing so the dictionary can grow. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { RadioGroup, mergeProps } from 'bits-ui';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/state';
@@ -437,11 +438,11 @@
 			{#if result.cards}<p>{t.done.cards(result.cards)}</p>{/if}
 			<div class="go">
 				{#if back === 'list' && result.listId}
-					<a class="ui-btn ui-btn-primary" href={listPath(result.listId)}>{t.done.list}</a>
-					<a class="ui-btn" href="/review">{t.done.review}</a>
+					<a class="ui-btn ui-btn-primary" href={linkTo(listPath(result.listId))}>{t.done.list}</a>
+					<a class="ui-btn" href={linkTo('/review')}>{t.done.review}</a>
 				{:else}
-					<a class="ui-btn ui-btn-primary" href="/review">{t.done.review}</a>
-					{#if result.listId}<a class="ui-btn" href={listPath(result.listId)}>{t.done.list}</a>{/if}
+					<a class="ui-btn ui-btn-primary" href={linkTo('/review')}>{t.done.review}</a>
+					{#if result.listId}<a class="ui-btn" href={linkTo(listPath(result.listId))}>{t.done.list}</a>{/if}
 				{/if}
 				<button class="ui-btn" type="button" onclick={again}>{t.done.again}</button>
 			</div>

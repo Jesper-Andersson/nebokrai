@@ -8,6 +8,7 @@
      the 2,000 words known yet" (2026-12-22). The decks are
      chosen on /review ("Choose decks"); the card no longer lists them. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { coverage, percent } from '#lib/coverage.ts';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -101,7 +102,7 @@
 <section class="part" aria-labelledby="learn-vocabulary">
 	<div class="head">
 		<h2 id="learn-vocabulary">{m.learn.vocabulary}</h2>
-		<a class="more" href="/review#decks">{m.learn.vocab.chooseDecks}</a>
+		<a class="more" href={linkTo('/review#decks')}>{m.learn.vocab.chooseDecks}</a>
 	</div>
 	<div class="ui-card card">
 		<div class="due">
@@ -113,7 +114,7 @@
 				{#if ready && dueCards.length}<p class="muted">{dueLine}</p>{/if}
 			</div>
 			{#if ready && dueCards.length}
-				<a class="ui-btn ui-btn-primary" href="/review">{m.learn.vocab.reviewNow} <Icon name="arrow-right" size={16} /></a>
+				<a class="ui-btn ui-btn-primary" href={linkTo('/review')}>{m.learn.vocab.reviewNow} <Icon name="arrow-right" size={16} /></a>
 			{/if}
 		</div>
 		<div class="known">
@@ -158,17 +159,17 @@
 					<!-- The placement test moved where the common words start -->
 					<p class="muted">
 						<span title={m.path.startingNote}>{m.path.startingFrom(number(review.start))}</span> ·
-						<a href="/placement">{m.path.retakeTest}</a>
+						<a href={linkTo('/placement')}>{m.path.retakeTest}</a>
 					</p>
 				{/if}
 			</div>
 			<div class="actions">
 				{#if review.settings.new_per_day > 0}
-					<a class="ui-btn" href="/review?start" onclick={onlearnnew}>
+					<a class="ui-btn" href={linkTo('/review?start')} onclick={onlearnnew}>
 						{m.learn.vocab.learnNew(review.settings.new_per_day)} <Icon name="arrow-right" size={16} />
 					</a>
 				{/if}
-				<a class="browse" href="/common-words">{m.learn.vocab.browse}</a>
+				<a class="browse" href={linkTo('/common-words')}>{m.learn.vocab.browse}</a>
 			</div>
 		</div>
 	</div>

@@ -14,6 +14,7 @@
      Everything comes from src/lib/server/stats.ts and accountStats() in
      users.ts; nothing here is stored in the browser. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { onMount, type Snippet } from 'svelte';
 	import { RadioGroup } from 'bits-ui';
 	import { invalidate } from '$app/navigation';
@@ -141,11 +142,11 @@
 <PageMeta title="{m.pageTitle.stats} · {m.meta.site}" description={m.meta.stats} />
 
 {#snippet pageCell(row: Ranked)}
-	{#if row.key.startsWith('/')}<a href={row.key}>{readablePath(row.key)}</a>
+	{#if row.key.startsWith('/')}<a href={linkTo(row.key)}>{readablePath(row.key)}</a>
 	{:else}{row.key}{/if}
 {/snippet}
 {#snippet searchCell(row: Ranked)}
-	<a href="/?q={encodeURIComponent(row.key)}" lang="uk">{row.key}</a>
+	<a href={linkTo(`/?q=${encodeURIComponent(row.key)}`)} lang="uk">{row.key}</a>
 {/snippet}
 {#snippet siteCell(row: Ranked)}{siteName(row.key)}{/snippet}
 {#snippet errorCell(row: Ranked)}<span class="error">{row.key.replace(OTHER, s.sections.other)}</span>{/snippet}
@@ -188,7 +189,7 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.pageTitle.stats}</h1>
 	<!-- The other page that is the owner's alone: corrections readers have suggested -->
-	<p class="owner-pages"><a class="ui-btn" href="/suggestions">{m.suggestReview.link(data.waiting)}</a></p>
+	<p class="owner-pages"><a class="ui-btn" href={linkTo('/suggestions')}>{m.suggestReview.link(data.waiting)}</a></p>
 
 	{#if !report}
 		<p class="note">{s.off}</p>
@@ -371,7 +372,7 @@
 						<ul class="chips">
 							{#each report.missing.slice(0, MISSING_SHOWN) as row (row.key)}
 								<li>
-									<a class="ui-chip" href="/?q={encodeURIComponent(row.key)}" lang="uk">
+									<a class="ui-chip" href={linkTo(`/?q=${encodeURIComponent(row.key)}`)} lang="uk">
 										{row.key}&nbsp;<span class="count">{number.format(row.count)}</span>
 									</a>
 								</li>

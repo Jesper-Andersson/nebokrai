@@ -12,6 +12,7 @@
      (/api/review/deck); a word's stress, meaning and recording come from
      /api/words/cards when it is asked. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup, Switch } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
@@ -317,7 +318,7 @@
 	{#if stage === 'setup'}
 		<p class="lead">
 			{m.alphabet.lead}
-			<span class="onward">{m.alphabet.onward} <a href="/common-words">{m.alphabet.onwardGo}</a>.</span>
+			<span class="onward">{m.alphabet.onward} <a href={linkTo('/common-words')}>{m.alphabet.onwardGo}</a>.</span>
 		</p>
 
 		<!-- Start first, under the lead: until 2026-12-18 it stood after three
@@ -462,7 +463,7 @@
 				<h3 class="ui-label">{m.alphabet.canRead}</h3>
 				<ul class="read">
 					{#each canNow as { word, meaning } (word)}
-						<li><a href={wordPath(word)} class:hand={options.hand} lang="uk">{word}</a><span lang="en">{meaning}</span></li>
+						<li><a href={linkTo(wordPath(word))} class:hand={options.hand} lang="uk">{word}</a><span lang="en">{meaning}</span></li>
 					{/each}
 				</ul>
 			{/if}

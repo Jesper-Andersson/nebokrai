@@ -14,6 +14,7 @@
      page where there is no room beside it. The page draws both and its CSS
      shows one (routes/grammar/[lesson]/+page.svelte). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -51,7 +52,7 @@
 		<ul>
 			{#each topic.points as point (point.id)}
 				<li>
-					<a href={introPath(point.id)} class={{ here: point.id === current }} aria-current={point.id === current ? 'page' : undefined}>
+					<a href={linkTo(introPath(point.id))} class={{ here: point.id === current }} aria-current={point.id === current ? 'page' : undefined}>
 						<span><Mixed text={introTitle(point, settings.lang)} /></span>
 						<span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span>
 					</a>
@@ -59,7 +60,7 @@
 			{/each}
 		</ul>
 	{/each}
-	<a class="all" href={POINTS_PATH}>{m.intro.allPoints} <Icon name="arrow-right" size={14} /></a>
+	<a class="all" href={linkTo(POINTS_PATH)}>{m.intro.allPoints} <Icon name="arrow-right" size={14} /></a>
 {/snippet}
 
 {#if variant === 'side'}

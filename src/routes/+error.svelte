@@ -11,6 +11,7 @@
      anew, and gets static/offline.html from the service worker). It said "Something went wrong" with no way to
      ask again; now it names the connection, and goes on when it is back. -->
 <script lang="ts">
+	import { linkTo, pagePath } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { ANSWER_WAIT_MS } from '#lib/ask.ts';
@@ -69,7 +70,7 @@
 
 	/** The word of /word/<word>, as it was asked for */
 	let word = $derived.by(() => {
-		const asked = /^\/word\/([^/]+)\/?$/.exec(page.url.pathname)?.[1];
+		const asked = /^\/word\/([^/]+)\/?$/.exec(pagePath())?.[1];
 		if (!missing || !asked) return '';
 		try {
 			return decodeURIComponent(asked);
@@ -87,20 +88,20 @@
 	</p>
 	<p class="ways">
 		{#if word}
-			<a class="ui-btn ui-btn-primary" href="/?q={encodeURIComponent(word)}">{m.error.searchFor(word)}</a>
+			<a class="ui-btn ui-btn-primary" href={linkTo(`/?q=${encodeURIComponent(word)}`)}>{m.error.searchFor(word)}</a>
 		{/if}
 		{#if !missing}
 			<button type="button" class="ui-btn ui-btn-primary" aria-disabled={trying} onclick={retry}>{m.error.retry}</button>
 		{/if}
 		{#if offline && flashcards}
 			<!-- A full page load: only then does the service worker answer with the kept page -->
-			<a class="ui-btn" href="/review" data-sveltekit-reload>{m.error.toFlashcards}</a>
+			<a class="ui-btn" href={linkTo('/review')} data-sveltekit-reload>{m.error.toFlashcards}</a>
 		{/if}
-		<a class="ui-btn" class:ui-btn-primary={missing && !word} href="/">{m.error.toDictionary}</a>
-		<a class="ui-btn" href="/learn">{m.error.toLearn}</a>
+		<a class="ui-btn" class:ui-btn-primary={missing && !word} href={linkTo('/')}>{m.error.toDictionary}</a>
+		<a class="ui-btn" href={linkTo('/learn')}>{m.error.toLearn}</a>
 	</p>
 	{#if !missing && !offline}
-		<p class="muted"><a href="/report">{m.error.report}</a></p>
+		<p class="muted"><a href={linkTo('/report')}>{m.error.report}</a></p>
 	{/if}
 </TextPage>
 

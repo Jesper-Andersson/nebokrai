@@ -2,6 +2,7 @@
      with its stress, what part of speech it is, and its first meaning. The
      word leads to its own page. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import ListPage from '#lib/ListPage.svelte';
@@ -29,7 +30,7 @@
 {#snippet pager(label: string)}
 	<nav class="pager ui-scroll-row" aria-label={label} {@attach showCurrent(data.page)}>
 		{#each { length: data.pages }, i}
-			<a class="ui-chip" href={commonPath(i + 1)} aria-current={i + 1 === data.page ? 'page' : undefined}>
+			<a class="ui-chip" href={linkTo(commonPath(i + 1))} aria-current={i + 1 === data.page ? 'page' : undefined}>
 				{range(i + 1)}
 			</a>
 		{/each}
@@ -43,8 +44,8 @@
 		? m.meta.commonWordsPage(range(data.page), data.words.slice(0, 4).map((entry) => entry.word).join(', '))
 		: m.meta.commonWords}
 >
-	<p class="lead">{m.browse.commonLead} <a href="/review">{m.review.practiseCommon}</a>.
-		{m.browse.commonMore} <a href="/words">{m.browse.commonAll}</a>.
+	<p class="lead">{m.browse.commonLead} <a href={linkTo('/review')}>{m.review.practiseCommon}</a>.
+		{m.browse.commonMore} <a href={linkTo('/words')}>{m.browse.commonAll}</a>.
 	</p>
 	{@render pager(m.browse.commonPages)}
 
@@ -62,7 +63,7 @@
 	</ol>
 
 	{@render pager(m.browse.commonPagesEnd)}
-	<p class="muted">{m.browse.commonSource} <a href="/sources">{m.footer.sourcesPage}</a>.</p></ListPage>
+	<p class="muted">{m.browse.commonSource} <a href={linkTo('/sources')}>{m.footer.sourcesPage}</a>.</p></ListPage>
 
 <FeatureList end="wide" />
 

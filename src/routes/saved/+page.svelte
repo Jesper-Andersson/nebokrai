@@ -12,6 +12,7 @@
      screens down on a phone. Its three counts are also a filter, and a box
      finds a word by its letters or its meaning (src/lib/saved-view.ts). -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { DropdownMenu } from 'bits-ui';
 	import { onMount, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -234,7 +235,7 @@
 	let nameTaken = $state(false);
 
 	function view(id: string | null) {
-		void goto(id === null ? '/saved' : listPath(id), { reset: false });
+		void goto(linkTo(id === null ? '/saved' : listPath(id)), { reset: false });
 	}
 
 	// Whichever way the list in view changes (a chip, a link, Back): a tick on
@@ -515,7 +516,7 @@
 						<DropdownMenu.Separator class="ui-menu-separator" />
 						<DropdownMenu.Item class="ui-menu-item">
 							{#snippet child({ props })}
-								<a {...props} href="/import?to=list">{m.review.imports.list}</a>
+								<a {...props} href={linkTo('/import?to=list')}>{m.review.imports.list}</a>
 							{/snippet}
 						</DropdownMenu.Item>
 					</DropdownMenu.Content>
@@ -538,7 +539,7 @@
 					? 'Поки нічого не збережено. Натисніть закладку біля слова, щоб зберегти його.'
 					: 'Nothing is saved yet. Press the bookmark on a word to save it.'}
 			</p>
-			<a class="ui-btn" href="/">{m.nav.dictionary}</a>
+			<a class="ui-btn" href={linkTo('/')}>{m.nav.dictionary}</a>
 		</div>
 	{:else if saved.ready}
 		<!-- Mounted from the start: a status region that appears along with its text is often not read out -->
@@ -632,7 +633,7 @@
 					{/if}
 				</p>
 				<!-- These words alone: /review with no address goes through the common words too -->
-				<a class="ui-btn ui-btn-primary" href={current ? `/review?list=${current.id}` : '/review?deck=saved'}>
+				<a class="ui-btn ui-btn-primary" href={linkTo(current ? `/review?list=${current.id}` : '/review?deck=saved')}>
 					{m.review.practise}
 				</a>
 				<div class="bar" aria-hidden="true">

@@ -3,8 +3,8 @@
      support Ukraine, quick search and settings. A ribbon in the flag's colours closes it. It
      stays at the top of the window while the page scrolls. -->
 <script lang="ts">
+	import { linkTo, pagePath } from '#lib/link.ts';
 	import { onMount } from 'svelte';
-	import { page } from '$app/state';
 	import logoIcon from '#lib/assets/logo-icon.svg';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { LEARN_PAGES } from '#lib/learn/features.ts';
@@ -36,12 +36,12 @@
 	// /common-words/2 is one of them too.
 	// The flashcards are among them (2026-11-13): /learn sends a newcomer
 	// there, who then looked in vain for the way back.
-	const within = (path: string) => page.url.pathname === path || page.url.pathname.startsWith(path + '/');
+	const within = (path: string) => pagePath() === path || pagePath().startsWith(path + '/');
 
 	// A word's page belongs to the dictionary.
 	const current = (href: string) =>
-		page.url.pathname === href ||
-		(href === '/' && page.url.pathname.startsWith('/word/')) ||
+		pagePath() === href ||
+		(href === '/' && pagePath().startsWith('/word/')) ||
 		(href === '/learn' && LEARN_PAGES.some(within));
 
 	// The ribbon under the bar is drawn by the current page's tab. A page that is
@@ -93,7 +93,7 @@
 	// beside it only repeats it. The button is hidden there but keeps its
 	// place, so the rest of the bar stands still from one page to the next.
 	// Ctrl+K still opens the quick search there.
-	let onSearchPage = $derived(page.url.pathname === '/');
+	let onSearchPage = $derived(pagePath() === '/');
 
 	// Known only in the browser; the server always renders "Ctrl K".
 	let mac = $state(false);
@@ -104,7 +104,7 @@
 
 <header class:ruled={!onATab}>
 	<div class="inner">
-		<a class="logo" href="/">
+		<a class="logo" href={linkTo('/')}>
 			<!-- The same drawing as the site's icon; the wordmark beside it carries the name -->
 			<img src={logoIcon} alt="" />
 			<Logo script={settings.lang === 'uk' ? 'uk' : 'en'} />
@@ -112,7 +112,7 @@
 		<nav aria-label={m.nav.label}>
 			{#each links as link (link.href)}
 				<a
-					href={link.href}
+					href={linkTo(link.href)}
 					aria-current={current(link.href) ? 'page' : undefined}
 					title={link.href === '/learn' && due ? m.review.openDue(due) : undefined}
 				>
@@ -127,7 +127,7 @@
 		<div class="tools">
 			<a
 				class="support"
-				href="/support"
+				href={linkTo('/support')}
 				aria-current={current('/support') ? 'page' : undefined}
 				title={m.support.hint}
 			>
@@ -171,7 +171,7 @@
 			</button>
 			{#if goal}
 				{@const label = m.review.goal.week(goal.done, goal.days)}
-				<a class="ui-icon-btn goal" class:met={goal.met} href="/learn" aria-label={label} title={label}>
+				<a class="ui-icon-btn goal" class:met={goal.met} href={linkTo('/learn')} aria-label={label} title={label}>
 					<svg class="ring" viewBox="0 0 20 20" aria-hidden="true">
 						<circle class="track" cx="10" cy="10" r="7.5" />
 						{#if !goal.met && goal.done}

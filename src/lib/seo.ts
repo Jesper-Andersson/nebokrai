@@ -17,6 +17,8 @@ import { GROUP_IDS, groupPath } from './phrases.ts';
 import { WORD_TOPIC_IDS, topicPath } from './word-topics.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import { ANSWERS_PATH, ANSWER_IDS, answerPath } from './in-ukrainian/list.ts';
+import { localPath } from './address.ts';
+import type { Lang } from './settings.ts';
 import type { Db } from './search/db.ts';
 import { wordPath } from './search/slug.ts';
 import type { VesumWord } from './search/vesum-word.ts';
@@ -120,13 +122,13 @@ export function wordTrail(m: Messages, word: string): Crumb[] {
  * It is data, so the Content-Security-Policy does not stop it. No "<" is left
  * in it, or an entry spelled "</script>" would end it.
  */
-export function trailData(origin: string, trail: Crumb[], word: string): string {
+export function trailData(origin: string, trail: Crumb[], word: string, lang: Lang): string {
 	const steps = [...trail, { name: word, path: wordPath(word) }];
 	const data = {
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',
 		itemListElement: steps.map(({ name, path }, i) => (
-			{ '@type': 'ListItem', position: i + 1, name, item: origin + encodeURI(decodeURI(path)) }))
+			{ '@type': 'ListItem', position: i + 1, name, item: origin + localPath(encodeURI(decodeURI(path)), lang) }))
 	};
 	return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
 }
@@ -202,7 +204,11 @@ export const SITEMAP_PART = 25_000;
 async function sitemapPaths(db: Db): Promise<string[]> {
 	const rows = await db.all<{ word: string }>(
 		'SELECT word FROM entries GROUP BY word ORDER BY min(coalesce(freq_rank, 1e9)), word');
-	const paths = new Set(PAGES);
+	// The Ukrainian addresses of the pages whose text is in Ukrainian there. Not of
+	// the words: those pages differ in their labels alone, a search engine learns
+	// of them from the page in English (hreflang, routes/+layout.svelte), and 48,000 more
+	// addresses here would keep it from the ones that are new to it.
+	const paths = new Set([...PAGES, ...PAGES.map((path) => localPath(path, 'uk'))]);
 	for (let page = 1; page <= COMMON_WORDS / COMMON_PER_PAGE; page++) paths.add(commonPath(page));
 	const under = new Map<string, number>();
 	for (const { word } of rows) {

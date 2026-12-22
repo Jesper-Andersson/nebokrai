@@ -1,0 +1,13 @@
+{
+	"time": "18:03",
+	"kind": "new",
+	"title": {
+		"en": "Share any page in Ukrainian",
+		"uk": "Діліться будь-якою сторінкою українською"
+	},
+	"body": {
+		"en": "Every page now has an address of its own in Ukrainian, beginning nebokrai.app/uk, and a link at its foot to change the language.",
+		"uk": "Кожна сторінка тепер має окрему адресу для української версії, що починається з nebokrai.app/uk, а внизу сторінки можна змінити мову."
+	},
+	"href": "/about"
+}

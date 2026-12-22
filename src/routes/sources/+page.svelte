@@ -3,6 +3,7 @@
      The radio stations are named from the player's own list, so the two
      cannot differ. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { SOURCE_URL } from '#lib/index.ts';
 	import { STATIONS } from '#lib/radio.ts';
 	import TextPage from '#lib/TextPage.svelte';
@@ -51,7 +52,7 @@
 			<dd>
 				Розміщено на <a href="https://commons.wikimedia.org/">Вікісховищі</a>. Кожен запис має свого
 				автора й ліцензію, зазначені на його сторінці у Вікісховищі. Літери на
-				<a href="/alphabet">сторінці абетки</a> читає
+				<a href={linkTo('/alphabet')}>сторінці абетки</a> читає
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>); сайт
 				відтворює копії, обрізані до самої літери й очищені від шуму, за тією ж ліцензією.
@@ -68,7 +69,7 @@
 
 			<dt>Оповідання</dt>
 			<dd>
-				29 текстів у розділі <a href="/read">«Оповідання»</a> — це українські оповідання
+				29 текстів у розділі <a href={linkTo('/read')}>«Оповідання»</a> — це українські оповідання
 				<a href="https://storybookscanada.ca/">Storybooks Canada</a> (Global Storybooks) за ліцензіями
 				<a href="https://creativecommons.org/licenses/by/3.0/" lang="en">CC BY 3.0</a> або
 				<a href="https://creativecommons.org/licenses/by/4.0/" lang="en">CC BY 4.0</a>; ті, що мають
@@ -83,7 +84,7 @@
 
 			<dt>Вірші</dt>
 			<dd>
-				<a href="/poems">Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Олександра Олеся й Богдана
+				<a href={linkTo('/poems')}>Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Олександра Олеся й Богдана
 				Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
 				Вікіджерела; на сторінці кожного вірша названо книжку й подано посилання на неї. Небокрай подав вірші
 				сучасним правописом, додав наголоси, англійський переклад і пояснення слів.
@@ -129,7 +130,7 @@
 
 		<h2>Логотипи фондів</h2>
 		<p>
-			Логотипи на сторінці <a href="/support">«Підтримати Україну»</a> належать організаціям, які вони
+			Логотипи на сторінці <a href={linkTo('/support')}>«Підтримати Україну»</a> належать організаціям, які вони
 			позначають. Кожен узято з власного сайту організації й показано лише для того, щоб було видно,
 			чиє це посилання. Жодна з наведених вище ліцензій на них не поширюється.
 		</p>
@@ -144,7 +145,7 @@
 
 		<h2>Значки навчальних ресурсів</h2>
 		<p>
-			Невеликі значки на сторінці <a href="/resources">«Ресурси»</a> належать сайтам, які вони
+			Невеликі значки на сторінці <a href={linkTo('/resources')}>«Ресурси»</a> належать сайтам, які вони
 			позначають. Кожен один раз узято з власного значка сайту й завантажується з нашого, тож ваш браузер
 			нічого в тих сайтів не запитує. Вони показані лише для того, щоб було видно, чиє це посилання, і
 			жодна з наведених вище ліцензій на них не поширюється.
@@ -152,7 +153,7 @@
 
 		<h2>Значки способів підтримки</h2>
 		<p>
-			Значки в меню пожертв на сторінці <a href="/about">«Про проєкт»</a> належать Ko-fi, Liberapay і
+			Значки в меню пожертв на сторінці <a href={linkTo('/about')}>«Про проєкт»</a> належать Ko-fi, Liberapay і
 			GitHub. Значки Liberapay і GitHub — ті самі, що й на їхніх сайтах; значок Ko-fi — чашка з
 			сердечком із набору наліпок Sammy Doo, який Ko-fi дає своїм авторам. Усі вони завантажуються з нашого сайту й
 			показані лише для того, щоб було видно, чиє це посилання; жодна з наведених вище ліцензій на них
@@ -168,7 +169,7 @@
 			звертається по нього до жодного сервісу шрифтів.
 		</p>
 		<p>
-			Рукописні літери на <a href="/alphabet">сторінці абетки</a> намальовано спеціально для Небокраю за
+			Рукописні літери на <a href={linkTo('/alphabet')}>сторінці абетки</a> намальовано спеціально для Небокраю за
 			зразком шкільних прописів.
 		</p>
 
@@ -215,7 +216,7 @@
 
 		<h2>Знайшли помилку?</h2>
 		<p>
-			Більшість помилок походить із джерел. Ви можете <a href="/report">повідомити про помилку</a>, а
+			Більшість помилок походить із джерел. Ви можете <a href={linkTo('/report')}>повідомити про помилку</a>, а
 			багато помилок можна виправити просто у Вікісловнику чи Tatoeba, і тоді вони виправляться для
 			всіх.
 		</p>
@@ -253,7 +254,7 @@
 			<dd>
 				Hosted by <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>. Each recording has
 				its own author and licence, shown on its Commons page. The letters on the
-				<a href="/alphabet">alphabet page</a> are read by
+				<a href={linkTo('/alphabet')}>alphabet page</a> are read by
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); the site plays
 				copies cut down to the letter and cleaned of noise, under the same licence.
@@ -270,7 +271,7 @@
 
 			<dt>Stories</dt>
 			<dd>
-				29 of the stories on <a href="/read">Stories</a> are the Ukrainian stories of
+				29 of the stories on <a href={linkTo('/read')}>Stories</a> are the Ukrainian stories of
 				<a href="https://storybookscanada.ca/">Storybooks Canada</a> (Global Storybooks) that are under
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
@@ -286,7 +287,7 @@
 
 			<dt>Poems</dt>
 			<dd>
-				The <a href="/poems">poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Oleksandr Oles and Bohdan
+				The <a href={linkTo('/poems')}>poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Oleksandr Oles and Bohdan
 				Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
 				Ukrainian Wikisource; each poem’s page names its book and links to it. Nebokrai put the poems into today’s
 				spelling and added the stress marks, the English and the notes on the words.
@@ -334,7 +335,7 @@
 
 		<h2>Logos of the funds</h2>
 		<p>
-			The logos on the <a href="/support">Support Ukraine</a> page belong to the organisations they
+			The logos on the <a href={linkTo('/support')}>Support Ukraine</a> page belong to the organisations they
 			stand for. Each was taken from that organisation’s own site and is shown only to say whose link
 			it is. None of the licences above covers them.
 		</p>
@@ -349,7 +350,7 @@
 
 		<h2>Icons of learning resources</h2>
 		<p>
-			The small icons on the <a href="/resources">Resources</a> page belong to the sites they stand
+			The small icons on the <a href={linkTo('/resources')}>Resources</a> page belong to the sites they stand
 			for. Each was taken once from that site’s own icon and is served from here, so your browser
 			asks none of them for anything. They are shown only to say whose link it is, and none of the
 			licences above covers them.
@@ -357,7 +358,7 @@
 
 		<h2>Icons of ways to donate</h2>
 		<p>
-			The icons in the donation menu on the <a href="/about">About</a> page belong to Ko-fi,
+			The icons in the donation menu on the <a href={linkTo('/about')}>About</a> page belong to Ko-fi,
 			Liberapay and GitHub. Liberapay’s and GitHub’s are the marks their own sites serve; Ko-fi’s is
 			the heart cup from the sticker set by Sammy Doo that Ko-fi gives its creators. All are served
 			from here and shown only to say whose link it is, and none of the licences above covers them.
@@ -372,7 +373,7 @@
 			no font service for it.
 		</p>
 		<p>
-			The handwritten letters on the <a href="/alphabet">alphabet page</a> were drawn for Nebokrai, in the
+			The handwritten letters on the <a href={linkTo('/alphabet')}>alphabet page</a> were drawn for Nebokrai, in the
 			shapes that school copybooks teach.
 		</p>
 
@@ -418,7 +419,7 @@
 
 		<h2>Found a mistake?</h2>
 		<p>
-			Most mistakes come from the sources. You can <a href="/report">report a problem</a>, and many
+			Most mistakes come from the sources. You can <a href={linkTo('/report')}>report a problem</a>, and many
 			mistakes can be fixed directly on Wiktionary or Tatoeba, which improves them for everyone.
 		</p>
 	{/if}

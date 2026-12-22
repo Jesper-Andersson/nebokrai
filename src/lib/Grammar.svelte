@@ -24,6 +24,7 @@
      beginner cannot yet read; slanted, іменник keeps the letters it has
      everywhere else. -->
 <script lang="ts">
+	import { linkTo } from '#lib/link.ts';
 	import { hasCase } from '#lib/forms.ts';
 	import { entryParts, headFormLabel, termOf } from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
@@ -98,7 +99,7 @@
 					     прочита́ти, the diminutive ру́чка. A case form is this same word,
 					     even where its spelling happens to be another word's too. -->
 					{#if f.has_entry && !hasCase(f.tags)}
-						<a href={wordPath(f.form)}><b lang="uk"><Stressed text={f.form} /></b></a>
+						<a href={linkTo(wordPath(f.form))}><b lang="uk"><Stressed text={f.form} /></b></a>
 					{:else}
 						<b lang="uk"><Stressed text={f.form} /></b>
 					{/if}
@@ -112,7 +113,7 @@
 				<span class="part">{m.word.takes}</span>
 				{#each takes as item (item.ask)}
 					<span class="part" lang={item.lang ?? 'uk'}
-						>{#if item.href}<a href={item.href}>{item.ask}</a>{:else}{item.ask}{/if}</span
+						>{#if item.href}<a href={linkTo(item.href)}>{item.ask}</a>{:else}{item.ask}{/if}</span
 					>
 				{/each}
 			</span>

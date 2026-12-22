@@ -26,6 +26,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import RecordCompare from '#lib/RecordCompare.svelte';
 	import RelatedWords from '#lib/RelatedWords.svelte';
+	import { meaningKey } from '#lib/meaning.ts';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import ShareButton from '#lib/ShareButton.svelte';
@@ -325,7 +326,14 @@
 								{/snippet}
 							</Tip>
 						{/if}
-						<SaveButton word={entry.word} headword={entry.headword} size={21}>
+						<SaveButton
+							word={entry.word}
+							headword={entry.headword}
+							meaning={meaningKey(entry, entry.senses[0]?.gloss)}
+							others={data.entries.flatMap((other) =>
+								other === entry ? [] : other.senses.flatMap((sense) => meaningKey(other, sense.gloss) ?? []))}
+							size={21}
+						>
 							<!-- стан has five entries on one page: a shared link opens at this one -->
 							<ShareButton
 								path={wordPath(entry.word) + (data.entries.length > 1 ? `#entry-${entry.id}` : '')}

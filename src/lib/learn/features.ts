@@ -9,7 +9,7 @@
 
 export const FEATURES = [
 	{ id: 'words', mark: 'cards', links: [{ id: 'cards', href: '/review' }, { id: 'common', href: '/common-words' }, { id: 'topics', href: '/topics' }, { id: 'which', href: '/in-ukrainian' }, { id: 'alike', href: '/look-alikes' }] },
-	{ id: 'speaking', mark: 'speaker', links: [{ id: 'phrases', href: '/phrases' }, { id: 'dialogues', href: '/dialogues' }] },
+	{ id: 'speaking', mark: 'speaker', links: [{ id: 'phrases', href: '/phrases' }, { id: 'dialogues', href: '/dialogues' }, { id: 'name', href: '/your-name' }] },
 	{ id: 'letters', mark: null, links: [{ id: 'alphabet', href: '/alphabet' }, { id: 'stress', href: '/stress' }] },
 	{ id: 'grammar', mark: 'table', links: [{ id: 'practice', href: '/practice' }, { id: 'explained', href: '/grammar/points' }, { id: 'terms', href: '/grammar' }] },
 	{ id: 'reading', mark: 'book', links: [{ id: 'stories', href: '/read' }, { id: 'poems', href: '/poems' }, { id: 'own', href: '/read/your-text' }] }

@@ -3,6 +3,10 @@
      button that sorts it into lists (ListPicker.svelte). Once the visitor has
      a list, saving a word opens that panel to ask where the word goes, until
      they choose a default there.
+     Given the meaning shown beside it, it saves the word with that one
+     (meaning.ts). On a word saved with another meaning (за́мок the castle,
+     beside замо́к the lock) it stands empty, and a press changes the card to
+     this one: a spelling has one card.
      In a row that begins at the left (a word's page), the buttons after the
      bookmark are given as its children: the list button then comes after them,
      in room kept for it. Coming in before the bookmark it moved the row, and
@@ -13,6 +17,7 @@
 	import { Toggle } from 'melt/builders';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { listPath } from '#lib/lists.ts';
+	import { looksAlike, parseMeaning } from '#lib/meaning.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Icon from './Icon.svelte';
@@ -20,9 +25,13 @@
 	import Tip from './Tip.svelte';
 	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
-	let { word, headword, size = 18, children }: {
+	let { word, headword, meaning, others, size = 18, children }: {
 		word: string;
 		headword: string;
+		/** What the word means where this button stands (meaningKey); without it the card shows the commonest meaning. */
+		meaning?: string;
+		/** The meanings that stand on the same page for the same spelling, each with a button of its own. */
+		others?: readonly string[];
 		size?: number;
 		/** The buttons that stand after the bookmark, in a row that begins at the left. */
 		children?: Snippet;
@@ -35,18 +44,51 @@
 
 	let pickerOpen = $state(false);
 
+	/** Saved, and with another meaning than the one here. */
+	let elsewhere = $derived.by(() => {
+		const kept = savedWords.meaningOf(word);
+		const here = parseMeaning(meaning);
+		if (!kept || !here || kept === here) return false;
+		// The two ласка have one stress and one part of speech: only the page that shows both can tell
+		if (others?.includes(kept)) return true;
+		return !looksAlike(kept, here);
+	});
+
+	/** The word is saved with another meaning: its card changes to this one. */
+	function change(to: string) {
+		const before = savedWords.meaningOf(word);
+		const shown = toaster.addToast({
+			closeDelay: UNDO_DELAY,
+			data: {
+				title: m.toast.meaningChanged,
+				headword,
+				undo: () => void (before && savedWords.setMeaning(word, before))
+			}
+		});
+		void savedWords.setMeaning(word, to).then((ok) => {
+			if (ok) return;
+			toaster.removeToast(shown.id);
+			toaster.addToast(savedWords.expired
+				? { closeDelay: UNDO_DELAY, data: { title: m.toast.loginToSave, headword, login: true } }
+				: { data: { title: m.toast.notSaved, headword } });
+		});
+	}
+
 	// The saved list is the source of truth; the toggle only reports the click.
 	const toggle = new Toggle({
-		value: () => savedWords.has(word),
+		value: () => savedWords.has(word) && !elsewhere,
 		onValueChange: () => {
+			if (elsewhere && meaning) return change(meaning);
 			const before = savedWords.has(word);
+			// Undo gives a removed word its meaning back too
+			const had = savedWords.meaningOf(word);
 			// Removing a word takes it out of its lists; Undo puts it back in them.
 			const lists = savedWords.listsOf(word).map((list) => list.id);
 			// A new word goes where the visitor said new words go. With lists but
 			// no such choice yet, it is saved first and the panel then asks: a
 			// click on the bookmark always saves, whatever happens to the panel.
 			const ask = !before && savedWords.lists.length > 0 && savedWords.defaultLists === null;
-			const answer = before ? savedWords.remove(word) : savedWords.save(word, savedWords.defaultLists ?? []);
+			const answer = before ? savedWords.remove(word) : savedWords.save(word, savedWords.defaultLists ?? [], parseMeaning(meaning));
 			// A full list refuses the word: say nothing rather than "Saved".
 			if (savedWords.has(word) === before) return;
 			pickerOpen = ask;
@@ -59,7 +101,7 @@
 					title: before ? m.toast.removed : into.length ? m.toast.savedTo : m.toast.saved,
 					lists: into,
 					headword,
-					undo: () => void (before ? savedWords.save(word, lists) : savedWords.remove(word))
+					undo: () => void (before ? savedWords.save(word, lists, had) : savedWords.remove(word))
 				}
 			});
 			// The account refused and the change was undone: take back "Saved".
@@ -76,6 +118,8 @@
 			});
 		}
 	});
+
+	let label = $derived(toggle.value ? m.card.unsave : elsewhere ? m.card.useMeaning : m.card.save);
 </script>
 
 {#snippet lists()}{#if toggle.value}<ListPicker words={[word]} {size} bind:open={pickerOpen} />{/if}{/snippet}
@@ -86,13 +130,13 @@
      bookmark stays where the finger is. -->
 <span class="save" class:spread={children}>
 	{#if !children}{@render lists()}{/if}
-	<Tip label={toggle.value ? m.card.unsave : m.card.save}>
+	<Tip {label}>
 		{#snippet trigger(props)}
 			<button
 				{...mergeProps(props, toggle.trigger)}
 				type="button"
 				class="ui-icon-btn"
-				aria-label="{toggle.value ? m.card.unsave : m.card.save}: {headword.replaceAll('\u0301', '')}"
+				aria-label="{label}: {headword.replaceAll('\u0301', '')}"
 			>
 				<Icon name="bookmark" {size} filled={toggle.value} />
 			</button>

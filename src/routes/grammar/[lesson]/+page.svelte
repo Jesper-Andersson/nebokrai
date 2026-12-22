@@ -92,7 +92,7 @@
 	let seeAlso = $derived.by(() => {
 		if (present) {
 			return [
-				{ href: introPath('past-tense'), text: introTitle(introOf('past-tense')!, settings.lang) },
+				...['past-tense', 'future-tense'].map((id) => ({ href: introPath(id), text: introTitle(introOf(id)!, settings.lang) })),
 				{ href: introPath(next.id), text: introTitle(introOf(next.id)!, settings.lang) },
 				{ href: '/grammar#conjugation', text: m.intro.glossary(m.grammar.terms.conjugation.name) },
 				{ href: wordPath('читати'), text: m.intro.allForms('читати') }
@@ -107,7 +107,12 @@
 		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
-		if (group === 'government' || data.id === 'past-tense') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
+		if (data.id === 'commands') {
+			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
+			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
+		}
+		if (data.id === 'future-tense') links.push({ href: introPath('aspect'), text: introTitle(introOf('aspect')!, settings.lang) });
+		if (group === 'government' || group === 'endings') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
 		const following = lesson ? LESSONS[LESSONS.indexOf(lesson) + 1] : undefined;
 		if (following && following.group === group) {
 			links.push({ href: introPath(following.id), text: introTitle(introOf(following.id)!, settings.lang) });
@@ -206,7 +211,7 @@
 				</tbody>
 			</table>
 		{:else if agreement.length}
-			{#each agreement as table (table.who.join())}
+			{#each agreement as table (table.columns[0].word + table.who.join())}
 				<table>
 					<caption class="ui-sr-only">{m.practice.rule.endings}</caption>
 					<thead>

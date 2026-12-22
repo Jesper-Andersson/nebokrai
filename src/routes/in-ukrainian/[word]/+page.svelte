@@ -18,6 +18,7 @@
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
+	import { ANSWER_MEANINGS } from '#lib/chosen-meanings.ts';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -69,7 +70,7 @@
 						>
 							<Icon name="speaker" size={20} />
 						</button>
-						{#if known(word)}<SaveButton word={bare(word.text)} headword={word.text} size={20} />{/if}
+						{#if known(word)}<SaveButton word={bare(word.text)} headword={word.text} meaning={ANSWER_MEANINGS[data.id]?.[bare(word.text)]} size={20} />{/if}
 					</span>
 				</div>
 				<p class="use"><Mixed text={word.use[settings.lang]} /></p>

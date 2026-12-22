@@ -27,7 +27,7 @@ const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/topics', '/topics/cafe', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/read', '/read/your-text',
+	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/topics', '/topics/cafe', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/your-name', '/read', '/read/your-text',
 	'/placement', '/review', '/review/offline', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates'
 ];
@@ -183,7 +183,7 @@ await press('.searchbox input', 'the search box');
 await page.send('Input.insertText', { text: 'кава' });
 await press('main a[href="/word/kava"]', 'the word among the results');
 await until(`location.pathname === '/word/kava' && document.querySelector('main h1')?.textContent.normalize('NFD').replace(/\\u0301/g, '').includes('кава')`, 'the word’s page did not open');
-await press('main .save button:last-of-type', 'the button that saves the word');
+await press('main .save button[aria-pressed]', 'the button that saves the word');
 await until(`document.querySelector('main .save button[aria-pressed="true"]')`, 'the word was not saved');
 await open('/saved');
 await until(`document.querySelector('main a[href="/word/kava"]')`, 'the word is not on the Saved page');

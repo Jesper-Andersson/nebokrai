@@ -41,6 +41,7 @@
 	import { onMount, tick } from 'svelte';
 	import { coverOf } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
+	import { STORY_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
@@ -132,7 +133,7 @@
 		const before = new Set(saved.lists.map((each) => each.id));
 		adding = true;
 		taken = true;
-		const added = await saved.importWords(words, name);
+		const added = await saved.importWords(words, name, STORY_MEANINGS[text.slug]);
 		adding = false;
 		if (added === null) {
 			taken = false;

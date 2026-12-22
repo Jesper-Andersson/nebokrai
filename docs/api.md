@@ -487,7 +487,7 @@ Two forms can share the same labels. That means the cell has two variants
 
 `404` with `{ "error": "not_found", "word": "…" }`.
 
-## `GET /api/gloss?w=<word>&before=<word>&after=<word>`
+## `GET /api/gloss?w=<word>&before=<word>&after=<word>&in=<text>`
 
 The small card that opens over a word in an example sentence
 (`src/lib/GlossWord.svelte`). Asked once, when the card first opens.
@@ -497,6 +497,7 @@ The small card that opens over a word in an example sentence
 | `w` | required | The word as the sentence has it: `склянку`. |
 | `before` | optional | The word just before it, only when a space alone stands between them. |
 | `after` | optional | The word just after it, on the same terms. |
+| `in` | optional | The poem or story of the site it stands in, by its id or slug: `cherry-orchard`. An unknown one is ignored. |
 
 Each is at most 40 characters; a longer one gets `400` with
 `{ "error": "word_too_long" }`. An empty `w` answers
@@ -524,6 +525,12 @@ some pairs are entries of their own. For `w=ласка&before=будь&after=с�
   ]
 }
 ```
+
+In a poem or story of the site, the meaning chosen for it by hand
+(`src/lib/chosen-meanings.ts`) goes first: садок in «Садок вишневий коло хати»
+is "small garden" and not "fish pond". Without `in`, a word of a poem is known
+by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
+browser extension gets the same answer.
 
 For `w=склянку` the one reading has the form that was found, grouped as
 `groupMatched()` in `src/lib/forms.ts` groups it:

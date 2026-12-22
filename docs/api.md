@@ -1563,6 +1563,18 @@ compare: `comp-ish` (новіший), `comp-own` (більший, кращий) 
 (найкращий), where `word` is the plain adjective. They come in the same shape,
 from `possessives.ts` and `comparisons.ts` in `src/lib/practice/`.
 
+Fourteen more come in the same shape. Two are verbs with a stem of their own:
+`stem-pysaty` (пишу, можу) and `stem-zhyty` (живу, йду). Three are the gender
+of nouns: `gender-who` (він, вона, воно or вони for a thing), `gender-this`
+(цей, ця, це, ці) and `gender-hidden` (nouns whose ending does not tell). Three
+are the plural: `plural-ending`, `plural-change` (стіл, столи) and `plural-own`
+(люди, діти). Two are the accusative with no preposition: `object-thing`
+(каву) and `object-living` (брата). Four are the personal pronouns:
+`pronoun-whom` (мене), `pronoun-to` (мені), `pronoun-u` (у мене, у нього) and
+`pronoun-with` (зі мною). They come from `stems.ts`, `gender.ts`, `plurals.ts`,
+`objects.ts` and `pronouns.ts` in `src/lib/practice/`; `word` is the dictionary
+form, and for the gender rules він or цей.
+
 Three points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once), `aspect-process` (going on or finished) and `aspect-future`
 (буду читати or прочитаю, two words against one). They ask for no case either. Their sentences are written whole in

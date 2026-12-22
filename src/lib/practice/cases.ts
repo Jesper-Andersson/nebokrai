@@ -220,7 +220,7 @@ export const CASE_PAGES: readonly CasePage[] = [
 	},
 	{
 		id: 'accusative',
-		practise: 'who-whom',
+		practise: 'objects',
 		sources: [read(4, 'The accusative case'), dobra('8.1', 'Accusative case of animate nouns')],
 		lead: 'The accusative marks the person or thing that an action is done to: {Я читаю книг[у]}, I am reading a book. After some prepositions it also says where something is going.',
 		uses: [

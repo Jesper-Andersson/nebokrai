@@ -16,7 +16,9 @@
 // where the others name one. Four more are the past tense's, where the ending
 // goes by gender and number (past.ts): він читав, вона читала; four the future's (future.ts): я буду,
 // я прочитаю; three the commands' (commands.ts): читай, читайте; and three the adjectives', which go by
-// their noun (adjectives.ts): нова книга.
+// their noun (adjectives.ts): нова книга. The rules of nouns and pronouns are of the same kind
+// (gender.ts, plurals.ts, objects.ts, pronouns.ts), and so are the verbs with a stem of their
+// own (stems.ts).
 //
 // Some are a choice between verbs (choice.ts): читати or прочитати, йти or
 // їхати, by a clue in the sentence. They ask for no case either; `verbs` names the verbs.
@@ -115,18 +117,32 @@ export const POINTS: readonly Point[] = [
 	endings('present-aty', '-ати / -яти', '-ю, -єш, -є…', 'я читаю'),
 	endings('present-uvaty', '-увати / -ювати', '-ю, -єш, -є…', 'я працюю'),
 	endings('present-yty', '-ити', '-ю, -иш, -ить…', 'ти говориш'),
+	endings('stem-pysaty', 'писати / могти', '-у, -еш, -е…', 'я пишу'),
+	endings('stem-zhyty', 'жити / йти', '-у, -еш, -е…', 'я живу'),
 	endings('past-who', '-ти', '-в, -ла, -ло, -ли', 'він читав'),
 	endings('past-self', 'я / ти / ви', '-в, -ла; -ли', 'я читала'),
 	endings('past-sia', '-тися', '-вся, -лася…', 'він дивився'),
 	endings('past-ity', '-йти / піти', '-шов, -шла…', 'вона прийшла'),
+	endings('gender-who', 'він / вона / воно', 'він, вона, воно, вони', 'ось вона'),
+	endings('gender-this', 'цей / ця / це', '-ей, -я, -е, -і', 'ця сумка'),
+	endings('gender-hidden', '-ь, -о, -я', 'він, вона, воно, вони', 'ця ніч'),
 	endings('poss-my', 'мій / твій', '-ій, -оя, -оє, -ої', 'моя сестра'),
 	endings('poss-our', 'наш / ваш', '-ш, -ша, -ше, -ші', 'наше місто'),
 	endings('poss-his', 'його / її', 'його, її', 'його сестра'),
 	endings('poss-their', 'їхній', '-ій, -я, -є, -і', 'їхні діти'),
 	roles('who-acc', 'хто кого', 'accusative', 'собаку бачить кіт'),
+	endings('plural-ending', 'книга / ключ', '-и, -і, -ї, -а, -я', 'ці книги'),
+	endings('plural-change', 'стіл / день', '-и, -і', 'нові столи'),
+	endings('plural-own', 'людина / друг', 'люди, діти, друзі, очі', 'мої друзі'),
+	endings('object-thing', 'що?', '-у, -ю', 'читаю книгу'),
+	endings('object-living', 'кого?', '-а, -я, -у, -ю', 'бачу брата'),
 	endings('adj-hard', '-ий', '-ий, -а, -е, -і', 'нова книга'),
 	endings('adj-soft', '-ій', '-ій, -я, -є, -і', 'синє небо'),
 	endings('adj-acc', 'кого? що?', '-ий, -ого, -у, -е', 'читаю нову книгу'),
+	endings('pronoun-whom', 'кого?', 'мене, тебе, його…', 'ти чуєш мене'),
+	endings('pronoun-to', 'кому?', 'мені, тобі, йому…', 'подзвони мені'),
+	endings('pronoun-u', 'у / до / для', 'мене, тебе, нього…', 'у нього є'),
+	endings('pronoun-with', 'з / зі', 'мною, тобою, ним…', 'зі мною'),
 	absence('nemaie-gen', 'немає', 'genitive', 'немає часу'),
 	preposition('z-ins', 'з / із / зі', 'instrumental', 'з другом'),
 	preposition('z-gen', 'з / із / зі', 'genitive', 'з міста'),

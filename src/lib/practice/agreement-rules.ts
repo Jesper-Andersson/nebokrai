@@ -7,9 +7,14 @@ import { COMMANDS } from './commands.ts';
 import { COMPARISONS } from './comparisons.ts';
 import { FUTURE } from './future.ts';
 import { PAST } from './past.ts';
+import { GENDER } from './gender.ts';
+import { OBJECTS } from './objects.ts';
+import { PLURALS } from './plurals.ts';
 import { POSSESSIVES } from './possessives.ts';
+import { PRONOUNS } from './pronouns.ts';
+import { STEMS } from './stems.ts';
 
-const RULES: Readonly<Record<string, AgreementRule>> = { ...PAST, ...FUTURE, ...COMMANDS, ...POSSESSIVES, ...ADJECTIVES, ...COMPARISONS };
+const RULES: Readonly<Record<string, AgreementRule>> = { ...PAST, ...FUTURE, ...COMMANDS, ...POSSESSIVES, ...ADJECTIVES, ...COMPARISONS, ...STEMS, ...GENDER, ...PLURALS, ...OBJECTS, ...PRONOUNS };
 
 export const agreementRule = (point: string): AgreementRule | undefined => RULES[point];
 

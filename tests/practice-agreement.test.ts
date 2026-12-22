@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
-import { agreementExamples, agreementGap, agreementTables, drawAgreement, readMarked, type AgreementAsked } from '../src/lib/practice/agreement.ts';
+import { agreementExamples, agreementGap, agreementTables, drawAgreement, readMarked, rowAsked, type AgreementAsked } from '../src/lib/practice/agreement.ts';
 import { agreementRule, isAgreementPoint } from '../src/lib/practice/agreement-rules.ts';
 import { MAX_GAPS, drawGaps } from '../src/lib/practice/gaps.ts';
 import { seededRandom } from '../src/lib/practice/intros.ts';
@@ -52,14 +52,16 @@ test('every sentence marks one word that decides and one to fill in, which is a 
 			assert.match(uk, /^[^[\]{}]*(\{[^[\]{}]+\}[^[\]{}]*\[[^[\]{}]+\]|\[[^[\]{}]+\][^[\]{}]*\{[^[\]{}]+\})[^[\]{}]*$/, uk);
 			assert.match(en, /[.?!]”?$/, uk);
 			const gap = agreementGap(id, rule, sentence, seededRandom(uk));
-			const at = rule.forms(headword).indexOf(gap.answer);
-			assert.ok(rule.rows.some(({ form }) => form === at), uk);
+			const at = rowAsked(rule, headword, rule.forms(headword).indexOf(gap.answer));
+			assert.ok(rule.rows[at], uk);
+			// A rule by the word asks for the first of its forms
+			if (rule.rowOf) assert.equal(gap.answer, rule.forms(headword)[0], uk);
 			rows.set(at, (rows.get(at) ?? 0) + 1);
 			assert.equal(gap.uk.slice(gap.start, gap.start + gap.length), plain(gap.answer), uk);
 			assert.equal(new Set(gap.choices).size, 4, uk);
 			assert.ok(gap.choices.includes(gap.answer), uk);
 			// What stands in the ending's place is the ending the rule's card has for it
-			assert.equal(plain(endingOf(gap).ending), rule.rows.find(({ form }) => form === at)!.ending, uk);
+			assert.equal(plain(endingOf(gap).ending), rule.rows[at].ending, uk);
 		}
 		// No ending is so common that guessing it pays
 		assert.equal(rows.size, rule.rows.length, id);
@@ -73,7 +75,9 @@ test('a round goes round the endings, and repeats no sentence', () => {
 		const random = seededRandom(id);
 		const round = Array.from({ length: ROUND }, () => drawAgreement(id, rule, random, asked));
 		assert.equal(new Set(round.map((gap) => gap.uk)).size, ROUND, id);
-		assert.equal(new Set(round.slice(0, rule.rows.length).map((gap) => endingOf(gap).ending.replaceAll('́', ''))).size, rule.rows.length, id);
+		// чай and молоко both stay as they are, so the rows are counted by their endings
+		const first = round.slice(0, rule.rows.length).map((gap) => endingOf(gap).ending.replaceAll('́', ''));
+		assert.equal(new Set(first).size, new Set(rule.rows.map(({ ending }) => ending)).size, id);
 	}
 });
 
@@ -184,22 +188,32 @@ test('a table is no wider than a phone has room for', () => {
 
 test("a rule's tip shows the endings its card has", () => {
 	for (const { id, rule } of rules) {
-		for (const { ending } of rule.rows) assert.match(TIPS[id].rule, new RegExp(`\\[-?${ending}\\]`), `${id}: -${ending}`);
+		for (const { ending } of rule.rows) if (ending) assert.match(TIPS[id].rule, new RegExp(`\\[-?${ending}\\]`), `${id}: -${ending}`);
 		for (const { uk, word } of TIPS[id].examples) {
 			const [, stem, ending] = /(\S*)\[(.+)\]/.exec(uk)!;
-			assert.equal(stem, rule.stem(word), uk);
+			// A rule by the word knows the stems of its own words alone, and a tip has others
+			if (!rule.rowOf || rule.stem(word)) assert.equal(stem, rule.stem(word), uk);
 			assert.ok(rule.rows.some((row) => row.ending === ending), uk);
 		}
 	}
 	assert.equal(pointOf('past-who')!.endings, '-в, -ла, -ло, -ли');
 });
 
+/** What the answer of a rule by the word is, in the dictionary's words. */
+const BY_WORD: Readonly<Record<string, readonly string[]>> = {
+	'plural-ending': ['nominative', 'plural'], 'plural-change': ['nominative', 'plural'], 'plural-own': ['nominative', 'plural'],
+	'object-thing': ['accusative', 'singular'], 'object-living': ['accusative', 'singular'],
+	'pronoun-whom': ['accusative'], 'pronoun-to': ['dative'], 'pronoun-u': ['genitive'], 'pronoun-with': ['instrumental']
+};
+
 test('the dictionary has every form the rules make, stress and all', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const genders = [['masculine', 'singular'], ['feminine', 'singular'], ['neuter', 'singular'], ['plural']];
 	const persons = ['singular', 'plural'].flatMap((number) => ['first', 'second', 'third'].map((person) => ['future', `${person}-person`, number]));
 	const wantedOf = (id: string) =>
-		id.startsWith('future-') ? persons
+		id.startsWith('stem-') ? persons.map((tags) => ['present', ...tags.slice(1)])
+		: id === 'gender-this' ? genders.map((tags) => ['nominative', ...tags])
+		: id.startsWith('future-') ? persons
 		: id.startsWith('command-') ? [['imperative', 'singular'], ['imperative', 'second-person', 'plural'], ['second-person', 'singular'], ['second-person', 'plural']]
 		:
 		id === 'adj-acc'
@@ -219,6 +233,22 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 				for (const each of found) assert.equal(each.headword, forms[0], id);
 				compared += found.length;
 				assert.ok(rows.length, `${id}: ${headword}`);
+				continue;
+			}
+			if (rule.rowOf) {
+				// The answer is the form asked for, and what stands beside it is another form of the word, never the same case
+				const kases = BY_WORD[id];
+				const [answer, ...others] = forms;
+				const tagsOf = (form: string) => rows.filter((row) => row.form === form).map((row) => JSON.parse(row.tags) as string[]);
+				assert.ok(tagsOf(answer).some((tags) => kases.every((tag) => tags.includes(tag))), `${id}: ${answer}`);
+				for (const other of others) {
+					assert.ok(tagsOf(other).length, `${id}: ${other}`);
+					assert.ok(!rows.some((row) => plain(row.form) === plain(other) && kases.every((tag) => row.tags.includes(`"${tag}"`))), `${id}: ${other} would be right too`);
+				}
+				continue;
+			}
+			if (id === 'gender-who' || id === 'gender-hidden') {
+				for (const form of forms) assert.ok((await db.all("SELECT 1 FROM entries WHERE pos = 'pron' AND headword = ?", [form])).length, form);
 				continue;
 			}
 			if (id === 'poss-his') {

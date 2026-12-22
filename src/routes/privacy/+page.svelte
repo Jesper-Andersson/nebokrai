@@ -222,9 +222,9 @@
 			Google or GitHub, we store that service’s id for you, your name, your saved words, the names
 			you give your lists, which words you have exported, your flashcard reviews, your placement
 			test result, how well you know each letter of the alphabet, which stories you have marked as
-			read, which first phrases and dialogues you have practised and when, and your last answer to
-			each question of the stress practice, so that they follow you to every device. We do not ask
-			for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
+			read, which first phrases and dialogues you have practised and when, your last answer to
+			each question of the stress practice, and the days you practised on, so that they follow
+			you to every device. We do not ask for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
 			the last day, week and month: totals only, naming no account.
 		</p>

@@ -108,7 +108,9 @@
 		// The page may have been open since yesterday
 		today = dayNumber(Date.now());
 		const after = practised(progress, id, today);
-		if (after !== progress) review.changeProgress('phrases', withSets(review.progress.phrases, after, Date.now()));
+		if (after !== progress) review.changeProgress('phrases', withSets(review.progress.phrases, after, Date.now()), false);
+		// Also when practised before its day, which leaves the group as it was
+		review.finishRound(Date.now());
 	}
 
 	function backToList() {

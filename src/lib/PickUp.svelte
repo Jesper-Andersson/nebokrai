@@ -109,7 +109,7 @@
 		placed: (review.progress.placement?.results.length ?? 0) > 0,
 		phrases: phrasesBegun,
 		reviewDays: review.days,
-		letterDays: review.letterDays
+		practisedDays: review.practisedDays
 	}) : first);
 	let newcomer = $derived(fresh && !begun);
 

@@ -7,9 +7,10 @@ import { DIALOGUE_IDS } from '../src/lib/dialogues.ts';
 import { GROUP_IDS } from '../src/lib/phrases.ts';
 import { MAX_START } from '../src/lib/placement.ts';
 import {
-	MAX_ASKED, PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergeReading, mergeRecords, mergeSets, mergeStress, oldLetters, oldPractice, parseAlphabet, parsePlacement,
-	parseReading, parseRecords, parseSets, parseStress, placedOf, startOf, textsRead, undoResult, withAnswer, withHand, withLetters, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
+	MAX_ASKED, PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergePractice, mergeReading, mergeRecords, mergeSets, mergeStress, oldLetters, oldPractice, parseAlphabet, parsePlacement, parsePractice,
+	parseReading, parseRecords, parseSets, parseStress, placedOf, startOf, textsRead, undoResult, withAnswer, withDay, withHand, withLetters, withPastDays, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
 } from '../src/lib/review/progress.ts';
+import { dayKey, dayOfKey, keyOfDay } from '../src/lib/review/days.ts';
 import { FORM_QUESTIONS, MEANING_QUESTIONS } from '../src/lib/stress/round.ts';
 
 const T0 = 1_800_000_000_000;
@@ -213,4 +214,52 @@ test('handwritten letters are kept beside the printed ones and joined for themse
 	const cleared = withoutLetters(both, T0 + 5);
 	assert.ok(!('hand' in cleared) && !('hand' in mergeAlphabet(both, cleared)));
 	assert.ok(!('hand' in parseAlphabet({ letters: {}, hand: 'x', updated_at: T0 }, T0)!));
+});
+
+// --- Days practised (2026-12-22) ---
+
+const DAY_MS = 86_400_000;
+
+test('a finished round adds its day once, and the days of two devices are a union', () => {
+	const phone = withDay(withDay(undefined, T0), T0 + 1000);
+	assert.deepEqual(phone, { days: [dayKey(T0)], updated_at: T0 + 1000 });
+	const laptop = withDay(withDay(undefined, T0), T0 + 2 * DAY_MS);
+	const both = mergePractice(phone, laptop);
+	assert.deepEqual(both, { days: [dayKey(T0), dayKey(T0 + 2 * DAY_MS)], updated_at: T0 + 2 * DAY_MS });
+	assert.deepEqual(mergePractice(laptop, phone), both);
+	assert.deepEqual(mergePractice(both, phone), both);
+	// Through the records as a whole, and as the server reads its own rows back
+	assert.deepEqual(mergeRecords({ practice: phone }, { practice: laptop }), { practice: both });
+	assert.deepEqual(mergeRecords({ practice: phone }, {}), { practice: phone });
+	assert.deepEqual(parseRecords({ practice: both }, Infinity), { practice: both });
+});
+
+test('days practised are read defensively, and none is far ahead of the clock', () => {
+	assert.equal(parsePractice({ days: 'x' }, T0), null);
+	const today = dayOfKey(new Date(T0).toISOString().slice(0, 10));
+	assert.deepEqual(
+		parsePractice({ days: [keyOfDay(today + 2), keyOfDay(today + 1), 'x', 7, keyOfDay(today), keyOfDay(today)], updated_at: T0 + 9 }, T0),
+		{ days: [keyOfDay(today), keyOfDay(today + 1)], updated_at: T0 });
+	// None yet is a record too: the past is not counted a second time
+	assert.deepEqual(parsePractice({ days: [], updated_at: 1 }, T0), { days: [], updated_at: 1 });
+});
+
+test('practice from before days were kept gives the days the records still tell, once', () => {
+	const records = {
+		phrases: { sets: { hello: { times: 2, day: 20_700 } }, updated_at: T0 },
+		dialogues: { sets: { shop: { times: 1, day: 20_702 } }, updated_at: T0 },
+		reading: withText(withText(undefined, 'vohon', 2, true, T0), 'kit', 1, false, T0 - 9 * DAY_MS),
+		stress: withAnswer(undefined, 'word:вода', false, T0 - 5 * DAY_MS)
+	};
+	const seeded = withPastDays(records);
+	assert.deepEqual(seeded, {
+		...records,
+		// A story whose mark was taken back is no day
+		practice: { days: [keyOfDay(20_700), keyOfDay(20_702), dayKey(T0 - 5 * DAY_MS), dayKey(T0)].sort(), updated_at: 1 }
+	});
+	// A stress question answered later, in a round given up, adds none
+	const later = { ...seeded, stress: withAnswer(records.stress, 'word:вода', true, T0 + 3 * DAY_MS) };
+	assert.equal(withPastDays(later), later);
+	const nothing = {};
+	assert.equal(withPastDays(nothing), nothing);
 });

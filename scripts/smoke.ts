@@ -4,7 +4,8 @@
 // The other tests run the site's code without a page, so a page that failed to
 // draw, or a script its own Content-Security-Policy refused, passed all of them.
 // This opens each kind of page and does the four things most visits are made of:
-// search, read a word's page, save the word, tap a word in a story. It fails on
+// search, read a word's page, save the word, tap a word in a story. Last it holds
+// back a script, as happens in the seconds of a release. It fails on
 // an answer that is not 200, on an error in the page's console and on a step
 // that does not get where it should.
 //
@@ -162,6 +163,37 @@ await press('main a[href^="/read/"]:not([href="/read/your-text"])', 'a story');
 await press('main .ui-gloss-word', 'a word in the story');
 await until(`document.querySelector('.ui-gloss .ui-gloss-meaning')`, 'the card has no meaning');
 
+// Right after a release Cloudflare can have a page and not yet its script
+// (src/app.html). The page has to come back by itself.
+for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first script', 'entry/start.']] as const) {
+	at = `${what} missing for a moment`;
+	const html = await (await fetch(`${BASE}/about`)).text();
+	const file = [...html.matchAll(/\/_app\/immutable\/[\w./-]+\.js/g)].map(([path]) => path).findLast((path) => path.includes(missing)) ?? stop(`/about names no ${missing}`);
+	await page.send('Network.setCacheDisabled', { cacheDisabled: true });
+	// What the service worker asks for does not pass through here
+	await page.send('Network.setBypassServiceWorker', { bypass: true });
+	// The browser asks twice, first ahead of need and then in earnest
+	let refusals = 2;
+	page.on('Fetch.requestPaused', ({ requestId }) => {
+		if (refusals-- > 0) void page.send('Fetch.fulfillRequest', { requestId, responseCode: 404 });
+		else void page.send('Fetch.continueRequest', { requestId });
+	});
+	await page.send('Fetch.enable', { patterns: [{ urlPattern: `*${file}` }] });
+	const before = problems.length;
+	await evaluate('sessionStorage.clear()');
+	let loads = 0;
+	page.on('Page.loadEventFired', () => void loads++);
+	await open('/about');
+	for (const end = Date.now() + 10_000; loads < 2 && Date.now() < end; ) await new Promise((done) => setTimeout(done, 50));
+	if (loads < 2) problem('the page did not load again');
+	await until('window.pageRuns && document.readyState === "complete"', 'the script did not start');
+	await until(`document.querySelector('main h1')?.textContent.trim() !== 'Something went wrong' && document.querySelector('main h1')?.textContent.trim() !== 'Щось пішло не так'`, 'the error page is shown');
+	await page.send('Fetch.disable');
+	// The missing file itself is told of in the console, as it should be
+	const seen = problems.splice(before).filter(({ what }) => !/404|dynamically imported module/.test(what));
+	problems.push(...seen);
+}
+
 await page.close();
 site.kill();
 
@@ -170,5 +202,5 @@ const kinds = Map.groupBy(problems, (p) => p.what);
 if (problems.length) {
 	stop(`${problems.length} problems:\n${[...kinds].map(([what, seen]) => `- ${seen[0].at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ''}: ${what}`).join('\n')}`);
 }
-console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story. Nothing went wrong.`);
+console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, and a page come back from a missing script. Nothing went wrong.`);
 process.exit(0);

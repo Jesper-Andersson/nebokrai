@@ -297,15 +297,15 @@
 
 	{@render notes(after)}
 
-	<div class="go">
+	<div class="go no-print">
 		<a class="ui-btn ui-btn-primary" href={linkTo(`/practice?lesson=${data.id}`)}>
 			{m.intro.start} <Icon name="arrow-right" size={16} />
 		</a>
 		{#if present}<a class="skip" href={linkTo(introPath(next.id))}>{m.intro.next(lessonName(next.id, settings.lang))}</a>{/if}
 	</div>
 
-	<h2>{m.intro.seeAlso}</h2>
-	<ul class="see">
+	<h2 class="no-print">{m.intro.seeAlso}</h2>
+	<ul class="see no-print">
 		{#each seeAlso as link (link.href)}<li><a href={linkTo(link.href)}><Mixed text={link.text} /></a></li>{/each}
 	</ul>
 

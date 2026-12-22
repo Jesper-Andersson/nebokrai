@@ -329,6 +329,7 @@ const en = {
 	},
 	footer: {
 		label: 'Footer',
+		teachers: 'For teachers',
 		/** The site's name, set as a dictionary entry of its own. */
 		nameGloss: 'horizon, literally “the sky’s edge”',
 		report: 'Report a problem',
@@ -1545,6 +1546,31 @@ const en = {
 		answer: { auto: 'Automatic', choice: 'Choosing', type: 'Typing' },
 		/** Under the three, while Automatic is on. */
 		autoNote: 'You choose the answer at first, and type it once you have known a rule for a week.',
+		/** Homework: a link to the same ten sentences for everyone, and the result a student sends back. */
+		homework: {
+			make: 'Set as homework',
+			title: 'Homework link',
+			about: 'Everyone who opens the link gets the same ten sentences. At the end they see all their answers and can send them to you. No account is needed.',
+			on: 'About',
+			whole: 'The whole lesson',
+			link: 'Homework link',
+			lasts: 'The sentences can change when the dictionary is updated, so use the link within a few weeks.',
+			other: 'Other sentences',
+			open: 'Try it yourself',
+			/** Above the sentences while it is being done. */
+			is: (name: string) => `Homework: ${name}`,
+			right: 'Right:',
+			wrong: 'Wrong:',
+			/** After an answer given once a hint was shown. */
+			helped: 'with a hint',
+			send: 'Your result is not saved here. Send it to your teacher before you leave this page.',
+			copyResult: 'Copy the result',
+			sendResult: 'Send the result',
+			result: 'Your result',
+			copied: 'Result copied',
+			notCopied: 'Couldn’t copy the result',
+			redo: 'Do it again'
+		},
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
 		/** Starts a round of the rules held least well, and what such a round is. */
@@ -2106,7 +2132,7 @@ const en = {
 		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'Grammar terms',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
-		sources: 'Sources and licences',
+		sources: 'Sources and licences', teachers: 'For teachers',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', numbers: 'Numbers, dates, time and prices', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
@@ -2300,6 +2326,7 @@ const en = {
 		 * is enough on the site, but says nothing in a list of other sites' pages.
 		 */
 		title: {
+			teachers: 'Ukrainian lessons and homework, for teachers',
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
@@ -2317,6 +2344,7 @@ const en = {
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
+		teachers: 'Teach Ukrainian with Nebokrai: grammar by level, stories, homework links with the same sentences for everyone, and pages to print. Free, with no accounts.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
@@ -2889,6 +2917,7 @@ const uk: Messages = {
 	},
 	footer: {
 		label: 'Нижнє меню',
+		teachers: 'Учителям',
 		nameGloss: 'горизонт, дослівно — «край неба»',
 		report: 'Повідомити про помилку',
 		data: 'Дані словника з Вікісловника й Tatoeba',
@@ -3931,6 +3960,28 @@ const uk: Messages = {
 		answerLabel: 'Відповідь',
 		answer: { auto: 'Автоматично', choice: 'Вибирати', type: 'Вводити' },
 		autoNote: 'Спершу ви вибираєте відповідь, а коли пам’ятаєте правило вже тиждень, вводите її самі.',
+		homework: {
+			make: 'Задати додому',
+			title: 'Посилання на домашнє завдання',
+			about: 'Усі, хто відкриє посилання, отримають ті самі десять речень. Наприкінці вони побачать усі свої відповіді й зможуть надіслати їх вам. Обліковий запис не потрібен.',
+			on: 'Тема',
+			whole: 'Увесь урок',
+			link: 'Посилання на домашнє завдання',
+			lasts: 'Після оновлення словника речення можуть змінитися, тож скористайтеся посиланням протягом кількох тижнів.',
+			other: 'Інші речення',
+			open: 'Спробувати вправу',
+			is: (name) => `Домашнє завдання: ${name}`,
+			right: 'Правильно:',
+			wrong: 'Неправильно:',
+			helped: 'з підказкою',
+			send: 'Результат тут не зберігається. Надішліть його вчителеві, перш ніж закрити сторінку.',
+			copyResult: 'Скопіювати результат',
+			sendResult: 'Надіслати результат',
+			result: 'Ваш результат',
+			copied: 'Результат скопійовано',
+			notCopied: 'Не вдалося скопіювати результат',
+			redo: 'Пройти ще раз'
+		},
 		start: 'Почати раунд',
 		met: (n, total) => `Знайомі правила: ${n} з ${total}`,
 		weak: 'Слабкі місця',
@@ -4411,7 +4462,7 @@ const uk: Messages = {
 		resources: 'Ресурси', saved: 'Збережені слова', about: 'Про проєкт', grammar: 'Граматичні терміни',
 		review: 'Картки', alphabet: 'Українська абетка', practice: 'Вправи з граматики', learn: 'Вчимо українську', read: 'Оповідання',
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
-		sources: 'Джерела й ліцензії',
+		sources: 'Джерела й ліцензії', teachers: 'Учителям',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
 		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', numbers: 'Числа, дати, час і ціни', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
@@ -4560,6 +4611,7 @@ const uk: Messages = {
 		lang: 'uk',
 		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
 		title: {
+			teachers: 'Уроки й домашні завдання з української для вчителів',
 			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
@@ -4572,6 +4624,7 @@ const uk: Messages = {
 		pointTitle: (intro) => `${intro.titleUk} · Українська граматика`,
 		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
+		teachers: 'Небокрай на уроках української: граматика за рівнями, оповідання, домашні завдання за посиланням і сторінки для друку. Безкоштовно й без облікових записів.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		yourName: 'Дізнайтеся, як ваше ім’я пишеться українською і як воно змінюється у звертанні: John — це Джон, а вітання — «Привіт, Джоне!» Ім’я лишається у вашому браузері.',

@@ -14,6 +14,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
+	import AlikeNote from '#lib/AlikeNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import FormTables from '#lib/FormTables.svelte';
 	import FrequencyMeter from '#lib/FrequencyMeter.svelte';
@@ -231,6 +232,14 @@
 				</a>
 			{/each}
 		</nav>
+	{/if}
+
+	<!-- город is a city in Russian, and горо́д a vegetable garden here -->
+	{#if data.alikes.length}
+		<div class="alikes">
+			{#each data.alikes as note (note.lang)}<p><AlikeNote {note} /></p>{/each}
+			<p><a href="/look-alikes">{m.alike.more}</a></p>
+		</div>
 	{/if}
 
 	<!-- друг and подруга are both "friend": the page that says when to use which -->
@@ -693,6 +702,25 @@
 		margin-bottom: 0.5rem;
 		color: var(--on-page);
 		font-size: var(--text-sm);
+	}
+
+	/* As .apart: on the page, before the first entry */
+	.alikes {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.2rem 1rem;
+		margin-bottom: 0.7rem;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.alikes > p > a {
+		display: inline-block;
+		padding-block: 0.15rem;
+		color: var(--on-page);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	/* The entries of this spelling, as links that wrap onto more lines */

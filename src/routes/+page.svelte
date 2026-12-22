@@ -14,11 +14,13 @@
 	import PickUp from '#lib/PickUp.svelte';
 	import FirstWords from '#lib/FirstWords.svelte';
 	import WordOfDay from '#lib/WordOfDay.svelte';
+	import AlikeNote from '#lib/AlikeNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
+	import type { AlikeNote as Alike } from '#lib/alike/notes.ts';
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
-	import { messagesFor } from '#lib/i18n.ts';
+	import { alikeSaid, messagesFor } from '#lib/i18n.ts';
 	import { answerFor, answerPath, termOf } from '#lib/in-ukrainian/list.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
@@ -168,7 +170,8 @@
 		const cards = answer.results.length + answer.suggestions.length + (answer.corrected?.results.length ?? 0);
 		return [
 			answer.corrected?.results.length && m.home.showingFor(answer.query.trim(), answer.corrected.query),
-			cards ? m.home.count(cards) : !answer.sentences && m.home.noMatches(answer.query),
+			cards ? m.home.count(cards) : !answer.sentences && !answer.alike && m.home.noMatches(answer.query),
+			answer.alike && alikeSaid(m, answer.alike),
 			...(answer.sentences ? [m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
 		].filter(Boolean).join(' ');
 	};
@@ -265,6 +268,11 @@
 		});
 </script>
 
+<!-- The word typed is Russian or Polish, and looks like a Ukrainian one (alike/notes.ts) -->
+{#snippet alike(note: Alike)}
+	<li class="alike"><AlikeNote {note} /></li>
+{/snippet}
+
 <PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
 <svelte:window ononline={() => failed && query.trim() && (attempt += 1)} />
@@ -359,6 +367,7 @@
 {:else if found}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
+		{#if found.alike && !found.results.length}{@render alike(found.alike)}{/if}
 		<!-- "friend" is друг or подруга: the page that says when to use which -->
 		{#if answer}
 			<li class="note which"><a href={answerPath(answer)}>{m.answers.which(termOf(answer))}</a></li>
@@ -383,8 +392,10 @@
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
-		{#each found.results as entry (key(entry))}
+		{#each found.results as entry, i (key(entry))}
 			<li><WordCard {entry} /></li>
+			<!-- After the first card: whoever means the Ukrainian word has it at the top still -->
+			{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
 		{/each}
 		{#if found.sentences}
 			<li><FoundSentences sentences={found.sentences} /></li>
@@ -395,13 +406,13 @@
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
-		{#if found.results.length || found.suggestions.length || found.corrected}
+		{#if found.results.length || found.suggestions.length || found.corrected || found.alike}
 			<!-- At the end of the list: a reader who has scrolled past every card
 			     without finding the word can still ask for it (the cards may only
 			     start with what was typed, or be guesses). Not when the search is a
 			     spelling the dictionary knows. After an English search (dog) the
 			     reader can give the Ukrainian word they were looking for. -->
-			{#if canAddWord(found.query) && !hasWord(found)}
+			{#if canAddWord(found.query) && !hasWord(found) && !found.alike}
 				<li class="note add">
 					{m.addWord.notMeant}
 					<AddWord word={found.query} label={m.addWord.add(found.query.trim())} />
@@ -615,6 +626,13 @@
 		color: var(--muted);
 		font-size: var(--text-sm);
 		font-weight: 700;
+	}
+
+	.alike {
+		padding: 0.7rem 1rem;
+		background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+		color: var(--ink-2);
+		font-size: var(--text-sm);
 	}
 
 	/* The words misspelled English is taken for, on the line that says so */

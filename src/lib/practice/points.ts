@@ -15,6 +15,9 @@
 // for its subject, я читаю, ти говориш. They ask for no case; `endings` stands
 // where the others name one.
 //
+// Some are a choice between verbs (choice.ts): читати or прочитати, йти or
+// їхати, by a clue in the sentence. They ask for no case either; `verbs` names the verbs.
+//
 // The last group is case government (government.ts): a verb with the case
 // it asks of its noun, дякувати + кому? (дякую мамі). Its sentences are in
 // the same table, found and made by add_government.
@@ -28,22 +31,25 @@ export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'i
 /**
  * What a point is about: the case after a preposition, the form a number
  * asks of its noun, which of two nouns does what (roles.ts), the case after
- * немає (absence.ts), or the ending a verb takes for its subject (endings.ts).
+ * немає (absence.ts), the ending a verb takes for its subject (endings.ts),
+ * or which of two or more verbs fits (choice.ts).
  */
-export type PointKind = 'preposition' | 'number' | 'roles' | 'absence' | 'endings' | 'government';
+export type PointKind = 'preposition' | 'number' | 'roles' | 'absence' | 'endings' | 'choice' | 'government';
 
 export interface Point {
 	id: string;
 	kind: PointKind;
 	/** What is followed by the case, as it is printed: every spelling of the preposition, or the numbers. */
 	cue: string;
-	/** The case asked for; none for a verb's endings. */
+	/** The case asked for; none for a verb's endings or a choice of verb. */
 	case?: PointCase;
 	/** For a verb's endings: the first few, as a list of rules prints them (-ю, -єш, -є…). */
 	endings?: string;
+	/** For a choice of verb: the verbs, as a lesson's row prints them (читати · прочитати). */
+	verbs?: string;
 	/** For a number: whether it counts the noun as one or as many. A preposition takes either. */
 	number?: 'singular' | 'plural';
-	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts, roles.ts, absence.ts, endings.ts). */
+	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts, roles.ts, absence.ts, endings.ts, choice.ts). */
 	source: 'cloze' | 'frames';
 	/** A short phrase that shows the rule at work, as /learn's table of a lesson prints it: без цукру. */
 	example: string;
@@ -61,6 +67,8 @@ const roles = (id: string, cue: string, kase: PointCase, example: string): Point
 	({ id, kind: 'roles', cue, case: kase, source: 'frames', example });
 const endings = (id: string, cue: string, list: string, example: string): Point =>
 	({ id, kind: 'endings', cue, endings: list, source: 'frames', example });
+const choice = (id: string, cue: string, verbs: string, example: string): Point =>
+	({ id, kind: 'choice', cue, verbs, source: 'frames', example });
 const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'absence', cue, case: kase, source: 'frames', example });
 
@@ -111,6 +119,12 @@ export const POINTS: readonly Point[] = [
 	number('one-nom', '1, 21, 31…', 'nominative', 'singular', '1 книга'),
 	number('few-nom', '2, 3, 4, 22…', 'nominative', 'plural', '2 книги'),
 	number('many-gen', '5–20, 25…', 'genitive', 'plural', '5 книг'),
+	choice('aspect-habit', 'щодня / раптом', 'читати · прочитати', 'щодня читав'),
+	choice('aspect-process', 'довго / нарешті', 'читати · прочитати', 'нарешті прочитав'),
+	choice('motion-way', 'пішки / поїздом', 'йти · їхати', 'їду трамваєм'),
+	choice('motion-foot', 'завтра / часто', 'йти · ходити', 'часто ходжу'),
+	choice('motion-ride', 'завтра / часто', 'їхати · їздити', 'часто їжджу'),
+	choice('motion-four', 'пішки / часто', 'йти · ходити · їхати · їздити', 'завтра йду пішки'),
 	preposition('dlia-gen', 'для', 'genitive', 'для тебе'),
 	preposition('bez-gen', 'без', 'genitive', 'без цукру'),
 	preposition('pro-acc', 'про', 'accusative', 'про книгу'),

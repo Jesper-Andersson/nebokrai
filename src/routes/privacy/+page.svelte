@@ -1,7 +1,9 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
      again whenever users.ts (accounts and comments), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/) or the report endpoint
-     changes what is kept, or a page starts loading something from another
-     site. It was a section of the About page until 2026-11-13. -->
+     changes what is kept, a page starts loading something from another
+     site, or the recorder (record.ts) does anything with a recording but play it.
+     Google Play links to #delete-account as the way to delete an account without
+     the Android app, so that id stays. It was a section of the About page until 2026-11-13. -->
 <script lang="ts">
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -33,6 +35,31 @@
 			у скількох облікових записах за останній день, тиждень і місяць повторювали картки, зберігали
 			слова чи просувалися в навчанні, наприклад проходили тест на рівень: лише загальні числа, без
 			зазначення окремих облікових записів.
+		</p>
+		<p>
+			Щоб картки працювали без інтернету, ваш браузер також зберігає ті, які знадобляться вам
+			найближчими днями. Якщо строк дії входу закінчиться або ви вийдете з облікового запису раніше,
+			ніж у ньому збережуться ваші відповіді, вони залишаться в цьому браузері й нікому не
+			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис.
+		</p>
+
+		<h2 id="delete-account">Видалення облікового запису</h2>
+		<p>
+			Ви можете будь-коли самостійно видалити свій обліковий запис Небокраю в будь-якому браузері.
+		</p>
+		<ol>
+			<li>Відкрийте nebokrai.app і ввійдіть через Google або GitHub — так, як ви входите зазвичай.</li>
+			<li>Відкрийте «Налаштування».</li>
+			<li>Унизу натисніть «Видалити обліковий запис» і підтвердьте.</li>
+		</ol>
+		<p>
+			Одразу буде видалено ваше ім’я, зв’язок із Google чи GitHub, збережені слова та списки,
+			повторення карток і весь інший поступ в обліковому записі. Cloudflare, де працює наша база
+			даних, зберігає її резервні копії до 30 днів; після цього даних не буде й там. Надіслані вами
+			виправлення залишаються, але без вашого імені й без зв’язку з обліковим записом; про ті, що вже
+			внесено до словника, сказано нижче, у розділі «Виправлення». Коментарі та
+			повідомлення про помилки не пов’язані з обліковим записом, тому вони залишаються. Якщо
+			хочете прибрати щось із них або не можете ввійти, напишіть на <a href="mailto:{EMAIL}">{EMAIL}</a>.
 		</p>
 
 		<h2>Повідомлення про помилки</h2>
@@ -67,6 +94,15 @@
 			слова, які зберігаємо, і поступ карток. Слова, яких немає в словнику, надсилаються окремо, без
 			решти картки й без жодних відомостей про вас, щоб ми могли додати їх до словника. Слово, яке ви
 			вилучили з імпорту, не надсилається.
+		</p>
+
+		<h2>Запис вашого голосу</h2>
+		<p>
+			На сторінці слова можна записати свою вимову й порівняти її зі зразком. Мікрофон вмикається
+			лише після того, як ви натиснете «Записати», і тільки якщо ви дозволили це браузеру, а
+			вимикається, щойно запис закінчено. Запис лишається в пам’яті вашого браузера: ми його не
+			отримуємо, не зберігаємо й не оцінюємо, і він зникає, коли ви робите новий запис, закриваєте
+			панель запису або залишаєте сторінку.
 		</p>
 
 		<h2>Підрахунок відвідувань</h2>
@@ -162,6 +198,25 @@
 			answers stay in this browser, shown to no one, until you log in to the same account again.
 		</p>
 
+		<h2 id="delete-account">Deleting your account</h2>
+		<p>
+			You can delete your Nebokrai account yourself at any time, in any browser.
+		</p>
+		<ol>
+			<li>Open nebokrai.app and log in with the Google or GitHub account you use here.</li>
+			<li>Open Settings.</li>
+			<li>Press “Delete account” at the bottom and confirm.</li>
+		</ol>
+		<p>
+			This deletes your name, the link to Google or GitHub, your saved words and lists, your
+			flashcard reviews and all other progress in the account at once. Cloudflare, which runs our
+			database, keeps recovery copies of it for up to 30 days; after that the data is gone from
+			those too. Corrections you sent stay, without your name or the link to your account; one
+			already in the dictionary is explained under Corrections below. Comments and reports are not
+			tied to an account, so they stay. To have one removed,
+			or if you cannot log in, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.
+		</p>
+
 		<h2>Reports</h2>
 		<p>
 			A report you send is stored with the word or search it is about, the page you came from, your
@@ -194,6 +249,14 @@
 			to save and the progress of their cards. Words the dictionary does not have are sent on their
 			own, without the rest of the card and without anything about you, so that we can add them to
 			the dictionary. A word you leave out of the import is not sent.
+		</p>
+
+		<h2>Recording your voice</h2>
+		<p>
+			On a word’s page you can record yourself and compare it with the speaker. The microphone is
+			on only after you press Record and your browser has your permission, and goes off as soon as
+			the recording ends. The recording stays in your browser’s memory: we do not receive, store or
+			score it, and it is gone when you record again, close the recorder or leave the page.
 		</p>
 
 		<h2>Counting visits</h2>

@@ -2,6 +2,7 @@
 // without letting it grow past a limit, and name the visitor for a rate limit.
 //
 // Nothing here imports from SvelteKit, so `npm test` can run it.
+import { OFFLINE_REVIEW } from '../review/offline.ts';
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status });
 

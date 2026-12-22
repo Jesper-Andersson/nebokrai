@@ -28,8 +28,9 @@
 	import Translation from '#lib/Translation.svelte';
 	import { HINTS } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { choiceRules } from '#lib/practice/choice.ts';
 	import { endingRows } from '#lib/practice/endings.ts';
-	import { introPath, lessonOfPoint } from '#lib/practice/intros.ts';
+	import { introPath, lessonOfPoint, markedParts } from '#lib/practice/intros.ts';
 	import { meaningOfPoint, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { split, type Gap } from '#lib/practice/round.ts';
 	import { endingsOf, examplesFor } from '#lib/practice/rules.ts';
@@ -115,7 +116,10 @@
 
 			{#if first}<p class="ui-rule-new">{t.new}</p>{/if}
 			<Dialog.Title class="ui-rule-title">
-				{#if point.endings}
+				{#if point.verbs}
+					<!-- A choice of verb: the verbs, their clues in the table below -->
+					<b lang="uk">{point.verbs}</b>
+				{:else if point.endings}
 					<!-- A verb's endings: -ати / -яти, the endings themselves in the table below -->
 					<b lang="uk">{point.cue}</b>
 				{:else if point.ask}
@@ -140,7 +144,22 @@
 				</p>
 			{/if}
 
-			{#if point.endings}
+			{#if point.verbs}
+				<table class="ui-rule-endings ui-rule-clues">
+					<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
+					<tbody>
+						{#each choiceRules(point.id) as { when, clues, example } (when)}
+							<tr>
+								<th scope="row"><span class="ui-rule-same">{m.practice.verb.when[when]}</span></th>
+								<td lang="uk">{clues}</td>
+								<td lang="uk">
+									{#each markedParts(example) as part, i (i)}{#if part.mark}<b class="ui-rule-end"><Stressed text={part.text} /></b>{:else}{part.text}{/if}{/each}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			{:else if point.endings}
 				<table class="ui-rule-endings">
 					<caption class="ui-sr-only">{t.endings}</caption>
 					<tbody>
@@ -172,8 +191,8 @@
 			<!-- Their room is kept while they come, so the button does not move under the thumb -->
 			<div class="ui-rule-examples" aria-busy={examples === null}>
 				{#if examples?.length}
-					<!-- A verb's sentences are made here (endings.ts), so they are not called real -->
-					<p class="ui-rule-label">{point.endings ? m.intro.examples : t.examples}</p>
+					<!-- A verb's sentences are made here (endings.ts, choice.ts), so they are not called real -->
+					<p class="ui-rule-label">{point.endings || point.verbs ? m.intro.examples : t.examples}</p>
 					<ul>
 						{#each examples as example (example.uk)}
 							{@const parts = split(example)}
@@ -310,6 +329,12 @@
 
 	:global(.ui-rule-endings th) {
 		white-space: nowrap;
+	}
+
+	/* The clues of a choice of verb are a list, too long for one line beside
+	   an example even on a laptop: they ran out of the card */
+	:global(.ui-rule-clues.ui-rule-endings td[lang='uk']) {
+		white-space: normal;
 	}
 
 	/* The words stay on one line where there is room. Below that they break

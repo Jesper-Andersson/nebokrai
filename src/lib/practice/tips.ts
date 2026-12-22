@@ -11,7 +11,8 @@
 // (not стіл → столі). Each rule has two, about different nouns, so that the
 // one shown is never about the noun being asked for. The line of rule names
 // no noun for the same reason. The endings of verbs are met the same way, with
-// two verbs for the two nouns and all six endings in the line. Explanations are English in either interface
+// two verbs for the two nouns and all six endings in the line; in a choice
+// between two verbs the whole verb is marked, and the line has both. Explanations are English in either interface
 // language (user, 2026-11-18).
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
@@ -44,7 +45,7 @@ export const EASY_MARK = ':easy';
 /**
  * Whether a rule just met is asked in its easiest sentences: one with a tip
  * whose sentences are found in Tatoeba. Those made from a frame (the numbers,
- * who does what to whom, немає, the endings of verbs) are short and plain already.
+ * who does what to whom, немає, the endings of verbs, the choice between two) are short and plain already.
  */
 export const asksEasy = (point: string): boolean => Boolean(TIPS[point]) && pointOf(point)?.source === 'cloze';
 
@@ -171,6 +172,48 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Я дяку[ю] мамі.', 'I am thanking Mum.', 'дякувати')
 		],
 		rule: 'In most verbs, take off {-вати}, then add {[-ю]} ({я}), {[-єш]} ({ти}), {[-є]} (he, she), {[-ємо]} ({ми}), {[-єте]} ({ви}), {[-ють]} ({вони}).'
+	},
+	'aspect-habit': {
+		examples: [
+			example('Я щодня [готував] вечерю.', 'I made dinner every day.', 'готувати'),
+			example('Вона щодня [читала] книжку.', 'She read a book every day.', 'читати')
+		],
+		rule: 'Again and again: {щодня [читав]}. Once, and then the next thing: {[прочитав] і пішов}. Two verbs, one English “read”.'
+	},
+	'aspect-process': {
+		examples: [
+			example('Я нарешті [приготував] вечерю.', 'I finally finished making dinner.', 'приготувати'),
+			example('Вона нарешті [прочитала] книжку.', 'She finally finished the book.', 'прочитати')
+		],
+		rule: 'Going on: {довго [читав]}. Finished: {нарешті [прочитав]}. Two verbs, one English “read”.'
+	},
+	'motion-way': {
+		examples: [
+			example('Я [йду] в парк пішки.', 'I am going to the park on foot.', 'йти'),
+			example('Він [їде] в парк машиною.', 'He is going to the park by car.', 'їхати')
+		],
+		rule: 'On foot: {[йду]}, from {йти}. By car, bus, train or bike: {[їду]}, from {їхати}. Two verbs, one English “go”.'
+	},
+	'motion-foot': {
+		examples: [
+			example('Завтра я [йду] на концерт.', 'I am going to a concert tomorrow.', 'йти'),
+			example('Я часто [ходжу] на концерти.', 'I often go to concerts.', 'ходити')
+		],
+		rule: 'One trip, now or planned: {завтра [йду]}. How often, a skill or walking about: {часто [ходжу]}.'
+	},
+	'motion-ride': {
+		examples: [
+			example('Завтра він [їде] до Львова.', 'He is going to Lviv tomorrow.', 'їхати'),
+			example('Він часто [їздить] до Львова.', 'He often goes to Lviv.', 'їздити')
+		],
+		rule: 'One trip, now or planned: {завтра [їду]}. How often, a skill or travelling around: {часто [їжджу]}.'
+	},
+	'motion-four': {
+		examples: [
+			example('Завтра ми [йдемо] туди пішки.', 'We are walking there tomorrow.', 'йти'),
+			example('Він рідко [їздить] додому автобусом.', 'He rarely goes home by bus.', 'їздити')
+		],
+		rule: 'Ask two things. On foot ({[йду]}, {[ходжу]}) or by transport ({[їду]}, {[їжджу]})? Then: one trip ({[йду]}, {[їду]}) or how often ({[ходжу]}, {[їжджу]})?'
 	},
 	'present-yty': {
 		examples: [

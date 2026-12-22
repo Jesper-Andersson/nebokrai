@@ -122,6 +122,10 @@ const SOURCES = {
 	'wikt-zustrichatysia': { title: 'Wiktionary: зустрічатися', url: 'https://en.wiktionary.org/wiki/зустрічатися' },
 	'wikt-sumuvaty': { title: 'Wiktionary: сумувати', url: 'https://en.wiktionary.org/wiki/сумувати' },
 	'wikt-stezhyty': { title: 'Wiktionary: стежити', url: 'https://en.wiktionary.org/wiki/стежити' },
+	'dobra-27-1': { title: 'Dobra Forma 27.1: Introduction to verbal aspect', url: 'https://opentext.ku.edu/dobraforma/chapter/27-1-introduction-to-verbal-aspect-prefixed-perfective-verbs/' },
+	'dobra-27-3': { title: 'Dobra Forma 27.3: Other types of aspectual pairs', url: 'https://opentext.ku.edu/dobraforma/chapter/27-3-verbal-aspect-other-types-of-aspectual-pairs/' },
+	'dobra-28-1': { title: 'Dobra Forma 28.1: іти and їхати', url: 'https://opentext.ku.edu/dobraforma/chapter/28-1-verbs-of-motion-%D1%96%D1%82%D0%B8-%D1%97%D1%85%D0%B0%D1%82%D0%B8/' },
+	'dobra-28-2': { title: 'Dobra Forma 28.2: ходити and їздити', url: 'https://opentext.ku.edu/dobraforma/chapter/28-2-verbs-of-motion-%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B8-%D1%97%D0%B7%D0%B4%D0%B8%D1%82%D0%B8/' },
 	'ru10-3': { title: 'Read Ukrainian! 10.3: The first conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-3.htm' },
 	'ru10-4': { title: 'Read Ukrainian! 10.4: The second conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-4.htm' },
 } satisfies Record<string, Source>;
@@ -201,6 +205,72 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'More than one',
 				'Things that come in many take the genitive plural, as after 5 and up in the lesson on counting: {немає грош[ей]} (no money).'
+			)
+		]
+	},
+	{
+		id: 'aspect',
+		level: 'A2',
+		levelEstimated: true,
+		sources: [SOURCES['dobra-27-1'], SOURCES['dobra-27-3']],
+		title: 'Going on or done: читати and прочитати',
+		titleUk: 'Процес чи результат: читати й прочитати',
+		pattern: 'imperfective: going on, repeated; perfective: done, once',
+		example: '{довго [читав]}, {нарешті [прочитав]}',
+		lead: 'Most Ukrainian verbs come in pairs where English has one verb. The imperfective, {читати}, is for an action going on or repeated: {Він довго [читав]}. The perfective, {прочитати}, is for one that is done: {Він нарешті [прочитав] книжку}.',
+		notes: [
+			note(
+				'Sometimes both are right',
+				'{Я [читав] цю книжку} says only that you have read it at some time, and leaves open whether you got to the end; {Я [прочитав] цю книжку} says that you finished it. The practice asks only where a word in the sentence decides.'
+			),
+			note(
+				'For two hours, in two hours',
+				'{дві години} says how long it went on: {він [читав] дві години}. {за дві години} says how long it took to finish: {він [прочитав] книжку за дві години}.'
+			),
+			note(
+				'How the pairs look',
+				'Many perfectives add a prefix: {писати → [на]писати}, {робити → [з]робити}. Others change inside: {купувати → купити}, {забувати → забути}. A few are different words: {говорити → сказати}. A verb’s page names its partner, so learn the two together.'
+			),
+			note(
+				'No perfective present',
+				'What is going on now is always imperfective: {я читаю}. The same endings on a perfective mean the future: {я прочитаю} is I will read it, to the end.'
+			)
+		]
+	},
+	{
+		id: 'motion',
+		level: 'A2',
+		levelEstimated: true,
+		sources: [SOURCES['dobra-28-1'], SOURCES['dobra-28-2']],
+		title: 'Going on foot or by transport: йти, ходити, їхати, їздити',
+		titleUk: 'Дієслова руху: йти, ходити, їхати, їздити',
+		pattern: 'on foot or by transport; one trip or how often',
+		example: '{завтра [йду]}, {часто [ходжу]}',
+		lead: 'English “go” does not say how you travel, or whether it is one trip or a habit. Ukrainian says both. On foot it is {йти} or {ходити}: {завтра я [йду]}, {я часто [ходжу]}. By car, bus, train, bike or horse it is {їхати} or {їздити}: {завтра я [їду]}, {я часто [їжджу]}.',
+		notes: [
+			note(
+				'One trip, one way',
+				'{йти} and {їхати} are for a trip under way or planned: {Дивись, він [іде] до нас}; {Завтра я [їду] до Києва}.'
+			),
+			note(
+				'How often, skills and moving about',
+				'{ходити} and {їздити} are for how often, never included: {Він ніколи не [їздить] на таксі}. They are also for a skill, {Я вмію [їздити] на велосипеді}, and for moving about in no one direction, {Вона [ходить] по кімнаті}. You will still hear {йти} with {щодня}, when each time is one trip one way: {Щодня о восьмій я [йду] на роботу}.'
+			),
+			note(
+				'There and back',
+				'In the past, {ходити} and {їздити} also tell of one visit, there and back: {Учора я [ходила] в кіно} is I went to the cinema yesterday, said by a woman.'
+			),
+			note(
+				'Within a town',
+				'For the theatre, a class or the doctor in your own town, {йти} and {ходити} are usual even if you take a bus: {Увечері ми [йдемо] до театру}. When you name the transport it is {їхати} or {їздити}: {Ми [їдемо] до театру автобусом}. For a trip to another town it is normally {їхати} or {їздити}.'
+			),
+			note(
+				'Buses and rain',
+				'A bus or a tram can itself {йти} or {ходити}: {Автобус [іде] до центру}. Rain is always {йти}, never {ходити}: {[Іде] дощ}.'
+			),
+			note(
+				'Spelling',
+				'{йти} and {іти} are one verb: usually {йти} after a vowel, {я [йду]}, {іти} after a consonant, {він [іде]}, or at the start of a sentence, {[Іде] дощ}. In the я form of the other two the consonants change: {ходити → я [ходжу]}, {їздити → я [їжджу]}.'
 			)
 		]
 	},
@@ -528,7 +598,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'prepositions' | 'sentences' | 'n
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'aspect', 'motion'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
 	{
 		id: 'prepositions',
@@ -630,10 +700,10 @@ export function parts(text: string): Part[] {
 	return out;
 }
 
-const CASE_NAMES = /\b(nominative|genitive|dative|accusative|instrumental|locative)\b/i;
+const CASE_NAMES = /\b(nominative|genitive|dative|accusative|instrumental|locative|imperfective|perfective)\b/i;
 
 /**
- * The English parts with each case's name cut out as a glossary term (its id
+ * The English parts with each case's name, and each aspect's, cut out as a glossary term (its id
  * in grammar.ts), so the page can explain "locative" where it is read, as the
  * dictionary does (GOV.UK: explain a term where it is first met).
  */

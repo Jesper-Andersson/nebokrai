@@ -4,6 +4,7 @@
 // here is shown as it is stored.
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
 import type { GroupId } from './phrases.ts';
+import type { DialogueId } from './dialogues.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
 import type { Level, TopicId } from './practice/intros.ts';
 import type { Lang } from './settings.ts';
@@ -359,6 +360,8 @@ const en = {
 		verbPatterns: 'Verb patterns',
 		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
 		verbEndings: 'Verb endings',
+		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
+		verbChoice: 'Choosing the verb',
 		/** Each lesson in a word or two, in the list beside the open one. */
 		rulesKnown: (n: number, total: number) => `${n} of ${total} rules known`,
 		practise: 'Practise',
@@ -369,6 +372,8 @@ const en = {
 		tile: {
 			phrases: 'First phrases',
 			phrasesNote: (n: number) => `${n} phrases to hear and say`,
+			dialogues: 'Everyday dialogues',
+			dialoguesNote: 'Café, shop, doctor…',
 			alphabet: 'Alphabet (Cyrillic)',
 			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
 			common: 'Common vocabulary',
@@ -655,6 +660,26 @@ const en = {
 		rankTitle: (rank: string) => `Number ${rank} among the most frequent Ukrainian words`,
 		unranked: 'Too rare to rank',
 		report: 'Report a mistake'
+	},
+	/** Recording oneself beside the speaker's recording, on a word's page (RecordCompare.svelte) */
+	record: {
+		toggle: 'Record yourself',
+		how: 'Listen to the speaker, then record yourself saying it. The recording is never sent anywhere, and it is gone when you leave this page.',
+		start: 'Record',
+		stop: 'Stop',
+		again: 'Record again',
+		asking: 'If your browser asks, allow the microphone.',
+		speak: 'Speak now.',
+		speaker: 'Speaker',
+		you: 'You',
+		both: 'Play both',
+		/** Once there is something to compare: what to listen for */
+		compareStress: 'Is your stress on the same syllable as the speaker’s? Then listen to the other vowels: in Ukrainian they stay clear.',
+		compareSounds: 'Take one sound at a time: first the vowel, then the consonants around it.',
+		blocked: 'The microphone is blocked. Allow it for this site in your browser’s settings, then try again.',
+		missing: 'No microphone was found on this device.',
+		failed: 'The recording did not work. Try again.',
+		silent: 'The sound could not be played. Try again.'
 	},
 	tiers: { 'very-common': 'Very common', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' },
 	pos: {
@@ -1086,6 +1111,65 @@ const en = {
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
+	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
+	dialogues: {
+		/** Over the dialogue's name: "Everyday dialogues · 1 of 5" */
+		place: (n: number, total: number) => `Everyday dialogues · ${n} of ${total}`,
+		name: {
+			cafe: 'At the café',
+			shop: 'At the shop',
+			directions: 'Asking the way',
+			meeting: 'Meeting someone',
+			doctor: 'At the doctor’s'
+		} as Record<DialogueId, string>,
+		scene: {
+			cafe: 'You order a coffee and something to go with it.',
+			shop: 'You buy apples, bread and milk.',
+			directions: 'You ask a passer-by how to get to the station.',
+			meeting: 'You get to know Marta, who is about your age.',
+			doctor: 'You have a sore throat and see a doctor.'
+		} as Record<DialogueId, string>,
+		/** One thing worth knowing about the dialogue's Ukrainian, under it. */
+		tip: {
+			cafe: '«Мені каву» is literally “coffee for me”, an everyday way to order. What you ask for is in the accusative: кава becomes каву.',
+			shop: '«Будь ласка» does two jobs here: “please” when you ask for something, and “here you are” when you hand it over.',
+			directions: '«Хвилин десять» is “about ten minutes”. With the number first, «десять хвилин», it is simply “ten minutes”.',
+			meeting: 'Marta says «ти», as people of the same age often do. To an older person, a stranger or an official, say «ви». Put in your own name and country; after «з» the country is in the genitive: Канада, «з Канади».',
+			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.'
+		} as Record<DialogueId, string>,
+		/** Who the learner talks with. */
+		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor' } as Record<DialogueId, string>,
+		you: 'You',
+		lead: 'Short conversations for real situations. Listen and read first, then take your part and say your lines from memory.',
+		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
+		unchecked: 'These dialogues were written by AI and checked by other AI reviewers, not yet by a native speaker.',
+		report: 'Report a mistake',
+		playAll: 'Play the dialogue',
+		stopAll: 'Stop',
+		voice: 'The lines are read by your browser’s Ukrainian voice, if it has one.',
+		noVoice: 'Your browser has no Ukrainian voice, so the lines cannot be played here.',
+		practise: 'Practise your part',
+		practised: 'practised',
+		all: 'All the dialogues',
+		/** In a round */
+		ask: 'What do you say?',
+		hint: 'Say it aloud in Ukrainian, then check.',
+		show: 'Show the line',
+		knew: 'I said it',
+		notYet: 'Not yet',
+		wording: 'Other words can be right too. Did you get the meaning across?',
+		back: 'Back to the dialogue',
+		done: 'You said your part',
+		score: (right: number, total: number) => `${right} of ${total} lines the first time.`,
+		missed: 'Lines to look at again',
+		next: (name: string) => `Next: ${name}`,
+		again: 'Time to practise this again. See what you remember before you listen.',
+		dueMark: 'practise again',
+		returns: (days: number) =>
+			`Practise this again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
+		finished: 'That was the last repeat. Come back to this dialogue whenever you like.',
+		remind: 'Practise your dialogues again'
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the Ukrainian letters, a few at a time. Press a letter to hear it; its tile is coloured in once you know it.',
@@ -1213,6 +1297,12 @@ const en = {
 			'present-aty': 'first set of endings: -ти comes off, the rest stays',
 			'present-uvaty': 'first set of endings: -ва- drops out',
 			'present-yty': 'second set of endings: all of -ити comes off',
+			'aspect-habit': 'repeated, or once',
+			'aspect-process': 'going on, or finished',
+			'motion-way': 'on foot or by transport',
+			'motion-foot': 'on foot: one trip, or how often',
+			'motion-ride': 'by transport: one trip, or how often',
+			'motion-four': 'both questions at once',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1319,6 +1409,50 @@ const en = {
 			} as Record<string, string>,
 			/** Once answered, under the two nouns and their questions. */
 			order: 'The ending decides, not the order of the words.'
+		},
+		/** A sentence asked as which verb fits (PracticeVerb.svelte, practice/choice.ts). */
+		verb: {
+			ask: 'Which verb fits?',
+			/** Read by a screen reader where the verb is left out. */
+			gap: 'missing verb',
+			/** Over the words that decide: щодня, нарешті. */
+			clues: 'Clue words',
+			keys: (n: number) => `Keys 1 ${n > 2 ? 'to' : 'and'} ${n} choose an answer; Enter goes on.`,
+			/** Beside the clue words: what they say of the action. */
+			when: {
+				'aspect-repeated': 'Again and again',
+				'aspect-once': 'Once',
+				'aspect-lasting': 'Going on',
+				'aspect-done': 'Finished',
+				'motion-foot': 'On foot',
+				'motion-ride': 'By transport',
+				'motion-trip': 'One trip, one way',
+				'motion-often': 'How often',
+				'motion-general': 'A skill, moving about',
+				'motion-foot-trip': 'On foot, one trip',
+				'motion-foot-often': 'On foot, how often',
+				'motion-ride-trip': 'By transport, one trip',
+				'motion-ride-often': 'By transport, how often'
+			} as Record<string, string>,
+			/** Once answered: why the verb fits. */
+			why: {
+				'aspect-repeated': 'It happened again and again, so the verb is imperfective.',
+				'aspect-once': 'It happened once and was done, so the verb is perfective.',
+				'aspect-lasting': 'It was going on, and nothing says it was finished, so the verb is imperfective.',
+				'aspect-done': 'It was finished, with a result, so the verb is perfective.',
+				'motion-foot-trip': 'On foot, one trip one way: йти.',
+				'motion-ride-trip': 'By transport, one trip one way: їхати.',
+				'motion-foot-often': 'On foot, and it says how often: ходити.',
+				'motion-ride-often': 'By transport, and it says how often: їздити.',
+				'motion-now-yty': 'Under way now, in one direction: йти.',
+				'motion-plan-yty': 'Planned for one particular time: йти.',
+				'motion-often-khodyty': 'It says how often, not one trip: ходити.',
+				'motion-general-khodyty': 'A skill, walking in general or moving about, not one trip: ходити.',
+				'motion-now-yikhaty': 'Under way now, in one direction: їхати.',
+				'motion-plan-yikhaty': 'Planned for one particular time: їхати.',
+				'motion-often-yizdyty': 'It says how often, not one trip: їздити.',
+				'motion-general-yizdyty': 'A skill, or riding or driving around, not one trip: їздити.'
+			} as Record<string, string>
 		},
 		/** A rule's card (RuleCard.svelte): it opens over the first sentence of a rule never met, and behind "?" after. */
 		rule: {
@@ -1620,7 +1754,7 @@ const en = {
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
-		phrases: 'First phrases',
+		phrases: 'First phrases', dialogues: 'Everyday dialogues',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar points'
 	},
@@ -1728,6 +1862,7 @@ const en = {
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the commonest Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
+		dialogues: 'Five short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone and at the doctor’s. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
@@ -1901,6 +2036,10 @@ const en = {
 		name: 'Name (optional)',
 		anonymous: 'Anonymous',
 		note: (max: string) => `Shown at once to everyone. Up to ${max} characters.`,
+		/** Shown above the button; must name what is not allowed (Google Play asks for it of an app with comments) */
+		rules: 'Be kind and stay on Ukrainian and its grammar. No insults, hate, threats, sexual or violent content, spam, or other people’s private details. We hide comments that break these rules.',
+		agree: 'I agree to these rules',
+		mustAgree: 'Tick the box to agree to the rules first.',
 		post: 'Post comment',
 		posting: 'Posting…',
 		posted: 'Your comment is posted.',
@@ -1908,6 +2047,8 @@ const en = {
 		reportLabel: (who: string) => `Report the comment by ${who}`,
 		reported: 'Reported',
 		reportThanks: 'Thank you. The comment was reported.',
+		hiddenForYou: 'You reported this comment, so it is hidden for you.',
+		showReported: 'Show',
 		hide: 'Hide',
 		unhide: 'Show again',
 		hidden: 'Hidden',
@@ -2251,6 +2392,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
+		verbChoice: 'Вибір дієслова',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
 		practise: 'Тренувати',
@@ -2259,6 +2401,8 @@ const uk: Messages = {
 		tile: {
 			phrases: 'Перші фрази',
 			phrasesNote: (n) => `${counted(n, 'фраза', 'фрази', 'фраз')}, щоб слухати й повторювати`,
+			dialogues: 'Діалоги на щодень',
+			dialoguesNote: 'Кав’ярня, магазин, лікар…',
 			alphabet: 'Абетка (кирилиця)',
 			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
 			common: 'Найуживаніші слова',
@@ -2487,6 +2631,24 @@ const uk: Messages = {
 		rankTitle: (rank: string) => `Місце ${rank} серед найуживаніших українських слів`,
 		unranked: 'Надто рідкісне для рейтингу',
 		report: 'Повідомити про помилку'
+	},
+	record: {
+		toggle: 'Записати свою вимову',
+		how: 'Послухайте зразок, а тоді запишіть, як це вимовляєте ви. Ваш запис нікуди не надсилається й зникне, щойно ви залишите цю сторінку.',
+		start: 'Записати',
+		stop: 'Зупинити',
+		again: 'Записати ще раз',
+		asking: 'Якщо браузер спитає, дозвольте доступ до мікрофона.',
+		speak: 'Говоріть.',
+		speaker: 'Зразок',
+		you: 'Ви',
+		both: 'Прослухати обидва',
+		compareStress: 'Чи збігається ваш наголос із наголосом у зразку? Потім прислухайтеся до решти голосних: в українській вони звучать чітко.',
+		compareSounds: 'Порівнюйте по одному звуку: спершу голосний, а тоді приголосні біля нього.',
+		blocked: 'Доступ до мікрофона заблоковано. Дозвольте його для цього сайту в налаштуваннях браузера й спробуйте ще раз.',
+		missing: 'На цьому пристрої не знайдено мікрофона.',
+		failed: 'Записати не вдалося. Спробуйте ще раз.',
+		silent: 'Не вдалося відтворити звук. Спробуйте ще раз.'
 	},
 	tiers: { 'very-common': 'Дуже вживане', common: 'Вживане', uncommon: 'Рідковживане', rare: 'Рідкісне' },
 	pos: {
@@ -2892,6 +3054,59 @@ const uk: Messages = {
 		remind: 'Потренуйте перші фрази ще раз',
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} на повторення`
 	},
+	dialogues: {
+		place: (n, total) => `Діалоги на щодень · ${n} з ${total}`,
+		name: {
+			cafe: 'У кав’ярні',
+			shop: 'У магазині',
+			directions: 'Як пройти?',
+			meeting: 'Знайомство',
+			doctor: 'У лікаря'
+		},
+		scene: {
+			cafe: 'Ви замовляєте каву й щось до неї.',
+			shop: 'Ви купуєте яблука, хліб і молоко.',
+			directions: 'Ви питаєте в перехожого, як дійти до вокзалу.',
+			meeting: 'Ви знайомитеся з Мартою. Вона приблизно вашого віку.',
+			doctor: 'У вас болить горло, і ви прийшли до лікаря.'
+		},
+		tip: {
+			cafe: '«Мені каву» — звичний спосіб щось замовити. Те, що ви просите, стоїть у знахідному відмінку: не «кава», а «каву».',
+			shop: '«Будь ласка» тут має два значення: так кажуть, коли просять і коли щось подають.',
+			directions: '«Хвилин десять» означає «приблизно десять хвилин». Якщо число стоїть першим, «десять хвилин», то це просто десять хвилин.',
+			meeting: 'Марта каже «ти», як часто роблять ровесники. До старших, незнайомих і в офіційних розмовах звертайтеся на «ви». Підставте своє ім’я та країну; після «з» вона стоїть у родовому відмінку: Канада, «з Канади».',
+			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.'
+		},
+		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар' },
+		you: 'Ви',
+		lead: 'Короткі розмови з повсякденного життя. Спершу послухайте й прочитайте, а тоді скажіть свої репліки з пам’яті.',
+		unchecked: 'Ці діалоги написав штучний інтелект, а перевірили інші ШІ-рецензенти. Носій мови їх ще не читав.',
+		report: 'Повідомити про помилку',
+		playAll: 'Прослухати діалог',
+		stopAll: 'Зупинити',
+		voice: 'Репліки читає український голос вашого браузера, якщо він є.',
+		noVoice: 'У вашому браузері немає українського голосу, тому прослухати репліки тут не можна.',
+		practise: 'Тренувати свою роль',
+		practised: 'потреновано',
+		all: 'Усі діалоги',
+		ask: 'Що ви скажете?',
+		hint: 'Скажіть це вголос українською, а тоді перевірте.',
+		show: 'Показати репліку',
+		knew: 'Мені вдалося',
+		notYet: 'Ще ні',
+		wording: 'Можна сказати й інакше. Чи вдалося вам передати зміст?',
+		back: 'Назад до діалогу',
+		done: 'Ви сказали всі свої репліки',
+		score: (right, total) => `З першого разу: ${right} з ${total}.`,
+		missed: 'Варто переглянути ще раз',
+		next: (name) => `Далі: ${name}`,
+		again: 'Час потренувати цей діалог ще раз. Перш ніж слухати, перевірте, що ви пам’ятаєте.',
+		dueMark: 'потренувати ще раз',
+		returns: (days) =>
+			`Потренуйте цей діалог знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
+		finished: 'Це було останнє повторення. Повертайтеся до цього діалогу, коли захочете.',
+		remind: 'Потренуйте діалоги ще раз'
+	},
 	alphabet: {
 		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
 		onward: 'Уже знаєте літери?',
@@ -2996,6 +3211,12 @@ const uk: Messages = {
 			'present-aty': 'перша дієвідміна: відпадає лише -ти',
 			'present-uvaty': 'перша дієвідміна: -ва- випадає',
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
+			'aspect-habit': 'багато разів чи один раз',
+			'aspect-process': 'процес чи результат',
+			'motion-way': 'пішки чи транспортом',
+			'motion-foot': 'пішки: один раз чи взагалі',
+			'motion-ride': 'транспортом: один раз чи взагалі',
+			'motion-four': 'обидва питання разом',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -3082,6 +3303,45 @@ const uk: Messages = {
 				feed: 'Хто кого годує?'
 			},
 			order: 'Вирішує закінчення, а не порядок слів.'
+		},
+		verb: {
+			ask: 'Яке дієслово пасує?',
+			gap: 'пропущене дієслово',
+			clues: 'Слова-підказки',
+			keys: (n) => `Клавіші ${n > 2 ? `1–${n}` : '1 і 2'} обирають відповідь; Enter веде далі.`,
+			when: {
+				'aspect-repeated': 'Багато разів',
+				'aspect-once': 'Один раз',
+				'aspect-lasting': 'Дія тривала',
+				'aspect-done': 'Дію завершено',
+				'motion-foot': 'Пішки',
+				'motion-ride': 'Транспортом',
+				'motion-trip': 'Один раз, в один бік',
+				'motion-often': 'Як часто',
+				'motion-general': 'Уміння, рух туди й сюди',
+				'motion-foot-trip': 'Пішки, один раз',
+				'motion-foot-often': 'Пішки, як часто',
+				'motion-ride-trip': 'Транспортом, один раз',
+				'motion-ride-often': 'Транспортом, як часто'
+			},
+			why: {
+				'aspect-repeated': 'Дія повторювалася, тому дієслово недоконаного виду.',
+				'aspect-once': 'Дія відбулася один раз і завершилася, тому дієслово доконаного виду.',
+				'aspect-lasting': 'Дія тривала, а про її завершення не йдеться, тому дієслово недоконаного виду.',
+				'aspect-done': 'Дію завершено, є результат, тому дієслово доконаного виду.',
+				'motion-foot-trip': 'Пішки, один раз і в один бік: йти.',
+				'motion-ride-trip': 'Транспортом, один раз і в один бік: їхати.',
+				'motion-foot-often': 'Пішки, і йдеться про те, як часто це буває: ходити.',
+				'motion-ride-often': 'Транспортом, і йдеться про те, як часто це буває: їздити.',
+				'motion-now-yty': 'Рух відбувається зараз і в один бік: йти.',
+				'motion-plan-yty': 'Ідеться про один запланований раз: йти.',
+				'motion-often-khodyty': 'Ідеться про те, як часто це буває, а не про один раз: ходити.',
+				'motion-general-khodyty': 'Ідеться про вміння, ходьбу загалом або рух туди й сюди, а не про один раз: ходити.',
+				'motion-now-yikhaty': 'Рух відбувається зараз і в один бік: їхати.',
+				'motion-plan-yikhaty': 'Ідеться про одну заплановану поїздку: їхати.',
+				'motion-often-yizdyty': 'Ідеться про те, як часто це буває, а не про один раз: їздити.',
+				'motion-general-yizdyty': 'Ідеться про вміння або рух у різних напрямках, а не про одну поїздку: їздити.'
+			}
 		},
 		rule: {
 			new: 'Нове правило',
@@ -3344,6 +3604,7 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
+		dialogues: 'Діалоги на щодень',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Граматичні теми'
 	},
@@ -3425,6 +3686,7 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
+		dialogues: 'П’ять коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство та в лікаря. Слухайте, читайте й кажіть свої репліки.',
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
@@ -3589,6 +3851,9 @@ const uk: Messages = {
 		name: 'Ім’я (необов’язково)',
 		anonymous: 'Анонім',
 		note: (max: string) => `Коментар одразу бачать усі. До ${max} символів.`,
+		rules: 'Будьте доброзичливі й пишіть про українську мову та її граматику. Заборонено образи, мову ворожнечі, погрози, вміст сексуального чи насильницького характеру, спам і чужі особисті дані. Коментарі, що порушують ці правила, ми приховуємо.',
+		agree: 'Я погоджуюся з цими правилами',
+		mustAgree: 'Спершу поставте позначку, що погоджуєтеся з правилами.',
 		post: 'Надіслати коментар',
 		posting: 'Надсилаємо…',
 		posted: 'Ваш коментар додано.',
@@ -3596,6 +3861,8 @@ const uk: Messages = {
 		reportLabel: (who: string) => `Поскаржитися на коментар від: ${who}`,
 		reported: 'Скаргу надіслано',
 		reportThanks: 'Дякуємо. Скаргу на коментар надіслано.',
+		hiddenForYou: 'Ви поскаржилися на цей коментар, тож для вас його приховано.',
+		showReported: 'Показати',
 		hide: 'Сховати',
 		unhide: 'Показати знову',
 		hidden: 'Сховано',

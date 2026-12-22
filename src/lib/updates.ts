@@ -76,6 +76,60 @@ export const UPDATES: Update[] = [
 		href: '/review'
 	},
 	{
+		id: '2026-12-22-verbs-of-motion',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Choose between йти, ходити, їхати and їздити', uk: 'Йти, ходити, їхати чи їздити?' },
+		body: {
+			en: 'Grammar practice has a lesson on the verbs of motion: pick the one that fits, and see which words in the sentence decide it.',
+			uk: 'Серед граматичних вправ з’явився урок про дієслова руху: виберіть дієслово, яке пасує, і подивіться, які слова в реченні це підказують.'
+		},
+		href: '/practice'
+	},
+	{
+		id: '2026-12-22-verb-aspect',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Choose between читати and прочитати', uk: 'Обирайте між «читати» й «прочитати»' },
+		body: {
+			en: 'Grammar practice has a lesson on verb pairs: pick the verb that fits, then see which word in the sentence decides and why.',
+			uk: 'У граматичних вправах є урок про види дієслова: оберіть дієслово, що пасує, і побачите, яке слово в реченні підказує відповідь і чому.'
+		},
+		href: '/practice'
+	},
+	{
+		id: '2026-12-22-everyday-dialogues',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Practise everyday dialogues', uk: 'Тренуйте діалоги на щодень' },
+		body: {
+			en: 'Five short conversations: café, shop, asking the way, meeting someone and the doctor. Read them with English beside you, then say your own part from memory.',
+			uk: 'П’ять коротких розмов: кав’ярня, магазин, дорога до вокзалу, знайомство та лікар. Прочитайте їх із перекладом, а тоді скажіть свої репліки з пам’яті.'
+		},
+		href: '/dialogues'
+	},
+	{
+		id: '2026-12-22-record-yourself',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Record yourself and compare', uk: 'Запишіть свою вимову й порівняйте' },
+		body: {
+			en: 'Press the microphone on the page of a word with a recording, say the word, and hear the speaker and yourself in turn. Your recording never leaves your browser.',
+			uk: 'На сторінці слова, що має запис, натисніть мікрофон, вимовте слово й послухайте по черзі зразок і себе. Ваш запис нікуди не надсилається з браузера.'
+		}
+	},
+	{
+		id: '2026-12-22-comment-rules',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Comments have a few rules', uk: 'У коментарях з’явилися правила' },
+		body: {
+			en: 'The form under a grammar page shows them, with a box to tick before you post, and a comment you report is then hidden for you.',
+			uk: 'Їх показано у формі під сторінкою граматики: перш ніж надіслати коментар, поставте позначку, що погоджуєтеся з ними, а коментар, на який ви поскаржитеся, буде приховано для вас.'
+		},
+		href: '/grammar'
+	},
+	{
 		id: '2026-12-22-corrections-forget',
 		date: '2026-12-22',
 		kind: 'changed',

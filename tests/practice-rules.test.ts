@@ -9,12 +9,17 @@ import { test } from 'node:test';
 import { POINTS } from '../src/lib/practice/points.ts';
 import { EXAMPLES, endingsOf, examplesFor, introduces } from '../src/lib/practice/rules.ts';
 import { plain } from '../src/lib/search/normalize.ts';
+import { choiceRules } from '../src/lib/practice/choice.ts';
 import { endingRows } from '../src/lib/practice/endings.ts';
 import { openLocal } from './local-db.ts';
 
 test('every rule has endings to show', () => {
 	// A verb's are by person, not by gender and case (endings.ts)
-	for (const point of POINTS) assert.ok(point.endings ? endingRows(point.id).length === 6 : endingsOf(point).length, point.id);
+	// and a choice of verb has the words that decide (choice.ts)
+	for (const point of POINTS) {
+		if (point.verbs) assert.ok(choiceRules(point.id).length >= 2, point.id);
+		else assert.ok(point.endings ? endingRows(point.id).length === 6 : endingsOf(point).length, point.id);
+	}
 	// Prepositions that ask for one case share its table: без and до both take the genitive
 	const bez = POINTS.find((p) => p.id === 'bez-gen')!;
 	const doGen = POINTS.find((p) => p.id === 'do-gen')!;

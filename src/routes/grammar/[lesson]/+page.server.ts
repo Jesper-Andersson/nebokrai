@@ -13,6 +13,7 @@ import { STATS_USER_IDS, TURNSTILE_SECRET, TURNSTILE_SITE_KEY as OTHER_SITE_KEY 
 import type { Comment } from '#lib/comments.ts';
 import { TURNSTILE_SITE_KEY } from '#lib/report.ts';
 import { drawExamples } from '#lib/practice/gaps.ts';
+import { choiceExamples } from '#lib/practice/choice.ts';
 import { PRESENT_TENSE, introOf, seededRandom, type Example } from '#lib/practice/intros.ts';
 import { LESSONS } from '#lib/practice/lessons.ts';
 import { cachedJson } from '#lib/server/cache.ts';
@@ -28,7 +29,10 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const lesson = LESSONS.find((each) => each.id === intro.id);
 	let examples: Example[] = [];
 	// The present tense has its examples written on the page (PRESENT_EXAMPLES)
-	if (lesson && lesson.id !== PRESENT_TENSE) {
+	if (lesson?.group === 'choice') {
+		// Written by hand: one for each side of its rules, and no dictionary to ask
+		examples = choiceExamples(lesson.points);
+	} else if (lesson && lesson.id !== PRESENT_TENSE) {
 		examples = await cachedJson(`${url.origin}/cache/grammar/${intro.id}`, async () => {
 			const { db } = await getDatabases();
 			return drawExamples(db, lesson.points, seededRandom(intro.id));

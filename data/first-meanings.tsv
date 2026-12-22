@@ -1,0 +1,242 @@
+# Which meaning of a word comes first. Wiktionary often opens with the oldest or the most literal one:
+# гривня with a medieval weight, лист with a leaf, хвилюватися with "to move in waves". Search results
+# show two meanings, the list of common words and a flashcard one, so the everyday one must lead.
+# Applied whenever nebokrai.db is built (import_wiktionary.py, order_meanings()), which also moves
+# meanings tagged historical, obsolete or archaic below the rest; those words need no row here.
+#
+# One line per word, four columns separated by tabs:
+#   word      the spelling without stress marks
+#   pos       its part of speech (noun, verb, adj, ...)
+#   meaning   the meaning to put first, or how it begins, enough to tell it from the others
+#   source    what the choice rests on, and when
+#
+# "Tatoeba 410 to 2" is how many translated sentences with the word have an English word of this meaning
+# (letter), and of the meaning Wiktionary puts first (leaf). The other meanings keep their order. Words
+# whose first two meanings are about as common were left as they are (сон, легкий, позичити).
+# The 5,000 commonest words with several meanings were gone through on 2026-12-22; all rows were chosen
+# without a native speaker. Lines starting with # are comments.
+повернутися	verb	to return	Tatoeba 845 to 14, 2026-12-22
+збиратися	verb	to be going to	Tatoeba 163 to 6, 2026-12-22
+увага	noun	attention	Tatoeba 79 to 4, 2026-12-22
+сила	noun	strength	Tatoeba 19 to 8, 2026-12-22
+історія	noun	story	Tatoeba 162 to 73, 2026-12-22
+взагалі	adv	at all	Tatoeba 178 to 4, 2026-12-22
+кращий	adj	comparative degree of га́рний	Tatoeba 624 to 0, 2026-12-22
+провести	verb	to spend	Tatoeba 60 to 7, 2026-12-22
+команда	noun	team	Tatoeba 241 to 4, 2026-12-22
+повернути	verb	to return, to give back	Tatoeba 86 to 42, 2026-12-22
+повертатися	verb	to return	Tatoeba 150 to 1, 2026-12-22
+хіба	particle	really?	Tatoeba 3 to 0, 2026-12-22
+дзвонити	verb	to call, to phone	Tatoeba 3 to 0, 2026-12-22
+головний	adj	main	Tatoeba 7 to 3, 2026-12-22
+подзвонити	verb	to ring, to call	Tatoeba 30 to 0, 2026-12-22
+побачення	noun	date	Tatoeba 39 to 0, 2026-12-22
+хвилюватися	verb	to worry	Tatoeba 115 to 0, 2026-12-22
+камера	noun	camera	Tatoeba 20 to 1, 2026-12-22
+дорогий	adj	dear, expensive	Tatoeba 117 to 0, 2026-12-22
+минулий	adj	last	Tatoeba 406 to 38, 2026-12-22
+вірно	adv	correct	Tatoeba 12 to 0, 2026-12-22
+дістати	verb	to get, to obtain	by hand, 2026-12-22
+дивний	adj	strange	Tatoeba 131 to 0, 2026-12-22
+доля	noun	fate	Tatoeba 22 to 2, 2026-12-22
+лист	noun	letter	Tatoeba 410 to 2, 2026-12-22
+штука	noun	thing	Tatoeba 13 to 0, 2026-12-22
+вдатися	verb	to manage	Tatoeba 22 to 7, 2026-12-22
+розумний	adj	clever	Tatoeba 243 to 7, 2026-12-22
+пропустити	verb	to miss	Tatoeba 18 to 3, 2026-12-22
+чистий	adj	clean	Tatoeba 50 to 11, 2026-12-22
+закрити	verb	to close	Tatoeba 66 to 1, 2026-12-22
+страшний	adj	scary	Tatoeba 9 to 0, 2026-12-22
+значення	noun	meaning	Tatoeba 18 to 0, 2026-12-22
+власне	adv	actually	by hand, 2026-12-22
+точка	noun	point	Tatoeba 22 to 0, 2026-12-22
+північ	noun	north	Tatoeba 18 to 5, 2026-12-22
+південь	noun	south	Tatoeba 15 to 0, 2026-12-22
+дістатися	verb	to get (to)	Tatoeba 7 to 0, 2026-12-22
+відомий	adj	well-known	Tatoeba 91 to 0, 2026-12-22
+злий	adj	angry	Tatoeba 44 to 14, 2026-12-22
+постійно	adv	constantly	Tatoeba 22 to 0, 2026-12-22
+довести	verb	to prove	Tatoeba 50 to 0, 2026-12-22
+викинути	verb	to throw away, to throw out	by hand, 2026-12-22
+куля	noun	bullet	Tatoeba 4 to 2, 2026-12-22
+дзвінок	noun	call	Tatoeba 37 to 0, 2026-12-22
+повністю	adv	completely	Tatoeba 44 to 10, 2026-12-22
+прекрасно	adv	excellently	Tatoeba 8 to 0, 2026-12-22
+зайнятий	adj	busy	Tatoeba 594 to 2, 2026-12-22
+готувати	verb	to prepare, to make, to cook	Tatoeba 162 to 4, 2026-12-22
+новина	noun	piece of news	Tatoeba 198 to 0, 2026-12-22
+крутий	adj	cool	Tatoeba 13 to 1, 2026-12-22
+очікувати	verb	to expect	Tatoeba 272 to 3, 2026-12-22
+падати	verb	to fall	Tatoeba 24 to 1, 2026-12-22
+дурниця	noun	nonsense	Tatoeba 10 to 0, 2026-12-22
+витягнути	verb	to pull out	Tatoeba 8 to 1, 2026-12-22
+обов'язково	adv	definitely	Tatoeba 5 to 0, 2026-12-22
+пекло	noun	hell	Tatoeba 22 to 0, 2026-12-22
+дивно	adv	strangely	Tatoeba 9 to 2, 2026-12-22
+охорона	noun	security	Tatoeba 6 to 0, 2026-12-22
+задати	verb	to ask	Tatoeba 9 to 0, 2026-12-22
+водити	verb	to drive	Tatoeba 89 to 2, 2026-12-22
+вибачення	noun	apology	Tatoeba 15 to 0, 2026-12-22
+тупий	adj	stupid, dull	Tatoeba 8 to 1, 2026-12-22
+рахунок	noun	account	Tatoeba 32 to 3, 2026-12-22
+дух	noun	spirit	Tatoeba 6 to 0, 2026-12-22
+захопити	verb	to seize	by hand, 2026-12-22
+проводити	verb	to spend	Tatoeba 63 to 3, 2026-12-22
+скучати	verb	to feel longing	Tatoeba 10 to 0, 2026-12-22
+мережа	noun	network	by hand, 2026-12-22
+виявити	verb	to discover	Tatoeba 4 to 1, 2026-12-22
+джерело	noun	source	Tatoeba 13 to 0, 2026-12-22
+чарівний	adj	bewitching	Tatoeba 20 to 10, 2026-12-22
+сценарій	noun	script	Tatoeba 3 to 2, 2026-12-22
+позбутися	verb	to get rid of	Tatoeba 14 to 0, 2026-12-22
+палити	verb	to smoke	Tatoeba 209 to 3, 2026-12-22
+вчити	verb	to learn	Tatoeba 103 to 21, 2026-12-22
+виявитися	verb	to turn out	Tatoeba 23 to 0, 2026-12-22
+переїхати	verb	to move, to move house	Tatoeba 159 to 0, 2026-12-22
+попередити	verb	to warn	Tatoeba 93 to 1, 2026-12-22
+марка	noun	stamp	Tatoeba 53 to 5, 2026-12-22
+назва	noun	name	Tatoeba 10 to 0, 2026-12-22
+зв'язатися	verb	to contact	Tatoeba 79 to 0, 2026-12-22
+заняття	noun	class, lesson	Tatoeba 12 to 0, 2026-12-22
+передумати	verb	to change one's mind	Tatoeba 56 to 2, 2026-12-22
+загроза	noun	threat	Tatoeba 14 to 0, 2026-12-22
+обожнювати	verb	to adore	Tatoeba 300 to 0, 2026-12-22
+упасти	verb	to fall	Tatoeba 11 to 0, 2026-12-22
+переконатися	verb	to make sure	Tatoeba 23 to 0, 2026-12-22
+згідно	adv	according to	Tatoeba 12 to 0, 2026-12-22
+відпустка	noun	vacation	Tatoeba 103 to 2, 2026-12-22
+хвилювати	verb	to agitate	Tatoeba 8 to 0, 2026-12-22
+задавати	verb	to ask	Tatoeba 5 to 2, 2026-12-22
+навчання	noun	studying	Tatoeba 10 to 1, 2026-12-22
+свідчення	noun	testimony	by hand, 2026-12-22
+сайт	noun	website	Tatoeba 28 to 0, 2026-12-22
+відмінний	adj	excellent	Tatoeba 23 to 2, 2026-12-22
+відділ	noun	department	Tatoeba 6 to 0, 2026-12-22
+кабінет	noun	office	Tatoeba 60 to 0, 2026-12-22
+дурня	noun	nonsense	by hand, 2026-12-22
+політика	noun	politics	Tatoeba 54 to 11, 2026-12-22
+передача	noun	broadcast	by hand, 2026-12-22
+пригода	noun	adventure	Tatoeba 18 to 0, 2026-12-22
+переживати	verb	to worry	by hand, 2026-12-22
+попасти	verb	to get (to)	by hand, 2026-12-22
+виглядати	verb	to look, to appear	Tatoeba 4 to 0, 2026-12-22
+номер	noun	number (various	by hand, 2026-12-22
+фотографія	noun	photograph	by hand, 2026-12-22
+чин	noun	way, means	Tatoeba 21 to 0, 2026-12-22
+доволі	adv	fairly	Tatoeba 211 to 4, 2026-12-22
+безумовно	adv	certainly	Tatoeba 6 to 0, 2026-12-22
+вступити	verb	to join	Tatoeba 23 to 4, 2026-12-22
+витягти	verb	to pull out	Tatoeba 7 to 1, 2026-12-22
+попередження	noun	warning	Tatoeba 10 to 4, 2026-12-22
+рецепт	noun	recipe	Tatoeba 15 to 6, 2026-12-22
+дотримуватися	verb	to abide	Tatoeba 38 to 0, 2026-12-22
+нагорі	adv	upstairs	Tatoeba 18 to 0, 2026-12-22
+вивчити	verb	to learn	Tatoeba 189 to 1, 2026-12-22
+стверджувати	verb	to claim	Tatoeba 33 to 2, 2026-12-22
+розважатися	verb	to amuse oneself	Tatoeba 17 to 0, 2026-12-22
+включати	verb	to include	Tatoeba 9 to 1, 2026-12-22
+напитися	verb	to get drunk	Tatoeba 22 to 1, 2026-12-22
+шафа	noun	wardrobe	Tatoeba 15 to 1, 2026-12-22
+виклик	noun	challenge	Tatoeba 17 to 0, 2026-12-22
+рівно	adv	exactly	Tatoeba 13 to 0, 2026-12-22
+звертати	verb	to turn, to direct	Tatoeba 28 to 0, 2026-12-22
+одинокий	adj	lonely	Tatoeba 24 to 2, 2026-12-22
+фізичний	adj	physical	Tatoeba 7 to 0, 2026-12-22
+вдягнути	verb	to put on	Tatoeba 19 to 5, 2026-12-22
+доглядати	verb	take care of	Tatoeba 31 to 3, 2026-12-22
+жалюгідний	adj	pathetic	Tatoeba 18 to 0, 2026-12-22
+міняти	verb	to change	Tatoeba 21 to 0, 2026-12-22
+похід	noun	trip	Tatoeba 4 to 1, 2026-12-22
+оцінка	noun	grade	Tatoeba 23 to 3, 2026-12-22
+кулька	noun	balloon	Tatoeba 9 to 0, 2026-12-22
+розлучитися	verb	to divorce	Tatoeba 48 to 3, 2026-12-22
+доводити	verb	to prove	Tatoeba 6 to 0, 2026-12-22
+підвести	verb	to let down	Tatoeba 22 to 0, 2026-12-22
+темно	adv	(predicative) it is dark	Tatoeba 28 to 0, 2026-12-22
+святкувати	verb	to celebrate	Tatoeba 45 to 0, 2026-12-22
+грубий	adj	rude	Tatoeba 40 to 5, 2026-12-22
+втручатися	verb	to interfere	Tatoeba 25 to 6, 2026-12-22
+складатися	verb	to consist	Tatoeba 31 to 0, 2026-12-22
+народний	adj	folk	Tatoeba 6 to 0, 2026-12-22
+нагору	adv	upstairs	Tatoeba 18 to 0, 2026-12-22
+бовдур	noun	fool	Tatoeba 15 to 0, 2026-12-22
+звільнитися	verb	to resign	Tatoeba 45 to 6, 2026-12-22
+навести	verb	to cite	Tatoeba 10 to 0, 2026-12-22
+ділитися	verb	to share	Tatoeba 7 to 0, 2026-12-22
+кільце	noun	ring	Tatoeba 7 to 0, 2026-12-22
+виявлятися	verb	to turn out	Tatoeba 5 to 0, 2026-12-22
+фальшивий	adj	false, fake	Tatoeba 16 to 0, 2026-12-22
+рівний	adj	equal	Tatoeba 17 to 0, 2026-12-22
+няня	noun	nanny	by hand, 2026-12-22
+ріг	noun	outer corner	Tatoeba 11 to 4, 2026-12-22
+підстава	noun	grounds	by hand, 2026-12-22
+тяжкий	adj	hard	Tatoeba 12 to 1, 2026-12-22
+придбати	verb	to purchase	Tatoeba 9 to 0, 2026-12-22
+захоплюватися	verb	to enthuse	Tatoeba 38 to 0, 2026-12-22
+штучний	adj	artificial	Tatoeba 12 to 0, 2026-12-22
+самотність	noun	loneliness	Tatoeba 4 to 1, 2026-12-22
+підставити	verb	to frame	Tatoeba 4 to 0, 2026-12-22
+біг	noun	running	Tatoeba 7 to 2, 2026-12-22
+винагорода	noun	recompense	Tatoeba 4 to 0, 2026-12-22
+вправа	noun	exercise	Tatoeba 18 to 0, 2026-12-22
+горіх	noun	nut	Tatoeba 15 to 3, 2026-12-22
+провал	noun	failure	Tatoeba 7 to 0, 2026-12-22
+співробітник	noun	employee	Tatoeba 8 to 1, 2026-12-22
+нумо	intj	Let's go!	Tatoeba 10 to 0, 2026-12-22
+викладати	verb	to teach	Tatoeba 134 to 0, 2026-12-22
+розв'язати	verb	to solve	Tatoeba 26 to 2, 2026-12-22
+графік	noun	schedule	Tatoeba 18 to 4, 2026-12-22
+розділ	noun	part, chapter	Tatoeba 4 to 1, 2026-12-22
+розклад	noun	schedule	Tatoeba 18 to 0, 2026-12-22
+переїжджати	verb	to move, to move house	Tatoeba 27 to 0, 2026-12-22
+сільський	adj	rural	Tatoeba 7 to 0, 2026-12-22
+нечесно	adv	(predicative) it is unfair	Tatoeba 5 to 0, 2026-12-22
+кумедно	adv	(predicative) it is funny	Tatoeba 13 to 0, 2026-12-22
+плита	noun	cooker	Tatoeba 7 to 0, 2026-12-22
+видалити	verb	to delete	Tatoeba 34 to 0, 2026-12-22
+електронний	adj	electronic	Tatoeba 4 to 0, 2026-12-22
+світити	verb	to shine	Tatoeba 10 to 0, 2026-12-22
+пухлина	noun	tumour	Tatoeba 5 to 0, 2026-12-22
+заряджати	verb	to charge	Tatoeba 5 to 0, 2026-12-22
+коментар	noun	comment	Tatoeba 41 to 1, 2026-12-22
+захоплювати	verb	to seize	by hand, 2026-12-22
+засмутити	verb	to upset	Tatoeba 82 to 0, 2026-12-22
+відмінити	verb	to cancel, to call off	Tatoeba 7 to 0, 2026-12-22
+хробак	noun	worm (tubular	Tatoeba 9 to 0, 2026-12-22
+вступати	verb	to join	Tatoeba 4 to 0, 2026-12-22
+злетіти	verb	to take off	by hand, 2026-12-22
+витріщатися	verb	to stare	Tatoeba 8 to 0, 2026-12-22
+перебивати	verb	to interrupt	Tatoeba 27 to 0, 2026-12-22
+справедливий	adj	fair	Tatoeba 40 to 0, 2026-12-22
+махати	verb	to wave	Tatoeba 5 to 0, 2026-12-22
+помада	noun	lipstick	Tatoeba 12 to 0, 2026-12-22
+домашній	adj	home	Tatoeba 19 to 1, 2026-12-22
+витріщитися	verb	to stare	Tatoeba 17 to 0, 2026-12-22
+смакувати	verb	to taste good	Tatoeba 34 to 0, 2026-12-22
+течія	noun	current (movement of water	by hand, 2026-12-22
+зріст	noun	height	Tatoeba 9 to 0, 2026-12-22
+відставати	verb	to fall behind, to lag, to lag behind (fail	Tatoeba 7 to 0, 2026-12-22
+підписатися	verb	to subscribe	Tatoeba 12 to 5, 2026-12-22
+в'язати	verb	to knit	Tatoeba 9 to 0, 2026-12-22
+аудиторія	noun	audience	Tatoeba 6 to 1, 2026-12-22
+перспектива	noun	prospects	Tatoeba 4 to 0, 2026-12-22
+цирк	noun	circus (traveling	by hand, 2026-12-22
+гривня	noun	hryvnia	by hand, 2026-12-22
+завантажити	verb	to download	by hand, 2026-12-22
+завантажувати	verb	to download	by hand, 2026-12-22
+застосунок	noun	application, app	by hand, 2026-12-22
+відділення	noun	branch	by hand, 2026-12-22
+переказ	noun	transfer	by hand, 2026-12-22
+посилання	noun	link	by hand, 2026-12-22
+співбесіда	noun	interview	by hand, 2026-12-22
+відбій	noun	all clear	by hand, 2026-12-22
+сховище	noun	shelter	by hand, 2026-12-22
+навушник	noun	headphone	by hand, 2026-12-22
+побратим	noun	brother-in-arms	by hand, 2026-12-22
+ухилянт	noun	draft dodger	by hand, 2026-12-22
+зарядний	adj	charging	by hand, 2026-12-22
+зарядка	noun	charger	by hand, 2026-12-22
+мишка	noun	computer mouse	by hand, 2026-12-22
+сирена	noun	siren (device	by hand, 2026-12-22
+щеплення	noun	vaccination	by hand, 2026-12-22
+ложе	noun	bed	by hand, 2026-12-22

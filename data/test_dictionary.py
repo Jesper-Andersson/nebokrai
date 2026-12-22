@@ -8,13 +8,14 @@ Usage:
 
 nebokrai.db is 240 MB and not in the repository, so until 2026-12-22 GitHub
 skipped the 87 of 635 tests that read it. tests/dictionary.sql.xz is a part of
-that database, 5 MB, with every row as the whole one has it, ids and ranks
+that database, 6 MB, with every row as the whole one has it, ids and ranks
 included, so search answers the same for the words it holds:
 
 - the COMMON most common entries and every phrase (будь ласка), so that a new
   lesson seldom needs a word the file lacks, and those the word of the day falls
   back on;
-- the answers in tests/search-cases.json, and the entries its queries begin;
+- the answers in tests/search-cases.json, the entries its queries begin, and those
+  with the words its misspelled English can be meant as;
 - every entry with a practice sentence, and all the practice sentences;
 - every entry spelled like a Ukrainian word in tests/ or src/, or with such
   a form.
@@ -38,6 +39,7 @@ import sqlite3
 import sys
 
 from import_wiktionary import loose_latin
+from search import english_guesses
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE = os.path.join(ROOT, "tests", "dictionary.sql.xz")
@@ -73,7 +75,8 @@ def cut(source):
     db.execute("ATTACH ? AS whole", (source,))
     if db.execute("SELECT 1 FROM whole.meta WHERE key = 'part'").fetchone():
         sys.exit(f"{source} is itself a part. Cut from the whole dictionary.")
-    words = words_in(["tests/*.ts", "tests/*.json", "src/**/*.ts", "src/**/*.svelte", "data/first-entries.tsv"])
+    words = words_in(["tests/*.ts", "tests/*.json", "tests/*.tsv", "src/**/*.ts", "src/**/*.json",
+                      "src/**/*.svelte", "data/first-entries.tsv"])
     # ін. is found without its full stop
     db.create_function("known", 1, lambda word: plain(word).rstrip(".") in words)
     db.execute("CREATE TEMP TABLE wanted (word TEXT PRIMARY KEY)")
@@ -104,6 +107,18 @@ def cut(source):
                            f" JOIN whole.entries e ON e.id = k.entry_id WHERE k.kind = ? AND k.key >= ? AND k.key < ?"
                            f" AND e.source {thin} ('wiktionary-translations', 'ukwiktionary') ORDER BY k.key LIMIT {PREFIXED})",
                            (kind, key, key + "\uffff"))
+
+    # Misspelled English is put right by how many entries use each word it can be
+    # meant as (english_guesses in search.py), so all of those entries count.
+    with open(os.path.join(ROOT, "tests", "english-searches.test.ts"), encoding="utf-8") as f:
+        quoted = re.findall(r"'([a-z ]+)'", f.read())
+    typed = {word for text in (*quoted, *queries) for word in re.findall(r"[a-z]{4,}", text)}
+    whole = sqlite3.connect(source)
+    english = "SELECT entry_id FROM whole.search_keys WHERE kind = 'english' AND key = ?"
+    for word in typed:
+        if not db.execute(english, (word,)).fetchone():
+            db.executemany(f"INSERT OR IGNORE INTO kept {english}", [(key,) for key, _ in english_guesses(whole, word)])
+    whole.close()
 
     schema = db.execute("SELECT type, name, sql FROM whole.sqlite_master WHERE sql IS NOT NULL"
                         " AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, rowid").fetchall()

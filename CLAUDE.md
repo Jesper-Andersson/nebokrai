@@ -82,7 +82,7 @@ CI runs check, test, build, smoke and the Python syntax check, and a merge into
 the search, word, Learn, practice and placement pages answer 500 in
 `npm run dev`, and the tests that read it are skipped.
 
-The quick way is the small dictionary CI uses, about 11,000 real entries with
+The quick way is the small dictionary CI uses, about 14,000 real entries with
 every practice sentence and story, enough for the pages and nearly all tests:
 
 ```sh

@@ -1,6 +1,6 @@
 // The rules where a word takes its ending from another, the past tense's,
-// the future's, the commands' and the adjectives' (src/lib/practice/agreement.ts,
-// past.ts, future.ts, commands.ts, adjectives.ts): the sentences, what
+// the future's, the commands', the possessives', the adjectives' and the
+// comparisons' (src/lib/practice/agreement.ts and the files of its rules): the sentences, what
 // is offered and how a typed ending is marked. The forms are held to the
 // dictionary's where nebokrai.db is in the repo root.
 import assert from 'node:assert/strict';
@@ -34,6 +34,8 @@ test('the past, the future, commands and the adjectives are a lesson each, and t
 	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'future-tense')?.points, ['future-budu', 'future-done', 'future-done-yty', 'future-go']);
 	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'commands')?.points, ['command-ai', 'command-y', 'command-soft']);
 	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'adjectives')?.points, ['adj-hard', 'adj-soft', 'adj-acc']);
+	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'possessives')?.points, ['poss-my', 'poss-our', 'poss-his', 'poss-their']);
+	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'comparisons')?.points, ['comp-ish', 'comp-own', 'comp-most']);
 	for (const lang of ['en', 'uk'] as const) {
 		const { meaning, mistaken } = messagesFor(lang).practice;
 		for (const id of ids) assert.ok(meaning[id] && mistaken[id], `${lang}: ${id}`);
@@ -150,17 +152,41 @@ test("the lesson's page has a table for each set of rows, and two sentences of e
 	assert.equal(new Set(examples.map((each) => each.uk)).size, examples.length);
 });
 
-test('the six persons of the future stand in tables a phone has room for', () => {
+test('his and her go by the owner, my and their by the thing', () => {
+	const sister = asked('poss-his', 'Це Тарас');
+	assert.equal(sister.answer, 'його́');
+	assert.equal(sister.uk.slice(sister.cue_start, sister.cue_start! + sister.cue_length!), 'Тарас');
+	assert.equal(checkAnswer(sister, 'її'), 'form');
+	assert.deepEqual([endingOf(sister).stem, endingOf(sister).ending], ['', 'його́']);
+	assert.equal(asked('poss-my', 'Як твоє').answer, 'твоє́');
+	assert.equal(asked('poss-our', 'Де ваша').answer, 'ва́ша');
+	assert.equal(asked('poss-their', 'Де їхня').answer, 'ї́хня');
+});
+
+test('a comparison is asked from the plain adjective', () => {
+	const water = asked('comp-ish', 'Ця вода');
+	assert.deepEqual([water.word, water.answer], ['теплий', 'теплі́ша']);
+	const lake = asked('comp-own', 'Це озеро');
+	assert.equal(lake.answer, 'бі́льше');
+	assert.ok(isMistaken(lake, 'великіше'));
+	const friend = asked('comp-most', 'Він мій');
+	assert.deepEqual([friend.answer, endingOf(friend).stem], ['найкра́щий', 'найкра́щ']);
+	assert.ok(isMistaken(friend, 'кращий'));
+});
+
+test('a table is no wider than a phone has room for', () => {
 	const points = LESSONS.find((lesson) => lesson.id === 'future-tense')!.points;
 	const tables = agreementTables(points.map((id) => agreementRule(id)!));
 	assert.deepEqual(tables.map((table) => table.columns.map((column) => column.word)), [['бути', 'прочитати'], ['подзвонити', 'піти']]);
+	const compared = agreementTables(LESSONS.find((lesson) => lesson.id === 'comparisons')!.points.map((id) => agreementRule(id)!));
+	assert.deepEqual(compared.map((table) => table.columns.map((column) => column.word)), [['новий', 'великий'], ['добрий']]);
 });
 
 test("a rule's tip shows the endings its card has", () => {
 	for (const { id, rule } of rules) {
 		for (const { ending } of rule.rows) assert.match(TIPS[id].rule, new RegExp(`\\[-?${ending}\\]`), `${id}: -${ending}`);
 		for (const { uk, word } of TIPS[id].examples) {
-			const [, stem, ending] = /(\S+)\[(.+)\]/.exec(uk)!;
+			const [, stem, ending] = /(\S*)\[(.+)\]/.exec(uk)!;
 			assert.equal(stem, rule.stem(word), uk);
 			assert.ok(rule.rows.some((row) => row.ending === ending), uk);
 		}
@@ -178,7 +204,8 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 		:
 		id === 'adj-acc'
 			? [['masculine', 'inanimate'], ['masculine', 'animate'], ['feminine'], ['neuter']].map((tags) => ['accusative', ...tags])
-			: genders.map((tags) => [id.startsWith('adj-') ? 'nominative' : 'past', ...tags]);
+			: genders.map((tags) => [/^(adj|poss)-/.test(id) ? 'nominative' : 'past', ...tags]);
+	let compared = 0;
 	for (const { id, rule } of rules) {
 		for (const headword of new Set(rule.sentences.map(([, , each]) => each))) {
 			const rows = await db.all<{ form: string; tags: string }>(
@@ -186,6 +213,20 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 				[rule.pos, plain(headword)]
 			);
 			const forms = rule.forms(headword);
+			// A comparison is a word of its own there, and not every one is in it; його and її are nobody's forms
+			if (id.startsWith('comp-')) {
+				const found = await db.all<{ headword: string }>("SELECT headword FROM entries WHERE pos = 'adj' AND word = ?", [plain(forms[0])]);
+				for (const each of found) assert.equal(each.headword, forms[0], id);
+				compared += found.length;
+				assert.ok(rows.length, `${id}: ${headword}`);
+				continue;
+			}
+			if (id === 'poss-his') {
+				for (const form of forms.slice(0, 3)) {
+					assert.ok((await db.all("SELECT 1 FROM entries WHERE pos = 'pron' AND headword = ?", [form])).length, form);
+				}
+				continue;
+			}
 			for (const [at, tags] of wantedOf(id).entries()) {
 				assert.ok(rows.some((row) => {
 					const own = JSON.parse(row.tags) as string[];
@@ -198,6 +239,7 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 			}
 		}
 	}
+	assert.ok(compared >= 20, `${compared} comparisons are in the dictionary`);
 	// Its other forms come with it: a typed present is a form of the verb
 	const [gap] = await drawGaps(db, ['past-who'], seededRandom('x'));
 	assert.ok(gap.forms.length > 6);

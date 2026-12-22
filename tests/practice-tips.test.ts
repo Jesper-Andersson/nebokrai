@@ -75,8 +75,8 @@ test('the verb marked in a tip is in the form its subject asks for', { skip: !ex
 test('the sentence shown is never about the noun asked for', () => {
 	for (const [id, tip] of Object.entries(TIPS)) {
 		const [one, two] = tip.examples;
-		// буду is one verb, and asked in all its sentences
-		if (id === 'future-budu') continue;
+		// буду, їхній: one word, asked in all its sentences
+		if (['future-budu', 'poss-their'].includes(id)) continue;
 		assert.notEqual(one.word, two.word, id);
 		for (const asked of [one.word, two.word, 'хліб']) assert.notEqual(tipFor(id, asked)!.example.word, asked, `${id}: ${asked}`);
 	}

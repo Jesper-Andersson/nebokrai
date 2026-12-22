@@ -1,0 +1,13 @@
+{
+	"time": "23:34",
+	"kind": "changed",
+	"title": {
+		"en": "Pages print cleanly",
+		"uk": "Зручний друк сторінок"
+	},
+	"body": {
+		"en": "Printed grammar explanations, stories, dialogues and word pages leave out menus and buttons, and are always dark on white.",
+		"uk": "На папір більше не потрапляють меню й кнопки, а текст пояснень, оповідань, діалогів і сторінок слів завжди темний на білому."
+	},
+	"href": "/teachers"
+}

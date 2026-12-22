@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Have a computer voice read the dialogues, and the phrases nobody has recorded.
+"""Have a computer voice read the dialogues, the replies and the phrases nobody has recorded.
 
 Usage:
     python3 -m venv voice && voice/bin/pip install piper-tts==1.9.2
@@ -8,7 +8,7 @@ Usage:
 A browser reads Ukrainian aloud only where the computer has a Ukrainian voice,
 and many have none: there, no line of a dialogue could be heard. This script
 
-1. asks Node for the lines (src/lib/dialogues.ts, src/lib/phrases.ts) and the
+1. asks Node for the lines (src/lib/dialogues.ts, moving.ts and phrases.ts) and the
    dictionary for the phrases a person has recorded, which are left alone,
 2. has Piper (https://github.com/OHF-Voice/piper1-gpl) read each of the others
    into static/audio/spoken/, made equally loud with ffmpeg,
@@ -55,8 +55,11 @@ SLOWER = 1.1
 
 LINES = """
 import { DIALOGUES } from './src/lib/dialogues.ts';
+import { REPLIES } from './src/lib/moving.ts';
 import { PHRASES } from './src/lib/phrases.ts';
-console.log(JSON.stringify({ lines: Object.values(DIALOGUES).flat(), phrases: Object.values(PHRASES).flat() }));
+const replies = Object.values(REPLIES).flat().flatMap((each) => [
+	{ ...each.question, mine: true }, ...each.replies.map((reply) => ({ ...reply, mine: false }))]);
+console.log(JSON.stringify({ lines: [...Object.values(DIALOGUES).flat(), ...replies], phrases: Object.values(PHRASES).flat() }));
 """
 
 
@@ -127,8 +130,8 @@ def main() -> None:
 
     rows = "\n".join(f"\t{json.dumps(text, ensure_ascii=False)}: '/audio/spoken/{name}'," for text, name in files.items())
     MODULE.write_text(f"""// What a computer voice reads, by the text as it is shown, stress marks and
-// all: the lines of the dialogues, and the first phrases that no person has
-// recorded. The voice is Piper's `ukrainian_tts` (CC0).
+// all: the lines of the dialogues, the replies on the way to Ukraine (moving.ts),
+// and the first phrases that no person has recorded. The voice is Piper's `ukrainian_tts` (CC0).
 //
 // Made by data/spoken_lines.py; do not edit by hand.
 

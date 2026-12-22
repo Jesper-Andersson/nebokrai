@@ -243,6 +243,8 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 				assert.ok(tagsOf(answer).some((tags) => kases.every((tag) => tags.includes(tag))), `${id}: ${answer}`);
 				for (const other of others) {
 					assert.ok(tagsOf(other).length, `${id}: ${other}`);
+					// The dictionary has його as a genitive beside нього; after a preposition only нього is right
+					if (id === 'pronoun-u' && /^[йї]/.test(other)) continue;
 					assert.ok(!rows.some((row) => plain(row.form) === plain(other) && kases.every((tag) => row.tags.includes(`"${tag}"`))), `${id}: ${other} would be right too`);
 				}
 				continue;

@@ -22,6 +22,9 @@
 //
 // Some are a choice between verbs (choice.ts): читати or прочитати, йти or
 // їхати, by a clue in the sentence. They ask for no case either; `verbs` names the verbs.
+// The longer sentences are asked the same way (relative.ts, conditions.ts,
+// participles.ts, verbal-adverbs.ts), and what is chosen there is mostly no
+// verb: `words` says so, and the question is "Which one fits?".
 //
 // The last group is case government (government.ts): a verb with the case
 // it asks of its noun, дякувати + кому? (дякую мамі). Its sentences are in
@@ -53,6 +56,8 @@ export interface Point {
 	endings?: string;
 	/** For a choice of verb: the verbs, as a lesson's row prints them (читати · прочитати). */
 	verbs?: string;
+	/** For a choice that is not between verbs (який, якби, a participle): asked as “Which one fits?”. */
+	words?: true;
 	/** For a number: whether it counts the noun as one or as many. A preposition takes either. */
 	number?: 'singular' | 'plural';
 	/** Where its sentences come from: found in Tatoeba (the cloze table), or made from frames (numbers.ts, roles.ts, absence.ts, endings.ts, choice.ts). */
@@ -75,6 +80,9 @@ const endings = (id: string, cue: string, list: string, example: string): Point 
 	({ id, kind: 'endings', cue, endings: list, source: 'frames', example });
 const choice = (id: string, cue: string, verbs: string, example: string): Point =>
 	({ id, kind: 'choice', cue, verbs, source: 'frames', example });
+/** A choice of what holds a longer sentence together, which is not a verb (relative.ts, conditions.ts, participles.ts, verbal-adverbs.ts). */
+const joining = (id: string, cue: string, words: string, example: string): Point =>
+	({ ...choice(id, cue, words, example), words: true });
 const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'absence', cue, case: kase, source: 'frames', example });
 
@@ -183,7 +191,24 @@ export const POINTS: readonly Point[] = [
 	preposition('pid-ins', 'під', 'instrumental', 'під столом'),
 	preposition('pid-acc', 'під', 'accusative', 'під стіл'),
 	preposition('proty-gen', 'проти', 'genitive', 'проти вітру'),
-	...government()
+	...government(),
+	// Beyond the first verbs and cases (2026-12-22): last, so that a round brings them in after all the rest
+	choice('prefix-arrive', 'до нас / звідси', 'прийти · піти', 'прийшов до нас'),
+	choice('prefix-inside', 'у клас / з класу', 'зайти · вийти', 'вийшов з дому'),
+	choice('prefix-way', 'до / від / через', 'підійти · відійти · перейти · дійти · обійти', 'перейти міст'),
+	choice('prefix-often', 'щодня / раптом', 'прийти · приходити', 'щодня приходить'),
+	joining('yakyi-gender', 'лікар / жінка / місто', 'який · яка · яке · які', 'друг, який допоміг'),
+	joining('yakyi-case', 'хто? / кого? / кому?', 'яка · яку · якій', 'жінка, яку я бачу'),
+	joining('yakyi-prep', 'у / з / до / про', 'якому · яким · якого', 'дім, у якому я живу'),
+	joining('if-word', 'буде / був би', 'якщо · якби', 'якби я мав час'),
+	joining('if-verb', 'якщо / якби', 'прийду · прийшов би', 'якби я знав'),
+	joining('shchob-word', 'знаю / хочу', 'що · щоб', 'хочу, щоб він прийшов'),
+	joining('shchob-verb', 'щоб / щоб ти', 'допомогти · допоміг', 'щоб ти допоміг'),
+	joining('participle-ending', 'вікно / двері', 'написаний · написана · написане', 'відчинене вікно'),
+	joining('participle-who', 'цим лікарем / цю книжку', 'написана · який написав', 'написана лікарем'),
+	joining('participle-no', 'книжку / книжка', 'написано · написана', 'книжку написано'),
+	joining('adverb-time', 'під час / потім', 'читаючи · прочитавши', 'читаючи, сміялася'),
+	joining('adverb-who', 'я / інший', 'повертаючись · коли я повертався', 'коли я повертався')
 ];
 
 const BY_ID = new Map(POINTS.map((point) => [point.id, point]));

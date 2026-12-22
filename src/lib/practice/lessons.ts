@@ -23,9 +23,13 @@ import type { PointState } from './round.ts';
  * and who-whom), the verbs' own endings (endings.ts, past.ts, future.ts, commands.ts), the adjectives (adjectives.ts,
  * comparisons.ts) with мій and its like (possessives.ts), nouns and pronouns by themselves (gender.ts,
  * plurals.ts, objects.ts, pronouns.ts), which of two verbs
- * fits (choice.ts), or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
+ * fits (choice.ts), what holds a longer sentence together (який, якби, participles; asked by choice.ts too),
+ * or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
-export type LessonGroup = 'preposition' | 'endings' | 'nouns' | 'adjectives' | 'choice' | 'government';
+export type LessonGroup = 'preposition' | 'endings' | 'nouns' | 'adjectives' | 'choice' | 'joining' | 'government';
+
+/** Whether a lesson's rules are a choice by a clue (choice.ts), and not an ending or a case. */
+export const isChosen = (group: LessonGroup | undefined): boolean => group === 'choice' || group === 'joining';
 
 export interface Lesson {
 	id: string;
@@ -68,7 +72,14 @@ export const LESSONS: readonly Lesson[] = [
 	cases('around', ['bilia-gen', 'za-ins', 'mizh-ins', 'sered-gen', 'po-loc']),
 	cases('above-below', ['nad-ins', 'pid-ins', 'pid-acc', 'proty-gen']),
 	// The verbs' patterns, a lesson to a question, the commonest verbs first
-	...GOVERNMENT_LESSONS.map(({ id, points }): Lesson => ({ id, group: 'government', points }))
+	...GOVERNMENT_LESSONS.map(({ id, points }): Lesson => ({ id, group: 'government', points })),
+	// What comes after all of these (2026-12-22): sentences of two parts. Last, so that new rules come to it last
+	{ id: 'motion-prefixes', group: 'choice', points: ['prefix-arrive', 'prefix-inside', 'prefix-way', 'prefix-often'] },
+	{ id: 'relative', group: 'joining', points: ['yakyi-gender', 'yakyi-case', 'yakyi-prep'] },
+	{ id: 'conditions', group: 'joining', points: ['if-word', 'if-verb'] },
+	{ id: 'that-and-so-that', group: 'joining', points: ['shchob-word', 'shchob-verb'] },
+	{ id: 'participles', group: 'joining', points: ['participle-ending', 'participle-who', 'participle-no'] },
+	{ id: 'verbal-adverbs', group: 'joining', points: ['adverb-time', 'adverb-who'] }
 ];
 
 /** A lesson as the pages show it: its rules that have sentences, how well each is held, and the words it teaches. */

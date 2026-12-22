@@ -51,7 +51,7 @@ function reviewed(points: string[], daysAgo: number): Map<string, ReviewCard> {
 	return cards;
 }
 
-test('every point is named once, by a preposition, a number or a verb, and a case, its endings or the verbs to choose between', () => {
+test('every point is named once, by a preposition, a number or a verb, and a case, its endings or the words to choose between', () => {
 	assert.equal(new Set(ids).size, ids.length);
 	assert.deepEqual(numbers, ['one-nom', 'few-nom', 'many-gen']);
 	for (const point of POINTS) {
@@ -185,7 +185,7 @@ test("a round of a lesson is that lesson's points, dealt evenly and apart", () =
 });
 
 test('every point has a short example phrase in Ukrainian letters', () => {
-	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[а-щьюяєіїґʼ' ]+$/u, point.id);
+	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[а-щьюяєіїґʼ', ]+$/u, point.id);
 	assert.equal(new Set(POINTS.map((point) => point.example)).size, POINTS.length);
 });
 

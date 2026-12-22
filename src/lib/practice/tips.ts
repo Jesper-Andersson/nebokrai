@@ -942,6 +942,118 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Бабуся наглядає за онук[ом].', 'Grandma looks after her grandson.', 'онук')
 		],
 		rule: 'The one you look after, after {за}: {-а} becomes {[-ою]} ({[-ею]} after {ж}, {ч}, {ш}, {щ}), {-я} (not {-ння}) {[-ею/-єю]}. Most others take {[-ом/-ем/-єм]}.'
+	},
+	'prefix-arrive': {
+		examples: [
+			example('Мама [прийшла] додому.', 'Mum has come home.', 'прийти'),
+			example('Тато [поїхав] на роботу.', 'Dad has left for work.', 'поїхати')
+		],
+		rule: 'Coming, to where we are: {[при]йти}, {[при]їхати}. Leaving, off and gone: {[пі]ти}, {[по]їхати}.'
+	},
+	'prefix-inside': {
+		examples: [
+			example('Вона [вийшла] з кімнати.', 'She went out of the room.', 'вийти'),
+			example('Він [зайшов] у магазин.', 'He went into a shop.', 'зайти')
+		],
+		rule: 'In: {[за]йти в клас}, {[за]йти до класу}. Out: {[ви]йти з класу}. By transport: {[за]їхати}, {[ви]їхати}.'
+	},
+	'prefix-way': {
+		examples: [
+			example('Він [підійшов] до столу.', 'He went up to the table.', 'підійти'),
+			example('Ми [перейшли] через дорогу.', 'We crossed the road.', 'перейти')
+		],
+		rule: 'Up to {[піді]йти до}, away {[віді]йти від}, across {[пере]йти через}, all the way {[ді]йти до}, round {[обі]йти}.'
+	},
+	'prefix-often': {
+		examples: [
+			example('Він щодня [приходить] пізно.', 'He comes late every day.', 'приходити'),
+			example('Він щойно [прийшов] додому.', 'He has just come home.', 'прийти')
+		],
+		rule: 'Again and again: {щодня [приходить]}, with {-ходити} or {-їжджати}. Once: {щойно [прийшов]}, with {-йти} or {-їхати}.'
+	},
+	'yakyi-gender': {
+		examples: [
+			example('Це друг, [який] допоміг.', 'This is the friend who helped.', 'друг'),
+			example('Ось книжка, [яка] загубилася.', 'Here’s the book that got lost.', 'книжка')
+		],
+		rule: 'It goes by the noun before: {друг, [який]}; {книжка, [яка]}; {місто, [яке]}; {люди, [які]}.'
+	},
+	'yakyi-case': {
+		examples: [
+			example('Дівчина, [яка] співає, моя сестра.', 'The girl who is singing is my sister.', 'дівчина'),
+			example('Ось фото, [яке] вона зробила.', 'Here’s the photo she took.', 'фото')
+		],
+		rule: 'Who is singing? {дівчина, [яка] співає}. Whom do I see? {дівчина, [яку] я бачу}. Whom do I help? {дівчина, [якій] я допомагаю}.'
+	},
+	'yakyi-prep': {
+		examples: [
+			example('Дім, у [якому] вона живе.', 'The house she lives in.', 'дім'),
+			example('Подруга, з [якою] я працюю.', 'The friend I work with.', 'подруга')
+		],
+		rule: 'The preposition comes first and gives the case: {дім, у [якому] я живу}; {друг, з [яким] я працюю}; {друг, до [якого] я їду}.'
+	},
+	'if-word': {
+		examples: [
+			example('Подзвони, [якщо] він прийде.', 'Call me if he comes.', 'якщо'),
+			example('Прийшов би, [якби] міг.', 'He would come if he could.', 'якби')
+		],
+		rule: 'It may well happen: {[якщо] буде час}. Only imagined, with the past form: {[якби] був час, я б прийшов}.'
+	},
+	'if-verb': {
+		examples: [
+			example('Якби знала, [сказала б] тобі.', 'If I knew, I would tell you.', 'сказати'),
+			example('Якщо зможу, [прийду] завтра.', 'If I can, I’ll come tomorrow.', 'прийти')
+		],
+		rule: 'After {якби} the past form, then the past form with {би}: {якби я [знав], я [сказав би]}. With {якщо}, usually the future: {[скажу]}.'
+	},
+	'shchob-word': {
+		examples: [
+			example('Я знаю, [що] він удома.', 'I know that he’s at home.', 'що'),
+			example('Прошу, [щоб] ти слухав.', 'I’m asking you to listen.', 'щоб')
+		],
+		rule: 'A fact: {знаю, [що] він прийшов}. A wish or an aim: {хочу, [щоб] він прийшов}.'
+	},
+	'shchob-verb': {
+		examples: [
+			example('Прийшов, щоб [поговорити] з нами.', 'He came to talk to us.', 'поговорити'),
+			example('Хочу, щоб він [подзвонив] мені.', 'I want him to call me.', 'подзвонити')
+		],
+		rule: 'The same person: {я прийшов, щоб [допомогти]}. Someone else: {хочу, щоб ти [допоміг]}, in the past form.'
+	},
+	'participle-ending': {
+		examples: [
+			example('Магазин уже [зачинений] на обід.', 'The shop is already closed for lunch.', 'зачинити'),
+			example('Ось листи, [написані] від руки.', 'Here are the letters written by hand.', 'написати')
+		],
+		rule: 'It ends as an adjective does: {лист [написаний]}, {книжка [написана]}, {слово [написане]}, {у листі, [написаному] вчора}.'
+	},
+	'participle-who': {
+		examples: [
+			example('Це торт, [спечений] мамою.', 'This is a cake baked by Mum.', 'спекти'),
+			example('Ось дівчина, [яка співала] вчора.', 'Here’s the girl who sang yesterday.', 'співати')
+		],
+		rule: 'It was done to it: {книжка, [написана] лікарем}. They did it: {лікар, [який написав] книжку}.'
+	},
+	'participle-no': {
+		examples: [
+			example('Школу вже [відремонтовано] повністю.', 'The school has been completely repaired.', 'відремонтувати'),
+			example('Кава вже [зварена] для тебе.', 'The coffee is already made for you.', 'зварити')
+		],
+		rule: 'The noun is accusative, with no subject: {книжку [написано]}. The noun is the subject: {книжка [написана]}.'
+	},
+	'adverb-time': {
+		examples: [
+			example('Він співав, [миючи] посуд.', 'He sang while washing the dishes.', 'мити'),
+			example('Вона пішла, [зачинивши] двері.', 'She left, having closed the door.', 'зачинити')
+		],
+		rule: 'At the same time: {[читаючи]}, imperfective. Done first: {[прочитавши]}, perfective.'
+	},
+	'adverb-who': {
+		examples: [
+			example('Прийшовши, [вона лягла] спати.', 'When she got home, she went to bed.', 'лягти'),
+			example('Дощило, [коли ми гуляли] містом.', 'It was raining when we were walking around town.', 'гуляти')
+		],
+		rule: 'One person does both: {повертаючись, [я зустрів] друга}. Another subject follows: {[коли я повертався], почався дощ}.'
 	}
 };
 

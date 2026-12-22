@@ -30,7 +30,7 @@
 		type Options, type Pool, type Prompt, type Round
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
-	import { countLetters, letterInfo, lettersOf, pair, written, type GroupId } from '#lib/alphabet/letters.ts';
+	import { countLetters, letterInfo, lettersOf, pair, written } from '#lib/alphabet/letters.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -233,10 +233,6 @@
 
 	onMount(() => () => clearTimeout(timer));
 
-	function toggleGroup(group: GroupId, on: boolean) {
-		alphabet.change({ groups: on ? [...options.groups, group] : options.groups.filter((id) => id !== group) });
-	}
-
 	function forget() {
 		if (confirm(m.alphabet.forgetConfirm)) alphabet.forget();
 	}
@@ -326,7 +322,7 @@
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
 		<div class="begin no-print">
-			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready} onclick={start}>
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready || !letters.length} onclick={start}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
 			<button
@@ -346,7 +342,7 @@
 		</div>
 		<!-- Said only when words were asked for and cannot be given: otherwise a round of letters would come unexplained.
 		     Beside Start, not in the fold, where it would go unread. -->
-		{#if options.direction === 'read' && options.content !== 'letters' && canRead !== null && canRead < MIN_WORDS}
+		{#if letters.length && options.direction === 'read' && options.content !== 'letters' && canRead !== null && canRead < MIN_WORDS}
 			<p class="muted" role="status">{m.alphabet.wordsTooFew(canRead)}</p>
 		{/if}
 
@@ -418,7 +414,7 @@
 			hand={options.hand}
 			chosen={options.groups}
 			onhand={(hand) => alphabet.change({ hand })}
-			ontoggle={toggleGroup}
+			onchoose={(groups) => alphabet.change({ groups })}
 			onplay={play}
 		/>
 

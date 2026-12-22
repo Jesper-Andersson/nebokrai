@@ -142,13 +142,22 @@ const SOURCES = {
 	'dobra-5-1': { title: 'Dobra Forma 5.1: Inanimate nouns as direct objects', url: 'https://opentext.ku.edu/dobraforma/chapter/5-1/' },
 	'dobra-8-1': { title: 'Dobra Forma 8.1: Accusative case of animate nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/8-1/' },
 	'dobra-13-3': { title: 'Dobra Forma 13.3: Personal pronouns after prepositions', url: 'https://opentext.ku.edu/dobraforma/chapter/13-3/' },
-	'dobra-14-1': { title: 'Dobra Forma 14.1: Personal pronouns after з', url: 'https://opentext.ku.edu/dobraforma/chapter/14-1/' },
 	'dobra-15-1': { title: 'Dobra Forma 15.1: Personal pronouns, dative', url: 'https://opentext.ku.edu/dobraforma/chapter/15-1/' },
 	'dobra-12-1': { title: 'Dobra Forma 12.1: Possessive pronouns', url: 'https://opentext.ku.edu/dobraforma/chapter/12-1/' },
 	'ru18-4': { title: 'Read Ukrainian! 18.4: Possessive pronouns', url: 'https://www.ukrainianlanguage.org.uk/read/unit18/page18-4.htm' },
 	'dobra-20-1': { title: 'Dobra Forma 20.1: Comparative degree of adjectives', url: 'https://opentext.ku.edu/dobraforma/chapter/20-1' },
 	'ru9-5': { title: 'Read Ukrainian! 9.5: Comparative and superlative degrees', url: 'https://ukrainianlanguage.org.uk/read/unit09/page9-5.htm' },
 	'ru4-7': { title: 'Read Ukrainian! 4.7: The future imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit04/page4-7.htm' },
+	'dobra-28-3': { title: 'Dobra Forma 28.3: піти, прийти, поїхати, приїхати', url: 'https://opentext.ku.edu/dobraforma/chapter/28-3-verbs-of-motion-%D0%BF%D1%96%D1%82%D0%B8-%D0%BF%D1%80%D0%B8%D0%B9%D1%82%D0%B8-%D0%BF%D0%BE%D1%97%D1%85%D0%B0%D1%82%D0%B8-%D0%BF%D1%80%D0%B8%D1%97/' },
+	'ul-prefixes': { title: 'Ukrainian Lessons: Verb prefixes', url: 'https://www.ukrainianlessons.com/ukrainian-verb-prefixes/' },
+	'ru18-6': { title: 'Read Ukrainian! 18.6: Relative pronouns', url: 'https://ukrainianlanguage.org.uk/read/unit18/page18-6.htm' },
+	'ru14-4': { title: 'Read Ukrainian! 14.4: Further conditions', url: 'https://ukrainianlanguage.org.uk/read/unit14/page14-4.htm' },
+	'ru8-5': { title: 'Read Ukrainian! 8.5: The conditional', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-5.htm' },
+	'ru19-3': { title: 'Read Ukrainian! 19.3: Subordinating conjunctions', url: 'https://ukrainianlanguage.org.uk/read/unit19/page19-3.htm' },
+	'wikt-shchob': { title: 'Wiktionary: щоб', url: 'https://en.wiktionary.org/wiki/щоб' },
+	'ru17-7': { title: 'Read Ukrainian! 17.7: Participles', url: 'https://ukrainianlanguage.org.uk/read/unit17/page17-7.htm' },
+	'ru12-3': { title: 'Read Ukrainian! 12.3: More about gerunds', url: 'https://ukrainianlanguage.org.uk/read/unit12/page12-3.htm' },
+	'wp-transgressive': { title: 'Wikipedia: Transgressive', url: 'https://en.wikipedia.org/wiki/Transgressive_(linguistics)' },
 	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
 	'dobra-16-1': { title: 'Dobra Forma 16.1: Adjectives, gender and number', url: 'https://opentext.ku.edu/dobraforma/chapter/16-1/' },
 	'ru9-3': { title: 'Read Ukrainian! 9.3: Case endings of adjectives', url: 'https://www.ukrainianlanguage.org.uk/read/unit09/page9-3.htm' },
@@ -223,7 +232,7 @@ export const INTROS: readonly Intro[] = [
 		levelNote: '{казати}: A2.',
 		sources: [SOURCES['dobra-21-3'], SOURCES['ru10-3']],
 		title: 'I write, I live: пишу, живу',
-		searchTitle: 'Ukrainian verbs писати, жити, йти, хотіти, могти: present tense',
+		searchTitle: 'Ukrainian verbs писати, жити, йти, хотіти: пишу, живу',
 		titleUk: 'Я пишу, я живу: особлива основа',
 		pattern: 'a stem of its own + -у, -еш, -е…',
 		example: '{я пиш[у]}, {ти жив[еш]}',
@@ -327,7 +336,7 @@ export const INTROS: readonly Intro[] = [
 		level: 'A1',
 		sources: [SOURCES['dobra-5-1'], SOURCES['dobra-8-1']],
 		title: 'What you eat, read and see: п’ю каву',
-		searchTitle: 'Ukrainian accusative case for direct objects: п’ю каву, бачу брата',
+		searchTitle: 'Ukrainian accusative objects: п’ю каву, бачу брата',
 		titleUk: 'Що і кого: п’ю каву, бачу брата',
 		pattern: '-а → -у, -я → -ю; a man takes -а, -я',
 		example: '{п’ю кав[у]}, {бачу брат[а]}',
@@ -359,9 +368,9 @@ export const INTROS: readonly Intro[] = [
 		id: 'pronouns',
 		level: 'A1',
 		levelNote: 'Him, her and them, and with me ({зі мною}): A2.',
-		sources: [SOURCES['dobra-13-3'], SOURCES['dobra-14-1'], SOURCES['dobra-15-1']],
+		sources: [SOURCES['dobra-13-3'], SOURCES['dobra-15-1']],
 		title: 'Me, to me, with me: мене, мені, мною',
-		searchTitle: 'Ukrainian personal pronouns in cases: мене, мені, у мене, зі мною',
+		searchTitle: 'Ukrainian pronouns in cases: мене, мені, у мене, зі мною',
 		titleUk: 'Мене, мені, мною: особові займенники',
 		pattern: 'я: мене, мені, мною; він: його, йому, ним',
 		example: '{він бачить [мене]}, {у [нього] є брат}',
@@ -929,6 +938,217 @@ export const INTROS: readonly Intro[] = [
 		]
 	},
 	{
+		id: 'motion-prefixes',
+		level: 'B1',
+		sources: [SOURCES['dobra-28-3'], SOURCES['ul-prefixes']],
+		notesFirst: 1,
+		title: 'Coming in, going out: прийти, вийти, перейти',
+		searchTitle: 'Ukrainian prefixed verbs of motion: прийти, вийти',
+		titleUk: 'Дієслова руху з префіксами: прийти, вийти, перейти',
+		pattern: 'a prefix + -йти, -їхати; -ходити, -їжджати',
+		example: '{[ви]йти з дому}, {[за]йти в клас}',
+		lead: 'English says where you are heading with a small word after the verb: come in, go out, walk up to. Ukrainian puts it in front, as a prefix: {він [за]йшов у кімнату} (he came in), {він [ви]йшов з кімнати} (he went out). The rest of the verb still says how you travel: {[ви]йти} is mostly on foot and {[ви]їхати} by transport.',
+		notes: [
+			note(
+				'The prefix has its preposition',
+				'{[при]йти до} нас (to come to us), {[ви]йти з} дому (to leave the house), {[за]йти в} магазин or {[за]йти до} магазину (to go into a shop), {[піді]йти до} вікна (to go up to the window), {[віді]йти від} вікна (to step away from it), {[пере]йти через} міст or {[пере]йти} міст (to cross a bridge), {[ді]йти до} центру (to get as far as the centre), {[обі]йти} озеро (to go round a lake).'
+			),
+			note(
+				'прийти and піти',
+				'{[при]йти} looks at the arrival, {[пі]ти} at setting off. {Він [при]йшов додому} means he is home. {Він [пі]шов додому} means he has left for home, and may still be on his way.'
+			),
+			note(
+				'зайти and увійти',
+				'{[за]йти} is also to drop in for a short while: {[За]йди до мене після роботи}. {[уві]йти} is only to enter, and is a little more formal.'
+			),
+			note(
+				'Again and again',
+				'Every one of these verbs has a partner for what is repeated or going on: {[при]йти → [при]ходити}, {[ви]йти → [ви]ходити}, {[при]їхати → [при]їжджати}. So {Він щодня [при]ходить о восьмій}, but {Він щойно [при]йшов}. In the past, the partner can also mean that someone came and has left again: {[При]ходив лікар} (the doctor was here), but {[При]йшов лікар} (the doctor is here).'
+			),
+			note(
+				'No present for прийти',
+				'{[при]йду} is the future: I will come. To say someone is coming now, take the partner, {Поїзд [при]ходить}, or say {іде}, {їде}.'
+			),
+			note(
+				'Trains, ships and letters',
+				'These often take {-йти} too: {поїзд [при]йшов}, {корабель [піді]йшов до берега}, {лист [ді]йшов}. For a train or a bus {[при]їхав} is right as well.'
+			),
+			note(
+				'Spelling',
+				'{по-} becomes {пі-} in {[пі]ти}, and {до-} becomes {ді-} in {[ді]йти}. Before {-йти} other prefixes gain an {-і}: {[піді]йти}, {[віді]йти}, {[обі]йти}, {[уві]йти}. Before {-їхати} they take an apostrophe: {[від’]їхати}, {[під’]їхати}, {[об’]їхати}.'
+			)
+		]
+	},
+	{
+		id: 'relative',
+		level: 'B1',
+		sources: [SOURCES['ru18-6'], SOURCES['wp-grammar']],
+		title: 'Who, which, that: жінка, яка… and дім, у якому…',
+		searchTitle: 'Ukrainian який: who, which, that in relative clauses',
+		titleUk: 'Речення зі словом «який»: жінка, яка…, дім, у якому…',
+		pattern: 'gender from the noun before, case from its own part',
+		example: '{жінка, [яку] я бачу}',
+		lead: 'To say more about a person or thing, use {[який]}: who, which or that. It changes like an adjective, and two things decide its form. Its gender and number come from the noun before it. Its case comes from what it does in its own part of the sentence: {жінка, [яка] живе тут} (she lives here), but {жінка, [яку] я бачу} (I see her).',
+		notes: [
+			note(
+				'Find the case',
+				'Turn the part after the comma into a sentence of its own. The woman I am helping: I am helping her, {я допомагаю їй}. That is dative, so it is {жінка, [якій] я допомагаю}. The case of the noun before does not matter: {Я живу в будинку, [який] збудував мій дідусь}.'
+			),
+			note(
+				'The preposition goes first',
+				'English can leave it at the end: the house I live in. Ukrainian never does. The preposition stands before {який} and gives it its case: {дім, [у якому] я живу}; {друг, [з яким] я працюю}; {книжка, [про яку] всі говорять}.'
+			),
+			note(
+				'Never left out',
+				'English can say the film I saw. Ukrainian always needs the word: {фільм, [який] я бачив}. A comma always stands before it, or before its preposition, and another where its part ends.'
+			),
+			note(
+				'People and things',
+				'When a masculine noun is seen, met or bought (the accusative), a man or an animal takes {[якого]} and a thing keeps {[який]}: {хлопець, [якого] я бачив}, but {фільм, [який] я бачив}. In the plural it is {[яких]} for people and {[які]} for things.'
+			),
+			note(
+				'що, де and котрий',
+				'You will also read {що} in place of {який}: {люди, [що] живуть тут}. For a place, {де} is often simpler: {місто, [де] я народився}. {котрий} means the same as {який} here and is less common.'
+			)
+		]
+	},
+	{
+		id: 'conditions',
+		level: 'B1',
+		sources: [SOURCES['ru14-4'], SOURCES['ru8-5']],
+		title: 'If: якщо буде, якби був',
+		searchTitle: 'Ukrainian if sentences: якщо and якби, the conditional',
+		titleUk: 'Умова: якщо буде, якби був',
+		pattern: 'якщо + a real tense; якби + past, past + би',
+		example: '{[якби] я мав час, я [б] прийшов}',
+		lead: 'Ukrainian has two words for if. {[якщо]} is for what may well happen: {[Якщо] буде дощ, ми лишимося вдома}. {[якби]} is for what is only imagined: {[Якби] я мав час, я [б] пішов з вами} (if I had time, I would go with you). With {якби} both verbs are in the past form, and the other part has {[би]}, or {[б]} after a vowel.',
+		notes: [
+			note(
+				'The future after якщо',
+				'English says if it rains tomorrow. Ukrainian says it in the future, as it is about tomorrow: {якщо завтра [буде] дощ}.'
+			),
+			note(
+				'One form for would and would have',
+				'{Якби я знав, я б сказав} is both if I knew, I would tell you and if I had known, I would have told you. Words such as {зараз} or {вчора} and the rest of the talk show which.'
+			),
+			note(
+				'би on its own',
+				'The past form with {би} is also for wishes and polite requests: {я [хотів би] каву} or, said by a woman, {я [хотіла б] каву} (I would like a coffee). It can stand before the verb or after it: {я [б хотів]}, {я [хотів би]}.'
+			),
+			note(
+				'Do not say би twice',
+				'{якби} is {як} and {би} in one word, so its own verb takes no other: {якби я знав}, not якби я знав би.'
+			),
+			note(
+				'When if means whether',
+				'After I don’t know or ask, if is {[чи]}: {Я не знаю, [чи] він прийде}. Neither {якщо} nor {якби} fits there.'
+			)
+		]
+	},
+	{
+		id: 'that-and-so-that',
+		level: 'B1',
+		levelNote: '{щоб} with a verb in {-ти}: A2.',
+		sources: [SOURCES['ru19-3'], SOURCES['wikt-shchob']],
+		title: 'That and so that: що він прийшов, щоб він прийшов',
+		searchTitle: 'Ukrainian що and щоб: that, so that, want someone to',
+		titleUk: '«Що» і «щоб»: факт і бажання',
+		pattern: 'що + a fact; щоб + -ти, or past',
+		example: '{хочу, [щоб] ти прийшов}',
+		lead: 'Use {[що]} to tell a fact: {Я знаю, [що] він прийшов} (I know that he came). Use {[щоб]} for what someone wants, asks or aims at: {Я хочу, [щоб] він прийшов} (I want him to come). English says I want him to come, with no that at all, so this one takes practice.',
+		notes: [
+			note(
+				'Which verb follows щоб',
+				'If the same person does both things, the verb is in {-ти}: {Я прийшов, щоб [допомогти]} (I came to help). If someone else is to do it, it is in the past form, though nothing is past: {Я прийшов, щоб ти мені [допоміг]} (I came so that you would help me).'
+			),
+			note(
+				'To want',
+				'{Я хочу [піти]} is I want to go. {Я хочу, щоб ти [пішов]} is I want you to go. Ukrainian has no way to say it with {тебе}.'
+			),
+			note(
+				'The same verb, two meanings',
+				'{Він сказав, [що] ти прийшов} tells what happened: he said that you had come. {Він сказав, [щоб] ти прийшов} passes on a request: he told you to come.'
+			),
+			note(
+				'The comma',
+				'A comma stands before {що} and before {щоб}. English often leaves that out, but Ukrainian does not leave out {що}: {Я думаю, [що] він удома} (I think he’s at home).'
+			)
+		]
+	},
+	{
+		id: 'participles',
+		level: 'B1',
+		levelNote: '{-но} and {-то}: not found in the Standard up to B1.',
+		sources: [SOURCES['ru17-7'], SOURCES['wp-grammar']],
+		notesFirst: 1,
+		title: 'Written, opened, sold: написаний and написано',
+		searchTitle: 'Ukrainian participles: написаний, and -но, -то forms',
+		titleUk: 'Дієприкметники: написаний і написано',
+		pattern: '-ний, -тий, like an adjective; -но, -то, with no subject',
+		example: '{книжка напис[ана]}, {книжку напис[ано]}',
+		lead: 'A word such as {написа[ний]} (written), {відчине[ний]} (open) or {розби[тий]} (broken) is made from a verb and changes like an adjective: {лист напис[аний]}, {книжка напис[ана]}, {у листі, напис[аному] вчора}. News and notices use another form, in {-но} or {-то}, which never changes: {Книжку напис[ано]} (the book has been written).',
+		notes: [
+			note(
+				'How it is made',
+				'Most verbs in {-ати} take {-аний}: {написати → напис[аний]}. Verbs in {-увати} take {-ований}: {організувати → організ[ований]}. Verbs in {-ити} take {-ений}, often with a changed consonant: {зробити → зробл[ений]}, {купити → купл[ений]}. Some short verbs take {-тий}: {відкрити → відкри[тий]}, {розбити → розби[тий]}. They mostly come from the perfective.'
+			),
+			note(
+				'Who did it',
+				'The one who did it is in the instrumental: {книжка, написана [цим лікарем]}. The comma stands when the participle comes after its noun with words of its own.'
+			),
+			note(
+				'The woman who wrote',
+				'A participle in {-ний} or {-тий} is only for what something was done to. For the one who does it, use {який} and the verb: {жінка, [яка написала] книжку}; {студент, [який читає]}. Forms such as читаючий are best avoided: style guides count them as copied from Russian.'
+			),
+			note(
+				'книжка or книжку',
+				'With {-но} and {-то} there is no subject. The thing stays in the accusative, as if someone unnamed did it: {[Книжку] написано}, {[Роботу] закінчено}. With {-на} it is the subject: {[Книжка] написана}. The first tells what was done, the second more often what state it is in.'
+			),
+			note(
+				'Do not name the doer with -но, -то',
+				'If you want to say who did it, use an ordinary sentence: {Лікар написав книжку}. Officials sometimes write {книжку написано лікарем}, but style guides advise against it.'
+			),
+			note(
+				'In everyday talk',
+				'People more often say it with {вони} left out: {Тут [збудували] школу} (they’ve built a school here).'
+			)
+		]
+	},
+	{
+		id: 'verbal-adverbs',
+		level: 'B1',
+		sources: [SOURCES['ru12-3'], SOURCES['wp-transgressive']],
+		notesFirst: 1,
+		title: 'While doing, having done: читаючи, прочитавши',
+		searchTitle: 'Ukrainian verbal adverbs: читаючи and прочитавши',
+		titleUk: 'Дієприслівники: читаючи, прочитавши',
+		pattern: 'imperfective + -чи; perfective + -вши',
+		example: '{чита[ючи]}, {прочита[вши]}',
+		lead: 'When one person does two things, the smaller one can be a verbal adverb, a form that never changes. For something going on at the same time, take the imperfective: {Чита[ючи] лист, вона сміялася} (while reading the letter, she laughed). For something done first, take the perfective: {Прочита[вши] лист, вона заплакала} (having read the letter, she started to cry).',
+		notes: [
+			note(
+				'How it is made',
+				'For the first, take the {вони} form and change {-ть} to {-чи}: {читають → читаю[чи]}, {сидять → сидя[чи]}. For the second, take the {він} form of the past and add {-ши}: {прочитав → прочитав[ши]}, {приніс → приніс[ши]}. {прийшов} gives {прийшов[ши]}. Verbs in {-ся} end in {-сь}: {повертаючи[сь]}, {повернувши[сь]}.'
+			),
+			note(
+				'One person for both',
+				'The verbal adverb does not say who, so it is always the subject of the main part: {Повертаючись додому, [я] зустрів сусіда}. English lets you write walking home, it started to rain. In Ukrainian that would mean that the rain was walking home.'
+			),
+			note(
+				'When the subject changes',
+				'Say it with {коли}: {[Коли] я повертався додому, почався дощ}. The same goes for sentences with no subject, such as {мені стало сумно} (I felt sad): {[Коли] я прочитав листа, мені стало сумно}.'
+			),
+			note(
+				'Without doing',
+				'With {не} it often means without: {Він пішов, [не попрощавшись]} (he left without saying goodbye).'
+			),
+			note(
+				'Mostly in writing',
+				'You will read these far more often than you hear them. In conversation people mostly say {коли} and an ordinary verb.'
+			)
+		]
+	},
+	{
 		id: PRESENT_TENSE,
 		level: 'A1',
 		levelNote: 'Consonant changes such as ходжу: A2.',
@@ -1043,7 +1263,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'nouns' | 'adjectives' | 'preposi
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE, 'verb-stems', 'past-tense', 'future-tense', 'commands', 'aspect', 'motion'] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'verb-stems', 'past-tense', 'future-tense', 'commands', 'aspect', 'motion', 'motion-prefixes', 'participles', 'verbal-adverbs'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
 	{ id: 'nouns', points: ['noun-gender', 'plurals', 'objects', 'pronouns'] },
 	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
@@ -1052,7 +1272,7 @@ const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))
 			.map((lesson) => lesson.id)
 	},
-	{ id: 'sentences', points: ['who-whom', 'there-is-no'] },
+	{ id: 'sentences', points: ['who-whom', 'there-is-no', 'relative', 'conditions', 'that-and-so-that'] },
 	{ id: 'numbers', points: ['numbers'] }
 ];
 

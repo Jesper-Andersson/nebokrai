@@ -1843,6 +1843,12 @@ const en = {
 		/** Under the player. The first once the visitor has 20 cards, when the underlines begin. */
 		key: 'Underlined words are ones you have not learnt yet. Press any word for its meaning.',
 		keyNew: 'Press any word for its meaning.',
+		/** A switch by the player: the text waits until it has been heard. */
+		listenFirst: 'Listen first',
+		/** Under the player, in place of the two above, while that is on. */
+		keyListen: 'Press Play. The text of each page shows once you have heard it.',
+		showText: 'Show the text',
+		showPage: (n: number) => `Show the text of page ${n}`,
 		addWords: (n: number, title: string) =>
 			n === 1 ? `Add the new word to “${title}”` : `Add the ${n} new words to “${title}”`,
 		added: (n: number, title: string) =>
@@ -3724,6 +3730,10 @@ const uk: Messages = {
 		speed: 'Швидкість читання',
 		key: 'Підкреслені слова ви ще не вивчили. Натисніть на будь-яке слово, щоб побачити його значення.',
 		keyNew: 'Натисніть на будь-яке слово, щоб побачити його значення.',
+		listenFirst: 'Спершу послухати',
+		keyListen: 'Натисніть «Слухати»: текст кожної сторінки з’явиться, щойно ви її прослухаєте.',
+		showText: 'Показати текст',
+		showPage: (n) => `Показати текст сторінки ${n}`,
 		addWords: (n, title) =>
 			n === 1 ? `Додати нове слово до списку «${title}»` : `Додати ${counted(n, 'нове слово', 'нові слова', 'нових слів')} до списку «${title}»`,
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,

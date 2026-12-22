@@ -227,7 +227,34 @@ const en = {
 		makeDefaultHint: 'The next words you save will go to the lists chosen above, without this prompt.',
 		defaultIs: (names: string) =>
 			names ? `New words are saved to ${names} without asking.` : 'New words are saved to no list, without asking.',
-		askAgain: 'Ask each time'
+		askAgain: 'Ask each time',
+		/** Sharing the list in view by link (ShareList.svelte) */
+		share: 'Share',
+		shareTitle: 'Share this list',
+		shareAbout: 'Anyone with the link can see the list’s name and words, practise them and save them. The link does not say who made the list.',
+		shareCopy: 'The link holds the list as it is now. It will not show later changes, and once you send it, you cannot take it back.',
+		shareLink: 'Link to the list',
+		/** The button: copies with a mouse, opens the phone's share sheet by touch */
+		copyLink: 'Copy link',
+		sendLink: 'Send link',
+		shareDone: 'Close',
+		tooLong: (n: number, max: number) => `A link can hold up to ${max} words, and this list has ${n}. To share it, split it into smaller lists.`
+	},
+	/** The page a shared list opens on (/list) */
+	sharedList: {
+		lead: (n: number) => `Someone shared this list with you: ${n === 1 ? '1 word' : `${n} words`}.`,
+		how: 'Listen to each word and say it aloud. Practise the words here, or save them to your flashcards. You don’t need an account.',
+		/** Which words of a long list the round button asks: "Practise words 11–20" */
+		practise: (from: number, to: number) => (from === to ? `Practise word ${from}` : `Practise words ${from}–${to}`),
+		lost: (n: number) => `The link was cut short, so ${n === 1 ? '1 word is' : `${n} words are`} missing. Ask for the link again to get the whole list.`,
+		unknown: (n: number) => `${n === 1 ? '1 word' : `${n} words`} from this list could not be found in the dictionary.`,
+		loading: 'Loading the words…',
+		failed: 'The words couldn’t be loaded.',
+		retry: 'Try again',
+		none: 'There is no list in this link. Part of it may have been lost on the way, so ask for the link again.',
+		own: 'To share a list of your own, open it on the Saved words page and press Share.',
+		savedWords: 'Saved words',
+		topics: 'Words by topic'
 	},
 	settings: {
 		open: 'Settings',
@@ -1937,6 +1964,7 @@ const en = {
 		poems: 'Poems',
 		'in-ukrainian': 'Which word to use',
 		'look-alikes': 'Look-alike words',
+		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
 	},
 	/**
@@ -2181,6 +2209,7 @@ const en = {
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
 		topics: 'Ukrainian vocabulary for everyday situations, ten words each: food, shopping, travel, home, family, work, weather and more. Hear, practise and keep them.',
 		/** At the café: Ukrainian words */
+		sharedList: 'A list of Ukrainian words that someone shared with you: hear them, practise them and save them to your flashcards.',
 		topicTitle: (name: string) => `${name}: Ukrainian words`,
 		topic: (name: string, words: string) =>
 			`${name}: ten Ukrainian words to hear and practise, such as ${words}. Each with its stress, meaning and Latin spelling.`,
@@ -2617,7 +2646,30 @@ const uk: Messages = {
 		makeDefaultHint: 'Наступні збережені слова потраплятимуть до вибраних вище списків без цього запиту.',
 		defaultIs: (names: string) =>
 			names ? `Нові слова зберігаються до: ${names}, без запиту.` : 'Нові слова зберігаються без списку, без запиту.',
-		askAgain: 'Питати щоразу'
+		askAgain: 'Питати щоразу',
+		share: 'Поділитися',
+		shareTitle: 'Поділитися списком',
+		shareAbout: 'Кожен, хто має посилання, побачить назву списку й слова та зможе тренувати й зберегти ці слова. Хто склав список, у посиланні не вказано.',
+		shareCopy: 'Посилання містить список у його теперішньому вигляді. Пізніших змін у ньому не буде, а надіслане посилання вже не можна відкликати.',
+		shareLink: 'Посилання на список',
+		copyLink: 'Скопіювати посилання',
+		sendLink: 'Надіслати посилання',
+		shareDone: 'Закрити',
+		tooLong: (n, max) => `Посилання вміщує до ${max} слів, а в цьому списку їх ${n}. Щоб поділитися ним, розділіть його на менші списки.`
+	},
+	sharedList: {
+		lead: (n) => `З вами поділилися списком: ${counted(n, 'слово', 'слова', 'слів')}.`,
+		how: 'Послухайте кожне слово й повторіть його вголос. Тренуйте слова тут або додайте їх до карток. Обліковий запис не потрібен.',
+		practise: (from, to) => (from === to ? `Тренувати слово ${from}` : `Тренувати слова ${from}–${to}`),
+		lost: (n) => `Посилання обрізалося, тому бракує ${counted(n, 'слова', 'слів', 'слів')}. Щоб отримати весь список, попросіть надіслати посилання ще раз.`,
+		unknown: (n) => `Не вдалося знайти в словнику ${counted(n, 'слово', 'слова', 'слів')} із цього списку.`,
+		loading: 'Завантажуємо слова…',
+		failed: 'Не вдалося завантажити слова.',
+		retry: 'Спробувати ще раз',
+		none: 'У цьому посиланні немає списку. Можливо, частина посилання загубилася, тож попросіть надіслати його ще раз.',
+		own: 'Щоб поділитися власним списком, відкрийте його на сторінці «Збережені слова» й натисніть «Поділитися».',
+		savedWords: 'Збережені слова',
+		topics: 'Слова за темами'
 	},
 	settings: {
 		open: 'Налаштування',
@@ -4078,6 +4130,7 @@ const uk: Messages = {
 		poems: 'Вірші',
 		'in-ukrainian': 'Яке слово вибрати',
 		'look-alikes': 'Оманливо схожі слова',
+		list: 'Список за посиланням',
 		'your-name': 'Ваше ім’я українською'
 	},
 	yourName: {
@@ -4266,6 +4319,7 @@ const uk: Messages = {
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
 		topics: 'Українські слова для повсякденних ситуацій, по десять у кожній темі: їжа, покупки, подорожі, дім, родина, робота, погода тощо. Слухайте, тренуйте й зберігайте.',
+		sharedList: 'Список українських слів, яким із вами поділилися: послухайте їх, потренуйте й збережіть до карток.',
 		topicTitle: (name) => `${name}: українські слова`,
 		topic: (name, words) =>
 			`${name}: десять українських слів, щоб слухати й тренувати (${words} та інші). Кожне з наголосом, значенням і записом латинкою.`,

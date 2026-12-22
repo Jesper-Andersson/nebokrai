@@ -1,12 +1,11 @@
-<!-- Passes a word's page on. On a phone or a tablet it opens the system's
-     share sheet, where the messengers are; with a mouse it copies the address
-     and says so, because a desktop share sheet offers little that pasting
-     does not. -->
+<!-- Passes a word's page on: a share sheet on a phone, a copied address and a
+     message that says so with a mouse (share.ts). -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { mergeProps } from 'bits-ui';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { passOn } from '#lib/share.ts';
 	import Icon from './Icon.svelte';
 	import Tip from './Tip.svelte';
 	import { useToasts } from './toasts.ts';
@@ -23,19 +22,8 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	async function share() {
-		const url = location.origin + linkTo(path);
-		if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
-			// Closing the sheet without choosing rejects the promise: not an error
-			await navigator.share({ title: `${headword} · ${m.meta.site}`, url }).catch(() => {});
-			return;
-		}
-		try {
-			// Absent on a page not served over HTTPS, refused when the browser forbids it
-			await navigator.clipboard.writeText(url);
-			toaster.addToast({ data: { title: m.toast.copied, headword } });
-		} catch {
-			toaster.addToast({ data: { title: m.toast.notCopied } });
-		}
+		const done = await passOn(location.origin + linkTo(path), `${headword} · ${m.meta.site}`);
+		if (done) toaster.addToast({ data: { title: m.toast[done], ...(done === 'copied' && { headword }) } });
 	}
 </script>
 

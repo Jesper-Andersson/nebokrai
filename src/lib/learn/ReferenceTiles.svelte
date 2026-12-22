@@ -1,6 +1,7 @@
 <!-- The pages for looking things up, at the foot of /learn: the first
-     phrases, the alphabet, the stress practice, the common words, the grammar words and the stories, each a row with its
-     mark, its name and what it holds, two to a line (user's pick in Figma,
+     phrases, the everyday dialogues, the alphabet, the stress practice, the
+     common words, the grammar words and the stories, each a row with its mark,
+     its name and what it holds, two to a line (user's pick in Figma,
      2026-11-18). The grammar points have a part of the page of their own
      above, so they are not here. The alphabet's mark is three letters. -->
 <script lang="ts">
@@ -45,6 +46,16 @@
 			</a>
 		</li>
 		<li>
+			<a class="tile" data-kind="cards" href="/dialogues">
+				<span class="mark"><Icon name="message" size={22} /></span>
+				<span class="text">
+					<b>{m.learn.tile.dialogues}</b>
+					<span class="note">{m.learn.tile.dialoguesNote}</span>
+				</span>
+				<Icon name="arrow-right" size={16} />
+			</a>
+		</li>
+		<li>
 			<a class="tile" data-kind="alphabet" href="/alphabet">
 				<span class="mark letters" lang="uk" aria-hidden="true">АБВ</span>
 				<span class="text">
@@ -66,7 +77,7 @@
 		</li>
 		<li>
 			<a class="tile" data-kind="cards" href="/common-words">
-				<span class="mark"><Icon name="message" size={22} /></span>
+				<span class="mark"><Icon name="list" size={22} /></span>
 				<span class="text">
 					<b>{m.learn.tile.common}</b>
 					<span class="note">{m.learn.tile.commonNote(thousand)}</span>

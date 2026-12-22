@@ -4,6 +4,7 @@
 // here is shown as it is stored.
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
 import type { GroupId } from './phrases.ts';
+import type { DialogueId } from './dialogues.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
 import type { Level, TopicId } from './practice/intros.ts';
 import type { Lang } from './settings.ts';
@@ -365,6 +366,8 @@ const en = {
 			phrasesNote: (n: number) => `${n} phrases to hear and say`,
 			stress: 'Word stress',
 			stressNote: 'Tap the stressed vowel',
+			dialogues: 'Everyday dialogues',
+			dialoguesNote: 'Café, shop, doctor…',
 			alphabet: 'Alphabet (Cyrillic)',
 			letters: (n: number, total: number) => (n ? `${n} of ${total} letters` : `${total} letters`),
 			common: 'Common vocabulary',
@@ -1082,6 +1085,65 @@ const en = {
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
+	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
+	dialogues: {
+		/** Over the dialogue's name: "Everyday dialogues · 1 of 5" */
+		place: (n: number, total: number) => `Everyday dialogues · ${n} of ${total}`,
+		name: {
+			cafe: 'At the café',
+			shop: 'At the shop',
+			directions: 'Asking the way',
+			meeting: 'Meeting someone',
+			doctor: 'At the doctor’s'
+		} as Record<DialogueId, string>,
+		scene: {
+			cafe: 'You order a coffee and something to go with it.',
+			shop: 'You buy apples, bread and milk.',
+			directions: 'You ask a passer-by how to get to the station.',
+			meeting: 'You get to know Marta, who is about your age.',
+			doctor: 'You have a sore throat and see a doctor.'
+		} as Record<DialogueId, string>,
+		/** One thing worth knowing about the dialogue's Ukrainian, under it. */
+		tip: {
+			cafe: '«Мені каву» is literally “coffee for me”, an everyday way to order. What you ask for is in the accusative: кава becomes каву.',
+			shop: '«Будь ласка» does two jobs here: “please” when you ask for something, and “here you are” when you hand it over.',
+			directions: '«Хвилин десять» is “about ten minutes”. With the number first, «десять хвилин», it is simply “ten minutes”.',
+			meeting: 'Marta says «ти», as people of the same age often do. To an older person, a stranger or an official, say «ви». Put in your own name and country; after «з» the country is in the genitive: Канада, «з Канади».',
+			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.'
+		} as Record<DialogueId, string>,
+		/** Who the learner talks with. */
+		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor' } as Record<DialogueId, string>,
+		you: 'You',
+		lead: 'Short conversations for real situations. Listen and read first, then take your part and say your lines from memory.',
+		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
+		unchecked: 'These dialogues were written by AI and checked by other AI reviewers, not yet by a native speaker.',
+		report: 'Report a mistake',
+		playAll: 'Play the dialogue',
+		stopAll: 'Stop',
+		voice: 'The lines are read by your browser’s Ukrainian voice, if it has one.',
+		noVoice: 'Your browser has no Ukrainian voice, so the lines cannot be played here.',
+		practise: 'Practise your part',
+		practised: 'practised',
+		all: 'All the dialogues',
+		/** In a round */
+		ask: 'What do you say?',
+		hint: 'Say it aloud in Ukrainian, then check.',
+		show: 'Show the line',
+		knew: 'I said it',
+		notYet: 'Not yet',
+		wording: 'Other words can be right too. Did you get the meaning across?',
+		back: 'Back to the dialogue',
+		done: 'You said your part',
+		score: (right: number, total: number) => `${right} of ${total} lines the first time.`,
+		missed: 'Lines to look at again',
+		next: (name: string) => `Next: ${name}`,
+		again: 'Time to practise this again. See what you remember before you listen.',
+		dueMark: 'practise again',
+		returns: (days: number) =>
+			`Practise this again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
+		finished: 'That was the last repeat. Come back to this dialogue whenever you like.',
+		remind: 'Practise your dialogues again'
+	},
 	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
 	stress: {
 		lead: 'Ukrainian is written without stress marks, and the stress can fall on any syllable. See a word, tap the vowel you would stress, and find out if you were right.',
@@ -1640,7 +1702,7 @@ const en = {
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
-		phrases: 'First phrases', stress: 'Word stress',
+		phrases: 'First phrases', dialogues: 'Everyday dialogues', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar points'
 	},
@@ -1748,6 +1810,7 @@ const en = {
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the commonest Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
+		dialogues: 'Five short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone and at the doctor’s. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, tap the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
@@ -1922,6 +1985,10 @@ const en = {
 		name: 'Name (optional)',
 		anonymous: 'Anonymous',
 		note: (max: string) => `Shown at once to everyone. Up to ${max} characters.`,
+		/** Shown above the button; must name what is not allowed (Google Play asks for it of an app with comments) */
+		rules: 'Be kind and stay on Ukrainian and its grammar. No insults, hate, threats, sexual or violent content, spam, or other people’s private details. We hide comments that break these rules.',
+		agree: 'I agree to these rules',
+		mustAgree: 'Tick the box to agree to the rules first.',
 		post: 'Post comment',
 		posting: 'Posting…',
 		posted: 'Your comment is posted.',
@@ -1929,6 +1996,8 @@ const en = {
 		reportLabel: (who: string) => `Report the comment by ${who}`,
 		reported: 'Reported',
 		reportThanks: 'Thank you. The comment was reported.',
+		hiddenForYou: 'You reported this comment, so it is hidden for you.',
+		showReported: 'Show',
 		hide: 'Hide',
 		unhide: 'Show again',
 		hidden: 'Hidden',
@@ -2277,6 +2346,8 @@ const uk: Messages = {
 			phrasesNote: (n) => `${counted(n, 'фраза', 'фрази', 'фраз')}, щоб слухати й повторювати`,
 			stress: 'Наголос у словах',
 			stressNote: 'Знайдіть наголошену голосну',
+			dialogues: 'Діалоги на щодень',
+			dialoguesNote: 'Кав’ярня, магазин, лікар…',
 			alphabet: 'Абетка (кирилиця)',
 			letters: (n, total) => (n ? `${n} з ${total} літер` : counted(total, 'літера', 'літери', 'літер')),
 			common: 'Найуживаніші слова',
@@ -2911,6 +2982,59 @@ const uk: Messages = {
 		remind: 'Потренуйте перші фрази ще раз',
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} на повторення`
 	},
+	dialogues: {
+		place: (n, total) => `Діалоги на щодень · ${n} з ${total}`,
+		name: {
+			cafe: 'У кав’ярні',
+			shop: 'У магазині',
+			directions: 'Як пройти?',
+			meeting: 'Знайомство',
+			doctor: 'У лікаря'
+		},
+		scene: {
+			cafe: 'Ви замовляєте каву й щось до неї.',
+			shop: 'Ви купуєте яблука, хліб і молоко.',
+			directions: 'Ви питаєте в перехожого, як дійти до вокзалу.',
+			meeting: 'Ви знайомитеся з Мартою. Вона приблизно вашого віку.',
+			doctor: 'У вас болить горло, і ви прийшли до лікаря.'
+		},
+		tip: {
+			cafe: '«Мені каву» — звичний спосіб щось замовити. Те, що ви просите, стоїть у знахідному відмінку: не «кава», а «каву».',
+			shop: '«Будь ласка» тут має два значення: так кажуть, коли просять і коли щось подають.',
+			directions: '«Хвилин десять» означає «приблизно десять хвилин». Якщо число стоїть першим, «десять хвилин», то це просто десять хвилин.',
+			meeting: 'Марта каже «ти», як часто роблять ровесники. До старших, незнайомих і в офіційних розмовах звертайтеся на «ви». Підставте своє ім’я та країну; після «з» вона стоїть у родовому відмінку: Канада, «з Канади».',
+			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.'
+		},
+		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар' },
+		you: 'Ви',
+		lead: 'Короткі розмови з повсякденного життя. Спершу послухайте й прочитайте, а тоді скажіть свої репліки з пам’яті.',
+		unchecked: 'Ці діалоги написав штучний інтелект, а перевірили інші ШІ-рецензенти. Носій мови їх ще не читав.',
+		report: 'Повідомити про помилку',
+		playAll: 'Прослухати діалог',
+		stopAll: 'Зупинити',
+		voice: 'Репліки читає український голос вашого браузера, якщо він є.',
+		noVoice: 'У вашому браузері немає українського голосу, тому прослухати репліки тут не можна.',
+		practise: 'Тренувати свою роль',
+		practised: 'потреновано',
+		all: 'Усі діалоги',
+		ask: 'Що ви скажете?',
+		hint: 'Скажіть це вголос українською, а тоді перевірте.',
+		show: 'Показати репліку',
+		knew: 'Мені вдалося',
+		notYet: 'Ще ні',
+		wording: 'Можна сказати й інакше. Чи вдалося вам передати зміст?',
+		back: 'Назад до діалогу',
+		done: 'Ви сказали всі свої репліки',
+		score: (right, total) => `З першого разу: ${right} з ${total}.`,
+		missed: 'Варто переглянути ще раз',
+		next: (name) => `Далі: ${name}`,
+		again: 'Час потренувати цей діалог ще раз. Перш ніж слухати, перевірте, що ви пам’ятаєте.',
+		dueMark: 'потренувати ще раз',
+		returns: (days) =>
+			`Потренуйте цей діалог знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
+		finished: 'Це було останнє повторення. Повертайтеся до цього діалогу, коли захочете.',
+		remind: 'Потренуйте діалоги ще раз'
+	},
 	stress: {
 		lead: 'В українських текстах наголос зазвичай не позначають, а падати він може на будь-який склад. Прочитайте слово, натисніть голосну, яку б ви наголосили, і перевірте себе.',
 		start: 'Тренувати десять слів',
@@ -3381,7 +3505,8 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
-		phrases: 'Перші фрази', stress: 'Наголос у словах',
+		dialogues: 'Діалоги на щодень', stress: 'Наголос у словах',
+		phrases: 'Перші фрази',
 		'grammar/points': 'Граматичні теми'
 	},
 	read: {
@@ -3462,6 +3587,7 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
+		dialogues: 'П’ять коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство та в лікаря. Слухайте, читайте й кажіть свої репліки.',
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
@@ -3627,6 +3753,9 @@ const uk: Messages = {
 		name: 'Ім’я (необов’язково)',
 		anonymous: 'Анонім',
 		note: (max: string) => `Коментар одразу бачать усі. До ${max} символів.`,
+		rules: 'Будьте доброзичливі й пишіть про українську мову та її граматику. Заборонено образи, мову ворожнечі, погрози, вміст сексуального чи насильницького характеру, спам і чужі особисті дані. Коментарі, що порушують ці правила, ми приховуємо.',
+		agree: 'Я погоджуюся з цими правилами',
+		mustAgree: 'Спершу поставте позначку, що погоджуєтеся з правилами.',
 		post: 'Надіслати коментар',
 		posting: 'Надсилаємо…',
 		posted: 'Ваш коментар додано.',
@@ -3634,6 +3763,8 @@ const uk: Messages = {
 		reportLabel: (who: string) => `Поскаржитися на коментар від: ${who}`,
 		reported: 'Скаргу надіслано',
 		reportThanks: 'Дякуємо. Скаргу на коментар надіслано.',
+		hiddenForYou: 'Ви поскаржилися на цей коментар, тож для вас його приховано.',
+		showReported: 'Показати',
 		hide: 'Сховати',
 		unhide: 'Показати знову',
 		hidden: 'Сховано',

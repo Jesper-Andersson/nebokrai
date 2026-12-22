@@ -4,13 +4,13 @@
 // GET ?page=<id>: the page's comments, newest first. The site's keeper (an
 // account in the secret STATS_USER_IDS) also gets the hidden ones, marked.
 //
-// POST, body (JSON): { page, body, name?, website?, turnstile? }. Shown at
-// once; nobody approves it first. `website` is a honeypot and `turnstile` the
+// POST, body (JSON): { page, body, agreed, name?, website?, turnstile? }.
+// `agreed` must be true: the form's tick under the rules. Shown at once; nobody approves it first. `website` is a honeypot and `turnstile` the
 // bot check's token, as in /api/report; a signed-in visitor is not asked for
 // a token. The account is not stored with the comment, and IP addresses are
 // used only for the rate limit, in memory.
 import { STATS_USER_IDS } from '$app/env/private';
-import { cleanComment, MAX_COMMENT, MAX_COMMENT_NAME } from '#lib/comments.ts';
+import { agreedToRules, cleanComment, MAX_COMMENT, MAX_COMMENT_NAME } from '#lib/comments.ts';
 import { introOf } from '#lib/practice/intros.ts';
 import { fail } from '#lib/server/account.ts';
 import { botCheck, rateLimiter } from '#lib/server/bot-check.ts';
@@ -53,6 +53,8 @@ export const POST: RequestHandler = async ({ request, locals, getClientAddress }
 	const comment = cleanComment(body.body, body.name);
 	if (comment === 'too_large') return fail(413, 'too_large');
 	if (comment === 'missing_body') return fail(400, 'missing_body');
+
+	if (!agreedToRules(body.agreed)) return fail(400, 'rules_not_agreed');
 
 	const db = await getUserDb();
 	if (!db) return fail(503, 'unavailable');

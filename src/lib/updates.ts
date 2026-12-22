@@ -54,6 +54,17 @@ export const UPDATES: Update[] = [
 		href: '/stress'
 	},
 	{
+		id: '2026-12-22-everyday-dialogues',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Practise everyday dialogues', uk: 'Тренуйте діалоги на щодень' },
+		body: {
+			en: 'Five short conversations: café, shop, asking the way, meeting someone and the doctor. Read them with English beside you, then say your own part from memory.',
+			uk: 'П’ять коротких розмов: кав’ярня, магазин, дорога до вокзалу, знайомство та лікар. Прочитайте їх із перекладом, а тоді скажіть свої репліки з пам’яті.'
+		},
+		href: '/dialogues'
+	},
+	{
 		id: '2026-12-22-record-yourself',
 		date: '2026-12-22',
 		kind: 'new',
@@ -62,6 +73,17 @@ export const UPDATES: Update[] = [
 			en: 'Press the microphone on the page of a word with a recording, say the word, and hear the speaker and yourself in turn. Your recording never leaves your browser.',
 			uk: 'На сторінці слова, що має запис, натисніть мікрофон, вимовте слово й послухайте по черзі зразок і себе. Ваш запис нікуди не надсилається з браузера.'
 		}
+	},
+	{
+		id: '2026-12-22-comment-rules',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Comments have a few rules', uk: 'У коментарях з’явилися правила' },
+		body: {
+			en: 'The form under a grammar page shows them, with a box to tick before you post, and a comment you report is then hidden for you.',
+			uk: 'Їх показано у формі під сторінкою граматики: перш ніж надіслати коментар, поставте позначку, що погоджуєтеся з ними, а коментар, на який ви поскаржитеся, буде приховано для вас.'
+		},
+		href: '/grammar'
 	},
 	{
 		id: '2026-12-22-corrections-forget',

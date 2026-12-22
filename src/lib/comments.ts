@@ -29,6 +29,14 @@ export interface Comment {
 }
 
 /**
+ * Whether the writer ticked the box under the comment rules. Only `true`
+ * itself counts, so a request that leaves the field out is refused.
+ */
+export function agreedToRules(agreed: unknown): boolean {
+	return agreed === true;
+}
+
+/**
  * A comment's text and name as sent by a browser, cleaned, or why not:
  * `missing_body` when there is no text, `too_large` when the text or the
  * name is over its limit. Control characters and the marks that reorder

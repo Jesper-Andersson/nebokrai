@@ -40,6 +40,8 @@ const PAGES = [
 	'/alphabet',
 	'/phrases',
 	'/stress',
+	'/dialogues',
+	'/dialogues/cafe',
 	'/grammar',
 	'/common-words',
 	'/about',

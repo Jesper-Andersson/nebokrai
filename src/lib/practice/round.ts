@@ -6,7 +6,7 @@
 import {
 	AGAIN, GOOD, HARD, RELEARNING, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
 } from '../review/fsrs.ts';
-import { checkTyped, type Typed } from '../review/recall.ts';
+import { checkTyped, typable, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
 import { cardKey, type Point } from './points.ts';
 import { WHERE_MARK, isWherePoint } from './where.ts';
@@ -359,6 +359,25 @@ export function noteKey(point: Point, gap: Gap, ending: Ending): string {
 	if (!point.case) return '';
 	return `${point.case}:${gap.number}:${plain(ending.ending)}`;
 }
+
+/** How the learner answers: `auto` goes by how well each rule is held, and is what a new browser has. */
+export const ANSWERS = ['auto', 'choice', 'type'] as const;
+export type Answer = (typeof ANSWERS)[number];
+
+/** How to answer, as kept in the browser: anything unknown, or nothing, is `auto`. */
+export const parseAnswer = (kept: string | null): Answer => ANSWERS.find((each) => each === kept) ?? 'auto';
+
+/**
+ * Whether a rule's sentences are answered by choosing among four forms. Left
+ * to itself a rule is chosen until it has held a week and typed from then
+ * on, as a flashcard is (`typable`): a rule could be known without one ending
+ * written. `before` is its card as the round found it, so a round does not
+ * change over halfway. Practice in writing helped writing in a review of 30
+ * studies; for facts from texts the form of the question mattered little.
+ * That a week is the right time is a guess.
+ */
+export const byChoosing = (answer: Answer, before: ReviewCard | undefined): boolean =>
+	answer === 'auto' ? !typable(before) : answer === 'choice';
 
 /**
  * What a point's sentences in one round say of it: forgotten when more than

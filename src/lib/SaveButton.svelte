@@ -2,8 +2,13 @@
      and a message that offers Undo. Beside a saved word's bookmark is the
      button that sorts it into lists (ListPicker.svelte). Once the visitor has
      a list, saving a word opens that panel to ask where the word goes, until
-     they choose a default there. -->
+     they choose a default there.
+     In a row that begins at the left (a word's page), the buttons after the
+     bookmark are given as its children: the list button then comes after them,
+     in room kept for it. Coming in before the bookmark it moved the row, and
+     on a laptop stood where the bookmark had been, under a second press. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { mergeProps } from 'bits-ui';
 	import { Toggle } from 'melt/builders';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -15,7 +20,13 @@
 	import Tip from './Tip.svelte';
 	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
-	let { word, headword, size = 18 }: { word: string; headword: string; size?: number } = $props();
+	let { word, headword, size = 18, children }: {
+		word: string;
+		headword: string;
+		size?: number;
+		/** The buttons that stand after the bookmark, in a row that begins at the left. */
+		children?: Snippet;
+	} = $props();
 
 	const settings = useSettings();
 	const savedWords = useSaved();
@@ -67,12 +78,14 @@
 	});
 </script>
 
+{#snippet lists()}{#if toggle.value}<ListPicker words={[word]} {size} bind:open={pickerOpen} />{/if}{/snippet}
+
 <!-- One box for the two buttons, so a row that spreads its items out keeps
      them together. The list button is there only for a saved word, and before
      the bookmark: these sit at the right-hand end of their row, so the
      bookmark stays where the finger is. -->
-<span class="save">
-	{#if toggle.value}<ListPicker words={[word]} {size} bind:open={pickerOpen} />{/if}
+<span class="save" class:spread={children}>
+	{#if !children}{@render lists()}{/if}
 	<Tip label={toggle.value ? m.card.unsave : m.card.save}>
 		{#snippet trigger(props)}
 			<button
@@ -85,6 +98,10 @@
 			</button>
 		{/snippet}
 	</Tip>
+	{#if children}
+		{@render children()}
+		{#if toggle.value}{@render lists()}{:else}<span class="ui-icon-btn room" aria-hidden="true"><Icon name="list" {size} /></span>{/if}
+	{/if}
 </span>
 
 <style>
@@ -92,5 +109,14 @@
 		display: inline-flex;
 		flex: none;
 		align-items: center;
+	}
+
+	/* Its buttons are the row's own, and wrap with the others where text is set large */
+	.spread {
+		display: contents;
+	}
+
+	.room {
+		visibility: hidden;
 	}
 </style>

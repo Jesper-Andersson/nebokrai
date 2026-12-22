@@ -45,7 +45,7 @@ export function bringIntoView(node: Element | null | undefined): void {
 	if (!node) return;
 	const { top, bottom } = node.getBoundingClientRect();
 	const from = (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + GAP;
-	const dock = document.querySelector('.ui-dock');
+	const dock = document.querySelector('.ui-dock, [data-practice-dock]');
 	// On a wide screen the button is not fixed: it stands under what it follows
 	const foot = dock && getComputedStyle(dock).position === 'sticky' ? dock.getBoundingClientRect().top : innerHeight;
 	const by = scrollToShow(top, bottom, from, Math.min(foot, innerHeight) - GAP);

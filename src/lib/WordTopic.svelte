@@ -33,11 +33,14 @@
 	import { answered, roundOf, type Phrase, type Round } from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { MAX_SAVED } from '#lib/saved.ts';
+	import { useReview } from '#lib/review.svelte.ts';
+	import { dayNumber } from '#lib/review/fsrs.ts';
+	import { withSets } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
-	import { TOPIC_DIALOGUE, WORD_TOPICS, WORD_TOPIC_IDS, topicAfter, topicPath, type WordTopicId } from '#lib/word-topics.ts';
+	import { TOPIC_DIALOGUE, WORD_TOPICS, WORD_TOPIC_IDS, topicAfter, topicPath, topicReturns, type WordTopicId } from '#lib/word-topics.ts';
 
 	let { id, sounds }: {
 		id: WordTopicId;
@@ -46,6 +49,7 @@
 	} = $props();
 
 	const settings = useSettings();
+	const review = useReview();
 	const saved = useSaved();
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
@@ -56,7 +60,11 @@
 	let dialogue = $derived(TOPIC_DIALOGUE[id]);
 	const listening = new Listening(useRadio(), () => items, () => sounds);
 
-	onMount(() => listening.start());
+	onMount(() => {
+		// The account may know topics practised on another device
+		void review.load();
+		return listening.start();
+	});
 
 	// --- The flashcards ---
 
@@ -64,7 +72,7 @@
 	/** The list that holds them all, whatever it is called now; without one, all the saved words. */
 	let practice = $derived.by(() => {
 		const list = saved.lists.find((each) => words.every((word) => each.words.includes(word)));
-		return list ? `/review?list=${list.id}` : '/review?deck=saved';
+		return `/review?${list ? `list=${list.id}` : 'deck=saved'}&start=today`;
 	});
 	let adding = $state(false);
 	/** The button that added them is gone: the link in its place takes the focus. */
@@ -132,7 +140,14 @@
 		// Played from the answer, and still sounding: the next one would be asked over it
 		if (aloud) listening.hush();
 		round = answered(round, right);
-		if (!round.queue.length) asked = true;
+		if (round.queue.length) return;
+		asked = true;
+		// Kept for the tick on /topics, and the day counts as practised
+		const now = Date.now();
+		const sets = review.progress.topics?.sets ?? {};
+		const after = topicReturns.practised(sets, id, dayNumber(now));
+		if (after !== sets) review.changeProgress('topics', withSets(review.progress.topics, after, now), false);
+		review.finishRound(now);
 	}
 
 	function backToList() {

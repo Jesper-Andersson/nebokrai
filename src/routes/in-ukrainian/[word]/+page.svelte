@@ -50,6 +50,7 @@
 </script>
 
 <TextPage title={m.answers.title(term)} metaTitle={answerTitle(m, term, data.answer.words.slice(0, data.answer.titled).map((word) => word.text))} description={lead}>
+	<p class="meta"><a href={linkTo(ANSWERS_PATH)}>{m.answers.listTitle}</a></p>
 	<p class="lead"><Mixed text={data.answer.lead[settings.lang]} /></p>
 
 	<ul class="words">
@@ -104,6 +105,13 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* Under the title, as on the grammar's pages */
+	.meta {
+		margin-top: -0.25rem;
+		font-family: var(--font-text);
+		font-size: var(--text-sm);
 	}
 
 	.words {

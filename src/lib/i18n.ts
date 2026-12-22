@@ -414,7 +414,7 @@ const en = {
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
+				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', explained: 'Explanations', terms: 'Terms', stories: 'Stories', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1175,8 +1175,8 @@ const en = {
 	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {
-		/** Over the dialogue's name: "Everyday dialogues · 1 of 5" */
-		place: (n: number, total: number) => `Everyday dialogues · ${n} of ${total}`,
+		/** After "Everyday dialogues", which is a link: "Everyday dialogues · 1 of 5" */
+		place: (n: number, total: number) => `${n} of ${total}`,
 		name: {
 			cafe: 'At the café',
 			shop: 'At the shop',
@@ -2081,6 +2081,8 @@ const en = {
 		addFailed: 'The words couldn’t be saved. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
 		allSaved: 'Every word of this story is known or saved.',
+		/** Before the title of the story after this one, in its button */
+		next: 'Next story:',
 		/** The button at a story's end, the same button once pressed, and what stands beside it then. */
 		mark: 'Mark as read',
 		unmark: 'Mark as not read',
@@ -2765,7 +2767,7 @@ const uk: Messages = {
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
 				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
+				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', explained: 'Пояснення', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -3427,7 +3429,7 @@ const uk: Messages = {
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} на повторення`
 	},
 	dialogues: {
-		place: (n, total) => `Діалоги на щодень · ${n} з ${total}`,
+		place: (n, total) => `${n} з ${total}`,
 		name: {
 			cafe: 'У кав’ярні',
 			shop: 'У магазині',
@@ -4190,6 +4192,7 @@ const uk: Messages = {
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
 		addFailed: 'Не вдалося зберегти слова. Спробуйте ще раз за хвилину.',
 		allSaved: 'Усі слова цього оповідання ви вже знаєте або зберегли.',
+		next: 'Наступне оповідання:',
 		mark: 'Позначити прочитаним',
 		unmark: 'Позначити непрочитаним',
 		marked: 'Ви прочитали це оповідання. Його враховано у вашому шляху.',

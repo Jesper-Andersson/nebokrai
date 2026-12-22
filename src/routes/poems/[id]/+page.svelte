@@ -66,7 +66,7 @@
 	let practice = $derived.by(() => {
 		const list = saved.lists.find((each) => poem.words.every((word) => each.words.includes(word)))
 			?? saved.lists.find((each) => each.name === title);
-		return list ? `/review?list=${list.id}` : '/review?deck=saved';
+		return `/review?${list ? `list=${list.id}` : 'deck=saved'}&start=today`;
 	});
 	let adding = $state(false);
 	/** The button that saved them is gone: the link in its place takes the focus. */

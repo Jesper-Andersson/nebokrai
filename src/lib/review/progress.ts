@@ -1,6 +1,6 @@
 // The learner's progress outside the cards, as it is stored and exchanged:
 // the placement test's results, the alphabet trainer's letters, the texts
-// read, the first phrases and dialogues practised, the answers of the
+// read, the first phrases, dialogues and topics practised, the answers of the
 // stress practice, and the days any of it was done on. Each is a record of its own, kept in the account as one row
 // (user_progress, server/users.ts) and joined with the browser's copy by
 // POST /api/review/sync, so letters learnt on a phone are known on the laptop.
@@ -16,7 +16,7 @@ import { MAX_START } from '../placement.ts';
 import { GAPS, type Practised } from '../returns.ts';
 import { addDay, dayKey, dayOfKey, keyOfDay, parseDayList, type DayList } from './days.ts';
 
-export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'stress', 'practice'] as const;
+export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'topics', 'stress', 'practice'] as const;
 export type ProgressKind = (typeof PROGRESS_KINDS)[number];
 
 // --- Placement ---
@@ -84,7 +84,7 @@ const TEXT_LEVELS = [1, 5] as const;
 
 // --- First phrases and dialogues ---
 
-/** What comes back in whole sets (returns.ts): the groups of the first phrases, or the dialogues. */
+/** What comes back in whole sets (returns.ts): the groups of the first phrases, the dialogues, or the topics of words. */
 export interface SetsRecord {
 	/**
 	 * By the set's id. Any id that could be one is kept: this file is part of
@@ -128,6 +128,7 @@ export interface ProgressRecords {
 	reading?: ReadingRecord;
 	phrases?: SetsRecord;
 	dialogues?: SetsRecord;
+	topics?: SetsRecord;
 	stress?: StressRecord;
 	practice?: PracticeRecord;
 }
@@ -238,6 +239,7 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	const reading = parseReading(value.reading, now);
 	const phrases = parseSets(value.phrases, now);
 	const dialogues = parseSets(value.dialogues, now);
+	const topics = parseSets(value.topics, now);
 	const stress = parseStress(value.stress, now);
 	const practice = parsePractice(value.practice, now);
 	if (placement) records.placement = placement;
@@ -245,6 +247,7 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	if (reading) records.reading = reading;
 	if (phrases) records.phrases = phrases;
 	if (dialogues) records.dialogues = dialogues;
+	if (topics) records.topics = topics;
 	if (stress) records.stress = stress;
 	if (practice) records.practice = practice;
 	return records;
@@ -332,6 +335,7 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	const reading = a.reading && b.reading ? mergeReading(a.reading, b.reading) : a.reading ?? b.reading;
 	const phrases = a.phrases && b.phrases ? mergeSets(a.phrases, b.phrases) : a.phrases ?? b.phrases;
 	const dialogues = a.dialogues && b.dialogues ? mergeSets(a.dialogues, b.dialogues) : a.dialogues ?? b.dialogues;
+	const topics = a.topics && b.topics ? mergeSets(a.topics, b.topics) : a.topics ?? b.topics;
 	const stress = a.stress && b.stress ? mergeStress(a.stress, b.stress) : a.stress ?? b.stress;
 	const practice = a.practice && b.practice ? mergePractice(a.practice, b.practice) : a.practice ?? b.practice;
 	if (placement) out.placement = placement;
@@ -339,6 +343,7 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	if (reading) out.reading = reading;
 	if (phrases) out.phrases = phrases;
 	if (dialogues) out.dialogues = dialogues;
+	if (topics) out.topics = topics;
 	if (stress) out.stress = stress;
 	if (practice) out.practice = practice;
 	return out;

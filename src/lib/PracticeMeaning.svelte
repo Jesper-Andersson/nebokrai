@@ -22,7 +22,7 @@
      then, as it would answer the question, and so would a hint or the rule's
      card, which "?" opens only after answering. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PracticeTip from '#lib/PracticeTip.svelte';
 	import RuleCard from '#lib/RuleCard.svelte';
@@ -35,6 +35,7 @@
 	import { cut, endingOf, split, type Gap, type Outcome } from '#lib/practice/round.ts';
 	import { tipFor } from '#lib/practice/tips.ts';
 	import { partnerOf, whereAnswer, type WhereAnswer } from '#lib/practice/where.ts';
+	import { bringIntoView } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let {
@@ -156,6 +157,14 @@
 		event.preventDefault();
 		choose(pick);
 	}
+
+	// A miss is explained at once: under a new rule's tip the verdict and the
+	// rule stood behind the bar at the foot, and a phone showed only a red and a
+	// green button (at 390 × 664 the verdict began at 493px and the bar at 485)
+	let told: HTMLElement | undefined = $state();
+	$effect(() => {
+		if (result?.outcome === 'missed') void tick().then(() => bringIntoView(told));
+	});
 </script>
 
 <svelte:window {onkeydown} />
@@ -235,7 +244,7 @@
 		</div>
 
 		<!-- The verdict and the rule, in room kept from the start -->
-		<div class="after" class:told={result !== null}>
+		<div class="after" class:told={result !== null} bind:this={told}>
 			<!-- Not a live region: Next takes the focus and is described by it -->
 			<div class="slot" data-outcome={result?.outcome}>
 				{#if result}
@@ -268,7 +277,7 @@
 		</div>
 	</div>
 
-	<div class="dock">
+	<div class="dock" data-practice-dock>
 		<div class="go">
 			{#if result}{@render next(true)}{:else}<div class="ghost" aria-hidden="true" inert>{@render next(false)}</div>{/if}
 		</div>

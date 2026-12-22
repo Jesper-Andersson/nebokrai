@@ -12,6 +12,7 @@
        …
        [Add the 9 new words to “Дуже високий чоловік”]
        [Mark as read]
+       [Next story: Вогонь]
        About this story: the full credits.
 
      The player holds under the header while the story scrolls. It plays the
@@ -47,6 +48,7 @@
 	import { stateOf } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { isRead, withText } from '#lib/review/progress.ts';
+	import { MAX_SAVED } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
@@ -110,14 +112,47 @@
 		if (finished) review.finishRound(now);
 	}
 
+	/** The list the story's words went into, to practise them from; none before that. */
+	let list = $derived(saved.lists.find((each) => each.name === title));
+	/** The button that saved them is gone: the link in its place takes the focus. */
+	let taken = false;
+	const takeOver = (link: HTMLElement) => {
+		if (taken) link.focus({ preventScroll: true });
+		taken = false;
+	};
+
 	async function addWords() {
-		adding = true;
+		if (adding) return;
+		const name = title;
 		const words = newWords;
-		const added = await saved.importWords(words, title);
+		if (saved.items.length + words.length > MAX_SAVED) {
+			toaster.addToast({ data: { title: m.topics.full } });
+			return;
+		}
+		const before = new Set(saved.lists.map((each) => each.id));
+		adding = true;
+		taken = true;
+		const added = await saved.importWords(words, name);
 		adding = false;
-		if (added === null && saved.expired) toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } });
-		else if (added === null) toaster.addToast({ data: { title: m.read.addFailed } });
-		else toaster.addToast({ data: { title: m.read.added(added, title) } });
+		if (added === null) {
+			taken = false;
+			toaster.addToast(saved.expired
+				? { closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } }
+				: { data: { title: m.read.addFailed } });
+			return;
+		}
+		const made = saved.lists.find((each) => !before.has(each.id) && each.name === name);
+		toaster.addToast({
+			closeDelay: UNDO_DELAY,
+			data: {
+				title: m.read.added(added, name),
+				undo: () => {
+					// None of them was saved before
+					void saved.removeWords(words).answer;
+					if (made) saved.deleteList(made.id);
+				}
+			}
+		});
 	}
 
 	// ---------------------------------------------------------------- the player
@@ -328,9 +363,13 @@
 	{#if live}
 		<p class="end">
 			{#if newWords.length}
-				<button type="button" class="ui-btn" onclick={addWords} disabled={adding}>
-					<Mixed text={m.read.addWords(newWords.length, title)} />
+				<button type="button" class="ui-btn" onclick={addWords} aria-disabled={adding}>
+					<span><Mixed text={m.read.addWords(newWords.length, title)} /></span>
 				</button>
+			{:else if list}
+				<a class="ui-btn" href={linkTo(`/review?list=${list.id}&start=today`)} {@attach takeOver}>
+					{m.topics.cards} <Icon name="arrow-right" size={16} />
+				</a>
 			{:else}
 				<span class="muted">{m.read.allSaved}</span>
 			{/if}
@@ -343,6 +382,15 @@
 			<span class="done" role="status">
 				{#if read}<Icon name="check" size={16} /> {m.read.marked}{/if}
 			</span>
+		</p>
+	{/if}
+
+	{#if data.next}
+		<p class="end">
+			<a class="ui-btn" href={linkTo(`/read/${data.next.slug}`)}>
+				<span>{m.read.next} <span lang="uk">{data.next.title.replaceAll('\u0301', '')}</span></span>
+				<Icon name="arrow-right" size={16} />
+			</a>
 		</p>
 	{/if}
 
@@ -641,6 +689,10 @@
 
 	.end {
 		margin: var(--gap-block) 0;
+	}
+
+	.end a {
+		text-decoration: none;
 	}
 
 	.mark {

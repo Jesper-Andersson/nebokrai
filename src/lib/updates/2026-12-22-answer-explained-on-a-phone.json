@@ -1,0 +1,9 @@
+{
+	"time": "23:15",
+	"kind": "fixes",
+	"body": {
+		"en": "On a phone, a wrong answer in grammar practice now shows its explanation at once, also when the rule is new.",
+		"uk": "На телефоні після помилки у вправі з граматики одразу видно пояснення, навіть якщо правило нове."
+	},
+	"href": "/practice"
+}

@@ -325,26 +325,27 @@
 								{/snippet}
 							</Tip>
 						{/if}
-						<SaveButton word={entry.word} headword={entry.headword} size={21} />
-						<!-- стан has five entries on one page: a shared link opens at this one -->
-						<ShareButton
-							path={wordPath(entry.word) + (data.entries.length > 1 ? `#entry-${entry.id}` : '')}
-							headword={entry.headword}
-							size={21}
-						/>
-						<Tip label={m.suggest.toggle}>
-							{#snippet trigger(props)}
-								<button
-									{...mergeProps(props, { onclick: () => (suggesting = suggesting === entry.id ? null : entry.id) })}
-									type="button"
-									class="ui-icon-btn"
-									aria-pressed={suggesting === entry.id}
-									aria-label={m.suggest.toggle}
-								>
-									<Icon name="pencil" size={21} />
-								</button>
-							{/snippet}
-						</Tip>
+						<SaveButton word={entry.word} headword={entry.headword} size={21}>
+							<!-- стан has five entries on one page: a shared link opens at this one -->
+							<ShareButton
+								path={wordPath(entry.word) + (data.entries.length > 1 ? `#entry-${entry.id}` : '')}
+								headword={entry.headword}
+								size={21}
+							/>
+							<Tip label={m.suggest.toggle}>
+								{#snippet trigger(props)}
+									<button
+										{...mergeProps(props, { onclick: () => (suggesting = suggesting === entry.id ? null : entry.id) })}
+										type="button"
+										class="ui-icon-btn"
+										aria-pressed={suggesting === entry.id}
+										aria-label={m.suggest.toggle}
+									>
+										<Icon name="pencil" size={21} />
+									</button>
+								{/snippet}
+							</Tip>
+						</SaveButton>
 					</div>
 				</div>
 				<!-- Latin letters and the phonetic alphabet, each as the settings ask -->

@@ -658,7 +658,7 @@
 					{/if}
 				</p>
 				<!-- These words alone: /review with no address goes through the common words too -->
-				<a class="ui-btn ui-btn-primary" href={linkTo(current ? `/review?list=${current.id}` : '/review?deck=saved')}>
+				<a class="ui-btn ui-btn-primary" href={linkTo(`/review?${current ? `list=${current.id}` : 'deck=saved'}&start=today`)}>
 					{m.review.practise}
 				</a>
 				<div class="bar" aria-hidden="true">

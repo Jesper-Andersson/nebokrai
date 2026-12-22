@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, LEARNING, REVIEW, type CardState, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { tokens } from '../src/lib/sentence.ts';
-import { isReadAloud, knownShare, listTexts, siteOf, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
+import { isReadAloud, knownShare, listTexts, siteOf, textAfter, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
 import { openLocal } from './local-db.ts';
 
 const NOW = Date.UTC(2026, 10, 17);
@@ -97,6 +97,15 @@ test('texts come easiest first, and every known word is in the vocabulary', { sk
 	for (const t of texts) {
 		assert.equal(t.vocab.reduce((n, [, count]) => n + count, 0), t.tokens - t.unknown, t.slug);
 	}
+});
+
+test('each story leads to the next in the order of the list, and the last to none', { skip }, async () => {
+	const db = openLocal(path);
+	const texts = await listTexts(db);
+	for (const [i, { slug }] of texts.entries()) {
+		assert.equal((await textAfter(db, slug))?.slug, texts[i + 1]?.slug, slug);
+	}
+	assert.equal(await textAfter(db, 'no-such-story'), null);
 });
 
 test('every text has its pages, recordings and a lemma list for every word', { skip }, async () => {

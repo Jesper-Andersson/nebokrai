@@ -53,7 +53,7 @@ test('addresses, the one after, and coming back', () => {
 	assert.equal(dialoguePath('cafe'), '/dialogues/cafe');
 	assert.ok(isDialogue('doctor') && !isDialogue('toString'));
 	assert.equal(nextDialogue('cafe'), 'shop');
-	assert.equal(nextDialogue('grandma'), null);
+	assert.equal(nextDialogue('office'), null);
 	const progress = dialogueReturns.practised({}, 'shop', 20_000);
 	assert.deepEqual(dialogueReturns.due(progress, 20_000), []);
 	assert.deepEqual(dialogueReturns.due(progress, 20_001), ['shop']);
@@ -61,8 +61,9 @@ test('addresses, the one after, and coming back', () => {
 
 test('the dictionary stresses each word as the dialogues do', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
-	// A name, and an adverb the dictionary has only as its adjective
-	const OWN = new Set(['алекс', 'щасливо']);
+	// A name, an adverb the dictionary has only as its adjective, a word it lacks,
+	// and forms of words whose tables it lacks (накладна́, приклада́ти, розписа́тися)
+	const OWN = new Set(['алекс', 'щасливо', 'посвідка', 'накладної', 'прикладайте', 'розпишіться']);
 	const known = new Set<string>();
 	const bare = (word: string) => word.replaceAll(STRESS, '').toLowerCase().replaceAll('’', "'");
 	const rows = await db.all<{ text: string }>('SELECT form AS text FROM forms UNION SELECT headword FROM entries', []);

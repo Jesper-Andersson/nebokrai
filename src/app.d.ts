@@ -1,6 +1,13 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
+	interface Window {
+		/** Set by hooks.client.ts: the site's own script has been fetched. */
+		pageRuns?: boolean;
+		/** These two are in src/app.html, which says why. */
+		loadAgain?: () => boolean;
+		isMissingFile?: (error: unknown) => boolean;
+	}
 	namespace App {
 		interface Error {
 			/** On `/api/…` answers: a short machine-readable reason, as docs/api.md lists them ("internal"). */

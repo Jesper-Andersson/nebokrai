@@ -19,6 +19,47 @@
 		     for /apple-touch-icon.png even without this link, and it is opaque because
 		     iOS fills transparent areas with black. -->
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<!-- A release reaches Cloudflare's places one after another. For a few
+		     seconds one of them can hand out the new page while another, asked for
+		     that page's script or style, does not have it yet. Right after
+		     a release on 2026-12-22 a story showed "Something went wrong", most
+		     likely for this reason. So the page is asked for again, twice at most in ten minutes:
+		     after a second, and after four more. Written here and not in a file,
+		     as a file could be the one missing. SvelteKit tells of a page's own
+		     script through src/hooks.client.ts; its first script and the styles
+		     are heard here. -->
+		<script nonce="%sveltekit.nonce%">
+			{
+				let coming = false;
+				/** Load the page again shortly; false when that has been tried, or cannot help. */
+				window.loadAgain = () => {
+					if (coming) return true;
+					if (!navigator.onLine) return false;
+					try {
+						const [tries, since] = (sessionStorage.getItem('load-again') ?? '0 0').split(' ').map(Number);
+						const recent = Date.now() - since < 600000;
+						const wait = [1000, 4000][recent ? tries : 0];
+						if (!wait) return false;
+						sessionStorage.setItem('load-again', `${recent ? tries + 1 : 1} ${recent ? since : Date.now()}`);
+						setTimeout(() => location.reload(), wait);
+					} catch {
+						// Without the count it could go on for ever
+						return false;
+					}
+					return (coming = true);
+				};
+				// Each browser has its own words for a script that could not be fetched
+				window.isMissingFile = (error) =>
+					/dynamically imported module|Importing a module script failed|Unable to preload/i.test(error?.message);
+				// Only while the page opens: later a visitor may have typed something
+				addEventListener('unhandledrejection', (event) => {
+					if (!window.pageRuns && isMissingFile(event.reason)) loadAgain();
+				});
+				addEventListener('error', ({ target }) => {
+					if (document.readyState !== 'complete' && target instanceof HTMLLinkElement && target.rel === 'stylesheet' && target.href.includes('/_app/immutable/')) loadAgain();
+				}, true);
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

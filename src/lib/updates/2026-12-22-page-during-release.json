@@ -1,0 +1,8 @@
+{
+	"time": "14:55",
+	"kind": "fixes",
+	"body": {
+		"en": "A page opened just as the site is being updated loads again by itself instead of showing an error.",
+		"uk": "Якщо відкрити сторінку саме тоді, коли сайт оновлюється, вона перезавантажиться сама, а не покаже помилку."
+	}
+}

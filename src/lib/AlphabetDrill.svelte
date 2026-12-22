@@ -16,6 +16,7 @@
 	import { answerOf, type Options, type Prompt } from '#lib/alphabet/drill.ts';
 	import { LOOKS_LIKE, isSign, letterInfo, pair } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { focusNext } from '#lib/round-layout.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -221,7 +222,7 @@
 	{#if result}
 		<!-- Not a live region: Next takes the focus at once, and a screen reader
 		     reads this as Next's description, once (aria-describedby) -->
-		<div class="feedback" data-correct={result.correct}>
+		<div class="feedback ui-dock" data-correct={result.correct}>
 			<!-- After a wrong answer, what was chosen is said in words, then the
 			     answer, then what it answers. It said "The answer is А а a": the
 			     letter asked about stood between the words and the answer, and
@@ -273,7 +274,7 @@
 				class="ui-btn ui-btn-primary next"
 				aria-describedby="{uid}-verdict {uid}-answer {uid}-more"
 				onclick={onnext}
-				{@attach focus}
+				{@attach focusNext}
 			>
 				{m.alphabet.next} <kbd class="ui-kbd">Enter</kbd>
 			</button>
@@ -349,7 +350,7 @@
 	}
 
 	.letter-plate {
-		min-width: 13rem;
+		min-width: min(13rem, 100%);
 		min-height: 11rem;
 	}
 
@@ -545,6 +546,36 @@
 		justify-content: center;
 		padding-block: 0.7rem;
 		font-size: var(--text-lg);
+	}
+
+	/* A phone: a smaller plate, so the letter, the choices and the answer under
+	   them are on the screen together at 360 × 640 */
+	@media (max-width: 600px) {
+		.card {
+			gap: 0.9rem;
+			padding-block: 0;
+		}
+
+		.feedback {
+			width: auto;
+		}
+
+		.letter-plate {
+			min-height: 8.5rem;
+		}
+
+		.letter-plate .glyph {
+			font-size: 4.75rem;
+		}
+
+		.option {
+			min-height: 3.25rem;
+		}
+
+		:global(:root[data-bg]) .card {
+			--card-pad: 1.25rem;
+			padding-bottom: 0;
+		}
 	}
 
 	.keys {

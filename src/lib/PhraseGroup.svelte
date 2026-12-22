@@ -227,7 +227,8 @@
 {/snippet}
 
 <div class="ui-page page">
-	<header>
+	<!-- Read out but not shown in a round, which begins at its first question -->
+	<header class={{ 'ui-sr-only': round && !over }}>
 		<p class="place">{m.phrases.place(place + 1, GROUP_IDS.length)}</p>
 		<h1 class="ui-title">{m.phrases.group[id]}</h1>
 		{#if !round && !due.includes(id)}<p class="lead">{m.phrases.lead}</p>{/if}

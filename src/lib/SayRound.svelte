@@ -9,8 +9,9 @@
      the line on show. The rules are in dialogues.ts and phrases.ts; the page
      (Dialogue.svelte, PhraseGroup.svelte) keeps the round. -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { bringIntoView, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { round, meaning, show: showLabel, cue, line, onanswer, onstop }: {
@@ -40,14 +41,19 @@
 	function show() {
 		shown = true;
 		shownAt = performance.now();
+		// The line that came stands under the question, on a phone below the screen
+		void tick().then(() => bringIntoView(answerLine));
 	}
 
 	function answer(knew: boolean) {
 		if (!shown || performance.now() - shownAt < TOO_SOON_MS) return;
 		shown = false;
 		onanswer(knew);
+		void tick().then(() => bringIntoView(bar));
 	}
 
+	let bar: HTMLElement | undefined = $state();
+	let answerLine: HTMLElement | undefined = $state();
 	let card: HTMLElement | undefined = $state();
 
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
@@ -72,9 +78,9 @@
 
 <svelte:window {onkeydown} />
 
-<div class="bar">
+<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(round.total - round.queue.length + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.alphabet.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
 </div>
 
 {#key round}
@@ -86,16 +92,20 @@
 			{#if !shown}<p class="muted">{m.dialogues.hint}</p>{/if}
 		</div>
 		{#if !shown}
-			<button
-				type="button" class="ui-btn ui-btn-primary wide" onclick={show}
-				aria-describedby={cue ? 'say-cue say-asked' : 'say-asked'} {@attach focus}
-			>
-				{showLabel} <kbd class="ui-kbd">Enter</kbd>
-			</button>
+			<div class="foot ui-dock">
+				<button
+					type="button" class="ui-btn ui-btn-primary wide" onclick={show}
+					aria-describedby={cue ? 'say-cue say-asked' : 'say-asked'} {@attach focus}
+				>
+					{showLabel} <kbd class="ui-kbd">Enter</kbd>
+				</button>
+			</div>
 		{:else}
-			{@render line('say-answer')}
-			<p class="muted" id="say-wording">{m.dialogues.wording}</p>
-			<div class="buttons">
+			<div class="answer" bind:this={answerLine}>
+				{@render line('say-answer')}
+				<p class="muted" id="say-wording">{m.dialogues.wording}</p>
+			</div>
+			<div class="buttons ui-dock">
 				<button type="button" class="ui-btn" onclick={() => answer(false)}><kbd class="ui-kbd">1</kbd> {m.dialogues.notYet}</button>
 				<!-- Takes the focus, so the line that came is read out with it -->
 				<button
@@ -112,13 +122,6 @@
 <style>
 	p {
 		margin: 0;
-	}
-
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
 	}
 
 	.card {
@@ -146,6 +149,16 @@
 		text-align: center;
 	}
 
+	.answer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.1rem;
+	}
+
+	.foot {
+		display: grid;
+	}
+
 	.wide {
 		justify-self: center;
 		justify-content: center;
@@ -162,6 +175,22 @@
 	.buttons .ui-btn {
 		justify-content: center;
 		min-height: 2.75rem;
+	}
+
+	@media (max-width: 600px) {
+		.card {
+			--card-pad: calc(1rem + 1px);
+			gap: 0.9rem;
+			padding: 1rem 1rem 0;
+		}
+
+		.answer {
+			gap: 0.6rem;
+		}
+
+		.wide {
+			min-width: 100%;
+		}
 	}
 
 	/* No keys to press where there is only a finger */

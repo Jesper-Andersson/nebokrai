@@ -5,12 +5,13 @@
      Keys 1 to 4 answer, R plays the phrase, Enter goes on. The rules are in
      phrases.ts; the page (PhraseGroup.svelte) keeps the round. -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { latin } from '#lib/latin.ts';
 	import { choices, type GroupId, type Phrase, type Round } from '#lib/phrases.ts';
+	import { bringIntoView, focusNext, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { id, round, listen, onanswer, onstop }: {
@@ -53,8 +54,10 @@
 		given = null;
 		shownAt = performance.now();
 		onanswer(was);
+		void tick().then(() => bringIntoView(bar));
 	}
 
+	let bar: HTMLElement | undefined = $state();
 	let card: HTMLElement | undefined = $state();
 
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
@@ -86,9 +89,9 @@
 
 <svelte:window {onkeydown} />
 
-<div class="bar">
+<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(finished + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.alphabet.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
 </div>
 
 {#key round}
@@ -119,7 +122,7 @@
 		</div>
 
 		<!-- Its room is kept from the start, so the answers do not move under the finger -->
-		<div class="after">
+		<div class={['after', { 'ui-dock': given }]}>
 			{#if given}
 				<!-- Not a live region: Next takes the focus and is described by it -->
 				<p class="verdict" data-right={right} id="phrase-verdict">
@@ -127,7 +130,7 @@
 					{#if right}{m.alphabet.correct}{:else}{m.alphabet.incorrect}. {m.alphabet.answerIs}
 						<span lang="en">{asked.meaning}</span>{/if}
 				</p>
-				<button type="button" class="ui-btn ui-btn-primary next" aria-describedby="phrase-verdict" onclick={goOn} {@attach focus}>
+				<button type="button" class="ui-btn ui-btn-primary next" aria-describedby="phrase-verdict" onclick={goOn} {@attach focusNext}>
 					{m.alphabet.next} <kbd class="ui-kbd">Enter</kbd>
 				</button>
 			{/if}
@@ -139,13 +142,6 @@
 <style>
 	p {
 		margin: 0;
-	}
-
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
 	}
 
 	.card {
@@ -255,6 +251,21 @@
 
 	/* Meanings are long: one to a line on a phone */
 	@media (max-width: 600px) {
+		.card {
+			--card-pad: calc(1rem + 1px);
+			gap: 0.9rem;
+			padding: 1rem 1rem 0;
+		}
+
+		.after {
+			width: auto;
+			min-height: 6.5rem;
+		}
+
+		.next {
+			min-width: 100%;
+		}
+
 		.choices {
 			grid-template-columns: minmax(0, 1fr);
 		}

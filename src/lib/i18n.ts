@@ -1263,7 +1263,6 @@ const en = {
 		canRead: 'You can now read',
 		/** Goes on to the next group of letters, named. */
 		nextLetters: (group: string) => `Next letters: ${group}`,
-		stop: 'Stop the round',
 		ask: {
 			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
@@ -3267,7 +3266,6 @@ const uk: Messages = {
 		count: (n, total) => `${n} з ${total}`,
 		canRead: 'Тепер ви можете прочитати',
 		nextLetters: (group) => `Далі: ${group}`,
-		stop: 'Зупинити раунд',
 		ask: {
 			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',

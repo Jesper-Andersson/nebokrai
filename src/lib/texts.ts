@@ -180,10 +180,10 @@ export async function countTexts(db: Db): Promise<number> {
 
 /** Every text, easiest first: by level (none last), then length, then title. */
 export async function listTexts(db: Db): Promise<TextSummary[]> {
-	const rows = await db.all<TextRow>(`SELECT ${COLUMNS} FROM texts`);
-	const lemmas = await db.all<{ text_id: number; lemmas: string }>(
-		'SELECT text_id, lemmas FROM text_sentences ORDER BY text_id, page, n'
-	);
+	const [rows, lemmas] = await Promise.all([
+		db.all<TextRow>(`SELECT ${COLUMNS} FROM texts`),
+		db.all<{ text_id: number; lemmas: string }>('SELECT text_id, lemmas FROM text_sentences ORDER BY text_id, page, n')
+	]);
 	const byText = new Map<number, string[][][]>();
 	for (const { text_id, lemmas: json } of lemmas) {
 		const list = byText.get(text_id) ?? [];
@@ -203,16 +203,21 @@ export async function listTexts(db: Db): Promise<TextSummary[]> {
 /** One text with its pages and sentences, or null when no text has this slug. */
 export async function textBySlug(db: Db, slug: string): Promise<Text | null> {
 	if (!SLUG.test(slug)) return null;
-	const [row] = await db.all<TextRow>(`SELECT ${COLUMNS} FROM texts WHERE slug = ?`, [slug]);
+	// Its pages and sentences are asked for by the slug too, not by the id the
+	// first answer gives: the three go together, in one trip to the database.
+	const [[row], pages, sentences] = await Promise.all([
+		db.all<TextRow>(`SELECT ${COLUMNS} FROM texts WHERE slug = ?`, [slug]),
+		db.all<{ page: number; en: string; audio: string }>(
+			'SELECT page, en, audio FROM text_pages WHERE text_id = (SELECT id FROM texts WHERE slug = ?) ORDER BY page',
+			[slug]
+		),
+		db.all<{ page: number; n: number; uk: string; uk_source: string; lemmas: string }>(
+			`SELECT page, n, uk, uk_source, lemmas FROM text_sentences
+			 WHERE text_id = (SELECT id FROM texts WHERE slug = ?) ORDER BY page, n`,
+			[slug]
+		)
+	]);
 	if (!row) return null;
-	const pages = await db.all<{ page: number; en: string; audio: string }>(
-		'SELECT page, en, audio FROM text_pages WHERE text_id = ? ORDER BY page',
-		[row.id]
-	);
-	const sentences = await db.all<{ page: number; n: number; uk: string; uk_source: string; lemmas: string }>(
-		'SELECT page, n, uk, uk_source, lemmas FROM text_sentences WHERE text_id = ? ORDER BY page, n',
-		[row.id]
-	);
 	const byPage = new Map<number, TextSentence[]>();
 	for (const s of sentences) {
 		const list = byPage.get(s.page) ?? [];

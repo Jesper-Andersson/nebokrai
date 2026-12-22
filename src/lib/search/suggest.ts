@@ -55,29 +55,47 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 			"SELECT entry_id FROM search_keys WHERE key=? AND kind IN ('word','form')", [key]))
 			.map((r) => r.entry_id);
 
+	// The kinds of guess do not depend on each other, so they are all asked for at
+	// once and the visitor waits for one trip to the database, not seven. They are
+	// added in their own order below: the first kind to find an entry names it.
+	const none: Promise<number[]> = Promise.resolve([]);
 	let latin: string;
+	let retyped: Promise<number[]>;
+	let retypedKind: number;
 	if (isCyrillic(q)) {
 		const key = plain(q);
 		const fixed = fromRussianLetters(key);
-		if (fixed !== key) add(await exact(fixed), 1);
+		retyped = fixed !== key ? exact(fixed) : none;
+		retypedKind = 1;
 		latin = looseLatin(nationalTranslit(fixed));
 	} else {
-		add(await exact(plain(fromWrongLayout(q))), 0);
+		retyped = exact(plain(fromWrongLayout(q)));
+		retypedKind = 0;
 		latin = looseLatin(q);
 	}
+	const sk = latin ? soundKey(latin) : '';
+	const typos = Boolean(latin) && options.typos !== false && sk.length >= TYPO_MIN;
+	const [again, spelled, spelledForm, sounds, soundsForm, variants, typed] = await Promise.all([
+		retyped,
+		latin ? keyed(latin, 'latin') : none,
+		latin ? keyed(latin, 'latin_form') : none,
+		latin ? keyed(sk, 'sound') : none,
+		latin ? keyed(sk, 'sound_form') : none,
+		typos
+			? db.all<IdRow>(
+					`SELECT entry_id FROM search_keys WHERE kind IN ('sound','typo')
+					 AND key IN (SELECT value FROM json_each(?))`, [JSON.stringify([...deletes(sk), sk])])
+					.then((rows) => rows.map((r) => r.entry_id))
+			: none,
+		typos ? keyed(sk, 'typo') : none
+	]);
+	add(again, retypedKind);
 
 	if (latin) {
-		add([...(await keyed(latin, 'latin')), ...(await keyed(latin, 'latin_form'))], 1);
-		const sk = soundKey(latin);
-		add([...(await keyed(sk, 'sound')), ...(await keyed(sk, 'sound_form'))], 2);
-		if (options.typos !== false && sk.length >= TYPO_MIN) {
-			const variants = JSON.stringify([...deletes(sk), sk]);
-			const near = new Set<number>([
-				...(await db.all<IdRow>(
-					`SELECT entry_id FROM search_keys WHERE kind IN ('sound','typo')
-					 AND key IN (SELECT value FROM json_each(?))`, [variants])).map((r) => r.entry_id),
-				...(await keyed(sk, 'typo'))
-			]);
+		add([...spelled, ...spelledForm], 1);
+		add([...sounds, ...soundsForm], 2);
+		if (typos) {
+			const near = new Set<number>([...variants, ...typed]);
 			for (const id of found.keys()) near.delete(id);
 			if (near.size) {
 				const rows = await db.all<{ entry_id: number; key: string }>(
@@ -91,12 +109,14 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 	if (found.size === 0) return [];
 
 	const ids = JSON.stringify([...found.keys()]);
-	const entries = await db.all<Record<string, any>>(
-		`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
-		 WHERE id IN (SELECT value FROM json_each(?))`, [ids]);
-	const senseRows = await db.all<{ entry_id: number; gloss: string; tags: string }>(
-		`SELECT entry_id, gloss, tags FROM senses
-		 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n`, [ids]);
+	const [entries, senseRows] = await Promise.all([
+		db.all<Record<string, any>>(
+			`SELECT id, word, headword, pos, tags, head_forms, freq_rank, offensive FROM entries
+			 WHERE id IN (SELECT value FROM json_each(?))`, [ids]),
+		db.all<{ entry_id: number; gloss: string; tags: string }>(
+			`SELECT entry_id, gloss, tags FROM senses
+			 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY entry_id, n`, [ids])
+	]);
 	const sensesOf = new Map<number, { gloss: string; tags: string[] }[]>();
 	for (const { entry_id, gloss, tags } of senseRows) {
 		sensesOf.set(entry_id, [...(sensesOf.get(entry_id) ?? []), { gloss, tags: JSON.parse(tags) }]);

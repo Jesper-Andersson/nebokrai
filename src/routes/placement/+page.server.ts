@@ -8,13 +8,10 @@ import type { PageServerLoad } from './$types';
 // with none is never asked, so the path must not count it as one still to be
 // met, and how many stories there are, for the same reason. The same values,
 // under the same names in the cache, as /learn and /practice read.
-export const load: PageServerLoad = async ({ url }) => ({
-	sentences: await cachedJson(`${url.origin}/cache/practice`, async () => {
-		const { db } = await getDatabases();
-		return pointCounts(db);
-	}),
-	stories: await cachedJson(`${url.origin}/cache/read-count`, async () => {
-		const { db } = await getDatabases();
-		return countTexts(db);
-	})
-});
+export const load: PageServerLoad = async ({ url }) => {
+	const [sentences, stories] = await Promise.all([
+		cachedJson(`${url.origin}/cache/practice`, async () => pointCounts((await getDatabases()).db)),
+		cachedJson(`${url.origin}/cache/read-count`, async () => countTexts((await getDatabases()).db))
+	]);
+	return { sentences, stories };
+};

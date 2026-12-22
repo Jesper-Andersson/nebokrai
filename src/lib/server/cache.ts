@@ -8,8 +8,15 @@
 // each one still reaches the database. During `npm run dev` nothing is cached
 // and every request is answered afresh.
 //
+// An answer older than an hour is still handed out, for up to a day, while a
+// new one is made for the next visitor (kept.ts says why and by what rules).
+//
 // After the dictionary is replaced (data/README.md, "Publishing to D1"),
-// answers can be up to an hour old, with the entry ids of the old build.
+// answers can be up to an hour old, with the entry ids of the old build: a
+// release is a new build of the site, and an answer from another build is
+// dropped after its hour. A row changed in the live database without a deploy
+// is different: the first visitor in each data centre after the hour can still
+// be given the old answer, and the one after them gets the new.
 // A page's data is kept under an address of its own, not the page's:
 // /word/khokhol reads /cache/word/khokhol (cachedJson below), and the API
 // answers under their own URLs. So a purge of the page's URL never reaches
@@ -26,16 +33,11 @@
 // wrangler.jsonc: pages differ by cookie (theme, language) and must not be
 // cached; only what is the same for every visitor goes through this file.
 import { waitUntil } from 'cloudflare:workers';
-import { dev } from '$app/env';
-
-/** The part of a Worker's `caches.default` used here. Browsers' own `caches` has no `default`. */
-interface EdgeCache {
-	match(key: string): Promise<Response | undefined>;
-	put(key: string, response: Response): Promise<void>;
-}
+import { dev, version } from '$app/env';
+import { kept, type EdgeCache } from './kept.ts';
 
 const HOUR = 60 * 60;
-/** Browsers keep an answer for five minutes, Cloudflare for an hour. */
+/** Browsers keep an answer for five minutes; it is fresh for an hour at Cloudflare. */
 const CACHE_CONTROL = `public, max-age=300, s-maxage=${HOUR}`;
 
 /**
@@ -58,7 +60,13 @@ export async function cached(
 	const cache = dev ? undefined : (globalThis.caches as { default?: EdgeCache } | undefined)?.default;
 	if (!cache) return produce();
 
-	// A cache that fails must not take the search down with it.
+	// An answer with a lifetime of its own (the song playing now) must not
+	// outlive it, so only the dictionary's answers are handed out past their hour.
+	if (cacheControl === CACHE_CONTROL) {
+		return kept({ cache, build: version, later: waitUntil, now: Date.now }, key, produce, cacheControl);
+	}
+
+	// A cache that fails must not take the player down with it.
 	try {
 		const hit = await cache.match(key);
 		// Copied, because the headers of a response from the cache cannot be

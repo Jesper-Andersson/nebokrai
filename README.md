@@ -109,7 +109,7 @@ visitors its source.
 
 | Files | Terms |
 |---|---|
-| `src/lib/assets/fixel/`, `nyght-serif-main/`, `serif/` | Fonts under the SIL Open Font License 1.1; each folder holds its licence. |
+| `src/lib/assets/fixel/`, `nyght-serif-main/`, `serif/` | Fonts under the SIL Open Font License 1.1; each folder holds its licence. Fixel is changed: stressed vowels added (`scripts/add_stress_mark.py`), unused alternates left out (`scripts/trim_fonts.py`). |
 | `src/lib/assets/zakon/` | Zakon, the national typeface of the Ministry of Culture of Ukraine, given for free use by anyone (mincult.gov.ua/zakon); the TTFs as published, the WOFF2 files converted from them unchanged. |
 | `src/lib/logo-paths.ts`, `src/lib/title-paths.ts` | Outlines of Caveat Bold, OFL 1.1 (`src/lib/assets/licences/Caveat-OFL.txt`). |
 | `src/lib/assets/logo-icon.svg`, `static/favicon.ico`, `static/icons/` | Hold outlines of Montserrat ExtraBold, OFL 1.1 (`src/lib/assets/licences/Montserrat-OFL.txt`). |

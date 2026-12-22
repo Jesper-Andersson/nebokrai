@@ -8,15 +8,18 @@ import { today, wordOfDay, type WordOfDay } from '#lib/word-of-day.ts';
 import type { PageServerLoad } from './$types';
 
 // The day's word is the same for every visitor, so a running server asks the
-// database for it once a day, not once a page.
+// database for it once a day, not once a page. Cloudflare starts new servers all
+// day long, so it is kept in its cache too: finding the word is eleven queries,
+// and a visitor who met a new server waited for them.
 let kept: { day: number; entry: WordOfDay | null } | undefined;
 
-async function dayWord(): Promise<WordOfDay | null> {
+async function dayWord(origin: string): Promise<WordOfDay | null> {
 	const day = today();
 	if (kept?.day !== day) {
 		try {
-			const { db } = await getDatabases();
-			kept = { day, entry: await wordOfDay(db, day) };
+			const entry = await cachedJson(`${origin}/cache/day-word/${day}`, async () =>
+				wordOfDay((await getDatabases()).db, day));
+			kept = { day, entry };
 		} catch {
 			// The search page must open even when the database does not answer:
 			// no word this time, and the next visit asks again.
@@ -67,7 +70,7 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 		}
 	};
 
-	const [entry, found, first] = await Promise.all([dayWord(), search(), firstWords(url.origin)]);
+	const [entry, found, first] = await Promise.all([dayWord(url.origin), search(), firstWords(url.origin)]);
 	// With no answer the page says so, and asks again from the browser
 	return { wordOfDay: entry, firstWords: first, query, found, failed: Boolean(query) && !found };
 };

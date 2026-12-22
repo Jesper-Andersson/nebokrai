@@ -1,8 +1,10 @@
 // A word that takes its ending from another word in the sentence, for the
-// practice page (/practice): a verb in the past tense from who did it (past.ts).
+// practice page (/practice): a verb in the past tense from who did it (past.ts),
+// an adjective from its noun (adjectives.ts).
 //
 //   Сестра ___ музику.       слухати   слухала
 //   Оля: «Я ___ цей фільм».  бачити    бачила
+//   Це ___ книга.            новий     нова
 //
 // The sentences are written by hand, not made from parts: a phrase that is
 // true of a sister is often not true of the sun, and it is nouns of every

@@ -63,9 +63,9 @@ export const PLACEMENT_LESSONS: readonly Lesson[] = [
  * Items a lesson is asked with: two for a preposition's (у місті, на столі are
  * two rules a learner can half know), one for a verbs' pattern, whose lesson
  * is one question (кому?) over several verbs. 10 × 2 + 10 × 1 = 30. The verbs'
- * endings and the choice between two verbs are not in the test.
+ * endings, the adjectives and the choice between two verbs are not in the test.
  */
-export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, choice: 0, government: 1 };
+export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, adjectives: 0, choice: 0, government: 1 };
 const GROUP_OF = new Map(PLACEMENT_LESSONS.map((lesson) => [lesson.id, lesson.group]));
 /** Items part 2 holds with every lesson's sentences in the dictionary. */
 export const GRAMMAR_ITEMS = PLACEMENT_LESSONS.reduce((sum, lesson) => sum + ITEMS_PER_LESSON[lesson.group], 0);

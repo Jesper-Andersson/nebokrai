@@ -1478,6 +1478,12 @@ sentences are written whole in `src/lib/practice/past.ts` and come in the
 shape of a verb's ending, below, with `cue_start` at the word that decides:
 `Кава була гаряча.`
 
+Three points are adjectives, which take their ending from the noun:
+`adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
+and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
+вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
+the noun marked as what decides: `Це нова книга.`
+
 Two points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once) and `aspect-process` (going on or finished). They ask for no
 case either. Their sentences are written whole in

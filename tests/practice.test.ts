@@ -58,7 +58,7 @@ test('every point is named once, by a preposition, a number or a verb, and a cas
 		assert.equal(pointOf(point.id), point);
 		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past)-[a-z]+$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|adj)-[a-z]+$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc
@@ -107,7 +107,7 @@ test('a lesson placed out by the placement test is marked, skipped when opening,
 test('each group numbers its lessons from 1, and a lesson keeps its number when one before it is hidden', () => {
 	const all = LESSONS.flatMap((lesson) => lesson.points);
 	const rows = lessonRows(all, () => 'new');
-	for (const group of ['preposition', 'endings', 'choice', 'government'] as const) {
+	for (const group of ['preposition', 'endings', 'adjectives', 'choice', 'government'] as const) {
 		const ns = rows.filter((row) => row.group === group).map((row) => row.n);
 		assert.deepEqual(ns, ns.map((_, i) => i + 1), group);
 	}

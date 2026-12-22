@@ -22,13 +22,14 @@
 
 	/**
 	 * The grammar points a word of the glossary leads on to: each case to the
-	 * lessons that ask for it, conjugation to the present tense, a preposition
+	 * lessons that ask for it, conjugation to the present tense, an adjective to its lesson, a preposition
 	 * and a numeral to their groups of points. Shown under the word's note.
 	 */
 	let pointsFor = $derived((id: string): { href: string; text: string }[] => {
 		if ((CASES as string[]).includes(id)) return lessonsWithCase(id).map((lesson) => ({ href: introPath(lesson), text: lessonName(lesson, settings.lang) }));
 		if (id === 'conjugation') return [{ href: introPath(PRESENT_TENSE), text: m.grammar.presentExplained }];
 		if (id === 'preposition') return [{ href: `${POINTS_PATH}#prepositions`, text: m.intro.topics.prepositions }];
+		if (id === 'adjective') return [{ href: introPath('adjectives'), text: lessonName('adjectives', settings.lang) }];
 		if (id === 'numeral') return [{ href: introPath('numbers'), text: lessonName('numbers', settings.lang) }];
 		return [];
 	});

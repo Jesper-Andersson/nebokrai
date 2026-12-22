@@ -20,10 +20,10 @@ import type { PointState } from './round.ts';
 
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
- * and who-whom), the verbs' own endings (endings.ts, past.ts), which of two verbs
+ * and who-whom), the verbs' own endings (endings.ts, past.ts), the adjectives (adjectives.ts), which of two verbs
  * fits (choice.ts), or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
-export type LessonGroup = 'preposition' | 'endings' | 'choice' | 'government';
+export type LessonGroup = 'preposition' | 'endings' | 'adjectives' | 'choice' | 'government';
 
 export interface Lesson {
 	id: string;
@@ -41,6 +41,8 @@ export const LESSONS: readonly Lesson[] = [
 	{ id: PRESENT_TENSE, group: 'endings', points: ['present-aty', 'present-uvaty', 'present-yty'] },
 	{ id: 'past-tense', group: 'endings', points: ['past-who', 'past-self', 'past-sia', 'past-ity'] },
 	cases('who-whom', ['who-acc']),
+	// After the accusative of nouns, which its last rule leans on
+	{ id: 'adjectives', group: 'adjectives', points: ['adj-hard', 'adj-soft', 'adj-acc'] },
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),

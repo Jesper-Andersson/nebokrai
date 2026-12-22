@@ -361,6 +361,8 @@ const en = {
 		verbPatterns: 'Verb patterns',
 		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
 		verbEndings: 'Verb endings',
+		/** Over the lesson on adjectives, which take their ending from the noun (нова книга). */
+		adjectives: 'Adjectives',
 		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
 		verbChoice: 'Choosing the verb',
 		/** Each lesson in a word or two, in the list beside the open one. */
@@ -1315,6 +1317,9 @@ const en = {
 			'past-self': 'past tense: -в for a man, -ла for a woman, always -ли with ви',
 			'past-sia': 'past tense of verbs in -ся: it stays at the end',
 			'past-ity': 'past tense of verbs made from йти',
+			'adj-hard': 'most adjectives: the ending goes by the noun',
+			'adj-soft': 'soft adjectives, such as синій',
+			'adj-acc': 'the adjective of what you see, have or read (accusative)',
 			'aspect-habit': 'repeated, or once',
 			'aspect-process': 'going on, or finished',
 			'motion-way': 'on foot or by transport',
@@ -1368,7 +1373,10 @@ const en = {
 			'past-who': 'Take off only -ти, then add -в, -ла, -ло or -ли.',
 			'past-self': 'Take off only -ти, then add -в, -ла or -ли.',
 			'past-sia': 'Take off -тися, then add -вся, -лася, -лося or -лися.',
-			'past-ity': 'Verbs made from йти take -шов, -шла, -шло or -шли.'
+			'past-ity': 'Verbs made from йти take -шов, -шла, -шло or -шли.',
+			'adj-hard': 'This adjective takes -ий, -а, -е or -і.',
+			'adj-soft': 'This adjective is soft: -ій, -я, -є or -і.',
+			'adj-acc': 'In the accusative it takes -ий, -ого, -у or -е.'
 		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
@@ -1640,6 +1648,7 @@ const en = {
 		topics: {
 			verbs: 'Verbs',
 			'verb-cases': 'Verbs and their cases',
+			adjectives: 'Adjectives',
 			prepositions: 'Prepositions',
 			sentences: 'Sentences',
 			numbers: 'Numbers'
@@ -2448,6 +2457,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
+		adjectives: 'Прикметники',
 		verbChoice: 'Вибір дієслова',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
@@ -3278,6 +3288,9 @@ const uk: Messages = {
 			'past-self': 'минулий час із «я», «ти» та «ви»: -в про чоловіка, -ла про жінку, з «ви» завжди -ли',
 			'past-sia': 'минулий час дієслів на -ся: -ся лишається в кінці',
 			'past-ity': 'минулий час дієслів, утворених від «йти»',
+			'adj-hard': 'тверда група: закінчення залежить від іменника',
+			'adj-soft': 'м’яка група, як-от «синій»',
+			'adj-acc': 'прикметник з іменником у знахідному відмінку',
 			'aspect-habit': 'багато разів чи один раз',
 			'aspect-process': 'процес чи результат',
 			'motion-way': 'пішки чи транспортом',
@@ -3322,7 +3335,10 @@ const uk: Messages = {
 			'past-who': 'Відкиньте лише -ти й додайте -в, -ла, -ло або -ли.',
 			'past-self': 'Відкиньте лише -ти й додайте -в, -ла або -ли.',
 			'past-sia': 'Відкиньте -тися й додайте -вся, -лася, -лося або -лися.',
-			'past-ity': 'Дієслова, утворені від «йти», мають -шов, -шла, -шло або -шли.'
+			'past-ity': 'Дієслова, утворені від «йти», мають -шов, -шла, -шло або -шли.',
+			'adj-hard': 'Цей прикметник має закінчення -ий, -а, -е або -і.',
+			'adj-soft': 'Це прикметник м’якої групи: -ій, -я, -є або -і.',
+			'adj-acc': 'У знахідному відмінку закінчення -ий, -ого, -у або -е.'
 		},
 		notAForm: 'Це не форма слова',
 		close: 'Майже. Перевірте написання і спробуйте ще раз.',
@@ -3560,6 +3576,7 @@ const uk: Messages = {
 		topics: {
 			verbs: 'Дієслова',
 			'verb-cases': 'Дієслова та відмінки',
+			adjectives: 'Прикметники',
 			prepositions: 'Прийменники',
 			sentences: 'Речення',
 			numbers: 'Числа'

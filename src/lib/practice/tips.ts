@@ -250,6 +250,27 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'In verbs made from {йти}, take off {-ти} and add {[-шов]} (he), {[-шла]} (she), {[-шло]} (it) or {[-шли]} (more than one).'
 	},
+	'adj-hard': {
+		examples: [
+			example('Це нов[а] книга.', 'This is a new book.', 'новий'),
+			example('Море тепл[е].', 'The sea is warm.', 'теплий')
+		],
+		rule: 'The ending goes by the noun: {[-ий]} (masculine), {[-а]} (feminine), {[-е]} (neuter), {[-і]} (more than one).'
+	},
+	'adj-soft': {
+		examples: [
+			example('Це останн[я] сторінка.', 'This is the last page.', 'останній'),
+			example('Небо син[є].', 'The sky is blue.', 'синій')
+		],
+		rule: 'Adjectives in {-ій} are soft: {[-ій]} (masculine), {[-я]} (feminine), {[-є]} (neuter), {[-і]} (more than one).'
+	},
+	'adj-acc': {
+		examples: [
+			example('Я читаю нов[у] книгу.', 'I am reading a new book.', 'новий'),
+			example('Вона годує маленьк[ого] кота.', 'She is feeding a small cat.', 'маленький')
+		],
+		rule: 'In the accusative: {[-у]} (feminine), {[-ого]} (masculine, living), {[-ий]} (masculine, a thing), {[-е]} (neuter).'
+	},
 	'who-acc': {
 		examples: [
 			example('Я бачу мам[у].', 'I see Mum.', 'мама'),

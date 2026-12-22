@@ -83,7 +83,7 @@
 	/** The rows of a choice of verb. The verbs of motion end in a rule that asks all four, and its rows say what the rules before it say. */
 	let choices = $derived((data.id === 'motion' ? points.slice(-1) : points).flatMap((point) => choiceRules(point.id)));
 
-	/** Where one word takes its ending from another (він читав, вона читала): a row to each gender. */
+	/** Where one word takes its ending from another (він читав, вона читала; новий телефон, нова книга): a row to each gender. */
 	let agreement = $derived(agreementTables(points.map((point) => agreementRule(point.id)).filter((rule) => rule !== undefined)));
 
 	/** Where to read on: the cases' words in the glossary, the next lesson, and for verbs the present tense. */
@@ -98,6 +98,9 @@
 		}
 		const links = [...new Set(points.flatMap((point) => point.case ?? []))].map((kase) =>
 			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
+		if (data.id === 'adjectives') {
+			for (const id of ['adjective', 'accusative'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
+		}
 		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}

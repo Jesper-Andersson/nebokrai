@@ -128,6 +128,8 @@ const SOURCES = {
 	'dobra-28-2': { title: 'Dobra Forma 28.2: ходити and їздити', url: 'https://opentext.ku.edu/dobraforma/chapter/28-2-verbs-of-motion-%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B8-%D1%97%D0%B7%D0%B4%D0%B8%D1%82%D0%B8/' },
 	'dobra-24-1': { title: 'Dobra Forma 24.1: Past tense of verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/24-1-past-tense-of-verbs/' },
 	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
+	'dobra-16-1': { title: 'Dobra Forma 16.1: Adjectives, gender and number', url: 'https://opentext.ku.edu/dobraforma/chapter/16-1/' },
+	'ru9-3': { title: 'Read Ukrainian! 9.3: Case endings of adjectives', url: 'https://www.ukrainianlanguage.org.uk/read/unit09/page9-3.htm' },
 	'ru10-3': { title: 'Read Ukrainian! 10.3: The first conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-3.htm' },
 	'ru10-4': { title: 'Read Ukrainian! 10.4: The second conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-4.htm' },
 } satisfies Record<string, Source>;
@@ -187,6 +189,38 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Which words change',
 				'Feminine words in -а or -я change: {мама → мам[у]}. Masculine living beings take -а or -я: {кіт → кот[а]}. Masculine things keep their form: {стіл}.'
+			)
+		]
+	},
+	{
+		id: 'adjectives',
+		level: 'A1',
+		sources: [SOURCES['dobra-16-1'], SOURCES['ru9-3']],
+		title: 'Adjectives and their nouns: новий, нова, нове',
+		titleUk: 'Прикметники з іменниками: новий, нова, нове',
+		pattern: '-ий, -а, -е, -і, by the noun',
+		example: '{нов[ий] телефон}, {нов[а] книга}',
+		lead: 'An adjective takes its ending from its noun. The dictionary gives the masculine, {нов[ий]}: {нов[ий] телефон}, but {нов[а] книга}, {нов[е] місто}, and {нов[і] книги} for more than one, whatever the gender.',
+		notes: [
+			note(
+				'Which gender is the noun?',
+				'The end of the noun mostly tells. A consonant is usually masculine: {телефон}, {стіл}. -а or -я is usually feminine: {книга}, {кухня}. -о or -е is neuter: {місто}, {море}. Watch for {сіль} and {ніч}, which are feminine, and {питання} and {життя}, which are neuter. Words for men are masculine whatever they end in: {мій тато висок[ий]}. A word’s page gives its gender.'
+			),
+			note(
+				'Soft adjectives: синій',
+				'A small group ends in -ій and has softer endings: {син[ій] рюкзак} (a dark blue backpack), {син[я] сукня}, {син[є] небо}, {син[і] очі}. Many say when or where: {останній} (last), {літній} (summer), {домашній} (home).'
+			),
+			note(
+				'After я бачу, я маю',
+				'When the noun is in the accusative, the adjective changes too. Feminine -а becomes -у: {читаю нов[у] книгу}. A masculine noun for a person or an animal takes -ого: {бачу нов[ого] вчителя}. Other masculine nouns, and neuter ones, keep their form: {маю нов[ий] телефон}, {бачу нов[е] місто}.'
+			),
+			note(
+				'',
+				'Soft adjectives have -ю and -ього: {син[ю] сукню}, {давн[ього] друга}. With more than one thing nothing changes: {читаю нов[і] книги}. With more than one person it is -их: {бачу нов[их] друзів}.'
+			),
+			note(
+				'Before the noun or after it',
+				'The ending is the same in both places: {холодн[а] вода} is cold water, {вода холодн[а]} is the water is cold. The other cases have endings of their own, which a word’s page shows.'
 			)
 		]
 	},
@@ -628,17 +662,18 @@ export const lessonsWithCase = (kase: string): string[] =>
 /** The index of every grammar point, for reading in any order. */
 export const POINTS_PATH = '/grammar/points';
 
-export type TopicId = 'verbs' | 'verb-cases' | 'prepositions' | 'sentences' | 'numbers';
+export type TopicId = 'verbs' | 'verb-cases' | 'adjectives' | 'prepositions' | 'sentences' | 'numbers';
 
 /**
  * The grammar points as the index groups them, by what they are about, as a
  * grammar wiki groups by part of speech: the verbs' own forms, the cases verbs
- * ask for, the prepositions, how a sentence shows who does what, and the
+ * ask for, the adjectives, the prepositions, how a sentence shows who does what, and the
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'aspect', 'motion'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
+	{ id: 'adjectives', points: ['adjectives'] },
 	{
 		id: 'prepositions',
 		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))

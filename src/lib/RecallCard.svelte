@@ -22,6 +22,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
+	import { headwordLatin } from '#lib/latin.ts';
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import {
 		around, asksForm, checkTyped, choicesFor, firstLetter, type Choice, type Recall, type Recalled
@@ -55,6 +56,7 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
+	let spelt = $derived(headwordLatin(info.headword));
 	let gap = $derived(recall.gap && info.example ? recall.gap : null);
 	let parts = $derived(gap && info.example ? around(info.example.uk, gap) : null);
 
@@ -237,7 +239,7 @@
 				<p class="grammar">
 					<Grammar pos={info.pos} tags={info.tags} inline />
 					<!-- By the same two settings as a card that is turned over -->
-					{#if settings.roman === 'on' && info.roman}<span class="roman">{info.roman}</span>{/if}
+					{#if settings.roman === 'on' && spelt}<span class="roman">{spelt}</span>{/if}
 					{#if settings.ipa === 'on' && info.ipa}<span class="ipa">{info.ipa}</span>{/if}
 				</p>
 				<p class="meaning small" lang="en">{glosses.join('; ')}</p>

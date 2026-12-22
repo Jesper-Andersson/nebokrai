@@ -28,7 +28,7 @@
 		type DialogueId, type DialogueProgress, type DialogueRound as Round
 	} from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { latin } from '#lib/phrases.ts';
+	import { latin } from '#lib/latin.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { plain } from '#lib/search/normalize.ts';

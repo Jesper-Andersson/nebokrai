@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, latin, newRound,
+	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, newRound,
 	nextGroup, parseProgress, phraseSounds, practised, type Progress
 } from '../src/lib/phrases.ts';
 import { GAPS } from '../src/lib/returns.ts';
@@ -34,13 +34,6 @@ test('39 phrases, each once, with a stress where there is a choice and a meaning
 			if (vowels > 1) assert.match(part, /\u0301/, `${text}: ${part} has no stress`);
 		}
 	}
-});
-
-test('a phrase in Latin letters keeps its stress and is spelt as the alphabet page teaches', () => {
-	assert.equal(latin('приві́т'), 'pryvít');
-	assert.equal(latin('хай щасти́ть!'), 'khai shchastýt!');
-	assert.equal(latin('я з …'), 'ya z …');
-	assert.equal(latin('дя́кую'), 'diákuiu');
 });
 
 test('four meanings are offered, the right one among them, and none that would be right too', () => {

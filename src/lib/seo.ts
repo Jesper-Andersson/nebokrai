@@ -13,6 +13,7 @@ import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
+import { ANSWERS_PATH, ANSWER_IDS, answerPath } from './in-ukrainian/list.ts';
 import type { Db } from './search/db.ts';
 import { wordPath } from './search/slug.ts';
 import type { VesumWord } from './search/vesum-word.ts';
@@ -80,6 +81,18 @@ export function wordTitle(m: Messages, entry: WordEntry): string {
 	const shows = m.meta.wordTitleShows(facts(entry));
 	const full = [start, shows, m.meta.site].filter(Boolean).join(' · ');
 	return full.length <= TITLE_LENGTH ? full : `${start} · ${m.meta.site}`;
+}
+
+/** “Friend” in Ukrainian: друг (druh), подруга (podruha). As many of the words as a search result shows, the first always. */
+export function answerTitle(m: Messages, term: string, words: readonly string[]): string {
+	const room = TITLE_LENGTH - ` · ${m.meta.site}`.length;
+	const each = words.map((word) => `${word.replaceAll(STRESS, '')} (${titleLatin(word.replaceAll(STRESS, ''))})`);
+	let title = `${m.answers.title(term)}: ${each[0]}`;
+	for (const next of each.slice(1)) {
+		if (`${title}, ${next}`.length > room) break;
+		title += `, ${next}`;
+	}
+	return title;
 }
 
 /** Where a word stands among the lists: each step's name and address, the outermost first. */
@@ -152,6 +165,8 @@ const PAGES = [
 	...GROUP_IDS.map(groupPath),
 	// The everyday dialogues, the list and a page each
 	'/dialogues', ...DIALOGUE_IDS.map(dialoguePath),
+	// What an English word is in Ukrainian, the list and a page each
+	ANSWERS_PATH, ...ANSWER_IDS.map(answerPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
 	// The browser extension's page, once a store has it

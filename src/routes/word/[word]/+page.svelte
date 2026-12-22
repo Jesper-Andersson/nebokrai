@@ -40,6 +40,7 @@
 	} from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { UNCHECKED } from '#lib/labels.ts';
+	import { answerPath, termOf as englishOf } from '#lib/in-ukrainian/list.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { lastSearch } from '#lib/last-search.ts';
 	import { askOf, governmentOf } from '#lib/practice/government.ts';
@@ -230,6 +231,14 @@
 				</a>
 			{/each}
 		</nav>
+	{/if}
+
+	<!-- друг and подруга are both "friend": the page that says when to use which -->
+	{#if data.answers.length}
+		<p class="compare">
+			{m.answers.compare}
+			{#each data.answers as id, i (id)}{#if i}{', '}{/if}<a href={answerPath(id)}>{m.answers.title(englishOf(id))}</a>{/each}
+		</p>
 	{/if}
 
 	{#each data.entries as entry (entry.id)}
@@ -614,6 +623,17 @@
 <style>
 	p {
 		margin: 0;
+	}
+
+	.compare {
+		margin-bottom: 0.75rem;
+		font-size: var(--text-sm);
+	}
+
+	.compare a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	/* One row; on a narrow phone the lists go under "Back to search" */

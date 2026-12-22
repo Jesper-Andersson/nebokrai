@@ -19,6 +19,7 @@
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { answerFor, answerPath, termOf } from '#lib/in-ukrainian/list.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import type { LookupResult } from '#lib/search/suggest.ts';
@@ -171,6 +172,8 @@
 			...(answer.sentences ? [m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
 		].filter(Boolean).join(' ');
 	};
+
+	let answer = $derived(found ? answerFor(found.query) : undefined);
 
 	// One query each way of searching: Ukrainian, Latin letters, English.
 	const examples = ['небокрай', 'kava', 'horizon', 'дякую'];
@@ -356,6 +359,10 @@
 {:else if found}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
+		<!-- "friend" is друг or подруга: the page that says when to use which -->
+		{#if answer}
+			<li class="note which"><a href={answerPath(answer)}>{m.answers.which(termOf(answer))}</a></li>
+		{/if}
 		{#if found.corrected}
 			{@const { query: meant, others, results } = found.corrected}
 			<!-- Misspelled English: "freind" shows what "friend" finds, and says so.

@@ -1,0 +1,13 @@
+{
+	"time": "14:00",
+	"kind": "new",
+	"title": {
+		"en": "Practise the past tense",
+		"uk": "Тренуйте минулий час"
+	},
+	"body": {
+		"en": "Grammar practice has a lesson on the past: він читав, but вона читала. It covers я and ти, verbs in -ся, and пішов, пішла.",
+		"uk": "Серед граматичних вправ є урок про минулий час: він читав, але вона читала. У ньому є також я і ти, дієслова на -ся та форми пішов, пішла."
+	},
+	"href": "/practice"
+}

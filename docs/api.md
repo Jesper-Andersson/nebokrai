@@ -1495,6 +1495,19 @@ the first set), `present-uvaty` (працювати, whose -ва- drops out) and
 its subject, and for no case. Their sentences are made too, from the phrases
 in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
 
+Four points are the past tense: `past-who` (the ending by who did it: він
+читав, вона читала), `past-self` (я, ти and ви, by the person meant),
+`past-sia` (verbs in -ся) and `past-ity` (verbs made from йти). Their
+sentences are written whole in `src/lib/practice/past.ts` and come in the
+shape of a verb's ending, below, with `cue_start` at the word that decides:
+`Кава була гаряча.`
+
+Three points are adjectives, which take their ending from the noun:
+`adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
+and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
+вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
+the noun marked as what decides: `Це нова книга.`
+
 Two points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once) and `aspect-process` (going on or finished). They ask for no
 case either. Their sentences are written whole in
@@ -1751,6 +1764,7 @@ These are pages the browser visits, not JSON endpoints.
 | `400` | `{ "error": "invalid_words" }` | `/api/words/summary` and `/api/words/cards`: `words` is not a list, or has more than 500 items. `POST /api/lists/<id>/words`: `add` or `remove` is not a list, or has more than 5,000 items. |
 | `400` | `{ "error": "invalid_list" }` | `PUT /api/lists/<id>`: the id does not have the shape above, or the name is empty or longer than 40 characters. |
 | `401` | `{ "error": "signed_out" }` | No session, or it has ended. |
+| `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |
 | `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |

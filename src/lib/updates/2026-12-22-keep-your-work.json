@@ -1,0 +1,13 @@
+{
+	"time": "14:00",
+	"kind": "changed",
+	"title": {
+		"en": "Lose nothing when the connection drops",
+		"uk": "Нічого не втрачайте, коли зникає з’єднання"
+	},
+	"body": {
+		"en": "Stop or reload the placement test and go on where you were. Saved words reach your account even if you leave at once, and what fails to load offers to try again.",
+		"uk": "Перерваний тест на рівень можна продовжити з того самого місця. Збережені слова потраплять до облікового запису, навіть якщо одразу закрити сторінку, а завантаження після збою можна повторити."
+	},
+	"href": "/placement"
+}

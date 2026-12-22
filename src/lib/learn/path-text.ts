@@ -2,6 +2,7 @@
 // path card on /learn and its stage list: "300 of the commonest 500 words",
 // "Lesson 4: For & About", and the card's button, "Next: lesson 4 · For & About".
 import type { Messages } from '../i18n.ts';
+import { TEST_WORDS, sizeRange } from '../placement.ts';
 import { lessonName } from '../practice/intros.ts';
 import type { Criterion, PathLesson } from '../path.ts';
 
@@ -28,4 +29,19 @@ export function goText(m: Messages, criterion: Criterion, lessons: readonly Path
 	const lesson = criterion.kind === 'lessons' ? lessonOf(m, criterion, lessons) : null;
 	if (lesson) return m.path.go(lesson.verb ? m.path.goVerbLesson(lesson.n, lesson.name) : m.path.goLesson(lesson.n, lesson.name));
 	return m.path.go(m.path.goWhat(criterion.kind, criterion.key));
+}
+
+/**
+ * The size of a vocabulary as the placement test puts it, on its result and on
+ * /learn. As words, not a band's two ends: "1–500" read as an exact count, and
+ * the last band's "3,001–5,000" told a fluent reader they know no more, where
+ * the test reads no further.
+ */
+export function sizeText(m: Messages, size: number): string {
+	const number = (n: number) => (m.meta.lang === 'uk' ? String(n) : n.toLocaleString('en'));
+	const range = sizeRange(size);
+	if (!range) return m.placement.knowFew;
+	if (range.from === 1) return m.placement.knowUnder(number(range.to));
+	if (range.to === TEST_WORDS) return m.placement.knowOver(number(range.from - 1));
+	return m.placement.knowRange(number(range.from - 1), number(range.to));
 }

@@ -52,8 +52,8 @@ export const MAX_START = COMMON_DECKS[COMMON_DECKS.length - 1].to + 1;
 
 /**
  * The lessons part 2 asks about, in order: the ten about cases after
- * prepositions, then the ten of verbs' patterns. The verbs' endings are not
- * asked about: the patterns' sentences already have a verb in each.
+ * prepositions, then the ten of verbs' patterns. The verbs' endings, present
+ * and past, are not asked about: the patterns' sentences already have a verb in each.
  */
 export const PLACEMENT_LESSONS: readonly Lesson[] = [
 	...LESSONS.filter((lesson) => lesson.group === 'preposition'),
@@ -63,9 +63,9 @@ export const PLACEMENT_LESSONS: readonly Lesson[] = [
  * Items a lesson is asked with: two for a preposition's (у місті, на столі are
  * two rules a learner can half know), one for a verbs' pattern, whose lesson
  * is one question (кому?) over several verbs. 10 × 2 + 10 × 1 = 30. The verbs'
- * endings and the choice between two verbs are not in the test.
+ * endings, the adjectives and the choice between two verbs are not in the test.
  */
-export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, choice: 0, government: 1 };
+export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, adjectives: 0, choice: 0, government: 1 };
 const GROUP_OF = new Map(PLACEMENT_LESSONS.map((lesson) => [lesson.id, lesson.group]));
 /** Items part 2 holds with every lesson's sentences in the dictionary. */
 export const GRAMMAR_ITEMS = PLACEMENT_LESSONS.reduce((sum, lesson) => sum + ITEMS_PER_LESSON[lesson.group], 0);
@@ -242,6 +242,14 @@ export function placeLessons(results: readonly GrammarResult[]): { placed: strin
 		}
 	}
 	return { placed, stopped };
+}
+
+/** The place of the next item to ask after `at`, a stopped group's passed over; the items' number when none is left. `lessons` are the items'. */
+export function nextItemAfter(lessons: readonly string[], at: number, results: readonly GrammarResult[]): number {
+	const { stopped } = placeLessons(results);
+	let next = at + 1;
+	while (next < lessons.length && stopped.includes(GROUP_OF.get(lessons[next]) ?? 'preposition')) next += 1;
+	return next;
 }
 
 /**

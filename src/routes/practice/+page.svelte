@@ -89,6 +89,7 @@
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
 			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
+			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
 			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') }
 		].filter((group) => group.rows.length)
@@ -247,9 +248,9 @@
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : m.learn.column.verb}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
 										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
-										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
+										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>

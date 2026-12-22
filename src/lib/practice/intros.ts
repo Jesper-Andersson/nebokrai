@@ -132,6 +132,10 @@ const SOURCES = {
 	'dobra-27-3': { title: 'Dobra Forma 27.3: Other types of aspectual pairs', url: 'https://opentext.ku.edu/dobraforma/chapter/27-3-verbal-aspect-other-types-of-aspectual-pairs/' },
 	'dobra-28-1': { title: 'Dobra Forma 28.1: іти and їхати', url: 'https://opentext.ku.edu/dobraforma/chapter/28-1-verbs-of-motion-%D1%96%D1%82%D0%B8-%D1%97%D1%85%D0%B0%D1%82%D0%B8/' },
 	'dobra-28-2': { title: 'Dobra Forma 28.2: ходити and їздити', url: 'https://opentext.ku.edu/dobraforma/chapter/28-2-verbs-of-motion-%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B8-%D1%97%D0%B7%D0%B4%D0%B8%D1%82%D0%B8/' },
+	'dobra-24-1': { title: 'Dobra Forma 24.1: Past tense of verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/24-1-past-tense-of-verbs/' },
+	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
+	'dobra-16-1': { title: 'Dobra Forma 16.1: Adjectives, gender and number', url: 'https://opentext.ku.edu/dobraforma/chapter/16-1/' },
+	'ru9-3': { title: 'Read Ukrainian! 9.3: Case endings of adjectives', url: 'https://www.ukrainianlanguage.org.uk/read/unit09/page9-3.htm' },
 	'ru10-3': { title: 'Read Ukrainian! 10.3: The first conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-3.htm' },
 	'ru10-4': { title: 'Read Ukrainian! 10.4: The second conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-4.htm' },
 } satisfies Record<string, Source>;
@@ -194,6 +198,39 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Which words change',
 				'Feminine words in -а or -я change: {мама → мам[у]}. Masculine living beings take -а or -я: {кіт → кот[а]}. Masculine things keep their form: {стіл}.'
+			)
+		]
+	},
+	{
+		id: 'adjectives',
+		level: 'A1',
+		sources: [SOURCES['dobra-16-1'], SOURCES['ru9-3']],
+		title: 'Adjectives and their nouns: новий, нова, нове',
+		searchTitle: 'Ukrainian adjective endings: новий, нова, нове, нові',
+		titleUk: 'Прикметники з іменниками: новий, нова, нове',
+		pattern: '-ий, -а, -е, -і, by the noun',
+		example: '{нов[ий] телефон}, {нов[а] книга}',
+		lead: 'An adjective takes its ending from its noun. The dictionary gives the masculine, {нов[ий]}: {нов[ий] телефон}, but {нов[а] книга}, {нов[е] місто}, and {нов[і] книги} for more than one, whatever the gender.',
+		notes: [
+			note(
+				'Which gender is the noun?',
+				'The end of the noun mostly tells. A consonant is usually masculine: {телефон}, {стіл}. -а or -я is usually feminine: {книга}, {кухня}. -о or -е is neuter: {місто}, {море}. Watch for {сіль} and {ніч}, which are feminine, and {питання} and {життя}, which are neuter. Words for men are masculine whatever they end in: {мій тато висок[ий]}. A word’s page gives its gender.'
+			),
+			note(
+				'Soft adjectives: синій',
+				'A small group ends in -ій and has softer endings: {син[ій] рюкзак} (a dark blue backpack), {син[я] сукня}, {син[є] небо}, {син[і] очі}. Many say when or where: {останній} (last), {літній} (summer), {домашній} (home).'
+			),
+			note(
+				'After я бачу, я маю',
+				'When the noun is in the accusative, the adjective changes too. Feminine -а becomes -у: {читаю нов[у] книгу}. A masculine noun for a person or an animal takes -ого: {бачу нов[ого] вчителя}. Other masculine nouns, and neuter ones, keep their form: {маю нов[ий] телефон}, {бачу нов[е] місто}.'
+			),
+			note(
+				'',
+				'Soft adjectives have -ю and -ього: {син[ю] сукню}, {давн[ього] друга}. With more than one thing nothing changes: {читаю нов[і] книги}. With more than one person it is -их: {бачу нов[их] друзів}.'
+			),
+			note(
+				'Before the noun or after it',
+				'The ending is the same in both places: {холодн[а] вода} is cold water, {вода холодн[а]} is the water is cold. The other cases have endings of their own, which a word’s page shows.'
 			)
 		]
 	},
@@ -517,6 +554,44 @@ export const INTROS: readonly Intro[] = [
 		notes: [PRESENT_NOTE]
 	},
 	{
+		id: 'past-tense',
+		level: 'A1',
+		sources: [SOURCES['dobra-24-1'], SOURCES['ru8-2']],
+		notesFirst: 1,
+		title: 'The past tense: він читав, вона читала',
+		searchTitle: 'Ukrainian past tense: читав, читала, читало, читали',
+		titleUk: 'Минулий час: він читав, вона читала',
+		pattern: 'stem + -в, -ла, -ло, -ли',
+		example: '{він чита[в]}, {вона чита[ла]}',
+		lead: 'In the past, a Ukrainian verb does not change for I, you or he. It changes for gender and number. Take off -ти and add {-в} for a man or a masculine noun, {-ла} for feminine, {-ло} for neuter and {-ли} for more than one: {він чита[в]}, {вона чита[ла]}, {вони чита[ли]}.',
+		notes: [
+			note(
+				'One past for several in English',
+				'{вона чита[ла]} is she read, she was reading and she has read. No word is needed for was, has or did. Where the difference matters, Ukrainian uses another verb, as the lesson on {читати} and {прочитати} shows.'
+			),
+			note(
+				'I and you',
+				'{я} and {ти} go by who is meant. A man says {я чита[в]}, a woman says {я чита[ла]}. {ви} always takes {-ли}, also when you are being polite to one person: {Пане Іване, ви чита[ли] газету?}'
+			),
+			note(
+				'Things have a gender too',
+				'The verb goes by the gender of the noun: {автобус бу[в]}, {кава бу[ла]}, {молоко бу[ло]}. Words for men are masculine even when they end in -о or -а: {тато чита[в]}, {Микола чита[в]}. {Дитина} (child) is feminine for a boy as well: {дитина спа[ла]}.'
+			),
+			note(
+				'Verbs ending in -увати and -ся',
+				'The -ва- that drops out in the present stays in the past: {я працюю}, but {я працюва[в]}. In verbs ending in -ся, the -ся stays at the end: {він диви[вся]}, {вона диви[лася]}. You will also meet the short -сь: {вона дивилась}.'
+			),
+			note(
+				'Going: йшов, йшла',
+				'{йти} (to be going) has a past of its own: {він й[шов]}, {вона й[шла]}, {вони й[шли]}. The verbs made from it follow: {піти} (to set off) gives {він пі[шов]}, {вона пі[шла]}. So do {прийти} (to come), {вийти} (to go out) and {знайти} (to find).'
+			),
+			note(
+				'No -в for he',
+				'A few common verbs have no {-в} in the masculine, and their vowel can change: {могти → він міг, вона могла}; {нести → він ніс, вона несла}. Learn the two forms together. {їсти} (to eat) loses its с: {він їв, вона їла}. A word’s page shows all its forms.'
+			)
+		]
+	},
+	{
 		id: PRESENT_TENSE,
 		level: 'A1',
 		levelNote: 'Consonant changes such as ходжу: A2.',
@@ -618,17 +693,18 @@ export const lessonsWithCase = (kase: string): string[] =>
 /** The index of every grammar point, for reading in any order. */
 export const POINTS_PATH = '/grammar/points';
 
-export type TopicId = 'verbs' | 'verb-cases' | 'prepositions' | 'sentences' | 'numbers';
+export type TopicId = 'verbs' | 'verb-cases' | 'adjectives' | 'prepositions' | 'sentences' | 'numbers';
 
 /**
  * The grammar points as the index groups them, by what they are about, as a
  * grammar wiki groups by part of speech: the verbs' own forms, the cases verbs
- * ask for, the prepositions, how a sentence shows who does what, and the
+ * ask for, the adjectives, the prepositions, how a sentence shows who does what, and the
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE, 'aspect', 'motion'] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'aspect', 'motion'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
+	{ id: 'adjectives', points: ['adjectives'] },
 	{
 		id: 'prepositions',
 		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))
@@ -772,6 +848,8 @@ export interface Example {
 	length: number;
 	/** The noun's dictionary form, to find the ending that changed: дім in біля дому. */
 	word: string;
+	/** How many of its letters stay, where a rule says so (agreement.ts): прий in прийшов. */
+	stem?: number;
 	tatoeba_id: number;
 	/** Corrected here (data/tatoeba-corrections.tsv): its credit says so. */
 	adapted?: boolean;

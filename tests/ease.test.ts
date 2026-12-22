@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { SHORT, byKey, easeKey, easeOf, textEase, wordsOf, type Ease } from '../src/lib/practice/ease.ts';
 import { drawExamples } from '../src/lib/practice/gaps.ts';
 import { MOST_EXAMPLES, examplesOf, seededRandom, type Example } from '../src/lib/practice/intros.ts';
+import { isAgreementPoint } from '../src/lib/practice/agreement-rules.ts';
 import { LESSONS } from '../src/lib/practice/lessons.ts';
 import { openLocal } from './local-db.ts';
 
@@ -99,7 +100,8 @@ test('the dictionary tells the tense and how common the words are', { skip }, as
 
 test('every lesson page shows each of its rules, short and present first, the same each time', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
-	for (const lesson of LESSONS) {
+	// Those of the past tense are picked by hand (agreement.ts), and cannot be in the present
+	for (const lesson of LESSONS.filter(({ points }) => !points.every(isAgreementPoint))) {
 		const shown = await drawExamples(db, lesson.points, seededRandom(lesson.id));
 		assert.deepEqual(
 			[...new Set(shown.map((each) => each.point))],

@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-22-corrections-forget',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Delete your account, and your corrections lose your name', uk: 'Видаліть обліковий запис — виправлення стануть безіменними' },
+		body: {
+			en: 'Corrections you sent while signed in stay after you delete your account, but without your name or any link to the account.',
+			uk: 'Після видалення облікового запису надіслані з нього виправлення залишаються, але вже без вашого імені й без зв’язку з цим записом.'
+		},
+		href: '/privacy'
+	},
+	{
 		id: '2026-12-21-first-phrases',
 		date: '2026-12-21',
 		kind: 'new',

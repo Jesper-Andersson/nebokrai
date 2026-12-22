@@ -30,7 +30,7 @@
 	import PracticeRound from '#lib/PracticeRound.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		LESSONS, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
+		LESSONS, isChosen, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
 	} from '#lib/practice/lessons.ts';
 	import { introPath, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
@@ -85,14 +85,15 @@
 
 	let lessons = $derived(lessonRows(offered, held, review.placedLessons));
 	let open = $derived(openLesson(lessons, chosen));
-	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, and their patterns (дякувати + кому?). */
+	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, their patterns (дякувати + кому?), and sentences of two parts. */
 	let groups = $derived(
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
 			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
 			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
-			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') }
+			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') },
+			{ id: 'practice-joining', label: m.learn.joining, rows: lessons.filter((lesson) => lesson.group === 'joining') }
 		].filter((group) => group.rows.length)
 	);
 	const meaning = (point: Point) => meaningOfPoint(m.practice.meaning, point, settings.lang);
@@ -252,9 +253,9 @@
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : isChosen(lesson.group) ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
 										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
-										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
+										{#if !isChosen(lesson.group)}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>

@@ -13,6 +13,9 @@
      that is the question. The clue is marked only afterwards, as finding it
      is what is practised; so is the rule's card, which "?" opens.
 
+     The longer sentences are asked with it too (point.words): "Which one fits?",
+     for який, якби, a participle or a whole clause.
+
      A verb is always chosen, also by a learner who types the other answers.
      Keys 1 to 4, Enter goes on. -->
 <script lang="ts">
@@ -52,6 +55,9 @@
 	/** A rule met for the first time is met with its short tip (tips.ts), and its card stays shut. */
 	let tip = $derived(first ? tipFor(point.id, gap.word) : undefined);
 	let why = $derived(m.practice.verb.why[gap.why ?? ''] ?? '');
+
+	/** Whether the answers are of different words: читати and прочитати, but not яка and яку. */
+	let glossed = $derived(new Set(gap.words).size > 1);
 
 	/** The sentence in pieces round its gap and its clues. */
 	let pieces = $derived.by(() => {
@@ -152,13 +158,13 @@
 	{#if result || (first && !tip)}<RuleCard {point} {gap} first={first && !tip} onpeek={() => {}} {refocus} />{/if}
 	{#if tip}<PracticeTip {...tip} id="{uid}-tip" />{/if}
 	<div class="mid">
-		<p class="ask" id="{uid}-ask">{m.practice.verb.ask}</p>
+		<p class="ask" id="{uid}-ask">{point.words ? m.practice.verb.askOne : m.practice.verb.ask}</p>
 
 		<div class="shown">
 			<p class="sentence" lang="uk" id="{uid}-sentence">
 				{#each pieces as piece, i (i)}{#if piece.mark === 'gap'}{#if result}<span class="gap"
 								><Stressed text={asInGap(gap, gap.answer)} /></span
-							>{:else}<span class="gap empty" role="img" aria-label={m.practice.verb.gap}></span>{/if}{:else if result}<span
+							>{:else}<span class="gap empty" role="img" aria-label={point.words ? m.practice.verb.gapOne : m.practice.verb.gap}></span>{/if}{:else if result}<span
 							class:clue={piece.mark === 'clue'}><Sentence text={piece.text} /></span
 						>{:else}{piece.text}{/if}{/each}
 			</p>
@@ -207,8 +213,8 @@
 					<kbd class="ui-kbd">{i + 1}</kbd>
 					<span class="label" lang="uk">
 						<span class="question"><Stressed text={asInGap(gap, pick)} /></span>
-						<!-- The dictionary form, once answered: its room is kept -->
-						<span class="gloss" class:spent={!result}><Stressed text={gap.words?.[i] ?? ''} /></span>
+						<!-- The dictionary form, once answered: its room is kept. Not where all the answers share it: який four times over says nothing -->
+						{#if glossed}<span class="gloss" class:spent={!result}><Stressed text={gap.words?.[i] ?? ''} /></span>{/if}
 					</span>
 				</button>
 			{/each}

@@ -1495,6 +1495,19 @@ the first set), `present-uvaty` (працювати, whose -ва- drops out) and
 its subject, and for no case. Their sentences are made too, from the phrases
 in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
 
+Four points are the past tense: `past-who` (the ending by who did it: він
+читав, вона читала), `past-self` (я, ти and ви, by the person meant),
+`past-sia` (verbs in -ся) and `past-ity` (verbs made from йти). Their
+sentences are written whole in `src/lib/practice/past.ts` and come in the
+shape of a verb's ending, below, with `cue_start` at the word that decides:
+`Кава була гаряча.`
+
+Three points are adjectives, which take their ending from the noun:
+`adj-hard` (новий, нова, нове, нові), `adj-soft` (синій, синя, синє, сині)
+and `adj-acc` (the adjective of a noun in the accusative: нову книгу, нового
+вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
+the noun marked as what decides: `Це нова книга.`
+
 Two points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once) and `aspect-process` (going on or finished). They ask for no
 case either. Their sentences are written whole in

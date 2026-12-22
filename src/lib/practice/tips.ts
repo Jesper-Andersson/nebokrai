@@ -222,6 +222,55 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Take off {-ити}, then add {[-ю]} ({я}), {[-иш]} ({ти}), {[-ить]} (he, she), {[-имо]} ({ми}), {[-ите]} ({ви}), {[-ять]} ({вони}). Some {я} forms change.'
 	},
+	'past-who': {
+		examples: [
+			example('Сестра чита[ла] книжку.', 'My sister was reading a book.', 'читати'),
+			example('Брат слуха[в] музику.', 'My brother was listening to music.', 'слухати')
+		],
+		rule: 'Take off {-ти}, then add {[-в]} (he), {[-ла]} (she), {[-ло]} (it) or {[-ли]} (more than one).'
+	},
+	'past-self': {
+		examples: [
+			example('Я купи[ла] хліб.', '“I bought bread,” a woman says.', 'купити'),
+			example('Я забу[в] телефон.', '“I forgot my phone,” a man says.', 'забути')
+		],
+		rule: 'With {я} and {ти}, a man takes {[-в]} and a woman takes {[-ла]}. {Ви} takes {[-ли]}, even for one person.'
+	},
+	'past-sia': {
+		examples: [
+			example('Вона диви[лася] фільм.', 'She was watching a film.', 'дивитися'),
+			example('Концерт закінчи[вся] пізно.', 'The concert ended late.', 'закінчитися')
+		],
+		rule: 'Take off {-тися}, then add {[-вся]} (he), {[-лася]} (she), {[-лося]} (it) or {[-лися]} (more than one).'
+	},
+	'past-ity': {
+		examples: [
+			example('Мама прий[шла] додому.', 'Mum came home.', 'прийти'),
+			example('Він знай[шов] ключі.', 'He found the keys.', 'знайти')
+		],
+		rule: 'In verbs made from {йти}, take off {-ти} and add {[-шов]} (he), {[-шла]} (she), {[-шло]} (it) or {[-шли]} (more than one).'
+	},
+	'adj-hard': {
+		examples: [
+			example('Це нов[а] книга.', 'This is a new book.', 'новий'),
+			example('Море тепл[е].', 'The sea is warm.', 'теплий')
+		],
+		rule: 'The ending goes by the noun: {[-ий]} (masculine), {[-а]} (feminine), {[-е]} (neuter), {[-і]} (more than one).'
+	},
+	'adj-soft': {
+		examples: [
+			example('Це останн[я] сторінка.', 'This is the last page.', 'останній'),
+			example('Небо син[є].', 'The sky is blue.', 'синій')
+		],
+		rule: 'Adjectives in {-ій} are soft: {[-ій]} (masculine), {[-я]} (feminine), {[-є]} (neuter), {[-і]} (more than one).'
+	},
+	'adj-acc': {
+		examples: [
+			example('Я читаю нов[у] книгу.', 'I am reading a new book.', 'новий'),
+			example('Вона годує маленьк[ого] кота.', 'She is feeding a small cat.', 'маленький')
+		],
+		rule: 'In the accusative: {[-у]} (feminine), {[-ого]} (masculine, living), {[-ий]} (masculine, a thing), {[-е]} (neuter).'
+	},
 	'who-acc': {
 		examples: [
 			example('Я бачу мам[у].', 'I see Mum.', 'мама'),

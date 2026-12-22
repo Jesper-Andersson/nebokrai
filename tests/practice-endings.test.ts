@@ -17,7 +17,7 @@ import { checkAnswer, climb, endingOf, isMistaken, noteKey, split, struckEnding,
 import { plain } from '../src/lib/search/normalize.ts';
 import { openLocal } from './local-db.ts';
 
-const points = POINTS.filter((point) => point.kind === 'endings').map((point) => point.id);
+const points = POINTS.filter((point) => point.id.startsWith('present-')).map((point) => point.id);
 const phrase = (verb: string) => PHRASES.find((each) => each.verb === verb)!;
 
 /** A verb's forms as the dictionary has them, built from its table: enough for a sentence without the database. */

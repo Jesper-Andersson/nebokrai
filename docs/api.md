@@ -487,7 +487,7 @@ Two forms can share the same labels. That means the cell has two variants
 
 `404` with `{ "error": "not_found", "word": "…" }`.
 
-## `GET /api/gloss?w=<word>&before=<word>&after=<word>`
+## `GET /api/gloss?w=<word>&before=<word>&after=<word>&in=<text>`
 
 The small card that opens over a word in an example sentence
 (`src/lib/GlossWord.svelte`). Asked once, when the card first opens.
@@ -497,6 +497,7 @@ The small card that opens over a word in an example sentence
 | `w` | required | The word as the sentence has it: `склянку`. |
 | `before` | optional | The word just before it, only when a space alone stands between them. |
 | `after` | optional | The word just after it, on the same terms. |
+| `in` | optional | The poem or story of the site it stands in, by its id or slug: `cherry-orchard`. An unknown one is ignored. |
 
 Each is at most 40 characters; a longer one gets `400` with
 `{ "error": "word_too_long" }`. An empty `w` answers
@@ -524,6 +525,12 @@ some pairs are entries of their own. For `w=ласка&before=будь&after=с�
   ]
 }
 ```
+
+In a poem or story of the site, the meaning chosen for it by hand
+(`src/lib/chosen-meanings.ts`) goes first: садок in «Садок вишневий коло хати»
+is "small garden" and not "fish pond". Without `in`, a word of a poem is known
+by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
+browser extension gets the same answer.
 
 For `w=склянку` the one reading has the form that was found, grouped as
 `groupMatched()` in `src/lib/forms.ts` groups it:
@@ -1375,8 +1382,8 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The stories marked as read with the button at their end, by slug (lower-case letters, digits and
     `-`), each with its level (1 to 5) and when it was last marked; `read` is `false` once the mark
     was taken back. Joined as a union, the mark with the later `at` kept; at most 2,000.
-  - `phrases` and `dialogues`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
-    The groups of first phrases, and the everyday dialogues, that were practised: how many rounds
+  - `phrases`, `dialogues` and `numbers`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
+    The groups of first phrases, the everyday dialogues, and the pages of `/numbers`, that were practised: how many rounds
     counted (1 to 5) and the day of the last one, in days since 1970 by the visitor's own date. Joined as
     a union, the copy with more `times` kept, and of as many the later `day`; at most 200.
   - `stress`: `{ "asked": { "word:вода": { "at": 1794400000000, "right": true } }, "updated_at": … }`.

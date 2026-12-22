@@ -12,6 +12,8 @@
 //
 // No server imports, so tests/gloss.test.ts runs it on the local database.
 import { groupMatched, type MatchedForm } from '#lib/forms.ts';
+import type { Chosen } from '#lib/chosen-meanings.ts';
+import { glossAt, glossFirst } from '#lib/meaning.ts';
 import type { Db } from '#lib/search/db.ts';
 import { search, type SearchResult, type Through, type UseInstead, type VesumKind } from '#lib/search/search.ts';
 
@@ -89,16 +91,31 @@ function toGloss(r: SearchResult): Gloss {
 }
 
 /**
+ * The reading with the meaning chosen for this text goes first, and that
+ * meaning first in it. Only a reading the form has can be moved: in a tale
+ * about a mother, має is still "has".
+ */
+function fitting(found: SearchResult[], meant: Chosen | undefined): SearchResult[] {
+	for (const r of meant ? found : []) {
+		const at = Object.hasOwn(meant!, r.word) ? glossAt(meant![r.word], r, r.glosses) : -1;
+		if (at >= 0) return [{ ...r, glosses: glossFirst(r.glosses, at) }, ...found.filter((other) => other !== r)];
+	}
+	return found;
+}
+
+/**
  * The card for `word`, read with the word before and after it when they are
  * separated from it by a space only (the caller decides that: never across a
- * comma, as in "ласка, склянку").
+ * comma, as in "ласка, склянку"). `meant` has the meanings chosen by hand for
+ * the text it stands in (text-meanings.ts).
  */
 export async function glossFor(
 	db: Db,
 	vesum: Db | undefined,
 	word: string,
 	before?: string,
-	after?: string
+	after?: string,
+	meant?: Chosen
 ): Promise<GlossAnswer> {
 	const w = word.trim();
 	if (!w) return { phrase: null, readings: [] };
@@ -115,6 +132,6 @@ export async function glossFor(
 
 	const found = (await search(db, w, { limit: 10, vesum })).filter(exact);
 	const words = found.filter((r) => !onlyNamesAForm(r));
-	const readings = (words.length ? words : found).slice(0, READINGS).map(toGloss);
+	const readings = fitting(words.length ? words : found, meant).slice(0, READINGS).map(toGloss);
 	return { phrase, readings };
 }

@@ -996,6 +996,73 @@ RELATION_NOISE = {"synonym", "synonym-of"}  # says again what `kind` says
 WRONG_RELATIONS = (("автострада", "synonym", "манівець"), ("автострада", "synonym", "манівці"))
 
 
+# Russian words Wiktionary gives as plain synonyms of a common Ukrainian one. Their own pages say what they
+# are, but on the page of їсти a learner read кушати first, with nothing to tell the two apart (seen on the
+# live site 2026-12-22). Written by hand; a word in nonstandard.tsv need not be here.
+RUSSIAN_SYNONYMS = {"кушати", "канєшно", "бувший", "год", "супруг", "мужчина", "кофе", "оп'ять", "сахар",
+                    "лапша", "дарити", "бодрий", "ложити", "захоплюючий", "співпадіння", "учбовий"}
+
+
+# Pairs of verbs Wiktionary gives that are no pair, as (word, the partner it names): зазнати is "to undergo",
+# the partner of зазнавати, and stood on знати (to know) as its perfective.
+WRONG_PARTNERS = (("знати", "зазнати"), ("зазнати", "знати"))
+# Wiktionary's own examples that are misspelt, wrongly stressed or not standard: what they say -> what they
+# should say, or None to leave the example out (не робе for не працює).
+EXAMPLE_FIXES = {
+    "Мій телефо́н не ро́бе": None,
+    "то наша хата, бо вже білана сіном нактрито": "то на́ша ха́та, бо вже бі́лена, сі́ном накри́та",
+    "це єди́на річ, яка́ мене́ трима́тає від...": "це єди́на річ, яка́ мене́ трима́є від...",
+    "Я хочу́ поміня́ти гро́ші на до́лари.": "Я хо́чу поміня́ти гро́ші на до́лари.",
+    "Дава́й поміня́ємося мі́сцями.": "Дава́й поміня́ємося місця́ми.",
+    "мі́сячне світло́": "мі́сячне сві́тло",
+}
+
+
+def fix_partners_and_examples(db):
+    """Apply WRONG_PARTNERS and EXAMPLE_FIXES. Returns how many entries and meanings changed."""
+    changed = 0
+    for word, partner in WRONG_PARTNERS:
+        for eid, forms in db.execute("SELECT id, head_forms FROM entries WHERE word = ? AND pos = 'verb'", (word,)).fetchall():
+            kept = [f for f in json.loads(forms) if plain(f["form"]) != partner]
+            db.execute("UPDATE entries SET head_forms = ? WHERE id = ?", (json.dumps(kept, ensure_ascii=False), eid))
+            changed += 1
+    for wrong, right in EXAMPLE_FIXES.items():
+        for sid, examples in db.execute("SELECT id, examples FROM senses WHERE instr(examples, ?)",
+                                        (json.dumps(wrong, ensure_ascii=False),)).fetchall():
+            fixed = [{**e, "text": right} if e["text"] == wrong else e
+                     for e in json.loads(examples) if e["text"] != wrong or right]
+            db.execute("UPDATE senses SET examples = ? WHERE id = ?", (json.dumps(fixed, ensure_ascii=False), sid))
+            changed += 1
+    return changed
+
+
+def drop_unfit_synonyms(db, turned_down):
+    """Take out synonyms a learner should not pick up from an ordinary word's page.
+
+    Two kinds: a vulgar word (хуйовий led the synonyms of поганий), unless the
+    page's own word is vulgar too, and a word that is not standard Ukrainian
+    (RUSSIAN_SYNONYMS and nonstandard.tsv). One way only: the page of кушати
+    still names їсти. Run last, after finish_relations has added the links
+    back. Returns how many went.
+    """
+    tags = collections.defaultdict(list)  # plain spelling -> the tags of each of its meanings
+    own = {}                              # entry id -> (plain spelling, whether any meaning is vulgar)
+    for eid, word, entry_tags, sense_tags in db.execute(
+            "SELECT e.id, e.word, e.tags, s.tags FROM entries e JOIN senses s ON s.entry_id = e.id"):
+        both = {*json.loads(entry_tags), *json.loads(sense_tags)}
+        tags[plain(word)].append(both)
+        own[eid] = (plain(word), own.get(eid, ("", False))[1] or "vulgar" in both)
+    vulgar = {word for word, senses in tags.items() if all("vulgar" in t for t in senses)}
+    russian = RUSSIAN_SYNONYMS | {word for word, _, _ in turned_down}
+    gone = []
+    for rid, eid, key in db.execute("SELECT id, entry_id, plain FROM relations WHERE kind = 'synonym'"):
+        word, is_vulgar = own.get(eid, ("", False))
+        if (key in vulgar and not is_vulgar) or (key in russian and word not in russian):
+            gone.append((rid,))
+    db.executemany("DELETE FROM relations WHERE id = ?", gone)
+    return len(gone)
+
+
 def related_words(source, sense_n):
     """Rows for `relations` from the lists on an entry (sense_n None) or on one
     of its meanings: (sense_n, kind, word, plain, tags)."""
@@ -1741,6 +1808,27 @@ def excluded_sentences(path=EXCLUDED):
     return excluded
 
 
+# Latin letters that look like Cyrillic ones. Some Tatoeba sentences were typed with them: "допомiг" with a
+# Latin i was read as допом and г, and stood as the example for г., "hour".
+LOOK_ALIKE = str.maketrans("aceiopxyïABCEHIKMOPTX", "асеіорхуїАВСЕНІКМОРТХ")
+CYRILLIC = re.compile("[А-Яа-яІіЇїЄєҐґ]")
+
+
+def cyrillic_only(text):
+    """The text with Latin look-alikes made Cyrillic, in words that have a Cyrillic letter already.
+
+    A word that holds any other Latin letter (СD) is left as it is, and so is
+    a word all in Latin letters (Tom).
+    """
+    def mend(match):
+        word = match.group()
+        if not CYRILLIC.search(word) and "ï" not in word.lower():  # ïï is її typed whole with them
+            return word
+        mended = word.translate(LOOK_ALIKE)
+        return word if re.search("[A-Za-zïÏ]", mended) else mended
+    return re.sub(r"[^\W\d_]+", mend, unicodedata.normalize("NFC", text)) if re.search("[A-Za-zïÏ]", text) else text
+
+
 def tatoeba_pairs(folder, corrections=None, excluded=None):
     """Tatoeba's Ukrainian sentences that have an English translation, with the
     corrections applied and the excluded sentences left out: id -> (Ukrainian,
@@ -1758,7 +1846,11 @@ def tatoeba_pairs(folder, corrections=None, excluded=None):
     wanted = set(link.values())
     en = {int(r[0]): r[2] for r in rows("eng_sentences.tsv.bz2")
           if len(r) == 3 and int(r[0]) in wanted}
-    pairs = {sid: (text, en[link[sid]], False, None) for sid, text in uk.items() if link.get(sid) in en}
+    pairs = {}
+    for sid, text in uk.items():
+        if link.get(sid) in en:
+            mended = cyrillic_only(text)
+            pairs[sid] = (mended, en[link[sid]], mended != text, text if mended != text else None)
     if corrections is None:
         corrections = tatoeba_corrections()
     for sid, (new_uk, new_en) in corrections.items():
@@ -1767,7 +1859,8 @@ def tatoeba_pairs(folder, corrections=None, excluded=None):
         if new_uk is None:
             del pairs[sid]
         else:
-            text, english, _, _ = pairs[sid]
+            text, english, _, original = pairs[sid]
+            text = original or text
             pairs[sid] = (new_uk, new_en or english, new_uk != text or bool(new_en and new_en != english),
                           text if new_uk != text else None)
     # Here rather than in add_tatoeba and add_cloze, so that neither can show
@@ -1940,6 +2033,20 @@ def hand_picked_cloze(path=WHERE_TS):
     return {int(n) for n in re.findall(r"^\s*(\d+),", block, re.M)}
 
 
+# Sentences whose noun was read as another word, or in another case, that no rule finds. Each is a fine
+# sentence and may stay an example; only the gap would teach something untrue.
+NOT_CLOZE = {
+    10579171,          # Я знаю, що в кульку: the locative of кульок (a bag), read as the accusative of кулька
+    471220, 7806585,   # з Тоні: a name that never changes, read as the genitive of Тоня
+    5763844,           # по Цельсію: said за Цельсієм
+}
+# Що це за торт? asks "what kind of"; за takes no case there, and the noun is in the nominative.
+WHAT_KIND = re.compile(r"\bщо\s+(?:це\s+|то\s+)?за$", re.I)
+# "Similar to" has a rule of its own (skhozhyi-na-acc). Under на with the accusative, which a lesson
+# teaches as where something goes, one sentence in ten was "Ти схожа на маму".
+SIMILAR_TO = re.compile(r"\bсхож", re.I)
+
+
 def add_cloze(db, index, pairs, per_noun=5, ratings=None):
     """Fill `cloze`: sentences where a preposition is followed by a noun in a case only it explains.
 
@@ -1979,9 +2086,13 @@ def add_cloze(db, index, pairs, per_noun=5, ratings=None):
             continue  # practice wants sentences worth copying; unrated ones pass until rated
         if any(ord(ch) > 0xFFFF for ch in text):
             continue  # `start` must mean the same to Python and to JavaScript
+        if sid in NOT_CLOZE:
+            continue
         found = list(TOKEN.finditer(text))
         for before, word in zip(found, found[1:]):
             preposition = PREPOSITIONS.get(plain(before.group()))
+            if WHAT_KIND.search(text[:before.end()]):
+                continue
             if not preposition or text[before.end():word.start()] != " ":
                 continue
             name, practised, also = preposition
@@ -2001,6 +2112,8 @@ def add_cloze(db, index, pairs, per_noun=5, ratings=None):
                 continue
             case, number, form = here[0]
             point = f"{name}-{CASE_SHORT[case]}"
+            if point == "na-acc" and SIMILAR_TO.search(text):
+                continue
             if per[point, eid] >= per_noun and sid not in picked:
                 continue
             per[point, eid] += 1
@@ -2690,6 +2803,8 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
     stats["kept_linked_back"] = link_kept_pages(db, kept_links)
     stats["head_keys"] = add_head_keys(db)
     stats.update(finish_relations(db))
+    stats["unfit_synonyms_dropped"] = drop_unfit_synonyms(db, turned_down)
+    stats["partners_and_examples_fixed"] = fix_partners_and_examples(db)
     stats["extra_meanings_added"], stats["extra_meanings_unmatched"] = add_meanings(db, extra_meanings())
     stats["senses"] += stats["extra_meanings_added"]
     stats["meanings_reordered"], stats["first_meanings_unmatched"] = order_meanings(db, first_entries(FIRST_MEANINGS))

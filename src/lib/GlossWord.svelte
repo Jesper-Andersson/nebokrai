@@ -40,6 +40,7 @@
 		after,
 		marked = false,
 		quiet = false,
+		within,
 		note
 	}: {
 		/** The word as the sentence has it: склянку */
@@ -56,6 +57,8 @@
 		 * not found has no search button, because searches are kept (stats.ts).
 		 */
 		quiet?: boolean;
+		/** The poem or story the word stands in, by its id or slug: the meaning that fits it goes first (text-meanings.ts). */
+		within?: string;
 		/**
 		 * What the word means here, written by hand (poems.ts), in place of the
 		 * dictionary's answer, which is not asked for. `entry` is the word to open,
@@ -96,6 +99,7 @@
 		const asked: Record<string, string> = { w: plain(text) };
 		if (before) asked.before = plain(before);
 		if (after) asked.after = plain(after);
+		if (within) asked.in = within;
 		try {
 			const found = quiet
 				? await askJson<GlossAnswer>('/api/gloss', posting(asked))

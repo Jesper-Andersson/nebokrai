@@ -4,6 +4,7 @@
 import type { Db } from './db.ts';
 import type { HeadForm } from './search.ts';
 import { looseLatin, plain } from './normalize.ts';
+import { basesOf, pointsTo, type Base } from './pointer.ts';
 import { wordSlug } from './slug.ts';
 import { tokens } from '../sentence.ts';
 import { chosenEntry, glossFirst, meaningKey, type EntryMeaning } from '../meaning.ts';
@@ -15,6 +16,8 @@ export interface Sense {
 	tags: string[];
 	/** Usage examples quoted in Wiktionary for this meaning. Often empty. */
 	examples: { text: string; english: string | null }[];
+	/** The word this meaning points to and what that means, where the entry says nothing else: ство́рений is створи́ти, "to create". */
+	base?: Base;
 }
 
 /** A key form beside the headword, as the Details page gets it. */
@@ -27,7 +30,8 @@ export interface WordHeadForm extends HeadForm {
 	has_entry: boolean;
 }
 
-export type RelationKind = 'synonym' | 'antonym' | 'derived' | 'related';
+/** `phrase`: a phrase with an entry of its own that has the word in it, ма́ти на ува́зі for ува́га (add_phrase_links in import_wiktionary.py). */
+export type RelationKind = 'synonym' | 'antonym' | 'derived' | 'related' | 'phrase';
 
 /** Another word that an entry names. */
 export interface Relation {
@@ -40,6 +44,20 @@ export interface Relation {
 	tags: string[];
 	/** True when the dictionary has that word: link to it with `wordPath(word)`. */
 	has_entry: boolean;
+	/** The first meaning of a phrase that has an entry, where the entry names it as a phrase, a derived or a related word. */
+	meaning?: string;
+}
+
+/** The phrases an entry names, each once: those with a meaning to show, and those that are only named (брати до уваги had no entry). */
+export function phrasesOf(relations: readonly Relation[]): { told: Relation[]; named: Relation[] } {
+	const seen = new Set<string>();
+	const all = relations.filter((x) => {
+		const key = plain(x.word);
+		if (x.kind === 'synonym' || x.kind === 'antonym' || !key.includes(' ') || seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+	return { told: all.filter((x) => x.meaning), named: all.filter((x) => !x.meaning) };
 }
 
 export interface WordEntry {
@@ -92,6 +110,17 @@ async function knownWords(db: Db, spellings: string[]): Promise<Set<string>> {
 		 WHERE kind = 'word' AND key IN (SELECT value FROM json_each(?))`,
 		[JSON.stringify([...new Set(spellings)])]);
 	return new Set(rows.map((r) => r.key));
+}
+
+/** The headword and first meaning of each of these phrases, by its lookup form; a few hundred at most, in one query. */
+async function phraseMeanings(db: Db, phrases: string[]): Promise<Map<string, { headword: string; gloss: string }>> {
+	if (!phrases.length) return new Map();
+	const rows = await db.all<{ key: string; headword: string; gloss: string }>(
+		`SELECT k.key, e.headword, s.gloss FROM search_keys k JOIN entries e ON e.id = k.entry_id
+		 JOIN senses s ON s.entry_id = k.entry_id AND s.n = 1
+		 WHERE k.kind = 'word' AND k.key IN (SELECT value FROM json_each(?)) ORDER BY k.entry_id DESC`,
+		[JSON.stringify(phrases)]);
+	return new Map(rows.map((row) => [row.key, row]));
 }
 
 /**
@@ -192,6 +221,16 @@ export async function wordDetails(db: Db, word: string): Promise<WordEntry[]> {
 	const known = await knownWords(db, loaded.flatMap((e) =>
 		[...e.relations.map((x) => x.plain), ...e.headForms.map((f) => plain(f.form))]));
 
+	// What the phrases among them mean, and the words that an entry only points to
+	const phrases = [...new Set(loaded.flatMap((e) => e.relations)
+		.filter((x) => x.kind !== 'synonym' && x.kind !== 'antonym' && x.plain.includes(' ') && known.has(x.plain))
+		.map((x) => x.plain))];
+	const pointing = loaded.filter((e) => e.senses.length > 0 && e.senses.every((s) => pointsTo(s.gloss) !== null));
+	const [meanings, bases] = await Promise.all([
+		phraseMeanings(db, phrases),
+		basesOf(db, pointing.flatMap((e) => e.senses.map((s) => s.gloss as string)))
+	]);
+
 	return loaded.map(({ r, senses, forms, examples, relations, headForms }): WordEntry => ({
 		id: r.id, word: r.word, headword: r.headword, pos: r.pos,
 		tags: JSON.parse(r.tags),
@@ -204,13 +243,20 @@ export async function wordDetails(db: Db, word: string): Promise<WordEntry[]> {
 		source: r.source,
 		offensive: r.offensive === 1,
 		senses: senses.map((s) => ({
-			n: s.n, gloss: s.gloss, tags: JSON.parse(s.tags), examples: JSON.parse(s.examples)
+			n: s.n, gloss: s.gloss, tags: JSON.parse(s.tags), examples: JSON.parse(s.examples),
+			...(pointing.some((e) => e.r.id === r.id) && bases.has(s.gloss) ? { base: bases.get(s.gloss) } : {})
 		})),
 		forms: forms.map((f) => ({ form: f.form, tags: JSON.parse(f.tags) })),
 		examples: examples.map((x) => ({ ...x, adapted: Boolean(x.adapted) })),
-		relations: relations.map((x) => ({
-			kind: x.kind, sense_n: x.sense_n, word: x.word, tags: JSON.parse(x.tags), has_entry: known.has(x.plain)
-		}))
+		relations: relations.map((x) => {
+			const phrase = x.kind !== 'synonym' && x.kind !== 'antonym' ? meanings.get(x.plain) : undefined;
+			return {
+				kind: x.kind, sense_n: x.sense_n, tags: JSON.parse(x.tags), has_entry: known.has(x.plain),
+				// Wiktionary names many a phrase without its stress, which the phrase's own entry has
+				word: phrase && !x.word.includes('\u0301') ? phrase.headword : x.word,
+				...(phrase ? { meaning: phrase.gloss } : {})
+			};
+		})
 	}));
 }
 

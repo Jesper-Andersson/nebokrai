@@ -52,7 +52,7 @@
 	import { dueRules } from '#lib/practice/due.ts';
 	import { POINTS, isPointKey } from '#lib/practice/points.ts';
 	import { plan } from '#lib/review/cards.ts';
-	import { COMMON_DECKS, reviewWords, withStartDeck } from '#lib/review/decks.ts';
+	import { PAST_DECKS, reviewWords, withStartDeck } from '#lib/review/decks.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -125,7 +125,7 @@
 		cards: keys.length > 0,
 		phrases: phrasesBegun && phrasesNext !== null && !phrasesDue.length,
 		reads: readsLetters({ known, total: LETTERS.length, skipped: review.progress.alphabet?.skipped ?? false }, review.start),
-		words: review.start <= COMMON_DECKS[COMMON_DECKS.length - 1].to
+		words: review.start < PAST_DECKS
 	}) : []);
 	// A thousand is written 1,000 in English and 1000 in Ukrainian
 	const number = (n: number) => (settings.lang === 'uk' ? String(n) : n.toLocaleString('en'));

@@ -37,7 +37,6 @@ export const POEM_MEANINGS: Chosen = {
 	злитися: 'verb|зли́тися|to flow together, to interflow, to merge, to mingle',
 	коло: 'prep|ко́ло|around (near)',
 	мати: MOTHER,
-	садок: 'noun|садо́к|diminutive of сад: small garden',
 	сіяти: 'verb|сі́яти|to sow',
 	провідний: 'adj|провідни́й|guiding, leading (providing guidance or direction)',
 	геть: 'intj|геть|get out!, get lost!, go away!',

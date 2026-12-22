@@ -5,8 +5,8 @@
 import { dayOfKey, type DayCounts } from './days.ts';
 import { DAY } from './fsrs.ts';
 
-/** The marks on the way: every one of the first 500, 1,000 and 2,000 common words begun. */
-export const MILESTONES = [500, 1000, 2000];
+/** The marks on the way: every one of the first 500, 1,000 and 2,000 common words begun, and on where there are decks for more. */
+export const MILESTONES = [500, 1000, 2000, 3000, 5000];
 
 /** Where the days a week come from: the reviews of the last weeks, the weekly goal, or none (every day). */
 export type PaceBasis = 'lately' | 'goal' | 'daily';
@@ -39,7 +39,7 @@ export function daysPerWeek(days: DayCounts, today: number, goalDays: number): {
 }
 
 export interface Milestone {
-	/** How many of the commonest words: 500, 1,000, 2,000. */
+	/** How many of the commonest words: 500, 1,000, 2,000… */
 	count: number;
 	/** When every one of them will have been begun (ms); 0 when they all are; null when the pace never gets there. */
 	at: number | null;
@@ -55,7 +55,7 @@ export interface Pace {
 /**
  * When each mark is reached. `queue` is the new words in the order they will
  * come (newWords in decks.ts: saved words first when ticked), `common` the
- * common words in order, all three decks. Once the queue runs out, new words
+ * common words in order, of every deck offered. Once the queue runs out, new words
  * are taken to go on through the common words in order, so a mark beyond the
  * decks ticked still has a date: ticked the first 500 alone, the next 500
  * follow them. A practice day brings `newPerDay` new words, and there are

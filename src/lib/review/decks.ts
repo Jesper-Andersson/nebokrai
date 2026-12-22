@@ -17,14 +17,34 @@ export const COMMON_DECKS = [
 ] as const;
 
 export type CommonDeckId = (typeof COMMON_DECKS)[number]['id'];
-export type DeckId = typeof SAVED_DECK | CommonDeckId;
+
+/**
+ * The decks after those, in the placement test's last two bands (placement.ts).
+ * Until 2026-12-22 the test could say that a learner knew 2,000 or 5,000 words
+ * and there was no deck past 2,000: "Learn 10 new words" opened a page with no
+ * cards. They are kept apart from COMMON_DECKS, which the path, the pace and
+ * the words counted on /learn go by: "0 of 5,000" is no welcome for a beginner,
+ * and the lists are 34 KB more to fetch (furtherShown says who needs them).
+ */
+export const FURTHER_DECKS = [
+	{ id: 'common-3000', from: 2001, to: 3000 },
+	{ id: 'common-5000', from: 3001, to: 5000 }
+] as const;
+
+/** Every deck of common words, in order. */
+export const ALL_COMMON_DECKS = [...COMMON_DECKS, ...FURTHER_DECKS] as const;
+export type AnyCommonDeckId = (typeof ALL_COMMON_DECKS)[number]['id'];
+/** The place after the last word there is a deck of: a start here has no common word left to learn. */
+export const PAST_DECKS = ALL_COMMON_DECKS[ALL_COMMON_DECKS.length - 1].to + 1;
+
+export type DeckId = typeof SAVED_DECK | AnyCommonDeckId;
 
 /**
  * The decks there are to tick and to pause, in the order new words are taken
  * from them: the saved words, then the common words. A list of saved words is
  * a choice inside the saved words, not a deck of its own here.
  */
-export const DECK_IDS: readonly string[] = [SAVED_DECK, ...COMMON_DECKS.map((deck) => deck.id)];
+export const DECK_IDS: readonly string[] = [SAVED_DECK, ...ALL_COMMON_DECKS.map((deck) => deck.id)];
 
 /**
  * One of the visitor's own lists of saved words (saved.ts) as a deck: "list:"
@@ -53,6 +73,20 @@ export function wordsOfDeck(
 }
 
 type DeckSettings = Pick<ReviewSettings, 'decks' | 'paused'>;
+
+/**
+ * Whether the decks past the first 2,000 words are offered: once the placement
+ * test started the learner past 1,000, or the last deck before them is on, or
+ * one of them has been switched on or paused.
+ */
+export function furtherShown(settings: DeckSettings, start = 1): boolean {
+	const near: readonly string[] = [COMMON_DECKS[COMMON_DECKS.length - 1].id, ...FURTHER_DECKS.map(({ id }) => id)];
+	return start > 1000 || near.some((id) => settings.decks.includes(id) || settings.paused.includes(id));
+}
+
+/** The decks of common words to list for this learner. */
+export const commonDecksFor = (settings: DeckSettings, start = 1): readonly (typeof ALL_COMMON_DECKS)[number][] =>
+	furtherShown(settings, start) ? ALL_COMMON_DECKS : COMMON_DECKS;
 
 /** The deck a choice of decks belongs to for pausing: a list is paused with the saved words. */
 const pausedWith = (deck: string): string => (listOfDeck(deck) ? SAVED_DECK : deck);
@@ -109,7 +143,7 @@ export function newWords(
 	return settings.decks.filter((deck) => !settings.paused.includes(pausedWith(deck)))
 		.flatMap((deck) => {
 			const words = wordsOfDeck(deck, saved, lists, common);
-			const range = COMMON_DECKS.find((d) => d.id === deck);
+			const range = ALL_COMMON_DECKS.find((d) => d.id === deck);
 			if (range && start > range.from) return words.slice(start - range.from);
 			return range?.from === 1 ? sayableFirst(words) : words;
 		});
@@ -123,9 +157,9 @@ export function newWords(
  * the last deck and no deck has a word to give.
  */
 export function withStartDeck(settings: DeckSettings, start = 1): DeckSettings | null {
-	const deck: string | undefined = COMMON_DECKS.find(({ from, to }) => start >= from && start <= to)?.id;
+	const deck: string | undefined = ALL_COMMON_DECKS.find(({ from, to }) => start >= from && start <= to)?.id;
 	if (!deck || (settings.decks.includes(deck) && !settings.paused.includes(deck))) return null;
-	const common = COMMON_DECKS.map(({ id }) => id as string);
+	const common = ALL_COMMON_DECKS.map(({ id }) => id as string);
 	return {
 		decks: [
 			...settings.decks.filter((id) => !common.includes(id)),
@@ -221,7 +255,7 @@ export function parseSettings(value: unknown, now = Date.now()): ReviewSettings 
 			...(decks.includes(SAVED_DECK) ? [SAVED_DECK] : []),
 			...[...new Set(decks.filter((d): d is string => typeof d === 'string' && listOfDeck(d) !== null))]
 				.slice(0, MAX_LISTS),
-			...COMMON_DECKS.map((deck) => deck.id as string).filter((id) => decks.includes(id))
+			...ALL_COMMON_DECKS.map((deck) => deck.id as string).filter((id) => decks.includes(id))
 		],
 		// Settings kept before decks could be paused have none paused
 		paused: Array.isArray(paused) ? DECK_IDS.filter((id) => paused.includes(id)) : [],

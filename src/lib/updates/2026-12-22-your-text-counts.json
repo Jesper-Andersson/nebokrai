@@ -1,0 +1,8 @@
+{
+	"time": "23:42",
+	"kind": "fixes",
+	"body": {
+		"en": "Your own text no longer says that a word is missing from the dictionary when only its form was unknown, as with топтали.",
+		"uk": "У власному тексті слово більше не вважається відсутнім у словнику, якщо сайт не знав лише його форми, як-от «топтали»."
+	}
+}

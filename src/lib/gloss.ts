@@ -4,23 +4,29 @@
 //
 //   скля́нка · noun, feminine · скля́нку: accusative singular · glass (drinking vessel)
 //
-// The word is first read together with its neighbour, because some pairs are
+// The word is first read together with its neighbours, because some phrases are
 // entries of their own: ласка after будь is будь ла́ска, "please", before it
-// is ла́ска, "caress". Only `search()` is asked, not `lookup()`: a pair is
-// usually no entry at all, and the typo guesses `lookup()` would then make
-// cost far more than the answer is worth.
+// is ла́ска, "caress" (search/phrase-at.ts). Only `search()` is asked, not
+// `lookup()`, whose typo guesses cost far more than the answer is worth.
 //
 // No server imports, so tests/gloss.test.ts runs it on the local database.
 import { groupMatched, type MatchedForm } from '#lib/forms.ts';
 import type { Chosen } from '#lib/chosen-meanings.ts';
 import { glossAt, glossFirst } from '#lib/meaning.ts';
 import type { Db } from '#lib/search/db.ts';
+import { phraseAt } from '#lib/search/phrase-at.ts';
+import { shortMeaning } from '#lib/short-meaning.ts';
+import { basesOf, type Base } from '#lib/search/pointer.ts';
 import { search, type SearchResult, type Through, type UseInstead, type VesumKind } from '#lib/search/search.ts';
 
 /** Longest word or neighbour asked about; the longest word in the dictionary is shorter. */
 export const MAX_GLOSS_WORD = 40;
 /** Readings of one spelling shown on the card: води is вода and водити. */
 const READINGS = 3;
+/** Further meanings of a word named on the card, after its first. */
+const MORE = 4;
+/** A name goes before a word of the same spelling only while the word is at most this many times commoner. */
+const NAME_GAP = 10;
 
 export interface Gloss {
 	/** Plain spelling, for `wordPath()` and saving. */
@@ -33,6 +39,15 @@ export interface Gloss {
 	forms: MatchedForm[];
 	/** The first meaning; null when only VESUM knows the word. */
 	meaning: string | null;
+	/**
+	 * Its next meanings, shortened, at most four: через is "through", "via",
+	 * "through, with" and "because of" after its first, "across".
+	 */
+	more?: string[];
+	/** How many meanings are on neither line, when there are any. */
+	left?: number;
+	/** The word its meaning points to, when it says nothing else: створи́ти, "to create", for ство́рений. */
+	base?: Base;
 	/** Its place among the most frequent words (вода is 286); null for a word too rare to be ranked. */
 	freq_rank: number | null;
 	vesum_only?: true;
@@ -73,6 +88,24 @@ const FORM_NOTE =
 	/^[a-z/ -]*\b(?:nominative|genitive|dative|accusative|instrumental|locative|vocative|singular|plural|person|infinitive|imperative|indicative|participle|present|past|future)\b[a-z/ -]* of [Ѐ-ӿ]/i;
 const onlyNamesAForm = (r: SearchResult) => r.glosses.length > 0 && r.glosses.every((g) => FORM_NOTE.test(g));
 
+/**
+ * The readings with a name put after the words it is spelled like. того opened
+ * as То́го, a country in West Africa, because an entry's own spelling comes
+ * before a form of another in the search (2026-12-22). `written` is the word
+ * as the text has it: in small letters it is no name, and with a capital it is
+ * the name (Ві́ра), unless the word is far commoner (Того at the start of a sentence).
+ */
+export function namesInPlace<T extends { pos: string; freq_rank: number | null }>(readings: readonly T[], written: string): T[] {
+	const names = readings.filter((r) => r.pos === 'name');
+	const words = readings.filter((r) => r.pos !== 'name');
+	if (!names.length || !words.length) return [...readings];
+	const small = written[0] === written[0].toLowerCase();
+	const rank = (r: T) => r.freq_rank ?? Infinity;
+	const commonest = Math.min(...words.map(rank));
+	const late = (r: T) => r.pos === 'name' && (small || rank(r) > commonest * NAME_GAP);
+	return [...readings.filter((r) => !late(r)), ...readings.filter(late)];
+}
+
 function toGloss(r: SearchResult): Gloss {
 	const gloss: Gloss = {
 		word: r.word,
@@ -83,6 +116,11 @@ function toGloss(r: SearchResult): Gloss {
 		meaning: r.glosses[0] ?? null,
 		freq_rank: r.freq_rank
 	};
+	// "[with accusative]" only heads the meanings under it
+	const later = [...new Set(r.glosses.slice(1).filter((g) => !/^\[[^\]]*\]$/.test(g)).map(shortMeaning))]
+		.filter((g) => g !== shortMeaning(r.glosses[0]));
+	if (later.length) gloss.more = later.slice(0, MORE);
+	if (later.length > MORE) gloss.left = later.length - MORE;
 	if (r.vesum_only) gloss.vesum_only = true;
 	if (r.kind) gloss.kind = r.kind;
 	if (r.use) gloss.use = r.use;
@@ -104,10 +142,12 @@ function fitting(found: SearchResult[], meant: Chosen | undefined): SearchResult
 }
 
 /**
- * The card for `word`, read with the word before and after it when they are
- * separated from it by a space only (the caller decides that: never across a
- * comma, as in "ласка, склянку"). `meant` has the meanings chosen by hand for
- * the text it stands in (text-meanings.ts).
+ * The card for `word`, as the text has it, read with up to two words before
+ * and after it when they are separated from it by spaces only (the caller
+ * decides that: never across a comma, as in "ласка, склянку"). `stop` says
+ * that a full stop follows: then тис. is ти́сяча before it is тис, "yew".
+ * `meant` has the meanings chosen by hand for the text it stands in
+ * (text-meanings.ts), which go before everything else.
  */
 export async function glossFor(
 	db: Db,
@@ -115,23 +155,27 @@ export async function glossFor(
 	word: string,
 	before?: string,
 	after?: string,
-	meant?: Chosen
+	{ stop = false, meant }: { stop?: boolean; meant?: Chosen } = {}
 ): Promise<GlossAnswer> {
 	const w = word.trim();
 	if (!w) return { phrase: null, readings: [] };
 
-	let phrase: Gloss | null = null;
-	for (const pair of [before && `${before.trim()} ${w}`, after && `${w} ${after.trim()}`]) {
-		if (!pair) continue;
-		const hit = (await search(db, pair, { limit: 3 })).find((r) => exact(r) && r.word.includes(' '));
-		if (hit) {
-			phrase = toGloss(hit);
-			break;
-		}
-	}
+	const [key, single] = await Promise.all([
+		phraseAt(db, w, before, after),
+		search(db, w, { limit: 10, vesum })
+	]);
+	const whole = key ? (await search(db, key, { limit: 3 })).find((r) => exact(r) && r.word.includes(' ')) : undefined;
 
-	const found = (await search(db, w, { limit: 10, vesum })).filter(exact);
+	const found = single.filter(exact);
 	const words = found.filter((r) => !onlyNamesAForm(r));
-	const readings = fitting(words.length ? words : found, meant).slice(0, READINGS).map(toGloss);
-	return { phrase, readings };
+	const ordered = namesInPlace(words.length ? words : found, w);
+	const short = stop ? ordered.filter((r) => r.word.toLowerCase() === `${w.toLowerCase()}.`) : [];
+	const readings = fitting([...short, ...ordered.filter((r) => !short.includes(r))], meant).slice(0, READINGS).map(toGloss);
+
+	const bases = await basesOf(db, readings.flatMap(({ meaning }) => meaning ?? []));
+	for (const reading of readings) {
+		const base = bases.get(reading.meaning ?? '');
+		if (base) reading.base = base;
+	}
+	return { phrase: whole ? toGloss(whole) : null, readings };
 }

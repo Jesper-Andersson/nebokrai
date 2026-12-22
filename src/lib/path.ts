@@ -225,7 +225,10 @@ function criterion(need: Need, input: PathInput): Criterion | null {
 		}
 		case 'texts': {
 			if (!input.texts) return null;
-			const have = Math.min(input.texts.filter((text) => text.level >= need.level).length, need.count);
+			// Nobody placed past the 2,000 commonest words is held back by a story for
+			// beginners: a perfect test ended at "Everyday", waiting for twenty words of one
+			const past = need.level === 1 && input.start > COMMON_DECKS[COMMON_DECKS.length - 1].to;
+			const have = past ? need.count : Math.min(input.texts.filter((text) => text.level >= need.level).length, need.count);
 			return { kind: 'texts', key: String(need.level), have, need: need.count, done: have >= need.count, href: `/read?level=${need.level}` };
 		}
 		case 'coverage': {

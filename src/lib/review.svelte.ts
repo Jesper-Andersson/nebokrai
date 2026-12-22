@@ -35,7 +35,8 @@
 import { getContext, setContext } from 'svelte';
 import type { CoverageTable } from './coverage.ts';
 import { SYNC_MAX, mergeCards, parseCards, type Related } from './review/cards.ts';
-import { COMMON_DECKS, DEFAULT_SETTINGS, parseSettings, type ReviewSettings } from './review/decks.ts';
+import { isPointKey } from './practice/points.ts';
+import { ALL_COMMON_DECKS, COMMON_DECKS, DEFAULT_SETTINGS, FURTHER_DECKS, furtherShown, parseSettings, type ReviewSettings } from './review/decks.ts';
 import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
 import { DAY, type ReviewCard } from './review/fsrs.ts';
 import { dropKept, keepDeck, keptDeck, type KeptDeck } from './review/kept.ts';
@@ -152,6 +153,8 @@ export class Review {
 	#unsent = $state.raw<ReadonlySet<string>>(new Set());
 	#unsentDays = new Set<string>();
 	#unsentProgress = false;
+	/** A page has asked for the decks of common words (fetchDecks). */
+	#wantsDecks = false;
 	#device = '';
 	#synced = 0;
 	#userId: string | null;
@@ -200,6 +203,7 @@ export class Review {
 	#setProgress(records: ProgressRecords): void {
 		this.progress = records;
 		store(PROGRESS_KEY, Object.keys(records).length ? records : null);
+		this.#fetchFurther();
 	}
 
 	#setUnsentProgress(on: boolean): void {
@@ -332,6 +336,26 @@ export class Review {
 	 * to a deck that is switched on.
 	 */
 	fetchDecks(ids: readonly string[]): void {
+		this.#wantsDecks ||= ids.length > 0;
+		this.#fetchEach(ids);
+		this.#fetchFurther();
+	}
+
+	/**
+	 * The decks past the first 2,000 words, on a page that asked for decks,
+	 * once the learner has got that far (furtherShown), or has cards begun that
+	 * may be from them: those keep coming back though every deck is unticked.
+	 */
+	#fetchFurther(): void {
+		if (!this.#wantsDecks) return;
+		const first = COMMON_DECKS.every((deck) => this.common.has(deck.id))
+			? new Set(COMMON_DECKS.flatMap((deck) => this.common.get(deck.id) ?? []))
+			: null;
+		const begun = first !== null && [...this.cards.keys()].some((word) => !isPointKey(word) && !first.has(word));
+		if (begun || furtherShown(this.settings, this.start)) this.#fetchEach(FURTHER_DECKS.map((deck) => deck.id));
+	}
+
+	#fetchEach(ids: readonly string[]): void {
 		for (const id of ids) {
 			// Saved words and their lists are this browser's own; only the common decks are on the server.
 			if (!COMMON_IDS.has(id) || this.#asked.has(id)) continue;
@@ -339,6 +363,7 @@ export class Review {
 			void this.#fetchDeck(id)
 				.then((found) => {
 					this.common = new Map(this.common).set(id, found.words);
+					this.#fetchFurther();
 					this.related = {
 						kin: new Map([...this.related.kin, ...Object.entries(found.kin ?? {})]),
 						minor: new Set([...this.related.minor, ...(found.minor ?? [])])
@@ -541,6 +566,7 @@ export class Review {
 	change(settings: Partial<Pick<ReviewSettings, 'new_per_day' | 'decks' | 'paused' | 'goal_days' | 'plan'>>): void {
 		this.settings = { ...this.settings, ...settings, updated_at: Date.now() };
 		store(SETTINGS_KEY, this.settings);
+		this.#fetchFurther();
 		void this.sync();
 	}
 
@@ -657,7 +683,7 @@ export class Review {
 	}
 }
 
-const COMMON_IDS = new Set<string>(COMMON_DECKS.map((deck) => deck.id));
+const COMMON_IDS = new Set<string>(ALL_COMMON_DECKS.map((deck) => deck.id));
 
 const KEY = Symbol('review');
 

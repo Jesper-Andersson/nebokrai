@@ -15,6 +15,6 @@ export const POST: RequestHandler = async ({ request }) => {
 	const asked = (body as { words?: unknown } | null)?.words;
 	if (!Array.isArray(asked) || asked.length > MATCH_MAX) return fail(400, 'invalid_words');
 	const words = asked.filter((w): w is string => typeof w === 'string' && !!w && w.length <= MAX_WORD_LENGTH);
-	const { db } = await getDatabases();
-	return Response.json({ words: await lemmasOf(db, words) }, { headers: { 'cache-control': 'no-store' } });
+	const { db, vesum } = await getDatabases();
+	return Response.json({ words: await lemmasOf(db, words, vesum) }, { headers: { 'cache-control': 'no-store' } });
 };

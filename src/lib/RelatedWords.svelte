@@ -3,9 +3,10 @@
 
        Synonyms  вродли́вий, краси́вий, фа́йний (dialectal), хоро́ший
 
-     Every word is a link: one the dictionary has leads to its page, the rest
-     (брати бика за роги has no entry of its own) to a search for it, which
-     finds the words it is made of. A long list (сіяти has 83 derived words)
+     A word is a link: one the dictionary has leads to its page, another to a
+     search for it. A phrase without an entry is plain text: the search has
+     nothing for it, and 51 of the 54 phrases on брати led to "No matches"
+     (2026-12-22). A long list (сіяти has 83 derived words)
      shows its beginning and a button for the rest. Nothing is drawn for an
      empty list. -->
 <script lang="ts">
@@ -59,10 +60,10 @@
 		<span class="label">{#if term}<Term id={term}>{label}</Term>{:else}{label}{/if}</span>
 		<span class="words">
 			<!-- {', '}: Svelte drops a space at the end of a block -->
-			{#each shown as x, i (x.word)}{#if i}{', '}{/if}<a
+			{#each shown as x, i (x.word)}{#if i}{', '}{/if}{#if x.has_entry || !x.word.includes(' ')}<a
 					href={linkTo(x.has_entry ? wordPath(x.word) : searchPath(x.word))}
 					lang="uk"><Stressed text={x.word} /></a
-				>{#if remarks(x.tags)}{' '}<i
+				>{:else}<span lang="uk"><Stressed text={x.word} /></span>{/if}{#if remarks(x.tags)}{' '}<i
 						>({remarks(x.tags)})</i
 					>{/if}{/each}{#if cut}…
 				<button type="button" onclick={() => (whole = true)}>{m.word.showAll(unique.length)}</button>

@@ -414,7 +414,9 @@ test('"Learn new words" switches on the deck the start is in, so that there are 
 	assert.deepEqual(withStartDeck({ decks: ['common-1000'], paused: ['saved', 'common-1000'] }, 501),
 		{ decks: ['common-1000'], paused: ['saved'] });
 	// Past the last deck there is none to switch on
-	assert.equal(withStartDeck(none, 2001), null);
+	assert.deepEqual(withStartDeck(none, 2001)!.decks, ['saved', 'common-3000']);
+	assert.deepEqual(withStartDeck(none, 3001)!.decks, ['saved', 'common-5000']);
+	assert.equal(withStartDeck(none, 5001), null);
 });
 
 /** люди and людина, вже and уже: kin both ways, and уже the minor spelling. */

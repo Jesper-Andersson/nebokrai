@@ -1,0 +1,13 @@
+{
+	"time": "22:57",
+	"kind": "changed",
+	"title": {
+		"en": "A lesson is done after good rounds on two different days",
+		"uk": "Щоб пройти урок, потрібні вдалі раунди у два різні дні"
+	},
+	"body": {
+		"en": "On your path, a grammar lesson now counts as done after good rounds on two days, not one. Lessons you have already done stay done.",
+		"uk": "На вашому шляху урок граматики тепер вважається пройденим після вдалих раундів у два різні дні. Уже пройдені уроки такими й залишаються."
+	},
+	"href": "/learn"
+}

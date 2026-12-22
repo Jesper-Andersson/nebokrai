@@ -1861,6 +1861,8 @@ const en = {
 		/** An open lesson step, as a link: "Lesson 4: For & About". */
 		lesson: (n: number, name: string) => `Lesson ${n}: ${name}`,
 		verbLesson: (n: number, name: string) => `Verb lesson ${n}: ${name}`,
+		/** An open lesson whose rules held in one round: done after another good one on another day. */
+		again: (lesson: string, tomorrow: boolean) => `${lesson} · one more round${tomorrow ? ' tomorrow' : ''}`,
 		/** The path card's one button. */
 		go: (what: string) => `Next: ${what}`,
 		goWhat: (kind: string, key: string): string => {
@@ -4013,6 +4015,7 @@ const uk: Messages = {
 		},
 		lesson: (n, name) => `Урок ${n}: ${name}`,
 		verbLesson: (n, name) => `Урок про дієслова ${n}: ${name}`,
+		again: (lesson, tomorrow) => `${lesson} · ще один раунд${tomorrow ? ' завтра' : ''}`,
 		go: (what) => `Далі: ${what}`,
 		goWhat: (kind, key) => {
 			if (kind === 'letters') return 'літери';

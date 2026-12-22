@@ -15,9 +15,9 @@ function once(done: () => void): () => void {
  * Read the word with the browser's speech voice. Does nothing where the browser has none.
  * `done` runs once the voice has finished or failed, or at once when there is no voice:
  * the radio (radio.svelte.ts) passes the end of its ducking here. Returns what stops the
- * voice, which also counts as done.
+ * voice, which also counts as done. `voice` picks one, where any Ukrainian one will not do.
  */
-export function speak(word: string, done: () => void = () => {}): () => void {
+export function speak(word: string, done: () => void = () => {}, voice: SpeechSynthesisVoice | null = null): () => void {
 	const ended = once(done);
 	if (typeof speechSynthesis === 'undefined') {
 		ended();
@@ -25,6 +25,7 @@ export function speak(word: string, done: () => void = () => {}): () => void {
 	}
 	const utterance = new SpeechSynthesisUtterance(word);
 	utterance.lang = 'uk-UA';
+	if (voice) utterance.voice = voice;
 	utterance.onend = utterance.onerror = ended;
 	speechSynthesis.speak(utterance);
 	return () => {
@@ -72,4 +73,10 @@ export function lacksUkrainian(): boolean {
 	if (typeof speechSynthesis === 'undefined') return true;
 	const voices = speechSynthesis.getVoices();
 	return voices.length > 0 && !voices.some(({ lang }) => /^uk\b/i.test(lang.replace('_', '-')));
+}
+
+/** A Ukrainian voice kept on the device, for what must not leave it: other voices may send the text to their maker. */
+export function deviceVoice(): SpeechSynthesisVoice | null {
+	if (typeof speechSynthesis === 'undefined') return null;
+	return speechSynthesis.getVoices().find(({ lang, localService }) => localService && /^uk\b/i.test(lang.replace('_', '-'))) ?? null;
 }

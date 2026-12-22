@@ -10,6 +10,7 @@
 // Within one kind, more common words come first. Typo guesses cover dictionary
 // words only; the other kinds also recognise inflected forms (кнегу -> книга).
 
+import type { AlikeNote } from '../alike/notes.ts';
 import type { Db } from './db.ts';
 import type { FoundSentence } from './sentences.ts';
 import {
@@ -264,6 +265,8 @@ export interface LookupResult {
 	corrected?: Corrected;
 	/** Sentences close to a whole sentence that found nothing sure (sentences.ts). */
 	sentences?: FoundSentence[];
+	/** The word typed is Russian or Polish and looks like a Ukrainian one (alike/notes.ts). */
+	alike?: AlikeNote;
 }
 
 const SURE = new Set(['word', 'form', 'head', 'latin', 'english', 'latin_form', 'latin_loose']);

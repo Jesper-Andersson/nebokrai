@@ -81,6 +81,14 @@
 				Небокрай подав їх сучасним правописом, місцями скоротив, переклав англійською й намалював обкладинки.
 			</dd>
 
+			<dt>Вірші</dt>
+			<dd>
+				<a href="/poems">Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Олександра Олеся й Богдана
+				Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
+				Вікіджерела; на сторінці кожного вірша названо книжку й подано посилання на неї. Небокрай подав вірші
+				сучасним правописом, додав наголоси, англійський переклад і пояснення слів.
+			</dd>
+
 			<dt>Частотність слів</dt>
 			<dd>
 				<a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> Гермита Дейва
@@ -274,6 +282,14 @@
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
 				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English and
 				their covers.
+			</dd>
+
+			<dt>Poems</dt>
+			<dd>
+				The <a href="/poems">poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Oleksandr Oles and Bohdan
+				Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
+				Ukrainian Wikisource; each poem’s page names its book and links to it. Nebokrai put the poems into today’s
+				spelling and added the stress marks, the English and the notes on the words.
 			</dd>
 
 			<dt>Word frequency</dt>

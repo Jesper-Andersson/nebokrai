@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { wordSlug } from '../src/lib/search/slug.ts';
 import { formAtSlug, wordDetails, wordDetailsBySlug, wordsSpelledLike } from '../src/lib/search/word.ts';
-import { SITEMAP_PART, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
+import { SITEMAP_PART, answerTitle, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
 import type { WordEntry } from '../src/lib/search/word.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
 
@@ -157,4 +157,11 @@ test('an address that is a form of a word, not a word', { skip: !hasDb }, async 
 	assert.equal(vody?.form, 'води');
 	assert.deepEqual([...(vody?.words ?? [])].sort(), ['вода', 'водити']);
 	assert.equal(await formAtSlug(db, 'zzzz'), null);
+});
+
+test('the title of a page that says what an English word is in Ukrainian', () => {
+	const m = messagesFor('en');
+	assert.equal(answerTitle(m, 'friend', ['друг', 'по́друга', 'при́ятель']), '“Friend” in Ukrainian: друг (druh), подруга (podruha)');
+	// The first word always, however long
+	assert.equal(answerTitle(m, 'happy birthday', ['з днем наро́дження']), '“Happy birthday” in Ukrainian: з днем народження (z dnem narodzhennya)');
 });

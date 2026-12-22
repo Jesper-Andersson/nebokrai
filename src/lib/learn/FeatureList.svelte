@@ -14,6 +14,7 @@
 	import { DIALOGUE_IDS } from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { FEATURES, type Feature } from '#lib/learn/features.ts';
+	import { POEM_IDS } from '#lib/poems.ts';
 	import { PHRASE_COUNT } from '#lib/phrases.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -41,7 +42,8 @@
 			dialogues: String(DIALOGUE_IDS.length),
 			alphabet: known.letters ? note.letters(known.letters, known.allLetters) : String(known.allLetters),
 			practice: note.lessons(LESSONS.length),
-			stories: String(known.stories)
+			stories: String(known.stories),
+			poems: String(POEM_IDS.length)
 		};
 	});
 	const shown = (id: Feature) => id !== 'stories' || known?.stories !== 0;

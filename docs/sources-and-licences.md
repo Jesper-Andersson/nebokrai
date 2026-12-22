@@ -165,6 +165,17 @@ splits the pages into sentences; it changes nothing else. Each page is read
 aloud by the person the story names. The 11 Ukrainian stories there under a
 non-commercial licence are not used.
 
+### Poems
+
+**The poems** (`/poems`, in `src/lib/poems.ts`) are ten classics by Shevchenko,
+Lesya Ukrainka, Franko, Oles and Lepky, all dead for more than 70 years, from
+books printed between 1876 and 1922 whose scans are on
+[Ukrainian Wikisource](https://uk.wikisource.org/); each poem's page names its
+book and links to it. Nebokrai put them into today's spelling and added the
+stress marks, the English and the notes. The rules for adding one are at the
+top of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
+protected in Ukraine for 70 years from the day they were cleared.
+
 ### Grammar points
 
 (A note for this file, not text for `/sources`: each grammar point's page names

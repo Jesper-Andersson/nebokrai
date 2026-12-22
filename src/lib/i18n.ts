@@ -5,6 +5,8 @@
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
 import type { GroupId } from './phrases.ts';
 import type { DialogueId } from './dialogues.ts';
+import type { PoemId } from './poems.ts';
+import type { WordTopicId } from './word-topics.ts';
 import type { Cost, Kind, LevelSpan, Order, Price } from './resources.ts';
 import type { Level, TopicId } from './practice/intros.ts';
 import type { Lang } from './settings.ts';
@@ -384,8 +386,8 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', phrases: 'First phrases', dialogues: 'Dialogues',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', own: 'Your own text'
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
+				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1204,6 +1206,39 @@ const en = {
 		finished: 'That was the last repeat. Come back to this dialogue whenever you like.',
 		remind: 'Practise your dialogues again'
 	},
+	/** Words by topic (/topics): the list of topics, and the ten words of one. The words are in word-topics.ts; a round's own words are those of the phrases. */
+	topics: {
+		name: {
+			cafe: 'At the café',
+			cooking: 'Cooking dinner',
+			market: 'At the market',
+			town: 'Around town',
+			journey: 'A train journey',
+			home: 'At home',
+			clothes: 'Clothes',
+			family: 'A family celebration',
+			work: 'A working day',
+			study: 'In class',
+			walk: 'Weather and a walk',
+			doctor: 'At the doctor’s'
+		} as Record<WordTopicId, string>,
+		lead: 'Ten useful words for each everyday situation. Start with the one you need.',
+		listLead: 'Listen to each word, wait a moment, then say it aloud. Practise them when you are ready.',
+		/** After "Words by topic", which is a link: "Words by topic · 1 of 12" */
+		place: (n: number, total: number) => `${n} of ${total}`,
+		kept: (n: number, total: number) => (n === total ? `All ${total} saved` : `${n} of ${total} saved`),
+		practise: (n: number) => `Practise these ${n}`,
+		add: (n: number, total: number) => (n === total ? `Add all ${n} to flashcards` : `Add the other ${n} to flashcards`),
+		cards: 'Practise as flashcards',
+		show: 'Show the word',
+		say: 'Say them from memory',
+		keep: 'Add these words to your flashcards, and each one will come back shortly before you would forget it.',
+		keeping: 'These words are in your flashcards, where each one comes back shortly before you would forget it.',
+		voice: 'Words without a recording are read by your browser’s Ukrainian voice, if it has one.',
+		noVoice: 'Your browser has no Ukrainian voice, so words without a recording cannot be played here.',
+		dialogue: (name: string) => `Dialogue: ${name}`,
+		full: 'Your saved words are full. Remove some to add these.'
+	},
 	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
 	stress: {
 		lead: 'Ukrainian is written without stress marks, and the stress can fall on any syllable. See a word, press the vowel you would stress, and find out if you were right.',
@@ -1227,6 +1262,23 @@ const en = {
 		keys: (vowels: number) => `Keys 1 to ${vowels} choose a vowel; Enter goes on.`,
 		/** At the end of a round: to the page's start */
 		back: 'Finish'
+	},
+	/** The look-alikes (/look-alikes, alike/words.ts), and the line about one in a search and on a word's page. */
+	alike: {
+		lead: 'If you know Russian or Polish, much of Ukrainian is familiar. These words are the ones that mislead: they look like a word you know and mean something else.',
+		know: 'I know',
+		lang: { ru: 'Russian', pl: 'Polish' },
+		all: (n: number) => `All ${n} words`,
+		ask: 'What does the marked word mean?',
+		/** "In Russian, город means “city”. In Ukrainian that is мі́сто." */
+		inLang: { ru: 'In Russian,', pl: 'In Polish,' },
+		means: 'means',
+		/** Where it has the Ukrainian meaning too: мир is peace and the world */
+		alsoMeans: 'also means',
+		say: 'In Ukrainian that is',
+		more: 'More look-alike words',
+		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.',
+		unchecked: 'The meanings were checked in Wiktionary. The sentences were written and checked by AI, not yet by a native speaker.'
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
@@ -1845,16 +1897,37 @@ const en = {
 		unreliableText: 'You said you knew several of the made-up words, so the result wouldn’t be fair to you. Nothing has changed.',
 		fromStart: 'Start from the beginning instead'
 	},
+	/** /in-ukrainian: what an English word is in Ukrainian. The answers themselves are in in-ukrainian/answers.ts. */
+	answers: {
+		/** “Friend” in Ukrainian */
+		title: (term: string) => `“${term[0].toUpperCase()}${term.slice(1)}” in Ukrainian`,
+		listTitle: 'Which Ukrainian word to use',
+		listMeta: 'How to say it in Ukrainian: which word to use',
+		listLead: 'Everyday English words that have more than one answer in Ukrainian, or a catch. Each page says which word to use and when.',
+		listDescription: 'How to say hello, friend, love, home and other everyday words in Ukrainian: which word to use when, how it sounds, and a sentence for each.',
+		group: { sayings: 'Things to say', people: 'People', things: 'Things', describing: 'Describing words', doing: 'Doing words' },
+		notes: 'Good to know',
+		motion: 'Verbs of motion',
+		unchecked: 'Written and checked by AI, not yet by a native speaker.',
+		all: 'All these words',
+		/** Before links to these pages, on a word's own page */
+		compare: 'Which word to use:',
+		/** Over the results of an English search: Which word for “friend”? */
+		which: (term: string) => `Which word for “${term}”, and when?`
+	},
 	pageTitle: {
 		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'Grammar terms',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
 		sources: 'Sources and licences',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
-		phrases: 'First phrases', dialogues: 'Everyday dialogues', stress: 'Word stress',
+		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
-		'read/your-text': 'Read your own text'
+		'read/your-text': 'Read your own text',
+		poems: 'Poems',
+		'in-ukrainian': 'Which word to use',
+		'look-alikes': 'Look-alike words'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
@@ -1890,6 +1963,36 @@ const en = {
 		/** The name of the list the words are saved into. */
 		list: 'From my texts',
 		allSaved: 'You know or have saved every word of this text that the dictionary has.'
+	},
+	/** /poems, the poems for adults, and /poems/<poem>, one of them (poems.ts, which has the verses and the notes on their words). */
+	poems: {
+		lead: 'Ten classic poems for adults, the shortest first. Read them in Ukrainian, press any word, and turn on the English when you need it.',
+		/** On the Stories page, before the link here, whose text is the page's name. */
+		invite: 'Ten classics for adults, with every word explained.',
+		lines: (n: number) => (n === 1 ? '1 line' : `${n} lines`),
+		/** What a poem is about: on the list, and under its title. */
+		about: {
+			'day-and-night': 'Four lines on waiting for someone who will speak the truth, written about four months before the poet died.',
+			'i-stood-and-listened': 'Spring sings to a young woman about everything she has dreamed of.',
+			'at-your-window': 'A man in love tells a woman not to worry about the weeping under her window. From Franko’s book of unhappy love.',
+			'joy-and-sorrow': 'Two feelings that hold each other and fight at the same time. It gave its name to the first book Oles published.',
+			hope: 'Someone far from Ukraine longs to see it once more. Lesya Ukrainka wrote it as a child, after her aunt was arrested and exiled.',
+			cranes: 'Cranes fly south, and in their cry is the fear of dying far from home. Set to music, it became one of the best-known Ukrainian songs of farewell.',
+			'cherry-orchard': 'A warm evening in a village: supper, a nightingale, children asleep. Shevchenko wrote it in a prison cell in St Petersburg.',
+			asters: 'Autumn flowers dream of sun and spring. Written in 1905, a year of revolution in the Russian Empire.',
+			testament: 'The poet says where to bury him, and what those who live on must do. Perhaps the best-known poem in Ukrainian.',
+			'contra-spem-spero': 'The title is Latin: “Against hope, I hope”. Lesya Ukrainka, seriously ill since childhood, wrote it at nineteen.'
+		} as Record<PoemId, string>,
+		notes: 'Words in this poem',
+		notesLead: 'Old and poetic words, and short forms that keep the rhythm.',
+		next: 'Next poem:',
+		colophon: 'About this text',
+		/** Followed by the book, a link to its scan: From «Струни», том 2 (Берлін, 1922), as Ukrainian Wikisource has it. */
+		from: 'From',
+		fromSite: ', as Ukrainian Wikisource has it.',
+		publicDomain: (died: number) => `The author died in ${died}, and the poem is in the public domain.`,
+		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.',
+		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
 	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
@@ -1975,9 +2078,9 @@ const en = {
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
-			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues',
-			stress: 'Ukrainian word stress practice', points: 'Ukrainian grammar explained',
-			ownText: 'Read your own Ukrainian text', words: 'All Ukrainian words by letter'
+			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
+			ownText: 'Read your own Ukrainian text', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
 		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
@@ -1992,6 +2095,11 @@ const en = {
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
+		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
+		/** One poem's page: Заповіт, Тарас Шевченко: poem with English translation */
+		poemTitle: (title: string, author: string) => `${title}, ${author}: poem with English translation`,
+		poem: (title: string, author: string, english: string) =>
+			`${title} (${english}) by ${author}: the Ukrainian text with stress marks, an English line for each line, and a meaning for every word.`,
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
@@ -2020,11 +2128,17 @@ const en = {
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
+		topics: 'Ukrainian vocabulary for everyday situations, ten words each: food, shopping, travel, home, family, work, weather and more. Hear, practise and keep them.',
+		/** At the café: Ukrainian words */
+		topicTitle: (name: string) => `${name}: Ukrainian words`,
+		topic: (name: string, words: string) =>
+			`${name}: ten Ukrainian words to hear and practise, such as ${words}. Each with its stress, meaning and Latin spelling.`,
 		dialogues: 'Six short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone, at the doctor’s and calling Grandma. Listen, read, then say your own part.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		/** A later group of the phrases, with its first few */
 		phraseGroup: (phrases: string) =>
 			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
+		alike: 'Ukrainian words that look like Russian or Polish ones but mean something else: неділя is Sunday, not a week. A list and a short practice in sentences.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
@@ -2576,8 +2690,8 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', own: 'Ваш текст'
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
+				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -3293,6 +3407,37 @@ const uk: Messages = {
 		finished: 'Це було останнє повторення. Повертайтеся до цього діалогу, коли захочете.',
 		remind: 'Потренуйте діалоги ще раз'
 	},
+	topics: {
+		name: {
+			cafe: 'У кав’ярні',
+			cooking: 'Готуємо вечерю',
+			market: 'На ринку',
+			town: 'У місті',
+			journey: 'Подорож поїздом',
+			home: 'Удома',
+			clothes: 'Одяг',
+			family: 'Родинне свято',
+			work: 'Робочий день',
+			study: 'На уроці',
+			walk: 'Погода й прогулянка',
+			doctor: 'У лікаря'
+		},
+		lead: 'Десять корисних слів для кожної повсякденної ситуації. Почніть із тієї, яка вам потрібна.',
+		listLead: 'Послухайте слово, трохи зачекайте й повторіть його вголос. Коли будете готові, потренуйтеся.',
+		place: (n, total) => `${n} з ${total}`,
+		kept: (n, total) => (n === total ? `Збережено всі ${total}` : `Збережено ${n} з ${total}`),
+		practise: (n) => `Тренувати ${counted(n, 'слово', 'слова', 'слів')}`,
+		add: (n, total) => (n === total ? `Додати всі ${n} до карток` : `Додати ще ${counted(n, 'слово', 'слова', 'слів')} до карток`),
+		cards: 'Тренувати на картках',
+		show: 'Показати слово',
+		say: 'Сказати слова з пам’яті',
+		keep: 'Додайте ці слова до карток, і кожне повернеться незадовго до того, як ви могли б його забути.',
+		keeping: 'Ці слова є у ваших картках: кожне повертається незадовго до того, як ви могли б його забути.',
+		voice: 'Слова без запису читає український голос вашого браузера, якщо він є.',
+		noVoice: 'У вашому браузері немає українського голосу, тому слова без запису прослухати тут не можна.',
+		dialogue: (name) => `Діалог: ${name}`,
+		full: 'Список збережених слів заповнено. Вилучіть деякі, щоб додати ці.'
+	},
 	stress: {
 		lead: 'В українських текстах наголос зазвичай не позначають, а падати він може на будь-який склад. Прочитайте слово, натисніть голосну, яку б ви наголосили, і перевірте себе.',
 		start: 'Тренувати десять слів',
@@ -3310,6 +3455,20 @@ const uk: Messages = {
 		both: 'Правильні обидва варіанти:',
 		keys: (vowels) => `Клавіші 1–${vowels} обирають голосну; Enter веде далі.`,
 		back: 'Завершити'
+	},
+	alike: {
+		lead: 'Якщо ви знаєте російську чи польську, багато українських слів вам уже знайомі. А ці можуть збити з пантелику: вони схожі на відомі вам слова, але означають інше.',
+		know: 'Я знаю',
+		lang: { ru: 'російську', pl: 'польську' },
+		all: (n) => `Усі слова: ${n}`,
+		ask: 'Що означає виділене слово?',
+		inLang: { ru: 'Російською', pl: 'Польською' },
+		means: 'означає',
+		alsoMeans: 'означає також',
+		say: 'Українською це',
+		more: 'Інші оманливо схожі слова',
+		saveHint: 'Збережіть слово закладкою, і картки нагадають вам його.',
+		unchecked: 'Значення перевірено за Вікісловником. Речення написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.'
 	},
 	alphabet: {
 		lead: 'Навчіться читати 33 літери, по кілька за раз. Натисніть літеру, щоб почути її.',
@@ -3833,16 +3992,33 @@ const uk: Messages = {
 		unreliableText: 'Ви позначили як відомі кілька вигаданих слів, тож результат був би неточним. Нічого не змінилося.',
 		fromStart: 'Почати з самого початку'
 	},
+	answers: {
+		title: (term) => `«${term[0].toUpperCase()}${term.slice(1)}» українською`,
+		listTitle: 'Яке українське слово вибрати',
+		listMeta: 'Як це сказати українською: яке слово вибрати',
+		listLead: 'Прості англійські слова, які українською можна передати по-різному або в яких легко помилитися. На кожній сторінці — яке слово вибрати й коли.',
+		listDescription: 'Як сказати українською hello, friend, love, home та інші прості слова: яке слово коли вживати, як воно звучить, і речення до кожного.',
+		group: { sayings: 'Що сказати', people: 'Люди', things: 'Речі й поняття', describing: 'Який?', doing: 'Що робити?' },
+		notes: 'Варто знати',
+		motion: 'Дієслова руху',
+		unchecked: 'Цю сторінку написав і перевірив штучний інтелект. Носій мови її ще не перевіряв.',
+		all: 'Усі ці слова',
+		compare: 'Яке слово вибрати:',
+		which: (term) => `Яке слово відповідає «${term}» і коли?`
+	},
 	pageTitle: {
 		resources: 'Ресурси', saved: 'Збережені слова', about: 'Про проєкт', grammar: 'Граматичні терміни',
 		review: 'Картки', alphabet: 'Українська абетка', practice: 'Вправи з граматики', learn: 'Вчимо українську', read: 'Оповідання',
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
-		dialogues: 'Діалоги на щодень', stress: 'Наголос у словах',
+		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
-		'read/your-text': 'Читайте свій текст'
+		'read/your-text': 'Читайте свій текст',
+		poems: 'Вірші',
+		'in-ukrainian': 'Яке слово вибрати',
+		'look-alikes': 'Оманливо схожі слова'
 	},
 	ownText: {
 		title: 'Читайте свій текст',
@@ -3868,6 +4044,32 @@ const uk: Messages = {
 		more: 'Показати ще',
 		list: 'З моїх текстів',
 		allSaved: 'Усі слова цього тексту, які є в словнику, ви вже знаєте або зберегли.'
+	},
+	poems: {
+		lead: 'Десять класичних віршів для дорослих, від найкоротшого. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
+		invite: 'Десять класичних творів для дорослих із поясненням кожного слова.',
+		lines: (n) => counted(n, 'рядок', 'рядки', 'рядків'),
+		about: {
+			'day-and-night': 'Чотири рядки про очікування того, хто скаже правду. Шевченко написав їх приблизно за чотири місяці до смерті.',
+			'i-stood-and-listened': 'Весна співає молодій жінці про все, про що вона давно мріяла.',
+			'at-your-window': 'Закоханий просить жінку не зважати на плач під її вікном. Вірш зі збірки Франка про нещасливе кохання.',
+			'joy-and-sorrow': 'Два почуття обіймаються й водночас борються. За цим віршем Олесь назвав свою першу книжку.',
+			hope: 'Далеко від України хтось мріє побачити її ще раз. Леся Українка написала цей вірш дитиною, коли заарештували й заслали її тітку.',
+			cranes: 'Журавлі летять у вирій, і в їхньому крику чути страх померти на чужині. Покладений на музику, вірш став однією з найвідоміших українських пісень прощання.',
+			'cherry-orchard': 'Теплий вечір у селі: вечеря, соловейко, діти сплять. Шевченко написав цей вірш у петербурзькій в’язниці.',
+			asters: 'Осінні квіти мріють про сонце й весну. Написано 1905 року, коли в Російській імперії тривала революція.',
+			testament: 'Поет каже, де його поховати й що мають зробити живі. Мабуть, найвідоміший український вірш.',
+			'contra-spem-spero': 'Назва латинська: «Без надії сподіваюсь». Леся Українка, тяжко хвора з дитинства, написала цей вірш у дев’ятнадцять років.'
+		},
+		notes: 'Слова в цьому вірші',
+		notesLead: 'Давні й поетичні слова та короткі форми, які зберігають ритм.',
+		next: 'Наступний вірш:',
+		colophon: 'Про цей текст',
+		from: 'Джерело:',
+		fromSite: ', за текстом українських Вікіджерел.',
+		publicDomain: (died) => `Автор помер ${died} року, вірш є суспільним надбанням.`,
+		changes: 'Небокрай подав його сучасним правописом, додав наголоси, англійський переклад і пояснення слів. Переклад передає кожен рядок близько до тексту й не римується.',
+		unchecked: 'Наголоси, переклад і пояснення створено за допомогою ШІ, і носій мови їх ще не перевіряв.'
 	},
 	read: {
 		title: 'Оповідання',
@@ -3928,9 +4130,9 @@ const uk: Messages = {
 			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
-			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень',
-			stress: 'Вправи на наголос в українських словах', points: 'Пояснення української граматики',
-			ownText: 'Читайте свій український текст', words: 'Усі українські слова за літерами'
+			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами',
+			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
+			ownText: 'Читайте свій український текст', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
 		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
@@ -3940,6 +4142,10 @@ const uk: Messages = {
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		ownText: 'Вставте будь-який український текст і читайте його: натисніть на слово, щоб побачити значення, дізнайтеся, яку частку тексту ви вже знаєте, і збережіть слова, які варто вивчити.',
+		poems: 'Десять класичних українських віршів для дорослих: Шевченко, Леся Українка, Франко та інші. З наголосами, англійським перекладом кожного рядка й поясненням слів.',
+		poemTitle: (title, author) => `${title}, ${author}: вірш з англійським перекладом`,
+		poem: (title, author) =>
+			`${title} (${author}): український текст із наголосами, англійський переклад кожного рядка й пояснення слів.`,
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
@@ -3965,10 +4171,15 @@ const uk: Messages = {
 		import: 'Імпортуйте колоду Anki разом із поступом або список українських слів із текстового чи CSV-файлу. Файл читається у вашому браузері.',
 		review: 'Картки для збережених і найуживаніших українських слів: кожне слово повертається незадовго до того, як ви його забули б.',
 		alphabet: 'Навчіться читати українську абетку: усі 33 літери зі звуками й латинським записом та вправи на літерах і справжніх словах, які пам’ятають ваші помилки.',
+		topics: 'Українські слова для повсякденних ситуацій, по десять у кожній темі: їжа, покупки, подорожі, дім, родина, робота, погода тощо. Слухайте, тренуйте й зберігайте.',
+		topicTitle: (name) => `${name}: українські слова`,
+		topic: (name, words) =>
+			`${name}: десять українських слів, щоб слухати й тренувати (${words} та інші). Кожне з наголосом, значенням і записом латинкою.`,
 		dialogues: 'Шість коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство, у лікаря та дзвінок до бабусі. Слухайте, читайте й кажіть свої репліки.',
 		phraseGroup: (phrases) =>
 			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
+		alike: 'Українські слова, схожі на російські чи польські, але з іншим значенням: неділя — це Sunday, а не week. Список і коротка вправа з реченнями.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
@@ -4240,4 +4451,9 @@ export function formName(m: Messages, lang: Lang, name: string | null, extra: st
 	const rest = extra.map((tag) => tagLabel(m, lang, tag)).join(', ');
 	if (!name) return rest;
 	return rest ? `${name} (${rest})` : name;
+}
+
+/** The line about a look-alike as a screen reader is told it: In Russian, город means “city”. In Ukrainian that is місто. */
+export function alikeSaid(m: Messages, note: { lang: 'ru' | 'pl'; word: string; means: string; say: string; also: boolean }): string {
+	return `${m.alike.inLang[note.lang]} ${note.word} ${note.also ? m.alike.alsoMeans : m.alike.means} “${note.means}”. ${m.alike.say} ${note.say}.`;
 }

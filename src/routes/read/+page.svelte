@@ -52,6 +52,7 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>
 	<p class="lead">{m.read.lead}</p>
+	<p class="own"><a href="/poems">{m.pageTitle.poems}</a> {m.poems.invite}</p>
 	<p class="own"><a href="/read/your-text">{m.ownText.title}</a> {m.ownText.invite}</p>
 
 	{#if data.texts.length}

@@ -14,6 +14,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
+	import AlikeNote from '#lib/AlikeNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import FormTables from '#lib/FormTables.svelte';
 	import FrequencyMeter from '#lib/FrequencyMeter.svelte';
@@ -40,6 +41,7 @@
 	} from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { UNCHECKED } from '#lib/labels.ts';
+	import { answerPath, termOf as englishOf } from '#lib/in-ukrainian/list.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { lastSearch } from '#lib/last-search.ts';
 	import { askOf, governmentOf } from '#lib/practice/government.ts';
@@ -230,6 +232,22 @@
 				</a>
 			{/each}
 		</nav>
+	{/if}
+
+	<!-- город is a city in Russian, and горо́д a vegetable garden here -->
+	{#if data.alikes.length}
+		<div class="alikes">
+			{#each data.alikes as note (note.lang)}<p><AlikeNote {note} /></p>{/each}
+			<p><a href="/look-alikes">{m.alike.more}</a></p>
+		</div>
+	{/if}
+
+	<!-- друг and подруга are both "friend": the page that says when to use which -->
+	{#if data.answers.length}
+		<p class="compare">
+			{m.answers.compare}
+			{#each data.answers as id, i (id)}{#if i}{', '}{/if}<a href={answerPath(id)}>{m.answers.title(englishOf(id))}</a>{/each}
+		</p>
 	{/if}
 
 	{#each data.entries as entry (entry.id)}
@@ -616,6 +634,17 @@
 		margin: 0;
 	}
 
+	.compare {
+		margin-bottom: 0.75rem;
+		font-size: var(--text-sm);
+	}
+
+	.compare a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
 	/* One row; on a narrow phone the lists go under "Back to search" */
 	.top {
 		display: flex;
@@ -673,6 +702,25 @@
 		margin-bottom: 0.5rem;
 		color: var(--on-page);
 		font-size: var(--text-sm);
+	}
+
+	/* As .apart: on the page, before the first entry */
+	.alikes {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.2rem 1rem;
+		margin-bottom: 0.7rem;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.alikes > p > a {
+		display: inline-block;
+		padding-block: 0.15rem;
+		color: var(--on-page);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	/* The entries of this spelling, as links that wrap onto more lines */

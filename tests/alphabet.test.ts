@@ -9,7 +9,7 @@ import { checkLetter, checkWord, checkWritten, misreading, reading, wordPattern 
 import {
 	DEFAULT_OPTIONS, MIN_WORDS, ROUND, type Options, type Prompt, type Random,
 	answerOf, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, parseOptions, parseProgress, poolFor,
-	readable, stateOf
+	readable, stateOf, step, meets, type Progress
 } from '../src/lib/alphabet/drill.ts';
 import {
 	ALPHABET_LETTERS, APOSTROPHE, GROUP_IDS, HAND_CHANGES, HAND_CONFUSABLE, HAND_LOOKS_LIKE, LETTERS, LOOKS_LIKE, countLetters, isSign, letterInfo, lettersOf, pair
@@ -332,4 +332,33 @@ test('every example word is in the dictionary', { skip: !existsSync('nebokrai.db
 		assert.ok(have.has(example), example);
 		assert.ok(example.includes(l), `${example} has no ${l}`);
 	}
+});
+
+test('a new letter is shown before it is asked, two at most waiting, and the first group is asked at once', () => {
+	const pool = { letters: lettersOf(['false-friends']), words: [] };
+	let round = newRound();
+	let progress: Progress = {};
+	const seen: string[] = [];
+	const metAt = new Set<string>();
+	let guard = 0;
+	const chance = seeded(5);
+	while (!finished(round) && guard++ < 100) {
+		const { prompt, meet } = step(round, pool, progress, chance);
+		if (meet) {
+			assert.ok(!metAt.has(prompt.item), 'met once');
+			metAt.add(prompt.item);
+			round = meets(round, prompt);
+			assert.ok(round.again.length <= 2);
+			seen.push('meet');
+			continue;
+		}
+		assert.ok(metAt.has(prompt.item), `${prompt.item} was asked before it was shown`);
+		seen.push('ask');
+		({ round, progress } = grade(round, progress, prompt, true));
+	}
+	assert.deepEqual(seen.slice(0, 3), ['meet', 'meet', 'ask']);
+	assert.equal(round.asked, 20, 'a letter shown is not one of the twenty');
+	assert.equal(metAt.size, pool.letters.length);
+	assert.equal(step(newRound(), { letters: lettersOf(['same']), words: [] }, {}, () => 0.4).meet, false);
+	assert.equal(step(newRound(), { letters: lettersOf(['same']), words: [] }, {}, () => 0.4, true).meet, true, 'by hand т is an m');
 });

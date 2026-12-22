@@ -30,6 +30,7 @@
 		type DialogueId, type DialogueProgress, type DialogueRound as Round
 	} from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { MOVING_PATH, isMoving, repliesPath } from '#lib/moving.ts';
 	import { latin } from '#lib/latin.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -56,6 +57,8 @@
 	let isDue = $derived(today > 0 && dialogueReturns.due(progress, today).includes(id));
 	let left = $derived(dialogueReturns.daysLeft(progress, id, today));
 	let following = $derived(nextDialogue(id));
+	/** One of the situations of moving to Ukraine: its replies are the next step there. */
+	let replies = $derived(isMoving(id) ? repliesPath(id) : null);
 
 	onMount(() => {
 		today = dayNumber(Date.now());
@@ -217,6 +220,13 @@
 		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
 		<p class="note">{m.dialogues.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 
+		{#if replies}
+			<p class="buttons">
+				<a class="ui-btn" href={linkTo(replies)}>{m.moving.replies} <Icon name="arrow-right" size={16} /></a>
+				<a class="ui-btn" href={linkTo(MOVING_PATH)}>{m.pageTitle['moving-to-ukraine']}</a>
+			</p>
+		{/if}
+
 		<nav aria-labelledby="dialogue-all">
 			<h2 class="ui-label" id="dialogue-all">{m.dialogues.all}</h2>
 			<ol>
@@ -255,7 +265,9 @@
 			<div class="buttons">
 				<button type="button" class="ui-btn" onclick={backToText}>{m.dialogues.back}</button>
 				<button type="button" class="ui-btn" onclick={practise}>{m.alphabet.again}</button>
-				{#if following}
+				{#if replies}
+					<a class="ui-btn ui-btn-primary" href={linkTo(replies)}>{m.moving.replies} <Icon name="arrow-right" size={16} /></a>
+				{:else if following}
 					<a class="ui-btn ui-btn-primary" href={linkTo(dialoguePath(following))}>
 						{m.dialogues.next(m.dialogues.name[following])} <Icon name="arrow-right" size={16} />
 					</a>
@@ -385,8 +397,10 @@
 		gap: 0.6rem;
 	}
 
+	/* A link counts its padding beside its height where a button does not: 60px beside 44 */
 	.buttons .ui-btn,
 	.again .ui-btn {
+		box-sizing: border-box;
 		min-height: 2.75rem;
 	}
 

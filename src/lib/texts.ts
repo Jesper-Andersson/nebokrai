@@ -150,6 +150,26 @@ export function knownShare(
 	return all ? known / all : 0;
 }
 
+/**
+ * The share of a text's words that have a card and are not known yet, 0 to 1:
+ * said beside the known ones. After two weeks and 140 words begun a story whose
+ * words were 41% on cards said "you know 0%" (2026-12-22), as a word counts as
+ * known only once it holds for three weeks.
+ */
+export function learningShare(vocab: Vocab, cards: ReadonlyMap<string, ReviewCard>, now: number): number {
+	let all = 0;
+	let met = 0;
+	for (const [lemmas, count] of vocab) {
+		all += count;
+		if (hasCard(lemmas, cards)) met += count;
+	}
+	return all ? met / all - knownShare(vocab, cards, now) : 0;
+}
+
+/** Whether a word of a text, by the entries it may be, is among the flashcards, known or not. */
+export const hasCard = (lemmas: readonly string[], cards: ReadonlyMap<string, ReviewCard>): boolean =>
+	lemmas.some((word) => cards.has(word));
+
 function summary(row: TextRow, vocab: Vocab): TextSummary {
 	return {
 		slug: row.slug,

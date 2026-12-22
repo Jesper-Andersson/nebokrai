@@ -235,6 +235,8 @@
 			<p class="ways">
 				<button type="button" class="quiet" onclick={() => showEverything(true)}>{m.learn.today.everything}</button>
 				<button type="button" class="quiet" onclick={() => alphabet.skip()}>{m.learn.start.reads.name}</button>
+				<!-- One who saved a word before coming here is not asked where they start, and may know a good deal -->
+				{#if !placed && !day.placementLeft}<a class="quiet" href={linkTo('/placement')}>{m.home.start.placement}</a>{/if}
 			</p>
 			<div class="kept"><KeptNote {warn} /></div>
 		</div>

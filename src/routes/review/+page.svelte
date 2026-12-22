@@ -473,7 +473,8 @@
 	const day = new LearnDay(review, saved);
 	onMount(() => day.load(page.data.user?.id ?? null));
 	let onward = $derived.by(() => {
-		const task = nextTask(day.tasks.filter(({ kind }) => kind !== 'words'));
+		// After a round of one deck there may be cards due in the others
+		const task = nextTask(day.tasks.filter((task) => task.kind !== 'words' || (only !== null && task.due > 0)));
 		return task && taskText(m, task, day.about);
 	});
 
@@ -1489,7 +1490,7 @@
 				{#if review.offline}
 					<!-- No other page opens without a connection -->
 				{:else if onward}
-					<a class="ui-btn ui-btn-primary" href={linkTo(onward.href)} {@attach takeFocus}>{m.path.go(onward.short ?? onward.name)} <Icon name="arrow-right" size={16} /></a>
+					<a class="ui-btn ui-btn-primary" href={linkTo(onward.href)} onclick={stop} {@attach takeFocus}>{m.path.go(onward.short ?? onward.name)} <Icon name="arrow-right" size={16} /></a>
 				{:else}
 					<a class="ui-btn ui-btn-primary" href={linkTo('/learn')} {@attach takeFocus}>{m.nav.learn}</a>
 				{/if}

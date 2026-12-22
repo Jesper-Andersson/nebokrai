@@ -115,6 +115,19 @@
 			// No connection: the saved words' line, and /learn is in the header
 		});
 	});
+	// Kept to the hour: a page left open, or come back to with the Back button,
+	// said the next morning that everything was done for today
+	$effect(() => {
+		const made = day;
+		if (!made) return;
+		const tick = () => (made.now = Date.now());
+		const timer = setInterval(tick, 60_000);
+		window.addEventListener('pageshow', tick);
+		return () => {
+			clearInterval(timer);
+			window.removeEventListener('pageshow', tick);
+		};
+	});
 	let left = $derived(day?.tasks.filter((task) => !task.done) ?? []);
 	let shown = $derived(!newcomer && (day !== null || savedCount > 0));
 

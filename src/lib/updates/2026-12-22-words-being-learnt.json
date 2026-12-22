@@ -3,7 +3,7 @@
 	"kind": "changed",
 	"title": {
 		"en": "Words you are still learning count too",
-		"uk": "Слова, які ви ще вивчаєте, теж видно"
+		"uk": "Слова, які ви ще вивчаєте, теж враховано"
 	},
 	"body": {
 		"en": "Your path and the stories show the words you are learning beside the ones you know, and stories underline only words you have no flashcard for.",

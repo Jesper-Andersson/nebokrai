@@ -8,7 +8,7 @@ import { lessonName } from '../practice/intros.ts';
 import { ROUND } from '../review/cards.ts';
 import { FEW, type Task } from './today.ts';
 
-/** A round of letters, a lesson, a group of phrases or five words met: each takes about this long. */
+/** A round of letters, a lesson or a group of phrases: each takes about this long. */
 const MINUTES = 3;
 
 export interface TaskText {
@@ -58,8 +58,8 @@ export function taskText(m: Messages, task: Task, { met, known, total, few, begu
 			}
 			return {
 				name: begun ? t.newWords(task.fresh) : t.firstWords(task.fresh), about: t.cards,
-				// Five words are met, then asked a few times each
-				minutes: Math.max(1, Math.round((task.fresh / FEW) * MINUTES)),
+				// Each is asked twice on its first day, and a round is all that is promised, as on /review
+				minutes: Math.max(1, Math.round(Math.min(task.fresh * 2, ROUND) / 6)),
 				href: few ? `/review?start=${FEW}` : '/review?start', go: t.go
 			};
 		}

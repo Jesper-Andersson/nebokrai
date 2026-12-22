@@ -33,6 +33,8 @@ export class LearnDay {
 	choice = $state<PathChoice>(null);
 	reachedBefore = $state.raw<string[]>([]);
 	placementLeft = $state(false);
+	/** Long enough waited for decks that do not come: the list then says what it can. */
+	#waited = $state(false);
 
 	constructor(
 		review: Review, saved: SavedWords,
@@ -53,6 +55,7 @@ export class LearnDay {
 		this.choice = readChoice();
 		this.reachedBefore = readReached();
 		this.placementLeft = readKept(() => localStorage, user, this.now) !== null;
+		setTimeout(() => (this.#waited = true), 4000);
 	}
 
 	// --- The letters ---
@@ -65,19 +68,36 @@ export class LearnDay {
 		known: this.known, total: LETTERS.length, skipped: this.#review.progress.alphabet?.skipped ?? false
 	}));
 
+	/**
+	 * The letters are not on the list: read, or the path is hidden. One who hid
+	 * it had "Next letters" first every day, and the button that says they read
+	 * Cyrillic is on the path.
+	 */
+	#pastLetters = $derived.by(() => this.choice === 'off' || readsLetters(this.letters, this.#review.start));
+
 	// --- The words ---
 
 	#savedWords = $derived.by(() => this.#saved.items.map((item) => item.word));
 	#decksHere = $derived.by(() => COMMON_DECKS.every((deck) => this.#review.common.has(deck.id)));
+	/**
+	 * The due cards can be counted. Before the decks came, "10 new words" stood
+	 * where "150 cards to review" was a moment later. The header fetches every
+	 * deck not paused, so a paused one is not waited for.
+	 */
+	#counted = $derived.by(() => !this.wordCount || this.#waited || COMMON_DECKS.every(
+		(deck) => this.#review.common.has(deck.id) || this.#review.settings.paused.includes(deck.id)));
 
 	/**
 	 * The choice of decks that gives new words: the learner's own while it has
 	 * one left, or else with the next deck of common words switched on. One who
-	 * had met all of the first 500 was led to a page with no card on it.
+	 * had met all of the first 500 was led to a page with no card on it. Never
+	 * a deck the learner has paused: null then, as when there is none to switch on.
 	 */
 	#startDecks = $derived.by(() => {
 		const { settings, common, cards, related, start } = this.#review;
-		return withStartDeck(settings, nextStart(common, (word) => cards.has(word) || related.minor.has(word), start));
+		if (this.wordCount && !this.#decksHere) return null;
+		const decks = withStartDeck(settings, nextStart(common, (word) => cards.has(word) || related.minor.has(word), start));
+		return decks && this.wordCount && decks.paused.length < settings.paused.length ? null : decks;
 	});
 
 	/** Today's cards as /review and the header count them. */
@@ -97,8 +117,9 @@ export class LearnDay {
 	fresh = $derived.by(() => {
 		const review = this.#review;
 		const room = Math.max(0, review.settings.new_per_day - this.#metToday);
-		// The decks not here yet, as for one with no card on the search page: there are words in them
-		if (!room || !this.#decksHere) return review.start > COMMON_DECKS[COMMON_DECKS.length - 1].to ? 0 : room;
+		// The decks are not fetched for one with no card on the search page: there are words in them
+		if (!room) return 0;
+		if (!this.wordCount && !this.#decksHere) return review.start > COMMON_DECKS[COMMON_DECKS.length - 1].to ? 0 : room;
 		const words = (settings: Pick<typeof review.settings, 'decks' | 'paused'>) => plan(
 			review.cards, [], review.settings.new_per_day, this.now,
 			newWords(settings, this.#savedWords, this.#saved.lists, review.common, review.start), false, review.related).fresh.length;
@@ -137,7 +158,7 @@ export class LearnDay {
 
 	tasks = $derived.by(() => {
 		const review = this.#review;
-		if (!this.now || !review.ready || !this.#saved.ready) return [];
+		if (!this.now || !review.ready || !this.#saved.ready || !this.#counted) return [];
 		const today = dayNumber(this.now);
 		const isToday = (at: number) => at > 0 && dayNumber(at) === today;
 		const phrases: Progress = review.progress.phrases?.sets ?? {};
@@ -146,7 +167,7 @@ export class LearnDay {
 		const story = this.#open.find((c) => c.kind === 'texts');
 		return tasksOf({
 			placementLeft: this.placementLeft,
-			letters: { read: readsLetters(this.letters, review.start), today: review.letterDays.includes(dayKey(this.now)) },
+			letters: { read: this.#pastLetters, today: review.letterDays.includes(dayKey(this.now)) },
 			words: {
 				due: this.due, fresh: this.fresh, met: this.#metToday,
 				answered: this.#wordCards.some((card) => isToday(card.last_review))
@@ -170,7 +191,7 @@ export class LearnDay {
 	next = $derived(nextTask(this.tasks));
 	/** What today-text.ts says the tasks with. */
 	about = $derived.by((): Known => ({
-		met: this.met, known: this.known, total: LETTERS.length, few: !readsLetters(this.letters, this.#review.start),
+		met: this.met, known: this.known, total: LETTERS.length, few: !this.#pastLetters,
 		begun: this.wordCount > 0, lessons: this.#input.lessons
 	}));
 }

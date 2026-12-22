@@ -1,0 +1,13 @@
+{
+	"time": "00:15",
+	"kind": "new",
+	"title": {
+		"en": "Stories you read count on your path",
+		"uk": "Прочитані оповідання враховуються у вашому шляху"
+	},
+	"body": {
+		"en": "Mark a story as read at its end: it gets a tick in the list, and the stages of your path on the Learn page now ask for stories too.",
+		"uk": "Дочитавши оповідання, позначте його прочитаним: у списку з’явиться позначка, а етапи вашого шляху на сторінці навчання тепер враховують і оповідання."
+	},
+	"href": "/read"
+}

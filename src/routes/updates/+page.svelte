@@ -1,12 +1,14 @@
 <!-- What was added to the site and what changed, newest first, under a heading
-     for each month. The entries are in src/lib/updates.ts. Opening this page
-     is what clears the coloured "Updates" link in the footer. -->
+     for each month, whose small fixes stand together at its end. The entries
+     are the files in src/lib/updates/, explained in src/lib/updates.ts. Opening
+     this page is what clears the coloured "Updates" link in the footer. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { applySetting, useSettings } from '#lib/settings.ts';
-	import { byMonth, latestId, type Update } from '#lib/updates.ts';
+	import { UPDATES } from '#lib/updates-list.ts';
+	import { byMonth, latestId, type Kind, type Update } from '#lib/updates.ts';
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
@@ -29,33 +31,45 @@
 	const pageName = (href: string) => m.pageTitle[href.slice(1) as keyof typeof m.pageTitle];
 
 	const meta = (u: Update) =>
-		u.kind === 'fixes' ? dayName.format(new Date(u.date)) : `${dayName.format(new Date(u.date))} · ${m.updates.kinds[u.kind]}`;
+		`${dayName.format(new Date(u.date))} · ${m.updates.kinds[u.kind as Exclude<Kind, 'fixes'>]}`;
 
 	// The visitor has now seen the newest entry: remember it, and the footer's
 	// link goes back to its own colour.
 	onMount(() => {
-		if (settings.seen === latestId()) return;
-		applySetting('seen', latestId());
-		settings.seen = latestId();
+		if (settings.seen === latestId(UPDATES)) return;
+		applySetting('seen', latestId(UPDATES));
+		settings.seen = latestId(UPDATES);
 	});
 </script>
+
+{#snippet body(u: Update)}
+	<p>
+		{u.body[settings.lang]}
+		{#if u.href}<a href={u.href}>{pageName(u.href)}</a>{/if}
+	</p>
+{/snippet}
 
 <TextPage title={m.pageTitle.updates} description={m.meta.updates}>
 	<p class="lead">{m.updates.intro}</p>
 
-	{#each byMonth() as group (group.month)}
+	{#each byMonth(UPDATES) as group (group.month)}
 		<h2>{heading(group.month)}</h2>
 		<ul>
 			{#each group.items as u (u.id)}
 				<li>
 					<div class="meta"><time datetime={u.date}>{meta(u)}</time></div>
-					<h3>{u.title ? u.title[settings.lang] : m.updates.fixes}</h3>
-					<p>
-						{u.body[settings.lang]}
-						{#if u.href}<a href={u.href}>{pageName(u.href)}</a>{/if}
-					</p>
+					<h3>{u.title?.[settings.lang]}</h3>
+					{@render body(u)}
 				</li>
 			{/each}
+			{#if group.fixes.length}
+				<li>
+					<h3>{m.updates.fixes}</h3>
+					{#each group.fixes as u (u.id)}
+						{@render body(u)}
+					{/each}
+				</li>
+			{/if}
 		</ul>
 	{/each}
 </TextPage>
@@ -94,9 +108,14 @@
 		line-height: 1.35;
 	}
 
-	li p:last-child {
+	li p {
 		margin: 0;
 		color: var(--ink-2);
+	}
+
+	/* Each small fix is a sentence of its own under the one heading */
+	li p + p {
+		margin-top: 0.35rem;
 	}
 
 	/* The page's name after the sentence: one thing to press, so it does not break */

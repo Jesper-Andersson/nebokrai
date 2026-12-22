@@ -1,0 +1,13 @@
+{
+	"time": "00:07",
+	"kind": "new",
+	"title": {
+		"en": "Type the answer for words you know well",
+		"uk": "Вводьте відповідь для слів, які добре знаєте"
+	},
+	"body": {
+		"en": "Once you know a word well, its flashcard asks you to type the answer.",
+		"uk": "Коли слово вже добре знайоме, картка просить ввести відповідь з клавіатури."
+	},
+	"href": "/review"
+}

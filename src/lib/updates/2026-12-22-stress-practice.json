@@ -1,0 +1,13 @@
+{
+	"time": "00:08",
+	"kind": "new",
+	"title": {
+		"en": "Practise where the stress falls",
+		"uk": "Тренуйте наголос у словах"
+	},
+	"body": {
+		"en": "See a word without its mark, press the vowel you would stress, and check. Your own flashcard words come first, with nouns whose stress moves, like рука́ and ру́ки.",
+		"uk": "Прочитайте слово без знака наголосу, натисніть наголошену голосну й перевірте себе. Вам трапляться слова з ваших карток та іменники з рухомим наголосом, як-от рука́ й ру́ки."
+	},
+	"href": "/stress"
+}

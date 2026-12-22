@@ -310,7 +310,7 @@ const en = {
 		updatesUnread: 'new entries',
 		discord: 'Discord'
 	},
-	/** /updates: what was added and changed (src/lib/updates.ts holds the entries). */
+	/** /updates: what was added and changed (the entries are in src/lib/updates/). */
 	updates: {
 		intro: 'What was added to Nebokrai and what changed, newest first.',
 		kinds: { new: 'New', changed: 'Changed' },

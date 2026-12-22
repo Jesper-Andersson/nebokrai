@@ -18,7 +18,7 @@ Keep for yourself:
 
 - Deciding what to change and why, and every choice a visitor will notice.
 - Text a visitor reads, in English and Ukrainian (`src/lib/i18n.ts`,
-  `src/lib/updates.ts`): one voice, written together.
+  `src/lib/updates/`): one voice, written together.
 - Shared ground that several changes meet in: `src/app.css` and its tokens,
   `src/lib/i18n.ts`, `src/hooks.server.ts`, the search port in
   `src/lib/search/`.
@@ -115,9 +115,10 @@ no database, skips them.
   `prefers-reduced-motion` honoured, changes announced to screen readers.
 - **Comments say why**, in plain sentences: what a visitor saw, what was
   tried, the measured number. Follow the voice of the file you are in.
-- **A change a visitor can notice** adds an entry to `src/lib/updates.ts` in
-  the same change; the rules are at the top of that file and in
-  `tests/updates.test.ts`. Small fixes share the month's `fixes` entry.
+- **A change a visitor can notice** adds a file of its own to
+  `src/lib/updates/` in the same change; the rules are at the top of
+  `src/lib/updates.ts` and in `tests/updates.test.ts`. A small fix is a file
+  too, of kind `fixes`; the page gathers a month's fixes under one heading.
 - **Tests** are `node:test` files in `tests/`, run on the TypeScript directly.
   Logic lives in a `.ts` module beside its component so it can be tested
   without a browser.

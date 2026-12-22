@@ -34,6 +34,7 @@ const PAGES = [
 	'/stress',
 	'/look-alikes',
 	'/your-name',
+	'/teachers',
 	'/dialogues',
 	'/dialogues/cafe',
 	'/moving-to-ukraine',

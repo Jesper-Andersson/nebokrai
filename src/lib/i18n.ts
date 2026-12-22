@@ -385,7 +385,7 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues',
 				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', own: 'Your own text'
 			},
 			note: {
@@ -1889,6 +1889,24 @@ const en = {
 		unreliableText: 'You said you knew several of the made-up words, so the result wouldn’t be fair to you. Nothing has changed.',
 		fromStart: 'Start from the beginning instead'
 	},
+	/** /in-ukrainian: what an English word is in Ukrainian. The answers themselves are in in-ukrainian/answers.ts. */
+	answers: {
+		/** “Friend” in Ukrainian */
+		title: (term: string) => `“${term[0].toUpperCase()}${term.slice(1)}” in Ukrainian`,
+		listTitle: 'Which Ukrainian word to use',
+		listMeta: 'How to say it in Ukrainian: which word to use',
+		listLead: 'Everyday English words that have more than one answer in Ukrainian, or a catch. Each page says which word to use and when.',
+		listDescription: 'How to say hello, friend, love, home and other everyday words in Ukrainian: which word to use when, how it sounds, and a sentence for each.',
+		group: { sayings: 'Things to say', people: 'People', things: 'Things', describing: 'Describing words', doing: 'Doing words' },
+		notes: 'Good to know',
+		motion: 'Verbs of motion',
+		unchecked: 'Written and checked by AI, not yet by a native speaker.',
+		all: 'All these words',
+		/** Before links to these pages, on a word's own page */
+		compare: 'Which word to use:',
+		/** Over the results of an English search: Which word for “friend”? */
+		which: (term: string) => `Which word for “${term}”, and when?`
+	},
 	pageTitle: {
 		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'Grammar terms',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
@@ -1899,6 +1917,7 @@ const en = {
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
 		'read/your-text': 'Read your own text',
+		'in-ukrainian': 'Which word to use',
 		'look-alikes': 'Look-alike words'
 	},
 	/**
@@ -2627,7 +2646,7 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги',
 				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', own: 'Ваш текст'
 			},
 			note: {
@@ -3924,6 +3943,20 @@ const uk: Messages = {
 		unreliableText: 'Ви позначили як відомі кілька вигаданих слів, тож результат був би неточним. Нічого не змінилося.',
 		fromStart: 'Почати з самого початку'
 	},
+	answers: {
+		title: (term) => `«${term[0].toUpperCase()}${term.slice(1)}» українською`,
+		listTitle: 'Яке українське слово вибрати',
+		listMeta: 'Як це сказати українською: яке слово вибрати',
+		listLead: 'Прості англійські слова, які українською можна передати по-різному або в яких легко помилитися. На кожній сторінці — яке слово вибрати й коли.',
+		listDescription: 'Як сказати українською hello, friend, love, home та інші прості слова: яке слово коли вживати, як воно звучить, і речення до кожного.',
+		group: { sayings: 'Що сказати', people: 'Люди', things: 'Речі й поняття', describing: 'Який?', doing: 'Що робити?' },
+		notes: 'Варто знати',
+		motion: 'Дієслова руху',
+		unchecked: 'Цю сторінку написав і перевірив штучний інтелект. Носій мови її ще не перевіряв.',
+		all: 'Усі ці слова',
+		compare: 'Яке слово вибрати:',
+		which: (term) => `Яке слово відповідає «${term}» і коли?`
+	},
 	pageTitle: {
 		resources: 'Ресурси', saved: 'Збережені слова', about: 'Про проєкт', grammar: 'Граматичні терміни',
 		review: 'Картки', alphabet: 'Українська абетка', practice: 'Вправи з граматики', learn: 'Вчимо українську', read: 'Оповідання',
@@ -3934,6 +3967,7 @@ const uk: Messages = {
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
 		'read/your-text': 'Читайте свій текст',
+		'in-ukrainian': 'Яке слово вибрати',
 		'look-alikes': 'Оманливо схожі слова'
 	},
 	ownText: {

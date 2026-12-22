@@ -65,7 +65,8 @@ Response `200`:
 | `glosses` | English meanings, most important first. One to dozens. |
 | `freq_rank` | 1 = most common word. `null` = too rare to rank. |
 | `match` | Why this result matched, see the next table. |
-| `matched_forms` | Present when `match` is `form` or `latin_form`: which forms of the word the query spells, see "Which form was found". |
+| `matched_forms` | Present when `match` is `form` or `latin_form`: which forms of the word the query spells, see "Which form was found". Also on a pronoun or verb found by an English form of it: `me` → я with мене́. |
+| `matched_glosses` | On a result found by an English word, the places in `glosses` of the meanings that have it: `camera` → ка́мера has `[3]`. Absent when none does (the word is known from a translation table only). |
 | `vesum_only` | Present and `true` only on VESUM-only results, and on a word Nebokrai lists as not standard Ukrainian (see below). |
 | `kind` | On a VESUM-only result, what the word is, when VESUM says: `distorted` (not standard Ukrainian), `given-name`, `patronymic`, `surname` or `abbreviation`. Absent otherwise. |
 | `use` | The Ukrainian words to say instead of a non-standard word, at most three, each `{ "word", "has_entry" }`: on the entry that answers it (`through.kind` is `nonstandard`), or on a result with `kind: "distorted"`, where it may be empty. Absent otherwise. See "Words that are not standard Ukrainian". |
@@ -105,6 +106,11 @@ gives the name, `надія` the noun "hope"); then a word found only in a meani
 marked slang, derogatory and the like goes after the others (`Russia` gives
 Росі́я before Мо́рдор), and a headword in Latin letters after the Ukrainian
 ones, and a suffix such as `-ей` after whole words (`ja` gives я first).
+
+The words listed for an everyday English search in `src/lib/search/english.json`
+come before other `latin` and `english` results: `chair` gives стіле́ць, not
+голова́ "chairperson". The same file pairs spellings that are one word
+(`colour`, `color`).
 
 `suggestions` are offered too when every result is a word only VESUM knows
 (`vesum_only`): `імя` gets the guess ім'я.
@@ -324,6 +330,24 @@ At most five, most certain first. Example for `/api/search?q=превіт`:
 
 (`head_forms` is shortened here.) `respelled` and `sound` also recognise
 inflected forms (`кнегу` → книга). `typo` covers dictionary words only.
+
+### Misspelled English
+
+`corrected` is there when nothing better than a `prefix` was found and the query
+looks like misspelled English: `{ "query", "others", "results" }`, the words
+meant (`tomorow` → `tomorrow`, `good mornig` → `good morning`), at most three
+other readings of a single word, and what `query` finds. `results` is empty
+when the results for the query as typed are not: `speek` finds спе́ка, and
+"speak" is only offered. The words come from the dictionary's own meanings. A
+word being typed is completed (`tomor` → `tomorrow`).
+
+### Whole sentences
+
+`sentences` is there when a search of several words has no sure result: at most
+three sentences near it, closest first, each `{ "uk", "en" }` with `href` when a
+page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
+Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
+example sentences (`sentences.ts`); `where is the toilet` → Де туале́т?
 
 ### Nothing found
 

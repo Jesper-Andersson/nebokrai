@@ -103,6 +103,12 @@ test('search matches the Python reference', { skip }, async () => {
 			...got.results.filter((r) => r.through).map((r) => [r.word, r.through!.word])
 		];
 		assert.deepEqual(notes, c.notes ?? [], `kinds and reflexives for ${label}`);
+		const meant = got.results.filter((r) => r.matched_glosses).map((r) => [r.id, r.matched_glosses]);
+		assert.deepEqual(meant, c.meant ?? [], `meanings that matched for ${label}`);
+		const corrected = got.corrected && {
+			...got.corrected, results: got.corrected.results.map((r) => [r.id, r.word, r.pos, r.match])
+		};
+		assert.deepEqual(corrected, c.corrected, `misspelled English for ${label}`);
 		// What to say instead of a non-standard word; recorded only for the cases that have any
 		const use = got.results.filter((r) => r.use).map((r) => [r.word, r.use!.map((u) => [u.word, u.has_entry])]);
 		assert.deepEqual(use, c.use ?? [], `Ukrainian words instead for ${label}`);
@@ -119,14 +125,15 @@ test('the order of an ambiguous query', { skip }, async () => {
 	assert.deepEqual(await first('no'), ['ні']);
 	assert.deepEqual(await first('hurt'), ['боліти']);
 	assert.deepEqual(await first('dim'), ['дім']);
-	assert.deepEqual(await first('my', 2), ['ми', 'мій']);
+	// ...unless the everyday English word is in the hand-made list
+	assert.deepEqual(await first('my', 2), ['мій', 'ми']);
 	// A meaning that only mentions the query in a sentence is no exact meaning
 	assert.deepEqual(await first('Ukraine'), ['Україна']);
 	assert.ok(!(await search(db, 'Ukraine')).some((r) => r.word === 'пан' && r.match === 'english'));
 	// Verbs by their "to", after a meaning that is the query itself
 	assert.deepEqual(await first('read'), ['читати']);
 	assert.deepEqual(await first('train'), ['поїзд']);
-	assert.deepEqual(await first('please', 2), ['прошу', 'будь ласка']);
+	assert.deepEqual(await first('please', 2), ['будь ласка', 'прошу']);
 	// ...unless that meaning is a much rarer word
 	assert.deepEqual(await first('see'), ['бачити']);
 	assert.deepEqual(await first('wait'), ['чекати']);

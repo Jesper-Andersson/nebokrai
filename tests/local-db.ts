@@ -1,9 +1,23 @@
 // Open a local SQLite file behind the same Db interface the site uses for D1.
+import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { Db } from '../src/lib/search/db.ts';
 import { SCHEMA, type UserDb } from '../src/lib/server/users.ts';
 import { STATS_SCHEMA, type StatsDb } from '../src/lib/server/stats.ts';
 import { SUGGESTIONS_SCHEMA, type SuggestionDb } from '../src/lib/server/suggestions.ts';
+
+/**
+ * Whether nebokrai.db is the whole dictionary. On GitHub it is the part in
+ * tests/dictionary.sql.xz (data/test_dictionary.py), and a test that counts
+ * words or sums up the frequency list has nothing to count there.
+ */
+export function wholeDictionary(): boolean {
+	if (!existsSync('nebokrai.db')) return false;
+	const sqlite = new DatabaseSync('nebokrai.db', { readOnly: true });
+	const part = sqlite.prepare("SELECT 1 FROM meta WHERE key = 'part'").get();
+	sqlite.close();
+	return !part;
+}
 
 export function openLocal(path: string): Db & { rowsReturned: number; queries: number } {
 	const sqlite = new DatabaseSync(path, { readOnly: true });

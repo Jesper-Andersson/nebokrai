@@ -68,19 +68,30 @@ npm run dev      # http://localhost:5173, needs nebokrai.db in the repo root
 npm run check    # svelte-check, then the service worker's tsc
 npm test         # node --test tests/*.test.ts; database tests skip without the .db files
 npm run build
+npm run smoke    # after a build: opens the pages in a browser, searches, saves a word
 npm run shots -- before|after   # every page, two widths, three themes, both languages
 python3 -m py_compile data/*.py
 ```
 
-CI runs check, test, build and the Python syntax check, and a merge into
-`main` deploys to the live site. Leave all four green before pushing.
+CI runs check, test, build, smoke and the Python syntax check, and a merge into
+`main` deploys to the live site. Leave all five green before pushing.
 
 ### The dictionary database
 
 `nebokrai.db` and `vesum.db` are not in the repository. Without `nebokrai.db`
 the search, word, Learn, practice and placement pages answer 500 in
-`npm run dev`, and the tests that read it are skipped. To build it
-(`data/README.md` has the full recipe; about two minutes):
+`npm run dev`, and the tests that read it are skipped.
+
+The quick way is the small dictionary CI uses, about 11,000 real entries with
+every practice sentence and story, enough for the pages and nearly all tests:
+
+```sh
+python3 data/test_dictionary.py unpack nebokrai.db   # two seconds
+```
+
+A test or lesson with words it lacks fails on CI: `data/test_dictionary.py` says
+how to cut it again. To build a whole one (`data/README.md` has the full recipe;
+about two minutes):
 
 ```sh
 mkdir -p data/raw && cd data/raw
@@ -98,8 +109,8 @@ allowed hosts for this. A database built this way lacks the optional parts
 (translations, Ukrainian Wiktionary, stories, VESUM), so its row counts differ
 from production: never regenerate `tests/search-cases.json` or publish from it.
 Two tests that count on the full data fail against it (a verb pair in
-`government.test.ts`, the sitemap's last page in `seo.test.ts`); CI, which has
-no database, skips them.
+`government.test.ts`, the sitemap's last page in `seo.test.ts`). Never cut the
+small dictionary from it either.
 
 ## Conventions
 

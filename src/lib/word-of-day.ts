@@ -67,14 +67,16 @@ const PREDICATIVE = `tags LIKE '%"predicative"%'`;
 
 /**
  * The entry for `day`: the first noun, verb, adjective or adverb at or after
- * the day's rank that has a Tatoeba sentence to show, is fit for the front
- * page and is in use now. About 4,400 entries qualify. Null only if the database has none.
+ * the day's rank that has a meaning (переходити has none) and a Tatoeba
+ * sentence to show, is fit for the front page and is in use now. About 4,400
+ * entries qualify. Null only if the database has none.
  */
 export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> {
 	const [found] = await db.all<{ id: number; word: string }>(
 		`SELECT id, word FROM entries
 		 WHERE freq_rank >= ? AND pos IN ('noun', 'verb', 'adj', 'adv')
 		   AND EXISTS (SELECT 1 FROM examples WHERE entry_id = entries.id)
+		   AND EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id)
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND (${NOT_FOR_THE_FRONT_PAGE}))
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND n = 1 AND (${NOT_IN_USE_NOW}))
 		   AND NOT (pos = 'adj' AND EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND n = 1 AND ${PREDICATIVE}))

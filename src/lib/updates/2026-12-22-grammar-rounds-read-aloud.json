@@ -1,0 +1,9 @@
+{
+	"time": "13:35",
+	"kind": "fixes",
+	"body": {
+		"en": "In grammar practice, screen readers now read out the whole question, and the phone keyboard no longer covers the answer.",
+		"uk": "У вправах із граматики зчитувачі екрана тепер озвучують усе завдання, а клавіатура на телефоні більше не закриває поля відповіді."
+	},
+	"href": "/practice"
+}

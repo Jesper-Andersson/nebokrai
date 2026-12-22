@@ -144,7 +144,8 @@
 						<i class="learning-part" style:width="{share(counts.learning)}%"></i>
 					{/if}
 				</span>
-				{#if covered?.knownWords}
+				<!-- Not under the test's estimate: it weighs the cards alone, and said ~0% beside "1,000–2,000 words" -->
+				{#if covered?.knownWords && !estimate}
 					<p class="muted">
 						{coverageLine.head}<span class="tail">{coverageLine.tail}<Tip label={m.learn.coverageNote}>
 								{#snippet trigger(props)}

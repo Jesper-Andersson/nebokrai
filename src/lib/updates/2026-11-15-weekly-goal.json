@@ -1,0 +1,13 @@
+{
+	"time": "00:06",
+	"kind": "changed",
+	"title": {
+		"en": "A weekly goal replaces the streak",
+		"uk": "Тижнева мета замість серії днів"
+	},
+	"body": {
+		"en": "Flashcards now count towards a goal for the week, and show what each new card a day costs later.",
+		"uk": "Картки тепер зараховуються до мети на тиждень, і видно, скільки повторень згодом дасть кожна нова картка на день."
+	},
+	"href": "/review"
+}

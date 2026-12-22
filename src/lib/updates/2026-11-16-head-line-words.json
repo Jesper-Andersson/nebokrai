@@ -1,0 +1,12 @@
+{
+	"time": "00:01",
+	"kind": "changed",
+	"title": {
+		"en": "Find words listed under another word",
+		"uk": "Знаходьте слова, подані в статті іншого слова"
+	},
+	"body": {
+		"en": "Searching історично or уперше now shows the word whose entry lists it, and says how the two are related.",
+		"uk": "Пошук слів історично чи уперше тепер показує слово, у статті якого їх подано, і пояснює, як вони пов’язані."
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"time": "00:05",
+	"kind": "new",
+	"title": {
+		"en": "Hints in three steps in grammar practice",
+		"uk": "Підказки у три кроки в граматичних вправах"
+	},
+	"body": {
+		"en": "Grammar practice now gives its hints in three steps, each telling a little more than the last.",
+		"uk": "Граматичні вправи тепер підказують у три кроки: кожен каже трохи більше за попередній."
+	},
+	"href": "/practice"
+}

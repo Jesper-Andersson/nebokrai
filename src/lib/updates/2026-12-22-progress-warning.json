@@ -1,0 +1,13 @@
+{
+	"time": "00:09",
+	"kind": "changed",
+	"title": {
+		"en": "Know when your progress could disappear",
+		"uk": "Дізнайтеся заздалегідь, що ваш поступ може зникнути"
+	},
+	"body": {
+		"en": "Safari can delete what a site keeps after a week without a visit. If you are not logged in there, the flashcards now say so and offer to log in.",
+		"uk": "Safari може видалити дані сайту, якщо ви не заходите на нього тиждень. Якщо ви не ввійшли в обліковий запис у цьому браузері, сторінка карток тепер попереджає про це й пропонує ввійти."
+	},
+	"href": "/review"
+}

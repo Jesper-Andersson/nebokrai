@@ -8,6 +8,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import { onMount } from 'svelte';
 	import { applySetting, useSettings } from '#lib/settings.ts';
+	import { UPDATES } from '#lib/updates-list.ts';
 	import { hasUnseen, latestId } from '#lib/updates.ts';
 	import Grammar from './Grammar.svelte';
 	import Headword from './Headword.svelte';
@@ -42,14 +43,14 @@
 	// Something on /updates is newer than what this browser last saw there: its
 	// link takes the accent colour until the page is opened. Never on a first
 	// visit, when there is nothing to catch up on (hasUnseen).
-	let unread = $derived(hasUnseen(settings.seen));
+	let unread = $derived(hasUnseen(settings.seen, UPDATES));
 
 	// A first visit: note the newest entry without showing anything, so that
 	// the next thing added is the first one this visitor is told about.
 	onMount(() => {
 		if (settings.seen) return;
-		applySetting('seen', latestId());
-		settings.seen = latestId();
+		applySetting('seen', latestId(UPDATES));
+		settings.seen = latestId(UPDATES);
 	});
 
 	// /words is the current page on /words/п too

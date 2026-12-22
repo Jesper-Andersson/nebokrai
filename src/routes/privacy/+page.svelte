@@ -28,7 +28,7 @@
 		<p>
 			Збережені слова та списки, у які ви їх розклали, зберігаються у вашому браузері. Якщо ви
 			входите через Google або GitHub, ми зберігаємо ваш ідентифікатор у цьому сервісі, ваше ім’я,
-			збережені слова, назви ваших списків, те, які слова ви експортували, ваші повторення на
+			збережені слова й те, які їхні значення ви вивчаєте, назви ваших списків, те, які слова ви експортували, ваші повторення на
 			картках, результат тесту на рівень, те, наскільки добре ви знаєте кожну літеру абетки, те,
 			які оповідання ви позначили прочитаними, які перші фрази й діалоги ви тренували й коли, та вашу
 			останню відповідь на кожне запитання у вправах на наголос, щоб усе це було на всіх ваших
@@ -208,9 +208,9 @@
 		<h2>Saved words and your account</h2>
 		<p>
 			Saved words, and the lists you sort them into, are kept in your browser. If you log in with
-			Google or GitHub, we store that service’s id for you, your name, your saved words, the names
-			you give your lists, which words you have exported, your flashcard reviews, your placement
-			test result, how well you know each letter of the alphabet, which stories you have marked as
+			Google or GitHub, we store that service’s id for you, your name, your saved words and
+			which of their meanings you are learning, the names you give your lists, which words you
+			have exported, your flashcard reviews, your placement test result, how well you know each letter of the alphabet, which stories you have marked as
 			read, which first phrases and dialogues you have practised and when, and your last answer to
 			each question of the stress practice, so that they follow you to every device. We do not ask
 			for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how

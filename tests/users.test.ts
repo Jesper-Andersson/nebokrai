@@ -11,7 +11,7 @@ import {
 	getReviewSettings,
 	hasList, learnerActivity, listExported, listLists, listReviewCards, listReviewDays, listSaved, markExported, mergeLists, mergeSaved,
 	parseExportedMarks, parseExportedWords, parseSavedWords, parseWords, putList, removeFromList, removeWord, removeWords,
-	saveProgress, saveReviewCards, saveReviewDays, saveReviewSettings, saveWord, validateSession
+	saveProgress, saveReviewCards, saveReviewDays, saveReviewSettings, saveWord, setMeaning, validateSession
 } from '../src/lib/server/users.ts';
 import { openMemoryUsers } from './local-db.ts';
 
@@ -87,6 +87,50 @@ test('saved words stop at the limit', async () => {
 	assert.equal((await listSaved(db, user)).length, MAX_SAVED);
 });
 
+test('a saved word keeps the meaning it was saved with', async () => {
+	const db = openMemoryUsers();
+	const user = await findOrCreateUser(db, 'github', '42', 'Олена');
+	const other = await findOrCreateUser(db, 'google', '7', 'Тарас');
+	const knife = 'noun|ніж|knife';
+	const lock = 'noun|замо́к|lock';
+	const castle = 'noun|за́мок|castle';
+	const meanings = async (who: string) => Object.fromEntries((await listSaved(db, who)).map((w) => [w.word, w.meaning]));
+
+	await setMeaning(db, user, 'ніж', knife); // not saved: nothing is kept
+	await saveWord(db, user, 'ніж', T0);
+	assert.deepEqual(await listSaved(db, user), [{ word: 'ніж', saved_at: T0 }]);
+	await setMeaning(db, user, 'ніж', knife);
+	await saveWord(db, user, 'замок', T0 + 1);
+	await setMeaning(db, user, 'замок', castle);
+	await setMeaning(db, user, 'замок', lock); // the later choice
+	assert.deepEqual(await meanings(user), { ніж: knife, замок: lock });
+	assert.deepEqual(await meanings(other), {});
+
+	// Joined with a browser's list, a word saved here before keeps what its card shows, with a meaning or without
+	await saveWord(db, user, 'мати', T0);
+	await mergeSaved(db, user, [
+		{ word: 'замок', saved_at: T0, meaning: castle }, { word: 'мати', saved_at: T0, meaning: 'noun|ма́ти|mother' },
+		{ word: 'пара', saved_at: T0, meaning: 'noun|па́ра|steam; vapor' }, { word: 'книга', saved_at: T0 }
+	]);
+	assert.deepEqual(await meanings(user), {
+		ніж: knife, замок: lock, мати: undefined, пара: 'noun|па́ра|steam; vapor', книга: undefined
+	});
+
+	// Removed, a word takes its meaning along
+	await removeWord(db, user, 'ніж');
+	await removeWords(db, user, ['замок', 'пара']);
+	assert.deepEqual(await db.all('SELECT * FROM saved_meanings'), []);
+});
+
+test('no meaning is kept of a word there was no room for', async () => {
+	const db = openMemoryUsers();
+	const user = await findOrCreateUser(db, 'github', '42', 'Олена');
+	await mergeSaved(db, user, Array.from({ length: MAX_SAVED + 5 }, (_, i) => ({
+		word: `слово${i}`, saved_at: T0, meaning: `noun|сло́во${i}|word`
+	})));
+	assert.equal((await db.all('SELECT 1 FROM saved_meanings')).length, MAX_SAVED);
+});
+
 test('deleting an account removes everything', async () => {
 	const db = openMemoryUsers();
 	const user = await findOrCreateUser(db, 'github', '42', 'Олена');
@@ -94,6 +138,7 @@ test('deleting an account removes everything', async () => {
 	const { token } = await createSession(db, user);
 	await saveWord(db, user, 'книга');
 	await saveWord(db, other, 'книга');
+	for (const who of [user, other]) await setMeaning(db, who, 'книга', 'noun|кни́га|book');
 	await markExported(db, user, { книга: T0 });
 	await markExported(db, other, { книга: T0 });
 	for (const who of [user, other]) {
@@ -108,7 +153,7 @@ test('deleting an account removes everything', async () => {
 	assert.equal(await validateSession(db, token), null);
 	const tables = [
 		'users', 'identities', 'saved_words', 'exported_words', 'review_cards', 'review_settings', 'lists', 'list_words',
-		'user_progress'
+		'user_progress', 'saved_meanings'
 	];
 	for (const table of tables) {
 		assert.equal((await db.all(`SELECT 1 FROM ${table}`)).length, 1, table); // only Тарас is left

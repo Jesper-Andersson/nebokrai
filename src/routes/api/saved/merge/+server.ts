@@ -4,6 +4,7 @@
 import { signedIn } from '#lib/server/account.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { parseLists } from '#lib/lists.ts';
+import { glossAt } from '#lib/meaning.ts';
 import { readJson } from '#lib/server/request.ts';
 import {
 	listExported, markExported, mergeLists, mergeSaved, parseExportedMarks, parseSavedWords
@@ -21,10 +22,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const { words: sentWords, exported: sentMarks, lists: sentLists } =
 		(body ?? {}) as { words?: unknown; exported?: unknown; lists?: unknown };
 	const sent = parseSavedWords(sentWords);
-	// Only dictionary words are kept, as in PUT /api/saved/<word>.
+	// Only dictionary words and their meanings are kept, as in PUT /api/saved/<word>.
 	const { db } = await getDatabases();
-	const known = new Set((await wordSummaries(db, sent.map((w) => w.word))).map((s) => s.word));
-	const words = await mergeSaved(who.users, who.user.id, sent.filter((w) => known.has(w.word)));
+	const meanings = new Map(sent.flatMap(({ word, meaning }) => (meaning ? [[word, meaning] as const] : [])));
+	const known = new Map((await wordSummaries(db, sent.map((w) => w.word), meanings)).map((s) => [s.word, s]));
+	const words = await mergeSaved(who.users, who.user.id, sent.flatMap(({ word, saved_at, meaning }) => {
+		const summary = known.get(word);
+		if (!summary) return [];
+		return [meaning && glossAt(meaning, summary, summary.glosses) >= 0 ? { word, saved_at, meaning } : { word, saved_at }];
+	}));
 	// After the words: a list holds, and a mark is kept for, only words in the account.
 	const lists = await mergeLists(who.users, who.user.id, parseLists(sentLists));
 	await markExported(who.users, who.user.id, parseExportedMarks(sentMarks));

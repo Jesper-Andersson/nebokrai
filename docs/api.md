@@ -1016,7 +1016,7 @@ them into named [lists](#lists).
 | Endpoint | Signed in? | |
 |---|---|---|
 | `GET /api/saved` | yes | The account's saved words, exported marks and lists: `{ "words": [...], "exported": {...}, "lists": [...] }`. |
-| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"] }` also puts it in those lists. |
+| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"], "meaning": "noun\|ніж\|knife" }` also puts it in those lists and says which of its [meanings](#saved-meanings) it stands for. |
 | `DELETE /api/saved/<word>` | yes | Remove one word, and take it out of every list. `{ "ok": true }`, also when it was not saved. |
 | `POST /api/saved/remove` | yes | Remove the words in `{ "words": ["книга"] }`, at most 5,000, and take them out of every list. `{ "ok": true }`; words that were not saved are skipped. |
 | `POST /api/saved/merge` | yes | Add a browser's saved words and lists to the account. |
@@ -1062,7 +1062,7 @@ Body: `{ "words": [{ "word": "книга", "saved_at": 1794400000000 }], "export
 
 Response `200`: `{ "words": [...], "exported": {...}, "lists": [...] }`, all of
 the account's saved words, marks and lists afterwards. A word already in the
-account keeps its date. Items that are malformed or not dictionary words are
+account keeps its date and its meaning. Items that are malformed or not dictionary words are
 skipped, and so are words beyond the limit of 5,000.
 
 A sent list joins the account by these rules, in the order sent:
@@ -1076,6 +1076,17 @@ A sent list joins the account by these rules, in the order sent:
 
 A word is put into a list only if it is one of the account's saved words after
 the merge.
+
+### Saved meanings
+
+A saved word may have a `meaning`: which of its spelling's meanings the learner
+saved, as `<part of speech>|<headword with its stress>|<meaning>`:
+`{ "word": "ніж", "saved_at": 1794400000000, "meaning": "noun|ніж|knife" }`.
+`meaningKey()` in `src/lib/meaning.ts` writes it; the meaning is cut at 80
+characters. Without one the word shows its most common entry. `PUT
+/api/saved/<word>` with a `meaning` sets it, also for a word that is saved
+already; one that is no meaning of the word in the dictionary is ignored
+without an error. It goes when the word is removed.
 
 ### Lists
 
@@ -1134,7 +1145,11 @@ Response `200`:
 
 In the order asked. A word with no entry is left out. `word` must be the exact
 spelling (`Київ`, not `київ`). A spelling with several entries is summarised
-by its most common one. `pos` is that entry's part of speech, as in a search
+by its most common one, and has `entries`: all of them, the commonest first, as
+`{ "headword": "ніж", "pos": "noun", "gloss": "knife" }`. An optional
+`"meanings": { "ніж": "noun|ніж|knife" }` in the body names the
+[meaning](#saved-meanings) wanted for a word; its entry is then the one
+summarised, and it leads `glosses`. `pos` is that entry's part of speech, as in a search
 result. `glosses` holds the first meanings, at most three.
 
 ### `POST /api/words/match`
@@ -1242,7 +1257,7 @@ Response `200`:
 ```
 
 The same words, in the same order and chosen by the same rules as
-`/api/words/summary`, with the entry's part of speech, grammar tags, IPA and
+`/api/words/summary` (`meanings` too), with the entry's part of speech, grammar tags, IPA and
 its spelling in Latin letters with the stress marked (`roman`; each `null` if
 the entry has none). `audio_url` is a recording on Wikimedia Commons, or
 `null`; the review page plays it and no export uses it. `example` is the
@@ -1782,7 +1797,7 @@ These are pages the browser visits, not JSON endpoints.
 | `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |
-| `413` | `{ "error": "too_large" }` | The body is over the limit: 128 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |
+| `413` | `{ "error": "too_large" }` | The body is over the limit: 256 KB for `/api/words/summary` and `/api/words/cards`, 512 KB for `/api/review/sync`, 16 KB for `/api/placement`, 2 MB for `/api/saved/merge`, 1 MB for `/api/saved/exported` and `/api/lists/<id>/words`. |
 | `404` | `{ "error": "not_found" }` | `PUT /api/saved/<word>` for a word with no entry. `POST /api/lists/<id>/words` for a list the account does not have. `GET /api/review/deck/<deck>` for a deck that does not exist. |
 | `409` | `{ "error": "full" }` | `PUT /api/saved/<word>` when 5,000 words are already saved. `PUT /api/lists/<id>` for a new list when the account already has 50. |
 | `409` | `{ "error": "name_taken" }` | `PUT /api/lists/<id>` when another of the account's lists has that name. |

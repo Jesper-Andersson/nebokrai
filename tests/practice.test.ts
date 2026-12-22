@@ -59,7 +59,7 @@ test('every point is named once, by a preposition, a number or a verb, and a cas
 		assert.equal(pointOf(point.id), point);
 		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj)-[a-z]+(-yty)?$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj|poss|comp)-[a-z]+(-yty)?$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc

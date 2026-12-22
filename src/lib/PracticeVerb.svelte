@@ -395,7 +395,8 @@
 		position: relative;
 		justify-content: center;
 		min-height: 3.25rem;
-		padding: 0.5rem 2rem;
+		/* Room for the longest answer on one line, пофарбованому (146px): with 2rem on the right too its last letter fell to a line of its own */
+		padding: 0.5rem 1.1rem 0.5rem 2rem;
 		overflow-wrap: anywhere;
 	}
 
@@ -486,7 +487,7 @@
 		}
 
 		.option {
-			padding-inline: 0.75rem;
+			padding-inline: 0.35rem;
 		}
 	}
 </style>

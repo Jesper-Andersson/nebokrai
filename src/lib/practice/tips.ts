@@ -327,6 +327,55 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Some commands end in {[-ь]} for {ти} and {[-ьте]} for {ви}. Start from the {ти} form: {станеш}, {стан[ь]}.'
 	},
+	'poss-my': {
+		examples: [
+			example('Це м[оя] книга.', 'This is my book.', 'мій'),
+			example('Де тв[ої] речі?', 'Where are your things?', 'твій')
+		],
+		rule: 'Go by the thing, not by the owner: {м[ій]} (masculine), {м[оя]} (feminine), {м[оє]} (neuter), {м[ої]} (more than one). {твій} (your) is the same.'
+	},
+	'poss-our': {
+		examples: [
+			example('Це на[ша] машина.', 'This is our car.', 'наш'),
+			example('Де ва[ші] діти?', 'Where are your children?', 'ваш')
+		],
+		rule: 'Go by the thing: {на[ш]} (masculine), {на[ша]} (feminine), {на[ше]} (neuter), {на[ші]} (more than one). {ваш} is your, said to people you call {ви}.'
+	},
+	'poss-his': {
+		examples: [
+			example('Це [його] мама.', 'This is his mum.', 'він'),
+			example('Це [її] тато.', 'This is her dad.', 'вона')
+		],
+		rule: 'Go by the owner, as in English: {[його]} is his and {[її]} is her, whatever the thing is. They never change.'
+	},
+	'poss-their': {
+		examples: [
+			example('Це їхн[я] школа.', 'This is their school.', 'їхній'),
+			example('Це їхн[є] яблуко.', 'This is their apple.', 'їхній')
+		],
+		rule: 'Their goes by the thing: {їхн[ій]} (masculine), {їхн[я]} (feminine), {їхн[є]} (neuter), {їхн[і]} (more than one).'
+	},
+	'comp-ish': {
+		examples: [
+			example('Ця сумка нов[іша].', 'This bag is newer.', 'новий'),
+			example('Цей чай тепл[іший].', 'This tea is warmer.', 'теплий')
+		],
+		rule: 'For most adjectives, take off {-ий}, then add {[-іший]} (masculine), {[-іша]} (feminine), {[-іше]} (neuter) or {[-іші]} (more than one).'
+	},
+	'comp-own': {
+		examples: [
+			example('Ця сумка більш[а].', 'This bag is bigger.', 'великий'),
+			example('Цей чай кращ[ий].', 'This tea is better.', 'добрий')
+		],
+		rule: 'Learn these whole, without -іш-: {великий → більш[ий]}, {добрий → кращ[ий]}. The ending goes by the noun: {[-ий]}, {[-а]}, {[-е]}, {[-і]}.'
+	},
+	'comp-most': {
+		examples: [
+			example('Це найбільш[а] сумка.', 'This is the biggest bag.', 'великий'),
+			example('Це найкращ[ий] чай.', 'This is the best tea.', 'добрий')
+		],
+		rule: 'Put {най-} before the word for more: {кращий → найкращий}. The ending goes by the noun: {[-ий]}, {[-а]}, {[-е]}, {[-і]}.'
+	},
 	'who-acc': {
 		examples: [
 			example('Я бачу мам[у].', 'I see Mum.', 'мама'),

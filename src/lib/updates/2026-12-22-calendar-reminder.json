@@ -1,0 +1,13 @@
+{
+	"time": "00:10",
+	"kind": "new",
+	"title": {
+		"en": "Put a reminder to practise in your calendar",
+		"uk": "Додайте до календаря нагадування про заняття"
+	},
+	"body": {
+		"en": "Under the flashcards’ goal and plan, choose a time and days, and add the reminder to your own calendar.",
+		"uk": "На сторінці карток, біля мети й плану, виберіть час і дні та додайте нагадування до свого календаря."
+	},
+	"href": "/review"
+}

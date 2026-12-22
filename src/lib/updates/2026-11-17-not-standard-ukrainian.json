@@ -1,0 +1,12 @@
+{
+	"time": "00:03",
+	"kind": "new",
+	"title": {
+		"en": "Search a Russian word, find the Ukrainian one",
+		"uk": "Шукаєте російське слово — знайдете українське"
+	},
+	"body": {
+		"en": "Search for a Russian word or surzhyk, such as криша or таможня, and you get the Ukrainian word to use instead, with the word you typed struck through.",
+		"uk": "Шукайте російське слово чи суржик, як-от «криша» або «таможня», і побачите українське слово, яке варто вжити, а набране слово закреслене."
+	}
+}

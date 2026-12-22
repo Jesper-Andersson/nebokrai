@@ -1,0 +1,13 @@
+{
+	"time": "00:14",
+	"kind": "changed",
+	"title": {
+		"en": "Your letters follow you to every device",
+		"uk": "Вивчені літери тепер на всіх ваших пристроях"
+	},
+	"body": {
+		"en": "Signed in, the letters you have learnt are kept in your account with your flashcards, and those already in this browser join them.",
+		"uk": "Після входу вивчені літери зберігаються у вашому обліковому записі разом із картками, і ті, що вже є в цьому браузері, додаються до них."
+	},
+	"href": "/alphabet"
+}

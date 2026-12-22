@@ -1,0 +1,12 @@
+{
+	"time": "00:04",
+	"kind": "new",
+	"title": {
+		"en": "Look up any word in an example sentence",
+		"uk": "Будь-яке слово з прикладу — під рукою"
+	},
+	"body": {
+		"en": "Any word in an example sentence now opens a small card with its meaning.",
+		"uk": "Будь-яке слово в реченні-прикладі тепер відкриває невелику картку зі значенням."
+	}
+}

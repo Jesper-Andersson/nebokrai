@@ -1,0 +1,13 @@
+{
+	"time": "00:01",
+	"kind": "new",
+	"title": {
+		"en": "Read any Ukrainian text you like",
+		"uk": "Читайте будь-який український текст"
+	},
+	"body": {
+		"en": "Paste a news story, a song or a message: press a word for its meaning, see how much you know, and save the words worth learning. The text itself stays in your browser.",
+		"uk": "Вставте новину, текст пісні чи повідомлення: дізнавайтеся значення слів, дивіться, скільки з них ви знаєте, і зберігайте потрібні. Сам текст лишається у вашому браузері."
+	},
+	"href": "/read/your-text"
+}

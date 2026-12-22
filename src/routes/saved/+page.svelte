@@ -763,7 +763,7 @@
 
 <style>
 	.page {
-		padding-top: 1.75rem;
+		padding-top: var(--page-top);
 	}
 
 	/* While rows are still to come, the browser must not hold the page still

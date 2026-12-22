@@ -158,11 +158,6 @@
 		color: var(--muted);
 	}
 
-	/* A link from the list beside the sheet stops below the sticky header */
-	article :global(h2) {
-		scroll-margin-top: 4.75rem;
-	}
-
 	/* The list beside the sheet: on its left, where the window has room for
 	   both margins (15rem here, 13rem for "On this page"); else under it */
 	.row {
@@ -252,12 +247,6 @@
 	}
 
 	@media (max-width: 600px) {
-		/* The header has two rows here (84px), and covered the top of a heading
-		   a link led to */
-		article :global(h2) {
-			scroll-margin-top: 6rem;
-		}
-
 		article {
 			margin-top: 1rem;
 			padding: 1.1rem 1.1rem 1.3rem;

@@ -105,6 +105,7 @@
 <style>
 	.page {
 		max-width: var(--frame-width);
+		padding-top: var(--page-top);
 	}
 
 	.lead {

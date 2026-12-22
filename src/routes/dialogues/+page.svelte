@@ -54,7 +54,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		max-width: var(--prose);
-		padding-block: 1.75rem 2rem;
+		padding-block: var(--page-top) 2rem;
 	}
 
 	p,

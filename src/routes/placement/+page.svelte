@@ -25,8 +25,9 @@
 	import { APOSTROPHE, LETTERS } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
-	import { STAGE_IDS, learnerInput, pathOf, workingStage } from '#lib/path.ts';
-	import { TEST_WORDS, grammarPlace, knowsNoneSoFar, placeLessons, sizeRange, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
+	import { sizeText } from '#lib/learn/path-text.ts';
+	import { STAGE_IDS, grammarHolds, learnerInput, pathOf, workingStage } from '#lib/path.ts';
+	import { grammarPlace, knowsNoneSoFar, placeLessons, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
 	import { POINTS, pointOf } from '#lib/practice/points.ts';
 	import type { Gap, Outcome } from '#lib/practice/round.ts';
@@ -217,7 +218,6 @@
 	})));
 	let working = $derived(workingStage(path));
 	let reachedCount = $derived(path.stages.filter((s) => s.reached).length);
-	let range = $derived(result ? sizeRange(result.size) : null);
 
 	/** The thin bar over the words and over the grammar. */
 	let progress = $derived(
@@ -290,17 +290,10 @@
 	{:else if stage === 'result' && result}
 		<h1 class="ui-sr-only">{m.pageTitle.placement}</h1>
 		<section class="ui-card result" role="status">
-			<!-- The size as words, not a band's two ends: "1–500" read as an
-			     exact count, and the last band's "3,001–5,000" told a fluent
-			     reader they know no more, where the test reads no further -->
-			<p class="muted">
-				{#if !range}{m.placement.knowFew}
-				{:else if range.from === 1}{m.placement.knowUnder(number(range.to))}
-				{:else if range.to === TEST_WORDS}{m.placement.knowOver(number(range.from - 1))}
-				{:else}{m.placement.knowRange(number(range.from - 1), number(range.to))}{/if}
-			</p>
+			<p class="muted">{sizeText(m, result.size)}</p>
 			<p class="stage">{m.path.stage[working.id]}</p>
 			<StageBar reached={reachedCount} stages={STAGE_IDS.length} label={m.path.stage[working.id]} />
+			{#if grammarHolds(working)}<p class="holds">{m.path.grammarHolds}</p>{/if}
 			<ul class="changes">
 				<li>{result.start > 1 ? m.placement.startsFrom(number(result.start - 1)) : m.placement.startsAtFirst}</li>
 				{#if result.placed.length}<li>{m.placement.lessonsKnown(result.placed.length)}</li>{/if}
@@ -427,6 +420,10 @@
 
 	.result p {
 		margin: 0;
+	}
+
+	.holds {
+		color: var(--ink-2);
 	}
 
 	.stage {

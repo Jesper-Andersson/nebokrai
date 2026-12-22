@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isNewcomer, parseChoice, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
+import { isNewcomer, nextSteps, parseChoice, readsLetters, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
 import { atStart, pathOf, type PathInput } from '../src/lib/path.ts';
 
-const NOTHING: Begun = { words: false, rules: false, placed: false, reviewDays: {}, letterDays: [] };
+const NOTHING: Begun = { words: false, rules: false, placed: false, phrases: false, reviewDays: {}, letterDays: [] };
 
 test('someone who has done nothing is a newcomer', () => {
 	assert.equal(isNewcomer(NOTHING), true);
@@ -19,6 +19,29 @@ test('a finished round of the letters ends being a newcomer (D4, 2026-12-17)', (
 test('opening /alphabet without finishing a round leaves a newcomer', () => {
 	// Letters answered go to the alphabet's own store, not to these: only a finished round adds a day
 	assert.equal(isNewcomer({ ...NOTHING, letterDays: [] }), true);
+});
+
+test('a finished round of the first phrases ends being a newcomer (2026-12-22)', () => {
+	assert.equal(isNewcomer({ ...NOTHING, phrases: true }), false);
+});
+
+test('one who has begun without a card is offered a next step, never nothing', () => {
+	const at = { started: true, cards: false, phrases: false, reads: false, words: true };
+	assert.deepEqual(nextSteps(at), ['letters'], 'a round of the letters, or a test that placed at the start');
+	assert.deepEqual(nextSteps({ ...at, phrases: true }), ['phrases', 'letters']);
+	assert.deepEqual(nextSteps({ ...at, reads: true }), ['words'], 'the test placed past the letters');
+	assert.deepEqual(nextSteps({ ...at, reads: true, words: false }), ['grammar'], 'every common word known');
+	assert.deepEqual(nextSteps({ ...at, cards: true }), [], 'the cards have lines of their own');
+	assert.deepEqual(nextSteps({ ...at, started: false }), [], 'a newcomer gets the ways in');
+});
+
+test('the letters are read when all are known, when said so, or when the test starts past 500 words', () => {
+	const none = { known: 0, total: 33, skipped: false };
+	assert.equal(readsLetters(none, 1), false);
+	assert.equal(readsLetters(none, 500), false);
+	assert.equal(readsLetters(none, 501), true);
+	assert.equal(readsLetters({ ...none, skipped: true }, 1), true);
+	assert.equal(readsLetters({ ...none, known: 33 }, 1), true);
 });
 
 test('a card, a rule, a placement test or a day of reviews each end being a newcomer', () => {

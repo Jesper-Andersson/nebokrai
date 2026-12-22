@@ -101,7 +101,8 @@ export class SavedWords {
 	defaultLists = $state.raw<string[] | null>(null);
 	/** False until the browser's list has been read. */
 	ready = $state(false);
-	readonly signedIn: boolean;
+	/** On /review/offline it is known only once the browser's copy has been read (load). */
+	signedIn = $state(false);
 
 	#words = $derived(new Set(this.items.map((i) => i.word)));
 	#exported = $state.raw(new Map<string, number>());
@@ -128,8 +129,12 @@ export class SavedWords {
 	 */
 	#pending = new Map<string, { item: SavedWord | null }>();
 
-	constructor(userId: string | null) {
+	/** On /review/offline, and where the server could not look up who is signed in: the account is not asked, and the list is the copy of whoever it was last for (review.svelte.ts). */
+	readonly #unsure: boolean;
+
+	constructor(userId: string | null, unsure = false) {
 		this.#userId = userId;
+		this.#unsure = unsure;
 		this.signedIn = userId !== null;
 	}
 
@@ -243,6 +248,10 @@ export class SavedWords {
 		} catch {
 			// storage blocked
 		}
+		if (this.#unsure) {
+			this.#userId = owner;
+			this.signedIn = owner !== null;
+		}
 		// The marks go with the list: after signing out, or signing in to another
 		// account, they are someone else's.
 		const localMarks = owner && owner !== this.#userId ? new Map<string, number>() : readExported();
@@ -279,6 +288,7 @@ export class SavedWords {
 			this.lists = localLists;
 		}
 		this.ready = mine;
+		if (this.#unsure) return;
 		try {
 			// First load after signing in: words saved here while signed out join
 			// the account, with their lists and exported marks. (A copy of some
@@ -564,8 +574,8 @@ export class SavedWords {
 
 const KEY = Symbol('saved');
 
-export function provideSaved(userId: string | null): SavedWords {
-	return setContext(KEY, new SavedWords(userId));
+export function provideSaved(userId: string | null, unsure = false): SavedWords {
+	return setContext(KEY, new SavedWords(userId, unsure));
 }
 
 export function useSaved(): SavedWords {

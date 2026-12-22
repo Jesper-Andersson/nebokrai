@@ -43,6 +43,39 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-22-flashcards-offline',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Practise your flashcards without a connection', uk: 'Повторюйте картки без інтернету' },
+		body: {
+			en: 'Open the flashcards once online, and about a week of cards stays with you on the train or abroad. Your answers go to your account when you are next online.',
+			uk: 'Відкрийте картки один раз онлайн, і запас приблизно на тиждень буде з вами в потязі чи за кордоном. Відповіді потраплять до облікового запису, коли з’явиться інтернет.'
+		},
+		href: '/review'
+	},
+	{
+		id: '2026-12-22-calendar-reminder',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Put a reminder to practise in your calendar', uk: 'Додайте до календаря нагадування про заняття' },
+		body: {
+			en: 'Under the flashcards’ goal and plan, choose a time and days, and add the reminder to your own calendar.',
+			uk: 'На сторінці карток, біля мети й плану, виберіть час і дні та додайте нагадування до свого календаря.'
+		},
+		href: '/review'
+	},
+	{
+		id: '2026-12-22-progress-warning',
+		date: '2026-12-22',
+		kind: 'changed',
+		title: { en: 'Know when your progress could disappear', uk: 'Дізнайтеся заздалегідь, що ваш поступ може зникнути' },
+		body: {
+			en: 'Safari can delete what a site keeps after a week without a visit. If you are not logged in there, the flashcards now say so and offer to log in.',
+			uk: 'Safari може видалити дані сайту, якщо ви не заходите на нього тиждень. Якщо ви не ввійшли в обліковий запис у цьому браузері, сторінка карток тепер попереджає про це й пропонує ввійти.'
+		},
+		href: '/review'
+	},
+	{
 		id: '2026-12-22-corrections-forget',
 		date: '2026-12-22',
 		kind: 'changed',

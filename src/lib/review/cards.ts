@@ -118,6 +118,9 @@ export interface Plan {
 	held: number;
 }
 
+/** Whether a spelling is never begun as a new word, for its other spelling is in the decks too (browse.ts CommonKin). */
+export const minorWord = (related: Related | undefined, word: string): boolean => related?.minor.has(word) ?? false;
+
 /**
  * Today's reviews. `words` are the words whose cards are reviewed: every deck
  * not paused (reviewWords in decks.ts). `newFrom` are the words new cards
@@ -167,7 +170,7 @@ export function plan(
 	};
 	for (const word of unseen) {
 		if (fresh.length >= room) break;
-		if (related?.minor.has(word) || related?.kin.get(word)?.some(settling)) continue;
+		if (minorWord(related, word) || related?.kin.get(word)?.some(settling)) continue;
 		fresh.push(word);
 	}
 	const hold = holdNew && due.length > NEW_HOLD;

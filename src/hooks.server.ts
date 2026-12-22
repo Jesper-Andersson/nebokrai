@@ -141,6 +141,7 @@ const answer: Handle = async ({ event, resolve }) => {
 			// The user database cannot be reached. The dictionary does not need
 			// it: answer as to a signed-out visitor and keep their cookie, so
 			// they are signed in again once the database is back.
+			event.locals.unsure = true;
 			console.error('Session lookup failed:', err);
 		} finally {
 			// The lookup answered in time: no timer is left behind for every signed-in request.

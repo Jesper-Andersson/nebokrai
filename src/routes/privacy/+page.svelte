@@ -156,6 +156,11 @@
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
 			the last day, week and month: totals only, naming no account.
 		</p>
+		<p>
+			So that flashcards work without a connection, your browser also keeps the cards you will need
+			in the coming days. If you are logged out before your answers have reached your account, those
+			answers stay in this browser, shown to no one, until you log in to the same account again.
+		</p>
 
 		<h2>Reports</h2>
 		<p>

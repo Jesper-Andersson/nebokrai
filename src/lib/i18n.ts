@@ -272,6 +272,12 @@ const en = {
 		signInWith: (provider: string) => `Log in with ${provider}`,
 		signInHint: 'Log in to have your saved words on every device.',
 		keptReviews: 'Your reviews are kept in this browser. Log in to have them on every device.',
+		/** For someone signed out in Safari, which deletes what a site has stored (review/forget.ts) */
+		forget: {
+			title: 'Your progress could disappear',
+			text: 'After a week without a visit, this browser can delete your flashcards, saved words and letters. Log in to keep them.',
+			notNow: 'Not now'
+		},
 		signedIn: 'Signed in',
 		signedInAs: (name: string) => `Signed in as ${name}`,
 		signOut: 'Log out',
@@ -798,6 +804,7 @@ const en = {
 				{ heading: 'Typing the answer', body: ['A word you know well is asked the other way round: you see the meaning and type the word, in Ukrainian or Latin letters. You can switch this off under the decks.'] },
 				{ heading: 'Listening', body: ['A new word plays as it appears. A word you have known for weeks is sometimes asked by sound alone: listen, recall the meaning, then show the answer. “Can’t listen now” brings the written words back until you stop the round; the loudspeaker over the card turns sound off for good. Words without a recording are asked as before.'] },
 				{ heading: 'Decks', body: ['A tick on a deck says where new words come from. Words you have started keep coming back, ticked or not; pause a deck from its menu to stop them.'] },
+				{ heading: 'Without a connection', body: ['Once you have opened the flashcards online, they also open offline, with the cards for about a week ahead. Recordings need a connection. If you are signed in, your answers go to your account when you are next online.'] },
 				{ heading: 'Where your reviews are kept', body: ['In this browser, and in your account when you are signed in.'] }
 			],
 			more: 'How FSRS works in detail:',
@@ -827,6 +834,25 @@ const en = {
 			noneThisMonth: 'No days practised yet this month',
 			set: 'Set a weekly goal',
 			settings: 'Goal settings'
+		},
+		/** A reminder put in the visitor's own calendar (review/ReminderForm.svelte) */
+		reminder: {
+			heading: 'Reminder in your calendar',
+			time: 'Time of the reminder',
+			file: 'Add to calendar',
+			google: 'Google Calendar',
+			hint: 'Repeats every week, with your plan as its note. Delete the event in your calendar to stop it.',
+			/** The event's name */
+			event: 'Ukrainian flashcards'
+		},
+		/** Over the flashcards on /review/offline */
+		offline: {
+			works: 'You are offline, but your flashcards still work.',
+			later: 'Your answers go to your account when you are next online.',
+			here: 'Your answers are kept in this browser.',
+			back: 'You are online again.',
+			send: 'Send your answers to your account',
+			open: 'Open the flashcards online'
 		},
 		practise: 'Practise these words',
 		practiseCommon: 'Practise these words with flashcards',
@@ -873,7 +899,7 @@ const en = {
 		},
 		habit: {
 			heading: 'Habit',
-			toggle: 'Goal, plan and answers',
+			toggle: 'Goal, plan, reminder and answers',
 			days: (n: number) => (n === 1 ? '1 day a week' : `${n} days a week`),
 			noGoal: 'No weekly goal',
 			typingOn: 'typing on',
@@ -2165,6 +2191,11 @@ const uk: Messages = {
 		signInWith: (provider: string) => `Увійти через ${provider}`,
 		signInHint: 'Увійдіть, щоб збережені слова були на всіх ваших пристроях.',
 		keptReviews: 'Ваші повторення зберігаються в цьому браузері. Увійдіть, щоб мати їх на кожному пристрої.',
+		forget: {
+			title: 'Ваш поступ може зникнути',
+			text: 'Якщо не заходити на сайт тиждень, цей браузер може видалити ваші картки, збережені слова й вивчені літери. Увійдіть, щоб їх не втратити.',
+			notNow: 'Не зараз'
+		},
 		signedIn: 'Ви увійшли',
 		signedInAs: (name: string) => `Ви увійшли як ${name}`,
 		signOut: 'Вийти',
@@ -2617,6 +2648,7 @@ const uk: Messages = {
 				{ heading: 'Введення відповіді', body: ['Добре знане слово перевіряється навпаки: ви бачите значення і вводите слово, кирилицею або латиницею. Це можна вимкнути під колодами.'] },
 				{ heading: 'На слух', body: ['Нове слово звучить, щойно з’являється. Слово, яке ви знаєте вже кілька тижнів, іноді перевіряється лише на слух: послухайте, згадайте значення і покажіть відповідь. Кнопка «Зараз без звуку» повертає написані слова, доки ви не зупините раунд, а гучномовець над карткою вимикає звук зовсім. Слова без запису перевіряються, як і раніше.'] },
 				{ heading: 'Колоди', body: ['Позначка біля колоди каже, звідки беруться нові слова. Розпочаті слова повертаються й далі, позначено колоду чи ні; щоб їх зупинити, призупиніть колоду в її меню.'] },
+				{ heading: 'Без інтернету', body: ['Якщо ви вже відкривали картки онлайн, вони відкриються й без інтернету, із запасом приблизно на тиждень. Для записів вимови потрібен інтернет. Якщо ви ввійшли, відповіді потраплять до вашого облікового запису, коли з’явиться з’єднання.'] },
 				{ heading: 'Де зберігаються ваші повторення', body: ['У цьому браузері, а якщо ви ввійшли, то й у вашому обліковому записі.'] }
 			],
 			more: 'Докладніше про FSRS:',
@@ -2645,6 +2677,22 @@ const uk: Messages = {
 			noneThisMonth: 'Цього місяця занять ще не було',
 			set: 'Поставити мету на тиждень',
 			settings: 'Налаштування мети'
+		},
+		reminder: {
+			heading: 'Нагадування в календарі',
+			time: 'Час нагадування',
+			file: 'Додати до календаря',
+			google: 'Google Календар',
+			hint: 'Повторюється щотижня, а ваш план буде в примітці. Щоб вимкнути, видаліть подію в календарі.',
+			event: 'Картки з української'
+		},
+		offline: {
+			works: 'Інтернету немає, але картки працюють.',
+			later: 'Відповіді потраплять до вашого облікового запису, коли з’явиться з’єднання.',
+			here: 'Відповіді зберігаються в цьому браузері.',
+			back: 'З’єднання відновлено.',
+			send: 'Зберегти відповіді в обліковому записі',
+			open: 'Відкрити картки онлайн'
 		},
 		practise: 'Тренувати ці слова',
 		practiseCommon: 'Тренувати ці слова на картках',
@@ -2681,7 +2729,7 @@ const uk: Messages = {
 		},
 		habit: {
 			heading: 'Звичка',
-			toggle: 'Мета, план і відповіді',
+			toggle: 'Мета, план, нагадування й відповіді',
 			days: (n) => `${n} дн. на тиждень`,
 			noGoal: 'Без мети на тиждень',
 			typingOn: 'введення слів увімкнено',

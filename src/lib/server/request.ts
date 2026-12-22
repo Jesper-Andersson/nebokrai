@@ -108,7 +108,8 @@ export function returnPath(referer: string | null, origin: string): string | nul
 		const url = new URL(referer);
 		if (url.origin !== origin) return null;
 		if (/^\/(login|auth|logout|api)(\/|$)/.test(url.pathname)) return null;
-		const path = url.pathname + url.search;
+		// The flashcards kept for use without a connection send back to the real ones
+		const path = (url.pathname === OFFLINE_REVIEW ? '/review' : url.pathname) + url.search;
 		return isLocalPath(path) ? path : null;
 	} catch {
 		return null;

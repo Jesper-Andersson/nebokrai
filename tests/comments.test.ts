@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { MAX_COMMENT, MAX_COMMENT_NAME, MAX_LISTED, cleanComment } from '../src/lib/comments.ts';
+import { MAX_COMMENT, MAX_COMMENT_NAME, MAX_LISTED, agreedToRules, cleanComment } from '../src/lib/comments.ts';
 import { addComment, listComments, reportComment, setCommentHidden } from '../src/lib/server/users.ts';
 import { openMemoryUsers } from './local-db.ts';
 
@@ -25,6 +25,11 @@ test('a comment is cleaned before it is stored', () => {
 	assert.equal(cleanComment('я'.repeat(MAX_COMMENT + 1), null), 'too_large');
 	assert.equal(cleanComment('ok', 'я'.repeat(MAX_COMMENT_NAME + 1)), 'too_large');
 	assert.deepEqual(cleanComment('я'.repeat(MAX_COMMENT), null), { body: 'я'.repeat(MAX_COMMENT), name: null });
+});
+
+test('only a ticked box counts as agreeing to the rules', () => {
+	assert.equal(agreedToRules(true), true);
+	for (const other of [undefined, null, false, 'true', 1]) assert.equal(agreedToRules(other), false);
 });
 
 test('comments are listed by page, newest first', async () => {

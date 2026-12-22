@@ -10,12 +10,20 @@
        A trick that helped me…
        [ Ask a question or share a tip…   ]
        [Name (optional)]  Shown at once…
+       Be kind and stay on…  [x] I agree
        [Turnstile]  [Post comment]
 
      Anyone may post, with or without a name; a comment is shown at once and
      anyone may report it (/api/comments, docs/api.md). The site's keeper also
      sees the hidden ones, with Hide and Show again. A Melt Collapsible, closed
-     on every visit. -->
+     on every visit.
+
+     The rules stand in the form, not behind a link, and nothing is posted
+     without the tick (the server checks it too): Google Play asks both of an
+     app that shows readers' comments, and the Android app is this site. In an
+     experiment on r/science (Matias 2019, 2,190 discussions) rules in plain
+     view had newcomers keep to them more often, and more of them took part.
+     A comment is hidden from the reader who reported it, for the same policy. -->
 <script lang="ts">
 	import { Collapsible } from 'melt/builders';
 	import { page } from '$app/state';
@@ -59,16 +67,22 @@
 	let sending = $state(false);
 	let problem = $state<string | null>(null);
 
-	// The name and the comments this browser reported are kept, so the name
-	// need not be typed again and a comment is not reported twice from here.
+	// The name, the agreement to the rules and the comments this browser
+	// reported are kept, so the name need not be typed again, the box stays
+	// ticked and a comment is not reported twice from here.
 	// A browser that refuses storage just asks again.
 	const NAME_KEY = 'comment-name';
 	const REPORTED_KEY = 'comments-reported';
+	const AGREED_KEY = 'comment-rules-agreed';
 	let reported = $state<number[]>([]);
+	/** Reported comments this reader asked to see again; until the page is left */
+	let shownAgain = $state<number[]>([]);
+	let agreed = $state(false);
 
 	$effect(() => {
 		try {
 			name = (localStorage.getItem(NAME_KEY) ?? '').slice(0, MAX_COMMENT_NAME);
+			agreed = localStorage.getItem(AGREED_KEY) === '1';
 			const kept = JSON.parse(localStorage.getItem(REPORTED_KEY) ?? '[]');
 			if (Array.isArray(kept)) reported = kept.filter((id) => Number.isInteger(id));
 		} catch {
@@ -91,6 +105,10 @@
 			problem = m.comments.empty;
 			return;
 		}
+		if (!agreed) {
+			problem = m.comments.mustAgree;
+			return;
+		}
 		if (sitekey && !token) {
 			problem = m.report.check;
 			return;
@@ -103,7 +121,7 @@
 			const response = await fetch('/api/comments', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ page: pageId, body, name, turnstile: token })
+				body: JSON.stringify({ page: pageId, body, name, agreed, turnstile: token })
 			});
 			status = response.status;
 			if (status === 200) added = ((await response.json()) as { comment: Comment | null }).comment;
@@ -118,6 +136,7 @@
 			body = '';
 			try {
 				localStorage.setItem(NAME_KEY, name.trim());
+				localStorage.setItem(AGREED_KEY, '1');
 			} catch {
 				// Storage is off: the next comment asks again
 			}
@@ -212,7 +231,16 @@
 									{/if}
 								</span>
 							</p>
-							<p class="text">{comment.body}</p>
+							{#if !keeper && reported.includes(comment.id) && !shownAgain.includes(comment.id)}
+								<p class="text put-away">
+									{m.comments.hiddenForYou}
+									<button type="button" class="quiet" onclick={() => (shownAgain = [...shownAgain, comment.id])}>
+										{m.comments.showReported}
+									</button>
+								</p>
+							{:else}
+								<p class="text">{comment.body}</p>
+							{/if}
 						</li>
 					{/each}
 				</ul>
@@ -243,6 +271,16 @@
 					/>
 					<span class="note">{m.comments.note(max)}</span>
 				</div>
+				<p class="rules" id="comment-rules">{m.comments.rules}</p>
+				<label class="agree">
+					<input
+						type="checkbox"
+						bind:checked={agreed}
+						aria-describedby="comment-rules"
+						aria-invalid={problem === m.comments.mustAgree ? 'true' : undefined}
+					/>
+					{m.comments.agree}
+				</label>
 				<div class="row">
 					{#if sitekey}<Turnstile bind:this={check} bind:token {sitekey} />{/if}
 					<button type="submit" class="ui-btn ui-btn-primary" disabled={sending}>
@@ -411,6 +449,28 @@
 	.note {
 		color: var(--muted);
 		font-size: var(--text-xs);
+	}
+
+	.rules {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+	}
+
+	.agree {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		justify-self: start;
+		min-height: 1.5rem;
+		font-size: var(--text-sm);
+		cursor: pointer;
+	}
+
+	.put-away {
+		color: var(--muted);
+		font-size: var(--text-sm);
 	}
 
 	.problem {

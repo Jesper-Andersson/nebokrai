@@ -1,0 +1,475 @@
+<!-- One everyday dialogue (/dialogues/cafe, dialogues.ts). The whole
+     conversation first, with its English in the open, each line to be heard
+     and each word to be tapped; then the learner's own part, said from memory.
+
+       Everyday dialogues · 1 of 5
+       At the café
+       BARISTA  (play)  До́брий день! Що бажа́єте?
+                        Hello! What would you like?
+       YOU      (play)  …                              (tinted)
+       [Play the dialogue]  [Practise your part]
+
+     The practice (DialogueRound.svelte) stands in place of the dialogue. As
+     with the first phrases, a practised one comes back on later days
+     (returns.ts), and on such a day its practice is offered above the text.
+
+     No line has a recording. Where the browser is known to have voices and
+     none is Ukrainian, the play buttons are left out and the page says why:
+     another language's voice reads Ukrainian as noise, or stays silent. -->
+<script lang="ts">
+	import { onMount, tick } from 'svelte';
+	import DialogueRound from '#lib/DialogueRound.svelte';
+	import Icon from '#lib/Icon.svelte';
+	import PageMeta from '#lib/PageMeta.svelte';
+	import Sentence from '#lib/Sentence.svelte';
+	import {
+		DIALOGUES, DIALOGUES_KEY, DIALOGUE_IDS, dialoguePath, dialogueReturns, newDialogueRound, nextDialogue, said,
+		type DialogueId, type DialogueProgress, type DialogueRound as Round
+	} from '#lib/dialogues.ts';
+	import { messagesFor } from '#lib/i18n.ts';
+	import { latin } from '#lib/phrases.ts';
+	import { useRadio } from '#lib/radio.svelte.ts';
+	import { dayNumber } from '#lib/review/fsrs.ts';
+	import { plain } from '#lib/search/normalize.ts';
+	import { useSettings } from '#lib/settings.ts';
+	import { lacksUkrainian, speak } from '#lib/speak.ts';
+
+	let { id }: { id: DialogueId } = $props();
+
+	const settings = useSettings();
+	const radio = useRadio();
+	let m = $derived(messagesFor(settings.lang));
+
+	let lines = $derived(DIALOGUES[id]);
+	const who = (mine: boolean) => (mine ? m.dialogues.you : m.dialogues.other[id]);
+
+	let progress = $state.raw<DialogueProgress>({});
+	// Set in the browser: until then nothing is due
+	let today = $state(0);
+	let isDue = $derived(today > 0 && dialogueReturns.due(progress, today).includes(id));
+	let left = $derived(dialogueReturns.daysLeft(progress, id, today));
+	let following = $derived(nextDialogue(id));
+
+	/** The browser has voices, and none of them reads Ukrainian. */
+	let mute = $state(false);
+
+	onMount(() => {
+		today = dayNumber(Date.now());
+		try {
+			progress = dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY));
+		} catch {
+			// Storage blocked: nothing comes back
+		}
+		// Chrome's list of voices is empty at first and is filled in a moment later
+		const look = () => (mute = lacksUkrainian());
+		look();
+		const voices = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
+		voices?.addEventListener?.('voiceschanged', look);
+		return () => {
+			voices?.removeEventListener?.('voiceschanged', look);
+			hush();
+		};
+	});
+
+	// --- Hearing it ---
+
+	/** The line sounding now, by its place. */
+	let sounding = $state<number | null>(null);
+	/** The whole dialogue is being played. */
+	let running = $state(false);
+	let stopSound = () => {};
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	/** Between two speakers, as long as a person takes to answer. */
+	const BETWEEN_MS = 700;
+	/** Some browsers never say that a voice has ended: the longest line takes about six seconds. */
+	const LONGEST_MS = 12_000;
+
+	function hush() {
+		clearTimeout(timer);
+		running = false;
+		stopSound();
+		stopSound = () => {};
+	}
+
+	function sound(i: number, then: () => void = () => {}) {
+		const unduck = radio.duck();
+		sounding = i;
+		let guard: ReturnType<typeof setTimeout> | undefined;
+		const stop = speak(plain(lines[i].text), () => {
+			unduck();
+			clearTimeout(guard);
+			if (sounding === i) sounding = null;
+			then();
+		});
+		if (sounding === i) guard = setTimeout(stop, LONGEST_MS);
+		stopSound = stop;
+	}
+
+	function hear(i: number) {
+		hush();
+		sound(i);
+	}
+
+	function playAll() {
+		hush();
+		running = true;
+		const from = (i: number) =>
+			sound(i, () => {
+				if (!running) return;
+				if (i + 1 === lines.length) running = false;
+				else timer = setTimeout(() => from(i + 1), BETWEEN_MS);
+			});
+		from(0);
+	}
+
+	// --- The round ---
+
+	let round = $state.raw<Round | null>(null);
+	let over = $derived(round !== null && round.queue.length === 0);
+	/** Back from a round, the button that began it takes the focus again. */
+	let returned = false;
+
+	async function practise() {
+		hush();
+		round = newDialogueRound(id);
+		// The button stands under the dialogue: on a phone the page stayed scrolled down
+		await tick();
+		scrollTo({ top: 0, behavior: 'instant' });
+	}
+
+	function answer(knew: boolean) {
+		if (!round) return;
+		hush();
+		round = said(round, knew);
+		if (round.queue.length) return;
+		// The page may have been open since yesterday, or another tab have practised
+		today = dayNumber(Date.now());
+		try {
+			progress = dialogueReturns.practised(dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY)), id, today);
+			localStorage.setItem(DIALOGUES_KEY, JSON.stringify(progress));
+		} catch {
+			// Kept for this visit only
+			progress = dialogueReturns.practised(progress, id, today);
+		}
+	}
+
+	function backToText() {
+		hush();
+		returned = true;
+		round = null;
+	}
+
+	const takeBack = (button: HTMLElement) => {
+		if (returned) button.focus();
+		returned = false;
+	};
+</script>
+
+<PageMeta title="{m.dialogues.name[id]} · {m.pageTitle.dialogues} · {m.meta.site}" description="{m.dialogues.scene[id]} {m.dialogues.lead}" />
+
+{#snippet listen(i: number, label: string)}
+	{#if !mute}
+		<button
+			type="button"
+			class={['ui-icon-btn', { sounding: sounding === i }]}
+			aria-label={m.word.playVoice}
+			aria-describedby={label}
+			onclick={() => hear(i)}
+		>
+			<Icon name="speaker" size={18} />
+		</button>
+	{/if}
+{/snippet}
+
+{#snippet line(i: number, label: string)}
+	<div class={['line', { mine: lines[i].mine, mute }]}>
+		{@render listen(i, label)}
+		<div class="said">
+			<span class="who">{who(lines[i].mine)}</span>
+			<p class="uk" id={label}><Sentence text={lines[i].text} /></p>
+			{#if settings.roman === 'on'}<p class="small">{latin(lines[i].text)}</p>{/if}
+			<p class="en" lang="en">{lines[i].meaning}</p>
+		</div>
+	</div>
+{/snippet}
+
+<div class="ui-page page">
+	<header>
+		<p class="place">{m.dialogues.place(DIALOGUE_IDS.indexOf(id) + 1, DIALOGUE_IDS.length)}</p>
+		<h1 class="ui-title">{m.dialogues.name[id]}</h1>
+		<p class="lead">{m.dialogues.scene[id]}</p>
+	</header>
+
+	{#if !round}
+		{#if isDue}
+			<section class="ui-card again">
+				<p>{m.dialogues.again}</p>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>{m.dialogues.practise}</button>
+			</section>
+		{/if}
+		<ol class="talk">
+			{#each lines as { text }, i (text)}
+				<li>{@render line(i, `line-${i}`)}</li>
+			{/each}
+		</ol>
+
+		<div class="buttons">
+			{#if !mute}
+				<button type="button" class="ui-btn" onclick={() => (running ? hush() : playAll())}>
+					<Icon name={running ? 'stop' : 'play'} size={16} />
+					{running ? m.dialogues.stopAll : m.dialogues.playAll}
+				</button>
+			{/if}
+			<button type="button" class={['ui-btn', { 'ui-btn-primary': !isDue }]} onclick={practise} {@attach takeBack}>
+				{m.dialogues.practise}
+			</button>
+		</div>
+		<p class="note">{mute ? m.dialogues.noVoice : m.dialogues.voice}</p>
+
+		<aside class="ui-card tip"><p>{m.dialogues.tip[id]}</p></aside>
+		<p class="note">{m.dialogues.unchecked} <a href="/report">{m.dialogues.report}</a></p>
+
+		<nav aria-labelledby="dialogue-all">
+			<h2 class="ui-label" id="dialogue-all">{m.dialogues.all}</h2>
+			<ol>
+				{#each DIALOGUE_IDS as other (other)}
+					<li>
+						<a href={dialoguePath(other)} aria-current={other === id ? 'page' : undefined}>
+							{m.dialogues.name[other]}
+							{#if progress[other]}
+								<Icon name="check" size={16} /><span class="ui-sr-only">, {m.dialogues.practised}</span>
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ol>
+		</nav>
+	{:else if !over}
+		<DialogueRound {lines} {round} {line} onanswer={answer} onstop={backToText} />
+	{:else}
+		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
+		<section class="ui-card end">
+			<h2 tabindex="-1" aria-describedby="dialogue-score dialogue-return" {@attach (heading) => heading.focus()}>{m.dialogues.done}</h2>
+			<p id="dialogue-score">{m.dialogues.score(round.total - round.missed.length, round.total)}</p>
+			{#if round.missed.length}
+				<h3 class="ui-label">{m.dialogues.missed}</h3>
+				<div class="talk missed">
+					{#each round.missed as i (i)}{@render line(i, `missed-${i}`)}{/each}
+				</div>
+			{/if}
+			<p id="dialogue-return">{left === null ? m.dialogues.finished : m.dialogues.returns(left)}</p>
+			<div class="buttons">
+				<button type="button" class="ui-btn" onclick={backToText}>{m.dialogues.back}</button>
+				<button type="button" class="ui-btn" onclick={practise}>{m.alphabet.again}</button>
+				{#if following}
+					<a class="ui-btn ui-btn-primary" href={dialoguePath(following)}>
+						{m.dialogues.next(m.dialogues.name[following])} <Icon name="arrow-right" size={16} />
+					</a>
+				{:else}
+					<a class="ui-btn ui-btn-primary" href="/dialogues">{m.dialogues.all} <Icon name="arrow-right" size={16} /></a>
+				{/if}
+			</div>
+		</section>
+	{/if}
+</div>
+
+<style>
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		max-width: var(--prose);
+		padding-block: 1.75rem 2rem;
+	}
+
+	p,
+	h2,
+	h3,
+	ol {
+		margin: 0;
+	}
+
+	ol {
+		padding: 0;
+		list-style: none;
+	}
+
+	.place,
+	.note {
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.note a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.lead {
+		margin-top: 0.3rem;
+		color: var(--on-page);
+	}
+
+	.talk {
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	/* Each line a card, the learner's own tinted and set in from the left: who
+	   speaks is told by the name first, and by these at a glance */
+	.line {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		gap: 0 0.6rem;
+		margin-inline-end: 2rem;
+		padding: 0.65rem 0.9rem 0.75rem 0.6rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		text-align: start;
+	}
+
+	.line.mine {
+		margin-inline: 2rem 0;
+		border-color: transparent;
+		background: var(--accent-soft);
+	}
+
+	.line.mute {
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline-start: 0.9rem;
+	}
+
+	.said {
+		display: grid;
+		gap: 0.1rem;
+		min-width: 0;
+	}
+
+	.who {
+		color: var(--ink);
+		font-size: var(--text-sm);
+		font-weight: 700;
+	}
+
+	.uk {
+		color: var(--ink);
+		font-size: 1.15rem;
+		line-height: 1.5;
+	}
+
+	.small,
+	.en {
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+	}
+
+	.sounding {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+
+	.tip {
+		padding: 0.9rem 1rem;
+	}
+
+	/* A day to practise again: the words, and the button beside or under them */
+	.again {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		padding: 1rem;
+	}
+
+	.again p {
+		flex: 1 1 14rem;
+	}
+
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.buttons .ui-btn,
+	.again .ui-btn {
+		min-height: 2.75rem;
+	}
+
+	a.ui-btn {
+		text-decoration: none;
+	}
+
+	nav {
+		display: grid;
+		gap: 0.4rem;
+		margin-top: 1rem;
+	}
+
+	nav ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+	}
+
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-height: 2.25rem;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	nav a[aria-current] {
+		color: var(--ink);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.end {
+		display: grid;
+		justify-items: center;
+		gap: 1rem;
+		padding: 1.25rem;
+		text-align: center;
+	}
+
+	.end h2 {
+		font-family: var(--font-heading);
+		font-size: var(--text-lg);
+	}
+
+	/* Focused by the page, not by the reader's Tab: no ring around a title */
+	.end h2:focus {
+		outline: none;
+	}
+
+	.end .ui-label,
+	.missed {
+		width: 100%;
+	}
+
+	.missed .line {
+		margin-inline: 0;
+	}
+
+	.end .buttons {
+		justify-content: center;
+	}
+
+	@media (max-width: 600px) {
+		.line {
+			margin-inline-end: 1rem;
+		}
+
+		.line.mine {
+			margin-inline-start: 1rem;
+		}
+	}
+</style>

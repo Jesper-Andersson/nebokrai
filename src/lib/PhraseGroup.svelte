@@ -12,7 +12,7 @@
      The practice is one round (PhraseRound.svelte) in place of the list; then
      the next group. Nothing is locked: every group is a link under the list.
 
-     A practised group comes back on later days (phrases.ts GAPS). On such a
+     A practised group comes back on later days (returns.ts GAPS). On such a
      day its practice is offered above the list: trying to remember first does
      more than hearing them all again. What was practised, and when, is kept in
      this browser alone. -->
@@ -263,7 +263,10 @@
 				{/each}
 			</ol>
 		</nav>
-		<p class="onward">{m.phrases.onward} {@render onward(false)}</p>
+		<p class="onward">
+			{m.phrases.onward} {@render onward(false)}
+			<a class="ui-btn" href="/dialogues">{m.pageTitle.dialogues} <Icon name="arrow-right" size={16} /></a>
+		</p>
 	{:else if !over}
 		<PhraseRound {id} {round} {listen} onanswer={answer} onstop={backToList} />
 	{:else}

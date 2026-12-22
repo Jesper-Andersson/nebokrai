@@ -5,9 +5,10 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	GAPS, GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, latin, newRound,
+	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, latin, newRound,
 	nextGroup, parseProgress, phraseSounds, practised, type Progress
 } from '../src/lib/phrases.ts';
+import { GAPS } from '../src/lib/returns.ts';
 import { openLocal } from './local-db.ts';
 
 const ALL = GROUP_IDS.flatMap((id) => PHRASES[id]);

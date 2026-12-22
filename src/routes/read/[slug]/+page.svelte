@@ -318,6 +318,7 @@
 						{#each page.sentences as sentence, n (sentence.n)}{#if n}{#if sentence.uk.startsWith('\n')}<br />{:else}{' '}{/if}{/if}<Sentence
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
+								within={text.slug}
 							/>{/each}
 					</p>
 					{#if english}<p class="en" lang="en">{page.en}</p>{/if}

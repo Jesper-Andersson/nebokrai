@@ -12,7 +12,7 @@ import { nextStart } from '../src/lib/review/decks.ts';
 const DAY: Day = {
 	placementLeft: false, letters: { read: true, today: false }, words: { due: 0, fresh: 0, met: 0, answered: false },
 	grammar: { due: 0, today: false, lesson: null }, phrases: { due: [], today: false, next: null, begun: false },
-	dialogues: [], story: { level: null, today: false }
+	dialogues: [], numbers: [], story: { level: null, today: false }
 };
 const NEW: Day = {
 	...DAY, letters: { read: false, today: false }, words: { due: 0, fresh: 10, met: 0, answered: false },
@@ -62,7 +62,7 @@ test('a placement test half done comes first', () => {
 test('every task has a name, a button and an address in both languages, and a pile promises one round', () => {
 	const known = { met: 7, known: 2, total: 33, few: false, begun: true, lessons: [] };
 	const tasks: Task[] = [
-		...tasksOf({ ...NEW, placementLeft: true, dialogues: ['cafe' as never], story: { level: 1, today: false } }),
+		...tasksOf({ ...NEW, placementLeft: true, dialogues: ['cafe' as never], numbers: ['days'], story: { level: 1, today: false } }),
 		{ kind: 'words', done: false, due: 150, fresh: 0 }, { kind: 'grammar', done: false, due: 2, lesson: null, href: '/practice?start' }
 	];
 	for (const m of [messagesFor('en'), messagesFor('uk')]) for (const task of tasks) {

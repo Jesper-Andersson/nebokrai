@@ -2,6 +2,7 @@
 // same place to go on /learn, on the search page and at the end of a round.
 import { dialoguePath } from '../dialogues.ts';
 import type { Messages } from '../i18n.ts';
+import { numberPath } from '../numbers/sets.ts';
 import type { PathLesson } from '../path.ts';
 import { groupPath } from '../phrases.ts';
 import { lessonName } from '../practice/intros.ts';
@@ -87,6 +88,11 @@ export function taskText(m: Messages, task: Task, { met, known, total, few, begu
 			return {
 				name: m.dialogues.remind, short: m.pageTitle.dialogues, about: task.due.map((id) => m.dialogues.name[id]).join(' · '), minutes: 0,
 				href: dialoguePath(task.due[0]), go: t.go
+			};
+		case 'numbers':
+			return {
+				name: m.numbers.remind, about: task.due.map((id) => m.numbers.name[id]).join(' · '), minutes: 0,
+				href: numberPath(task.due[0]), go: t.go
 			};
 		case 'story':
 			return {

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { openLocal } from './local-db.ts';
 
-const GROUPS = new Set(['russia', 'ukraine-war', 'soviet', 'politicians', 'faith-people', 'extremism', 'suicide', 'drugs', 'other']);
+const GROUPS = new Set(['russia', 'ukraine-war', 'soviet', 'politicians', 'faith-people', 'extremism', 'suicide', 'drugs', 'crude', 'other']);
 
 /** The listed ids, read the way import_wiktionary.excluded_sentences reads them. */
 function listed(): number[] {

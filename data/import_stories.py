@@ -68,7 +68,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
-from import_wiktionary import STRESS, TOKEN, form_index, national_translit, plain, strip_stress
+from import_wiktionary import STRESS, TOKEN, cyrillic_only, form_index, national_translit, plain, strip_stress
 
 SITE = "https://storybookscanada.ca"
 LIST = f"{SITE}/stories/uk/"
@@ -174,7 +174,8 @@ def text_of(fragment):
     """Visible text of an HTML fragment, on one line."""
     fragment = re.sub(r"<br\s*/?>", " ", fragment)
     fragment = re.sub(r"<[^>]+>", "", fragment)
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", html.unescape(fragment))).strip()
+    # One story opens every question with a Latin K: "Kому я можу читати?"
+    return cyrillic_only(re.sub(r"\s+", " ", unicodedata.normalize("NFC", html.unescape(fragment))).strip())
 
 
 def parse_story(sid, page):

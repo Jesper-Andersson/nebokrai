@@ -5,6 +5,7 @@ import { readKept } from '../placement-kept.ts';
 import { ALPHABET_LETTERS } from '../alphabet/letters.ts';
 import { knownAmong, metAmong } from '../alphabet/drill.ts';
 import { dialogueReturns, type DialogueProgress } from '../dialogues.ts';
+import { numberReturns, type NumberProgress } from '../numbers/sets.ts';
 import { learnerInput, pathOf, workingStage } from '../path.ts';
 import { dueGroups, nextGroup, type Progress } from '../phrases.ts';
 import { dueRules } from '../practice/due.ts';
@@ -182,6 +183,7 @@ export class LearnDay {
 				next: nextGroup(phrases), begun: Object.keys(phrases).length > 0
 			},
 			dialogues: dialogueReturns.due(dialogues, today),
+			numbers: numberReturns.due((review.progress.numbers?.sets ?? {}) as NumberProgress, today),
 			story: {
 				level: story ? Number(story.key) : null,
 				today: textsRead(review.progress.reading).some(({ at }) => isToday(at))

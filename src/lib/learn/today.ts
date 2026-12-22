@@ -17,6 +17,7 @@
 //
 // Pure: no Svelte, no storage, so `npm test` runs it (tests/learn-today.test.ts).
 import type { DialogueId } from '../dialogues.ts';
+import type { NumberSetId } from '../numbers/sets.ts';
 import type { GroupId } from '../phrases.ts';
 
 /** New words in a sitting while the letters are being learnt; /review?start=5 keeps to it. */
@@ -33,6 +34,7 @@ export type Task =
 	/** `due` groups to practise again, or with none due, the `next` one. */
 	| { kind: 'phrases'; done: boolean; due: readonly GroupId[]; next: GroupId | null }
 	| { kind: 'dialogues'; done: false; due: readonly DialogueId[] }
+	| { kind: 'numbers'; done: false; due: readonly NumberSetId[] }
 	/** A story of this level or above; 0 when there is nothing else at all to do. */
 	| { kind: 'story'; done: boolean; level: number };
 
@@ -47,6 +49,8 @@ export interface Day {
 	grammar: { due: number; today: boolean; lesson: { id: string; href: string } | null };
 	phrases: { due: readonly GroupId[]; today: boolean; next: GroupId | null; begun: boolean };
 	dialogues: readonly DialogueId[];
+	/** The sets of numbers, dates, times and prices to practise again. */
+	numbers: readonly NumberSetId[];
 	/** The level the path asks a story of, or null, and whether one was read today. */
 	story: { level: number | null; today: boolean };
 }
@@ -73,6 +77,7 @@ export function tasksOf(day: Day): Task[] {
 	else if (phrases.today) tasks.push({ kind: 'phrases', done: true, due: [], next: phrases.next });
 	else if (phrases.next && (phrases.begun || !letters.read)) tasks.push({ kind: 'phrases', done: false, due: [], next: phrases.next });
 	if (day.dialogues.length) tasks.push({ kind: 'dialogues', done: false, due: day.dialogues });
+	if (day.numbers.length) tasks.push({ kind: 'numbers', done: false, due: day.numbers });
 
 	if (story.level !== null) tasks.push({ kind: 'story', done: story.today, level: story.level });
 	else if (!tasks.length) tasks.push({ kind: 'story', done: story.today, level: 0 });

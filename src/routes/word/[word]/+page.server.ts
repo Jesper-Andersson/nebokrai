@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { TURNSTILE_SECRET, TURNSTILE_SITE_KEY as OTHER_SITE_KEY } from '$app/env/private';
 import { COMMON_PER_PAGE, COMMON_WORDS, commonPath } from '#lib/browse.ts';
+import { answersWith } from '#lib/server/answers.ts';
 import { cachedJson } from '#lib/server/cache.ts';
 import { commonList } from '#lib/server/common-list.ts';
 import { getDatabases, type Databases } from '#lib/server/db.ts';
@@ -102,7 +103,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		const page = await pageFor(async (dbs) =>
 			withVesum(dbs, await wordDetails(dbs.db, asked), (db, vesum) => vesumWords(db, vesum, asked)));
 		if (!found(page)) error(404, `No dictionary entry for “${asked}”.`);
-		return { ...page, common: null, turnstile: turnstile() };
+		return { ...page, answers: [], common: null, turnstile: turnstile() };
 	}
 	if (/[^\x00-\x7f]/.test(asked)) redirect(301, `/word/${slug}`);
 
@@ -122,5 +123,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		if (like) redirect(302, `/?q=${encodeURIComponent(asked)}`);
 		error(404, `No dictionary entry for “${asked}”.`);
 	}
-	return { ...page, common: await commonPageOf(page.entries, url.origin), turnstile: turnstile() };
+	// Not kept with the page: they change with a release, not with the dictionary
+	const answers = [...new Set(page.entries.flatMap((entry) => answersWith(entry.word)))];
+	return { ...page, answers, common: await commonPageOf(page.entries, url.origin), turnstile: turnstile() };
 };

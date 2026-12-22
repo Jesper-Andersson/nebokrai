@@ -111,9 +111,23 @@ async function open(path: string) {
 async function press(selector: string, what: string): Promise<boolean> {
 	const find = `document.querySelector(${JSON.stringify(selector)})`;
 	if (!(await until(find, `${what} is not there`))) return false;
-	const box = (await evaluate(
-		`(() => { const e = ${find}; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`
-	)) as { x: number; y: number };
+	// Once it stands still: a page just come to is still being laid out and
+	// scrolled, and one press in three on a story's word landed beside it.
+	type Box = { x: number; y: number };
+	const measure = async () => (await evaluate(
+		`(() => { const e = ${find}; e?.scrollIntoView({ block: 'center' }); const b = e?.getBoundingClientRect(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`
+	)) as Box | undefined;
+	let box = await measure();
+	for (let still = 0, tries = 0; still < 4 && tries < 100; tries++) {
+		await new Promise((done) => setTimeout(done, 50));
+		const now = await measure();
+		still = now && box && now.x === box.x && now.y === box.y ? still + 1 : 0;
+		box = now;
+	}
+	if (!box) {
+		problem(`${what} went away`);
+		return false;
+	}
 	const mouse = { ...box, button: 'left', clickCount: 1 };
 	await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...mouse });
 	await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...mouse });

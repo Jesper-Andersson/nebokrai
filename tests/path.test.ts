@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import { coverageTable, milestones } from '../src/lib/coverage.ts';
 import {
-	STAGE_IDS, STAGE_NEEDS, deckCounts, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, type PathInput
+	STAGE_IDS, STAGE_NEEDS, deckCounts, grammarHolds, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, workingStage, type PathInput
 } from '../src/lib/path.ts';
 import { LESSONS, lessonRows } from '../src/lib/practice/lessons.ts';
 import type { PointState } from '../src/lib/practice/round.ts';
@@ -41,6 +41,17 @@ test('a newcomer is before the first stage, and the next step is the letters', (
 	assert.equal(path.next?.stage, 'letters');
 	assert.deepEqual([path.next?.criterion.kind, path.next?.criterion.href], ['letters', '/alphabet']);
 	assert.ok(path.stages.every((stage) => !stage.reached));
+});
+
+test('a learner placed past the words of a stage is told that grammar holds them there', () => {
+	const at = (input: PathInput) => workingStage(pathOf(input));
+	assert.equal(at({ ...NOBODY, start: 1001 }).id, 'first-words');
+	assert.equal(grammarHolds(at({ ...NOBODY, start: 1001 })), true);
+	assert.equal(grammarHolds(at(NOBODY)), false, 'the letters come first');
+	assert.equal(grammarHolds(at({ ...NOBODY, letters: { known: 33, total: 33, skipped: false } })), false, 'the words do');
+	// The lessons done, a story is what is left
+	const story = at({ ...NOBODY, start: 1001, lessons: lessons({ preposition: 5 }), texts: [] });
+	assert.deepEqual([story.id, grammarHolds(story)], ['everyday', false]);
 });
 
 test("a lessons step not yet begun opens the lesson's page, and the first verbs' the present tense", () => {

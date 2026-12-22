@@ -2,15 +2,20 @@
      2026-11-18): on top the cards due today, with the first few words and
      the button that reviews them; under them how many words are known out
      of every deck's words, how much of everyday Ukrainian the known words
-     cover (src/lib/coverage.ts), and the way to new words. The decks are
+     cover (src/lib/coverage.ts), and the way to new words. After a placement
+     test the test's estimate stands there instead, until the flashcards know
+     more: "You probably know 1,000–2,000 words" was followed here by "None of
+     the 2,000 words known yet" (2026-12-22). The decks are
      chosen on /review ("Choose decks"); the card no longer lists them. -->
 <script lang="ts">
 	import { coverage, percent } from '#lib/coverage.ts';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { stateOf } from '#lib/practice/round.ts';
+	import { sizeText } from '#lib/learn/path-text.ts';
 	import type { Plan } from '#lib/review/cards.ts';
 	import { COMMON_DECKS, SAVED_DECK, listDeck, wordsOfDeck } from '#lib/review/decks.ts';
+	import { placementInForce } from '#lib/review/progress.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -58,7 +63,16 @@
 			if (state === 'known') known += 1;
 			else if (state !== 'new') learning += 1;
 		}
-		return { known, learning, total };
+		// The common words before the placement's start: had, though they have no cards (path.ts)
+		const skipped = COMMON_DECKS.flatMap((deck) => wordsOf(deck.id)).slice(0, review.start - 1);
+		const placed = skipped.filter((word) => !review.cards.has(word)).length;
+		return { known, learning, placed, total };
+	});
+
+	/** The placement test's estimate of the words known, while the cards do not say more. */
+	let estimate = $derived.by(() => {
+		const result = placementInForce(review.progress.placement);
+		return result?.reliable && result.size > counts.known ? result.size : 0;
 	});
 
 	// The table for the coverage figure is fetched only once there is a word
@@ -104,6 +118,12 @@
 		</div>
 		<div class="known">
 			<div class="sum">
+				{#if ready && estimate}
+					<p class="estimate">{sizeText(m, estimate)}</p>
+					<p class="muted">
+						{m.learn.byTest} · {m.learn.knownByCards(counts.known)}{#if counts.learning}{' · '}{m.learn.learning(counts.learning)}{/if}
+					</p>
+				{:else}
 				<p>
 					<!-- No large 0 for one who has learnt none yet: "0 of 2,000 words
 					     known · 0 learning" greeted a first day with two noughts -->
@@ -116,8 +136,10 @@
 						{/if}
 					{/if}
 				</p>
+				{/if}
 				<span class="bar" aria-hidden="true">
 					{#if ready}
+						<i class="placed-part" style:width="{share(counts.placed)}%"></i>
 						<i class="known-part" style:width="{share(counts.known)}%"></i>
 						<i class="learning-part" style:width="{share(counts.learning)}%"></i>
 					{/if}
@@ -278,6 +300,15 @@
 		overflow: hidden;
 		border-radius: var(--radius-pill);
 		background: var(--surface-2);
+	}
+
+	.estimate {
+		font-weight: 600;
+	}
+
+	/* Known by the test, not by a card: lighter than the cards' own */
+	.placed-part {
+		background: color-mix(in srgb, var(--accent) 70%, var(--surface));
 	}
 
 	.known-part {

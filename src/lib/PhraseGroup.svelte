@@ -31,6 +31,9 @@
 		practised, type GroupId, type Phrase, type Progress, type Round
 	} from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
+	import { ALPHABET_LETTERS } from '#lib/alphabet/letters.ts';
+	import { knownAmong } from '#lib/alphabet/drill.ts';
+	import { readsLetters } from '#lib/learn/start.ts';
 	import { withStartDeck } from '#lib/review/decks.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -167,6 +170,12 @@
 
 	// --- The way on: the letters, or for one who reads them the first words ---
 
+	let reads = $derived(readsLetters({
+		known: knownAmong(alphabet.progress, ALPHABET_LETTERS.map(({ letter }) => letter)),
+		total: ALPHABET_LETTERS.length,
+		skipped: alphabet.skipped
+	}, review.start));
+
 	/** As the home page's "First words" does (PickUp.svelte): the deck they are in is switched on first. */
 	async function firstWords(event: MouseEvent) {
 		event.preventDefault();
@@ -180,7 +189,7 @@
 <PageMeta title="{m.phrases.group[id]} · {m.pageTitle.phrases} · {m.meta.site}" description={m.meta.phrases} />
 
 {#snippet onward(primary: boolean)}
-	{#if alphabet.skipped}
+	{#if reads}
 		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href="/review?start" onclick={firstWords}>{m.phrases.words} <Icon name="arrow-right" size={16} /></a>
 	{:else}
 		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href="/alphabet">{m.phrases.letters} <Icon name="arrow-right" size={16} /></a>
@@ -292,6 +301,8 @@
 					{@render onward(true)}
 				{/if}
 			</div>
+			<!-- Not only after the fifth group: one who reads Cyrillic was led to words only then -->
+			{#if following}<p class="onward">{m.phrases.onward} {@render onward(false)}</p>{/if}
 		</section>
 	{/if}
 </div>
@@ -438,6 +449,12 @@
 		align-items: center;
 		gap: 0.5rem 0.9rem;
 		color: var(--on-page);
+	}
+
+	/* On the round's card, not on the page */
+	.end .onward {
+		justify-content: center;
+		color: var(--ink-2);
 	}
 
 	.end {

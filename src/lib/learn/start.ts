@@ -11,6 +11,8 @@ export interface Begun {
 	rules: boolean;
 	/** A placement test taken. */
 	placed: boolean;
+	/** A round of the first phrases finished (phrases.ts). */
+	phrases: boolean;
 	/** Reviews by day (Review.days): a day with a review, or one taken back, is a day begun. */
 	reviewDays: DayCounts;
 	/** Days a round of the letters was finished on (Review.letterDays). */
@@ -19,13 +21,15 @@ export interface Begun {
 
 /**
  * A newcomer has done nothing yet: no card, no rule, no day, no placement
- * test, no round of the letters finished. They are asked where they start
- * from. The letters count since 2026-12-17 (owner's decision D4): until then
+ * test, no round of the letters or the first phrases finished. They are asked
+ * where they start from. The letters count since 2026-12-17 (owner's decision D4): until then
  * "I'm new" led to /alphabet and back to the same question. Opening /alphabet
- * without finishing a round still leaves a newcomer.
+ * without finishing a round still leaves a newcomer. The phrases count since
+ * 2026-12-22, for the same reason: "I'm new" leads to them first by now, and
+ * after a whole round /learn asked its question again.
  */
 export const isNewcomer = (begun: Begun): boolean =>
-	!(begun.words || begun.rules || begun.placed || Object.keys(begun.reviewDays).length > 0 || begun.letterDays.length > 0);
+	!(begun.words || begun.rules || begun.placed || begun.phrases || Object.keys(begun.reviewDays).length > 0 || begun.letterDays.length > 0);
 
 /**
  * The learner's word on the levelled path, kept in this browser (`path-follow`):
@@ -61,3 +65,39 @@ export const showsToday = (at: {
 	stage: string; words: number; rules: boolean; placed: boolean; choice: PathChoice; everything: boolean;
 }): boolean =>
 	at.stage === 'letters' && at.words < SETTLED_WORDS && !at.rules && !at.placed && at.choice !== 'off' && !at.everything;
+
+/** A placement of at least this many words says the letters are read already. */
+export const LETTERS_BY_PLACEMENT = 500;
+
+/**
+ * Whether the letters are behind the learner: every one known, or they said
+ * they read Cyrillic, or the placement test starts them past the first 500 words.
+ */
+export const readsLetters = (letters: { known: number; total: number; skipped: boolean }, start: number): boolean =>
+	letters.skipped || start - 1 >= LETTERS_BY_PLACEMENT || letters.known >= letters.total;
+
+export type Step = 'phrases' | 'letters' | 'words' | 'grammar';
+
+/**
+ * What the search page offers a learner who has begun but has no card yet, as
+ * the flashcards' and the grammar's own lines say nothing then: one who had
+ * only taken the placement test, or only practised letters, was offered
+ * nothing at all until 2026-12-22. The next group of phrases for one who began
+ * those, then the letters, or for one who reads them the words, or the grammar
+ * when the test found every common word known.
+ */
+export function nextSteps(at: {
+	/** Not a newcomer (isNewcomer). */
+	started: boolean;
+	/** A card, for a word or a rule. */
+	cards: boolean;
+	/** The phrases were begun, and there is a group not practised yet. */
+	phrases: boolean;
+	/** readsLetters */
+	reads: boolean;
+	/** The decks of common words have a word to give. */
+	words: boolean;
+}): Step[] {
+	if (!at.started || at.cards) return [];
+	return [...(at.phrases ? ['phrases' as const] : []), !at.reads ? 'letters' : at.words ? 'words' : 'grammar'];
+}

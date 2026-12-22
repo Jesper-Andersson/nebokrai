@@ -888,13 +888,14 @@ VESUM's help, but everything in it apart from `through` is the Wiktionary entry.
 | `404` | `/api/radio/now/…` for a station that is not in the list. |
 | `404` | `/api/texts/…` for a slug no story has. Body: `{ "error": "not_found", "slug": "…" }`. |
 | `400` | `/api/practice` with no `points`, or more than 20. Body: `{ "error": "bad_points", "max": 20 }`. |
-| `429` | `/api/search`, `/api/word/…` or `/api/gloss` asked too often. Body: `{ "error": "too_many" }`; see below. |
+| `429` | A dictionary endpoint asked too often. Body: `{ "error": "too_many" }`; see below. |
 | `500` | Anything unexpected. Body: `{ "error": "internal" }`, with SvelteKit's `status` and `message` beside it. |
 
 ### Too many requests
 
-The dictionary endpoints, the word pages (`/word/…`) and a search from the
-address (`/?q=…`) share one limit per client, counted per minute in each
+`/api/search`, `/api/word/…`, `/api/gloss`, `/api/words/match`,
+`/api/words/cards`, `/api/words/summary`, `/api/practice`, `/api/placement`,
+the word pages (`/word/…`) and a search from the address (`/?q=…`) share one limit per client, counted per minute in each
 Cloudflare data centre (`src/lib/server/crawler.ts`). Over it, the answer is
 `429` with `Retry-After: 60`: `{ "error": "too_many" }` from `/api/…`, one line
 of plain text from a page.
@@ -906,7 +907,8 @@ of plain text from a page.
 | Googlebot from Google's network, bingbot from Microsoft's | not counted | none |
 
 A cached answer counts too: the limit is checked before the cache is.
-The search page and the details page never come near it.
+The site's own pages do not come near it, but for the import of a long list full
+of words the dictionary lacks, which waits out the minute and goes on.
 
 ## Caching
 
@@ -983,7 +985,7 @@ them into named [lists](#lists).
 | `GET /api/coverage` | no | How often each common word is used, for the coverage figure on /learn. |
 | `GET /api/placement` | no | A new placement test: words to say yes or no to, and grammar sentences. |
 | `POST /api/placement` | no | Score the placement test's words. |
-| `DELETE /api/account` | yes | Delete the account and everything kept for it. `{ "ok": true }`. |
+| `DELETE /api/account` | yes | Delete the account and everything kept for it. Corrections it sent stay, without its id or the name given. `{ "ok": true }`. |
 
 "Signed in" means the request carries the `session` cookie. The browser sends
 it by itself to same-site requests; it is `HttpOnly`, so page scripts never
@@ -1344,7 +1346,7 @@ Response `200`:
   2,001–3,000 and 3,001–5,000, as `/common-words` counts them) and 20 made-up
   words that look Ukrainian. Which is which is not said; the learner answers
   each "I know it" or "Not sure".
-- `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings: the ten about
+- `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings and the choice of verb: the ten about
   cases after prepositions and немає (`where` … `above-below`), then the ten of verbs'
   patterns (`gov-na-acc` … `gov-za-ins`). A preposition lesson has two
   sentences of its own rules (a lesson of one rule has it twice), a verbs'
@@ -1424,6 +1426,12 @@ the first set), `present-uvaty` (працювати, whose -ва- drops out) and
 `present-yty` (говорити, the second set). They ask for a verb in the form of
 its subject, and for no case. Their sentences are made too, from the phrases
 in `src/lib/practice/endings.ts` and a pronoun: `Ти говориш українською?`
+
+Two points are a choice between the two verbs of a pair: `aspect-habit`
+(repeated or once) and `aspect-process` (going on or finished). They ask for no
+case either. Their sentences are written whole in
+`src/lib/practice/aspect.ts`, with a clue that leaves one verb: `Щодня він
+читав газету.`
 
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in
@@ -1615,6 +1623,33 @@ of a number's sentence, with the verb in place of the noun:
 - `mistaken` are forms that do not exist but that the other set of endings,
   or a -ва- left in, would give (читаиш, працюваєш). Typed, they count as the
   right verb with the wrong ending, not as a typing slip.
+
+A choice of verb (`aspect-habit`, `aspect-process`) is always answered by
+choosing:
+
+```json
+{
+  "kind": "verb",
+  "point": "aspect-habit",
+  "uk": "Щодня він читав газету.",
+  "en": "He read a newspaper every day.",
+  "start": 10, "length": 5,
+  "answer": "чита́в", "also": [],
+  "number": "singular",
+  "word": "читати", "headword": "чита́ти",
+  "choices": ["прочита́в", "чита́в"],
+  "words": ["прочита́ти", "чита́ти"],
+  "forms": ["прочитав", "читав"],
+  "tatoeba_id": 0,
+  "clues": [[0, 5]],
+  "why": "aspect-repeated"
+}
+```
+
+- `choices` has two to four verbs in the same form; `words` are their
+  dictionary forms, in the same order.
+- `clues` are the start and length of each stretch of `uk` that decides.
+- `why` is the reason, a key of `practice.verb.why` in `src/lib/i18n.ts`.
 
 Sent with `Cache-Control: no-store`: asking again must give other sentences.
 `400` with `{ "error": "bad_points", "max": 20 }` when `points` is missing,

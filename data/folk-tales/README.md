@@ -9,7 +9,9 @@ The book is in the public domain. `import_stories.py` reads these files.
 A file has `key: value` lines, then `---`, then the pages, a blank line between
 two: the Ukrainian on one line, the English on the next after `= `. The title
 page is made from `title` and `title_en`. Each speaker begins a new line on the
-site; ` / ` marks where the telling goes on after one.
+site; ` / ` marks where the telling goes on after one. Stress marks are added by the
+script; one written here (`ла́пками`) is kept, for a word it would mark wrongly or
+cannot know.
 
 What was changed: the spelling is today's (`ззім` → `з'їм`, `пятеро` →
 `п'ятеро`, `мнясо` → `м'ясо`, `до дому` → `додому`), and so are a few forms a

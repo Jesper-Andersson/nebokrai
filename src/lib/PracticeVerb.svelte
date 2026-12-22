@@ -22,7 +22,6 @@
 	import RuleCard from '#lib/RuleCard.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
-	import Translation from '#lib/Translation.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { Point } from '#lib/practice/points.ts';
 	import { asInGap, type Gap, type Outcome } from '#lib/practice/round.ts';
@@ -142,7 +141,9 @@
 							class:clue={piece.mark === 'clue'}><Sentence text={piece.text} /></span
 						>{:else}{piece.text}{/if}{/each}
 			</p>
-			<div class="english" lang="en"><Translation text={gap.en} /></div>
+			<!-- Never blurred, as an example's English is (Translation.svelte): it is
+			     part of the question, and in some sentences only it rules a verb out -->
+			<p class="english" lang="en">{gap.en}</p>
 		</div>
 
 		<!-- The verdict and why, in room kept from the start -->
@@ -293,7 +294,8 @@
 	.after {
 		display: grid;
 		justify-items: center;
-		width: min(100%, 26rem);
+		box-sizing: border-box;
+		width: min(100%, 28rem);
 		padding: 0.6rem 1rem;
 		border-radius: var(--radius-md);
 	}

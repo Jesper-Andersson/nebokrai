@@ -1189,8 +1189,8 @@ const en = {
 			'present-aty': 'first set of endings: -ти comes off, the rest stays',
 			'present-uvaty': 'first set of endings: -ва- drops out',
 			'present-yty': 'second set of endings: all of -ити comes off',
-			'aspect-habit': 'again and again, or once and then the next thing',
-			'aspect-process': 'still going on, or finished',
+			'aspect-habit': 'repeated, or once',
+			'aspect-process': 'going on, or finished',
 			'motion-way': 'on foot or by transport',
 			'motion-foot': 'on foot: one trip, or how often',
 			'motion-ride': 'by transport: one trip, or how often',
@@ -1330,7 +1330,7 @@ const en = {
 			why: {
 				'aspect-repeated': 'It happened again and again, so the verb is imperfective.',
 				'aspect-once': 'It happened once and was done, so the verb is perfective.',
-				'aspect-lasting': 'It is about how long it went on, so the verb is imperfective.',
+				'aspect-lasting': 'It was going on, and nothing says it was finished, so the verb is imperfective.',
 				'aspect-done': 'It was finished, with a result, so the verb is perfective.',
 				'motion-foot-trip': 'On foot, one trip one way: йти.',
 				'motion-ride-trip': 'By transport, one trip one way: їхати.',
@@ -2488,7 +2488,7 @@ const uk: Messages = {
 		from: 'Джерело:',
 		wiktionary: 'Вікісловник',
 		ownEntry: 'Небокрай',
-		unchecked: 'ще не перевірено людиною',
+		unchecked: 'людина ще не перевіряла',
 		wiktionaryTables: 'таблиці перекладів Вікісловника',
 		fromTranslations:
 			'У Вікісловнику ще немає статті про це слово. Ці значення взято з таблиць перекладів в англійських статтях, тож деяких може бракувати.',
@@ -2895,7 +2895,7 @@ const uk: Messages = {
 			`Потренуйте ці фрази знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання та на сторінці пошуку.`,
 		finished: 'Це було останнє повторення. Повертайтеся до цих фраз, коли захочете.',
 		remind: 'Потренуйте перші фрази ще раз',
-		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} для повторення`
+		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} на повторення`
 	},
 	alphabet: {
 		lead: 'Навчіться читати українські літери, по кілька за раз. Натисніть літеру, щоб почути її; плитка вивченої літери стає кольоровою.',
@@ -3001,8 +3001,8 @@ const uk: Messages = {
 			'present-aty': 'перша дієвідміна: відпадає лише -ти',
 			'present-uvaty': 'перша дієвідміна: -ва- випадає',
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
-			'aspect-habit': 'дія повторювалася чи відбулася один раз',
-			'aspect-process': 'дія тривала чи завершилася',
+			'aspect-habit': 'багато разів чи один раз',
+			'aspect-process': 'процес чи результат',
 			'motion-way': 'пішки чи транспортом',
 			'motion-foot': 'пішки: один раз чи взагалі',
 			'motion-ride': 'транспортом: один раз чи взагалі',
@@ -3102,8 +3102,8 @@ const uk: Messages = {
 			when: {
 				'aspect-repeated': 'Багато разів',
 				'aspect-once': 'Один раз',
-				'aspect-lasting': 'Тривало',
-				'aspect-done': 'Завершено',
+				'aspect-lasting': 'Дія тривала',
+				'aspect-done': 'Дію завершено',
 				'motion-foot': 'Пішки',
 				'motion-ride': 'Транспортом',
 				'motion-trip': 'Один раз, в один бік',
@@ -3117,7 +3117,7 @@ const uk: Messages = {
 			why: {
 				'aspect-repeated': 'Дія повторювалася, тому дієслово недоконаного виду.',
 				'aspect-once': 'Дія відбулася один раз і завершилася, тому дієслово доконаного виду.',
-				'aspect-lasting': 'Ідеться про те, як довго тривала дія, тому дієслово недоконаного виду.',
+				'aspect-lasting': 'Дія тривала, а про її завершення не йдеться, тому дієслово недоконаного виду.',
 				'aspect-done': 'Дію завершено, є результат, тому дієслово доконаного виду.',
 				'motion-foot-trip': 'Пішки, один раз і в один бік: йти.',
 				'motion-ride-trip': 'Транспортом, один раз і в один бік: їхати.',
@@ -3220,7 +3220,7 @@ const uk: Messages = {
 		fresh: (n) => `нові: ${n}`,
 		field: 'Українська в полі',
 		list: 'До списку',
-		suspended: (n) => `Також імпортувати ${counted(n, 'картку', 'картки', 'карток')}, призупинені в Anki. Вони стануть звичайними картками.`,
+		suspended: (n) => `Також імпортувати картки, призупинені в Anki (${n}). Вони стануть звичайними.`,
 		go: (n) => `Імпортувати ${counted(n, 'слово', 'слова', 'слів')}`,
 		going: 'Імпортую…',
 		full: (n) => `До збереженого вміщається щонайбільше 5000 слів. Із цих не вміститься: ${n}.`,
@@ -3254,7 +3254,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbs: 'Дієслова',
 		lesson: (n: number) => `Урок ${n}`,
-		verbLesson: (n: number) => `Урок дієслів ${n}`,
+		verbLesson: (n: number) => `Урок про дієслова ${n}`,
 		beforeVerbs: 'Перед уроками дієслів',
 		englishOnly: 'Пояснення подано англійською.',
 		stem: 'основа',
@@ -3321,23 +3321,23 @@ const uk: Messages = {
 			if (kind === 'letters') return `Усі ${need} літери`;
 			if (kind === 'deck') {
 				if (key === 'common-500') return `${need} з 500 найуживаніших слів`;
-				if (key === 'common-1000') return `${need} зі слів 501–1000`;
-				return `${need} зі слів 1001–2000`;
+				if (key === 'common-1000') return `${need} слів із 501–1000`;
+				return `${need} слів із 1001–2000`;
 			}
 			if (kind === 'lessons') {
 				const [group, upTo] = key.split(':');
-				if (group === 'government') return upTo === 'all' ? 'Усі уроки дієслів' : 'Перший урок дієслів';
-				if (upTo === 'all') return 'Усі уроки відмінків';
+				if (group === 'government') return upTo === 'all' ? 'Усі уроки про дієслова' : 'Перший урок про дієслова';
+				if (upTo === 'all') return 'Усі уроки про відмінки';
 				return upTo === '1' ? 'Урок 1' : `Уроки 1–${upTo}`;
 			}
 			if (kind === 'texts') {
 				const what = need === 1 ? 'Прочитати одне оповідання' : `Прочитати ${counted(need, 'оповідання', 'оповідання', 'оповідань')}`;
-				return key === '1' ? what : `${what} рівня ${key} або вище`;
+				return key === '1' ? what : `${what} рівня ${key} або вищого`;
 			}
 			return `Ваші слова охоплюють ${need}% повсякденної української`;
 		},
 		lesson: (n, name) => `Урок ${n}: ${name}`,
-		verbLesson: (n, name) => `Урок дієслів ${n}: ${name}`,
+		verbLesson: (n, name) => `Урок про дієслова ${n}: ${name}`,
 		go: (what) => `Далі: ${what}`,
 		goWhat: (kind, key) => {
 			if (kind === 'letters') return 'літери';
@@ -3348,7 +3348,7 @@ const uk: Messages = {
 			return 'повторювати слова';
 		},
 		goLesson: (n, name) => `урок ${n} · ${name}`,
-		goVerbLesson: (n, name) => `урок дієслів ${n} · ${name}`,
+		goVerbLesson: (n, name) => `урок про дієслова ${n} · ${name}`,
 		keepGoing: 'Повторювати далі',
 		takeTest: 'Пройти тест на рівень',
 		retakeTest: 'Пройти тест на рівень ще раз',
@@ -3379,8 +3379,8 @@ const uk: Messages = {
 		knowUnder: (to) => `Ви, найпевніше, знаєте менше ніж ${to} слів`,
 		knowOver: (from) => `Ви, найпевніше, знаєте понад ${from} слів`,
 		knowFew: 'Ви починаєте з самого початку',
-		startsFrom: (n) => `Нові картки пропустять ${n} найуживаніших слів`,
-		startsAtFirst: 'Нові картки почнуться з найуживаніших слів',
+		startsFrom: (n) => `У нових картках не буде ${n} найуживаніших слів`,
+		startsAtFirst: 'Нові картки починатимуться з найуживаніших слів',
 		lessonsKnown: (n) => `${counted(n, 'урок позначено', 'уроки позначено', 'уроків позначено')} «Відомо з тесту»`,
 		goLearn: 'До навчання',
 		undo: 'Скасувати цей результат',
@@ -3426,7 +3426,7 @@ const uk: Messages = {
 		allSaved: 'Усі слова цього оповідання ви вже знаєте або зберегли.',
 		mark: 'Позначити прочитаним',
 		unmark: 'Позначити непрочитаним',
-		marked: 'Ви прочитали це оповідання. Його зараховано на вашому шляху.',
+		marked: 'Ви прочитали це оповідання. Його враховано у вашому шляху.',
 		isRead: 'Прочитано',
 		role: {
 			'Written by': 'текст:',

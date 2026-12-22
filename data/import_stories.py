@@ -28,6 +28,11 @@ stress mark (U+0301) is added to a word only when the dictionary knows exactly
 one stressed spelling for it (вода́ stays вода́, but води has води́ and во́ди
 and stays bare), and each page is split into sentences. Nothing else.
 
+In a tale a mark can also be written by hand in its file, and is then kept as it
+is. That is for a word the dictionary has only as another word spelled the same
+(лапка́ми is "with quotation marks", the goat's feet are ла́пками), for a case it
+stresses otherwise (у бору́), and for a name it does not have (Теле́сик).
+
 Three things are worked out per sentence and story:
 - `lemmas`: for each word (the TOKEN pattern of import_wiktionary.py, read on
   `uk_source`), the `word` of every dictionary entry it is or is a form of,
@@ -82,6 +87,9 @@ TALE_CREDITS = [
 AUDIO = "/audio/texts/{slug}/{page:02d}.mp3"
 
 VOWELS = set("аеєиіїоуюяё")
+
+# TOKEN, with the stress marks written by hand in a tale's file
+MARKED = re.compile(TOKEN.pattern.replace("[", "[" + STRESS))
 
 TEXTS_SCHEMA = """
 CREATE TABLE texts (
@@ -299,6 +307,8 @@ class Words:
 
     def mark(self, token):
         """The word with its stress mark when exactly one is known, else as it is."""
+        if STRESS in token:
+            return token
         spellings = self.stressed(token)
         if len(spellings) != 1:
             return token
@@ -319,12 +329,12 @@ def stress_text(words, text):
     """The text with marks added; and how many words of 2+ syllables there are and are left bare."""
     long_words = bare = 0
     out, last = [], 0
-    for m in TOKEN.finditer(text):
+    for m in MARKED.finditer(text):
         token = m.group(0)
         marked = words.mark(token)
         if syllables(token) >= 2:
             long_words += 1
-            bare += marked == token
+            bare += STRESS not in marked
         out.append(text[last:m.start()])
         out.append(marked)
         last = m.end()
@@ -395,12 +405,13 @@ def build(db, stories):
         if licence is None:
             skipped.append((story["source_id"], story["licence_url"] or "no licence"))
             continue
-        slug = slug_of(story["title"], taken)
+        slug = slug_of(strip_stress(story["title"]), taken)
         rows = []
         tokens = unknown = long_words = bare = 0
         for page in story["pages"]:
             for n, source in enumerate(sentences(page["uk"], licence == "Public domain"), 1):
                 uk, long_here, bare_here = stress_text(words, source)
+                source = strip_stress(source)
                 long_words += long_here
                 bare += bare_here
                 lemmas = []
@@ -435,6 +446,9 @@ def build(db, stories):
 def check(db):
     """Read the tables back; give the list of problems found."""
     words = Words(db)
+    by_hand = {t.lower() for path in TALES.glob("*.txt")
+               for t in MARKED.findall(unicodedata.normalize("NFC", path.read_text(encoding="utf-8")))
+               if STRESS in t}
     problems = []
     known = {w for (w,) in db.execute("SELECT DISTINCT word FROM entries")}
     for (sid, licence) in db.execute("SELECT source_id, licence FROM texts"):
@@ -457,7 +471,7 @@ def check(db):
             problems.append(f"text {text_id} page {page}.{n}: uk differs from uk_source by more than stress")
         for m in re.finditer(r"[\w'’ʼ-]*" + STRESS + r"[\w'’ʼ" + STRESS + "-]*", uk):
             marked = m.group(0)
-            if len(words.stressed(strip_stress(marked))) != 1:
+            if marked.lower() not in by_hand and len(words.stressed(strip_stress(marked))) != 1:
                 problems.append(f"text {text_id} page {page}.{n}: {marked} is not the only stressed spelling")
     for text_id, page, audio, url, credits in db.execute(
             "SELECT text_id, page, audio, audio_url, credits FROM text_pages JOIN texts ON texts.id = text_id"):

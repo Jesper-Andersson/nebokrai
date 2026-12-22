@@ -6,6 +6,7 @@ import type { HeadForm } from './search.ts';
 import { looseLatin, plain } from './normalize.ts';
 import { wordSlug } from './slug.ts';
 import { tokens } from '../sentence.ts';
+import { chosenEntry, glossFirst, meaningKey, type EntryMeaning } from '../meaning.ts';
 import { ownForms, recallOf, type FormRow, type Recall } from '../review/recall.ts';
 
 export interface Sense {
@@ -219,21 +220,29 @@ export interface WordSummary {
 	headword: string;
 	/** noun, verb, adj, … */
 	pos: string;
-	/** The first meanings, at most three. */
+	/** The first meanings, at most three; the one asked for leads. */
 	glosses: string[];
+	/** Every entry of a spelling that has several, the commonest first, by its first meaning: what a saved word can stand for. */
+	entries?: EntryMeaning[];
 }
 
 /**
  * A short summary for each of `words` (the `word` field of an entry, exact
  * spelling), in the order given. Words with no entry are left out. A spelling
- * with several entries (стан) is summarised by its most common one.
+ * with several entries (стан) is summarised by its most common one, or by the
+ * one that `meanings` names for it (meaning.ts).
  */
-export async function wordSummaries(db: Db, words: string[]): Promise<WordSummary[]> {
-	const best = await bestEntries(db, words);
+export async function wordSummaries(
+	db: Db, words: string[], meanings?: ReadonlyMap<string, string>
+): Promise<WordSummary[]> {
+	const best = await bestEntries(db, words, meanings);
 	return words.flatMap((w) => {
 		const found = best.get(w);
 		return found
-			? [{ word: found.word, headword: found.headword, pos: found.pos, glosses: found.glosses }]
+			? [{
+					word: found.word, headword: found.headword, pos: found.pos, glosses: found.glosses,
+					...(found.entries ? { entries: found.entries } : {})
+				}]
 			: [];
 	});
 }
@@ -261,11 +270,11 @@ export interface WordCard extends WordSummary {
  * A card for each of `words`, chosen and ordered as `wordSummaries` does: the
  * two share `bestEntries`, so a list and its export never show different
  * entries for one spelling. With `recall`, each card also carries its forms
- * and where its sentence has the word, for typing it on /review; the exports
- * do without, as they would only carry them.
+ * and where its sentence has the word, for typing it on /review, and the
+ * spelling's other entries; the exports do without, as they would only carry them.
  */
-export async function wordCards(db: Db, words: string[], options: { recall?: boolean } = {}): Promise<WordCard[]> {
-	const best = await bestEntries(db, words);
+export async function wordCards(db: Db, words: string[], options: { recall?: boolean; meanings?: ReadonlyMap<string, string> } = {}): Promise<WordCard[]> {
+	const best = await bestEntries(db, words, options.meanings);
 	const ids = JSON.stringify([...best.values()].map((e) => e.id));
 	const examples = new Map<number, NonNullable<WordCard['example']>>();
 	const forms = new Map<number, FormRow[]>();
@@ -314,6 +323,7 @@ export async function wordCards(db: Db, words: string[], options: { recall?: boo
 			pos: found.pos, tags: JSON.parse(found.tags), ipa: found.ipa, roman: found.roman, audio_url: found.audio_url,
 			example
 		};
+		if (options.recall && found.entries) card.entries = found.entries;
 		if (options.recall) card.recall = recallOf(found.word, found.headword, example?.uk ?? null, forms.get(found.id) ?? []);
 		return [card];
 	});
@@ -330,22 +340,44 @@ interface BestEntry {
 	roman: string | null;
 	audio_url: string | null;
 	glosses: string[];
+	entries?: EntryMeaning[];
 }
 
-/** The most common entry for each spelling in `words`, with its first three meanings. */
-async function bestEntries(db: Db, words: string[]): Promise<Map<string, BestEntry>> {
+/** Letters and parts of words, which nobody saves a word for: у there is the preposition, not the letter. */
+const NOT_A_WORD = new Set(['character', 'symbol', 'punct', 'suffix', 'prefix', 'interfix', 'combining_form']);
+
+/** What a saved word can stand for: a spelling's entries by their first meanings, or undefined when there is one. */
+function entriesOf(rows: readonly BestEntry[]): EntryMeaning[] | undefined {
+	const seen = new Map<string, EntryMeaning>();
+	for (const { headword, pos, glosses } of rows) {
+		const key = meaningKey({ headword, pos }, glosses[0]);
+		if (key && !NOT_A_WORD.has(pos) && !seen.has(key)) seen.set(key, { headword, pos, gloss: glosses[0] });
+	}
+	return seen.size > 1 ? [...seen.values()] : undefined;
+}
+
+/**
+ * The entry for each spelling in `words`, with three of its meanings: the one
+ * that `meanings` names, or else the most common.
+ */
+async function bestEntries(
+	db: Db, words: string[], meanings?: ReadonlyMap<string, string>
+): Promise<Map<string, BestEntry>> {
 	const best = new Map<string, BestEntry>();
 	if (!words.length) return best;
 	// One JSON parameter for the whole list: D1 binds at most 100.
 	const rows = await db.all<Omit<BestEntry, 'glosses'>>(
 		`SELECT id, word, headword, pos, tags, ipa, roman, audio_url FROM entries WHERE word IN (SELECT value FROM json_each(?))
 		 ORDER BY freq_rank IS NULL, freq_rank, id`, [JSON.stringify(words)]);
-	for (const r of rows) if (!best.has(r.word)) best.set(r.word, { ...r, glosses: [] });
-	const byId = new Map([...best.values()].map((s) => [s.id, s]));
+	const byId = new Map(rows.map((r) => [r.id, { ...r, glosses: [] } as BestEntry]));
 	const senses = await db.all<{ entry_id: number; gloss: string }>(
-		`SELECT entry_id, gloss FROM senses WHERE entry_id IN (SELECT value FROM json_each(?)) AND n <= 3
+		`SELECT entry_id, gloss FROM senses WHERE entry_id IN (SELECT value FROM json_each(?))
 		 ORDER BY entry_id, n`, [JSON.stringify([...byId.keys()])]);
 	for (const s of senses) byId.get(s.entry_id)!.glosses.push(s.gloss);
+	for (const [word, entries] of Map.groupBy(byId.values(), (entry) => entry.word)) {
+		const { entry, at } = chosenEntry(entries, meanings?.get(word));
+		best.set(word, { ...entry, glosses: glossFirst(entry.glosses, at).slice(0, 3), entries: entriesOf(entries) });
+	}
 	return best;
 }
 

@@ -25,6 +25,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
+	import { meaningKey } from '#lib/meaning.ts';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import { percent } from '#lib/coverage.ts';
@@ -268,7 +269,7 @@
 								<Headword text={summary?.headword ?? word} size="sm" href={wordPath(word)} />
 								{#if summary?.glosses[0]}<span class="gloss" lang="en">{summary.glosses[0]}</span>{/if}
 							</span>
-							<SaveButton {word} headword={summary?.headword ?? word} />
+							<SaveButton {word} headword={summary?.headword ?? word} meaning={summary && meaningKey(summary, summary.glosses[0])} />
 						</li>
 					{/each}
 				</ul>

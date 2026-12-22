@@ -28,6 +28,7 @@
 	import Mixed from '#lib/Mixed.svelte';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { speak } from '#lib/speak.ts';
+	import { meaningKey } from '#lib/meaning.ts';
 	import SaveButton from './SaveButton.svelte';
 	import Stressed from './Stressed.svelte';
 	import Tip from './Tip.svelte';
@@ -66,6 +67,8 @@
 	// and it is set apart: "camera" is the fourth meaning of ка́мера, and its
 	// card said only "cell" and "chamber" (105 of 1,380 results, 2026-12-22)
 	let shown = $derived(shownMeanings(entry.glosses.length, 'matched_glosses' in entry ? entry.matched_glosses : undefined, SHOWN));
+	/** The meaning a flashcard of it shows first: the one searched for, or else the first */
+	let meant = $derived(entry.glosses[(shown.find((each) => each.sought) ?? shown[0])?.at ?? 0]);
 	let more = $derived(entry.glosses.length - shown.length);
 	// "(vulgar)" before a rude meaning, as the word's page says it: without it
 	// су́ка's "bitch, fucker" stood in a search row like any other meaning
@@ -174,7 +177,7 @@
 			<div class="freq"><FrequencyMeter rank={entry.freq_rank} /></div>
 
 			<div class="actions">
-				<SaveButton word={entry.word} headword={entry.headword} size={20} />
+				<SaveButton word={entry.word} headword={entry.headword} meaning={meaningKey(entry, meant)} size={20} />
 				<a class="ui-icon-btn" href={linkTo(wordPath(entry.word))} aria-label={m.card.details} title={m.card.details}>
 					<Icon name="chevron-right" size={20} />
 				</a>

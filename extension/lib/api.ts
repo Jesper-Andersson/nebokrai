@@ -38,6 +38,8 @@ export interface SaveRequest {
 	type: 'save' | 'unsave';
 	word: string;
 	lists?: string[];
+	/** The meaning the card showed, for a word not saved before (src/lib/meaning.ts). */
+	meaning?: string;
 }
 
 /** `full`: 5,000 words are saved already. */

@@ -33,6 +33,7 @@ const PAGES = [
 	'/phrases',
 	'/stress',
 	'/look-alikes',
+	'/your-name',
 	'/dialogues',
 	'/dialogues/cafe',
 	'/poems',

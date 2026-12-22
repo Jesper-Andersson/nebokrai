@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import {
 	GROUP_IDS, PHRASES, PHRASE_COUNT, answered, choices, daysLeft, dueGroups, groupPath, isGroup, newRound,
-	nextGroup, parseProgress, phraseSounds, practised, type Progress
+	nextGroup, phraseSounds, practised, type Progress
 } from '../src/lib/phrases.ts';
 import { GAPS } from '../src/lib/returns.ts';
 import { openLocal } from './local-db.ts';
@@ -68,14 +68,12 @@ test('a round asks every phrase, and a missed one again until it is right', () =
 	assert.deepEqual([round.queue, round.missed, round.total], [[], [first], PHRASES.hello.length]);
 });
 
-test('the groups: their addresses, what was stored, and the next one', () => {
+test('the groups: their addresses, and the next one', () => {
 	assert.equal(groupPath('hello'), '/phrases');
 	assert.equal(groupPath('thanks'), '/phrases/thanks');
 	assert.ok(isGroup('yes-no') && !isGroup('toString'));
 	const day = 20_000;
 	const hello = { times: 2, day };
-	assert.deepEqual(parseProgress(JSON.stringify({ hello, gone: hello, thanks: { times: 0, day }, meeting: 3 })), { hello });
-	for (const bad of [null, '', '{', '{}', 'null', '["hello"]']) assert.deepEqual(parseProgress(bad), {});
 	assert.equal(nextGroup({}), 'hello');
 	assert.equal(nextGroup({ hello, 'yes-no': hello }), 'thanks');
 	assert.equal(nextGroup(Object.fromEntries(GROUP_IDS.map((id) => [id, hello]))), null);

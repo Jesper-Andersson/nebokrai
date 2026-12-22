@@ -11,6 +11,7 @@
 <script lang="ts">
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import { answerOf, type Options, type Prompt } from '#lib/alphabet/drill.ts';
 	import { LOOKS_LIKE, isSign, letterInfo, pair } from '#lib/alphabet/letters.ts';
@@ -205,7 +206,7 @@
 			<!-- Ґ's key stands apart from the letters, beside the space bar, and one
 			     touch of Г is taken as the answer: said whenever the answer is ґ. -->
 			{#if prompt.kind === 'letter' && right.toLowerCase() === 'ґ'}
-				<p class="muted hold">{m.alphabet.holdForG}</p>
+				<p class="muted hold"><Mixed text={m.alphabet.holdForG} /></p>
 			{/if}
 			<UkrainianKeyboard
 				id="alphabet-keyboard"

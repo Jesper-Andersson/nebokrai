@@ -497,7 +497,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		max-width: var(--prose);
-		padding-top: 1.75rem;
+		padding-top: var(--page-top);
 	}
 
 	/* The letters need the room of a dictionary page: eight to a row beside their group's name */

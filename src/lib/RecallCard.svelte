@@ -15,11 +15,16 @@
      what the card is about; its ending is practised along the way and does
      not cost the card.
      The buttons under the card are the page's: they submit this card's form
-     (id "recall-answer"), and the one marked data-give-up gives the step up. -->
+     (id "recall-answer"), and the one marked data-give-up gives the step up.
+     To a screen reader the field is named by what it asks for ("In Ukrainian:
+     water"), so the question is heard as the focus lands in it, and what came
+     of an answer is said by the card's own live region: it used to hear "Type
+     the word", and after it only "back in 10 min, Again". -->
 <script lang="ts">
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { headwordLatin } from '#lib/latin.ts';
@@ -53,6 +58,7 @@
 		onplay: (url: string) => void;
 	} = $props();
 
+	const uid = $props.id();
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
@@ -76,6 +82,9 @@
 	let choices = $state.raw<Choice[] | null>(null);
 	let canChoose = $derived(new Set(others.map((card) => plain(card.word)).filter((w) => w !== plain(info.word))).size >= 3);
 	let field: HTMLInputElement | undefined = $state();
+	// "Choose from four" goes as it is pressed, and the focus with it: the first
+	// of the four takes it, and is read after the name of the group
+	let fromHint = false;
 
 	// Focus must not scroll: on a phone the page would jump to the field
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
@@ -92,7 +101,20 @@
 
 	function showChoices() {
 		choices = choicesFor(info, others, Math.random);
-		if (choices) hint = 2;
+		if (!choices) return;
+		fromHint = true;
+		hint = 2;
+	}
+
+	function firstChoice(node: HTMLElement) {
+		if (!fromHint) return;
+		fromHint = false;
+		focus(node);
+	}
+
+	/** Enter held down on "Choose from four" would go on to press the first of them. */
+	function onceOnly(event: KeyboardEvent) {
+		if (event.repeat && event.key === 'Enter') event.preventDefault();
 	}
 
 	/** Picked from four: right, and the sentence still asks for its form; wrong, and the card is answered. */
@@ -160,6 +182,13 @@
 	/** "genitive singular", or «родовий однина» */
 	const named = (tags: string[]) => tags.map((tag) => tagLabel(m, settings.lang, tag)).join(' ');
 
+	/** What a screen reader is told of an answer: of the form once that was asked, or else of the word. */
+	let told = $derived.by(() => {
+		if (step === 'word') return null;
+		if (step === 'done' && form) return { right: form !== 'missed', answer: gap?.plain ?? '' };
+		return { right: knewWord, answer: plain(info.headword) };
+	});
+
 	/** The hint for a second try at the form: the form's name where the spelling is one. */
 	let formHint = $derived.by(() => {
 		if (!gap) return '';
@@ -174,18 +203,19 @@
 	<button type="submit" class="ui-sr-only" tabindex="-1" aria-hidden="true">{m.review.recall.check}</button>
 	{#if step === 'word'}
 		<div class="ask">
-			<p class="label">{m.review.recall.inUkrainian}</p>
+			<p class="label" id="{uid}-ask">{m.review.recall.inUkrainian}</p>
 			<!-- The first meaning large, any others under it, so three do not fill the card -->
-			<p class="meaning" lang="en">{glosses[0]}</p>
-			{#if glosses.length > 1}<p class="also" lang="en">{glosses.slice(1).join('; ')}</p>{/if}
-			<p class="grammar"><Grammar pos={info.pos} tags={info.tags} inline /></p>
+			<p class="meaning" lang="en" id="{uid}-meaning">{glosses[0]}</p>
+			{#if glosses.length > 1}<p class="also" lang="en" id="{uid}-also">{glosses.slice(1).join('; ')}</p>{/if}
+			<p class="grammar" id="{uid}-grammar"><Grammar pos={info.pos} tags={info.tags} inline /></p>
 			<input
 				bind:this={field}
 				bind:value={typed}
 				class="ui-field word-field"
 				type="text"
 				lang="uk"
-				aria-label={m.review.recall.typeWord}
+				aria-labelledby="{uid}-ask {uid}-meaning{glosses.length > 1 ? ` ${uid}-also` : ''}"
+				aria-describedby="{uid}-grammar"
 				placeholder={m.review.recall.typeWord}
 				autocomplete="off"
 				autocapitalize="off"
@@ -196,21 +226,30 @@
 			/>
 			<!-- в _ _ _, until the four come: beside them it would give the word away -->
 			{#if hint === 1}
-				<p class="letters" lang="uk" aria-label={m.review.recall.startsWith(firstLetter(info.word).charAt(0))}>
-					{firstLetter(info.word)}
-				</p>
+				<p class="letters" lang="uk" aria-hidden="true">{firstLetter(info.word)}</p>
 			{/if}
 			{#if hint === 2 && choices}
 				<div class="choices" role="group" aria-label={m.review.recall.pick}>
-					{#each choices as choice (choice.word)}
-						<button type="button" class="ui-btn option" lang="uk" onclick={() => choose(choice)}>
+					{#each choices as choice, i (choice.word)}
+						<button
+							type="button"
+							class="ui-btn option"
+							lang="uk"
+							onkeydown={onceOnly}
+							onclick={() => choose(choice)}
+							{@attach i === 0 && firstChoice}
+						>
 							<span><Stressed text={choice.headword} /></span>
 						</button>
 					{/each}
 				</div>
 			{/if}
-			<p class="note" role="status">
-				{nudged ? m.review.recall.close : m.review.recall.latin}
+			<p class="note">
+				<!-- The buttons stand outside it, or they would be read out with every change -->
+				<span role="status">
+					{#if hint === 1}<span class="ui-sr-only"><Mixed text={m.review.recall.startsWith(firstLetter(info.word).charAt(0))} />. </span>{/if}
+					{nudged ? m.review.recall.close : m.review.recall.latin}
+				</span>
 				{#if hint === 0}
 					<button type="button" class="link" onclick={showLetter}>{m.review.recall.firstLetter}</button>
 				{:else if hint === 1 && canChoose}
@@ -222,7 +261,10 @@
 		<p class="word">
 			<!-- Recalled: a tick; picked out from four: nothing; not known: a cross -->
 			{#if word !== 'chosen'}
-				<span class="mark" data-knew={knewWord}><Icon name={knewWord ? 'check' : 'x'} size={20} /></span>
+				<span class="mark" data-knew={knewWord}>
+					<Icon name={knewWord ? 'check' : 'x'} size={20} />
+					<span class="ui-sr-only">{knewWord ? m.alphabet.correct : m.alphabet.incorrect}</span>
+				</span>
 			{/if}
 			<Headword text={info.headword} size="md" />
 			{#if step === 'done' && info.audio_url}
@@ -247,7 +289,7 @@
 
 			{#if info.example}
 				<div class="example">
-					<span class="english" lang="en">{info.example.en}</span>
+					<span class="english" lang="en" id="{uid}-english">{info.example.en}</span>
 					{#if parts && gap}
 						<p class="sentence" lang="uk">
 							{#if step === 'done'}<Sentence text={parts.before} />{:else}{parts.before}{/if}{#if step === 'form'}<input
@@ -256,6 +298,7 @@
 									style:--letters={Math.max(gap.length, [...typed].length + 1)}
 									type="text"
 									aria-label={m.review.recall.typeForm}
+									aria-describedby="{uid}-english"
 									autocomplete="off"
 									autocapitalize="off"
 									autocorrect="off"
@@ -289,6 +332,23 @@
 			{#if step === 'done'}<a class="more" href={wordPath(info.word)}>{m.review.openWord}</a>{/if}
 		</div>
 	{/if}
+
+	<!-- On the card from the start, empty: a live region that comes with its
+	     words is often not read. The answers' button has the focus by then, and
+	     says only when the card is back. The sentence is said here with its gap,
+	     since the field in it can be named in one language only. -->
+	<p class="ui-sr-only" aria-live="polite">
+		{#key step}
+			{#if told}
+				{told.right ? m.alphabet.correct : `${m.alphabet.incorrect}. ${m.alphabet.answerIs}`}{told.right ? ': ' : ' '}<span
+					lang="uk">{told.answer}</span
+				>.
+				{#if step === 'form' && parts}
+					<span lang="uk">{parts.before}</span> ({m.review.recall.gap}) <span lang="uk">{parts.after}</span>
+				{/if}
+			{/if}
+		{/key}
+	</p>
 </form>
 
 <style>

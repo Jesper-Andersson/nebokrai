@@ -377,6 +377,32 @@ export async function formAtSlug(db: Db, slug: string): Promise<FormAt | null> {
 }
 
 /**
+ * The words that `asked` may spell in another way of writing Ukrainian in
+ * Latin letters, for an address that is no word and no form of one:
+ * /word/dyakuyu for дякую, whose address is /word/diakuiu. The loose
+ * romanisation, which the search goes by, finds them. The commonest first,
+ * one for each address. `english` says that it is also an English word for
+ * something else: "good" loosely spells год, and whoever typed it did not mean that.
+ */
+export async function wordsSpelledLike(db: Db, asked: string): Promise<{ words: string[]; english: boolean } | null> {
+	const key = looseLatin(asked);
+	// zzzz comes down to z, which spells nothing in particular
+	if (key.length < 2) return null;
+	const [rows, english] = await Promise.all([
+		db.all<{ id: number; word: string }>(
+			`SELECT e.id, e.word FROM search_keys k JOIN entries e ON e.id = k.entry_id
+			 WHERE k.key = ? AND k.kind = 'latin' ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id`, [key]),
+		db.all<{ entry_id: number }>("SELECT entry_id FROM search_keys WHERE key = ? AND kind = 'english'", [asked])
+	]);
+	if (!rows.length) return null;
+	// Любо́в the name means "Lyubov", which is no other word
+	const spelled = new Set(rows.map((row) => row.id));
+	const byAddress = new Map<string, string>();
+	for (const { word } of rows) if (!byAddress.has(wordSlug(word))) byAddress.set(wordSlug(word), word);
+	return { words: [...byAddress.values()], english: english.some((meant) => !spelled.has(meant.entry_id)) };
+}
+
+/**
  * Details for every word whose page address is `slug` (see slug.ts). The
  * "latin" search key is the loose form of the same romanisation, so it finds
  * the candidates; the exact slug then picks the right ones.

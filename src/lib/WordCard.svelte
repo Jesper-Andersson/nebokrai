@@ -23,6 +23,7 @@
 	import Grammar from './Grammar.svelte';
 	import Headword from './Headword.svelte';
 	import Icon from './Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { speak } from '#lib/speak.ts';
 	import SaveButton from './SaveButton.svelte';
@@ -151,7 +152,7 @@
 			     to a line -->
 			<ol class="ui-senses">
 				{#each shown as gloss, i (i)}
-					<li lang="en">{#if rude?.[i]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[i]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+					<li lang="en">{#if rude?.[i]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[i]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}<Mixed text={gloss} lang="en" />{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}
@@ -319,7 +320,7 @@
 	/* Quiet, as the related-word links are: it is there for who wants it */
 	.more {
 		display: inline-block;
-		padding-left: 1.3em;
+		padding: 0.2rem 0 0.2rem 1.3em;
 		color: var(--muted);
 		font-size: var(--text-sm);
 		text-decoration: underline;

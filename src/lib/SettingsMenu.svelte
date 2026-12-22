@@ -12,6 +12,7 @@
 	import { page } from '$app/state';
 	import DeleteAccount from '#lib/DeleteAccount.svelte';
 	import LoginButton from '#lib/LoginButton.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import type { Provider, User } from '#lib/server/users.ts';
 	import fieldThumb from '#lib/assets/backgrounds/field-thumb.webp';
 	import hillsThumb from '#lib/assets/backgrounds/hills-thumb.webp';
@@ -202,7 +203,7 @@
 									<Switch.Thumb class="ui-switch-thumb" />
 								</Switch.Root>
 							</div>
-							<p class="hint" id="ui-set-roman-hint">{m.settings.romanHint}</p>
+							<p class="hint" id="ui-set-roman-hint"><Mixed text={m.settings.romanHint} /></p>
 						</section>
 						<section>
 							<div class="switch-row">

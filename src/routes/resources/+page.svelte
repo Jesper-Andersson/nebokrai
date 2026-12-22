@@ -4,6 +4,7 @@
      without JavaScript; only the price filter and the sort need it. -->
 <script lang="ts">
 	import { RadioGroup } from 'bits-ui';
+	import Mixed from '#lib/Mixed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
@@ -39,7 +40,7 @@
 	);
 </script>
 
-<TextPage title={m.pageTitle.resources} description={m.meta.resources} wide>
+<TextPage title={m.pageTitle.resources} metaTitle={m.meta.title.resources} description={m.meta.resources} wide>
 	<p class="muted">{r.intro}</p>
 
 	<div class="controls">
@@ -84,7 +85,7 @@
 						<img class="logo" src={icon(item.logo)} alt="" width="28" height="28" loading="lazy" />
 						<div class="body">
 							<div class="top">
-								<a href={item.url} rel="noopener">{item.name}</a>
+								<a href={item.url} rel="noopener"><Mixed text={item.name} /></a>
 								<span class="tags">
 									{#if item.explainedIn === 'uk'}
 										<span class="ui-badge" title={r.ukOnlyHint}>
@@ -101,7 +102,7 @@
 									</span>
 								</span>
 							</div>
-							<p>{uk ? item.uk : item.en}</p>
+							<p><Mixed text={uk ? item.uk : item.en} /></p>
 							<p class="level">
 								<!-- One bar each for beginner, intermediate and advanced, filled where it suits -->
 								<span class="bars" aria-hidden="true">
@@ -138,6 +139,7 @@
 
 	.control {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 	}
@@ -170,6 +172,7 @@
 
 	ul {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1.1rem 1.75rem;
 		margin: 0;
 		padding: 0;
@@ -228,6 +231,7 @@
 
 	.tags {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.3rem;
 	}
@@ -235,6 +239,7 @@
 	/* Each half is rounded at its outer end, so a pill of one half is round at both */
 	.price {
 		display: inline-flex;
+		flex-wrap: wrap;
 		font-size: var(--text-xs);
 		font-weight: 700;
 		line-height: 1.5;

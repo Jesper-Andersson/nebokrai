@@ -1,6 +1,7 @@
 // A word that takes its ending from another word in the sentence, for the
 // practice page (/practice): a verb in the past tense from who did it (past.ts),
-// an adjective from its noun (adjectives.ts).
+// in the future from who will (future.ts), a command from who is spoken to
+// (commands.ts), an adjective from its noun (adjectives.ts).
 //
 //   Сестра ___ музику.       слухати   слухала
 //   Оля: «Я ___ цей фільм».  бачити    бачила
@@ -20,15 +21,15 @@
 //
 // A rule needs MAX_GAPS sentences (gaps.ts), as many as one request may ask for.
 //
-// A word's four forms are made by its rule, with stress, and a test holds them
-// to the dictionary's. A round gets the word's other forms from the dictionary
+// A word's forms, four or the future's six, are made by its rule, with stress,
+// and a test holds them to the dictionary's. Four are offered to choose from. A round gets the word's other forms from the dictionary
 // (gaps.ts), so that a typed читаю is known as a form of читати.
 //
 // Nothing here imports from Svelte or reads the database, so `npm test` runs
 // it.
 import { plain } from '../search/normalize.ts';
 import type { Example } from './intros.ts';
-import type { Gap, Random } from './round.ts';
+import { endingOf, type Gap, type Random } from './round.ts';
 
 /** One rule: its rows, and how a word is put in each. */
 export interface AgreementRule {
@@ -65,6 +66,9 @@ export function readMarked(uk: string): { text: string; start: number; answer: s
 	};
 }
 
+/** How many forms are offered to choose from. */
+const CHOICES = 4;
+
 /** What a round has asked so far: how often each ending of a rule, each sentence and each word. */
 export type AgreementAsked = Map<string, number>;
 
@@ -85,6 +89,7 @@ export function agreementGap(point: string, rule: AgreementRule, sentence: Agree
 	const forms = rule.forms(headword);
 	const own = [word, ...forms.map(plain)];
 	const at = forms.findIndex((form) => plain(form) === plain(answer));
+	const others = shuffled(forms.filter((_, i) => i !== at), random).slice(0, CHOICES - 1);
 	return {
 		point,
 		uk: text,
@@ -96,7 +101,7 @@ export function agreementGap(point: string, rule: AgreementRule, sentence: Agree
 		number: rule.rows.some(({ who, form }) => form === at && /вони|книги/.test(who)) ? 'plural' : 'singular',
 		word,
 		headword,
-		choices: shuffled(forms, random),
+		choices: shuffled([forms[at], ...others], random),
 		forms: [...new Set(own)],
 		tatoeba_id: 0,
 		// The word that decides stands in bold, as a pattern's verb does
@@ -140,7 +145,9 @@ export function agreementTables(rules: readonly AgreementRule[]): { who: readonl
 	for (const rule of rules) {
 		const who = rule.rows.map((row) => row.who);
 		const column = { word: rule.shown, cells: agreementRows(rule).map(({ stem, ending }) => ({ stem, ending })) };
-		const table = out.find((each) => each.who.join() === who.join());
+		// Four verbs beside six persons (future.ts) ran 90px off a phone, so two stand side by side there
+		const most = who.length > 4 ? 2 : 4;
+		const table = out.find((each) => each.who.join() === who.join() && each.columns.length < most);
 		if (table) table.columns.push(column);
 		else out.push({ who, columns: [column] });
 	}
@@ -151,6 +158,6 @@ export function agreementTables(rules: readonly AgreementRule[]): { who: readonl
 export const agreementExamples = (points: readonly (readonly [id: string, rule: AgreementRule])[]): Example[] =>
 	points.flatMap(([point, rule]) => {
 		const [first, ...rest] = rule.sentences.map((sentence) => agreementGap(point, rule, sentence, () => 0));
-		const second = rest.find((gap) => gap.choices.indexOf(gap.answer) !== first.choices.indexOf(first.answer))!;
+		const second = rest.find((gap) => endingOf(gap).ending !== endingOf(first).ending)!;
 		return [first, second].map(({ uk, en, start, length, word, stem }) => ({ point, uk, en, start, length, word, stem, tatoeba_id: 0 }));
 	});

@@ -40,6 +40,7 @@
 	import { onMount, tick } from 'svelte';
 	import { coverOf } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
+	import { STORY_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
@@ -113,7 +114,7 @@
 	async function addWords() {
 		adding = true;
 		const words = newWords;
-		const added = await saved.importWords(words, title);
+		const added = await saved.importWords(words, title, STORY_MEANINGS[text.slug]);
 		adding = false;
 		if (added === null && saved.expired) toaster.addToast({ closeDelay: UNDO_DELAY, data: { title: m.toast.loginAgain, login: true } });
 		else if (added === null) toaster.addToast({ data: { title: m.read.addFailed } });
@@ -317,6 +318,7 @@
 						{#each page.sentences as sentence, n (sentence.n)}{#if n}{#if sentence.uk.startsWith('\n')}<br />{:else}{' '}{/if}{/if}<Sentence
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
+								within={text.slug}
 							/>{/each}
 					</p>
 					{#if english}<p class="en" lang="en">{page.en}</p>{/if}

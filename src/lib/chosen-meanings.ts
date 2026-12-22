@@ -1,0 +1,81 @@
+// What a word means in the site's own texts, where that is not its commonest
+// entry: ніж among the cooking words is a knife, and its commonest entry is
+// "than". A word saved from there is saved with this meaning (meaning.ts).
+//
+// Chosen by hand from the sentences, 2026-12-22: every word of the topics, the
+// poems, the /in-ukrainian pages and the stories that the dictionary has more
+// than one entry for was looked at. A story's prepositions, conjunctions and
+// particles are left as they are, and so are words whose right entry says less
+// than the wrong one ("synonym of знадоби́тися"). A new text is looked at the
+// same way. tests/meaning.test.ts holds each line to the dictionary.
+import type { AnswerId } from './in-ukrainian/list.ts';
+import { meaningKey } from './meaning.ts';
+
+/** By the word: ніж → noun|ніж|knife (meaningKey) */
+export type Chosen = Readonly<Record<string, string>>;
+
+const MOTHER = 'noun|ма́ти|mother';
+const IT_IS_COLD = 'adj|хо́лодно|it is cold';
+const TO_COOK = 'verb|звари́ти|to boil, to cook (by boiling)';
+const TO_SPEND = 'verb|прово́дити|to spend, to pass (:time)';
+const ONCE = 'adv|яко́сь|once (at some point in the past)';
+const RUN_OUT = 'verb|вибіга́ти|to run out (outside)';
+// Longer than what is kept of a meaning, so cut as a saved one is
+const DRESS_UP = meaningKey({ pos: 'verb', headword: 'вбира́ти' },
+	'alternative form of убира́ти impf (“to attire, to dress; to adorn, to dress; to don, to put on”)')!;
+const BEAT_IN = meaningKey({ pos: 'verb', headword: 'вби́ти' },
+	'to beat in, to drive in, to hammer in, to stick in (insert something into a surface or object with force)')!;
+const INTERESTING = 'adj|ціка́во|it is interesting';
+const INDIFFERENT = 'adj|ба́йдуже|does not matter, is all the same, is a matter of indifference';
+
+export const TOPIC_MEANINGS: Chosen = {
+	ніж: 'noun|ніж|knife',
+	холодно: IT_IS_COLD
+};
+
+export const POEM_MEANINGS: Chosen = {
+	злитися: 'verb|зли́тися|to flow together, to interflow, to merge, to mingle',
+	коло: 'prep|ко́ло|around (near)',
+	мати: MOTHER,
+	садок: 'noun|садо́к|diminutive of сад: small garden',
+	сіяти: 'verb|сі́яти|to sow',
+	провідний: 'adj|провідни́й|guiding, leading (providing guidance or direction)',
+	геть: 'intj|геть|get out!, get lost!, go away!',
+	заки: 'conj|за́ки|until, before',
+	вбирати: DRESS_UP
+};
+
+export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
+	yes: { так: 'intj|так|yes', добре: 'intj|до́бре|OK, all right' },
+	mother: { мати: MOTHER },
+	darling: {
+		коханий: 'noun|коха́ний|beloved, love',
+		сонечко: 'noun|со́нечко|darling, sweetheart, baby (form of address)'
+	},
+	cold: { холодно: IT_IS_COLD }
+};
+
+/** By the story's slug. */
+export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
+	'anansi-i-mudrist': { сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
+	'babusyni-banany': { цікаво: INTERESTING, якось: ONCE },
+	'dytyna-visliuk': { мати: MOTHER },
+	'kanikuly-z-babuseiu': { якось: ONCE },
+	'korzhyk': { вбити: BEAT_IN, зварити: TO_COOK },
+	'koza-dereza': { коса: 'noun|коса́|scythe' },
+	'koza-sobaka-ta-korova': { байдуже: INDIFFERENT },
+	'kurka-i-bahatonizhka': { копати: 'verb|ко́пати|to kick', копнути: 'verb|ко́пнути|to kick', рахунок: 'noun|раху́нок|score' },
+	'kurka-i-orel': { плата: 'noun|пла́та|pay, payment', якось: ONCE },
+	'mahozve': {
+		страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
+	},
+	'malenka-nasinynka-istoriia-vanhari-maatai': { захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
+	'moia-persha-podorozh-do-velykoho-mista': { захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING },
+	'nozibele-i-try-volosyny': { зварити: TO_COOK },
+	'pan-kotskyi': { вибігати: RUN_OUT, зварити: TO_COOK, лист: 'noun|лист|leaves' },
+	'pisnia-sakimy': { якось: ONCE },
+	'pokarannia': { байдуже: INDIFFERENT },
+	'solomianyi-bychok': { вибігати: RUN_OUT, птиця: 'noun|пти́ця|poultry', світ: 'noun|світ|light' },
+	'telesyk': { мати: MOTHER },
+	'zimbehvire': { проводити: TO_SPEND, якось: ONCE }
+};

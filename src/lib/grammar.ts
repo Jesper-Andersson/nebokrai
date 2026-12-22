@@ -35,7 +35,15 @@ export const TERMS: TermId[] = Object.values(GROUPS).flat();
 const IS_TERM = new Set<string>(TERMS);
 
 /** The seven, in the order of a declension table. */
-export const CASES: TermId[] = GROUPS.cases.slice(1);
+export const CASES: CaseId[] = GROUPS.cases.slice(1) as CaseId[];
+export type CaseId = Exclude<(typeof GROUPS)['cases'][number], 'declension'>;
+
+/** The page of a case (practice/cases.ts). */
+export const casePath = (id: CaseId): string => `/grammar/cases/${id}`;
+
+/** Where a term is told in full: a case has a page of its own, any other word its place in the guide. */
+export const termPath = (id: TermId): string =>
+	((CASES as string[]).includes(id) ? casePath(id as CaseId) : `/grammar#${id}`);
 
 // A tag or a part of speech as the database spells it, where that is not the
 // term's own name.

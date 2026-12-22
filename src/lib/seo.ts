@@ -11,6 +11,7 @@ import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
+import { CASES, casePath } from './grammar.ts';
 import { POEM_IDS, poemPath } from './poems.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { WORD_TOPIC_IDS, topicPath } from './word-topics.ts';
@@ -175,6 +176,8 @@ const PAGES = [
 	'/topics', ...WORD_TOPIC_IDS.map(topicPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
+	// The seven cases, a page each (practice/cases.ts)
+	...CASES.map(casePath),
 	// The browser extension's page, once a store has it
 	...(EXTENSION_LIVE ? ['/extension'] : [])
 ];

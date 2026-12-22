@@ -34,8 +34,24 @@ export interface EndingRow {
 
 const row = (ending: string, words: string, ...kinds: EndingKind[]): EndingRow => ({ ending, words, kinds });
 
-/** By the case a preposition asks for. */
+/** By case. The nominative and the vocative follow no preposition and are shown on their own pages alone (cases.ts). */
 const CASES: Record<string, readonly EndingRow[]> = {
+	nominative: [
+		row('—, -о, -а', 'стіл, та́то, Мико́ла', 'masculine'),
+		row('-а, -я', 'ма́ма, земля́', 'feminine'),
+		row('—', 'ніч, сіль', 'feminine'),
+		row('-о, -е, -я', 'мі́сто, мо́ре, життя́', 'neuter'),
+		row('-и, -і, -ї', 'столи́, но́чі, ста́нції', 'plural'),
+		row('-а, -я', 'міста́, моря́', 'neuter', 'plural')
+	],
+	vocative: [
+		row('-е', 'бра́те, дру́же', 'masculine'),
+		row('-у, -ю', 'та́ту, си́ну, лі́карю', 'masculine'),
+		row('-о', 'ма́мо, се́стро', 'feminine'),
+		row('-ю, -є, -е', 'бабу́сю, Марі́є, зе́мле', 'feminine'),
+		row('', 'со́нце', 'neuter'),
+		row('-и, -і', 'брати́, дру́зі', 'plural')
+	],
 	genitive: [
 		row('-а, -я', 'хлі́ба, учи́теля', 'masculine'),
 		row('-у, -ю', 'цу́кру, ча́ю', 'masculine'),
@@ -107,6 +123,9 @@ export function endingsOf(point: Point): readonly EndingRow[] {
 	if (point.kind === 'roles') return ROLES;
 	return (point.kind === 'number' ? NUMBERS[point.id] : point.case && CASES[point.case]) || [];
 }
+
+/** The endings of a case, for its page. */
+export const endingsOfCase = (kase: string): readonly EndingRow[] => CASES[kase] ?? [];
 
 /** How many real sentences a rule's card shows. */
 export const EXAMPLES = 3;

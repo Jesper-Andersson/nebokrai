@@ -26,7 +26,7 @@
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
 	import TextPage from '#lib/TextPage.svelte';
-	import type { TermId } from '#lib/grammar.ts';
+	import { casePath, type TermId } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
 		FIRST_SET, LEVEL_SOURCE, PERSONS, POINTS_PATH, PRESENT_EXAMPLES, PRESENT_HOW, PRESENT_TENSE, SECOND_SET, TOPICS,
@@ -87,7 +87,7 @@
 	/** Where one word takes its ending from another (він читав, вона читала; новий телефон, нова книга): a row to each gender. */
 	let agreement = $derived(agreementTables(points.map((point) => agreementRule(point.id)).filter((rule) => rule !== undefined)));
 
-	/** Where to read on: the cases' words in the glossary, the next lesson, and for verbs the present tense. */
+	/** Where to read on: the cases' own pages, the next lesson, and for verbs the present tense. */
 	let seeAlso = $derived.by(() => {
 		if (present) {
 			return [
@@ -98,9 +98,10 @@
 			];
 		}
 		const links = [...new Set(points.flatMap((point) => point.case ?? []))].map((kase) =>
-			({ href: `/grammar#${kase}`, text: m.intro.glossary(m.grammar.terms[kase].name) }));
+			({ href: casePath(kase), text: m.intro.caseTitle(m.grammar.terms[kase].name) }));
 		if (data.id === 'adjectives') {
-			for (const id of ['adjective', 'accusative'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
+			links.push({ href: '/grammar#adjective', text: m.intro.glossary(m.grammar.terms.adjective.name) });
+			links.push({ href: casePath('accusative'), text: m.intro.caseTitle(m.grammar.terms.accusative.name) });
 		}
 		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });

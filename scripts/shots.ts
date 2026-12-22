@@ -40,6 +40,7 @@ const PAGES = [
 	'/topics',
 	'/topics/cafe',
 	'/grammar',
+	'/grammar/cases/genitive',
 	'/common-words',
 	'/about',
 	'/dev/styleguide'

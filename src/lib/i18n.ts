@@ -1773,7 +1773,15 @@ const en = {
 		showLevel: 'Show the lessons of one level',
 		levelFrom: 'Level from the 2024 State Standard',
 		levelEstimated: 'Level estimated: the 2024 State Standard does not list it',
-		allPoints: 'All grammar explanations'
+		allPoints: 'All grammar explanations',
+		/** The pages of the seven cases (practice/cases.ts) */
+		sevenCases: 'The seven cases',
+		sevenCasesAbout: 'What each case is for, its endings and the words that ask for it.',
+		caseTitle: (name: string) => `The ${name.toLowerCase()} case`,
+		caseUses: 'When to use it',
+		caseWords: 'Words that ask for it',
+		caseVerbs: 'Verbs:',
+		caseMixUps: 'Easy to mix up'
 	},
 	path: {
 		title: 'Your path',
@@ -2105,6 +2113,10 @@ const en = {
 		suggestions: 'Corrections to the dictionary that readers have suggested, for review. For the site’s owner only.',
 		grammarPoints: 'Ukrainian grammar explained for learners, a page for each lesson: the pattern, its endings and examples, for verbs, prepositions, cases and numbers.',
 		grammarPoint: (title: string) => `${title}: the pattern, its endings, examples from real Ukrainian sentences, and what trips learners up. Then practise it.`,
+		/** A case's page. The question is Ukrainian; the vocative has none. */
+		caseTitle: (name: string) => `Ukrainian ${name.toLowerCase()} case: uses, endings and examples`,
+		casePage: (name: string, question?: string) =>
+			`The ${name.toLowerCase()} case in Ukrainian${question ? ` (${question})` : ''}: when to use it, its endings, short examples with translations, and what is easy to mix up.`,
 		grammar: 'Ukrainian grammar words in plain English: gender, the seven cases and the question each answers, verb aspect, and what they change in a sentence.',
 		resources: 'Courses, podcasts, dictionaries and tools for learning Ukrainian, chosen by hand, with the level and the cost of each.',
 		support: 'Where to donate to Ukraine: United24 and other funds for defence, medicine, aid, children, education, animals, rebuilding, culture and veterans.',
@@ -3882,7 +3894,14 @@ const uk: Messages = {
 		showLevel: 'Показати уроки одного рівня',
 		levelFrom: 'Рівень за Стандартом державної мови 2024 року',
 		levelEstimated: 'Рівень оцінено: Стандарт 2024 року його не називає',
-		allPoints: 'Усі пояснення граматики'
+		allPoints: 'Усі пояснення граматики',
+		sevenCases: 'Сім відмінків',
+		sevenCasesAbout: 'Навіщо потрібен кожен відмінок, які в нього закінчення та які слова його вимагають.',
+		caseTitle: (name: string) => name,
+		caseUses: 'Коли вживати',
+		caseWords: 'Слова, що вимагають цього відмінка',
+		caseVerbs: 'Дієслова:',
+		caseMixUps: 'Що легко сплутати'
 	},
 	path: {
 		title: 'Ваш шлях',
@@ -4145,6 +4164,9 @@ const uk: Messages = {
 		suggestions: 'Виправлення до словника, які запропонували читачі, на розгляд. Лише для власника сайту.',
 		grammarPoints: 'Граматичні теми української для тих, хто вчить мову, кожна на сторінці: схема, закінчення й приклади для дієслів, прийменників, відмінків і чисел.',
 		grammarPoint: (title: string) => `${title}: схема, закінчення, приклади з живих українських речень і типові помилки. А потім тренування.`,
+		caseTitle: (name) => `${name}: вживання, закінчення, приклади`,
+		casePage: (name, question) =>
+			`${name}${question ? ` (${question})` : ''} в українській мові: коли його вживати, закінчення, короткі приклади з перекладом і що легко сплутати.`,
 		grammar: 'Українські граматичні терміни простими словами: рід, сім відмінків і питання до кожного, вид дієслова, і що вони змінюють у реченні.',
 		resources: 'Курси, подкасти, словники й інструменти для вивчення української, дібрані вручну, з рівнем і вартістю кожного.',
 		support: 'Куди зробити внесок для України: United24 та інші фонди для оборони, медицини, допомоги, дітей, освіти, тварин, відбудови, культури й ветеранів.',

@@ -3,11 +3,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { DIALOGUE_IDS } from '../src/lib/dialogues.ts';
+import { GROUP_IDS } from '../src/lib/phrases.ts';
 import { MAX_START } from '../src/lib/placement.ts';
 import {
-	PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergeReading, mergeRecords, oldLetters, parseAlphabet, parsePlacement,
-	parseReading, parseRecords, placedOf, startOf, textsRead, undoResult, withLetters, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
+	MAX_ASKED, PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergeReading, mergeRecords, mergeSets, mergeStress, oldLetters, oldPractice, parseAlphabet, parsePlacement,
+	parseReading, parseRecords, parseSets, parseStress, placedOf, startOf, textsRead, undoResult, withAnswer, withLetters, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
 } from '../src/lib/review/progress.ts';
+import { FORM_QUESTIONS, MEANING_QUESTIONS } from '../src/lib/stress/round.ts';
 
 const T0 = 1_800_000_000_000;
 const result = (at: number, start: number, placed: string[] = []): PlacementResult =>
@@ -132,4 +135,65 @@ test('letters kept before they had an account join it, unless they were forgotte
 	const again = withLetters(cleared, { ф: mark }, T0 - 900);
 	assert.deepEqual(mergeAlphabet(cleared, again).letters, { ф: mark });
 	assert.equal(withSkipped(undefined, T0).skipped, true);
+});
+
+test('phrases and dialogues practised are a union, the copy with more rounds winning', () => {
+	const phone = { sets: { hello: { times: 3, day: 20_800 }, thanks: { times: 1, day: 20_801 } }, updated_at: T0 };
+	const laptop = { sets: { hello: { times: 1, day: 20_805 }, thanks: { times: 1, day: 20_803 }, meeting: { times: 1, day: 20_805 } }, updated_at: T0 + 5 };
+	const both = mergeSets(phone, laptop);
+	assert.deepEqual(both, {
+		// One round on a new device does not send a group back to its first repeat
+		sets: { hello: { times: 3, day: 20_800 }, thanks: { times: 1, day: 20_803 }, meeting: { times: 1, day: 20_805 } },
+		updated_at: T0 + 5
+	});
+	assert.deepEqual(mergeSets(laptop, phone), both);
+	assert.deepEqual(mergeSets(both, phone), both);
+	assert.deepEqual(withSets(phone, { hello: { times: 4, day: 20_807 } }, T0 + 9).sets,
+		{ hello: { times: 4, day: 20_807 }, thanks: { times: 1, day: 20_801 } });
+});
+
+test('sets practised are read defensively, and the id of every one on the site is kept', () => {
+	const today = Math.floor(T0 / 86_400_000);
+	assert.equal(parseSets({ sets: [] }, T0), null);
+	assert.deepEqual(parseSets({
+		sets: { hello: { times: 99, day: today + 40 }, 'Not an id': { times: 1, day: 1 }, thanks: { times: 0, day: 5 }, meeting: 3, shop: { times: 1.5, day: 5 } },
+		updated_at: T0 + 9
+	}, T0), { sets: { hello: { times: 5, day: today + 1 } }, updated_at: T0 });
+	const all = Object.fromEntries([...GROUP_IDS, ...DIALOGUE_IDS].map((id) => [id, { times: 1, day: today }]));
+	assert.deepEqual(parseSets({ sets: all, updated_at: T0 }, T0)?.sets, all);
+	// As the server reads its own rows back
+	assert.deepEqual(parseSets({ sets: all, updated_at: T0 }, Infinity)?.sets, all);
+});
+
+test('stress answers are a union, the later answer of each winning, and the newest are kept', () => {
+	const missed = withAnswer(undefined, 'word:вода', false, T0);
+	const right = withAnswer(withAnswer(undefined, 'word:вода', true, T0 + 5), 'plural:рука', true, T0 + 6);
+	const both = mergeStress(missed, right);
+	assert.deepEqual(both, right);
+	assert.deepEqual(mergeStress(right, missed), both);
+	// Answered on a device whose clock is behind: still the later answer
+	assert.deepEqual(withAnswer(right, 'word:вода', false, T0).asked['word:вода'], { at: T0 + 6, right: false });
+
+	const many = (from: number) => ({
+		asked: Object.fromEntries(Array.from({ length: MAX_ASKED }, (_, i) => [`word:в${from + i}`, { at: T0 + from + i, right: true }])),
+		updated_at: T0
+	});
+	const joined = mergeStress(many(0), many(500));
+	assert.equal(Object.keys(joined.asked).length, MAX_ASKED);
+	assert.ok(!joined.asked['word:в499'] && joined.asked['word:в500'] && joined.asked['word:в1499']);
+
+	assert.deepEqual(parseStress({ asked: { 'word:вода': { at: 'x', right: true }, b: { at: 1, right: true }, 'word:ніч': null, 'word:день': { at: T0 + 9, right: false } }, updated_at: T0 }, T0),
+		{ asked: { 'word:день': { at: T0, right: false } }, updated_at: T0 });
+	const ids = [...FORM_QUESTIONS, ...MEANING_QUESTIONS].map(({ id }) => id).concat('word:п’ять', "word:п'ять");
+	const asked = Object.fromEntries(ids.map((id) => [id, { at: T0, right: true }]));
+	assert.deepEqual(parseStress({ asked, updated_at: T0 }, T0)?.asked, asked);
+});
+
+test('what the pages kept in entries of their own joins the account without undoing later practice', () => {
+	assert.deepEqual(oldPractice(null, null, null), {});
+	assert.deepEqual(oldPractice({}, 'x', []), {});
+	const old = oldPractice({ hello: { times: 1, day: 20_000 } }, null, { 'word:вода': { at: T0 - 9e9, right: false } });
+	assert.deepEqual(Object.keys(old), ['phrases', 'stress']);
+	const account = { phrases: { sets: { hello: { times: 2, day: 20_002 } }, updated_at: T0 }, stress: withAnswer(undefined, 'word:вода', true, T0 - 1e9) };
+	assert.deepEqual(mergeRecords(account, old), account);
 });

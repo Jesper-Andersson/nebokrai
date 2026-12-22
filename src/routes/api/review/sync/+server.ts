@@ -20,8 +20,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const who = await signedIn(locals);
 	if (who instanceof Response) return who;
 	// 500 cards with the longest dictionary words come to about 190 KB, and
-	// the progress records at their fullest (2,000 texts read) about 120 KB.
-	const body = await readJson(request, 384 * 1024);
+	// the progress records at their fullest (2,000 texts read, 1,000 words
+	// asked for their stress) about 250 KB.
+	const body = await readJson(request, 512 * 1024);
 	if (body instanceof Response) return body;
 	const { cards: sentCards, settings: sentSettings, since, device: sentDevice, days: sentDays, progress: sentProgress } =
 		(body ?? {}) as Record<string, unknown>;
@@ -45,7 +46,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// Day counts are kept under the name the browser gives itself; without one there is nowhere to put them.
 	const device = typeof sentDevice === 'string' && DEVICE.test(sentDevice) ? sentDevice : null;
 	if (device) await saveReviewDays(who.users, who.user.id, device, parseDays(sentDays, DAYS_MAX));
-	// The placement test, the letters and the texts read: each joined with the account's copy
+	// The placement test, the letters, the texts read and the rest: each joined with the account's copy
 	const progress = await saveProgress(who.users, who.user.id, parseRecords(sentProgress, now), now);
 
 	// Without `since` the browser is still sending and wants nothing back yet.

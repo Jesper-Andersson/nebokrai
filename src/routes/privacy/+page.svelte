@@ -1,7 +1,8 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
      again whenever users.ts (accounts and comments), oauth.ts, reports.ts, missing-words.ts, stats.ts, the browser extension (extension/) or the report endpoint
      changes what is kept, or a page starts loading something from another
-     site. It was a section of the About page until 2026-11-13. -->
+     site. Google Play links to #delete-account as the way to delete an account
+     without the Android app, so that id stays. It was a section of the About page until 2026-11-13. -->
 <script lang="ts">
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -33,6 +34,23 @@
 			у скількох облікових записах за останній день, тиждень і місяць повторювали картки, зберігали
 			слова чи просувалися в навчанні, наприклад проходили тест на рівень: лише загальні числа, без
 			зазначення окремих облікових записів.
+		</p>
+
+		<h2 id="delete-account">Видалення облікового запису</h2>
+		<p>
+			Ви можете будь-коли самостійно видалити свій обліковий запис Небокраю в будь-якому браузері.
+		</p>
+		<ol>
+			<li>Відкрийте nebokrai.app і ввійдіть через Google або GitHub — так, як ви входите зазвичай.</li>
+			<li>Відкрийте «Налаштування».</li>
+			<li>Унизу натисніть «Видалити обліковий запис» і підтвердьте.</li>
+		</ol>
+		<p>
+			Одразу буде видалено ваше ім’я, зв’язок із Google чи GitHub, збережені слова та списки,
+			повторення карток і весь інший поступ в обліковому записі. Cloudflare, де працює наша база
+			даних, зберігає її резервні копії до 30 днів; після цього даних не буде й там. Коментарі та
+			повідомлення про помилки не пов’язані з обліковим записом, тому вони залишаються. Якщо
+			хочете прибрати щось із них або не можете ввійти, напишіть на <a href="mailto:{EMAIL}">{EMAIL}</a>.
 		</p>
 
 		<h2>Повідомлення про помилки</h2>
@@ -145,6 +163,23 @@
 			the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
 			the last day, week and month: totals only, naming no account.
+		</p>
+
+		<h2 id="delete-account">Deleting your account</h2>
+		<p>
+			You can delete your Nebokrai account yourself at any time, in any browser.
+		</p>
+		<ol>
+			<li>Open nebokrai.app and log in with the Google or GitHub account you use here.</li>
+			<li>Open Settings.</li>
+			<li>Press “Delete account” at the bottom and confirm.</li>
+		</ol>
+		<p>
+			This deletes your name, the link to Google or GitHub, your saved words and lists, your
+			flashcard reviews and all other progress in the account at once. Cloudflare, which runs our
+			database, keeps recovery copies of it for up to 30 days; after that the data is gone from
+			those too. Comments and reports are not tied to an account, so they stay. To have one removed,
+			or if you cannot log in, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.
 		</p>
 
 		<h2>Reports</h2>

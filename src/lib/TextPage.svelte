@@ -248,6 +248,12 @@
 	}
 
 	@media (max-width: 600px) {
+		/* The header has two rows here (84px), and covered the top of a heading
+		   a link led to */
+		article :global(h2) {
+			scroll-margin-top: 6rem;
+		}
+
 		article {
 			margin-top: 1rem;
 			padding: 1.1rem 1.1rem 1.3rem;

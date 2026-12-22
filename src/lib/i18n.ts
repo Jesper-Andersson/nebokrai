@@ -417,7 +417,7 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues', name: 'Your name',
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
 				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
@@ -1194,7 +1194,12 @@ const en = {
 			directions: 'Asking the way',
 			meeting: 'Meeting someone',
 			doctor: 'At the doctor’s',
-			grandma: 'Calling Grandma'
+			grandma: 'Calling Grandma',
+			taxi: 'In a taxi',
+			flat: 'Renting a flat',
+			repair: 'No hot water',
+			parcel: 'Collecting a parcel',
+			office: 'At a public office'
 		} as Record<DialogueId, string>,
 		scene: {
 			cafe: 'You order a coffee and something to go with it.',
@@ -1202,7 +1207,12 @@ const en = {
 			directions: 'You ask a passer-by how to get to the station.',
 			meeting: 'You get to know Marta, who is about your age.',
 			doctor: 'You have a sore throat and see a doctor.',
-			grandma: 'You ring your grandmother to ask how she is.'
+			grandma: 'You ring your grandmother to ask how she is.',
+			taxi: 'You take a taxi to your new address.',
+			flat: 'You look at a flat and ask about the rent.',
+			repair: 'You ring your landlady because something has broken.',
+			parcel: 'You pick up a parcel at the delivery office.',
+			office: 'You register your address and are given a form to fill in.'
 		} as Record<DialogueId, string>,
 		/** One thing worth knowing about the dialogue's Ukrainian, under it. */
 		tip: {
@@ -1211,10 +1221,15 @@ const en = {
 			directions: '«Хвилин десять» is “about ten minutes”. With the number first, «десять хвилин», it is simply “ten minutes”.',
 			meeting: 'Marta says «ти», as people of the same age often do. To an older person, a stranger or an official, say «ви». Put in your own name and country; after «з» the country is in the genitive: Канада, «з Канади».',
 			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.',
-			grandma: 'Speaking to someone usually changes the word: бабуся becomes «бабусю!», мама «мамо!» and тато «тату!». Most people say «ти» to their own grandmother, though some families say «ви». With your partner’s grandmother, start with «ви».'
+			grandma: 'Speaking to someone usually changes the word: бабуся becomes «бабусю!», мама «мамо!» and тато «тату!». Most people say «ти» to their own grandmother, though some families say «ви». With your partner’s grandmother, start with «ви».',
+			taxi: '«Під’їзд» is the entrance to a block of flats. A long building has several, each with its number, so drivers and couriers ask which one is yours.',
+			flat: '«Комунальні» is short for «комунальні послуги»: heating, water, electricity and so on. Rent is often named without them, so ask what is included.',
+			repair: 'After «немає» the thing that is missing is in the genitive: гаряча вода, «немає гарячої води». The same way you can say «немає світла» (the power is out) or «немає газу» (there is no gas).',
+			parcel: '«Накладна» is the delivery slip, and its number is your tracking number. Say your own surname in place of «Сміт».',
+			office: 'Many papers are handled at a «ЦНАП», short for «Центр надання адміністративних послуг». Which documents you need depends on your case, so ask the office before you go.'
 		} as Record<DialogueId, string>,
 		/** Who the learner talks with. */
-		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma' } as Record<DialogueId, string>,
+		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma', taxi: 'Driver', flat: 'Landlady', repair: 'Landlady', parcel: 'Clerk', office: 'Clerk' } as Record<DialogueId, string>,
 		you: 'You',
 		lead: 'Listen to a conversation, then say your own part from memory.',
 		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
@@ -1244,6 +1259,39 @@ const en = {
 			`Practise this again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
 		finished: 'That was the last repeat. Come back to this dialogue whenever you like.',
 		remind: 'Practise your dialogues again'
+	},
+	/** Moving to Ukraine (/moving-to-ukraine): the way through five situations, and a round of understanding the reply for each. The replies are in moving.ts. */
+	moving: {
+		lead: 'Five situations from your first weeks. In each one, take part in a conversation, then practise understanding what people say back.',
+		done: (n: number, total: number) => `${n} of ${total} done`,
+		conversation: 'The conversation',
+		replies: 'Understand the replies',
+		/** The big button, by why it leads there; `what` is a conversation's name or `repliesOf` one. */
+		start: (what: string) => `Start: ${what}`,
+		next: (what: string) => `Next: ${what}`,
+		repeat: (what: string) => `Practise again: ${what}`,
+		finished: 'You have done all five. Each part comes back here when it is time to practise it again.',
+		repliesOf: (name: string) => `${name}, the replies`,
+		useful: 'Also useful',
+		phrases: 'First phrases',
+		topic: (name: string) => `Words: ${name}`,
+		rules: 'This page teaches the language, not the rules. Ask the office itself which documents you need.',
+		/** Over a round's title: "Moving to Ukraine · 1 of 5" */
+		place: (n: number, total: number) => `Moving to Ukraine · ${n} of ${total}`,
+		repliesLead: 'You ask a question and hear one of three replies. Choose what it means.',
+		willAsk: 'What you will ask',
+		begin: 'Start listening',
+		readFirst: 'Read the replies first',
+		/** In a round */
+		youAsk: 'You ask',
+		hear: 'Play the reply',
+		whatSaid: 'What does the reply mean?',
+		inWriting: 'Show it in writing',
+		keys: 'Keys 1 to 3 choose an answer, R plays the reply, Enter goes on.',
+		back: 'Back to the questions',
+		returns: (days: number) =>
+			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. They will be marked on the Moving to Ukraine page.`,
+		all: 'All five situations'
 	},
 	/** Words by topic (/topics): the list of topics, and the ten words of one. The words are in word-topics.ts; a round's own words are those of the phrases. */
 	topics: {
@@ -2155,6 +2203,7 @@ const en = {
 		poems: 'Poems',
 		'in-ukrainian': 'Which word to use',
 		'look-alikes': 'Look-alike words',
+		'moving-to-ukraine': 'Moving to Ukraine',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
 	},
@@ -2344,7 +2393,7 @@ const en = {
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
-			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
+			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
 			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
 		},
@@ -2407,7 +2456,8 @@ const en = {
 		topicTitle: (name: string) => `${name}: Ukrainian words`,
 		topic: (name: string, words: string) =>
 			`${name}: ten Ukrainian words to hear and practise, such as ${words}. Each with its stress, meaning and Latin spelling.`,
-		dialogues: 'Six short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone, at the doctor’s and calling Grandma. Listen, read, then say your own part.',
+		dialogues: 'Eleven short Ukrainian dialogues with English, from the café and the doctor’s to renting a flat and taking a taxi. Listen, read, then say your own part.',
+		moving: 'Ukrainian for your first weeks in Ukraine: a taxi, a flat, a repair, a parcel and a public office. Say your part, then practise understanding the replies.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		/** A later group of the phrases, with its first few */
 		phraseGroup: (phrases: string) =>
@@ -2989,7 +3039,7 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги', name: 'Ваше ім’я',
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги', moving: 'Переїзд до України', name: 'Ваше ім’я',
 				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
@@ -3664,7 +3714,12 @@ const uk: Messages = {
 			directions: 'Як пройти?',
 			meeting: 'Знайомство',
 			doctor: 'У лікаря',
-			grandma: 'Дзвінок до бабусі'
+			grandma: 'Дзвінок до бабусі',
+			taxi: 'У таксі',
+			flat: 'Оренда квартири',
+			repair: 'Немає гарячої води',
+			parcel: 'Отримання посилки',
+			office: 'У ЦНАПі'
 		},
 		scene: {
 			cafe: 'Ви замовляєте каву й щось до неї.',
@@ -3672,7 +3727,12 @@ const uk: Messages = {
 			directions: 'Ви питаєте в перехожого, як дійти до вокзалу.',
 			meeting: 'Ви знайомитеся з Мартою. Вона приблизно вашого віку.',
 			doctor: 'У вас болить горло, і ви прийшли до лікаря.',
-			grandma: 'Ви телефонуєте бабусі, щоб дізнатися, як вона.'
+			grandma: 'Ви телефонуєте бабусі, щоб дізнатися, як вона.',
+			taxi: 'Ви їдете на таксі до свого нового дому.',
+			flat: 'Ви оглядаєте квартиру й розпитуєте про оренду.',
+			repair: 'Ви телефонуєте власниці квартири, бо щось зламалося.',
+			parcel: 'Ви забираєте посилку у відділенні.',
+			office: 'Ви реєструєте місце проживання й заповнюєте заяву.'
 		},
 		tip: {
 			cafe: '«Мені каву» — звичний спосіб щось замовити. Те, що ви просите, стоїть у знахідному відмінку: не «кава», а «каву».',
@@ -3680,9 +3740,14 @@ const uk: Messages = {
 			directions: '«Хвилин десять» означає «приблизно десять хвилин». Якщо число стоїть першим, «десять хвилин», то це просто десять хвилин.',
 			meeting: 'Марта каже «ти», як часто роблять ровесники. До старших, незнайомих і в офіційних розмовах звертайтеся на «ви». Підставте своє ім’я та країну; після «з» вона стоїть у родовому відмінку: Канада, «з Канади».',
 			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.',
-			grandma: 'Коли ми до когось звертаємося, слово стоїть у кличному відмінку: бабуся — «бабусю!», мама — «мамо!», тато — «тату!». До своєї бабусі здебільшого звертаються на «ти», хоча в деяких родинах — на «ви». З бабусею коханої людини починайте з «ви».'
+			grandma: 'Коли ми до когось звертаємося, слово стоїть у кличному відмінку: бабуся — «бабусю!», мама — «мамо!», тато — «тату!». До своєї бабусі здебільшого звертаються на «ти», хоча в деяких родинах — на «ви». З бабусею коханої людини починайте з «ви».',
+			taxi: '«Під’їзд» — це вхід до багатоквартирного будинку. У довгому будинку їх кілька, і кожен має номер, тому водії та кур’єри питають, який саме ваш.',
+			flat: '«Комунальні» — це скорочення від «комунальні послуги»: опалення, вода, електроенергія тощо. Ціну часто називають без них, тому запитайте, що до неї входить.',
+			repair: 'Після «немає» іменник стоїть у родовому відмінку: гаряча вода, «немає гарячої води». Так само кажуть «немає світла» та «немає газу».',
+			parcel: '«Накладна» — це документ на посилку, а за її номером посилку відстежують. Замість «Сміт» назвіть своє прізвище.',
+			office: 'ЦНАП — це Центр надання адміністративних послуг. Які документи потрібні, залежить від вашої ситуації, тому запитайте про це в самому центрі, перш ніж іти.'
 		},
-		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар', grandma: 'Бабуся' },
+		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар', grandma: 'Бабуся', taxi: 'Водійка', flat: 'Власниця', repair: 'Власниця', parcel: 'Працівниця', office: 'Працівниця' },
 		you: 'Ви',
 		lead: 'Послухайте розмову, а тоді скажіть свої репліки з пам’яті.',
 		unchecked: 'Ці діалоги написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.',
@@ -3710,6 +3775,35 @@ const uk: Messages = {
 			`Потренуйте цей діалог знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
 		finished: 'Це було останнє повторення. Повертайтеся до цього діалогу, коли захочете.',
 		remind: 'Потренуйте діалоги ще раз'
+	},
+	moving: {
+		lead: 'П’ять ситуацій із ваших перших тижнів в Україні. У кожній спершу візьміть участь у розмові, а тоді потренуйтеся розуміти, що вам відповідають.',
+		done: (n, total) => `Виконано ${n} з ${total}`,
+		conversation: 'Розмова',
+		replies: 'Розуміння відповідей',
+		start: (what) => `Почати: ${what}`,
+		next: (what) => `Далі: ${what}`,
+		repeat: (what) => `Повторити: ${what}`,
+		finished: 'Ви пройшли всі п’ять ситуацій. Коли настане час щось повторити, ви побачите це тут.',
+		repliesOf: (name) => `${name}, відповіді`,
+		useful: 'Також стане в пригоді',
+		phrases: 'Перші фрази',
+		topic: (name) => `Слова: ${name}`,
+		rules: 'Ця сторінка вчить мови, а не правил. Які документи потрібні, запитайте в самій установі.',
+		place: (n, total) => `Переїзд до України · ${n} з ${total}`,
+		repliesLead: 'Ви ставите запитання й чуєте одну з трьох відповідей. Виберіть, що вона означає.',
+		willAsk: 'Що ви запитаєте',
+		begin: 'Почати слухати',
+		readFirst: 'Спершу прочитати відповіді',
+		youAsk: 'Ви питаєте',
+		hear: 'Прослухати відповідь',
+		whatSaid: 'Що означає відповідь?',
+		inWriting: 'Показати текст',
+		keys: 'Клавіші: 1–3 — вибрати відповідь, R — прослухати її, Enter — далі.',
+		back: 'Назад до запитань',
+		returns: (days) =>
+			`Повторіть ці відповіді ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Ми позначимо їх на сторінці «Переїзд до України».`,
+		all: 'Усі п’ять ситуацій'
 	},
 	topics: {
 		name: {
@@ -4492,6 +4586,7 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії', teachers: 'Учителям',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
+		'moving-to-ukraine': 'Переїзд до України',
 		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', numbers: 'Числа, дати, час і ціни', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
@@ -4643,7 +4738,7 @@ const uk: Messages = {
 			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
-			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами', numbers: 'Українські числа, дати, час і ціни',
+			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', moving: 'Українська для переїзду до України', topics: 'Українські слова за темами', numbers: 'Українські числа, дати, час і ціни',
 			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
 			ownText: 'Читайте свій український текст', yourName: 'Ваше ім’я українською та у звертанні', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
@@ -4695,7 +4790,8 @@ const uk: Messages = {
 		topicTitle: (name) => `${name}: українські слова`,
 		topic: (name, words) =>
 			`${name}: десять українських слів, щоб слухати й тренувати (${words} та інші). Кожне з наголосом, значенням і записом латинкою.`,
-		dialogues: 'Шість коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство, у лікаря та дзвінок до бабусі. Слухайте, читайте й кажіть свої репліки.',
+		dialogues: 'Одинадцять коротких українських діалогів з англійським перекладом: від кав’ярні й лікаря до оренди квартири й таксі. Слухайте, читайте й кажіть свої репліки.',
+		moving: 'Українська для перших тижнів в Україні: таксі, квартира, ремонт, посилка та ЦНАП. Скажіть свої репліки й навчіться розуміти відповіді.',
 		phraseGroup: (phrases) =>
 			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',

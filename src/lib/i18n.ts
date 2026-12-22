@@ -500,6 +500,16 @@ const en = {
 		noMatches: (q: string) => `No matches for “${q}”.`,
 		/** Before the words of a phrase that found nothing, each a button that searches it */
 		wordByWord: 'Look it up word by word:',
+		/** Over the results of misspelled English put right: tomorow, tomorrow */
+		showingFor: (q: string, meant: string) => `No matches for “${q}”. Showing “${meant}”.`,
+		/** Before other words it may have been, each a button that searches it */
+		orEnglish: 'Or:',
+		/** The same, where Ukrainian words start with what was typed (speek, спека) */
+		meantEnglish: 'Looking for an English word?',
+		/** Over sentences near a whole sentence that was searched for */
+		sentences: 'Sentences close to this:',
+		/** After a Ukrainian sentence that found nothing: leads to /read/your-text */
+		readText: 'Read a whole text with its words explained',
 		/** Said to a screen reader when a search's cards arrive */
 		count: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
 		reportMissing: 'Tell us this word is missing'
@@ -2606,6 +2616,11 @@ const uk: Messages = {
 		orDidYouMean: 'Або, можливо:',
 		noMatches: (q: string) => `Нічого не знайдено за запитом «${q}».`,
 		wordByWord: 'Шукати по одному слову:',
+		showingFor: (q: string, meant: string) => `За запитом «${q}» нічого не знайдено. Показано результати для «${meant}».`,
+		orEnglish: 'Або:',
+		meantEnglish: 'Шукаєте англійське слово?',
+		sentences: 'Схожі речення:',
+		readText: 'Читати цілий текст із поясненням слів',
 		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'
 	},

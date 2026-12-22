@@ -2,21 +2,30 @@
      its first words. In any order: the journey may be the one needed today. How
      many of a topic's words are saved stands under those begun. -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { WORD_TOPICS, WORD_TOPIC_IDS, topicPath, type WordTopicId } from '#lib/word-topics.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
+	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
 	const FIRST = 4;
 	const savedOf = (id: WordTopicId) => WORD_TOPICS[id].filter(({ word }) => saved.has(word)).length;
+
+	onMount(() => {
+		if (!review.offline) void askToKeep(KEEP_PHRASES).catch(() => {});
+	});
 </script>
 
 <PageMeta title="{m.meta.title.topics} · {m.meta.site}" description={m.meta.topics} />
@@ -49,7 +58,7 @@
 	</ul>
 </div>
 
-<FeatureList end="prose" />
+{#if !review.offline}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

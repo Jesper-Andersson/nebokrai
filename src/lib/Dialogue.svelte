@@ -36,11 +36,16 @@
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
 	import { plain } from '#lib/search/normalize.ts';
+	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { play } from '#lib/speak.ts';
+	import { lacksUkrainian, play } from '#lib/speak.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
 
-	let { id }: { id: DialogueId } = $props();
+	let { id, spoken = SPOKEN }: {
+		id: DialogueId;
+		/** The computer voice's files; without a connection, those kept here. */
+		spoken?: Readonly<Record<string, string>>;
+	} = $props();
 
 	const settings = useSettings();
 	const radio = useRadio();
@@ -61,11 +66,24 @@
 		today = dayNumber(Date.now());
 		// The account may know dialogues practised on another device
 		void review.load();
-		return hush;
+		if (!review.offline) void keepPhrases(lines.map(({ text }) => text));
+		// Chrome's list of voices is empty at first and is filled in a moment later
+		const look = () => (mute = lacksUkrainian());
+		look();
+		const voices = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
+		voices?.addEventListener?.('voiceschanged', look);
+		return () => {
+			voices?.removeEventListener?.('voiceschanged', look);
+			hush();
+		};
 	});
 
 	// --- Hearing it ---
 
+	/** The browser has no Ukrainian voice for a line without its file. */
+	let mute = $state(false);
+	/** Every line can be heard: always with a connection, and without one when the sound was kept. */
+	let heard = $derived(!mute || lines.every(({ text }) => spoken[text]));
 	/** The line sounding now, by its place. */
 	let sounding = $state<number | null>(null);
 	/** The whole dialogue is being played. */
@@ -89,7 +107,7 @@
 		const unduck = radio.duck();
 		sounding = i;
 		let guard: ReturnType<typeof setTimeout> | undefined;
-		const stop = play(plain(lines[i].text), SPOKEN[lines[i].text], () => {
+		const stop = play(plain(lines[i].text), spoken[lines[i].text], () => {
 			unduck();
 			clearTimeout(guard);
 			if (sounding === i) sounding = null;
@@ -172,10 +190,10 @@
 
 {#snippet line(i: number, label: string)}
 	<div class={['line', { mine: lines[i].mine }]}>
-		{@render listen(i, label)}
-		<div class="said">
+		{#if heard}{@render listen(i, label)}{/if}
+		<div class={['said', { silent: !heard }]}>
 			<span class="who">{who(lines[i].mine)}</span>
-			<p class="uk" id={label}><Sentence text={lines[i].text} /></p>
+			<p class="uk" id={label}>{#if review.offline}<span class="plain" lang="uk">{lines[i].text}</span>{:else}<Sentence text={lines[i].text} />{/if}</p>
 			{#if settings.roman === 'on'}<p class="small">{latin(lines[i].text)}</p>{/if}
 			<p class="en" lang="en">{lines[i].meaning}</p>
 		</div>
@@ -204,18 +222,20 @@
 		</ol>
 
 		<div class="buttons">
-			<button type="button" class="ui-btn" onclick={() => (running ? hush() : playAll())}>
-				<Icon name={running ? 'stop' : 'play'} size={16} />
-				{running ? m.dialogues.stopAll : m.dialogues.playAll}
-			</button>
+			{#if heard}
+				<button type="button" class="ui-btn" onclick={() => (running ? hush() : playAll())}>
+					<Icon name={running ? 'stop' : 'play'} size={16} />
+					{running ? m.dialogues.stopAll : m.dialogues.playAll}
+				</button>
+			{/if}
 			<button type="button" class={['ui-btn', { 'ui-btn-primary': !isDue }]} onclick={practise} {@attach takeBack}>
 				{m.dialogues.practise}
 			</button>
 		</div>
-		<p class="note">{m.dialogues.voice}</p>
+		<p class="note">{heard ? m.dialogues.voice : m.offlinePhrases.silent}</p>
 
 		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
-		<p class="note">{m.dialogues.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p class="note">{m.dialogues.unchecked}{#if !review.offline}{' '}<a href={linkTo('/report')}>{m.dialogues.report}</a>{/if}</p>
 
 		<nav aria-labelledby="dialogue-all">
 			<h2 class="ui-label" id="dialogue-all">{m.dialogues.all}</h2>
@@ -267,7 +287,7 @@
 	{/if}
 </div>
 
-{#if !round || over}<FeatureList end="prose" />{/if}
+{#if !review.offline && (!round || over)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {
@@ -310,6 +330,16 @@
 	.talk {
 		display: grid;
 		gap: 0.5rem;
+	}
+
+	/* Without its button the text keeps the wide column */
+	.said.silent {
+		grid-column: 1 / -1;
+	}
+
+	/* As a sentence whose words can be pressed (Sentence.svelte), where none can be looked up */
+	.plain {
+		font-family: var(--font-reading);
 	}
 
 	/* Each line a card, the learner's own tinted and set in from the left: who

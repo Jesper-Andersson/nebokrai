@@ -14,7 +14,7 @@
 import type { WordCard } from '../search/word.ts';
 import { minorWord, type Related } from './cards.ts';
 import { DAY, REVIEW, type ReviewCard } from './fsrs.ts';
-import { KEEP_PAGE, KEPT_CACHE } from './offline.ts';
+import { KEPT_CACHE } from './offline.ts';
 
 /** How far ahead cards are kept: a week away from a connection. A guess, not a measured need. */
 export const KEEP_DAYS = 7;
@@ -111,9 +111,3 @@ export interface KeptDeck {
 }
 export const keptDeck = (id: string) => readKept<KeptDeck>(`deck/${id}`);
 export const keepDeck = (id: string, deck: KeptDeck) => writeKept(`deck/${id}`, deck);
-
-/** Have the service worker keep the page itself, if there is one to ask. */
-export async function keepPage(): Promise<void> {
-	if (!('serviceWorker' in navigator)) return;
-	(await navigator.serviceWorker.ready).active?.postMessage(KEEP_PAGE);
-}

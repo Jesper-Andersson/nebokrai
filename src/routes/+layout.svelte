@@ -21,7 +21,8 @@
 	import { provideQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { provideRevealHint } from '#lib/reveal-hint.svelte.ts';
-	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_PHRASES, isOfflinePage } from '#lib/offline.ts';
 	import { provideReview } from '#lib/review.svelte.ts';
 	import { provideSaved } from '#lib/saved.svelte.ts';
 	import { provideSettings, type Lang } from '#lib/settings.ts';
@@ -51,10 +52,17 @@
 	let m = $derived(messagesFor(settings.lang));
 	$effect(() => document.documentElement.setAttribute('lang', settings.lang));
 
-	// The flashcards without a connection: that page cannot know who is signed
-	// in, and must not take that for someone having signed out, which would
-	// empty this browser's cards.
-	const offline = page.route.id === OFFLINE_REVIEW;
+	// A page kept for use without a connection cannot know who is signed in, and
+	// must not take that for someone having signed out, which would empty this
+	// browser's cards.
+	const offline = isOfflinePage(page.route.id);
+
+	// Installed as an app, the site is opened wherever its owner is. The phrases
+	// are kept from the first time, or it would open on nothing but "You are
+	// offline" for whoever had not come across them yet.
+	onMount(() => {
+		if (!offline && matchMedia('(display-mode: standalone)').matches) void askToKeep(KEEP_PHRASES).catch(() => {});
+	});
 
 	// Saved words: read from this browser once the page is running, and synced
 	// with the account when signed in (see saved.svelte.ts).

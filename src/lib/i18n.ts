@@ -928,9 +928,10 @@ const en = {
 		/** Over the flashcards on /review/offline */
 		offline: {
 			works: 'You are offline, but your flashcards still work.',
+			/** In its place when none of the words of the ticked decks are kept */
+			none: 'You are offline, and no cards from the decks you have ticked are kept in this browser. Open the flashcards once with a connection to keep a week of them.',
 			later: 'Your answers go to your account when you are next online.',
 			here: 'Your answers are kept in this browser.',
-			back: 'You are online again.',
 			send: 'Send your answers to your account',
 			open: 'Open the flashcards online'
 		},
@@ -1172,6 +1173,18 @@ const en = {
 		finished: 'That was the last repeat. Come back to these whenever you like.',
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
+	},
+	/** The phrases, dialogues and topics without a connection (/phrases/offline). */
+	offlinePhrases: {
+		title: 'Phrases, dialogues and topics',
+		works: 'You are offline, but these pages still work.',
+		all: 'All phrases, dialogues and topics',
+		open: 'Open this page online',
+		/** Under a list whose recordings are not kept */
+		voice: 'Recordings need a connection. Offline, your device’s Ukrainian voice reads these instead, if it has one.',
+		noVoice: 'Recordings need a connection, and your device has no Ukrainian voice to read these offline.',
+		/** Under a dialogue whose lines were not kept, on a device with no voice of its own */
+		silent: 'The sound of this dialogue is not kept in this browser.'
 	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {
@@ -2275,6 +2288,8 @@ const en = {
 		offline: 'This page needs a connection. It will open by itself when you are back online.',
 		retry: 'Try again',
 		toFlashcards: 'Practise your flashcards',
+		/** On a page kept for use without a connection, once there is one */
+		backOnline: 'You are online again.',
 		searchFor: (word: string) => `Search for “${word}”`,
 		toDictionary: 'To the dictionary',
 		toLearn: 'To Learn',
@@ -3219,9 +3234,9 @@ const uk: Messages = {
 		},
 		offline: {
 			works: 'Інтернету немає, але картки працюють.',
+			none: 'Інтернету немає, а карток із позначених колод у цьому браузері не збережено. Відкрийте картки один раз, коли буде з’єднання, і в браузері збережеться запас приблизно на тиждень.',
 			later: 'Відповіді потраплять до вашого облікового запису, коли з’явиться з’єднання.',
 			here: 'Відповіді зберігаються в цьому браузері.',
-			back: 'З’єднання відновлено.',
 			send: 'Зберегти відповіді в обліковому записі',
 			open: 'Відкрити картки онлайн'
 		},
@@ -3425,6 +3440,15 @@ const uk: Messages = {
 		finished: 'Це було останнє повторення. Повертайтеся до цих фраз, коли захочете.',
 		remind: 'Потренуйте перші фрази ще раз',
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} на повторення`
+	},
+	offlinePhrases: {
+		title: 'Фрази, діалоги й теми',
+		works: 'Інтернету немає, але ці сторінки працюють.',
+		all: 'Усі фрази, діалоги й теми',
+		open: 'Відкрити цю сторінку онлайн',
+		voice: 'Для записів потрібен інтернет. Без нього фрази й слова читає український голос вашого пристрою, якщо він є.',
+		noVoice: 'Для записів потрібен інтернет, а українського голосу, який читав би фрази й слова без нього, на вашому пристрої немає.',
+		silent: 'Озвучення цього діалогу в цьому браузері не збережено.'
 	},
 	dialogues: {
 		place: (n, total) => `Діалоги на щодень · ${n} з ${total}`,
@@ -4349,6 +4373,7 @@ const uk: Messages = {
 		offline: 'Для цієї сторінки потрібен інтернет. Вона відкриється сама, щойно з’єднання відновиться.',
 		retry: 'Спробувати ще раз',
 		toFlashcards: 'Повторити картки',
+		backOnline: 'З’єднання відновлено.',
 		searchFor: (word: string) => `Шукати «${word}»`,
 		toDictionary: 'До словника',
 		toLearn: 'До навчання',

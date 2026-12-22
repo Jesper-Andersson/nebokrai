@@ -28,7 +28,7 @@
 		type Lang,
 		type Theme
 	} from '#lib/settings.ts';
-	import { OFFLINE_REVIEW } from './review/offline.ts';
+	import { isOfflinePage } from './offline.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
 	const settings = useSettings();
@@ -62,7 +62,7 @@
 
 	// The flashcards kept for use without a connection cannot say who is
 	// signed in: a Log in button there would be shown to someone who is.
-	let offline = $derived(page.route.id === OFFLINE_REVIEW);
+	let offline = $derived(isOfflinePage(page.route.id));
 
 	// A touch screen: the open menu holds the page still (see the menu below)
 	const coarse = new MediaQuery('(pointer: coarse)');

@@ -4,8 +4,9 @@
 // The other tests run the site's code without a page, so a page that failed to
 // draw, or a script its own Content-Security-Policy refused, passed all of them.
 // This opens each kind of page and does the four things most visits are made of:
-// search, read a word's page, save the word, tap a word in a story. Last it holds
-// back a script, as happens in the seconds of a release. It fails on
+// search, read a word's page, save the word, tap a word in a story. Then it holds
+// back a script, as happens in the seconds of a release, and last it stops the
+// site and opens a dialogue without it. It fails on
 // an answer that is not 200, on an error in the page's console and on a step
 // that does not get where it should.
 //
@@ -17,6 +18,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { localPath } from '../src/lib/address.ts';
+import { DIALOGUES } from '../src/lib/dialogues.ts';
+import { SPOKEN } from '../src/lib/spoken.ts';
 import { findBrowser, openBrowser } from './browser.ts';
 
 const PORT = 8799;
@@ -27,7 +30,7 @@ const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/topics', '/topics/cafe', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/read', '/read/your-text',
+	'/phrases/offline', '/phrases/offline?at=/dialogues/cafe', '/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/topics', '/topics/cafe', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/read', '/read/your-text',
 	'/placement', '/review', '/review/offline', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates'
 ];
@@ -225,6 +228,26 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 	problems.push(...seen);
 }
 
+// Last, as the site is stopped for it: cutting the browser's connection leaves the service worker its own
+at = 'A dialogue without a connection';
+await page.send('Network.setCacheDisabled', { cacheDisabled: false });
+await page.send('Network.setBypassServiceWorker', { bypass: false });
+await open('/dialogues/cafe');
+const isKept = `Promise.all([caches.open('flashcards-page').then((cache) => cache.match('/uk/phrases/offline')), caches.open('spoken').then((cache) => cache.keys())]).then(([page, sounds]) => !!page && sounds.length >= 10)`;
+if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) {
+	const before = problems.length;
+	const stopped = new Promise((done) => site.on('exit', done));
+	site.kill();
+	await stopped;
+	await page.send('Page.navigate', { url: `${BASE}/dialogues/cafe` });
+	await until(`location.pathname === '/phrases/offline' && document.querySelectorAll('main .line').length === 10`, 'the kept dialogue did not open');
+	await until(`fetch('/audio/spoken/' + ${JSON.stringify(SPOKEN[DIALOGUES.cafe[0].text].split('/').pop())}, { headers: { range: 'bytes=0-99' } }).then((answer) => answer.status === 206)`, 'the kept sound did not play');
+	await page.send('Page.navigate', { url: `${BASE}/topics/cafe` });
+	await until(`location.search === '?at=/topics/cafe' && document.querySelectorAll('main li .headword').length === 10`, 'the kept topic did not open');
+	// That nothing answers is told of in the console, as it should be
+	problems.push(...problems.splice(before).filter(({ what }) => !/net::ERR_|Failed to load resource/.test(what)));
+}
+
 await page.close();
 site.kill();
 
@@ -233,5 +256,5 @@ const kinds = Map.groupBy(problems, (p) => p.what);
 if (problems.length) {
 	stop(`${problems.length} problems:\n${[...kinds].map(([what, seen]) => `- ${seen[0].at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ''}: ${what}`).join('\n')}`);
 }
-console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, and a page come back from a missing script. Nothing went wrong.`);
+console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and a dialogue opened without a connection. Nothing went wrong.`);
 process.exit(0);

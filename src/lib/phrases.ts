@@ -11,6 +11,7 @@
 // which is regional. tests/phrases.test.ts holds each to the dictionary.
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
+import { returning, type Progress as Returns } from './returns.ts';
 import type { Db } from './search/db.ts';
 import { nationalTranslit } from './search/normalize.ts';
 
@@ -96,58 +97,12 @@ export const groupPath = (id: GroupId): string => (id === GROUP_IDS[0] ? '/phras
 
 export const PROGRESS_KEY = 'phrases';
 
-/**
- * Days from one round of a group to its next: five rounds over a month, then
- * it is left alone. One session with no return fades; that the returns be
- * days apart, and the gaps longer the longer it is to be kept, is well shown
- * (https://pubmed.ncbi.nlm.nih.gov/19076480). These very numbers, and that
- * four returns are enough, are the site's own guess.
- */
-export const GAPS: readonly number[] = [1, 3, 7, 21];
+export type Progress = Returns<GroupId>;
 
-/** Rounds that counted, and the day of the last one (review/fsrs.ts dayNumber). */
-export interface Practised {
-	times: number;
-	day: number;
-}
-export type Progress = Readonly<Partial<Record<GroupId, Practised>>>;
-
-const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) > 0;
-
-/** What was stored of the groups there are; anything else in it is passed over. */
-export function parseProgress(stored: string | null): Progress {
-	const progress: Partial<Record<GroupId, Practised>> = {};
-	try {
-		const all = JSON.parse(stored ?? '{}');
-		for (const id of GROUP_IDS) {
-			const { times, day } = all?.[id] ?? {};
-			if (isCount(times) && isCount(day)) progress[id] = { times, day };
-		}
-	} catch {
-		// Not ours, or cut short: as if nothing had been practised
-	}
-	return progress;
-}
-
-/** Days until a group is to be practised again, 0 or less when it is time; null for one never practised or finished with. */
-export function daysLeft(progress: Progress, id: GroupId, today: number): number | null {
-	const last = progress[id];
-	const gap = last && GAPS[last.times - 1];
-	return last && gap ? last.day + gap - today : null;
-}
-
-/** The groups to practise again today. */
-export const dueGroups = (progress: Progress, today: number): GroupId[] =>
-	GROUP_IDS.filter((id) => (daysLeft(progress, id, today) ?? 1) <= 0);
-
-/** After a finished round. One done before its day is extra: the group still comes back when it would have. */
-export function practised(progress: Progress, id: GroupId, today: number): Progress {
-	if (progress[id] && !dueGroups(progress, today).includes(id)) return progress;
-	return { ...progress, [id]: { times: (progress[id]?.times ?? 0) + 1, day: today } };
-}
-
-/** The first group not practised yet, or null once all have been. */
-export const nextGroup = (progress: Progress): GroupId | null => GROUP_IDS.find((id) => !progress[id]) ?? null;
+/** A practised group comes back after a day, then three, seven and twenty-one (returns.ts). */
+export const {
+	parse: parseProgress, daysLeft, due: dueGroups, practised, next: nextGroup
+} = returning(GROUP_IDS);
 
 // --- A round: every phrase of a group, a missed one again until it is right ---
 

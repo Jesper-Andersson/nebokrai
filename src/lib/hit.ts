@@ -1,6 +1,7 @@
 // Tells the site that a page was shown, a search made or a round finished,
 // for the visit counts (POST /api/hit, src/lib/server/stats.ts). sendBeacon goes out even
 // while the page is being left, sets no cookie of its own and is never waited for.
+import type { CountedError } from './client-errors.ts';
 import type { Finished } from './stats-sections.ts';
 
 // `engaged` (a view) and kind 'engaged' say a person is there (countPage
@@ -13,7 +14,8 @@ export type Hit =
 	| { kind: 'view'; path: string; engaged?: true; referrer?: string; noMeaning?: true }
 	| { kind: 'engaged'; path: string; referrer?: string; noMeaning?: true }
 	| { kind: 'search'; query: string; results: number; suggested: number; engaged: boolean }
-	| { kind: 'finished'; what: Finished };
+	| { kind: 'finished'; what: Finished }
+	| ({ kind: 'error' } & CountedError);
 
 /**
  * Count a round finished (FINISHED in stats-sections.ts): a total for the

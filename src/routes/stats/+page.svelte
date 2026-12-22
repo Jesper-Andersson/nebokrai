@@ -148,6 +148,7 @@
 	<a href="/?q={encodeURIComponent(row.key)}" lang="uk">{row.key}</a>
 {/snippet}
 {#snippet siteCell(row: Ranked)}{siteName(row.key)}{/snippet}
+{#snippet errorCell(row: Ranked)}<span class="error">{row.key.replace(OTHER, s.sections.other)}</span>{/snippet}
 {#snippet countryCell(row: Ranked)}{countryName(row.key)}{/snippet}
 
 {#snippet bodyRows(rows: Ranked[], cell: Snippet<[Ranked]>)}
@@ -305,6 +306,12 @@
 						{@render ranked(report.breakdowns.country, s.country, s.visitors, countryCell)}
 					</section>
 				</div>
+
+				<section class="errors" aria-labelledby="stats-errors">
+					<h2 id="stats-errors">{s.errors}</h2>
+					<p class="note">{s.errorsNote}</p>
+					{@render ranked(report.errors, s.error, s.times, errorCell)}
+				</section>
 			</div>
 
 			<aside>
@@ -487,6 +494,15 @@
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: var(--gap-block);
 		margin-top: var(--gap-section);
+	}
+
+	.errors {
+		margin-top: var(--gap-section);
+	}
+
+	/* A file name with its line has no space to break at */
+	.error {
+		overflow-wrap: anywhere;
 	}
 
 	/* A bar split into parts: where people go, found or not, signed in or not */

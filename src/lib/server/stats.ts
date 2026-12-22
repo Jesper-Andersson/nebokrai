@@ -21,7 +21,8 @@
 // a visitor's first page of the day instead.
 //
 // Also day totals in `breakdowns`, with no visitor kept: rounds finished
-// (FINISHED), and engaged opens of word pages that have no meaning, per word.
+// (FINISHED), engaged opens of word pages that have no meaning, per word, and
+// errors of the site's script in browsers (client-errors.ts), per place.
 //
 // The words people search for are kept per day for 90 days, and only when
 // they are short (MAX_QUERY_KEPT): a pasted sentence counts as a search but
@@ -30,6 +31,7 @@
 //
 // Nothing here imports from SvelteKit, so `npm test` runs it against an
 // in-memory SQLite database (tests/stats.test.ts).
+import { ERROR_NAMES, PLACE } from '../client-errors.ts';
 import {
 	DIRECT, ENGAGED_TWIN, FINISHED, NOT_FOUND, OTHER, SECTION_NAMES, shownCount, type Counted, type Finished,
 	type Section
@@ -596,6 +598,8 @@ export interface StatsReport {
 	tallies: DayTally[];
 	/** Word pages without a meaning opened in engaged visits over the period, by counted path, the most opened first. */
 	noMeaning: Ranked[];
+	/** Errors of the site's script in visitors' browsers over the period, by errorKey(), the most frequent first. */
+	errors: Ranked[];
 }
 
 /** One day's counts of things done, from `breakdowns` (hit.ts sends them; no visitor is kept with one). */
@@ -610,7 +614,8 @@ export interface DayTally {
 export const BREAKDOWN_KINDS = ['referrer', 'country', 'device', 'search'] as const;
 export type BreakdownKind = (typeof BREAKDOWN_KINDS)[number];
 // Also in `breakdowns`: 'finished' (key: a FINISHED name), 'language' (key: a
-// LANGUAGES code) and 'no-meaning' (key: a /word/ path), read on their own below.
+// LANGUAGES code), 'no-meaning' (key: a /word/ path) and 'error' (key: errorKey()),
+// read on their own below.
 
 /** The date `n` days after `day` ("2026-11-14"), by the calendar, not by hours. */
 export function addDays(day: string, n: number): string {
@@ -723,6 +728,11 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 		 GROUP BY key ORDER BY count DESC, key LIMIT ?`,
 		[since, top]
 	);
+	const errors = await db.all<Ranked>(
+		`SELECT key, sum(count) AS count FROM breakdowns WHERE day >= ? AND kind = 'error'
+		 GROUP BY key ORDER BY count DESC, key LIMIT ?`,
+		[since, top]
+	);
 	const [{ counting }] = await db.all<{ counting: string | null }>('SELECT min(day) AS counting FROM daily');
 	const period = range(since).map((day) => byDay.get(day) ?? zero(day));
 	const counted = counting ? period.filter((d) => d.day >= counting) : [];
@@ -748,7 +758,8 @@ export async function statsReport(db: StatsDb, now: number, days = 30, top = 20)
 				languages: Object.fromEntries(LANGUAGES.map((code) => [code, of('language', code)])) as Record<Language, number>
 			};
 		}),
-		noMeaning
+		noMeaning,
+		errors
 	};
 }
 
@@ -767,4 +778,22 @@ export async function engagedSince(db: StatsDb): Promise<string | null> {
 /** A finished round counted: one more in the day's 'finished' breakdown. No visitor is counted with it. */
 export async function recordFinished(db: StatsDb, what: Finished, now: number): Promise<void> {
 	await db.run(...countKey(statsDay(now), 'finished', what));
+}
+
+/**
+ * The key an error is counted under, `TypeError /read chunks/BJuSivRJ.js:2:1782`,
+ * from what the page sent (client-errors.ts), or null when it is not of that
+ * shape: whatever else a request holds is not kept.
+ */
+export function errorKey(name: unknown, section: unknown, place: unknown): string | null {
+	if (!(ERROR_NAMES as readonly unknown[]).includes(name)) return null;
+	if (typeof place !== 'string' || !PLACE.test(place)) return null;
+	const top = typeof section === 'string' && /^\/[a-z-]{0,20}$/.test(section) ? section.slice(1) : null;
+	const known = top !== null && (SECTIONS.has(top) || top === 'word');
+	return `${name} ${known ? section : OTHER} ${place}`;
+}
+
+/** An error in a browser counted: one more in the day's 'error' breakdown. No visitor is counted with it. */
+export async function recordError(db: StatsDb, key: string, now: number): Promise<void> {
+	await db.run(...countKey(statsDay(now), 'error', key));
 }

@@ -1595,6 +1595,9 @@ const en = {
 		},
 		notFound: 'Not found',
 		notFoundNote: 'Words people looked for that the dictionary lacks.',
+		errors: 'Errors in visitors’ browsers',
+		errorsNote: 'Faults in the site’s own script: what kind, in which part of the site, and where in the built files.',
+		error: 'Error',
 		none: 'None yet.',
 		off: 'Nothing is counted here: the STATS database is not bound, or STATS_IN_DEV is not set in npm run dev.',
 		noAccounts: 'No account database here.'
@@ -3610,6 +3613,9 @@ const uk: Messages = {
 		},
 		notFound: 'Не знайдено',
 		notFoundNote: 'Слова, які шукали, але яких у словнику немає.',
+		errors: 'Помилки в браузерах відвідувачів',
+		errorsNote: 'Збої у власному коді сайту: які саме, у якому розділі та в якому місці файлів збірки.',
+		error: 'Помилка',
 		none: 'Поки нічого.',
 		off: 'Тут нічого не рахується: базу STATS не підключено, або в npm run dev не задано STATS_IN_DEV.',
 		noAccounts: 'Тут немає бази облікових записів.'

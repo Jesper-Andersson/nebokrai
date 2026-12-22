@@ -652,6 +652,26 @@ const en = {
 		unranked: 'Too rare to rank',
 		report: 'Report a mistake'
 	},
+	/** Recording oneself beside the speaker's recording, on a word's page (RecordCompare.svelte) */
+	record: {
+		toggle: 'Record yourself',
+		how: 'Listen to the speaker, then record yourself saying it. The recording is never sent anywhere, and it is gone when you leave this page.',
+		start: 'Record',
+		stop: 'Stop',
+		again: 'Record again',
+		asking: 'If your browser asks, allow the microphone.',
+		speak: 'Speak now.',
+		speaker: 'Speaker',
+		you: 'You',
+		both: 'Play both',
+		/** Once there is something to compare: what to listen for */
+		compareStress: 'Is your stress on the same syllable as the speaker’s? Then listen to the other vowels: in Ukrainian they stay clear.',
+		compareSounds: 'Take one sound at a time: first the vowel, then the consonants around it.',
+		blocked: 'The microphone is blocked. Allow it for this site in your browser’s settings, then try again.',
+		missing: 'No microphone was found on this device.',
+		failed: 'The recording did not work. Try again.',
+		silent: 'The sound could not be played. Try again.'
+	},
 	tiers: { 'very-common': 'Very common', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' },
 	pos: {
 		noun: 'Noun', verb: 'Verb', adj: 'Adjective', adv: 'Adverb', name: 'Name',
@@ -2484,6 +2504,24 @@ const uk: Messages = {
 		rankTitle: (rank: string) => `Місце ${rank} серед найуживаніших українських слів`,
 		unranked: 'Надто рідкісне для рейтингу',
 		report: 'Повідомити про помилку'
+	},
+	record: {
+		toggle: 'Записати свою вимову',
+		how: 'Послухайте зразок, а тоді запишіть, як це вимовляєте ви. Ваш запис нікуди не надсилається й зникне, щойно ви залишите цю сторінку.',
+		start: 'Записати',
+		stop: 'Зупинити',
+		again: 'Записати ще раз',
+		asking: 'Якщо браузер спитає, дозвольте доступ до мікрофона.',
+		speak: 'Говоріть.',
+		speaker: 'Зразок',
+		you: 'Ви',
+		both: 'Прослухати обидва',
+		compareStress: 'Чи збігається ваш наголос із наголосом у зразку? Потім прислухайтеся до решти голосних: в українській вони звучать чітко.',
+		compareSounds: 'Порівнюйте по одному звуку: спершу голосний, а тоді приголосні біля нього.',
+		blocked: 'Доступ до мікрофона заблоковано. Дозвольте його для цього сайту в налаштуваннях браузера й спробуйте ще раз.',
+		missing: 'На цьому пристрої не знайдено мікрофона.',
+		failed: 'Записати не вдалося. Спробуйте ще раз.',
+		silent: 'Не вдалося відтворити звук. Спробуйте ще раз.'
 	},
 	tiers: { 'very-common': 'Дуже вживане', common: 'Вживане', uncommon: 'Рідковживане', rare: 'Рідкісне' },
 	pos: {

@@ -602,11 +602,12 @@ says it was not a reload). The browser keeps nothing to tell a visit by.
 { "kind": "search", "query": "вода", "results": 5, "suggested": 0, "engaged": true }
 { "kind": "engaged", "path": "/word/knyzhechka", "noMeaning": true }
 { "kind": "finished", "what": "alphabet" }
+{ "kind": "error", "name": "TypeError", "section": "/read", "place": "chunks/BJuSivRJ.js:2:1782" }
 ```
 
 | Field | |
 |---|---|
-| `kind` | `view`, `engaged`, `search` or `finished`. |
+| `kind` | `view`, `engaged`, `search`, `finished` or `error`. |
 | `path` | `view` and `engaged`: the page's path, or `(not found)` for a page that answered 404. A later page of a list is counted as the list (`/words/a/2` as `/words/a`). Paths outside the site's sections, and ones that cannot be decoded, are counted together as `(other)`. |
 | `query` | `search`: the text searched, at most 200 characters. Counted after normalising (lower case, no stress marks); its text is kept only up to 40 characters, for 90 days. |
 | `results` | `search`: how many results the answer had; `0` counts as a search that found nothing, unless `suggested` says otherwise. |
@@ -614,6 +615,7 @@ says it was not a reload). The browser keeps nothing to tell a visit by.
 | `engaged` | `view`: `true` for a later page of a visit, counted as an engaged view as well; left out, a plain view. `search`: `true` when the visit was engaged by the time the search was sent. A search looked at before that waits in the page until the visit is engaged (sent `true`) or the page is hidden or closed (sent `false`), and is sent once either way. Only an engaged search keeps its words and adds to the engaged searches; left out, it is `false`. |
 | `referrer` | `engaged`, and `view` with `engaged`: the host name of the site the visit came from (`document.referrer`'s host on the visit's first page, never the rest of that address), or `""` when there was none. Left out when the page cannot know it: a page loaded in full from another of the site's pages. A leading `www.` is dropped; this site's own name counts as `(direct)`. Anything that is not a lower-case host name with a dot, of at most 100 characters, is not counted. On a plain `view` it is ignored. |
 | `noMeaning` | `engaged`, and `view` with `engaged`: `true` on a word's page that shows a word with forms and no meaning (one only VESUM knows). Counted per path, so that the words people open most get a meaning first; other paths are ignored. |
+| `name`, `section`, `place` | `error`: a fault of the site's own script (`src/lib/client-errors.ts`): the kind of error (`Error`, `TypeError`, `ReferenceError`, `RangeError`, `SyntaxError` or `DOMException`), the first part of the page's address, and the file in the build with its line and column. Anything not of that shape is not counted; a section the site does not have is counted as `(other)`. The error's message is never sent. |
 | `what` | `finished`: `alphabet`, `practice`, `review` or `stress`. Anything else is not counted. |
 
 What is kept, all of it as counts per day (Kyiv's date) with nothing that
@@ -643,6 +645,9 @@ says who:
   Swedish. No other language is noted.
 - Rounds finished, by `what`, per day, for 400 days. No visitor is counted
   with one.
+- Errors of the site's script, by kind, section and place together, per day,
+  for 400 days. No visitor is counted with one, and a day keeps at most 300
+  different ones.
 - Engaged opens of word pages without a meaning (`noMeaning`), per path and
   day, for 400 days; a day keeps at most 300 paths, later ones counted
   together as `(other)`.

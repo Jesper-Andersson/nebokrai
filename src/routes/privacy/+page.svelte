@@ -152,6 +152,12 @@
 			повторення карток і скільки разів кожну сторінку слова, для якого ще немає значення,
 			відкривала людина, а не програма.
 		</p>
+		<p>
+			Якщо у вашому браузері дає збій код самого сайту, ми рахуємо і це, щоб його виправити: вид
+			помилки, місце в нашому коді та розділ сайту, наприклад оповідання. Ми не отримуємо ні тексту
+			помилки, ні повної адреси сторінки, ні того, що ви вводили, ні жодних відомостей, які вказували б на
+			вас. Ці загальні числа зберігаються 400 днів.
+		</p>
 
 		<h2>Інші сайти</h2>
 		<p>
@@ -317,6 +323,12 @@
 			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
 			of grammar practice and of the stress practice finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
+		</p>
+		<p>
+			When the site’s own script fails in your browser, we count that too, so that we can mend it:
+			the kind of error, the place in our code and the part of the site, such as stories. We do not
+			receive the error’s message, the full address of the page, anything you typed, or anything
+			that says who you are. These totals are kept for 400 days.
 		</p>
 
 		<h2>Other sites</h2>

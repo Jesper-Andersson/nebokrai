@@ -55,6 +55,7 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>
 	<p class="lead">{m.read.lead}</p>
+	<p class="own"><a href={linkTo('/modern-texts')}>{m.pageTitle['modern-texts']}</a> {m.modernTexts.invite}</p>
 	<p class="own"><a href={linkTo('/poems')}>{m.pageTitle.poems}</a> {m.poems.invite}</p>
 	<p class="own"><a href={linkTo('/read/your-text')}>{m.ownText.title}</a> {m.ownText.invite}</p>
 

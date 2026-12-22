@@ -61,3 +61,15 @@ export function play(word: string, audioUrl: string | null | undefined, done: ()
 		ended();
 	};
 }
+
+/**
+ * The browser lists its voices and none is Ukrainian: a sentence would be read
+ * by another language's voice, or not at all. False while the list is empty,
+ * as it is before Chrome has filled it and for good in some phones' browsers,
+ * which speak all the same.
+ */
+export function lacksUkrainian(): boolean {
+	if (typeof speechSynthesis === 'undefined') return true;
+	const voices = speechSynthesis.getVoices();
+	return voices.length > 0 && !voices.some(({ lang }) => /^uk\b/i.test(lang.replace('_', '-')));
+}

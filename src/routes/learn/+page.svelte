@@ -49,6 +49,7 @@
 	import { dayKey } from '#lib/review/days.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
+	import { DIALOGUES_KEY, dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
 	import { PROGRESS_KEY, dueGroups, groupPath, nextGroup, parseProgress, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { textsRead } from '#lib/review/progress.ts';
@@ -73,6 +74,9 @@
 	/** The groups of first phrases practised already, and those to practise again today. */
 	let phrases = $state.raw<Progress>({});
 	let phrasesDue = $derived(dueGroups(phrases, dayNumber(now)));
+	/** The same for the everyday dialogues. */
+	let dialogues = $state.raw<DialogueProgress>({});
+	let dialoguesDue = $derived(dialogueReturns.due(dialogues, dayNumber(now)));
 
 	onMount(() => {
 		void review.load();
@@ -83,6 +87,7 @@
 			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 			everything = localStorage.getItem(EVERYTHING_KEY) === '1';
 			phrases = parseProgress(localStorage.getItem(PROGRESS_KEY));
+			dialogues = dialogueReturns.parse(localStorage.getItem(DIALOGUES_KEY));
 		} catch {
 			// Storage blocked: the path stays away, and can be shown for this visit
 		}
@@ -222,17 +227,23 @@
 	{/if}
 {/snippet}
 
-<!-- First phrases practised on an earlier day, to be practised again today -->
-{#snippet phrasesAgain()}
+<!-- First phrases or dialogues practised on an earlier day, to be practised again today -->
+{#snippet again(href: string, mark: 'speaker' | 'message', title: string, which: string[])}
+	<a class="choice again" {href}>
+		<span class="mark" aria-hidden="true"><Icon name={mark} size={22} /></span>
+		<span class="choice-text">
+			<b>{title}</b>
+			<span>{which.join(' · ')}</span>
+		</span>
+		<Icon name="arrow-right" size={22} />
+	</a>
+{/snippet}
+{#snippet practiseAgain()}
 	{#if phrasesDue.length}
-		<a class="choice again" href={groupPath(phrasesDue[0])}>
-			<span class="mark" aria-hidden="true"><Icon name="speaker" size={22} /></span>
-			<span class="choice-text">
-				<b>{m.phrases.remind}</b>
-				<span>{phrasesDue.map((id) => m.phrases.group[id]).join(' · ')}</span>
-			</span>
-			<Icon name="arrow-right" size={22} />
-		</a>
+		{@render again(groupPath(phrasesDue[0]), 'speaker', m.phrases.remind, phrasesDue.map((id) => m.phrases.group[id]))}
+	{/if}
+	{#if dialoguesDue.length}
+		{@render again(dialoguePath(dialoguesDue[0]), 'message', m.dialogues.remind, dialoguesDue.map((id) => m.dialogues.name[id]))}
 	{/if}
 {/snippet}
 
@@ -255,7 +266,7 @@
 <div class={['ui-page page', { waiting: !ready, newcomer: !started || calm }]}>
 	{#if !started}
 		<div class="main start">
-			{@render phrasesAgain()}
+			{@render practiseAgain()}
 			<div>
 				<h1 class="title">{m.learn.start.title}</h1>
 				<p class="lead">{m.learn.start.lead}</p>
@@ -281,7 +292,7 @@
 		<div class="main calm">
 			<h1 class="ui-sr-only">{m.pageTitle.learn}</h1>
 			<GoalCard {now} {ready} />
-			{@render phrasesAgain()}
+			{@render practiseAgain()}
 			<PathCard {now} {ready} {offered} {texts} letters={pathLetters} title={m.learn.today.title}>
 				<TodayCard
 					{met} known={letters.known} total={ALPHABET.length}
@@ -311,7 +322,7 @@
 		</aside>
 
 		<div class="main">
-			{@render phrasesAgain()}
+			{@render practiseAgain()}
 			{#if following}
 				<div class="path-slot">
 					<PathCard {now} {ready} {offered} {texts} letters={pathLetters}

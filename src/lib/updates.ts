@@ -43,6 +43,17 @@ export interface Update {
 // the one most worth reading on top.
 export const UPDATES: Update[] = [
 	{
+		id: '2026-12-22-everyday-dialogues',
+		date: '2026-12-22',
+		kind: 'new',
+		title: { en: 'Practise everyday dialogues', uk: 'Тренуйте діалоги на щодень' },
+		body: {
+			en: 'Five short conversations: café, shop, asking the way, meeting someone and the doctor. Read them with English beside you, then say your own part from memory.',
+			uk: 'П’ять коротких розмов: кав’ярня, магазин, дорога до вокзалу, знайомство та лікар. Прочитайте їх із перекладом, а тоді скажіть свої репліки з пам’яті.'
+		},
+		href: '/dialogues'
+	},
+	{
 		id: '2026-12-22-record-yourself',
 		date: '2026-12-22',
 		kind: 'new',

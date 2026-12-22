@@ -38,7 +38,7 @@
   finds *вода*, and small misspellings still land.
 - **Every word fully shown.** Stress marked, audio, every inflected form in a table, example sentences, related
   words and how common the word is.
-- **Learn, not only look up.** First phrases to hear and say, an alphabet drill, the 1,000 most common words, grammar in plain English,
+- **Learn, not only look up.** First phrases to hear and say, everyday dialogues, an alphabet drill, the 1,000 most common words, grammar in plain English,
   case practice in real sentences, and flashcards that bring a word back just before you would forget it.
 - **Keep your words.** Save words into lists, in the browser or with a Google or GitHub account; import an Anki
   deck with its progress, or a word list from a text or CSV file.

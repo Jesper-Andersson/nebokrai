@@ -126,9 +126,8 @@ export const dialoguePath = (id: DialogueId): string => `/dialogues/${id}`;
 /** The dialogue after this one in the list, or null after the last. */
 export const nextDialogue = (id: DialogueId): DialogueId | null => DIALOGUE_IDS[DIALOGUE_IDS.indexOf(id) + 1] ?? null;
 
-// --- Which have been practised, and when each comes back: kept in this browser ---
+// --- Which have been practised, and when each comes back (review/progress.ts keeps it) ---
 
-export const DIALOGUES_KEY = 'dialogues';
 export type DialogueProgress = Progress<DialogueId>;
 
 /** As the first phrases do (returns.ts). */

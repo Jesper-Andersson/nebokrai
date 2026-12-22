@@ -15,6 +15,7 @@
 // (Hayes-Harb and Hacking 2015, made-up words like Russian ones). That having
 // to recall it does more is likely from research on words in general; no
 // study of this exercise for Ukrainian was found (2026-12-22).
+import type { StressMark } from '../review/progress.ts';
 import type { WordCard } from '../search/word.ts';
 import { stressMoved, stressedSyllables, syllables, unstressed } from '../stress.ts';
 import accepted from './accepted.json' with { type: 'json' };
@@ -56,34 +57,8 @@ export interface Question {
 	audio: string | null;
 }
 
-/** What is remembered of each question: when it was last asked, and whether the first try was right. */
-export type Progress = Readonly<Record<string, { at: number; right: boolean }>>;
-/** Where the browser keeps it. */
-export const PROGRESS_KEY = 'stress-practice';
-const PROGRESS_MAX = 1000;
-
-/** What storage held, as Progress; anything that cannot be is left out. */
-export function parseProgress(text: string | null): Progress {
-	let value: unknown;
-	try {
-		value = JSON.parse(text ?? 'null');
-	} catch {
-		return {};
-	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-	const out: Record<string, { at: number; right: boolean }> = {};
-	for (const [id, mark] of Object.entries(value)) {
-		if (Number.isFinite(mark?.at) && typeof mark.right === 'boolean') out[id] = { at: mark.at, right: mark.right };
-	}
-	return out;
-}
-
-/** The progress with one more answer; past a thousand questions the oldest are let go. */
-export function remember(progress: Progress, id: string, right: boolean, now: number): Progress {
-	const all = Object.entries({ ...progress, [id]: { at: now, right } });
-	if (all.length <= PROGRESS_MAX) return Object.fromEntries(all);
-	return Object.fromEntries(all.sort(([, a], [, b]) => b.at - a.at).slice(0, PROGRESS_MAX));
-}
+/** What is remembered of each question, by its id (review/progress.ts StressRecord). */
+export type Progress = Readonly<Record<string, StressMark>>;
 
 /**
  * `items` in the order to ask them: those missed last time, then those never

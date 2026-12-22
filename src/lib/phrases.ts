@@ -111,15 +111,13 @@ export const isGroup = (id: string): id is GroupId => (GROUP_IDS as readonly str
 /** The first group is the page's own address, so /phrases opens on something to hear. */
 export const groupPath = (id: GroupId): string => (id === GROUP_IDS[0] ? '/phrases' : `/phrases/${id}`);
 
-// --- Which groups have been practised, and when each comes back: kept in this browser ---
-
-export const PROGRESS_KEY = 'phrases';
+// --- Which groups have been practised, and when each comes back (review/progress.ts keeps it) ---
 
 export type Progress = Returns<GroupId>;
 
 /** A practised group comes back after a day, then three, seven and twenty-one (returns.ts). */
 export const {
-	parse: parseProgress, daysLeft, due: dueGroups, practised, next: nextGroup
+	daysLeft, due: dueGroups, practised, next: nextGroup
 } = returning(GROUP_IDS);
 
 // --- A round: every phrase of a group, a missed one again until it is right ---

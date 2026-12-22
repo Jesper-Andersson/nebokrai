@@ -1,5 +1,5 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
-     again whenever users.ts (accounts and comments), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text) or the report endpoint
+     again whenever users.ts (accounts and comments), review/progress.ts (what an account keeps of the practice), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text) or the report endpoint
      changes what is kept, a page starts loading something from another
      site, or the recorder (record.ts) does anything with a recording but play it.
      Google Play links to #delete-account as the way to delete an account without
@@ -28,9 +28,10 @@
 			Збережені слова та списки, у які ви їх розклали, зберігаються у вашому браузері. Якщо ви
 			входите через Google або GitHub, ми зберігаємо ваш ідентифікатор у цьому сервісі, ваше ім’я,
 			збережені слова, назви ваших списків, те, які слова ви експортували, ваші повторення на
-			картках, результат тесту на рівень, те, наскільки добре ви знаєте кожну літеру абетки, і те,
-			які оповідання ви позначили прочитаними, щоб усе це було на всіх ваших пристроях. Ми не просимо
-			вашу електронну адресу й ніколи не бачимо вашого пароля. «Видалити обліковий запис» у
+			картках, результат тесту на рівень, те, наскільки добре ви знаєте кожну літеру абетки, те,
+			які оповідання ви позначили прочитаними, які перші фрази й діалоги ви тренували й коли, та вашу
+			останню відповідь на кожне запитання у вправах на наголос, щоб усе це було на всіх ваших
+			пристроях. Ми не просимо вашу електронну адресу й ніколи не бачимо вашого пароля. «Видалити обліковий запис» у
 			налаштуваннях одразу видаляє все це. Щоб знати, скільки людей продовжує вчитися, ми рахуємо,
 			у скількох облікових записах за останній день, тиждень і місяць повторювали картки, зберігали
 			слова чи просувалися в навчанні, наприклад проходили тест на рівень: лише загальні числа, без
@@ -143,7 +144,8 @@
 		</p>
 		<p>
 			Ще ми рахуємо, лише як загальні числа за кожен день і без жодних відомостей про вас, скільки
-			завершено раундів на тренажері абетки й у граматичних вправах, скільки завершено сеансів
+			завершено раундів на тренажері абетки,
+			у граматичних вправах і у вправах на наголос, скільки завершено сеансів
 			повторення карток і скільки разів кожну сторінку слова, для якого ще немає значення,
 			відкривала людина, а не програма.
 		</p>
@@ -151,8 +153,8 @@
 		<h2>Інші сайти</h2>
 		<p>
 			Дещо завантажується з інших сайтів, які бачать ваш запит так само, як будь-який сайт: записи
-			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли картка сама озвучує слово
-			(звук карток можна вимкнути), фото профілю на сторінці
+			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли слово
+			автоматично озвучує картка чи вправа на наголос (і там, і там звук можна вимкнути), фото профілю на сторінці
 			<a href="/about">Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
 			яка відрізняє людину від програми, — з Cloudflare (Turnstile).
 		</p>
@@ -198,9 +200,10 @@
 			Saved words, and the lists you sort them into, are kept in your browser. If you log in with
 			Google or GitHub, we store that service’s id for you, your name, your saved words, the names
 			you give your lists, which words you have exported, your flashcard reviews, your placement
-			test result, how well you know each letter of the alphabet and which stories you have marked
-			as read, so that they follow you to every device. We do not ask for your email address and never see your password. “Delete account” in
-			the settings removes all of it at once. To know how many people keep learning, we count how
+			test result, how well you know each letter of the alphabet, which stories you have marked as
+			read, which first phrases and dialogues you have practised and when, and your last answer to
+			each question of the stress practice, so that they follow you to every device. We do not ask
+			for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
 			the last day, week and month: totals only, naming no account.
 		</p>

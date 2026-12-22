@@ -10,9 +10,10 @@
      drawn, so a page needs to do nothing for it. -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { useSettings } from '#lib/settings.ts';
+	import { useSettings, type Lang } from '#lib/settings.ts';
 
 	/** `metaTitle` is for the browser tab and search results, when it says more than the heading. `description` is for search results and link previews; the page itself does not show it. */
 	let {
@@ -40,7 +41,7 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	let sheet: HTMLElement | undefined = $state();
-	let parts = $state.raw<{ id: string; text: string }[]>([]);
+	let parts = $state.raw<{ id: string; text: string; lang?: Lang }[]>([]);
 	/** The section being read: the last heading to have passed the top of the window */
 	let here = $state('');
 
@@ -60,7 +61,8 @@
 				// (one grammar point to the next) keeps some headings' elements, and
 				// an old part-2 beside a new part-2 broke the list's keyed each (500)
 				if (!heading.id || heading.id.startsWith('part-')) heading.id = `part-${i + 1}`;
-				return { id: heading.id, text: heading.textContent?.trim() ?? '' };
+				// A grammar point's own headings are English in either language, and say so
+				return { id: heading.id, text: heading.textContent?.trim() ?? '', lang: (heading.lang || undefined) as Lang | undefined };
 			});
 			mark();
 		});
@@ -88,7 +90,7 @@
 <div class={{ row: aside }}>
 	{#if aside}<div class="side-slot">{@render aside()}</div>{/if}
 	<article class="ui-card" class:wide bind:this={sheet}>
-		<h1 class="ui-title">{title}</h1>
+		<h1 class="ui-title"><Mixed text={title} /></h1>
 		{@render children()}
 	</article>
 </div>
@@ -97,7 +99,7 @@
 	<nav class="parts" aria-label={m.nav.onThisPage}>
 		<p class="ui-label">{m.nav.onThisPage}</p>
 		{#each parts as part (part.id)}
-			<a href="#{part.id}" aria-current={here === part.id ? 'location' : undefined}>{part.text}</a>
+			<a href="#{part.id}" lang={part.lang} aria-current={here === part.id ? 'location' : undefined}><Mixed text={part.text} lang={part.lang} /></a>
 		{/each}
 	</nav>
 {/if}

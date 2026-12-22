@@ -4,6 +4,7 @@
      without JavaScript; only the price filter and the sort need it. -->
 <script lang="ts">
 	import { RadioGroup } from 'bits-ui';
+	import Mixed from '#lib/Mixed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
@@ -84,7 +85,7 @@
 						<img class="logo" src={icon(item.logo)} alt="" width="28" height="28" loading="lazy" />
 						<div class="body">
 							<div class="top">
-								<a href={item.url} rel="noopener">{item.name}</a>
+								<a href={item.url} rel="noopener"><Mixed text={item.name} /></a>
 								<span class="tags">
 									{#if item.explainedIn === 'uk'}
 										<span class="ui-badge" title={r.ukOnlyHint}>
@@ -101,7 +102,7 @@
 									</span>
 								</span>
 							</div>
-							<p>{uk ? item.uk : item.en}</p>
+							<p><Mixed text={uk ? item.uk : item.en} /></p>
 							<p class="level">
 								<!-- One bar each for beginner, intermediate and advanced, filled where it suits -->
 								<span class="bars" aria-hidden="true">

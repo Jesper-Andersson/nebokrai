@@ -706,7 +706,7 @@
 						<Headword text={summary?.headword ?? item.word} size="sm" href={wordPath(item.word)} />
 						<!-- As a dictionary runs an entry on: the word, what it is, what it means -->
 						<span class="glosses">
-							{#if summary}<Grammar pos={summary.pos} inline /> {summary.glosses.join('; ')}{/if}
+							{#if summary}<Grammar pos={summary.pos} inline /> <span lang="en">{summary.glosses.join('; ')}</span>{/if}
 							<!-- Its lists, other than the one in view -->
 							{#each saved.listsOf(item.word) as list (list.id)}
 								{#if list.id !== current?.id}<span class="ui-badge">{list.name}</span>{/if}

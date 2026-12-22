@@ -32,6 +32,7 @@
 	import Tip from '#lib/Tip.svelte';
 	import Translation from '#lib/Translation.svelte';
 	import EditedNote from '#lib/EditedNote.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import { commonsPage } from '#lib/commons.ts';
 	import { formTables } from '#lib/forms.ts';
 	import {
@@ -363,10 +364,10 @@
 										label={m.suggest.part.meaning(sense.n)}
 										current={sense.gloss}
 									>
-										{gloss}
+										<span lang="en"><Mixed text={gloss} lang="en" /></span>
 									</SuggestEdit>
 								</p>
-								{#if note}<p class="note">{note}</p>{/if}
+								{#if note}<p class="note" lang="en"><Mixed text={note} lang="en" /></p>{/if}
 								{#if sense.examples.length}
 									<ul class="quotes">
 										{#each sense.examples as ex, i (i)}

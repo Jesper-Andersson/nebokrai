@@ -82,10 +82,27 @@
 		} catch {}
 	}
 
-	/** The piece of text under the pointer: a text of the element itself, not of the whole page. */
-	function textAt(target: Element, x: number, y: number): string | null {
+	/**
+	 * The text a piece belongs to, where Ukrainian words in it are marked in
+	 * spans of their own (Mixed.svelte): the source has it as one string.
+	 */
+	function whole(node: Node): string {
+		const marked = (each: Node | null) => each instanceof HTMLSpanElement && each.lang === 'uk' && !each.children.length;
+		const start = marked(node.parentNode) ? node.parentNode! : node;
+		const joins = (each: Node | null) => !!each && (each.nodeType === Node.TEXT_NODE || each.nodeType === Node.COMMENT_NODE || marked(each));
+		let first = start;
+		while (joins(first.previousSibling)) first = first.previousSibling!;
+		let text = '';
+		for (let each: Node | null = first; joins(each); each = each!.nextSibling) {
+			if (each!.nodeType !== Node.COMMENT_NODE) text += each!.textContent;
+		}
+		return text;
+	}
+
+	/** The piece of text under the pointer, of the element itself and not of the whole page; before it, the text it is a piece of. */
+	function textAt(target: Element, x: number, y: number): string[] | null {
 		if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !target.value) {
-			return target.placeholder || null;
+			return target.placeholder ? [target.placeholder] : null;
 		}
 		const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
 		const range = document.createRange();
@@ -94,21 +111,30 @@
 			range.selectNodeContents(node);
 			for (const rect of range.getClientRects()) {
 				if (x >= rect.left - 2 && x <= rect.right + 2 && y >= rect.top - 2 && y <= rect.bottom + 2) {
-					return node.nodeValue;
+					return [...new Set([whole(node), node.nodeValue])];
 				}
 			}
 		}
 		return null;
 	}
 
-	async function open(text: string) {
+	async function open(texts: string[]) {
+		let text = texts[0];
 		clicked = text;
 		stage = 'looking';
 		failed = '';
 		note = '';
 		try {
-			const found = await ask<{ spots: Spot[]; page: string | null }>('locate', question(text));
+			let found = await ask<{ spots: Spot[]; page: string | null }>('locate', question(text));
 			if (clicked !== text) return;
+			// The whole counts only as one string of the source: a sentence written in
+			// the page itself is edited by the piece, and "of" in it fits a template
+			const same = (spot: Spot) => spot.text.replace(/\s+/g, ' ').trim() === text.replace(/\s+/g, ' ').trim();
+			if (texts.length > 1 && !found.spots.some(same)) {
+				clicked = text = texts[1];
+				found = await ask<{ spots: Spot[]; page: string | null }>('locate', question(text));
+				if (clicked !== text) return;
+			}
 			spots = found.spots;
 			pageFile = found.page;
 			choose(0);
@@ -184,11 +210,11 @@
 		const onClick = (event: MouseEvent) => {
 			const target = event.target;
 			if (event.button !== 0 || event.altKey || !(target instanceof Element) || root?.contains(target)) return;
-			const text = textAt(target, event.clientX, event.clientY);
-			if (text === null) return;
+			const texts = textAt(target, event.clientX, event.clientY);
+			if (texts === null) return;
 			event.preventDefault();
 			event.stopPropagation();
-			void open(text);
+			void open(texts);
 		};
 		const onOver = (event: MouseEvent) => {
 			const target = event.target;

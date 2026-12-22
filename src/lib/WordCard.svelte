@@ -13,6 +13,7 @@
 	import { groupMatched } from '#lib/forms.ts';
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
+	import { shownMeanings } from '#lib/search/meanings.ts';
 	import type { Suggestion } from '#lib/search/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { mergeProps } from 'bits-ui';
@@ -32,7 +33,7 @@
 	// What a card needs of an entry: a search result, a guess, or the word of
 	// the day all have it
 	type CardEntry = Pick<SearchResult, 'word' | 'headword' | 'pos' | 'tags' | 'head_forms' | 'glosses' | 'freq_rank'> &
-		Partial<Pick<SearchResult, 'vesum_only' | 'matched_forms' | 'rude'>>;
+		Partial<Pick<SearchResult, 'vesum_only' | 'matched_forms' | 'matched_glosses' | 'rude'>>;
 
 	let {
 		entry,
@@ -57,7 +58,10 @@
 	// word's page has: a third cut short told less than the first two whole
 	// (user, 2026-11-14)
 	const SHOWN = 2;
-	let shown = $derived(entry.glosses.slice(0, SHOWN));
+	// For an English search one of them is the meaning that was searched for,
+	// and it is set apart: "camera" is the fourth meaning of ка́мера, and its
+	// card said only "cell" and "chamber" (105 of 1,380 results, 2026-12-22)
+	let shown = $derived(shownMeanings(entry.glosses.length, 'matched_glosses' in entry ? entry.matched_glosses : undefined, SHOWN));
 	let more = $derived(entry.glosses.length - shown.length);
 	// "(vulgar)" before a rude meaning, as the word's page says it: without it
 	// су́ка's "bitch, fucker" stood in a search row like any other meaning
@@ -148,8 +152,9 @@
 			<!-- The numerals are drawn, not text: copied, the meanings read one
 			     to a line -->
 			<ol class="ui-senses">
-				{#each shown as gloss, i (i)}
-					<li lang="en">{#if rude?.[i]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[i]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
+				{#each shown as { at, sought } (at)}
+					{@const gloss = entry.glosses[at]}
+					<li lang="en" class:sought style:counter-set="sense {at + 1}">{#if rude?.[at]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[at]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}{gloss}{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}
@@ -312,6 +317,12 @@
 
 	.glosses :global(.ui-senses > li:only-child::before) {
 		content: none;
+	}
+
+	/* The meaning searched for, where it is not the word's first */
+	.sought {
+		color: var(--ink);
+		font-weight: 600;
 	}
 
 	/* Quiet, as the related-word links are: it is there for who wants it */

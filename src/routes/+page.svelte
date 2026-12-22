@@ -9,6 +9,7 @@
 	import { Collapsible } from 'melt/builders';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import FoundSentences from '#lib/FoundSentences.svelte';
 	import WordCard from '#lib/WordCard.svelte';
 	import PickUp from '#lib/PickUp.svelte';
 	import FirstWords from '#lib/FirstWords.svelte';
@@ -20,6 +21,7 @@
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import type { LookupResult } from '#lib/search/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { TITLE_WORD } from '#lib/title-paths.ts';
 	import type { PageProps } from './$types';
 
@@ -131,6 +133,16 @@
 	const apart = (q: string) => {
 		const parts = [...new Set(q.split(/[^\p{L}\p{M}’'ʼ-]+/u).filter((part) => /\p{L}/u.test(part)))];
 		return parts.length > 1 && parts.length <= 8 ? parts : [];
+	};
+
+	// What the search found, as a screen reader is told it
+	const heard = (answer: LookupResult) => {
+		const cards = answer.results.length + answer.suggestions.length + (answer.corrected?.results.length ?? 0);
+		return [
+			answer.corrected?.results.length && m.home.showingFor(answer.query.trim(), answer.corrected.query),
+			cards ? m.home.count(cards) : !answer.sentences && m.home.noMatches(answer.query),
+			...(answer.sentences ? [m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
+		].filter(Boolean).join(' ');
 	};
 
 	// One query each way of searching: Ukrainian, Latin letters, English.
@@ -290,10 +302,7 @@
      the box without a word otherwise. Always in the page, so that a change
      in it is read. -->
 <p class="ui-sr-only" role="status">
-	{#if failed}{m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{found.results.length +
-			found.suggestions.length
-			? m.home.count(found.results.length + found.suggestions.length)
-			: m.home.noMatches(found.query)}{/if}
+	{#if failed}{m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{heard(found)}{/if}
 </p>
 
 {#if !query.trim()}
@@ -310,16 +319,39 @@
 {:else if found}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
+		{#if found.corrected}
+			{@const { query: meant, others, results } = found.corrected}
+			<!-- Misspelled English: "freind" shows what "friend" finds, and says so.
+			     Where Ukrainian words start with what was typed, the English one is
+			     only offered. -->
+			<li class="divider meant">
+				{#if results.length}
+					<span>{m.home.showingFor(found.query.trim(), meant)}</span>
+					{#if others.length}<span>{m.home.orEnglish}</span>{/if}
+				{:else}
+					<span>{m.home.meantEnglish}</span>
+				{/if}
+				{#each results.length ? others : [meant, ...others] as word (word)}
+					<button type="button" class="ui-chip" lang="en" onclick={() => fill(word)}>{word}</button>
+				{/each}
+			</li>
+			{#each results as entry (key(entry))}
+				<li><WordCard {entry} /></li>
+			{/each}
+		{/if}
 		{#each found.results as entry (key(entry))}
 			<li><WordCard {entry} /></li>
 		{/each}
+		{#if found.sentences}
+			<li><FoundSentences sentences={found.sentences} /></li>
+		{/if}
 		{#if found.suggestions.length}
-			<li class="divider">{found.results.length ? m.home.orDidYouMean : m.home.didYouMean}</li>
+			<li class="divider">{found.results.length || found.corrected ? m.home.orDidYouMean : m.home.didYouMean}</li>
 			{#each found.suggestions as entry (key(entry))}
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
-		{#if found.results.length || found.suggestions.length}
+		{#if found.results.length || found.suggestions.length || found.corrected}
 			<!-- At the end of the list: a reader who has scrolled past every card
 			     without finding the word can still ask for it (the cards may only
 			     start with what was typed, or be guesses). Not when the search is a
@@ -338,7 +370,7 @@
 			{/if}
 		{:else}
 			<li class="note">
-				{m.home.noMatches(found.query)}
+				{#if !found.sentences}{m.home.noMatches(found.query)}{/if}
 				{#if apart(found.query).length}
 					<span class="apart">
 						<span>{m.home.wordByWord}</span>
@@ -346,6 +378,9 @@
 							<button type="button" class="ui-chip" onclick={() => fill(part)}>{part}</button>
 						{/each}
 					</span>
+				{/if}
+				{#if isCyrillic(found.query) && apart(found.query).length}
+					<span class="add"><a href="/read/your-text">{m.home.readText}</a></span>
 				{/if}
 				{#if canAddWord(found.query)}
 					<!-- A word in Ukrainian letters: ask for it here. English words ask
@@ -477,6 +512,9 @@
 
 	.results {
 		display: grid;
+		/* Not wider than the page: «руки», whose forms stand on one line, made
+		   every card 570px wide on a 390px phone and cut its meanings short */
+		grid-template-columns: minmax(0, 1fr);
 		max-width: var(--search);
 		margin-block: 0.5rem 0;
 		list-style: none;
@@ -533,6 +571,14 @@
 		color: var(--muted);
 		font-size: var(--text-sm);
 		font-weight: 700;
+	}
+
+	/* The words misspelled English is taken for, on the line that says so */
+	.meant {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem var(--gap-inline);
 	}
 
 	.note {

@@ -1557,6 +1557,12 @@ and `adj-acc` (the adjective of a noun in the accusative: нову книгу, �
 вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
 the noun marked as what decides: `Це нова книга.`
 
+Four points say whose something is: `poss-my` (мій, твій), `poss-our` (наш,
+ваш), `poss-his` (його or її, by the owner) and `poss-their` (їхній). Three
+compare: `comp-ish` (новіший), `comp-own` (більший, кращий) and `comp-most`
+(найкращий), where `word` is the plain adjective. They come in the same shape,
+from `possessives.ts` and `comparisons.ts` in `src/lib/practice/`.
+
 Three points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once), `aspect-process` (going on or finished) and `aspect-future`
 (буду читати or прочитаю, two words against one). They ask for no case either. Their sentences are written whole in

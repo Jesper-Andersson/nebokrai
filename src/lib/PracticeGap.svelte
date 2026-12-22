@@ -317,7 +317,7 @@
 				<span class="meaning">({meaning})</span>
 			</p>
 			<p class="persons" lang="uk">
-				{#each endingRows(point.id) as { person, ending } (person)}<span>{person} <b>-{ending}</b></span>{/each}
+				{#each endingRows(point.id) as { person, stem, ending } (person)}<span>{person} <b>{stem ? '-' : ''}{ending}</b></span>{/each}
 			</p>
 		{:else if point.ask}
 			<!-- A verb's pattern: дякувати + кому?, its case named under it -->

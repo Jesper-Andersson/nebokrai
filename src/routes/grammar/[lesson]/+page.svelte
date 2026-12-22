@@ -107,6 +107,7 @@
 		if (data.id === 'aspect') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
+		if (data.id === 'possessives' || data.id === 'comparisons') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
 		if (data.id === 'commands') {
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });

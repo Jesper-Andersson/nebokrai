@@ -1,21 +1,22 @@
-<!-- A round of the first phrases (/phrases): each phrase of the group once, its
-     meaning picked from four, a missed one again at the end until it is right.
+<!-- A round of the first phrases (/phrases) or of a topic's words (/topics): each
+     of them once, its meaning picked from four, a missed one again at the end until it is right.
      The list was heard and read before this, so nothing new is met here.
 
      Keys 1 to 4 answer, R plays the phrase, Enter goes on. The rules are in
-     phrases.ts; the page (PhraseGroup.svelte) keeps the round. -->
+     phrases.ts; the page (PhraseGroup.svelte, WordTopic.svelte) keeps the round. -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { latin } from '#lib/latin.ts';
-	import { choices, type GroupId, type Phrase, type Round } from '#lib/phrases.ts';
+	import { offered as offer, type Phrase, type Round } from '#lib/phrases.ts';
 	import { bringIntoView, focusNext, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let { id, round, listen, onanswer, onstop }: {
-		id: GroupId;
+	let { items, round, listen, onanswer, onstop }: {
+		/** All that were on the list: the wrong answers are drawn from them. */
+		items: readonly Phrase[];
 		/** Its first phrase is the one asked; it moves on only when onanswer is called. */
 		round: Round;
 		/** The button that plays a phrase, described by the element with the id given. */
@@ -32,7 +33,7 @@
 	// Drawn again for each question, also when the last one left comes round twice
 	let offered = $derived.by(() => {
 		void round;
-		return choices(id, asked, Math.random);
+		return offer(items, asked, Math.random);
 	});
 	let given = $state.raw<Phrase | null>(null);
 	let right = $derived(given === asked);

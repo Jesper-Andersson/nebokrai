@@ -34,14 +34,15 @@ export interface Phrase {
 	meaning: string;
 }
 
-const group = (lines: string): Phrase[] =>
+/** "до́бре = good", one to a line. The words by topic (word-topics.ts) are written the same way. */
+export const phraseLines = (lines: string): Phrase[] =>
 	lines.trim().split('\n').map((line) => {
 		const [text, meaning] = line.trim().split(' = ');
 		return { word: text.replaceAll(STRESS, '').replace(/\s*[?!…]$/, ''), text, meaning };
 	});
 
 export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
-	hello: group(`
+	hello: phraseLines(`
 		приві́т = hi, hello (to a friend)
 		до́брий де́нь = hello, good day (polite, in the daytime)
 		до́брого ра́нку = good morning
@@ -52,7 +53,7 @@ export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 		до зу́стрічі = see you
 		до за́втра = see you tomorrow
 	`),
-	thanks: group(`
+	thanks: phraseLines(`
 		дя́кую = thank you
 		ду́же дя́кую = thank you very much
 		будь ла́ска = please; you’re welcome
@@ -60,7 +61,7 @@ export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 		ви́бачте = sorry; excuse me (polite)
 		перепро́шую = excuse me (to interrupt)
 	`),
-	'yes-no': group(`
+	'yes-no': phraseLines(`
 		так = yes
 		ні = no
 		до́бре = good, fine; OK
@@ -69,7 +70,7 @@ export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 		я не зна́ю = I don’t know
 		я не розумі́ю = I don’t understand
 	`),
-	meeting: group(`
+	meeting: phraseLines(`
 		мене́ зва́ти … = my name is …
 		ду́же приє́мно = pleased to meet you
 		приє́мно познайо́митися = nice to meet you
@@ -79,7 +80,7 @@ export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 		я украї́нець = I’m Ukrainian (a man)
 		я украї́нка = I’m Ukrainian (a woman)
 	`),
-	'out-and-about': group(`
+	'out-and-about': phraseLines(`
 		де? = where?
 		скі́льки це ко́штує? = how much is it?
 		смачно́го! = enjoy your meal
@@ -90,7 +91,7 @@ export const PHRASES: Readonly<Record<GroupId, readonly Phrase[]>> = {
 		з днем наро́дження! = happy birthday!
 		з Нови́м ро́ком! = Happy New Year!
 	`),
-	family: group(`
+	family: phraseLines(`
 		я тебе́ люблю́ = I love you (to family or a partner)
 		я тебе́ коха́ю = I love you (only to a partner)
 		я суму́ю за тобо́ю = I miss you
@@ -167,10 +168,12 @@ export interface Round {
 	missed: readonly Phrase[];
 }
 
-export const newRound = (id: GroupId, random: Random): Round => {
-	const queue = shuffled(PHRASES[id], random);
+export const roundOf = (items: readonly Phrase[], random: Random): Round => {
+	const queue = shuffled(items, random);
 	return { queue, total: queue.length, missed: [] };
 };
+
+export const newRound = (id: GroupId, random: Random): Round => roundOf(PHRASES[id], random);
 
 /** The round after its first phrase was answered: a right one is done, a wrong one is asked again at the end. */
 export function answered({ queue, total, missed }: Round, right: boolean): Round {
@@ -179,20 +182,21 @@ export function answered({ queue, total, missed }: Round, right: boolean): Round
 	return { queue: [...rest, asked], total, missed: missed.includes(asked) ? missed : [...missed, asked] };
 }
 
-/** Four phrases of the group whose meanings are offered for `asked`, itself among them. */
-export function choices(id: GroupId, asked: Phrase, random: Random): Phrase[] {
+/** Four of `items` whose meanings are offered for `asked`, itself among them. */
+export function offered(items: readonly Phrase[], asked: Phrase, random: Random): Phrase[] {
 	const picked = [asked];
-	for (const phrase of shuffled(PHRASES[id], random)) {
+	for (const phrase of shuffled(items, random)) {
 		if (picked.length < 4 && !alike(asked, phrase)) picked.push(phrase);
 	}
 	return shuffled(picked, random);
 }
 
+export const choices = (id: GroupId, asked: Phrase, random: Random): Phrase[] => offered(PHRASES[id], asked, random);
+
 // --- How a phrase is heard ---
 
-/** The recording of every phrase the dictionary has, by its `word`: null for an entry with none. */
-export async function phraseSounds(db: Db): Promise<Record<string, string | null>> {
-	const words = GROUP_IDS.flatMap((id) => PHRASES[id].map(({ word }) => word));
+/** The recording of each of these entries the dictionary has, by its `word`: null for an entry with none. */
+export async function soundsOf(db: Db, words: readonly string[]): Promise<Record<string, string | null>> {
 	const rows = await db.all<{ word: string; audio_url: string | null }>(
 		'SELECT word, audio_url FROM entries WHERE word IN (SELECT value FROM json_each(?)) ORDER BY id',
 		[JSON.stringify(words)]);
@@ -200,3 +204,6 @@ export async function phraseSounds(db: Db): Promise<Record<string, string | null
 	for (const { word, audio_url } of rows) sounds[word] ??= audio_url;
 	return sounds;
 }
+
+export const phraseSounds = (db: Db): Promise<Record<string, string | null>> =>
+	soundsOf(db, GROUP_IDS.flatMap((id) => PHRASES[id].map(({ word }) => word)));

@@ -1,4 +1,4 @@
-title: Куца лисиця
+title: Ку́ца лисиця
 title_en: The fox with no tail
 level: 3
 source: Баю-баю/Куца лисиця
@@ -34,7 +34,7 @@ source: Баю-баю/Куца лисиця
 = “We were thinking, little sister fox, and running faster, so that the dog would not catch us and tear your golden coat.”
 
 — О, спасибі ж вам, мої любі ніженьки, я вам куплю червоненькі черевички з срібними підківками.
-= “Oh, thank you, my dear legs. I will buy you little red shoes with silver heels.”
+= “Oh, thank you, my dear legs. I will buy you little red shoes with silver heel-taps.”
 
 — А що ти, хвостище, думав-гадав, як від того собаки втікав?
 = “And you, great big tail, what were you thinking as we ran from that dog?”

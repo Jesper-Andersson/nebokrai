@@ -72,6 +72,8 @@ export default defineContentScript({
 			if (host) return;
 			const ui = await createShadowRootUi(ctx, {
 				name: 'nebokrai-card',
+				// The card shows the reader's own lists: they are not the page's to read
+				mode: 'closed',
 				position: 'inline',
 				anchor: 'body',
 				onMount: (container) => mount(Card, { target: container }),
@@ -168,13 +170,16 @@ export default defineContentScript({
 			}, HOVER_WAIT_MS);
 		}
 
+		// Only what the reader did opens the card (`isTrusted`), never an event
+		// that a script of the page made
 		ctx.addEventListener(document, 'dblclick', (event) => {
-			if (settings.doubleClick && !inCard(event)) void lookUp(event.clientX, event.clientY, event.target);
+			if (event.isTrusted && settings.doubleClick && !inCard(event)) void lookUp(event.clientX, event.clientY, event.target);
 		});
 		ctx.addEventListener(
 			document,
 			'mousemove',
 			(event) => {
+				if (!event.isTrusted) return;
 				pointer = { x: event.clientX, y: event.clientY, target: event.target, onCard: inCard(event) };
 				if (held(event)) hoverSoon();
 			},
@@ -186,7 +191,7 @@ export default defineContentScript({
 		ctx.addEventListener(document, 'keydown', (event) => {
 			if (card.open && event.key === 'Escape') close();
 			// The key pressed with the pointer already resting on a word
-			else if (!event.repeat && held(event)) hoverSoon();
+			else if (event.isTrusted && !event.repeat && held(event)) hoverSoon();
 		});
 		// The card stands at a place in the window, and the word has just left it
 		ctx.addEventListener(window, 'scroll', () => card.open && close(), { capture: true, passive: true });

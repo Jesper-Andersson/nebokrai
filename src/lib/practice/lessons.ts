@@ -20,7 +20,7 @@ import type { PointState } from './round.ts';
 
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
- * and who-whom), the verbs' own endings (endings.ts), which of two verbs
+ * and who-whom), the verbs' own endings (endings.ts, past.ts), which of two verbs
  * fits (choice.ts), or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
 export type LessonGroup = 'preposition' | 'endings' | 'choice' | 'government';
@@ -39,6 +39,7 @@ export const LESSONS: readonly Lesson[] = [
 	cases('where-to', ['u-acc', 'na-acc', 'do-gen']),
 	// Early, as a sentence of one's own needs a verb; its page was there before it (intros.ts)
 	{ id: PRESENT_TENSE, group: 'endings', points: ['present-aty', 'present-uvaty', 'present-yty'] },
+	{ id: 'past-tense', group: 'endings', points: ['past-who', 'past-self', 'past-sia', 'past-ity'] },
 	cases('who-whom', ['who-acc']),
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),

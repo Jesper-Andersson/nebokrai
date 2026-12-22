@@ -52,8 +52,8 @@ export const MAX_START = COMMON_DECKS[COMMON_DECKS.length - 1].to + 1;
 
 /**
  * The lessons part 2 asks about, in order: the ten about cases after
- * prepositions, then the ten of verbs' patterns. The verbs' endings are not
- * asked about: the patterns' sentences already have a verb in each.
+ * prepositions, then the ten of verbs' patterns. The verbs' endings, present
+ * and past, are not asked about: the patterns' sentences already have a verb in each.
  */
 export const PLACEMENT_LESSONS: readonly Lesson[] = [
 	...LESSONS.filter((lesson) => lesson.group === 'preposition'),

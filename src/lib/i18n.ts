@@ -1311,6 +1311,10 @@ const en = {
 			'present-aty': 'first set of endings: -ти comes off, the rest stays',
 			'present-uvaty': 'first set of endings: -ва- drops out',
 			'present-yty': 'second set of endings: all of -ити comes off',
+			'past-who': 'past tense: -ти comes off, and the ending goes by who or what it is about',
+			'past-self': 'past tense: -в for a man, -ла for a woman, always -ли with ви',
+			'past-sia': 'past tense of verbs in -ся: it stays at the end',
+			'past-ity': 'past tense of verbs made from йти',
 			'aspect-habit': 'repeated, or once',
 			'aspect-process': 'going on, or finished',
 			'motion-way': 'on foot or by transport',
@@ -1360,7 +1364,11 @@ const en = {
 		mistaken: {
 			'present-aty': 'This verb takes the first set of endings: -ю, -єш, -є…',
 			'present-uvaty': 'Here -ва- drops out and the first set follows: -ю, -єш, -є…',
-			'present-yty': 'This verb takes the second set of endings: -ю, -иш, -ить…'
+			'present-yty': 'This verb takes the second set of endings: -ю, -иш, -ить…',
+			'past-who': 'Take off only -ти, then add -в, -ла, -ло or -ли.',
+			'past-self': 'Take off only -ти, then add -в, -ла or -ли.',
+			'past-sia': 'Take off -тися, then add -вся, -лася, -лося or -лися.',
+			'past-ity': 'Verbs made from йти take -шов, -шла, -шло or -шли.'
 		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
@@ -3266,6 +3274,10 @@ const uk: Messages = {
 			'present-aty': 'перша дієвідміна: відпадає лише -ти',
 			'present-uvaty': 'перша дієвідміна: -ва- випадає',
 			'present-yty': 'друга дієвідміна: відпадає все -ити',
+			'past-who': 'минулий час: -ти відпадає, а форма залежить від роду й числа підмета',
+			'past-self': 'минулий час із «я», «ти» та «ви»: -в про чоловіка, -ла про жінку, з «ви» завжди -ли',
+			'past-sia': 'минулий час дієслів на -ся: -ся лишається в кінці',
+			'past-ity': 'минулий час дієслів, утворених від «йти»',
 			'aspect-habit': 'багато разів чи один раз',
 			'aspect-process': 'процес чи результат',
 			'motion-way': 'пішки чи транспортом',
@@ -3306,7 +3318,11 @@ const uk: Messages = {
 		mistaken: {
 			'present-aty': 'Це дієслово першої дієвідміни: -ю, -єш, -є…',
 			'present-uvaty': 'Тут -ва- випадає, а далі закінчення першої дієвідміни: -ю, -єш, -є…',
-			'present-yty': 'Це дієслово другої дієвідміни: -ю, -иш, -ить…'
+			'present-yty': 'Це дієслово другої дієвідміни: -ю, -иш, -ить…',
+			'past-who': 'Відкиньте лише -ти й додайте -в, -ла, -ло або -ли.',
+			'past-self': 'Відкиньте лише -ти й додайте -в, -ла або -ли.',
+			'past-sia': 'Відкиньте -тися й додайте -вся, -лася, -лося або -лися.',
+			'past-ity': 'Дієслова, утворені від «йти», мають -шов, -шла, -шло або -шли.'
 		},
 		notAForm: 'Це не форма слова',
 		close: 'Майже. Перевірте написання і спробуйте ще раз.',

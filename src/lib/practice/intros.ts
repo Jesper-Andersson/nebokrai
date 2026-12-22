@@ -126,6 +126,8 @@ const SOURCES = {
 	'dobra-27-3': { title: 'Dobra Forma 27.3: Other types of aspectual pairs', url: 'https://opentext.ku.edu/dobraforma/chapter/27-3-verbal-aspect-other-types-of-aspectual-pairs/' },
 	'dobra-28-1': { title: 'Dobra Forma 28.1: іти and їхати', url: 'https://opentext.ku.edu/dobraforma/chapter/28-1-verbs-of-motion-%D1%96%D1%82%D0%B8-%D1%97%D1%85%D0%B0%D1%82%D0%B8/' },
 	'dobra-28-2': { title: 'Dobra Forma 28.2: ходити and їздити', url: 'https://opentext.ku.edu/dobraforma/chapter/28-2-verbs-of-motion-%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B8-%D1%97%D0%B7%D0%B4%D0%B8%D1%82%D0%B8/' },
+	'dobra-24-1': { title: 'Dobra Forma 24.1: Past tense of verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/24-1-past-tense-of-verbs/' },
+	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
 	'ru10-3': { title: 'Read Ukrainian! 10.3: The first conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-3.htm' },
 	'ru10-4': { title: 'Read Ukrainian! 10.4: The second conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-4.htm' },
 } satisfies Record<string, Source>;
@@ -489,6 +491,43 @@ export const INTROS: readonly Intro[] = [
 		notes: [PRESENT_NOTE]
 	},
 	{
+		id: 'past-tense',
+		level: 'A1',
+		sources: [SOURCES['dobra-24-1'], SOURCES['ru8-2']],
+		notesFirst: 1,
+		title: 'The past tense: він читав, вона читала',
+		titleUk: 'Минулий час: він читав, вона читала',
+		pattern: 'stem + -в, -ла, -ло, -ли',
+		example: '{він чита[в]}, {вона чита[ла]}',
+		lead: 'In the past, a Ukrainian verb does not change for I, you or he. It changes for gender and number. Take off -ти and add {-в} for a man or a masculine noun, {-ла} for feminine, {-ло} for neuter and {-ли} for more than one: {він чита[в]}, {вона чита[ла]}, {вони чита[ли]}.',
+		notes: [
+			note(
+				'One past for several in English',
+				'{вона чита[ла]} is she read, she was reading and she has read. No word is needed for was, has or did. Where the difference matters, Ukrainian uses another verb, as the lesson on {читати} and {прочитати} shows.'
+			),
+			note(
+				'I and you',
+				'{я} and {ти} go by who is meant. A man says {я чита[в]}, a woman says {я чита[ла]}. {ви} always takes {-ли}, also when you are being polite to one person: {Пане Іване, ви чита[ли] газету?}'
+			),
+			note(
+				'Things have a gender too',
+				'The verb goes by the gender of the noun: {автобус бу[в]}, {кава бу[ла]}, {молоко бу[ло]}. Words for men are masculine even when they end in -о or -а: {тато чита[в]}, {Микола чита[в]}. {Дитина} (child) is feminine for a boy as well: {дитина спа[ла]}.'
+			),
+			note(
+				'Verbs ending in -увати and -ся',
+				'The -ва- that drops out in the present stays in the past: {я працюю}, but {я працюва[в]}. In verbs ending in -ся, the -ся stays at the end: {він диви[вся]}, {вона диви[лася]}. You will also meet the short -сь: {вона дивилась}.'
+			),
+			note(
+				'Going: йшов, йшла',
+				'{йти} (to be going) has a past of its own: {він й[шов]}, {вона й[шла]}, {вони й[шли]}. The verbs made from it follow: {піти} (to set off) gives {він пі[шов]}, {вона пі[шла]}. So do {прийти} (to come), {вийти} (to go out) and {знайти} (to find).'
+			),
+			note(
+				'No -в for he',
+				'A few common verbs have no {-в} in the masculine, and their vowel can change: {могти → він міг, вона могла}; {нести → він ніс, вона несла}. Learn the two forms together. {їсти} (to eat) loses its с: {він їв, вона їла}. A word’s page shows all its forms.'
+			)
+		]
+	},
+	{
 		id: PRESENT_TENSE,
 		level: 'A1',
 		levelNote: 'Consonant changes such as ходжу: A2.',
@@ -598,7 +637,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'prepositions' | 'sentences' | 'n
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE, 'aspect', 'motion'] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'aspect', 'motion'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
 	{
 		id: 'prepositions',
@@ -743,6 +782,8 @@ export interface Example {
 	length: number;
 	/** The noun's dictionary form, to find the ending that changed: дім in біля дому. */
 	word: string;
+	/** How many of its letters stay, where a rule says so (agreement.ts): прий in прийшов. */
+	stem?: number;
 	tatoeba_id: number;
 	/** Corrected here (data/tatoeba-corrections.tsv): its credit says so. */
 	adapted?: boolean;

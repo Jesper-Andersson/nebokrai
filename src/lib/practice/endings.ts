@@ -28,6 +28,8 @@
 // Nothing here imports from Svelte or reads the database, so `npm test` runs
 // it.
 import { FIRST_SET, PERSONS, SECOND_SET, type Conjugation } from './intros.ts';
+import { agreementRows } from './agreement.ts';
+import { agreementRule } from './agreement-rules.ts';
 import type { NounForm } from './numbers.ts';
 import { plain } from '../search/normalize.ts';
 import type { Gap, Random } from './round.ts';
@@ -45,8 +47,10 @@ export const isEndingsPoint = (point: string): boolean => point in CONJUGATIONS;
 
 export const conjugationOf = (point: string): Conjugation | undefined => CONJUGATIONS[point];
 
-/** Every ending of a point beside who it is for: я -ю, ти -єш. */
+/** Every ending of a point beside who it is for: я -ю, ти -єш; in the past він -в (agreement.ts). */
 export const endingRows = (point: string): { person: string; stem: string; ending: string }[] => {
+	const agrees = agreementRule(point);
+	if (agrees) return agreementRows(agrees);
 	const of = CONJUGATIONS[point];
 	return of ? of.endings.map((ending, i) => ({ person: PERSONS[i], stem: of.stem, ending })) : [];
 };

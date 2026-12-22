@@ -124,6 +124,12 @@
 			відкрито цю вкладку: повернувшись зі сторінки слова, ви знайдете його на місці.
 		</p>
 
+		<h2>Ваше ім’я українською</h2>
+		<p>
+			Ім’я, яке ви вводите, щоб побачити його українською, лишається у вашому браузері: ми його не
+			отримуємо. Озвучує його лише синтезатор мовлення, встановлений на вашому пристрої.
+		</p>
+
 		<h2>Запис вашого голосу</h2>
 		<p>
 			На сторінці слова можна записати свою вимову й порівняти її зі зразком. Мікрофон вмикається
@@ -309,6 +315,12 @@
 			keep none of this, nor the words the dictionary lacks. Saving a word or opening its page works as
 			it does anywhere else on the site. Your browser keeps the text for as long as this tab is open, so
 			that it is still there when you come back from a word’s page.
+		</p>
+
+		<h2>Your name in Ukrainian</h2>
+		<p>
+			A name you type to see it in Ukrainian stays in your browser: we never receive it. It is read
+			aloud only by a voice installed on your device.
 		</p>
 
 		<h2>Recording your voice</h2>

@@ -1,5 +1,6 @@
-// The rules where a word takes its ending from another, the past tense's
-// and the adjectives' (src/lib/practice/agreement.ts, past.ts, adjectives.ts): the sentences, what
+// The rules where a word takes its ending from another, the past tense's,
+// the future's, the commands' and the adjectives' (src/lib/practice/agreement.ts,
+// past.ts, future.ts, commands.ts, adjectives.ts): the sentences, what
 // is offered and how a typed ending is marked. The forms are held to the
 // dictionary's where nebokrai.db is in the repo root.
 import assert from 'node:assert/strict';
@@ -28,8 +29,10 @@ function asked(id: string, begins: string): Gap {
 	return agreementGap(id, rule, sentence, seededRandom(begins));
 }
 
-test('the past tense and the adjectives are a lesson each, and their rules are named in both languages', () => {
+test('the past, the future, commands and the adjectives are a lesson each, and their rules are named in both languages', () => {
 	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'past-tense')?.points, ['past-who', 'past-self', 'past-sia', 'past-ity']);
+	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'future-tense')?.points, ['future-budu', 'future-done', 'future-done-yty', 'future-go']);
+	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'commands')?.points, ['command-ai', 'command-y', 'command-soft']);
 	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'adjectives')?.points, ['adj-hard', 'adj-soft', 'adj-acc']);
 	for (const lang of ['en', 'uk'] as const) {
 		const { meaning, mistaken } = messagesFor(lang).practice;
@@ -91,6 +94,38 @@ test('a typed form of the past is marked by its ending', () => {
 	assert.equal(asked('past-ity', 'Оля').answer, 'ви́йшла');
 });
 
+test('a typed future is marked by its ending', () => {
+	const read = asked('future-done', 'Завтра я прочитаю');
+	assert.equal(read.answer, 'прочита́ю');
+	assert.ok(isMistaken(asked('future-done', 'Тато приготує'), 'приготуває'));
+	assert.equal(asked('future-done', 'Він подякує').answer, 'подя́кує');
+	assert.equal(asked('future-done', 'Тато приготує').answer, 'приготу́є');
+	// The short form of ми is taken too
+	assert.equal(checkAnswer(asked('future-go', 'Завтра ми'), 'підем'), 'right');
+	const came = asked('future-go', 'Ми прийдемо');
+	assert.deepEqual([endingOf(came).stem, endingOf(came).ending], ['при́й', 'демо']);
+	assert.ok(isMistaken(came, 'придемо'));
+	assert.ok(isMistaken(asked('future-done-yty', 'Ти купиш'), 'купеш'));
+	// Four of the six forms are offered, the right one always
+	for (const seed of ['a', 'b', 'c']) {
+		const gap = drawAgreement('future-budu', agreementRule('future-budu')!, seededRandom(seed), new Map());
+		assert.equal(gap.choices.length, 4);
+		assert.ok(gap.choices.includes(gap.answer));
+	}
+});
+
+test('a typed command is marked by who is spoken to', () => {
+	const wait = asked('command-ai', 'Мамо');
+	assert.equal(wait.answer, 'почека́й');
+	assert.equal(wait.uk.slice(wait.cue_start, wait.cue_start! + wait.cue_length!), 'Мамо');
+	assert.equal(checkAnswer(wait, 'почекайте'), 'form');
+	const say = asked('command-y', 'Пане Іване');
+	assert.equal(checkAnswer(say, 'скажіть'), 'right');
+	assert.equal(checkAnswer(say, 'скажіте'), 'right');
+	assert.ok(isMistaken(say, 'скажите'));
+	assert.ok(isMistaken(asked('command-soft', 'Діти, будьте'), 'будте'));
+});
+
 test('a typed adjective is marked by its ending', () => {
 	const book = asked('adj-hard', 'Це нова книга');
 	assert.equal(book.answer, 'нова́');
@@ -115,9 +150,15 @@ test("the lesson's page has a table for each set of rows, and two sentences of e
 	assert.equal(new Set(examples.map((each) => each.uk)).size, examples.length);
 });
 
+test('the six persons of the future stand in tables a phone has room for', () => {
+	const points = LESSONS.find((lesson) => lesson.id === 'future-tense')!.points;
+	const tables = agreementTables(points.map((id) => agreementRule(id)!));
+	assert.deepEqual(tables.map((table) => table.columns.map((column) => column.word)), [['бути', 'прочитати'], ['подзвонити', 'піти']]);
+});
+
 test("a rule's tip shows the endings its card has", () => {
 	for (const { id, rule } of rules) {
-		for (const { ending } of rule.rows) assert.ok(TIPS[id].rule.includes(`[-${ending}]`), `${id}: -${ending}`);
+		for (const { ending } of rule.rows) assert.match(TIPS[id].rule, new RegExp(`\\[-?${ending}\\]`), `${id}: -${ending}`);
 		for (const { uk, word } of TIPS[id].examples) {
 			const [, stem, ending] = /(\S+)\[(.+)\]/.exec(uk)!;
 			assert.equal(stem, rule.stem(word), uk);
@@ -130,7 +171,11 @@ test("a rule's tip shows the endings its card has", () => {
 test('the dictionary has every form the rules make, stress and all', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const genders = [['masculine', 'singular'], ['feminine', 'singular'], ['neuter', 'singular'], ['plural']];
+	const persons = ['singular', 'plural'].flatMap((number) => ['first', 'second', 'third'].map((person) => ['future', `${person}-person`, number]));
 	const wantedOf = (id: string) =>
+		id.startsWith('future-') ? persons
+		: id.startsWith('command-') ? [['imperative', 'singular'], ['imperative', 'second-person', 'plural'], ['second-person', 'singular'], ['second-person', 'plural']]
+		:
 		id === 'adj-acc'
 			? [['masculine', 'inanimate'], ['masculine', 'animate'], ['feminine'], ['neuter']].map((tags) => ['accusative', ...tags])
 			: genders.map((tags) => [id.startsWith('adj-') ? 'nominative' : 'past', ...tags]);

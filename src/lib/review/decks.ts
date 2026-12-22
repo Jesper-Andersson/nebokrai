@@ -232,3 +232,21 @@ export function parseSettings(value: unknown, now = Date.now()): ReviewSettings 
 		updated_at: at
 	};
 }
+
+/**
+ * The place of the first common word from `start` on that `has` says no card
+ * is begun for, from 1: where withStartDeck finds the deck with a word still
+ * to give. `start` itself while a deck on the way has not been fetched, and
+ * past the last deck when every word has been met.
+ */
+export function nextStart(common: ReadonlyMap<string, readonly string[]>, has: (word: string) => boolean, start = 1): number {
+	for (const { id, from, to } of COMMON_DECKS) {
+		if (to < start) continue;
+		const words = common.get(id);
+		if (!words) return start;
+		const skip = Math.max(0, start - from);
+		const at = words.slice(skip).findIndex((word) => !has(word));
+		if (at >= 0) return from + skip + at;
+	}
+	return COMMON_DECKS[COMMON_DECKS.length - 1].to + 1;
+}

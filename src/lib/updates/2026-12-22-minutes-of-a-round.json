@@ -1,0 +1,8 @@
+{
+	"time": "23:19",
+	"kind": "fixes",
+	"body": {
+		"en": "Flashcards give the minutes of the next round, not of every card waiting, and “First words” on the front page no longer skips the alphabet.",
+		"uk": "Біля карток тепер указано тривалість наступного раунду, а не всіх карток, що чекають. «Перші слова» на головній більше не пропускають алфавіту."
+	}
+}

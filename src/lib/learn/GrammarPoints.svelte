@@ -76,7 +76,7 @@
 						{#if due.length > SHOWN_RULES}· +{due.length - SHOWN_RULES}{/if}
 					</p>
 				</div>
-				<a class="ui-btn ui-btn-primary" href={linkTo('/practice?start')} aria-label="{m.learn.action.rulesGo}: {m.learn.action.rulesDue(due.length)}">
+				<a class="ui-btn" href={linkTo('/practice?start')} aria-label="{m.learn.action.rulesGo}: {m.learn.action.rulesDue(due.length)}">
 					{m.learn.action.rulesGo} <Icon name="arrow-right" size={16} />
 				</a>
 			</div>
@@ -93,7 +93,7 @@
 				</p>
 			</div>
 			<!-- A lesson not begun opens its page first (intros.ts, lessonHref) -->
-			<a class={['ui-btn', { 'ui-btn-primary': !due.length }]} href={linkTo(ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`)}>
+			<a class="ui-btn" href={linkTo(ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`)}>
 				{m.learn.practise} <Icon name="arrow-right" size={16} />
 			</a>
 		</div>

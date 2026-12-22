@@ -136,7 +136,7 @@
 	{@render notes(kase.notes)}
 
 	{#if kase.practise}
-		<div class="go">
+		<div class="go no-print">
 			<a class="ui-btn ui-btn-primary" href={linkTo(`/practice?lesson=${kase.practise}`)}>{m.intro.start} <Icon name="arrow-right" size={16} /></a>
 			<a class="skip" href={linkTo(introPath(kase.practise))}><Mixed text={introTitle(introOf(kase.practise)!, settings.lang)} /></a>
 		</div>

@@ -189,7 +189,7 @@
 	}
 </script>
 
-<section class="comments" aria-labelledby="comments-title">
+<section class="comments no-print" aria-labelledby="comments-title">
 	<h2 id="comments-title" class="heading">
 		<button {...fold.trigger} type="button" class="toggle">
 			{m.comments.title}

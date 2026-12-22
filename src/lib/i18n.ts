@@ -329,6 +329,7 @@ const en = {
 	},
 	footer: {
 		label: 'Footer',
+		teachers: 'For teachers',
 		/** The site's name, set as a dictionary entry of its own. */
 		nameGloss: 'horizon, literally “the sky’s edge”',
 		report: 'Report a problem',
@@ -402,7 +403,7 @@ const en = {
 		/** Over the lesson of the verbs' own endings (я читаю, ти читаєш). */
 		verbEndings: 'Verb endings',
 		/** Over the lesson on adjectives, which take their ending from the noun (нова книга). */
-		adjectives: 'Adjectives',
+		adjectives: 'Adjectives and possessives',
 		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
 		verbChoice: 'Choosing the verb',
 		/** Each lesson in a word or two, in the list beside the open one. */
@@ -1559,6 +1560,31 @@ const en = {
 		answer: { auto: 'Automatic', choice: 'Choosing', type: 'Typing' },
 		/** Under the three, while Automatic is on. */
 		autoNote: 'You choose the answer at first, and type it once you have known a rule for a week.',
+		/** Homework: a link to the same ten sentences for everyone, and the result a student sends back. */
+		homework: {
+			make: 'Set as homework',
+			title: 'Homework link',
+			about: 'Everyone who opens the link gets the same ten sentences. At the end they see all their answers and can send them to you. No account is needed.',
+			on: 'About',
+			whole: 'The whole lesson',
+			link: 'Homework link',
+			lasts: 'The sentences can change when the dictionary is updated, so use the link within a few weeks.',
+			other: 'Other sentences',
+			open: 'Try it yourself',
+			/** Above the sentences while it is being done. */
+			is: (name: string) => `Homework: ${name}`,
+			right: 'Right:',
+			wrong: 'Wrong:',
+			/** After an answer given once a hint was shown. */
+			helped: 'with a hint',
+			send: 'Your result is not saved here. Send it to your teacher before you leave this page.',
+			copyResult: 'Copy the result',
+			sendResult: 'Send the result',
+			result: 'Your result',
+			copied: 'Result copied',
+			notCopied: 'Couldn’t copy the result',
+			redo: 'Do it again'
+		},
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
 		/** Starts a round of the rules held least well, and what such a round is. */
@@ -1595,6 +1621,13 @@ const en = {
 			'command-ai': 'commands in -й: -те is added for ви',
 			'command-y': 'commands in -и: it becomes -іть for ви',
 			'command-soft': 'commands in -ь: -те is added for ви',
+			'poss-my': 'my, your: by the thing owned',
+			'poss-our': 'our, your: by the thing owned',
+			'poss-his': 'his or her: by the owner, and never changing',
+			'poss-their': 'their: by the thing owned',
+			'comp-ish': 'newer, warmer: -іш- before the ending',
+			'comp-own': 'bigger, better, older: -ш- alone, or a stem of their own',
+			'comp-most': 'the biggest, the best: най- in front',
 			'adj-hard': 'most adjectives: the ending goes by the noun',
 			'adj-soft': 'soft adjectives, such as синій',
 			'adj-acc': 'the adjective of what you see, have or read (accusative)',
@@ -1664,6 +1697,13 @@ const en = {
 			'command-ai': 'This verb takes -й for ти and -йте for ви.',
 			'command-y': 'This verb takes -и for ти and -іть for ви.',
 			'command-soft': 'This verb takes -ь for ти and -ьте for ви.',
+			'poss-my': 'It is -ій, -оя, -оє or -ої, by the thing owned.',
+			'poss-our': 'It is наш, наша, наше or наші, and ваш the same way.',
+			'poss-his': 'His is його, and her is її.',
+			'poss-their': 'It is їхній, їхня, їхнє or їхні.',
+			'comp-ish': 'Take off -ий, then add -іший, -іша, -іше or -іші.',
+			'comp-own': 'This adjective does not take -іш-: learn its form for more whole.',
+			'comp-most': 'Put най- before the word for more: кращий, найкращий.',
 			'adj-hard': 'This adjective takes -ий, -а, -е or -і.',
 			'adj-soft': 'This adjective is soft: -ій, -я, -є or -і.',
 			'adj-acc': 'In the accusative it takes -ий, -ого, -у or -е.'
@@ -1946,7 +1986,7 @@ const en = {
 		topics: {
 			verbs: 'Verbs',
 			'verb-cases': 'Verbs and their cases',
-			adjectives: 'Adjectives',
+			adjectives: 'Adjectives and possessives',
 			prepositions: 'Prepositions',
 			sentences: 'Sentences',
 			numbers: 'Numbers'
@@ -2123,7 +2163,7 @@ const en = {
 		resources: 'Resources', saved: 'Saved words', about: 'About', grammar: 'Grammar terms',
 		review: 'Flashcards', alphabet: 'Ukrainian Alphabet', practice: 'Grammar practice', learn: 'Learn Ukrainian', read: 'Stories',
 		privacy: 'Privacy', stats: 'Usage', suggestions: 'Suggestions', import: 'Import words', updates: 'Updates',
-		sources: 'Sources and licences',
+		sources: 'Sources and licences', teachers: 'For teachers',
 		extension: 'Nebokrai in your browser', placement: 'Placement test',
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', numbers: 'Numbers, dates, time and prices', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
@@ -2319,6 +2359,7 @@ const en = {
 		 * is enough on the site, but says nothing in a list of other sites' pages.
 		 */
 		title: {
+			teachers: 'Ukrainian lessons and homework, for teachers',
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
@@ -2336,6 +2377,7 @@ const en = {
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
+		teachers: 'Teach Ukrainian with Nebokrai: grammar by level, stories, homework links with the same sentences for everyone, and pages to print. Free, with no accounts.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
@@ -2908,6 +2950,7 @@ const uk: Messages = {
 	},
 	footer: {
 		label: 'Нижнє меню',
+		teachers: 'Учителям',
 		nameGloss: 'горизонт, дослівно — «край неба»',
 		report: 'Повідомити про помилку',
 		data: 'Дані словника з Вікісловника й Tatoeba',
@@ -2954,7 +2997,7 @@ const uk: Messages = {
 		cases: 'Відмінки',
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
-		adjectives: 'Прикметники',
+		adjectives: 'Прикметники та присвійні займенники',
 		verbChoice: 'Вибір дієслова',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
@@ -3959,6 +4002,28 @@ const uk: Messages = {
 		answerLabel: 'Відповідь',
 		answer: { auto: 'Автоматично', choice: 'Вибирати', type: 'Вводити' },
 		autoNote: 'Спершу ви вибираєте відповідь, а коли пам’ятаєте правило вже тиждень, вводите її самі.',
+		homework: {
+			make: 'Задати додому',
+			title: 'Посилання на домашнє завдання',
+			about: 'Усі, хто відкриє посилання, отримають ті самі десять речень. Наприкінці вони побачать усі свої відповіді й зможуть надіслати їх вам. Обліковий запис не потрібен.',
+			on: 'Тема',
+			whole: 'Увесь урок',
+			link: 'Посилання на домашнє завдання',
+			lasts: 'Після оновлення словника речення можуть змінитися, тож скористайтеся посиланням протягом кількох тижнів.',
+			other: 'Інші речення',
+			open: 'Спробувати вправу',
+			is: (name) => `Домашнє завдання: ${name}`,
+			right: 'Правильно:',
+			wrong: 'Неправильно:',
+			helped: 'з підказкою',
+			send: 'Результат тут не зберігається. Надішліть його вчителеві, перш ніж закрити сторінку.',
+			copyResult: 'Скопіювати результат',
+			sendResult: 'Надіслати результат',
+			result: 'Ваш результат',
+			copied: 'Результат скопійовано',
+			notCopied: 'Не вдалося скопіювати результат',
+			redo: 'Пройти ще раз'
+		},
 		start: 'Почати раунд',
 		met: (n, total) => `Знайомі правила: ${n} з ${total}`,
 		weak: 'Слабкі місця',
@@ -3989,6 +4054,13 @@ const uk: Messages = {
 			'command-ai': 'наказовий спосіб на -й: з «ви» додається -те',
 			'command-y': 'наказовий спосіб на -и: з «ви» закінчення -іть',
 			'command-soft': 'наказовий спосіб на -ь: з «ви» додається -те',
+			'poss-my': '«мій», «твій»: форма залежить від того, що належить',
+			'poss-our': '«наш», «ваш»: форма залежить від того, що належить',
+			'poss-his': '«його» чи «її»: залежить від власника, форма незмінна',
+			'poss-their': '«їхній»: форма залежить від того, що належить',
+			'comp-ish': 'вищий ступінь порівняння із суфіксом -іш-',
+			'comp-own': 'вищий ступінь порівняння із суфіксом -ш- або іншою основою',
+			'comp-most': 'найвищий ступінь порівняння: префікс най-',
 			'adj-hard': 'тверда група: закінчення залежить від іменника',
 			'adj-soft': 'м’яка група, як-от «синій»',
 			'adj-acc': 'прикметник з іменником у знахідному відмінку',
@@ -4047,6 +4119,13 @@ const uk: Messages = {
 			'command-ai': 'Це дієслово має -й з «ти» і -йте з «ви».',
 			'command-y': 'Це дієслово має -и з «ти» і -іть з «ви».',
 			'command-soft': 'Це дієслово має -ь з «ти» і -ьте з «ви».',
+			'poss-my': 'Тут -ій, -оя, -оє або -ої, залежно від іменника.',
+			'poss-our': 'Тут «наш», «наша», «наше» або «наші», і так само «ваш».',
+			'poss-his': 'Про нього кажуть «його», а про неї — «її».',
+			'poss-their': 'Тут «їхній», «їхня», «їхнє» або «їхні».',
+			'comp-ish': 'Відкиньте -ий і додайте -іший, -іша, -іше або -іші.',
+			'comp-own': 'Цей прикметник утворює вищий ступінь не з -іш-: його форму треба запам’ятати.',
+			'comp-most': 'Додайте най- до форми вищого ступеня: кращий, найкращий.',
 			'adj-hard': 'Цей прикметник має закінчення -ий, -а, -е або -і.',
 			'adj-soft': 'Це прикметник м’якої групи: -ій, -я, -є або -і.',
 			'adj-acc': 'У знахідному відмінку закінчення -ий, -ого, -у або -е.'
@@ -4295,7 +4374,7 @@ const uk: Messages = {
 		topics: {
 			verbs: 'Дієслова',
 			'verb-cases': 'Дієслова та відмінки',
-			adjectives: 'Прикметники',
+			adjectives: 'Прикметники та присвійні займенники',
 			prepositions: 'Прийменники',
 			sentences: 'Речення',
 			numbers: 'Числа'
@@ -4440,7 +4519,7 @@ const uk: Messages = {
 		resources: 'Ресурси', saved: 'Збережені слова', about: 'Про проєкт', grammar: 'Граматичні терміни',
 		review: 'Картки', alphabet: 'Українська абетка', practice: 'Вправи з граматики', learn: 'Вчимо українську', read: 'Оповідання',
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
-		sources: 'Джерела й ліцензії',
+		sources: 'Джерела й ліцензії', teachers: 'Учителям',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
 		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', numbers: 'Числа, дати, час і ціни', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
@@ -4590,6 +4669,7 @@ const uk: Messages = {
 		lang: 'uk',
 		homeTitle: 'Небокрай: українсько-англійський словник з наголосами та відмінюванням',
 		title: {
+			teachers: 'Уроки й домашні завдання з української для вчителів',
 			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
@@ -4602,6 +4682,7 @@ const uk: Messages = {
 		pointTitle: (intro) => `${intro.titleUk} · Українська граматика`,
 		searchTitle: (query: string) => `${query}: пошук · Небокрай`,
 		home: 'Безкоштовний українсько-англійський словник для тих, хто вивчає мову. Пошук українською, латинкою чи англійською; наголоси, таблиці відмінювання, аудіо та приклади.',
+		teachers: 'Небокрай на уроках української: граматика за рівнями, оповідання, домашні завдання за посиланням і сторінки для друку. Безкоштовно й без облікових записів.',
 		about: 'Що таке Небокрай, що тут можна робити, звідки взято слова й хто його створює.',
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		yourName: 'Дізнайтеся, як ваше ім’я пишеться українською і як воно змінюється у звертанні: John — це Джон, а вітання — «Привіт, Джоне!» Ім’я лишається у вашому браузері.',

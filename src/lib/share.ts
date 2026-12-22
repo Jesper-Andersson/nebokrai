@@ -22,3 +22,17 @@ export async function passOn(url: string, title: string): Promise<'copied' | 'no
 /** Whether passOn() opens a share sheet here. In the browser only. */
 export const byShareSheet = (): boolean =>
 	typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
+
+/** The same for a text of several lines: a homework's result. */
+export async function passOnText(text: string): Promise<'copied' | 'notCopied' | null> {
+	if (byShareSheet()) {
+		await navigator.share({ text }).catch(() => {});
+		return null;
+	}
+	try {
+		await navigator.clipboard.writeText(text);
+		return 'copied';
+	} catch {
+		return 'notCopied';
+	}
+}

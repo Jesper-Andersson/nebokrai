@@ -1,0 +1,13 @@
+{
+	"time": "23:33",
+	"kind": "new",
+	"title": {
+		"en": "For teachers: homework by link",
+		"uk": "Учителям: домашнє завдання за посиланням"
+	},
+	"body": {
+		"en": "Send your class a link to ten practice sentences, the same for everyone. Students send you their answers. A new page for teachers shows how.",
+		"uk": "Надішліть групі посилання на вправу з десяти речень, однакових для всіх, а учні надішлють вам свої відповіді. Як це зробити, пояснено на сторінці для вчителів."
+	},
+	"href": "/teachers"
+}

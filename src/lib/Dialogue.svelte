@@ -9,7 +9,7 @@
        YOU      (play)  …                              (tinted)
        [Play the dialogue]  [Practise your part]
 
-     The practice (DialogueRound.svelte) stands in place of the dialogue. As
+     The practice (SayRound.svelte) stands in place of the dialogue. As
      with the first phrases, a practised one comes back on later days
      (returns.ts), and on such a day its practice is offered above the text.
 
@@ -19,10 +19,10 @@
 <script lang="ts">
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
-	import DialogueRound from '#lib/DialogueRound.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import SayRound from '#lib/SayRound.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import {
 		DIALOGUES, DIALOGUE_IDS, dialoguePath, dialogueReturns, newDialogueRound, nextDialogue, said,
@@ -243,7 +243,13 @@
 			</ol>
 		</nav>
 	{:else if !over}
-		<DialogueRound {lines} {round} {line} onanswer={answer} onstop={backToText} />
+		{@const asked = round.queue[0]}
+		{#snippet cue(label: string)}{@render line(asked - 1, label)}{/snippet}
+		{#snippet own(label: string)}{@render line(asked, label)}{/snippet}
+		<SayRound
+			{round} meaning={lines[asked].meaning} show={m.dialogues.show} cue={asked > 0 ? cue : undefined} line={own}
+			onanswer={answer} onstop={backToText}
+		/>
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
 		<section class="ui-card end">

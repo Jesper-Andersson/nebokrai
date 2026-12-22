@@ -167,6 +167,11 @@
 		round = null;
 	}
 
+	// The first page is about them all; each later one names its own first
+	// phrases, or five pages would say the same in a list of search results.
+	let description = $derived(id === GROUP_IDS[0] ? m.meta.phrases : m.meta.phraseGroup(
+		PHRASES[id].slice(0, 3).map((phrase) => phrase.word).join(', ')));
+
 	const takeBack = (button: HTMLElement) => {
 		if (returned) button.focus();
 		returned = false;
@@ -184,7 +189,7 @@
 	}
 </script>
 
-<PageMeta title="{m.phrases.group[id]} · {m.pageTitle.phrases} · {m.meta.site}" description={m.meta.phrases} />
+<PageMeta title="{m.phrases.group[id]} · {m.meta.title.phrases} · {m.meta.site}" {description} />
 
 {#snippet onward(primary: boolean)}
 	{#if alphabet.skipped}

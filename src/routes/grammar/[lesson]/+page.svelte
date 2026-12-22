@@ -137,7 +137,7 @@
 	<PointList current={data.id} variant="panel" />
 {/snippet}
 
-<TextPage title={introTitle(intro, settings.lang)} description={m.meta.grammarPoint(introTitle(intro, settings.lang))} {aside}>
+<TextPage title={introTitle(intro, settings.lang)} metaTitle={m.meta.pointTitle(intro)} description={m.meta.grammarPoint(introTitle(intro, settings.lang))} {aside}>
 	<!-- One line under the title (user's pick, 2026-11-18): where the point is
 	     listed, its level (linked to where the level comes from) and a later
 	     part's own level -->

@@ -201,7 +201,7 @@
 	});
 </script>
 
-<PageMeta title="{m.pageTitle['read/your-text']} · {m.meta.site}" description={m.meta.ownText} />
+<PageMeta title="{m.meta.title.ownText} · {m.meta.site}" description={m.meta.ownText} />
 
 <div class="ui-page page">
 	<p class="back"><a href="/read"><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>

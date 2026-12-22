@@ -5,7 +5,7 @@
 //
 // Nothing here imports from SvelteKit, so `npm test` can run it.
 import {
-	ALPHABET, COMMON_PER_PAGE, COMMON_WORDS, OTHER, WORDS_PER_PAGE, commonPath, letterOf, letterPath
+	ALPHABET, COMMON_PER_PAGE, COMMON_WORDS, OTHER, WORDS_PER_PAGE, commonPath, letterOf, letterPath, listGloss
 } from './browse.ts';
 import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
@@ -13,6 +13,7 @@ import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { GROUP_IDS, groupPath } from './phrases.ts';
 import { INTROS, POINTS_PATH, introPath } from './practice/intros.ts';
 import type { Db } from './search/db.ts';
+import { nationalTranslit } from './search/normalize.ts';
 import { wordPath } from './search/slug.ts';
 import type { VesumWord } from './search/vesum-word.ts';
 import type { WordEntry } from './search/word.ts';
@@ -31,9 +32,93 @@ function facts(entry: WordEntry): WordFacts {
 	};
 }
 
-/** книга: meaning in English, stress and declension · Nebokrai */
+/** Search results cut a title off at about this many characters. */
+const TITLE_LENGTH = 65;
+/** The most of them a meaning may take. */
+const TITLE_MEANING = 40;
+/** The longest word or phrase whose Latin spelling is given beside it. */
+const TITLE_LATIN = 30;
+
+/**
+ * The word in Latin letters, as a title shows it: knyha, Kyiv. Without the
+ * stress, which nobody types into a search. The one place that decides the
+ * spelling. Empty for what is partly in Latin letters already (QR-код) or has
+ * no letters (№).
+ */
+export function titleLatin(word: string): string {
+	if (/[a-z]/i.test(word) || !/[а-яіїєґ]/i.test(word)) return '';
+	// Івано-Франківськ has two capitals, США three
+	return word.split(/([-\s]+)/).map((part) => {
+		const latin = nationalTranslit(part);
+		if (part === part.toLowerCase()) return latin;
+		return part.length > 1 && part === part.toUpperCase() ? latin.toUpperCase() : latin.charAt(0).toUpperCase() + latin.slice(1);
+	}).join('');
+}
+
+/**
+ * The first meaning, short: "in, at" of "in, at [with locative] (used to
+ * express…)", "Kyiv" of "Kyiv (the capital city of Ukraine)". The bracket at
+ * the end is for the page, except where it is the meaning itself: "abbreviation
+ * of кілометр (“kilometre”)".
+ */
+function titleMeaning(entry: WordEntry): string {
+	const gloss = entry.senses.map((sense) => listGloss(sense.gloss)).find(Boolean) ?? '';
+	const first = gloss.replaceAll(STRESS, '').split(/;(?![^(]*\))/)[0].trim();
+	const bare = first.replace(/\s*\((?:[^()]|\([^()]*\))*\)$/, '');
+	const text = (/[а-яіїєґ]/i.test(bare) ? first : bare || first).replace(/[.:]$/, '');
+	if (text.length <= TITLE_MEANING) return text;
+	const cut = text.slice(0, TITLE_MEANING).replace(/[\s,;(]+\S*$/, '');
+	// Not in the middle of a bracket: "synonym of навколо", not "synonym of навколо (navkólo, “around…"
+	const whole = cut.replace(/\s*\([^)]*$/, '');
+	return whole !== cut && whole ? whole : `${cut}…`;
+}
+
+/**
+ * книга (knyha): book · stress and declension · Nebokrai. The word, its Latin
+ * spelling and its meaning are what people search for, so they come first, and
+ * what else the page has is left out where the whole would be cut off.
+ */
 export function wordTitle(m: Messages, entry: WordEntry): string {
-	return `${m.meta.wordTitle(entry.word, facts(entry))} · ${m.meta.site}`;
+	// A proverb in Latin letters would leave no room for what it means
+	const latin = entry.word.length <= TITLE_LATIN ? titleLatin(entry.word) : '';
+	const meaning = titleMeaning(entry);
+	const start = `${entry.word}${latin && ` (${latin})`}${meaning && `: ${meaning}`}`;
+	const shows = m.meta.wordTitleShows(facts(entry));
+	const full = [start, shows, m.meta.site].filter(Boolean).join(' · ');
+	return full.length <= TITLE_LENGTH ? full : `${start} · ${m.meta.site}`;
+}
+
+/** Where a word stands among the lists: each step's name and address, the outermost first. */
+export interface Crumb {
+	name: string;
+	path: string;
+}
+
+/** All words › К, the way down to a word through the lists by letter (browse.ts). */
+export function wordTrail(m: Messages, word: string): Crumb[] {
+	const letter = letterOf(word);
+	return [
+		{ name: m.browse.wordsTitle, path: '/words' },
+		{ name: letter?.toUpperCase() ?? m.browse.otherTitle, path: letterPath(letter ?? OTHER) }
+	];
+}
+
+/**
+ * The same way down, and the word at its end, as a search engine reads it
+ * (schema.org BreadcrumbList): Google can show it in place of the address. A
+ * whole script element, because Svelte does not fill in one written in a page.
+ * It is data, so the Content-Security-Policy does not stop it. No "<" is left
+ * in it, or an entry spelled "</script>" would end it.
+ */
+export function trailData(origin: string, trail: Crumb[], word: string): string {
+	const steps = [...trail, { name: word, path: wordPath(word) }];
+	const data = {
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: steps.map(({ name, path }, i) => (
+			{ '@type': 'ListItem', position: i + 1, name, item: origin + encodeURI(decodeURI(path)) }))
+	};
+	return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
 }
 
 /**

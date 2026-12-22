@@ -14,15 +14,17 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	/** `description` is for search results and link previews; the page itself does not show it. */
+	/** `metaTitle` is for the browser tab and search results, when it says more than the heading. `description` is for search results and link previews; the page itself does not show it. */
 	let {
 		title,
+		metaTitle = title,
 		description,
 		wide = false,
 		children,
 		aside
 	}: {
 		title: string;
+		metaTitle?: string;
 		description: string;
 		wide?: boolean;
 		children: Snippet;
@@ -77,7 +79,7 @@
 	}
 </script>
 
-<PageMeta title="{title} · {m.meta.site}" {description} />
+<PageMeta title="{metaTitle} · {m.meta.site}" {description} />
 
 <svelte:window onscroll={mark} />
 

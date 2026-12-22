@@ -39,7 +39,7 @@
 	);
 </script>
 
-<TextPage title={m.pageTitle.resources} description={m.meta.resources} wide>
+<TextPage title={m.pageTitle.resources} metaTitle={m.meta.title.resources} description={m.meta.resources} wide>
 	<p class="muted">{r.intro}</p>
 
 	<div class="controls">

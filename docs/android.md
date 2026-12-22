@@ -40,3 +40,9 @@ Things to know:
   environment. Remove it for that command.
 - **Android 7 is the oldest version the app runs on** (`minSdkVersion` 24,
   which the library that opens Chrome requires).
+- **The microphone needs nothing in the app.** Recording oneself on a word's
+  page asks through Chrome, whose own permission it is; `RECORD_AUDIO` does not
+  go into the app's manifest. For Play's data safety form: the recording stays
+  on the device, which Google does not count as collecting it
+  ([its definition](https://support.google.com/googleplay/android-developer/answer/10787469)).
+  Not yet tried in the app on a phone.

@@ -3,6 +3,8 @@
 declare global {
 	/** A hash of the code and the dictionary behind the answers a file makes: scripts/answer-code.ts writes it there. */
 	const __ANSWER_CODE__: string;
+	/** The built file of each language's interface text (scripts/text-files.ts) */
+	const __TEXT_FILES__: Record<'en' | 'uk', string>;
 	interface Window {
 		/** Set by hooks.client.ts: the site's own script has been fetched. */
 		pageRuns?: boolean;

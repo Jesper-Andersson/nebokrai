@@ -17,10 +17,10 @@ check, and nothing of theirs is committed unread.
 Keep for yourself:
 
 - Deciding what to change and why, and every choice a visitor will notice.
-- Text a visitor reads, in English and Ukrainian (`src/lib/i18n.ts`,
+- Text a visitor reads, in English and Ukrainian (`src/lib/i18n/`,
   `src/lib/updates/`): one voice, written together.
 - Shared ground that several changes meet in: `src/app.css` and its tokens,
-  `src/lib/i18n.ts`, `src/hooks.server.ts`, the search port in
+  `src/lib/i18n/`, `src/hooks.server.ts`, the search port in
   `src/lib/search/`.
 - The last look: the diff, `npm run check`, `npm test`, the page in a browser.
 - Commits, pushes and anything on GitHub.
@@ -115,7 +115,7 @@ small dictionary from it either.
 ## Conventions
 
 - **Two languages, always.** Every text a visitor reads is in
-  `src/lib/i18n.ts` in English and Ukrainian, written in the same change.
+  `src/lib/i18n/` in English and Ukrainian, written in the same change.
   Ukrainian is natural Ukrainian, not a word-for-word copy.
 - **An address per language.** A page is at `/learn` in English and `/uk/learn`
   in Ukrainian, from one route (`src/lib/address.ts`). Write the bare path and

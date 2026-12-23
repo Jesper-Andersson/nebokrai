@@ -1846,7 +1846,7 @@ choosing:
 - `choices` has two to four verbs in the same form; `words` are their
   dictionary forms, in the same order.
 - `clues` are the start and length of each stretch of `uk` that decides.
-- `why` is the reason, a key of `practice.verb.why` in `src/lib/i18n.ts`.
+- `why` is the reason, a key of `practice.verb.why` in `src/lib/i18n/en.ts`.
 
 Sent with `Cache-Control: no-store`: asking again must give other sentences.
 `400` with `{ "error": "bad_points", "max": 20 }` when `points` is missing,

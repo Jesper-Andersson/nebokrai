@@ -13,7 +13,7 @@
 // from that list and takes each entry off it.
 //
 // The page never names a file. It sends the text that was clicked, and the
-// server looks for it in src/lib/i18n.ts and the .svelte files under src/,
+// server looks for it in src/lib/i18n/ and the .svelte files under src/,
 // so nothing outside those can be written. Requests from another site are
 // refused: a page open in the same browser must not be able to rewrite the
 // source through the dev server.
@@ -24,7 +24,7 @@ import type { Plugin } from 'vite';
 import { applyEdit, EditError, markupSpots, messageSpots, notePending, quotedSpots, squash } from './source.ts';
 import type { Lang, Pending, Spot } from './source.ts';
 
-const MESSAGES = 'src/lib/i18n.ts';
+const MESSAGES = ['src/lib/i18n/en.ts', 'src/lib/i18n/uk.ts'];
 const TODO = 'src/lib/i18n-todo.json';
 const ABOUT =
 	'English text changed with the text editor of `npm run dev`. The Ukrainian of each entry still says ' +
@@ -118,7 +118,7 @@ function pageFileOf(root: string, route: string | null): string | null {
  */
 function locate(root: string, asked: Question): { spots: Spot[]; page: string | null } {
 	const page = pageFileOf(root, asked.route);
-	const messages = messageSpots(readFileSync(join(root, MESSAGES), 'utf8'), MESSAGES, asked.text);
+	const messages = MESSAGES.flatMap((file) => messageSpots(readFileSync(join(root, file), 'utf8'), file, asked.text));
 	const markup = markupFiles(root, page).flatMap((file) => {
 		const source = readFileSync(join(root, file), 'utf8');
 		return [...markupSpots(source, file, asked.text), ...quotedSpots(source, file, asked.text)];

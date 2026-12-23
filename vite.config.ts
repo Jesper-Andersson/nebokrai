@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { answerCodes } from './scripts/answer-code.ts';
 import { editText } from './scripts/edit-text/plugin.ts';
+import { textFiles } from './scripts/text-files.ts';
 import { RADIO_ORIGINS } from './src/lib/radio.ts';
 
 export default defineConfig({
@@ -12,6 +13,8 @@ export default defineConfig({
 		editText(),
 		// Names what each kept answer was made by, so a release ends only the ones it changes
 		answerCodes(),
+		// Names the file of each language's interface text, for a page to ask for its own early
+		textFiles(),
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.

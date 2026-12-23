@@ -161,7 +161,7 @@
 		{:else}
 			<!-- The numerals are drawn, not text: copied, the meanings read one
 			     to a line -->
-			<ol class="ui-senses">
+			<ol class="ui-senses" class:pressed={hideMeanings && settings.blur === 'on'}>
 				{#each shown as { at, sought } (at)}
 					{@const gloss = entry.glosses[at]}
 					<li lang="en" class:sought style:counter-set="sense {at + 1}">{#if marks(at).length}<i class="mark" lang={settings.lang}>({marks(at).map((tag) => tagLabel(m, settings.lang, tag)).join(', ')})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}<Mixed text={gloss} lang="en" />{/if}</li>
@@ -311,6 +311,14 @@
 	   one block */
 	.glosses :global(.ui-senses) {
 		gap: 0.1rem;
+	}
+
+	/* Each blurred meaning is a button, and two of them stood 23px apart under
+	   the word of the day, too close for a finger (PageSpeed, 2026-12-23). The
+	   line is made taller rather than the button, so the numeral stays level
+	   with its meaning. */
+	.glosses .pressed {
+		line-height: max(1.4em, 24px);
 	}
 
 	.glosses :global(.ui-senses > li) {

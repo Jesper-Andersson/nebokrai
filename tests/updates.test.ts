@@ -99,20 +99,19 @@ test('grouping by month, with the small fixes together', () => {
 
 test('what counts as unseen', () => {
 	const list = [entry('2026-12-02-b'), entry('2026-12-02-z'), entry('2026-11-30-a')];
-	assert.equal(latestId(list), '2026-12-02-b');
+	const newest = latestId(list);
+	assert.equal(newest, '2026-12-02-b');
 	// A first visit: nothing to catch up on
-	assert.equal(hasUnseen('', list), false);
-	assert.equal(hasUnseen('2026-12-02-b', list), false);
-	// Same day, and later in the alphabet, yet older: position decides
-	assert.equal(hasUnseen('2026-12-02-z', list), true);
-	assert.equal(hasUnseen('2026-11-30-a', list), true);
-	// An id that has left the list falls back to its date
-	assert.equal(hasUnseen('2026-11-01-gone', list), true);
-	assert.equal(hasUnseen('2026-12-02-gone', list), false);
-	assert.equal(hasUnseen('nonsense', list), false);
-	assert.equal(hasUnseen('2026-12-02-b', []), false);
+	assert.equal(hasUnseen('', newest), false);
+	assert.equal(hasUnseen('2026-12-02-b', newest), false);
+	// Same day, and later in the alphabet, yet older
+	assert.equal(hasUnseen('2026-12-02-z', newest), true);
+	assert.equal(hasUnseen('2026-11-30-a', newest), true);
+	// A release taken back: this browser has seen something newer
+	assert.equal(hasUnseen('2026-12-03-gone', newest), false);
+	assert.equal(hasUnseen('nonsense', newest), false);
+	assert.equal(latestId([]), '');
+	assert.equal(hasUnseen('2026-12-02-b', ''), false);
 	// A small fix is not news
-	const fixed = [entry('2026-12-03-small', 'fixes'), ...list];
-	assert.equal(latestId(fixed), '2026-12-02-b');
-	assert.equal(hasUnseen('2026-12-02-b', fixed), false);
+	assert.equal(latestId([entry('2026-12-03-small', 'fixes'), ...list]), '2026-12-02-b');
 });

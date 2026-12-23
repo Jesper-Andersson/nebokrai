@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { ASK_AGAIN_MS, reached } from '#lib/reached.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { icon, works, back, link, busy }: {
@@ -20,20 +21,56 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
+	/**
+	 * The site has answered. The browser's own word for it is not enough: on a
+	 * network without internet the note said "You are online again", and its link
+	 * led back to this page. So the site is asked, and asked again while it does not
+	 * answer, as no event tells of someone logging in to a café's wifi.
+	 */
 	let online = $state(false);
 	/** A link was followed: a connection that came back in that moment took the visitor here again instead. */
 	let leaving = false;
+	/** Each look begun ends the one before it. */
+	let look = 0;
+
+	/** `then`: what to do once the site answers. */
+	async function watch(then: () => void = () => {}) {
+		const mine = ++look;
+		for (let tries = 0; navigator.onLine; tries++) {
+			// A page nobody looks at asks nothing; it is looked at again when they come back
+			if (document.hidden) return;
+			const answers = await reached('/favicon.ico');
+			if (mine !== look) return;
+			if (answers) {
+				online = true;
+				return then();
+			}
+			await new Promise((done) => setTimeout(done, ASK_AGAIN_MS[Math.min(tries, ASK_AGAIN_MS.length - 1)]));
+			if (mine !== look) return;
+		}
+	}
+
+	const goBack = () => {
+		if (!busy && !leaving) location.replace(back);
+	};
+
 	onMount(() => {
-		online = navigator.onLine;
+		void watch();
+		return () => void look++;
 	});
 </script>
 
 <svelte:window
 	onbeforeunload={() => (leaving = true)}
-	onoffline={() => (online = false)}
-	ononline={() => {
-		online = true;
-		if (!busy && !leaving) location.replace(back);
+	onoffline={() => {
+		look++;
+		online = false;
+	}}
+	ononline={() => void watch(goBack)}
+/>
+<svelte:document
+	onvisibilitychange={() => {
+		if (!document.hidden && !online) void watch(goBack);
 	}}
 />
 

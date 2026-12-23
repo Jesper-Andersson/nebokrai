@@ -1,0 +1,13 @@
+{
+	"time": "23:40",
+	"kind": "new",
+	"title": {
+		"en": "Hear a word and practise spelling it",
+		"uk": "Пишіть слова, які чуєте"
+	},
+	"body": {
+		"en": "A Ukrainian word is played and you write it; if a letter is wrong, you see which one and the spelling rule behind it.",
+		"uk": "Послухайте українське слово й напишіть його, а якщо помилитеся, побачите, у якій літері й за яким правилом."
+	},
+	"href": "/spelling"
+}

@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	deletes, editsApart, fromRussianLetters, fromWrongLayout, looseLatin, nationalTranslit, plain, soundKey
+	deletes, editsApart, fromRussianLetters, fromWrongLayout, heardKinds, heardLatin, looseLatin, nationalTranslit, plain, soundKey
 } from '../src/lib/search/normalize.ts';
 import { IRREGULAR_VERBS, search, singulars, verbBases } from '../src/lib/search/search.ts';
 import { lookup } from '../src/lib/search/suggest.ts';
@@ -59,6 +59,15 @@ test('English past and -ing forms', () => {
 	assert.deepEqual(verbBases('house'), []);
 });
 
+test('Latin letters as an English ear writes them', () => {
+	assert.equal(heardLatin('dyakooyu'), looseLatin('diakuiu'));
+	assert.equal(heardLatin('yeesty'), looseLatin('yisty'));
+	assert.equal(heardLatin('tsyotsya'), looseLatin('tsotsia'));
+	assert.equal(heardLatin('kalyna'), null);
+	assert.deepEqual(heardKinds('speek', heardLatin('speek')!), []);
+	assert.deepEqual(heardKinds('zoopa', heardLatin('zoopa')!), ['latin']);
+});
+
 test('lenient keys', () => {
 	const sound = (cyrillic: string) => soundKey(looseLatin(nationalTranslit(cyrillic)));
 	assert.equal(sound('превіт'), sound('привіт'));
@@ -103,6 +112,8 @@ test('search matches the Python reference', { skip }, async () => {
 			...got.results.filter((r) => r.through).map((r) => [r.word, r.through!.word])
 		];
 		assert.deepEqual(notes, c.notes ?? [], `kinds and reflexives for ${label}`);
+		const local = got.results.filter((r) => r.local).map((r) => [r.id, r.local]);
+		assert.deepEqual(local, c.local ?? [], `regional labels for ${label}`);
 		const meant = got.results.filter((r) => r.matched_glosses).map((r) => [r.id, r.matched_glosses]);
 		assert.deepEqual(meant, c.meant ?? [], `meanings that matched for ${label}`);
 		const corrected = got.corrected && {

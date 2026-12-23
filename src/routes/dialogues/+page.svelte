@@ -11,6 +11,8 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
@@ -20,7 +22,10 @@
 	let progress = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
 	let due = $derived(dialogueReturns.due(progress, dayNumber(Date.now())));
 
-	onMount(() => void review.load());
+	onMount(() => {
+		void review.load();
+		if (!review.offline) void askToKeep(KEEP_PHRASES).catch(() => {});
+	});
 </script>
 
 <PageMeta title="{m.meta.title.dialogues} · {m.meta.site}" description={m.meta.dialogues} />
@@ -47,7 +52,7 @@
 	</ul>
 </div>
 
-<FeatureList end="prose" />
+{#if !review.offline}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

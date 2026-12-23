@@ -56,7 +56,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>); сайт
 				відтворює копії, обрізані до самої літери й очищені від шуму, за тією ж ліцензією.
-				Діалоги й ті перші фрази, запису яких немає, читає комп’ютерний голос: модель
+				Діалоги, відповіді з розділу про переїзд до України, а також перші фрази й числа, запису яких немає, читає комп’ютерний голос: модель
 				<a href="https://huggingface.co/rhasspy/piper-voices" lang="en">ukrainian_tts для Piper</a>, навчена на записах,
 				переданих у суспільне надбання (<a href="https://creativecommons.org/publicdomain/zero/1.0/" lang="en">CC0</a>).
 			</dd>
@@ -91,6 +91,15 @@
 				Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
 				Вікіджерела; на сторінці кожного вірша названо книжку й подано посилання на неї. Небокрай подав вірші
 				сучасним правописом, додав наголоси, англійський переклад і пояснення слів.
+			</dd>
+
+			<dt>Сучасні тексти</dt>
+			<dd>
+				<a href={linkTo('/modern-texts')}>Сучасні тексти</a> взято з
+				<a href="https://github.com/grammarly/ua-gec">UA-GEC</a>, корпусу текстів, які передали волонтери й
+				виправили коректори (автори корпусу — Олексій Сивокон, Олена Нагорна, Павло Кучмійчук і Анастасія Осідач,
+				Grammarly), за ліцензією <a href="https://creativecommons.org/licenses/by/4.0/deed.uk" rel="license">CC BY 4.0</a>.
+				Небокрай виправив ще кілька помилок, місцями скоротив тексти, додав наголоси, англійський переклад і пояснення слів.
 			</dd>
 
 			<dt>Частотність слів</dt>
@@ -261,7 +270,8 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); the site plays
 				copies cut down to the letter and cleaned of noise, under the same licence.
-				The dialogues, the replies on the way through moving to Ukraine, and the first phrases that have no recording, are read by a computer voice:
+				The dialogues, the replies to understand on the move to Ukraine, and the first phrases and numbers that have no
+				recording, are read by a computer voice:
 				<a href="https://huggingface.co/rhasspy/piper-voices">ukrainian_tts for Piper</a>, trained on recordings
 				given to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).
 			</dd>
@@ -297,6 +307,16 @@
 				Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
 				Ukrainian Wikisource; each poem’s page names its book and links to it. Nebokrai put the poems into today’s
 				spelling and added the stress marks, the English and the notes on the words.
+			</dd>
+
+			<dt>Modern texts</dt>
+			<dd>
+				The <a href={linkTo('/modern-texts')}>modern texts</a> are from
+				<a href="https://github.com/grammarly/ua-gec">UA-GEC</a>, a corpus of texts given by volunteers and corrected by
+				proofreaders (by Oleksiy Syvokon, Olena Nahorna, Pavlo Kuchmiichuk and Nastasiia Osidach, Grammarly), under the
+				<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0 licence</a>. Nebokrai corrected a
+				few more mistakes, shortened the texts in places, and added the stress marks, the English and the notes on the
+				words.
 			</dd>
 
 			<dt>Word frequency</dt>

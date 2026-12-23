@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Have a computer voice read the dialogues, the replies and the phrases nobody has recorded.
+"""Have a computer voice read the dialogues and replies, and the phrases and numbers nobody has recorded.
 
 Usage:
     python3 -m venv voice && voice/bin/pip install piper-tts==1.9.2
@@ -8,11 +8,14 @@ Usage:
 A browser reads Ukrainian aloud only where the computer has a Ukrainian voice,
 and many have none: there, no line of a dialogue could be heard. This script
 
-1. asks Node for the lines (src/lib/dialogues.ts, moving.ts and phrases.ts) and the
-   dictionary for the phrases a person has recorded, which are left alone,
+1. asks Node for the lines (src/lib/dialogues.ts, moving.ts, phrases.ts and
+   numbers/sets.ts) and the dictionary for the phrases and numbers a person has
+   recorded, which are left alone,
 2. has Piper (https://github.com/OHF-Voice/piper1-gpl) read each of the others
    into static/audio/spoken/, made equally loud with ffmpeg,
-3. writes src/lib/spoken.ts, which says which file reads which text.
+3. writes src/lib/spoken.ts, which says which file reads which text, and
+   src/lib/numbers/spoken.ts for the numbers: they are three times as many, and
+   only the pages at /numbers load their list.
 
 A file is named after its voice and text, so a line that is reworded gets a new
 file and its old one is deleted. The voice says a line a little differently each
@@ -42,29 +45,40 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "voice"
 OUT = ROOT / "static" / "audio" / "spoken"
 MODULE = ROOT / "src" / "lib" / "spoken.ts"
+NUMBERS_MODULE = ROOT / "src" / "lib" / "numbers" / "spoken.ts"
 MODEL = "uk_UA-ukrainian_tts-medium.onnx"
 SOURCE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/"
 
 # The learner's lines are a man's and the other speaker's a woman's, so that the
 # two are told apart by ear. Marta and Grandma are both the other speaker.
 LEARNER, OTHER = "mykyta", "tetiana"
+# The numbers are asked by ear, so they have the voice that speech recognition
+# misheard least: 8 of 162 words, against 14 for the other (2026-12-22)
+NUMBERS = "mykyta"
 # A phrase only a man says
 HIS = {"я украї́нець"}
 # A little slower than the voice's own pace, for learners: a guess, not measured
 SLOWER = 1.1
+# A few lines began with up to 0.7 seconds of nothing, as if the button were slow
+QUIET_CUT = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05"
 
 LINES = """
 import { DIALOGUES } from './src/lib/dialogues.ts';
 import { REPLIES } from './src/lib/moving.ts';
+import { NUMBER_SETS } from './src/lib/numbers/sets.ts';
 import { PHRASES } from './src/lib/phrases.ts';
 const replies = Object.values(REPLIES).flat().flatMap((each) => [
 	{ ...each.question, mine: true }, ...each.replies.map((reply) => ({ ...reply, mine: false }))]);
-console.log(JSON.stringify({ lines: [...Object.values(DIALOGUES).flat(), ...replies], phrases: Object.values(PHRASES).flat() }));
+console.log(JSON.stringify({
+	lines: [...Object.values(DIALOGUES).flat(), ...replies],
+	phrases: Object.values(PHRASES).flat(),
+	numbers: Object.values(NUMBER_SETS).flatMap(({ parts, pool }) => [...parts.flatMap(({ items }) => items), ...pool])
+}));
 """
 
 
-def wanted(db: Path) -> dict[str, str]:
-    """Each text to be read, and by whom."""
+def wanted(db: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Each text to be read, and by whom: of the dialogues and phrases, and of the numbers."""
     found = json.loads(subprocess.run(
         ["node", "--input-type=module", "-e", LINES], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
     texts: dict[str, str] = {}
@@ -73,21 +87,34 @@ def wanted(db: Path) -> dict[str, str]:
         if texts.setdefault(line["text"], voice) != voice:
             raise SystemExit(f"said by both speakers, and one file cannot be both: {line['text']}")
     connection = sqlite3.connect(db)
+
+    def recorded(word: str) -> bool:
+        return bool(connection.execute("SELECT 1 FROM entries WHERE word = ? AND audio_url > ''", (word,)).fetchone())
+
     for phrase in found["phrases"]:
-        if connection.execute("SELECT 1 FROM entries WHERE word = ? AND audio_url > ''", (phrase["word"],)).fetchone():
-            continue
-        texts.setdefault(phrase["text"], LEARNER if phrase["text"] in HIS else OTHER)
-    return texts
+        if not recorded(phrase["word"]):
+            texts.setdefault(phrase["text"], LEARNER if phrase["text"] in HIS else OTHER)
+    numbers = {line["text"]: NUMBERS for line in found["numbers"] if not recorded(line["word"])}
+    return texts, numbers
 
 
 def spoken_text(text: str) -> str:
     """As the voice wants it: small letters, the plain apostrophe, and an end to the sentence."""
     text = text.replace("…", "").replace("’", "'").strip().lower()
+    # Beginning a line, "сто" lost its first sound: speech recognition heard 20
+    # for 120 every time, and 120 every time once a comma stood before it
+    if text.startswith("сто") or text == "п'я\u0301те":
+        text = ", " + text
     return unicodedata.normalize("NFD", text if text[-1] in ".?!" else text + ".")
 
 
 def name_of(text: str, voice: str) -> str:
     return hashlib.sha256(f"{voice} {text}".encode()).hexdigest()[:12] + ".mp3"
+
+
+def rows(texts: dict[str, str]) -> str:
+    return ",\n".join(f"\t{json.dumps(text, ensure_ascii=False)}: '/audio/spoken/{name_of(text, voice)}'"
+                      for text, voice in texts.items())
 
 
 def main() -> None:
@@ -100,7 +127,7 @@ def main() -> None:
 
     from piper import PiperVoice, SynthesisConfig
 
-    texts = wanted(args.db)
+    texts, numbers = wanted(args.db)
     RAW.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in (MODEL, MODEL + ".json"):
@@ -111,24 +138,25 @@ def main() -> None:
     piper = PiperVoice.load(RAW / MODEL)
     speakers = json.loads((RAW / (MODEL + ".json")).read_text())["speaker_id_map"]
 
-    files = {text: name_of(text, voice) for text, voice in texts.items()}
+    # The two lists may hold one text in two voices
+    jobs = [*texts.items(), *numbers.items()]
+    kept = {name_of(text, voice) for text, voice in jobs}
     wav = RAW / "line.wav"
-    for text, voice in texts.items():
-        mp3 = OUT / files[text]
+    for text, voice in jobs:
+        mp3 = OUT / name_of(text, voice)
         if mp3.exists() and text not in args.again:
             continue
         with wave.open(str(wav), "wb") as out:
             piper.synthesize_wav(spoken_text(text), out, syn_config=SynthesisConfig(
                 speaker_id=speakers[voice], length_scale=SLOWER, noise_scale=0.5, noise_w_scale=0.5))
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-af", "loudnorm=I=-18:TP=-2,aresample=22050",
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-af", QUIET_CUT + ",loudnorm=I=-18:TP=-2,aresample=22050",
                         "-ac", "1", "-b:a", "48k", "-map_metadata", "-1", mp3], check=True)
         print(voice, text)
     wav.unlink(missing_ok=True)
     for old in OUT.glob("*.mp3"):
-        if old.name not in files.values():
+        if old.name not in kept:
             old.unlink()
 
-    rows = "\n".join(f"\t{json.dumps(text, ensure_ascii=False)}: '/audio/spoken/{name}'," for text, name in files.items())
     MODULE.write_text(f"""// What a computer voice reads, by the text as it is shown, stress marks and
 // all: the lines of the dialogues, the replies on the way to Ukraine (moving.ts),
 // and the first phrases that no person has recorded. The voice is Piper's `ukrainian_tts` (CC0).
@@ -136,10 +164,19 @@ def main() -> None:
 // Made by data/spoken_lines.py; do not edit by hand.
 
 export const SPOKEN: Readonly<Record<string, string>> = {{
-{rows.rstrip(",")}
+{rows(texts)}
 }};
 """, encoding="utf-8")
-    print(f"{len(files)} texts, {sum((OUT / name).stat().st_size for name in files.values()) // 1024} kB")
+    NUMBERS_MODULE.write_text(f"""// The numbers, dates, times and prices that no person has recorded, read by the
+// computer voice of ../spoken.ts: by the text as it is shown.
+//
+// Made by data/spoken_lines.py; do not edit by hand.
+
+export const NUMBERS_SPOKEN: Readonly<Record<string, string>> = {{
+{rows(numbers)}
+}};
+""", encoding="utf-8")
+    print(f"{len(texts)} lines and {len(numbers)} numbers, {sum((OUT / name).stat().st_size for name in kept) // 1024} kB")
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { ANSWER_WAIT_MS } from '#lib/ask.ts';
+	import { standIn } from '#lib/offline.ts';
 	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -35,7 +36,11 @@
 
 	onMount(() => {
 		online = navigator.onLine;
-		if ('caches' in window) void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
+		if (!('caches' in window)) return;
+		// A page that is kept, reached by a link: asked for in full, the service worker answers with it
+		const kept = !missing && !navigator.onLine && navigator.serviceWorker?.controller ? standIn(pagePath()) : null;
+		if (kept) void caches.match(kept.page, { ignoreVary: true }).then((found) => found && location.reload()).catch(() => {});
+		void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
 	});
 
 	/** Whether the site answers at all, whatever it answers. */

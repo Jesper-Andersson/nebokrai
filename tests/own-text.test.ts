@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-	TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, shareKnown, unknownWords, wordsIn, wordsToLearn,
+	TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, settleShort, shareKnown, unknownWords, wordsIn, wordsToLearn,
 	type Lookup
 } from '../src/lib/own-text.ts';
 import { DAY, REVIEW, type ReviewCard } from '../src/lib/review/fsrs.ts';
@@ -46,6 +46,8 @@ test('empty lines part paragraphs, and a song keeps its lines', () => {
 
 test('the server is asked for each word once, in alphabetical order, and for nothing else', () => {
 	assert.deepEqual(requestsFor('Мама, tel. 555-12: «мама» ЇЛА п’ять а́рф! anna@example.com'), [['арф', 'мама', "п'ять", 'їла']]);
+	// What may be an abbreviation is asked for with its full stop too, not a word that also stands without one
+	assert.deepEqual(requestsFor('Франка, буд. 12, біля школи. Школи є'), [['буд', 'буд.', 'біля', 'франка', 'школи', 'є']]);
 	const letters = 'абвгдежзиклмнопрст';
 	const many = [...letters].flatMap((a) => [...letters].flatMap((b) => [...'абвг'].map((c) => a + b + c)));
 	const asked = requestsFor(many.join(' '));
@@ -71,6 +73,15 @@ test('names and words the dictionary lacks count neither way', () => {
 	assert.deepEqual(unknownWords('Кіт пив води Києва гурзуля', LOOKUP, cards), [true, true, false, false, false]);
 	assert.deepEqual(wordsIn('Кіт пив'), ['кіт', 'пив']);
 	assert.equal(missingWords(LOOKUP), 1);
+});
+
+test('an abbreviation is itself, and not the word its letters spell', () => {
+	const буда = { lemmas: ['буда'], rank: null };
+	const none = { lemmas: [], rank: null };
+	const asked: Lookup = { буд: буда, 'буд.': { lemmas: ['буд.'], rank: null }, дім: LOOKUP['кіт'], 'дім.': none };
+	const settled = settleShort('буд. 12, старий дім.', asked);
+	assert.deepEqual(settled, { буд: { lemmas: ['буд.'], rank: null }, дім: LOOKUP['кіт'] });
+	assert.equal(missingWords(settled), 0);
 });
 
 test('a capital inside a sentence tells a name from a word', () => {

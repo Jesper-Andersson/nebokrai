@@ -1,0 +1,12 @@
+{
+	"time": "23:42",
+	"kind": "changed",
+	"title": {
+		"en": "Search for a word the way you hear it",
+		"uk": "Шукайте слово так, як його чуєте"
+	},
+	"body": {
+		"en": "Search now understands dyakooyu, says when a word is regional, and gives the Ukrainian word for more Russian ones, such as наоборот.",
+		"uk": "Пошук тепер розуміє написання на кшталт dyakooyu, позначає регіональні слова й підказує українські замість російських, як-от «наоборот»."
+	}
+}

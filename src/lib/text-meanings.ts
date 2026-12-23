@@ -10,7 +10,8 @@
 // extension does not, and its card opens on any page: there the word is known
 // by its neighbours, which must both be the poem's. Server only: it reads
 // every poem.
-import { POEM_MEANINGS, STORY_MEANINGS, type Chosen } from './chosen-meanings.ts';
+import { MODERN_MEANINGS, POEM_MEANINGS, STORY_MEANINGS, type Chosen } from './chosen-meanings.ts';
+import { isTextId } from './modern-texts.ts';
 import { isPoem, POEMS } from './poems.ts';
 import { plain } from './search/normalize.ts';
 import { tokens } from './sentence.ts';
@@ -30,9 +31,10 @@ const IN_POEMS: ReadonlySet<string> = new Set(Object.values(POEMS).flatMap((poem
 		});
 	})));
 
-/** The meanings chosen for the text a word stands in: `text` is a poem's id or a story's slug, when the page says. */
+/** The meanings chosen for the text a word stands in: `text` is the id of a poem or a modern text, or a story's slug, when the page says. */
 export function meaningsAround(text: string | undefined, word: string, before?: string, after?: string): Chosen | undefined {
 	if (text && isPoem(text)) return POEM_MEANINGS;
+	if (text && isTextId(text)) return MODERN_MEANINGS;
 	if (text && Object.hasOwn(STORY_MEANINGS, text)) return STORY_MEANINGS[text];
 	// The nearest word of each side, should a caller send more than one
 	const near = [before && plain(before).split(/\s+/).at(-1), after && plain(after).split(/\s+/)[0]] as const;

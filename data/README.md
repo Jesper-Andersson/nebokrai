@@ -1020,14 +1020,15 @@ run with `wrangler d1 execute <database> --remote --command` or `--file`. That
 is one row written. Like any change to the account, it waits for the
 go-ahead.
 
-## The computer voice of the dialogues and phrases
+## The computer voice of the dialogues, phrases and numbers
 
     python3 -m venv voice && voice/bin/pip install piper-tts==1.9.2
     voice/bin/python data/spoken_lines.py nebokrai.db
 
-Makes a sound file for each line of the dialogues, and for each first phrase the
-dictionary has no recording of, with their list in `src/lib/spoken.ts`. Run it
-again after a line or a phrase is added or reworded: only what is new is read.
+Makes a sound file for each line of the dialogues, and for each first phrase and
+each number, date, time and price (`/numbers`) the dictionary has no recording
+of, with their lists in `src/lib/spoken.ts` and `src/lib/numbers/spoken.ts`. Run
+it again after a line or a phrase is added or reworded: only what is new is read.
 Without a file the browser's own Ukrainian voice reads it, if there is one. The
 script's own comment says why this voice, and how to have a line read again.
 

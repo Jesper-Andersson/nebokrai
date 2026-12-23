@@ -60,3 +60,18 @@
 ДСНС	name	initialism	Державна служба з надзвичайних ситуацій	State Emergency Service of Ukraine
 НАБУ	name	initialism	Національне антикорупційне бюро України	National Anti-Corruption Bureau of Ukraine
 УРСР	name	initialism	Українська Радянська Соціалістична Республіка	Ukrainian Soviet Socialist Republic
+буд.	noun	abbreviation	будинок	house, building (its number in an address: вул. Франка, буд. 12)
+пов.	noun	abbreviation	поверх	floor, storey
+кімн.	noun	abbreviation	кімната	room
+чол.	noun	abbreviation	чоловік	man; people (after a number)
+б-р	noun	abbreviation	бульвар	boulevard
+бул.	noun	abbreviation	бульвар	boulevard
+просп.	noun	abbreviation	проспект	avenue
+інд.	adj	abbreviation	індивідуальний	individual (інд. опалення “own heating”, in an advert)
+р.н.	phrase	abbreviation	року народження	born in, year of birth (1990 р. н.)
+ПІБ	noun	initialism	прізвище, ім’я, по батькові	surname, first name and patronymic, full name (on a form)
+ІПН	noun	initialism	індивідуальний податковий номер	individual tax number
+РНОКПП	noun	initialism	реєстраційний номер облікової картки платника податків	individual tax number (its official name)
+ЦНАП	noun	initialism	центр надання адміністративних послуг	administrative services centre (where residence is registered and papers are issued)
+ДМС	name	initialism	Державна міграційна служба	State Migration Service of Ukraine
+ТРЦ	noun	initialism	торговельно-розважальний центр	shopping and entertainment centre, mall

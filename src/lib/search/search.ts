@@ -386,6 +386,9 @@ export async function vesumNote(
 	const { kind, use } = await stubFor(db, vesum, lemma, pos, await nonstandard(db, lemma));
 	return { kind, use };
 }
+/** What may end a sentence or a sign, and is no part of its last word. */
+const ENDING = /[\s.,…!?]+$/;
+
 const ENGLISH_FILLER = new Set(['to', 'a', 'an', 'the']);
 
 // IRREGULAR_VERBS in search.py; a test checks the two are the same.
@@ -557,6 +560,8 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 
 	// The query as it is looked up, which also tells which form of a word it is.
 	let key = cyrillic ? plain(q) : looseLatin(q);
+	// Ukrainian letters ask for the words spelled with their capitals, or without
+	let typed = q.normalize('NFC').replaceAll('\u0301', '');
 
 	if (cyrillic) {
 		// A head-line word has a key only where no entry or form of Wiktionary's
@@ -564,6 +569,15 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// made from translation tables: походити is one, and ходити names it.
 		add(await db.all<KeyRow>(
 			"SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')", [key]));
+		// A sign or an order carries its mark: Стій! is стій. Only when nothing is
+		// spelled with it, as the abbreviation вул. is.
+		const bare = key.replace(ENDING, '');
+		if (hits.size === 0 && bare && bare !== key) {
+			key = bare;
+			typed = typed.replace(ENDING, '');
+			add(await db.all<KeyRow>(
+				"SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('word','form','head')", [key]));
+		}
 		// Nebokrai's own answer comes before VESUM's forms: меня is a form of the
 		// surname Мень there, and парень of a rare noun парня, but whoever types
 		// them means мене and хлопець.
@@ -728,8 +742,6 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		}
 	}
 	let defining = UNRANKED; // the commonest ranked word whose meaning is the query itself, or starts its list
-	// Ukrainian letters ask for the words spelled with their capitals, or without
-	const typed = q.normalize('NFC').replaceAll('\u0301', '');
 	const ranked = entries.flatMap((e) => {
 		let rank = hits.get(e.id)!;
 		const listed = putFirst.get(e.id);

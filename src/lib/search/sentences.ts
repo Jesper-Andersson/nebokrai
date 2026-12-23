@@ -112,6 +112,14 @@ async function examples(db: Db, words: string[], cyrillic: boolean): Promise<Fou
 	return rows.map(({ adapted, ...row }) => (adapted ? { ...row, adapted: true } : row));
 }
 
+/** Whether a taught line is just what was asked for, whatever the marks and capitals: ДО СЕБЕ is «До себе». */
+export function taughtAsAsked(query: string): boolean {
+	const cyrillic = isCyrillic(query);
+	const asked = wordsOf(query, cyrillic).sort().join(' ');
+	return TAUGHT.some(({ uk, en }) =>
+		said(cyrillic ? uk : en).some((part) => wordsOf(part, cyrillic).sort().join(' ') === asked));
+}
+
 /** The sentences closest to `query`, at most three; none when nothing is near. */
 export async function sentencesFor(db: Db, query: string): Promise<FoundSentence[]> {
 	const cyrillic = isCyrillic(query);
@@ -146,9 +154,13 @@ export async function sentencesFor(db: Db, query: string): Promise<FoundSentence
 export async function withSentences(db: Db, answer: LookupResult): Promise<LookupResult> {
 	const loose = (match: string) => match === 'prefix' || match === 'english_mention';
 	if (!answer.query.trim().includes(' ') || answer.corrected ||
-		!answer.results.every((r) => loose(r.match)) ||
-		!answer.suggestions.every((g) => g.match === 'typo')) return answer;
+		!answer.results.every((r) => loose(r.match))) return answer;
+	// «Без вихідних» ("open every day") read as one word is безвихідний
+	// "hopeless": the sign itself is the answer, and guesses beside it mislead
+	const exact = taughtAsAsked(answer.query);
+	if (!exact && !answer.suggestions.every((g) => g.match === 'typo')) return answer;
 	const meant = isCyrillic(answer.query) ? null : await corrected(db, answer.query);
 	const sentences = await sentencesFor(db, meant?.query ?? answer.query);
-	return sentences.length ? { ...answer, sentences } : answer;
+	if (!sentences.length) return answer;
+	return { ...answer, sentences, suggestions: exact ? [] : answer.suggestions };
 }

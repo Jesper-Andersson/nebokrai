@@ -44,7 +44,7 @@ export const PREFIX_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 		]),
 		...pickRows('prefix-leave', [
 			['Андрія вже {немає в офісі}, він [пішо́в] пів години тому.', 'прийшо́в', 'Andrii isn’t in the office any more, he left half an hour ago.', 'піти́ / прийти́'],
-			['Діти [пішли́] до школи, і {в квартирі стало тихо}.', 'прийшли́', 'The children left for school, and it went quiet in the flat.', 'піти́ / прийти́'],
+			['Діти [пішли́] до школи, й {у квартирі стало тихо}.', 'прийшли́', 'The children left for school, and it went quiet in the flat.', 'піти́ / прийти́'],
 			['Вона [пої́хала] до Польщі, і {ми дуже за нею сумуємо}.', 'приї́хала', 'She has gone to Poland, and we miss her very much.', 'пої́хати / приї́хати'],
 			['Ми запізнилися на хвилину, і автобус [пої́хав] {без нас}.', 'приї́хав', 'We were a minute late, and the bus left without us.', 'пої́хати / приї́хати'],
 			['Не шукай сусідів, вони [пої́хали] у відпустку й {повернуться аж у серпні}.', 'приї́хали', 'Don’t look for the neighbours, they’ve gone on holiday and won’t be back until August.', 'пої́хати / приї́хати'],

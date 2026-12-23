@@ -71,7 +71,7 @@ const uk: typeof en = {
 	case: 'Відмінок',
 	grammar: 'Граматика',
 	tiers: { 'very-common': 'Дуже вживане', common: 'Вживане', uncommon: 'Рідковживане', rare: 'Рідкісне' },
-	rankTitle: (rank: string) => `${rank}-е місце серед найуживаніших українських слів`,
+	rankTitle: (rank: string) => `Місце ${rank} серед найуживаніших українських слів`,
 	unranked: 'Надто рідкісне для рейтингу',
 	save: 'Зберегти слово',
 	unsave: 'Прибрати зі збереженого',

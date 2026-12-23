@@ -92,7 +92,7 @@
 	let seeAlso = $derived.by(() => {
 		if (present) {
 			return [
-				...['past-tense', 'future-tense'].map((id) => ({ href: introPath(id), text: introTitle(introOf(id)!, settings.lang) })),
+				...['verb-stems', 'past-tense', 'future-tense'].map((id) => ({ href: introPath(id), text: introTitle(introOf(id)!, settings.lang) })),
 				{ href: introPath(next.id), text: introTitle(introOf(next.id)!, settings.lang) },
 				{ href: '/grammar#conjugation', text: m.intro.glossary(m.grammar.terms.conjugation.name) },
 				{ href: wordPath('читати'), text: m.intro.allForms('читати') }
@@ -108,6 +108,11 @@
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
 		if (data.id === 'possessives' || data.id === 'comparisons') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
+		if (data.id === 'objects') links.push({ href: casePath('accusative'), text: m.intro.caseTitle(m.grammar.terms.accusative.name) });
+		if (data.id === 'pronouns') {
+			for (const kase of ['accusative', 'dative', 'genitive', 'instrumental'] as const) links.push({ href: casePath(kase), text: m.intro.caseTitle(m.grammar.terms[kase].name) });
+		}
+		if (data.id === 'noun-gender') links.push({ href: introPath('possessives'), text: introTitle(introOf('possessives')!, settings.lang) });
 		if (data.id === 'commands') {
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });

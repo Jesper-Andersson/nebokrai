@@ -263,3 +263,11 @@ test('practice from before days were kept gives the days the records still tell,
 	const nothing = {};
 	assert.equal(withPastDays(nothing), nothing);
 });
+
+test('a topic practised is kept and joined as a dialogue is', () => {
+	const phone = { sets: { cafe: { times: 1, day: 20_000 } }, updated_at: T0 };
+	const laptop = { sets: { town: { times: 1, day: 20_001 } }, updated_at: T0 + 1 };
+	const both = mergeRecords({ topics: phone }, { topics: laptop });
+	assert.deepEqual(both.topics?.sets, { ...phone.sets, ...laptop.sets });
+	assert.deepEqual(parseRecords(both, Infinity), both);
+});

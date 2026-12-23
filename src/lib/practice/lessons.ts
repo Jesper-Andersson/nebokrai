@@ -21,11 +21,12 @@ import type { PointState } from './round.ts';
 /**
  * Which list a lesson is in: the cases after prepositions (with the numbers
  * and who-whom), the verbs' own endings (endings.ts, past.ts, future.ts, commands.ts), the adjectives (adjectives.ts,
- * comparisons.ts) with мій and its like (possessives.ts), which of two verbs
+ * comparisons.ts) with мій and its like (possessives.ts), nouns and pronouns by themselves (gender.ts,
+ * plurals.ts, objects.ts, pronouns.ts), which of two verbs
  * fits (choice.ts), what holds a longer sentence together (який, якби, participles; asked by choice.ts too),
  * or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
-export type LessonGroup = 'preposition' | 'endings' | 'adjectives' | 'choice' | 'joining' | 'government';
+export type LessonGroup = 'preposition' | 'endings' | 'nouns' | 'adjectives' | 'choice' | 'joining' | 'government';
 
 /** Whether a lesson's rules are a choice by a clue (choice.ts), and not an ending or a case. */
 export const isChosen = (group: LessonGroup | undefined): boolean => group === 'choice' || group === 'joining';
@@ -44,12 +45,19 @@ export const LESSONS: readonly Lesson[] = [
 	cases('where-to', ['u-acc', 'na-acc', 'do-gen']),
 	// Early, as a sentence of one's own needs a verb; its page was there before it (intros.ts)
 	{ id: PRESENT_TENSE, group: 'endings', points: ['present-aty', 'present-uvaty', 'present-yty'] },
+	// Right after it: я живу and я хочу are among the first things said, and the present's rules give neither
+	{ id: 'verb-stems', group: 'endings', points: ['stem-pysaty', 'stem-zhyty'] },
 	{ id: 'past-tense', group: 'endings', points: ['past-who', 'past-self', 'past-sia', 'past-ity'] },
+	// Before every word that takes its form from the noun: мій, новий, один
+	{ id: 'noun-gender', group: 'nouns', points: ['gender-who', 'gender-this', 'gender-hidden'] },
 	// In the nominative alone, so before the lessons on the cases of people
 	{ id: 'possessives', group: 'adjectives', points: ['poss-my', 'poss-our', 'poss-his', 'poss-their'] },
 	cases('who-whom', ['who-acc']),
+	{ id: 'plurals', group: 'nouns', points: ['plural-ending', 'plural-change', 'plural-own'] },
+	{ id: 'objects', group: 'nouns', points: ['object-thing', 'object-living'] },
 	// After the accusative of nouns, which its last rule leans on
 	{ id: 'adjectives', group: 'adjectives', points: ['adj-hard', 'adj-soft', 'adj-acc'] },
+	{ id: 'pronouns', group: 'nouns', points: ['pronoun-whom', 'pronoun-to', 'pronoun-u', 'pronoun-with'] },
 	cases('there-is-no', ['nemaie-gen']),
 	cases('with-from', ['z-ins', 'z-gen', 'vid-gen']),
 	cases('numbers', ['one-nom', 'few-nom', 'many-gen']),

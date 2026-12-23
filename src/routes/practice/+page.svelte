@@ -35,7 +35,7 @@
 	} from '#lib/practice/lessons.ts';
 	import { homeworkName } from '#lib/practice/homework-name.ts';
 	import { parseSet, type Homework } from '#lib/practice/homework.ts';
-	import { introPath, lessonName } from '#lib/practice/intros.ts';
+	import { POINTS_PATH, introPath, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -93,6 +93,7 @@
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
 			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
+			{ id: 'practice-nouns', label: m.learn.nouns, rows: lessons.filter((lesson) => lesson.group === 'nouns') },
 			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
 			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') },
@@ -214,6 +215,7 @@
 			</div>
 			{#if answers === 'auto'}<p class="muted auto" id="practice-auto">{m.practice.autoNote}</p>{/if}
 		</section>
+		<p class="all"><a href={linkTo(POINTS_PATH)}><Icon name="book" size={16} /> {m.intro.points}</a></p>
 
 		{#each groups as group (group.id)}
 		<section class="group" aria-labelledby={group.id}>
@@ -278,9 +280,9 @@
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'preposition' ? m.learn.column.after : isChosen(lesson.group) ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : isChosen(lesson.group) ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : lesson.group === 'nouns' ? m.learn.column.word : m.learn.column.verb}</th>
 										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
-										{#if !isChosen(lesson.group)}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
+										{#if !isChosen(lesson.group)}<th>{lesson.group === 'endings' || lesson.group === 'nouns' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>
@@ -395,6 +397,17 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Every lesson's explanation, for someone who came to read and not to be asked */
+	.all a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--gap-tight);
+		min-height: 1.5rem;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
 	/* The colours of how well a rule is held, as /learn showed them until 2026-11-18:
 	   known in full, being learnt a tint of it, shaky amber, not begun an empty box */
 	[data-state='known'] {
@@ -495,6 +508,8 @@
 	}
 
 	.n {
+		/* On a phone 10 stood as a 1 over a 0 */
+		white-space: nowrap;
 		color: var(--muted);
 		font-weight: 700;
 	}

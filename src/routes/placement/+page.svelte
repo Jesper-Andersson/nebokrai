@@ -334,11 +334,13 @@
 		     is said; the first answer takes the focus Start had. -->
 		<p class="word" lang="uk" aria-live="polite" aria-atomic="true">{words[at]}</p>
 		<div class="answers">
-			<button type="button" class="ui-btn ui-btn-primary" onclick={() => sayWord(true)} {@attach (node) => node.focus({ preventScroll: true })}>
-				{m.placement.know} <kbd class="ui-kbd">J</kbd>
-			</button>
+			<!-- The good answer on the right, under J, as in the flashcards and the
+			     dialogues: on the left, a habit from those marked unknown words as known -->
 			<button type="button" class="ui-btn" onclick={() => sayWord(false)}>
 				{m.placement.notSure} <kbd class="ui-kbd">F</kbd>
+			</button>
+			<button type="button" class="ui-btn ui-btn-primary" onclick={() => sayWord(true)} {@attach (node) => node.focus({ preventScroll: true })}>
+				{m.placement.know} <kbd class="ui-kbd">J</kbd>
 			</button>
 		</div>
 		{#if knowsNoneSoFar(answers)}
@@ -501,6 +503,13 @@
 
 	.answers kbd {
 		opacity: 0.8;
+	}
+
+	/* No keys to press where there is only a finger */
+	@media (hover: none) {
+		.answers kbd {
+			display: none;
+		}
 	}
 
 	/* The result: the range, the stage, the path's bar, and what changed */

@@ -212,12 +212,21 @@ export async function listTexts(db: Db): Promise<TextSummary[]> {
 	}
 	return rows
 		.map((row) => summary(row, vocabOf(byText.get(row.id) ?? [])))
-		.sort(
-			(a, b) =>
-				(a.level ?? Infinity) - (b.level ?? Infinity) ||
-				a.tokens - b.tokens ||
-				a.title.localeCompare(b.title, 'uk')
-		);
+		.sort(easiestFirst);
+}
+
+type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens'>;
+
+/** By level (none last), then length, then title. */
+const easiestFirst = (a: Place, b: Place): number =>
+	(a.level ?? Infinity) - (b.level ?? Infinity) || a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk');
+
+/** The story after this one in the order of /read, to go on to at its end; null after the last. */
+export async function textAfter(db: Db, slug: string): Promise<{ slug: string; title: string } | null> {
+	const rows = (await db.all<Place>('SELECT slug, title, level, tokens FROM texts')).sort(easiestFirst);
+	const at = rows.findIndex((row) => row.slug === slug);
+	const next = at < 0 ? undefined : rows[at + 1];
+	return next ? { slug: next.slug, title: next.title } : null;
 }
 
 /** One text with its pages and sentences, or null when no text has this slug. */

@@ -24,6 +24,7 @@
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import type { DialogueId } from './dialogues.ts';
 import { phraseLines, type Phrase } from './phrases.ts';
+import { returning } from './returns.ts';
 
 export const WORD_TOPIC_IDS = [
 	'cafe', 'cooking', 'market', 'town', 'journey', 'home', 'clothes', 'family', 'work', 'study', 'walk', 'doctor'
@@ -179,6 +180,9 @@ export const WORD_TOPICS: Readonly<Record<WordTopicId, readonly Phrase[]>> = {
 
 export const isWordTopic = (id: string): id is WordTopicId => (WORD_TOPIC_IDS as readonly string[]).includes(id);
 export const topicPath = (id: WordTopicId): string => `/topics/${id}`;
+
+/** Which topics were practised, kept as the dialogues are, for the tick on /topics. No topic is asked for again: its words come back as flashcards. */
+export const topicReturns = returning(WORD_TOPIC_IDS);
 
 /** The topic after this one, and after the last the first again. */
 export const topicAfter = (id: WordTopicId): WordTopicId =>

@@ -121,8 +121,16 @@ const answer: Handle = async ({ event, resolve }) => {
 		return Response.json({ error: 'cross_site' }, { status: 403 });
 	}
 
-	const chosen = event.cookies.get('lang');
 	const { pathname, search } = event.url;
+	let chosen = event.cookies.get('lang');
+	// English pressed on a Ukrainian page and opened in a new tab: no script of
+	// that page ran to remember the choice, and the next reload went back to
+	// Ukrainian. It is remembered here, as settings.ts does it.
+	if (chosen === 'uk' && event.request.method === 'GET' && !event.isDataRequest && isPagePath(pathname) &&
+		leavesUkrainian(event.url, event.request.headers.get('referer'))) {
+		event.cookies.set('lang', 'en', { path: '/', maxAge: 365 * 24 * 60 * 60, sameSite: 'lax', httpOnly: false });
+		chosen = 'en';
+	}
 	// Whoever chose Ukrainian reads it at a bare address too, an old bookmark or a
 	// link from elsewhere: they go on to the Ukrainian one. Only a page opened in
 	// full by a browser. Nobody is sent anywhere for what their browser or country
@@ -130,8 +138,7 @@ const answer: Handle = async ({ event, resolve }) => {
 	// English: a crawler or a first visitor stays at the address they asked for.
 	if (
 		chosen === 'uk' && event.request.method === 'GET' && !event.isDataRequest && !event.isSubRequest &&
-		isPagePath(pathname) && langOf(pathname) === 'en' && event.request.headers.get('accept')?.includes('text/html') &&
-		!leavesUkrainian(event.url, event.request.headers.get('referer'))
+		isPagePath(pathname) && langOf(pathname) === 'en' && event.request.headers.get('accept')?.includes('text/html')
 	) {
 		return new Response(null, {
 			status: 302,

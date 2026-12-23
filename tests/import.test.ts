@@ -13,9 +13,10 @@ import { crc32, deflateRawSync, zstdCompressSync } from 'node:zlib';
 import initSqlJs from 'sql.js';
 import { decompress } from 'fzstd';
 
-import { AnkiError, fromSqlJs, patchCollation, readAnki, type AnkiCard } from '../src/lib/import/anki.ts';
-import { MEANING_MAX, cyrillicTwins, fieldText, meaningOf, wordsOf } from '../src/lib/import/clean.ts';
-import { ankiDays, ankiItems, mainDeck, progressOf, ukrainianFields } from '../src/lib/import/deck.ts';
+import { AnkiError, collectionOf, fromSqlJs, patchCollation, readAnki, type AnkiCard } from '../src/lib/import/anki.ts';
+import { MEANING_MAX, fieldText, meaningOf, wordsOf } from '../src/lib/import/clean.ts';
+import { cyrillicTwins } from '../src/lib/search/normalize.ts';
+import { ankiDays, ankiItems, mainDeck, oncePerSource, progressOf, ukrainianFields } from '../src/lib/import/deck.ts';
 import { MISSING_MAX, cleanMissing } from '../src/lib/import/missing.ts';
 import { planImport, wordsToMatch, type Matches } from '../src/lib/import/plan.ts';
 import { readText } from '../src/lib/import/text.ts';
@@ -91,7 +92,7 @@ function buildCollection(layout: 'new' | 'old'): Uint8Array {
 	db.exec(`CREATE TABLE col (id integer primary key, crt integer, models text, decks text)`);
 	db.exec(`CREATE TABLE notes (id integer primary key, mid integer, flds text)`);
 	db.exec(`CREATE TABLE cards (id integer primary key, nid integer, did integer, ord integer, type integer, queue integer,
-		due integer, ivl integer, reps integer, lapses integer, data text)`);
+		due integer, ivl integer, reps integer, lapses integer, odue integer default 0, odid integer default 0, data text)`);
 	db.exec(`CREATE TABLE revlog (id integer primary key, cid integer, ease integer, type integer)`);
 	if (layout === 'new') {
 		// Written with nocase and patched back to unicase below, as Anki's own file has it
@@ -112,7 +113,8 @@ function buildCollection(layout: 'new' | 'old'): Uint8Array {
 		db.prepare('INSERT INTO notes VALUES (?, ?, ?)').run(id, NOTE_TYPE, [front, back, ''].join('\x1f'));
 	const card = (id: number, nid: number, ord: number, type: number, queue: number, due: number, ivl: number,
 		reps: number, lapses: number, data: string) =>
-		db.prepare('INSERT INTO cards VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+		db.prepare(`INSERT INTO cards (id, nid, did, ord, type, queue, due, ivl, reps, lapses, data)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 			.run(id, nid, DECK, ord, type, queue, due, ivl, reps, lapses, data);
 	let logId = 0;
 	const log = (cid: number, when: number, ease: number, type = 1) =>
@@ -370,4 +372,34 @@ test('written words are matched to dictionary words', { skip }, async () => {
 	const guessed = await matchWords(db, ['водаа'], { suggest: true });
 	assert.ok(guessed['водаа'].suggestions.includes('вода'), JSON.stringify(guessed));
 	assert.ok(db.queries < 30, `${db.queries} queries`);
+});
+
+test('a repeated line or note is one word', () => {
+	assert.deepEqual(readText('вода\nхліб\nвода\n').items.map((i) => i.source), ['вода', 'хліб']);
+	const item = (over: object) => ({ source: 'вода', words: ['вода'], progress: null, suspended: false, meaning: '', ...over });
+	const learnt = { last_review: NOW } as never;
+	assert.deepEqual(oncePerSource([item({ meaning: 'water' }), item({ progress: learnt })]), [item({ progress: learnt, meaning: 'water' })]);
+	assert.equal(oncePerSource([item({ suspended: true, progress: learnt }), item({})])[0].suspended, false);
+	assert.deepEqual(oncePerSource([item({ source: '', words: [] })]), [], 'a card with only a picture');
+});
+
+test('a word and its meaning on one line', () => {
+	const cells = (line: string) => { const [item] = readText(line).items; return [item.words, item.meaning]; };
+	for (const line of ['кіт - cat', 'кіт — cat', 'кіт: cat', 'cat - кіт']) assert.deepEqual(cells(line), [['кіт'], 'cat'], line);
+	assert.deepEqual(cells('темно-синій'), [['темно-синій'], '']);
+});
+
+test('a card in a filtered deck keeps its own deck and day', () => {
+	const db: Parameters<typeof collectionOf>[0] = {
+		all: (sql: string) => {
+			if (sql.includes('FROM cards')) {
+				return [{ id: 1, nid: 1, did: 99, ord: 0, type: 2, queue: 2, due: -100000, ivl: 10, reps: 3, lapses: 0, data: '', odue: 500, odid: 7 }];
+			}
+			if (/FROM col\b/.test(sql)) return [{ crt: 0, models: '{}', decks: '{}' }];
+			return [];
+		}
+	} as never;
+	const [card] = collectionOf(db).cards;
+	assert.equal(card.deck, 7);
+	assert.equal(card.due, 500);
 });

@@ -2206,17 +2206,20 @@ const en = {
 		},
 		anki: 'Anki deck',
 		text: 'Word list',
-		cards: (n: number) => `${n.toLocaleString('en')} cards`,
-		lines: (n: number) => `${n.toLocaleString('en')} lines`,
+		cards: (n: number) => `${n.toLocaleString('en')} ${n === 1 ? 'card' : 'cards'}`,
+		lines: (n: number) => `${n.toLocaleString('en')} ${n === 1 ? 'line' : 'lines'}`,
 		another: 'Choose another file',
-		ready: (n: number, progress: boolean) => `words ready${progress ? ', with their progress' : ''}.`,
+		ready: (n: number, progress: boolean) => `${n === 1 ? 'word' : 'words'} ready${progress ? `, with ${n === 1 ? 'its' : 'their'} progress` : ''}.`,
 		known: (n: number) => `${n.toLocaleString('en')} known`,
 		learning: (n: number) => `${n.toLocaleString('en')} learning`,
 		fresh: (n: number) => `${n.toLocaleString('en')} new`,
 		field: 'Ukrainian is in the field',
 		list: 'Into the list',
-		suspended: (n: number) => `Also import the ${n.toLocaleString('en')} cards suspended in Anki. They come back as ordinary cards.`,
-		go: (n: number) => `Import ${n.toLocaleString('en')} words`,
+		suspended: (n: number) =>
+			n === 1
+				? 'Also import the 1 card suspended in Anki. It comes back as an ordinary card.'
+				: `Also import the ${n.toLocaleString('en')} cards suspended in Anki. They come back as ordinary cards.`,
+		go: (n: number) => `Import ${n.toLocaleString('en')} ${n === 1 ? 'word' : 'words'}`,
 		going: 'Importing…',
 		full: (n: number) => `Saved holds 5,000 words at most: ${n.toLocaleString('en')} of these will not fit.`,
 		missing: 'Words the dictionary does not have are sent to us, without your name, so that we can add them.',
@@ -2237,8 +2240,10 @@ const en = {
 		more: (n: number) => `Show ${n} more`,
 		done: {
 			title: 'Imported',
-			saved: (n: number, list: string) => `${n.toLocaleString('en')} words saved, in the list “${list}”.`,
-			cards: (n: number) => `${n.toLocaleString('en')} flashcards keep their progress.`,
+			/** Without a list when there are as many as there may be. */
+			saved: (n: number, list: string | null) =>
+				`${n.toLocaleString('en')} ${n === 1 ? 'word' : 'words'} saved${list === null ? '. There was no room for another list' : `, in the list “${list}”`}.`,
+			cards: (n: number) => (n === 1 ? '1 flashcard keeps its progress.' : `${n.toLocaleString('en')} flashcards keep their progress.`),
 			review: 'Go to flashcards',
 			list: 'Open the list',
 			again: 'Import another file'
@@ -2647,6 +2652,7 @@ const en = {
 		added: (n: number, title: string) =>
 			n === 1 ? `1 word saved to the list “${title}”` : `${n} words saved to the list “${title}”`,
 		addFailed: 'The words couldn’t be saved. Try again in a moment.',
+		noSound: 'The recording couldn’t be played. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
 		allSaved: 'Every word of this story is saved or in your flashcards.',
 		/** Before the title of the story after this one, in its button */
@@ -2899,6 +2905,8 @@ const en = {
 		contextPage: 'the page you came from',
 		send: 'Send report',
 		required: 'Describe the problem.',
+		noKind: 'Choose what’s wrong.',
+		badEmail: 'That email address doesn’t look right. Correct it, or leave it empty.',
 		sending: 'Sending…',
 		failed: 'Your report couldn’t be sent. Try again, or email contact@nebokrai.app.',
 		tooMany: 'You’ve sent several reports in a short time. Wait a few minutes and try again.',
@@ -4951,7 +4959,8 @@ const uk: Messages = {
 		more: (n) => `Показати ще ${n}`,
 		done: {
 			title: 'Імпортовано',
-			saved: (n, list) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${list}».`,
+			saved: (n, list) =>
+				`${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')}${list === null ? '. Місця для ще одного списку немає' : ` до списку «${list}»`}.`,
 			cards: (n) => `${counted(n, 'картка зберігає', 'картки зберігають', 'карток зберігають')} свій поступ.`,
 			review: 'До карток',
 			list: 'Відкрити список',
@@ -5284,6 +5293,7 @@ const uk: Messages = {
 			n === 1 ? `Додати нове слово до списку «${title}»` : `Додати ${counted(n, 'нове слово', 'нові слова', 'нових слів')} до списку «${title}»`,
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
 		addFailed: 'Не вдалося зберегти слова. Спробуйте ще раз за хвилину.',
+		noSound: 'Не вдалося відтворити запис. Спробуйте ще раз за хвилину.',
 		allSaved: 'Усі слова цього оповідання вже збережено або додано до карток.',
 		next: 'Наступне оповідання:',
 		mark: 'Позначити прочитаним',
@@ -5496,6 +5506,8 @@ const uk: Messages = {
 		contextPage: 'сторінку, з якої ви прийшли',
 		send: 'Надіслати',
 		required: 'Будь ласка, опишіть проблему.',
+		noKind: 'Виберіть, що не так.',
+		badEmail: 'Здається, в адресі пошти є помилка. Виправте її або залиште поле порожнім.',
 		sending: 'Надсилаємо…',
 		failed: 'Не вдалося надіслати звернення. Спробуйте ще раз або напишіть на contact@nebokrai.app.',
 		tooMany: 'Ви надіслали кілька звернень за короткий час. Зачекайте кілька хвилин і спробуйте ще раз.',

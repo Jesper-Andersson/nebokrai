@@ -75,6 +75,7 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
 	let {
 		gap,
@@ -184,9 +185,10 @@
 		if (!touch || choice || keyboardOpen || document.activeElement === document.body) toAnswer();
 	}
 
-	// The on-screen keyboard's keys write at the end: the field holds one short word
-	const insert = (text: string) => (typed += text);
-	const backspace = () => (typed = [...typed].slice(0, -1).join(''));
+	// The on-screen keyboard's keys, and a real keyboard's through it, type where the caret stands
+	const insert = (text: string) =>
+		changeAtCaret(field, typed, (now, start, end) => typedOver(now, start, end, text), (now) => (typed = now));
+	const backspace = () => changeAtCaret(field, typed, erased, (now) => (typed = now));
 
 	// Focus must not scroll: on a phone the page would jump to the field or to Next
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });

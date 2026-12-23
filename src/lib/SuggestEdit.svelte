@@ -14,6 +14,7 @@
 	import { Popover } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { MAX_SUGGEST_NAME, MAX_SUGGEST_NOTE, MAX_SUGGEST_TEXT, type SuggestPlace } from '#lib/suggest.ts';
@@ -56,9 +57,15 @@
 	// so the browser keeps them. A browser that refuses storage just asks again.
 	const KEPT = 'suggest-sender';
 
+	/** What the page said when the form was filled in; null before that, and once it has been sent. */
+	let filled: string | null = null;
+
 	function opened(now: boolean) {
 		problem = null;
-		if (!now) return;
+		// Shut by Escape or a press beside it, the form keeps what was written
+		const about = JSON.stringify([current, currentEn]);
+		if (!now || about === filled) return;
+		filled = about;
 		proposed = current;
 		proposedEn = currentEn ?? '';
 		note = '';
@@ -98,7 +105,8 @@
 					native,
 					name,
 					turnstile: token
-				})
+				}),
+				signal: AbortSignal.timeout(SEND_WAIT_MS)
 			});
 			status = response.status;
 		} catch {
@@ -112,6 +120,7 @@
 				// Storage is off: the next suggestion asks again
 			}
 			open = false;
+			filled = null;
 			toaster.addToast({ data: { title: m.suggest.thanks } });
 			return;
 		}

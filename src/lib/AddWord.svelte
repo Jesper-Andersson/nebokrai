@@ -16,6 +16,7 @@
 	import { linkTo } from '#lib/link.ts';
 	import { Popover } from 'bits-ui';
 	import { page } from '$app/state';
+	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -145,7 +146,8 @@
 					native,
 					name,
 					turnstile: token
-				})
+				}),
+				signal: AbortSignal.timeout(SEND_WAIT_MS)
 			});
 			status = response.status;
 			if (status === 200) others = Number((await response.json()).others) || 0;

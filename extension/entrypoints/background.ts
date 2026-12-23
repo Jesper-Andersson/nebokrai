@@ -54,8 +54,9 @@ async function readAccount(): Promise<Account | undefined> {
 	if (account && Date.now() - account.at < FRESH_MS) return account.is;
 	try {
 		const response = await fetch(`${SITE}/api/saved`, { credentials: 'include' });
-		if (response.status === 401) account = { at: Date.now(), is: 'signed_out' };
-		else if (!response.ok) return undefined;
+		// Not kept: whoever goes to sign in comes back within the minute, and was told to sign in again
+		if (response.status === 401) return 'signed_out';
+		if (!response.ok) return undefined;
 		else {
 			const body: { words: SavedWord[]; lists: WordList[] } = await response.json();
 			account = { at: Date.now(), is: { words: new Set(body.words.map((w) => w.word)), lists: body.lists } };

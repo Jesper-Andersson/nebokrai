@@ -9,7 +9,7 @@ import {
 } from '../src/lib/review/cards.ts';
 import {
 	DEFAULT_SETTINGS, FIRST_TO_SAY, MAX_PLAN_LENGTH, cleanPlan, listDeck, listOfDeck, newWords, parseSettings, reviewEstimate, reviewWords,
-	withStartDeck, wordsOfDeck
+	standingDecks, withStartDeck, wordsOfDeck
 } from '../src/lib/review/decks.ts';
 import {
 	AGAIN, DAY, GOOD, MINUTE, NEW, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
@@ -496,4 +496,13 @@ test('a beginner’s first deck opens with words to say, and holds the same word
 	// Every word of the list is one spelling, written once
 	assert.equal(new Set(FIRST_TO_SAY).size, FIRST_TO_SAY.length);
 	assert.ok(FIRST_TO_SAY.every((word) => /^[а-яіїєґ']+$/.test(word)));
+});
+
+test('a deleted list leaves the saved words to practise, not an empty choice', () => {
+	const lists = [{ id: 'wordlist-a' }];
+	const gone = listDeck('wordlist-gone');
+	assert.deepEqual(standingDecks([gone], lists), ['saved']);
+	assert.deepEqual(standingDecks([gone, 'saved'], lists), ['saved']);
+	assert.deepEqual(standingDecks([gone, listDeck('wordlist-a')], lists), [listDeck('wordlist-a')]);
+	assert.deepEqual(standingDecks([], lists), [], 'nothing ticked stays nothing');
 });

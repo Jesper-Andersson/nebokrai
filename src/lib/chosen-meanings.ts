@@ -16,6 +16,12 @@ export type Chosen = Readonly<Record<string, string>>;
 
 const MOTHER = 'noun|ма́ти|mother';
 const IT_IS_COLD = 'adj|хо́лодно|it is cold';
+// Four words of the tales that opened on another word spelled the same: a
+// mushroom, a sunbeam on the wall, a pond, sowing
+const LITTLE_FOX = 'noun|лиси́чка|diminutive of лиси́ця (“fox”): little fox, foxie';
+const LITTLE_HARE = 'noun|за́йчик|endearing diminutive of за́єць';
+const TO_BECOME = 'verb|ста́ти|to become';
+const SAT_DOWN = 'verb|сі́сти|to sit down';
 const TO_COOK = 'verb|звари́ти|to boil, to cook (by boiling)';
 const TO_SPEND = 'verb|прово́дити|to spend, to pass (:time)';
 const ONCE = 'adv|яко́сь|once (at some point in the past)';
@@ -77,25 +83,30 @@ export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
 
 /** By the story's slug. */
 export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
-	'anansi-i-mudrist': { сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
-	'babusyni-banany': { цікаво: INTERESTING, якось: ONCE },
+	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
+	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
+	'duzhe-vysokyi-cholovik': { сісти: SAT_DOWN },
 	'dytyna-visliuk': { мати: MOTHER },
 	'kanikuly-z-babuseiu': { якось: ONCE },
-	'korzhyk': { вбити: BEAT_IN, зварити: TO_COOK },
-	'koza-dereza': { коса: 'noun|коса́|scythe' },
+	'korzhyk': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вбити: BEAT_IN, зварити: TO_COOK },
+	'koza-dereza': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, коса: 'noun|коса́|scythe' },
 	'koza-sobaka-ta-korova': { байдуже: INDIFFERENT },
 	'kurka-i-bahatonizhka': { копати: 'verb|ко́пати|to kick', копнути: 'verb|ко́пнути|to kick', рахунок: 'noun|раху́нок|score' },
 	'kurka-i-orel': { плата: 'noun|пла́та|pay, payment', якось: ONCE },
+	'kutsa-lysytsia': { лисичка: LITTLE_FOX, стати: TO_BECOME },
 	'mahozve': {
-		страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
+		стати: TO_BECOME, сісти: SAT_DOWN, страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
 	},
-	'malenka-nasinynka-istoriia-vanhari-maatai': { захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
+	'malenka-nasinynka-istoriia-vanhari-maatai': { стати: TO_BECOME, захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
 	'moia-persha-podorozh-do-velykoho-mista': { захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING },
 	'nozibele-i-try-volosyny': { зварити: TO_COOK },
-	'pan-kotskyi': { вибігати: RUN_OUT, зварити: TO_COOK, лист: 'noun|лист|leaves' },
-	'pisnia-sakimy': { якось: ONCE },
+	'pan-kotskyi': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вибігати: RUN_OUT, зварити: TO_COOK, лист: 'noun|лист|leaves' },
+	'pisnia-sakimy': { стати: TO_BECOME, якось: ONCE },
 	'pokarannia': { байдуже: INDIFFERENT },
-	'solomianyi-bychok': { вибігати: RUN_OUT, птиця: 'noun|пти́ця|poultry', світ: 'noun|світ|light' },
-	'telesyk': { мати: MOTHER },
+	'rukavychka': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE },
+	'solomianyi-bychok': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, вибігати: RUN_OUT, птиця: 'noun|пти́ця|poultry', світ: 'noun|світ|light' },
+	'telesyk': { стати: TO_BECOME, мати: MOTHER },
+	'vid-zaichyka': { зайчик: LITTLE_HARE },
+	'zavziatyi-zaiets': { зайчик: LITTLE_HARE, стати: TO_BECOME },
 	'zimbehvire': { проводити: TO_SPEND, якось: ONCE }
 };

@@ -29,6 +29,16 @@ export function cleanListName(raw: unknown): string | null {
 	return name && name.length <= MAX_LIST_NAME ? name : null;
 }
 
+/** A name taken from elsewhere (a file, a deck) made to fit, as cleanListName counts it and without half an emoji at the end. Empty when nothing is left. */
+export function fitListName(raw: string): string {
+	let name = '';
+	for (const char of raw.normalize('NFC').replace(/\s+/gu, ' ').trim()) {
+		if (name.length + char.length > MAX_LIST_NAME) break;
+		name += char;
+	}
+	return name.trim();
+}
+
 /** «Їжа» and «їжа» are one name. Folded here, not in SQL: SQLite's lower() knows only ASCII. */
 function nameKey(name: string): string {
 	return name.toLowerCase();

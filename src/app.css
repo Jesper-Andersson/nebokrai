@@ -398,7 +398,8 @@ b[lang='uk'] {
 	--duration: 0.15s;
 }
 
-@media (max-width: 1000px) {
+/* em, as in Header.svelte: the bar changes where its text no longer fits */
+@media (max-width: 62.5em) {
 	:root {
 		--header-height: calc(5.5rem + 3px);
 	}
@@ -1803,6 +1804,11 @@ select {
 
 	body {
 		background: none;
+	}
+
+	/* The photo chosen in the settings has a layer of its own */
+	:root[data-bg] body::before {
+		display: none;
 	}
 
 	/* Buttons go by their look and not as <button>: a word in a story or an

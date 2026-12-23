@@ -16,10 +16,14 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	// meanings it stands for (meaning.ts), which also changes that of a saved word.
 	let lists: unknown;
 	let meaning: string | undefined;
+	let savedAt = Date.now();
 	if (request.headers.get('content-type')?.includes('json')) {
 		const body = await readJson(request, 8 * 1024);
 		if (body instanceof Response) return body;
 		lists = (body as { lists?: unknown } | null)?.lists;
+		// Undo sends the day the word was first saved, too
+		const at = (body as { saved_at?: unknown } | null)?.saved_at;
+		if (Number.isInteger(at) && (at as number) > 0 && (at as number) < savedAt) savedAt = at as number;
 		meaning = parseMeaning((body as { meaning?: unknown } | null)?.meaning);
 	}
 	// Only dictionary words are kept, so the account cannot be used to store other text.
@@ -28,7 +32,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 		? await wordSummaries(db, [params.word], new Map(meaning ? [[params.word, meaning]] : []))
 		: [];
 	if (!known) return fail(404, 'not_found');
-	if (!(await saveWord(who.users, who.user.id, params.word))) return fail(409, 'full');
+	if (!(await saveWord(who.users, who.user.id, params.word, savedAt))) return fail(409, 'full');
 	if (meaning && glossAt(meaning, known, known.glosses) >= 0) await setMeaning(who.users, who.user.id, params.word, meaning);
 	// A list the account does not have is skipped: it may have been deleted in another tab.
 	const ids = Array.isArray(lists) ? lists.filter((id) => typeof id === 'string').slice(0, MAX_LISTS) : [];

@@ -5,6 +5,7 @@ import { cached } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 import { withSentences } from '#lib/search/sentences.ts';
+import { tidy } from '#lib/search/normalize.ts';
 import { lookup } from '#lib/search/suggest.ts';
 import type { RequestHandler } from './$types';
 
@@ -21,6 +22,8 @@ export const GET: RequestHandler = async ({ url }) => {
 	const key = `${url.origin}/api/search?${new URLSearchParams({ q: query, limit: String(limit) })}`;
 	return cached(key, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
-		return Response.json(withHome(withAlike(await withSentences(db, await lookup(db, query, { limit, vesum })))));
+		const answer = withHome(withAlike(await withSentences(db, await lookup(db, tidy(query), { limit, vesum }))));
+		// The query as it was asked: the page knows its answers by it
+		return Response.json({ ...answer, query });
 	});
 };

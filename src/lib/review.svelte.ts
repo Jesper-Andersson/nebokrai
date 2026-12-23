@@ -39,6 +39,7 @@ import { isPointKey } from './practice/points.ts';
 import { ALL_COMMON_DECKS, COMMON_DECKS, DEFAULT_SETTINGS, FURTHER_DECKS, furtherShown, parseSettings, type ReviewSettings } from './review/decks.ts';
 import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
 import { DAY, type ReviewCard } from './review/fsrs.ts';
+import { askJson } from './ask.ts';
 import { dropKept, keepDeck, keptDeck, type KeptDeck } from './review/kept.ts';
 import {
 	mergeRecords, oldLetters, oldPractice, parseRecords, placedOf, startOf, withDay, withPastDays, type ProgressKind, type ProgressRecords
@@ -377,9 +378,7 @@ export class Review {
 	async #fetchDeck(id: string): Promise<KeptDeck> {
 		try {
 			if (this.offline) throw new Error('offline');
-			const res = await fetch(`/api/review/deck/${id}`);
-			if (!res.ok) throw new Error(String(res.status));
-			const found: KeptDeck = await res.json();
+			const found = await askJson<KeptDeck>(`/api/review/deck/${id}`);
 			void keepDeck(id, found);
 			return found;
 		} catch (error) {

@@ -1,0 +1,9 @@
+{
+	"time": "01:13",
+	"kind": "fixes",
+	"body": {
+		"en": "Going on to the next story now stops the last one, and Play starts the new one.",
+		"uk": "Коли ви переходите до наступного оповідання, попереднє тепер замовкає, а «Слухати» вмикає нове."
+	},
+	"href": "/read"
+}

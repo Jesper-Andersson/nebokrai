@@ -59,6 +59,10 @@ export function termOf(tag: string): TermId | undefined {
 	return TERM_OF[tag] ?? (IS_TERM.has(tag) ? (tag as TermId) : undefined);
 }
 
+// Notes of the program that read Wiktionary, not of the word: капкан was
+// "(error lua exec) trap". The meaning of a form names its word already.
+const NOT_SAID = /^(error-|form-of$|alt-of$|morpheme$)/;
+
 /**
  * A meaning's tags as the remark before it shows them. wiktextract splits
  * "ethnic slur" into two tags and sorts them, which would read "(derogatory,
@@ -70,6 +74,7 @@ export function termOf(tag: string): TermId | undefined {
 export function remarkTags(tags: string[], marked = false): string[] {
 	const kind = tags.includes('slur') ? tags.find((t) => t === 'ethnic' || t === 'religious') : undefined;
 	return tags.flatMap((tag) => {
+		if (NOT_SAID.test(tag)) return [];
 		if (marked && tag === 'highly-offensive') return [];
 		if (kind && tag === 'slur') return [];
 		return tag === kind ? [`${kind}-slur`] : [tag];

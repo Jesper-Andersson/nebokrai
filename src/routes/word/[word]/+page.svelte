@@ -553,10 +553,10 @@
 							<details class="etymology">
 								<summary>
 									<h2 class="ui-label">{m.word.etymology}</h2>
-									<span class="hint">{etymologyHint(withoutTree(entry.etymology))}</span>
+									<span class="hint">{etymologyHint(withoutTree(entry.etymology, entry.word))}</span>
 									<span class="chevron"><Icon name="chevron-right" size={16} /></span>
 								</summary>
-								<p>{withoutTree(entry.etymology)}</p>
+								<p>{withoutTree(entry.etymology, entry.word)}</p>
 							</details>
 						{/if}
 					</div>
@@ -1095,7 +1095,7 @@
 
 	.other {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
 		gap: 0.4rem 1.5rem;
 		margin: 0.9rem 0 0;
 	}

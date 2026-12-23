@@ -154,3 +154,36 @@ export function fromRussianLetters(text: string): string {
 	for (const ch of text) out += RUSSIAN_LETTERS[ch] ?? ch;
 	return out;
 }
+
+// Latin letters drawn like Cyrillic ones, which turn up inside Ukrainian words
+// typed on a mixed keyboard: тваринa with a Latin "a".
+const TWINS: Record<string, string> = {
+	a: 'а', c: 'с', e: 'е', i: 'і', o: 'о', p: 'р', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в',
+	A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', I: 'І', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х'
+};
+
+/** A Ukrainian word with any Latin look-alike letters in it made Cyrillic. Words with no Cyrillic are left alone. */
+export function cyrillicTwins(word: string): string {
+	if (!isCyrillic(word) || !/[a-z]/i.test(word)) return word;
+	return word.replace(/[a-z]/gi, (ch) => TWINS[ch] ?? ch);
+}
+
+/** A run of letters with both alphabets in it: cік typed with a Latin c. */
+const MIXED = /[A-Za-z\u0301]*[Ѐ-ӿ][A-Za-zЀ-ӿ\u0301]*/g;
+const OPENS = /^[\s«»"“”„([]+/;
+const CLOSES = /[\s«»"“”„)\];:]+$/;
+
+/**
+ * A query as it is meant, whatever it was copied with: no quotes or brackets
+ * around it («кава»), single spaces («будь  ласка»), and no Latin letter among
+ * the Cyrillic ones. Each of these hid the word from a reader (2026-12-23). The
+ * dictionary's few entries with such marks inside («над «і»») keep them, and a
+ * query of marks alone stays as it is.
+ */
+export function tidy(query: string): string {
+	const spaced = query.trim().replace(/\s+/g, ' ');
+	const opened = spaced.replace(OPENS, '');
+	const closed = opened.replace(CLOSES, '');
+	const bare = /[«"“„([]/.test(closed) ? opened : closed;
+	return (/\p{L}/u.test(bare) ? bare : spaced).replace(MIXED, cyrillicTwins);
+}

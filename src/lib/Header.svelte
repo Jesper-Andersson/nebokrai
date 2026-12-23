@@ -562,8 +562,11 @@
 	}
 
 	/* Three groups in one line are a tight fit: the search field shrinks to
-	   its icon as soon as the window is narrower than the full bar. */
-	@media (max-width: 1120px) {
+	   its icon as soon as the window is narrower than the full bar. In em, as
+	   the bar grows with the text size set in the browser: in pixels, 20px text
+	   on a 1280px window pushed the settings button out of the window, where
+	   nothing could reach it. */
+	@media (max-width: 70em) {
 		.search {
 			justify-content: center;
 			width: 2.25rem;
@@ -580,7 +583,7 @@
 	/* Narrower, and the name could no longer stand in the middle: the
 	   Ukrainian tabs, НАВЧАННЯ and ЗБЕРЕЖЕНЕ among them, need nearly 400px
 	   on its left. Name and tools take the first line, the tabs the second. */
-	@media (max-width: 1000px) {
+	@media (max-width: 62.5em) {
 		.inner {
 			display: flex;
 			flex-wrap: wrap;

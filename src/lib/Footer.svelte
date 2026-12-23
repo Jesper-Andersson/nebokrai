@@ -284,18 +284,46 @@
 		}
 	}
 
-	/* A phone has room for two lists side by side, and the third goes under
-	   them, two and two, so that it leaves no hole beside it */
-	@media (max-width: 740px) {
-		nav {
-			display: grid;
+	/* On a phone only the pages about the site, two and two, as the owner asked
+	   (2026-12-23): with all three lists the foot was 533px high, most of a
+	   screen, where the row of links had been 253px. The pages for learning are
+	   under Learn, in the header. The one list left stands right under the
+	   site's name, so its heading is left out too. */
+	@media (max-width: 600px) {
+		.inner {
+			row-gap: 0.75rem;
+			padding-top: 1rem;
+		}
+
+		/* The button beside the name, not on a row of its own */
+		.name {
+			display: flex;
 			flex: 1 0 100%;
-			grid-template-columns: 1fr 1fr;
+			align-items: center;
 			gap: 1rem;
 		}
 
+		.entry {
+			flex: 1;
+		}
+
+		.discord {
+			flex: none;
+			margin-top: 0;
+		}
+
+		nav {
+			flex: 1 0 100%;
+		}
+
+		.learn,
+		.dictionary,
+		.title {
+			display: none;
+		}
+
 		.site {
-			grid-column: 1 / -1;
+			flex: 1;
 		}
 
 		.site ul {

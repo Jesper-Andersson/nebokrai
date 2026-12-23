@@ -327,6 +327,104 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Some commands end in {[-ь]} for {ти} and {[-ьте]} for {ви}. Start from the {ти} form: {станеш}, {стан[ь]}.'
 	},
+	'stem-pysaty': {
+		examples: [
+			example('Я пиш[у] листа.', 'I am writing a letter.', 'писати'),
+			example('Ти хоч[еш] чаю?', 'Do you want some tea?', 'хотіти')
+		],
+		rule: 'The last consonant changes: {писати → пиш-}, {могти → мож-}. Then add {[-у]}, {[-еш]}, {[-е]}, {[-емо]}, {[-ете]}, {[-уть]}.'
+	},
+	'stem-zhyty': {
+		examples: [
+			example('Я жив[у] тут.', 'I live here.', 'жити'),
+			example('Він йд[е] додому.', 'He is going home.', 'йти')
+		],
+		rule: 'Learn the {я} form with the verb: {жити, я живу}. The rest follows: {[-у]}, {[-еш]}, {[-е]}, {[-емо]}, {[-ете]}, {[-уть]}.'
+	},
+	'gender-who': {
+		examples: [
+			example('Це стіл, [він] новий.', 'This is a table, it is new.', 'стіл'),
+			example('Це лампа, [вона] стара.', 'This is a lamp, it is old.', 'лампа')
+		],
+		rule: 'A noun ending in a consonant is {[він]}, in {-а} or {-я} {[вона]}, in {-о} or {-е} {[воно]}. More than one is {[вони]}.'
+	},
+	'gender-this': {
+		examples: [
+			example('Мені подобається ц[я] школа.', 'I like this school.', 'школа'),
+			example('Скільки коштує ц[ей] чай?', 'How much is this tea?', 'чай')
+		],
+		rule: 'This goes by the noun: {ц[ей]} for {він}, {ц[я]} for {вона}, {ц[е]} for {воно}, {ц[і]} for more than one.'
+	},
+	'gender-hidden': {
+		examples: [
+			example('Це кінь, [він] молодий.', 'This is a horse, it is young.', 'кінь'),
+			example('Це моя постіль, [вона] чиста.', 'This is my bedding, it is clean.', 'постіль')
+		],
+		rule: 'Learn these with the noun. In {-ь}: {[він]} or {[вона]}. In {-ння}, and {ім’я}: {[воно]}. Only plural: {[вони]}.'
+	},
+	'plural-ending': {
+		examples: [
+			example('Це мої кімнат[и].', 'These are my rooms.', 'кімната'),
+			example('Тут є кафе й готел[і].', 'There are cafés and hotels here.', 'готель')
+		],
+		rule: 'Most take {[-и]}; after {ч}, {ш}, {-ь} or {-я} {[-і]}; {-й} and {-ія} {[-ї]}. Neuter: {-о} takes {[-а]}, {-е} {[-я]}, {-ння} stays.'
+	},
+	'plural-change': {
+		examples: [
+			example('Це мої кот[и].', 'These are my cats.', 'кіт'),
+			example('Це теплі дн[і].', 'These are warm days.', 'день')
+		],
+		rule: 'The vowel before the last consonant can change ({і → о}) or drop out ({день → дн-}). Then add {[-и]} or {[-і]} as usual.'
+	},
+	'plural-own': {
+		examples: [
+			example('Тут є [люди].', 'There are people here.', 'людина'),
+			example('Це мої [друзі].', 'These are my friends.', 'друг')
+		],
+		rule: 'Learn these whole: {людина → [люди]}, {дитина → [діти]}, {друг → [друзі]}, {око → [очі]}.'
+	},
+	'object-thing': {
+		examples: [
+			example('Я п’ю вод[у].', 'I am drinking water.', 'вода'),
+			example('Вона співає пісн[ю].', 'She is singing a song.', 'пісня')
+		],
+		rule: 'What you eat, read or see: feminine {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other things stay as they are: {чай}, {молоко}.'
+	},
+	'object-living': {
+		examples: [
+			example('Я бачу друг[а].', 'I can see my friend.', 'друг'),
+			example('Він любить тітк[у].', 'He loves his aunt.', 'тітка')
+		],
+		rule: 'A man or a male animal takes {[-а]} or {[-я]}. A woman, or any noun in {-а} or {-я}, takes {[-у]} or {[-ю]}.'
+	},
+	'pronoun-whom': {
+		examples: [
+			example('Він бачить [мене].', 'He can see me.', 'я'),
+			example('Я люблю [її].', 'I love her.', 'вона')
+		],
+		rule: 'Whom you see, know or love: {[мене]}, {[тебе]}, {[його]}, {[її]}, {[нас]}, {[вас]}, {[їх]}.'
+	},
+	'pronoun-to': {
+		examples: [
+			example('Скажи [мені].', 'Tell me.', 'я'),
+			example('Я пишу [їй].', 'I am writing to her.', 'вона')
+		],
+		rule: 'To whom you give, write or say something: {[мені]}, {[тобі]}, {[йому]}, {[їй]}, {[нам]}, {[вам]}, {[їм]}.'
+	},
+	'pronoun-u': {
+		examples: [
+			example('У [мене] є кіт.', 'I have a cat.', 'я'),
+			example('У [нього] є кіт.', 'He has a cat.', 'він')
+		],
+		rule: 'After {у}, {до}, {для}, {без}: {[мене]}, {[тебе]}, {[нас]}, {[вас]}. Him, her and them begin with {н}: {[нього]}, {[неї]}, {[них]}.'
+	},
+	'pronoun-with': {
+		examples: [
+			example('Він зі [мною].', 'He is with me.', 'я'),
+			example('Я з [нею].', 'I am with her.', 'вона')
+		],
+		rule: 'After {з} (with): {зі [мною]}, {[тобою]}, {[ним]}, {[нею]}, {[нами]}, {[вами]}, {[ними]}.'
+	},
 	'poss-my': {
 		examples: [
 			example('Це м[оя] книга.', 'This is my book.', 'мій'),

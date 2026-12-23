@@ -136,6 +136,13 @@ const SOURCES = {
 	'dobra-27-4': { title: 'Dobra Forma 27.4: Verbal aspect (future tense)', url: 'https://opentext.ku.edu/dobraforma/chapter/27-4-verbal-aspect-future-tense/' },
 	'dobra-29-1': { title: 'Dobra Forma 29.1: Imperatives (читай type)', url: 'https://opentext.ku.edu/dobraforma/chapter/29-1-imperatives-%D1%87%D0%B8%D1%82%D0%B0%D0%B9-type/' },
 	'dobra-29-3': { title: 'Dobra Forma 29.3: Imperatives (other forms and exceptions)', url: 'https://opentext.ku.edu/dobraforma/chapter/29-3-imperatives-other-forms-and-exceptions/' },
+	'dobra-21-3': { title: 'Dobra Forma 21.3: Other first conjugation verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/21-3/' },
+	'dobra-1-1': { title: 'Dobra Forma 1.1: Gender of nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/1-1/' },
+	'dobra-2': { title: 'Dobra Forma 2.1: Regular plural nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/2-1/' },
+	'dobra-5-1': { title: 'Dobra Forma 5.1: Inanimate nouns as direct objects', url: 'https://opentext.ku.edu/dobraforma/chapter/5-1/' },
+	'dobra-8-1': { title: 'Dobra Forma 8.1: Accusative case of animate nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/8-1/' },
+	'dobra-13-3': { title: 'Dobra Forma 13.3: Personal pronouns after prepositions', url: 'https://opentext.ku.edu/dobraforma/chapter/13-3/' },
+	'dobra-15-1': { title: 'Dobra Forma 15.1: Personal pronouns, dative', url: 'https://opentext.ku.edu/dobraforma/chapter/15-1/' },
 	'dobra-12-1': { title: 'Dobra Forma 12.1: Possessive pronouns', url: 'https://opentext.ku.edu/dobraforma/chapter/12-1/' },
 	'ru18-4': { title: 'Read Ukrainian! 18.4: Possessive pronouns', url: 'https://www.ukrainianlanguage.org.uk/read/unit18/page18-4.htm' },
 	'dobra-20-1': { title: 'Dobra Forma 20.1: Comparative degree of adjectives', url: 'https://opentext.ku.edu/dobraforma/chapter/20-1' },
@@ -216,6 +223,182 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Which words change',
 				'Feminine words in -а or -я change: {мама → мам[у]}. Masculine living beings take -а or -я: {кіт → кот[а]}. Masculine things keep their form: {стіл}.'
+			)
+		]
+	},
+	{
+		id: 'verb-stems',
+		level: 'A1',
+		levelNote: '{казати}: A2.',
+		sources: [SOURCES['dobra-21-3'], SOURCES['ru10-3']],
+		title: 'I write, I live: пишу, живу',
+		searchTitle: 'Ukrainian verbs писати, жити, йти, хотіти: пишу, живу',
+		titleUk: 'Я пишу, я живу: особлива основа',
+		pattern: 'a stem of its own + -у, -еш, -е…',
+		example: '{я пиш[у]}, {ти жив[еш]}',
+		lead: 'Some very common verbs do not keep the stem you see in the dictionary: {писати → я пиш[у]}, {жити → я жив[у]}. Learn the {я} form together with the verb. The other persons keep its stem and take {[-еш]}, {[-е]}, {[-емо]}, {[-ете]}, {[-уть]}.',
+		notes: [
+			note(
+				'The last consonant changes',
+				'{с → ш}: {писати → я пиш[у]}. {з → ж}: {казати → я каж[у]}, {різати → я ріж[у]}. {г → ж}: {могти → я мож[у]}. {т → ч}: {хотіти → я хоч[у]}. {к → ч}: {плакати → я плач[у]}. It changes for every person, not only for {я}: {ти пиш[еш]}, {вони пиш[уть]}.'
+			),
+			note(
+				'A stem to learn',
+				'{жити → я жив[у]}, {йти → я йд[у]}, {їхати → я їд[у]}, {брати → я бер[у]}. {нести} keeps its stem: {я нес[у]}.'
+			),
+			note(
+				'йти or іти',
+				'It is one verb with two spellings. {я йду} is usual after a vowel and {він іде} after a consonant.'
+			),
+			note(
+				'A short form of ми',
+				'You will also hear {ми пишем}, {ми живем} without the last {о}. In writing, {ми пишемо} is the safe choice.'
+			)
+		]
+	},
+	{
+		id: 'noun-gender',
+		level: 'A1',
+		levelNote: 'Nouns whose ending does not show it: A2.',
+		sources: [SOURCES['dobra-1-1'], SOURCES['wp-grammar']],
+		title: 'The gender of nouns: він, вона, воно',
+		searchTitle: 'Ukrainian noun gender: masculine, feminine, neuter endings',
+		titleUk: 'Рід іменників: він, вона, воно',
+		pattern: 'consonant: він; -а, -я: вона; -о, -е: воно',
+		example: '{книга: [вона]}, {ц[я] книга}',
+		lead: 'Every Ukrainian noun is masculine, feminine or neuter, things as well as people. So a book is {[вона]} (she) and a phone is {[він]} (he). The ending usually tells you, and the words beside the noun follow it: {ц[ей] телефон}, {ц[я] книга}, {ц[е] місто}.',
+		notes: [
+			note(
+				'By the ending',
+				'A consonant or {-й}: masculine ({телефон}, {чай}). {-а} or {-я}: mostly feminine ({книга}, {пісня}). {-о} or {-е}: mostly neuter ({місто}, {море}). In the plural there is no gender: {вони}, {ц[і]}.'
+			),
+			note(
+				'Ending in -ь',
+				'These can be either, so learn them one by one. Masculine: {день}, {олівець}, {вчитель}. Feminine: {сіль}, {осінь}, {тінь}. Some feminine nouns end in a consonant: {ніч}, {подорож}, {піч}.'
+			),
+			note(
+				'Men in -о and -а',
+				'A word for a man is masculine whatever its ending: {тато}, {дядько}, {Микола}.'
+			),
+			note(
+				'Neuter in -я',
+				'Nouns in {-ння} and nearly all in {-ття} are neuter: {питання}, {життя}. So are {ім’я} (name), {волосся} (hair) and the young of animals: {кошеня}, {теля}. But {стаття} (article) and {сім’я} (family) are {[вона]}.'
+			),
+			note(
+				'Only plural',
+				'{двері} (door), {гроші} (money), {окуляри} (glasses), {ножиці} (scissors) and {штани} (trousers) are always {вони}.'
+			),
+			note(
+				'це that does not change',
+				'In This is my bag, {це} stays the same for every noun: {Це моя сумка}. It follows the noun only when it stands with it: {ц[я] сумка нова}, this bag is new.'
+			)
+		]
+	},
+	{
+		id: 'plurals',
+		level: 'A1',
+		sources: [SOURCES['dobra-2'], SOURCES['wp-grammar']],
+		title: 'More than one: книги, міста, друзі',
+		searchTitle: 'Ukrainian plural nouns: endings -и, -і, -ї, -а, -я',
+		titleUk: 'Множина: книги, міста, друзі',
+		pattern: '-и, -і or -ї; neuter -а, -я',
+		example: '{книг[и]}, {ключ[і]}, {міст[а]}',
+		lead: 'To say more than one, change the ending. Most masculine and feminine nouns take {[-и]} or {[-і]}: {книга → книг[и]}, {ключ → ключ[і]}. Most neuter nouns take {[-а]} or {[-я]}: {місто → міст[а]}, {море → мор[я]}.',
+		notes: [
+			note(
+				'-и, -і or -ї',
+				'{[-и]} after a hard consonant: {парк → парк[и]}, {газета → газет[и]}. {[-і]} for most nouns in {-ь} or {-я}, and after {ж}, {ч}, {ш}, {щ}: {пісня → пісн[і]}, {ключ → ключ[і]}. {[-ї]} for nouns in {-й} or {-ія}: {музей → музе[ї]}, {станція → станці[ї]}.'
+			),
+			note(
+				'A vowel changes or drops out',
+				'{і} often becomes {о} or {е}: {стіл → стол[и]}, {ніч → ноч[і]}, {річ → реч[і]}. An {е} or {о} in the last syllable often drops out: {день → дн[і]}, {хлопець → хлопц[і]}, {будинок → будинк[и]}.'
+			),
+			note(
+				'To learn whole',
+				'{людина → [люди]}, {дитина → [діти]}, {друг → [друзі]}, {око → [очі]}. Also {ім’я → [імена]} and {кошеня → [кошенята]}.'
+			),
+			note(
+				'The stress can move',
+				'{пі́сня} but {пісні́}, {мі́сто} but {міста́}, {вікно́} but {ві́кна}. A word’s page shows it.'
+			),
+			note(
+				'No change',
+				'Nouns in {-ння} look the same: {питання} is question and questions. Borrowed nouns such as {кафе}, {метро} and {таксі} never change.'
+			),
+			note(
+				'After numbers',
+				'After 2, 3 and 4 the noun looks like this plural ({дві книги}), but after 5 it takes another form: {п’ять книг}. That has a lesson of its own.'
+			)
+		]
+	},
+	{
+		id: 'objects',
+		level: 'A1',
+		sources: [SOURCES['dobra-5-1'], SOURCES['dobra-8-1']],
+		title: 'What you eat, read and see: п’ю каву',
+		searchTitle: 'Ukrainian accusative objects: п’ю каву, бачу брата',
+		titleUk: 'Що і кого: п’ю каву, бачу брата',
+		pattern: '-а → -у, -я → -ю; a man takes -а, -я',
+		example: '{п’ю кав[у]}, {бачу брат[а]}',
+		lead: 'The thing you drink, read or see takes the accusative, with no preposition. Look for one change, in feminine nouns: {-а} becomes {[-у]} and {-я} becomes {[-ю]}. {Я п’ю кав[у]}, {я співаю пісн[ю]}. Other things stay as they are: {я п’ю чай}, {я п’ю молоко}, {я маю питання}.',
+		notes: [
+			note(
+				'People and animals',
+				'A man or a male animal takes {[-а]} or {[-я]}: {я бачу брат[а]}, {я знаю вчител[я]}, {я кличу кот[а]}. Women follow the rule for {-а} and {-я}: {я бачу сестр[у]}, {бабус[ю]}.'
+			),
+			note(
+				'Feminine nouns with no -а',
+				'They stay as they are: {я люблю осінь}, {я купую сіль}.'
+			),
+			note(
+				'Some things take -а too',
+				'You will hear {я пишу листа} beside {я пишу лист}. Both are right. It happens with a few masculine things, often in everyday speech.'
+			),
+			note(
+				'With “not”',
+				'After {не} the thing often takes the genitive: {я п’ю каву}, but {я не п’ю кав[и]}. {Я не п’ю каву} is said too.'
+			),
+			note(
+				'More than one',
+				'Things look like their plural: {я читаю книг[и]}. People take the genitive plural: {я бачу друз[ів]}.'
+			)
+		]
+	},
+	{
+		id: 'pronouns',
+		level: 'A1',
+		levelNote: 'Him, her and them, and with me ({зі мною}): A2.',
+		sources: [SOURCES['dobra-13-3'], SOURCES['dobra-15-1']],
+		title: 'Me, to me, with me: мене, мені, мною',
+		searchTitle: 'Ukrainian pronouns in cases: мене, мені, у мене, зі мною',
+		titleUk: 'Мене, мені, мною: особові займенники',
+		pattern: 'я: мене, мені, мною; він: його, йому, ним',
+		example: '{він бачить [мене]}, {у [нього] є брат}',
+		lead: 'I, you and he change with the case, as they do in English: I see him, he sees me. Ukrainian has more forms, and four sets cover most of what you say: {він бачить [мене]} (he sees me), {він пише [мені]} (he writes to me), {у [мене] є час} (I have time), {він іде зі [мною]} (he is going with me).',
+		notes: [
+			note(
+				'н- after a preposition',
+				'Him, her and them begin with {н} after a preposition: {я бачу [його]}, but {у [нього] є брат}. {я бачу [її]}, but {я йду до [неї]}. {я бачу [їх]}, but {це для [них]}. The forms after {з} have it always: {[ним]}, {[нею]}, {[ними]}.'
+			),
+			note(
+				'The stress moves',
+				'{мене́} and {тебе́}, but after a preposition {у ме́не}, {до те́бе}.'
+			),
+			note(
+				'It',
+				'A thing takes the pronoun of its gender: {Де сумка? Я шукаю [її]}. {воно} has the same forms as {він}.'
+			),
+			note(
+				'зі мною',
+				'Before {мною}, {з} becomes {зі}: {зі [мною]}, but {з [тобою]}.'
+			),
+			note(
+				'I have, I like, I am 20',
+				'Three everyday phrases use these forms where English has I: {у [мене] є} (I have), {[мені] подобається} (I like), {[мені] двадцять років} (I am twenty).'
+			),
+			note(
+				'його as his',
+				'{його} and {її} are also his and her, and then they never take {н}: {у [його] брата}, at his brother’s, but {у [нього]}, at his place.'
 			)
 		]
 	},
@@ -987,6 +1170,10 @@ export const INTROS: readonly Intro[] = [
 				'In verbs ending in -ся, the -ся moves to after the ending: {дивитися → я дивл[ю]ся, ти див[иш]ся, ми див[имо]ся}. After -ть it is spelt -ться: {він див[ить]ся}. After a vowel you will also meet the short -сь: {я дивлюсь}.'
 			),
 			note(
+				'Verbs with a stem of their own',
+				'{писати}, {жити}, {йти}, {хотіти} and {могти} do not follow these rules: {я пиш[у], ти пиш[еш]}; {я жив[у], ти жив[еш]}. They have a page of their own, right after this one.'
+			),
+			note(
 				'Consonant changes',
 				'Some verbs change their last consonant in the я form only: {ходити → ход[жу]}, {просити → про[шу]}, but {ти ход[иш]}. After б, в, м, п or ф an л is added, in the вони form too: {дивитися → я див[лю]ся, вони див[лять]ся}.'
 			),
@@ -1067,7 +1254,7 @@ export const lessonsWithCase = (kase: string): string[] =>
 /** The index of every grammar point, for reading in any order. */
 export const POINTS_PATH = '/grammar/points';
 
-export type TopicId = 'verbs' | 'verb-cases' | 'adjectives' | 'prepositions' | 'sentences' | 'numbers';
+export type TopicId = 'verbs' | 'verb-cases' | 'nouns' | 'adjectives' | 'prepositions' | 'sentences' | 'numbers';
 
 /**
  * The grammar points as the index groups them, by what they are about, as a
@@ -1076,8 +1263,9 @@ export type TopicId = 'verbs' | 'verb-cases' | 'adjectives' | 'prepositions' | '
  * numbers. Each point is in one group (a test holds this).
  */
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
-	{ id: 'verbs', points: [PRESENT_TENSE, 'past-tense', 'future-tense', 'commands', 'aspect', 'motion', 'motion-prefixes', 'participles', 'verbal-adverbs'] },
+	{ id: 'verbs', points: [PRESENT_TENSE, 'verb-stems', 'past-tense', 'future-tense', 'commands', 'aspect', 'motion', 'motion-prefixes', 'participles', 'verbal-adverbs'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
+	{ id: 'nouns', points: ['noun-gender', 'plurals', 'objects', 'pronouns'] },
 	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
 	{
 		id: 'prepositions',

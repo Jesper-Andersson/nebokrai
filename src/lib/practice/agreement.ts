@@ -3,6 +3,8 @@
 // in the future from who will (future.ts), a command from who is spoken to
 // (commands.ts), an adjective from its noun (adjectives.ts,
 // comparisons.ts), and мій or його from the thing or the owner (possessives.ts).
+// Also a noun or a pronoun from the word that asks for its form: каву after п’ю
+// (objects.ts), книги after ці (plurals.ts), мене after бачить (pronouns.ts).
 //
 //   Сестра ___ музику.       слухати   слухала
 //   Оля: «Я ___ цей фільм».  бачити    бачила
@@ -34,10 +36,20 @@ import { endingOf, type Gap, type Random } from './round.ts';
 
 /** One rule: its rows, and how a word is put in each. */
 export interface AgreementRule {
-	pos: 'verb' | 'adj' | 'pron';
-	/** Who or what each row is for, in Ukrainian, with its ending: він -в. A row's `form` is its place in `forms`. */
-	rows: readonly { who: string; ending: string; form: number }[];
-	/** The word its card shows in every row: читати. */
+	pos: 'verb' | 'adj' | 'pron' | 'det' | 'noun';
+	/**
+	 * Who or what each row is for, in Ukrainian, with its ending: він -в. A row's
+	 * `form` is its place in `forms`. Its `stem` is there where each row has a
+	 * word of its own: книг-и, ключ-і.
+	 */
+	rows: readonly { who: string; ending: string; form: number; stem?: string }[];
+	/**
+	 * For a rule whose rows are kinds of word and not forms of one (byWord):
+	 * which row the headword is in. The form asked for is then always the first
+	 * of its `forms`, and the rest are what may be offered beside it.
+	 */
+	rowOf?: (headword: string) => number;
+	/** The word its card shows in every row: читати. Where each row has a word of its own, what heads their forms: ці, кого? */
 	shown: string;
 	/** The word's forms with stress, by its headword: чита́ти gives чита́в, чита́ла, чита́ло, чита́ли. */
 	forms: (headword: string) => readonly string[];
@@ -66,6 +78,31 @@ export function readMarked(uk: string): { text: string; start: number; answer: s
 		by: /\{(.+?)\}/.exec(uk)![1]
 	};
 }
+
+/** A word's stem and ending, книг|и, and its other forms to offer, which are all wrong in its sentences. */
+export type OwnForms = readonly [row: number, answer: string, others: string];
+
+/**
+ * A rule whose rows are kinds of word: книга -и, ключ -і, місто -а. Each word
+ * says its own forms, as no ending can be made from the headword alone: стіл
+ * gives столи, день дні. A test holds them to the dictionary's.
+ */
+export function byWord(words: Readonly<Record<string, OwnForms>>): Pick<AgreementRule, 'forms' | 'stem' | 'rowOf'> {
+	const stems = new Map(Object.entries(words).map(([headword, [, answer]]) => [plain(headword), plain(answer.split('|')[0])]));
+	return {
+		forms: (headword) => [words[headword][1].replace('|', ''), ...words[headword][2].split(' ')],
+		stem: (word) => stems.get(word) ?? '',
+		rowOf: (headword) => words[headword][0]
+	};
+}
+
+/** учитель beside вчитель: one word with two spellings, by the sound before it, and either is right when typed. */
+export const eitherV = (form: string): string[] =>
+	/^[ув]ч/.test(form) ? [(form.startsWith('у') ? 'в' : 'у') + form.slice(1)] : [];
+
+/** Which of the rule's rows a sentence asks for, by its place in `forms` or by its word. */
+export const rowAsked = (rule: AgreementRule, headword: string, at: number): number =>
+	rule.rowOf ? rule.rowOf(headword) : rule.rows.findIndex(({ form }) => form === at);
 
 /** How many forms are offered to choose from. */
 const CHOICES = 4;
@@ -99,7 +136,7 @@ export function agreementGap(point: string, rule: AgreementRule, sentence: Agree
 		length: answer.length,
 		answer: forms[at],
 		also: rule.also?.(plain(answer)) ?? [],
-		number: rule.rows.some(({ who, form }) => form === at && /вони|книги/.test(who)) ? 'plural' : 'singular',
+		number: /вони|книги/.test(rule.rows[rowAsked(rule, headword, at)]?.who ?? '') ? 'plural' : 'singular',
 		word,
 		headword,
 		choices: shuffled([forms[at], ...others], random),
@@ -122,7 +159,7 @@ export function drawAgreement(point: string, rule: AgreementRule, random: Random
 	const times = (key: string) => asked.get(key) ?? 0;
 	type Sentence = AgreementRule['sentences'][number];
 	const keys = [
-		([uk, , headword]: Sentence) => `${point} ${rule.forms(headword).findIndex((form) => plain(form) === plain(readMarked(uk).answer))}`,
+		([uk, , headword]: Sentence) => `${point} ${rowAsked(rule, headword, rule.forms(headword).findIndex((form) => plain(form) === plain(readMarked(uk).answer)))}`,
 		([uk]: Sentence) => `s ${uk}`,
 		([, , headword]: Sentence) => `w ${headword}`
 	];
@@ -138,7 +175,7 @@ export function drawAgreement(point: string, rule: AgreementRule, random: Random
 
 /** A rule's rows as its card shows them: він читав, the ending apart. */
 export const agreementRows = (rule: AgreementRule): { person: string; stem: string; ending: string }[] =>
-	rule.rows.map(({ who, ending }) => ({ person: who, stem: rule.stem(rule.shown), ending }));
+	rule.rows.map(({ who, ending, stem }) => ({ person: who, stem: stem ?? rule.stem(rule.shown), ending }));
 
 /**
  * Letters across a table, at most, for a phone 390px wide: the four verbs of

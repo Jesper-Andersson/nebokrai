@@ -31,8 +31,8 @@
 	import { percent } from '#lib/coverage.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, settleShort, shareKnown, unknownWords, wordsIn,
-		wordsToLearn, type Lookup
+		TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, settleShort, shareKnown, shareLearning,
+		unknownWords, wordsIn, wordsToLearn, type Lookup
 	} from '#lib/own-text.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -78,6 +78,7 @@
 	let wordCards = $derived(text === null ? 0 : [...review.cards.keys()].filter((key) => !key.startsWith('grammar:')).length);
 	let marking = $derived(wordCards >= MARK_FROM);
 	let share = $derived(text !== null && wordCards ? shareKnown(text, lookup, review.cards, now) : null);
+	let learning = $derived(text !== null && wordCards ? percent(shareLearning(text, lookup, review.cards, now)) : 0);
 	let missing = $derived(missingWords(lookup));
 	let toLearn = $derived(learn.slice(0, shown));
 	/** Whether the dictionary has any word of the text that is not a name. */
@@ -98,7 +99,7 @@
 	function open(fitted: string, wasCut: boolean, found: Lookup, count = LEARN_STEP) {
 		lookup = found;
 		cut = wasCut;
-		learn = wordsToLearn(fitted, found, review.cards, (word) => saved.has(word), now);
+		learn = wordsToLearn(fitted, found, review.cards, (word) => saved.has(word));
 		shown = count;
 		text = fitted;
 		void summarise();
@@ -237,6 +238,7 @@
 			{[
 				m.read.words(paragraphs.reduce((n, p) => n + wordsIn(p).length, 0)),
 				share !== null ? m.read.known(percent(share)) : null,
+				learning ? m.read.learning(learning) : null,
 				missing ? m.ownText.missing(missing) : null
 			]
 				.filter(Boolean)
@@ -251,7 +253,7 @@
 
 		<div class="text">
 			{#each paragraphs as paragraph, i (i)}
-				<p lang="uk"><Sentence text={paragraph} unknown={marking ? unknownWords(paragraph, lookup, review.cards, now) : undefined} quiet /></p>
+				<p lang="uk"><Sentence text={paragraph} unknown={marking ? unknownWords(paragraph, lookup, review.cards) : undefined} quiet /></p>
 			{/each}
 		</div>
 

@@ -70,7 +70,7 @@ test('names and words the dictionary lacks count neither way', () => {
 	// кіт twice, пив twice, води once: one of five is known
 	assert.equal(shareKnown(TEXT, LOOKUP, cards, NOW), 0.2);
 	assert.equal(shareKnown('Києва гурзуля', LOOKUP, cards, NOW), null);
-	assert.deepEqual(unknownWords('Кіт пив води Києва гурзуля', LOOKUP, cards, NOW), [true, true, false, false, false]);
+	assert.deepEqual(unknownWords('Кіт пив води Києва гурзуля', LOOKUP, cards), [true, true, false, false, false]);
 	assert.deepEqual(wordsIn('Кіт пив'), ['кіт', 'пив']);
 	assert.equal(missingWords(LOOKUP), 1);
 });
@@ -96,8 +96,8 @@ test('a capital inside a sentence tells a name from a word', () => {
 
 test('the words to learn are those the text uses most, then the commonest', () => {
 	const none = () => false;
-	assert.deepEqual(wordsToLearn(TEXT, LOOKUP, new Map(), none, NOW), ['пити', 'кіт', 'вода']);
-	assert.deepEqual(wordsToLearn(TEXT, LOOKUP, new Map([known('водити')]), (w) => w === 'кіт', NOW), ['пити']);
+	assert.deepEqual(wordsToLearn(TEXT, LOOKUP, new Map(), none), ['пити', 'кіт', 'вода']);
+	assert.deepEqual(wordsToLearn(TEXT, LOOKUP, new Map([known('водити')]), (w) => w === 'кіт'), ['пити']);
 });
 
 const DB = 'nebokrai.db';

@@ -73,6 +73,7 @@ test('a text of the site is known by its name, or a poem by the words either sid
 	assert.equal(meaningsAround(undefined, 'садок', undefined, 'зачинено'), undefined);
 	assert.equal(meaningsAround(undefined, 'геть'), undefined);
 	assert.ok(meaningsAround('telesyk', 'мати')?.мати);
+	assert.ok(meaningsAround('frozen-thames', 'тане')?.танути);
 	assert.equal(meaningsAround('constructor', 'мати'), undefined);
 });
 

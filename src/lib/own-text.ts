@@ -5,14 +5,13 @@
 // order, which says little about what was written. Here is everything that
 // can be worked out without the page: the cleaning, the words to ask about,
 // and what of the text the learner knows.
-import { stateOf } from './practice/round.ts';
 import type { ReviewCard } from './review/fsrs.ts';
 import { cyrillicTwins } from './import/clean.ts';
 import { MAX_WORD_LENGTH } from './saved.ts';
 import { MATCH_MAX, type WordLemmas } from './search/match.ts';
 import { plain } from './search/normalize.ts';
 import { tokens } from './sentence.ts';
-import { knownShare, vocabOf } from './texts.ts';
+import { hasCard, knownShare, learningShare, vocabOf, type Vocab } from './texts.ts';
 
 /**
  * The most of a text that is read, in characters: about 1,700 words, a long
@@ -129,8 +128,8 @@ export function settleNames(text: string, lookup: Lookup): Lookup {
 	return out;
 }
 
-const isKnown = (lemmas: readonly string[], cards: ReadonlyMap<string, ReviewCard>, now: number) =>
-	lemmas.some((w) => stateOf(cards.get(w), now) === 'known');
+const vocabFor = (text: string, lookup: Lookup): Vocab =>
+	vocabOf([wordsIn(text).map((w) => (lookup[w] && lookup[w].name !== 'only' ? lookup[w].lemmas : []))]);
 
 /**
  * The share of the text the learner knows, 0 to 1, counted as a story's is
@@ -139,15 +138,19 @@ const isKnown = (lemmas: readonly string[], cards: ReadonlyMap<string, ReviewCar
  * with no word to count.
  */
 export function shareKnown(text: string, lookup: Lookup, cards: ReadonlyMap<string, ReviewCard>, now: number): number | null {
-	const vocab = vocabOf([wordsIn(text).map((w) => (lookup[w] && lookup[w].name !== 'only' ? lookup[w].lemmas : []))]);
+	const vocab = vocabFor(text, lookup);
 	return vocab.length ? knownShare(vocab, cards, now) : null;
 }
 
-/** For each word of a piece of text, in order: is it one to underline as not learnt yet? */
-export function unknownWords(text: string, lookup: Lookup, cards: ReadonlyMap<string, ReviewCard>, now: number): boolean[] {
+/** The share of it on flashcards and not known yet, counted the same way. */
+export const shareLearning = (text: string, lookup: Lookup, cards: ReadonlyMap<string, ReviewCard>, now: number): number =>
+	learningShare(vocabFor(text, lookup), cards, now);
+
+/** For each word of a piece of text, in order: is it one to underline, as on no flashcard yet? */
+export function unknownWords(text: string, lookup: Lookup, cards: ReadonlyMap<string, ReviewCard>): boolean[] {
 	return wordsIn(text).map((w) => {
 		const found = lookup[w];
-		return !!found?.lemmas.length && found.name !== 'only' && !isKnown(found.lemmas, cards, now);
+		return !!found?.lemmas.length && found.name !== 'only' && !hasCard(found.lemmas, cards);
 	});
 }
 
@@ -157,17 +160,17 @@ export function missingWords(lookup: Lookup): number {
 }
 
 /**
- * The entry words worth learning for this text: not known, not saved, no
+ * The entry words worth learning for this text: not on a card, not saved, no
  * names. The ones the text uses most come first, and of those used equally
  * often the commonest in Ukrainian, so that the first few help the most.
  */
 export function wordsToLearn(
-	text: string, lookup: Lookup, cards: ReadonlyMap<string, ReviewCard>, isSaved: (word: string) => boolean, now: number
+	text: string, lookup: Lookup, cards: ReadonlyMap<string, ReviewCard>, isSaved: (word: string) => boolean
 ): string[] {
 	const counts = new Map<string, { count: number; rank: number }>();
 	for (const w of wordsIn(text)) {
 		const found = lookup[w];
-		if (!found?.lemmas.length || found.name === 'only' || isKnown(found.lemmas, cards, now) || found.lemmas.some(isSaved)) continue;
+		if (!found?.lemmas.length || found.name === 'only' || hasCard(found.lemmas, cards) || found.lemmas.some(isSaved)) continue;
 		const word = found.lemmas[0];
 		const had = counts.get(word);
 		if (had) had.count += 1;

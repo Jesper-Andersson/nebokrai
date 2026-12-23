@@ -1,119 +1,66 @@
-<!-- Today on /learn while the letters are being learnt, in place of the whole
-     dashboard (the owner's pick, "1B", 2026-12-17): the next letters, then
-     five words or the cards due, then the next group of first phrases until
-     all have been practised, in that order, and grammar named but left for
-     later. What is done today passes the blue button on to the one after it.
-     The phrases joined on 2026-12-22: once the letters were begun nothing on
-     the page led on from the first group to the other four.
+<!-- Today on /learn: what there is to do today in one short list (today.ts),
+     each row with how long it takes and a button. What is done gets a tick and
+     passes the blue button on to the row after it, so there is one thing to
+     press and never two that say "first". The rows and their order are the
+     owner's pick "1B" (2026-12-17), made for the letters' stage alone; since
+     2026-12-22 every learner has the list, as one who came back after three
+     months found 150 cards a screen below a button that said something else.
      Nothing is locked: each row leads somewhere at any time. Which learner
-     sees it is showsToday in learn/start.ts. Stands inside PathCard, which
-     gives the heading and "All stages". -->
+     sees the list alone, without the page under it, is showsToday in start.ts. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
-	import { groupPath, type GroupId } from '#lib/phrases.ts';
+	import type { LearnDay } from '#lib/learn/today.svelte.ts';
+	import { taskText } from '#lib/learn/today-text.ts';
+	import type { Task } from '#lib/learn/today.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let {
-		met,
-		known,
-		total,
-		lettersToday,
-		due,
-		wordsToday,
-		begun,
-		phrases,
-		phrasesToday,
-		onlearnnew
-	}: {
-		/** Letters asked at least once, and known, out of the 33. */
-		met: number;
-		known: number;
-		total: number;
-		/** A round of the letters has been finished today. */
-		lettersToday: boolean;
-		/** Cards to review now. */
-		due: number;
-		/** New words met today. */
-		wordsToday: number;
-		/** Any word has ever been begun. */
-		begun: boolean;
-		/** The next group of first phrases, null once all have been practised. */
-		phrases: GroupId | null;
-		/** A round of the phrases has been finished today. */
-		phrasesToday: boolean;
-		/** Before /review?start: makes sure there is a deck new words come from. */
-		onlearnnew: () => void;
-	} = $props();
+	let { day }: { day: LearnDay } = $props();
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
-	/** New words in a sitting; /review?start=5 keeps to it. */
-	const FEW = 5;
-	// Twenty letters, five words met and asked a few times each, or a group of phrases heard and asked
-	const MINUTES = 3;
+	let known = $derived(day.known);
+	let share = $derived(((day.met < day.total ? day.met : known) / day.total) * 100);
+	/** The grammar is named, and left for later, while the letters are new. */
+	let later = $derived(day.tasks.some(({ kind }) => kind === 'letters') && !day.tasks.some(({ kind }) => kind === 'grammar'));
 
-	// Every letter met: from then on what counts is how many are known
-	let count = $derived(met < total ? met : known);
-	let wordsDone = $derived(wordsToday > 0 && due === 0);
+	/** A row done today still goes on: another round of the same. */
+	const more = (task: Task) => task.kind === 'letters' || (task.kind === 'phrases' && task.next !== null);
 </script>
 
-<ol class="ui-card list">
-	<li>
-		<div class="text">
-			<h3>1. {m.learn.today.letters}</h3>
-			<p>
-				{met < total ? m.learn.today.met(met, total) : m.learn.today.known(known, total)} ·
-				{#if lettersToday}<span class="done"><Icon name="check" size={14} /> {m.learn.today.done}</span>{:else}{m.review.aboutMinutes(MINUTES)}{/if}
-			</p>
-			<span class="bar" aria-hidden="true"><i style:width="{(count / total) * 100}%"></i></span>
-		</div>
-		<a class={['ui-btn', { 'ui-btn-primary': !lettersToday }]} href={linkTo('/alphabet?next')} aria-label="{lettersToday ? m.learn.today.more : m.learn.today.go}: {m.learn.today.letters}">
-			{lettersToday ? m.learn.today.more : m.learn.today.go}
-		</a>
-	</li>
-	<li>
-		<div class="text">
-			<h3>2. {due ? m.learn.action.cardsDue(due) : begun ? m.learn.today.newWords(FEW) : m.learn.today.firstWords(FEW)}</h3>
-			<p>
-				{m.learn.today.cards} ·
-				{#if wordsDone}<span class="done"><Icon name="check" size={14} /> {m.learn.today.done}</span>{:else}{m.review.aboutMinutes(due ? Math.max(1, Math.round(due / 6)) : MINUTES)}{/if}
-			</p>
-		</div>
-		{#if due}
-			<a class={['ui-btn', { 'ui-btn-primary': lettersToday }]} href={linkTo('/review')}>{m.learn.action.cardsGo}</a>
-		{:else}
-			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && !wordsDone }]} href={linkTo(wordsDone ? '/review?start' : `/review?start=${FEW}`)} onclick={onlearnnew}
-				aria-label="{wordsDone ? m.learn.today.more : m.learn.today.go}: {m.learn.today.cards}">
-				{wordsDone ? m.learn.today.more : m.learn.today.go}
-			</a>
-		{/if}
-	</li>
-	{#if phrases}
+<ol class="ui-card list" aria-busy={!day.tasks.length}>
+	{#each day.tasks as task, i (task.kind)}
+		{@const text = taskText(m, task, day.about)}
+		{@const go = task.done && more(task) ? m.learn.today.more : text.go}
 		<li>
 			<div class="text">
-				<h3>3. {m.home.start.phrases}</h3>
-				<p>
-					<!-- The group is the next one: its name beside "Done today" read as that one done -->
-					{#if phrasesToday}<span class="done"><Icon name="check" size={14} /> {m.learn.today.done}</span>{:else}{m.phrases.group[phrases]} · {m.review.aboutMinutes(MINUTES)}{/if}
-				</p>
+				<h3>{i + 1}. {text.name}</h3>
+				{#if text.about || text.minutes || task.done}
+					<p>
+						{#if text.about}{text.about}{#if task.done || text.minutes}{' · '}{/if}{/if}
+						{#if task.done}<span class="done"><Icon name="check" size={14} /> {m.learn.today.done}</span>
+						{:else if text.minutes}{m.review.aboutMinutes(text.minutes)}{/if}
+					</p>
+				{/if}
+				{#if task.kind === 'letters'}<span class="bar" aria-hidden="true"><i style:width="{share}%"></i></span>{/if}
 			</div>
-			<a class={['ui-btn', { 'ui-btn-primary': lettersToday && wordsDone && !phrasesToday }]} href={linkTo(groupPath(phrases))}
-				aria-label="{phrasesToday ? m.learn.today.more : m.learn.today.go}: {m.phrases.group[phrases]}">
-				{phrasesToday ? m.learn.today.more : m.learn.today.go}
-			</a>
+			<a class={['ui-btn', { 'ui-btn-primary': task === day.next }]} href={linkTo(text.href)} aria-label="{go}: {text.name}"
+				onclick={task.kind === 'words' && !task.done && !task.due ? () => day.startWords() : undefined}>{go}</a>
+		</li>
+	{/each}
+	{#if later}
+		<li class="later">
+			<div class="text">
+				<h3>{m.learn.grammar}</h3>
+				<p>{m.learn.today.grammarNote}</p>
+			</div>
+			<a class="see" href={linkTo('/practice')}>{m.learn.today.grammarGo}</a>
 		</li>
 	{/if}
-	<li class="later">
-		<div class="text">
-			<h3>{m.learn.grammar}</h3>
-			<p>{m.learn.today.grammarNote}</p>
-		</div>
-		<a class="see" href={linkTo('/practice')}>{m.learn.today.grammarGo}</a>
-	</li>
 </ol>
+{#if day.tasks.length && !day.next}<p class="all-done">{m.learn.today.allDone}</p>{/if}
 
 <style>
 	.list {
@@ -184,6 +131,11 @@
 		height: 100%;
 		border-radius: inherit;
 		background: var(--accent);
+	}
+
+	/* Under the card, on the page itself */
+	.all-done {
+		color: var(--on-page);
 	}
 
 	.later h3 {

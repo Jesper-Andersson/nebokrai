@@ -46,6 +46,7 @@
 
 	const PAGES = $derived({
 		'/phrases': m.pageTitle.phrases, '/phrases/thanks': m.phrases.group.thanks, '/phrases/family': m.phrases.group.family,
+		'/phrases/meeting': m.phrases.group.meeting, '/your-name': m.pageTitle['your-name'],
 		'/dialogues': m.pageTitle.dialogues, '/grammar/motion': m.answers.motion
 	});
 </script>

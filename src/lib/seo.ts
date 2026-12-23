@@ -10,7 +10,7 @@ import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
-import { CASES, casePath } from './grammar.ts';
+import { CASES, CASES_PATH, casePath } from './grammar.ts';
 import { TEXT_IDS, textPath } from './modern-texts.ts';
 import { MOVING_IDS, MOVING_PATH, repliesPath } from './moving.ts';
 import { POEM_IDS, poemPath } from './poems.ts';
@@ -186,8 +186,8 @@ export const PAGES = [
 	'/numbers', ...NUMBER_SET_IDS.map(numberPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
-	// The seven cases, a page each (practice/cases.ts)
-	...CASES.map(casePath),
+	// The seven cases, their tables and a page each (practice/cases.ts)
+	CASES_PATH, ...CASES.map(casePath),
 	// The browser extension's page, once a store has it
 	...(EXTENSION_LIVE ? ['/extension'] : [])
 ];

@@ -18,7 +18,7 @@
 	import Mixed from '#lib/Mixed.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
-	import { CASES, HINTS, casePath } from '#lib/grammar.ts';
+	import { CASES, CASES_PATH, HINTS, casePath } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { casePageOf, verbsAsking, wordsAsking, type CasePage } from '#lib/practice/cases.ts';
 	import { POINTS_PATH, introOf, introPath, introTitle, markedParts, parts, type Part } from '#lib/practice/intros.ts';
@@ -56,10 +56,14 @@
 	<nav class="ui-card side" aria-label={m.intro.sevenCases}>
 		<p class="title">{m.intro.sevenCases}</p>
 		<CaseList current={data.id} />
+		<p class="all"><a href={linkTo(CASES_PATH)}>{m.intro.caseTables}</a></p>
 	</nav>
 	<details class="ui-card panel">
 		<summary class="title">{m.intro.sevenCases}</summary>
-		<nav aria-label={m.intro.sevenCases}><CaseList current={data.id} /></nav>
+		<nav aria-label={m.intro.sevenCases}>
+			<CaseList current={data.id} />
+			<p class="all"><a href={linkTo(CASES_PATH)}>{m.intro.caseTables}</a></p>
+		</nav>
 	</details>
 {/snippet}
 
@@ -172,6 +176,19 @@
 	summary.title {
 		margin: 0;
 		cursor: pointer;
+	}
+
+	.all {
+		margin: 0.5rem 0 0;
+		padding: 0.35rem 0.5rem;
+		font-family: var(--font-text);
+		font-size: var(--text-sm);
+	}
+
+	.all a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.panel[open] summary {

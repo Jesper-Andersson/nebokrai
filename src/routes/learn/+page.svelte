@@ -45,6 +45,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import ActivityCard from '#lib/learn/ActivityCard.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
+	import Ways from '#lib/learn/Ways.svelte';
 	import GoalCard from '#lib/learn/GoalCard.svelte';
 	import GrammarPoints from '#lib/learn/GrammarPoints.svelte';
 	import PathCard from '#lib/learn/PathCard.svelte';
@@ -224,7 +225,7 @@
 				<!-- The test shows printed words, so it finds how well these learners read, not what they know (2026-12-22) -->
 				{@render choice('/from-home', m.learn.start.heard.name, m.learn.start.heard.text, 'speaker', () => follow(true))}
 			</ul>
-			<FeatureList {known} />
+			{#if page.url.searchParams.get('v')}<Ways v={page.url.searchParams.get('v') ?? ''} />{:else}<FeatureList {known} />{/if}
 			<div class="kept"><KeptNote newcomer {warn} /></div>
 		</div>
 	{:else if calm}
@@ -234,7 +235,7 @@
 			<PathCard {now} {ready} {offered} {texts} letters={day.letters} title={m.learn.today.title}>
 				<TodayCard {day} />
 			</PathCard>
-			<FeatureList {known} />
+			{#if page.url.searchParams.get('v')}<Ways v={page.url.searchParams.get('v') ?? ''} />{:else}<FeatureList {known} />{/if}
 			<p class="ways">
 				<button type="button" class="quiet" onclick={() => showEverything(true)}>{m.learn.today.everything}</button>
 				<button type="button" class="quiet" onclick={() => alphabet.skip()}>{m.learn.start.reads.name}</button>
@@ -275,7 +276,7 @@
 					{m.learn.plan.about}
 				</p>
 			{/if}
-			<div class="features-slot"><FeatureList {known} /></div>
+			<div class="features-slot">{#if page.url.searchParams.get('v')}<Ways v={page.url.searchParams.get('v') ?? ''} />{:else}<FeatureList {known} />{/if}</div>
 			<div class="vocab-slot"><VocabularyCard {now} {ready} today={day.cards} fresh={day.fresh} onlearnnew={() => day.startWords()} /></div>
 			<div class="grammar-slot"><GrammarPoints {offered} {now} {ready} /></div>
 		</div>

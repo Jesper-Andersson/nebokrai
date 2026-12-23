@@ -5,6 +5,7 @@
        friend        друг · по́друга · при́ятель · това́риш                  -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
+	import Icon from '#lib/Icon.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -26,8 +27,9 @@
 		<ul>
 			{#each GROUPS[group] as id (id)}
 				<li>
-					<a href={linkTo(answerPath(id))} lang="en">{termOf(id)}</a>
+					<a href={linkTo(answerPath(id))} lang="en">{termOf(id).charAt(0).toUpperCase() + termOf(id).slice(1)}</a>
 					<span lang="uk">{#each data.words[id] as word, i (word)}{#if i}{' · '}{/if}<Stressed text={word} />{/each}</span>
+					<i class="go"><Icon name="chevron-right" size={16} /></i>
 				</li>
 			{/each}
 		</ul>
@@ -58,9 +60,15 @@
 		font-weight: 700;
 	}
 
+	li { position: relative; grid-template-columns: 11rem minmax(0, 1fr) auto; padding: 0.55rem 0; }
+	li a { color: var(--ink); text-decoration: none; }
+	li a::after { content: ''; position: absolute; inset: 0; }
+	li:hover a, li:hover .go { color: var(--accent); }
+	.go { display: grid; align-self: center; color: var(--muted); }
+
 	@media (max-width: 600px) {
 		li {
-			grid-template-columns: 8.5rem minmax(0, 1fr);
+			grid-template-columns: 8.5rem minmax(0, 1fr) auto;
 		}
 	}
 </style>

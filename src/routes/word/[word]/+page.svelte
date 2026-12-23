@@ -788,6 +788,12 @@
 		font-weight: 700;
 	}
 
+	/* The gloss gives way, never the word: Firefox put the hyphen of the ending
+	   -іти on one line and the rest of it on the next */
+	.entries b {
+		white-space: nowrap;
+	}
+
 	.entries .gloss {
 		overflow: hidden;
 		color: var(--muted);

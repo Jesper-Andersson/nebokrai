@@ -39,6 +39,7 @@
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
 	import { plan } from '#lib/review/cards.ts';
+	import { isWebKit } from '#lib/webkit.ts';
 	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { PROGRESS, finds, progressOf, type Progress } from '#lib/saved-view.ts';
@@ -318,6 +319,8 @@
 		/** Offer the add-on's page, or the settings, as the way out */
 		addon?: boolean;
 		settings?: boolean;
+		/** Trying again can't help */
+		final?: boolean;
 		/** The label of a button for the next Readlang file */
 		next?: string;
 	};
@@ -340,6 +343,7 @@
 			return { tone: 'ok', title: m.export.ankiSent.title(ankiNote.deck), body: m.export.ankiSent.body(added, updated, unchanged) };
 		}
 		const { reason, message } = ankiNote.error;
+		if (reason === 'unreachable' && isWebKit(navigator.userAgent)) return { tone: 'error', ...m.export.ankiError.blocked, final: true };
 		// Nothing answered: most likely the add-on is not there yet, so offer it
 		if (reason === 'unreachable') return { tone: 'error', ...m.export.ankiError.unreachable, addon: true };
 		if (reason === 'failed') return { tone: 'error', title: m.export.ankiError.failed.title, body: message };
@@ -580,7 +584,7 @@
 								</button>
 							</div>
 						{/if}
-						{#if notice.tone === 'error'}
+						{#if notice.tone === 'error' && !notice.final}
 							<div class="note-actions">
 								{#if notice.addon}
 									<a class="ui-btn primary" href={ANKI_CONNECT_PAGE} target="_blank" rel="noopener noreferrer">

@@ -1,0 +1,9 @@
+{
+	"time": "14:28",
+	"kind": "fixes",
+	"body": {
+		"en": "In Safari, sending words straight to Anki now says that the browser blocks it and what to do instead.",
+		"uk": "Якщо надсилати слова просто в Anki із Safari, сайт тепер пояснює, що браузер це блокує, і підказує інший спосіб."
+	},
+	"href": "/saved"
+}

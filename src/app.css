@@ -1152,6 +1152,14 @@ select {
 	color: var(--ink);
 }
 
+/* An iPhone zooms in on a field with letters under 16px when it is pressed,
+   and does not zoom out again. Fields in a menu or beside small text took its 14px. */
+@media (pointer: coarse) {
+	.ui-field {
+		font-size: max(16px, 1em);
+	}
+}
+
 .ui-field:disabled {
 	border-color: var(--border);
 	background: var(--surface-2);
@@ -1317,7 +1325,6 @@ select {
 
 .ui-suggest textarea.ui-field {
 	display: block;
-	font: inherit;
 	resize: vertical;
 }
 

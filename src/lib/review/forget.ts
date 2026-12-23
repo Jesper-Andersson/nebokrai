@@ -12,6 +12,8 @@
 // "add it to your home screen" would look like the very loss it was meant to
 // prevent. Signing in is the one way offered.
 
+import { isWebKit } from '../webkit.ts';
+
 /** What is asked of `navigator`, so a test can stand in for it. */
 export interface Browser {
 	userAgent: string;
@@ -21,9 +23,7 @@ export interface Browser {
 
 /** Whether the browser is one that deletes a site's storage after a week without a visit. */
 export function mayForget({ userAgent, standalone }: Browser): boolean {
-	if (standalone) return false;
-	// Chrome on a Mac names AppleWebKit too, for old times' sake; on an iPhone it says CriOS and is WebKit
-	return /iPhone|iPad|iPod|Macintosh/.test(userAgent) && /AppleWebKit/.test(userAgent) && !/Chrome\//.test(userAgent);
+	return !standalone && isWebKit(userAgent);
 }
 
 export const thisBrowser = (): Browser => ({

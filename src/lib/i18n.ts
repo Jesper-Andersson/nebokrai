@@ -185,6 +185,11 @@ const en = {
 					'If the browser asks whether this site may reach apps on your device, allow it.'
 				]
 			},
+			/** Instead of `unreachable` in Safari and on an iPhone, where Anki can't be reached at all */
+			blocked: {
+				title: 'This browser can’t reach Anki',
+				body: 'Safari, and every browser on an iPhone or iPad, keeps websites from talking to Anki. Choose “Anki (text file)” instead, or use Chrome or Firefox on a computer.'
+			},
 			denied: {
 				title: 'Anki refused the connection',
 				body: 'Try again and choose Yes when Anki asks whether this site may connect.'
@@ -3165,6 +3170,10 @@ const uk: Messages = {
 					'Установіть додаток AnkiConnect: «Інструменти» › «Додатки» › «Отримати додатки», код 2055492159. Потім перезапустіть Anki.',
 					'Якщо браузер спитає, чи може цей сайт звертатися до застосунків на вашому пристрої, дозвольте.'
 				]
+			},
+			blocked: {
+				title: 'Цей браузер не дає доступу до Anki',
+				body: 'Safari, як і всі браузери на iPhone та iPad, не дозволяє сайтам звертатися до Anki. Виберіть «Anki (текстовий файл)» або скористайтеся Chrome чи Firefox на комп’ютері.'
 			},
 			denied: {
 				title: 'Anki відхилив з’єднання',

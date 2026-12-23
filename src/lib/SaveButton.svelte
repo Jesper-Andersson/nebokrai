@@ -82,6 +82,7 @@
 			const before = savedWords.has(word);
 			// Undo gives a removed word its meaning back too
 			const had = savedWords.meaningOf(word);
+			const savedAt = savedWords.savedAt(word);
 			// Removing a word takes it out of its lists; Undo puts it back in them.
 			const lists = savedWords.listsOf(word).map((list) => list.id);
 			// A new word goes where the visitor said new words go. With lists but
@@ -89,8 +90,11 @@
 			// click on the bookmark always saves, whatever happens to the panel.
 			const ask = !before && savedWords.lists.length > 0 && savedWords.defaultLists === null;
 			const answer = before ? savedWords.remove(word) : savedWords.save(word, savedWords.defaultLists ?? [], parseMeaning(meaning));
-			// A full list refuses the word: say nothing rather than "Saved".
-			if (savedWords.has(word) === before) return;
+			// A full list refuses the word: the button would else seem broken
+			if (savedWords.has(word) === before) {
+				toaster.addToast({ data: { title: m.topics.full, headword } });
+				return;
+			}
 			pickerOpen = ask;
 			// Saved without asking: the message is the only place that says where it went
 			// and each name there opens its list.
@@ -101,7 +105,7 @@
 					title: before ? m.toast.removed : into.length ? m.toast.savedTo : m.toast.saved,
 					lists: into,
 					headword,
-					undo: () => void (before ? savedWords.save(word, lists, had) : savedWords.remove(word))
+					undo: () => void (before ? savedWords.save(word, lists, had, savedAt) : savedWords.remove(word))
 				}
 			});
 			// The account refused and the change was undone: take back "Saved".

@@ -4,7 +4,7 @@
 // Text brings no progress: its words are saved, as new words.
 import { isCyrillic } from '../search/normalize.ts';
 import { fieldText, meaningOf, wordsOf } from './clean.ts';
-import type { ImportItem } from './deck.ts';
+import { oncePerSource, type ImportItem } from './deck.ts';
 
 /** Headings of a column holding what the words mean. */
 const MEANING_HEADINGS = /^(meanings?|english|translations?|definitions?|back)$/i;
@@ -69,6 +69,18 @@ function guessSeparator(body: string): string {
 	return '\n';
 }
 
+/**
+ * A line typed by hand as "кіт - cat", "вода — water" or "кіт: cat": the word and what it
+ * means, the Ukrainian first whichever way round they stand. Any other line is one cell.
+ */
+function wordAndMeaning(line: string): string[] {
+	const parts = /^(.+?)(?:\s+[-–—]\s+|:\s+)(.+)$/.exec(line);
+	if (!parts) return [line];
+	const [, one, other] = parts;
+	if (isCyrillic(one) === isCyrillic(other) || !/\p{L}/u.test(one) || !/\p{L}/u.test(other)) return [line];
+	return isCyrillic(one) ? [one, other] : [other, one];
+}
+
 /** Anki's header lines (#separator:tab, #guid column:1), and the text after them. */
 function headers(text: string): { options: Map<string, string>; body: string } {
 	const options = new Map<string, string>();
@@ -88,7 +100,7 @@ export function readText(input: string): TextFile {
 	const { options, body } = headers(input.replace(/^﻿/, ''));
 	const named = options.get('separator')?.toLowerCase();
 	const separator = named ? (SEPARATORS[named] ?? named) : guessSeparator(body);
-	let rows = separator === '\n' ? body.split(/\r?\n/).filter((l) => l.trim()).map((l) => [l]) : parseRows(body, separator);
+	let rows = separator === '\n' ? body.split(/\r?\n/).filter((l) => l.trim()).map(wordAndMeaning) : parseRows(body, separator);
 	const columns = Math.max(0, ...rows.map((r) => r.length));
 
 	// A note exported from this site names its word in the guid: nebokrai:вода
@@ -98,7 +110,7 @@ export function readText(input: string): TextFile {
 			const word = GUID.exec(r[guidColumn] ?? '')?.[1];
 			return word ? [{ source: word, words: [word], progress: null, suspended: false, meaning: '' }] : [];
 		});
-		return { items, column: guidColumn, columns };
+		return { items: oncePerSource(items), column: guidColumn, columns };
 	}
 
 	// A header row: this site's CSV starts "word,headword,…", and the word column is named
@@ -127,5 +139,5 @@ export function readText(input: string): TextFile {
 			meaning: meaningOf(meaningColumn >= 0 ? [r[meaningColumn] ?? ''] : r.filter((_, i) => i !== column))
 		};
 	});
-	return { items: items.filter((i) => i.source), column: Math.max(column, 0), columns };
+	return { items: oncePerSource(items), column: Math.max(column, 0), columns };
 }

@@ -52,6 +52,19 @@ export function wordsOfDeck(
 	return common.get(deck) ?? [];
 }
 
+/**
+ * The decks ticked, without the lists that have since been deleted. With no
+ * other list and not all the saved words ticked, "saved" stands in for them:
+ * whoever learnt Їжа and deleted that list was told to save some words, with
+ * all of them still saved (2026-12-23).
+ */
+export function standingDecks(decks: string[], lists: Pick<WordList, 'id'>[]): string[] {
+	const isGone = (deck: string) => listOfDeck(deck) !== null && !lists.some((list) => list.id === listOfDeck(deck));
+	const left = decks.filter((deck) => !isGone(deck));
+	if (left.length === decks.length || left.some((deck) => deck === SAVED_DECK || listOfDeck(deck))) return left;
+	return [SAVED_DECK, ...left];
+}
+
 type DeckSettings = Pick<ReviewSettings, 'decks' | 'paused'>;
 
 /** The deck a choice of decks belongs to for pausing: a list is paused with the saved words. */
@@ -106,7 +119,7 @@ export function newWords(
 	settings: DeckSettings, saved: string[], lists: Pick<WordList, 'id' | 'words'>[], common: ReadonlyMap<string, string[]>,
 	start = 1
 ): string[] {
-	return settings.decks.filter((deck) => !settings.paused.includes(pausedWith(deck)))
+	return standingDecks(settings.decks, lists).filter((deck) => !settings.paused.includes(pausedWith(deck)))
 		.flatMap((deck) => {
 			const words = wordsOfDeck(deck, saved, lists, common);
 			const range = COMMON_DECKS.find((d) => d.id === deck);

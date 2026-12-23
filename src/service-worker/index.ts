@@ -32,6 +32,7 @@
 // `npm run check` checks it after the rest.
 import { version } from '$app/env';
 import { barePath, langOf, localPath } from '../lib/address.ts';
+import { ANSWER_WAIT_MS } from '../lib/ask.ts';
 import { KEPT_PAGES, SOUNDS, SOUNDS_CACHE, isOfflinePage, partOf, standIn } from '../lib/offline.ts';
 import { KEPT_CACHE } from '../lib/review/offline.ts';
 
@@ -147,6 +148,40 @@ sw.addEventListener('message', (event) => {
 
 const keptPage = (address: string) => caches.match(address, { cacheName: PAGES, ignoreVary: true });
 
+/** The kept page that can stand in for the one asked for, if there is one. */
+function keptFor(url: URL): Promise<Response | undefined> {
+	const path = barePath(url.pathname);
+	const instead = standIn(path.replace(/(?<=.)\/$/, ''), url.search);
+	return keptPage(localPath(instead?.page ?? path, langOf(url.pathname)));
+}
+
+/** How long a kept page or its script waits for a newer one from the server. */
+const NEWER_WAIT_MS = 2000;
+
+/** The answer, or null when it failed or has not begun after `wait`. */
+async function inTime(answer: Promise<Response>, wait: number): Promise<Response | null> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const late = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), wait)));
+	const first = await Promise.race([answer.catch(() => null), late]);
+	clearTimeout(timer);
+	return first;
+}
+
+/**
+ * A page from the server. On a line that is there and brings nothing (a train, a
+ * phone at the edge of its network) the browser itself waits for minutes, with
+ * the kept page in the phone all the while. Only an address with a kept page
+ * stops waiting: any other is better late than not at all.
+ */
+async function visit(request: Request, url: URL): Promise<Response> {
+	const answer = fetch(request);
+	// Asked for at once, and only waited for below
+	answer.catch(() => {});
+	if (!(await keptFor(url))) return answer.catch(() => withoutConnection(url));
+	const wait = isOfflinePage(barePath(url.pathname)) ? NEWER_WAIT_MS : ANSWER_WAIT_MS;
+	return (await inTime(answer, wait)) ?? withoutConnection(url);
+}
+
 /** What a page that cannot be reached is answered with. */
 async function withoutConnection(url: URL): Promise<Response> {
 	const path = barePath(url.pathname);
@@ -180,9 +215,12 @@ sw.addEventListener('fetch', (event) => {
 	if (url.pathname.startsWith(BUILT)) {
 		event.respondWith(
 			(async () => {
-				const answer = await fetch(request).catch(() => null);
+				const asked = fetch(request);
+				const answer = await inTime(asked, NEWER_WAIT_MS);
 				if (answer?.ok) return answer;
-				return (await caches.match(request.url, { cacheName: PAGES, ignoreVary: true })) ?? answer ?? Response.error();
+				// Late or refused. The same address is always the same file, so a kept one will do
+				const kept = await caches.match(request.url, { cacheName: PAGES, ignoreVary: true });
+				return kept ?? answer ?? asked.catch(() => Response.error());
 			})()
 		);
 		return;
@@ -207,5 +245,5 @@ sw.addEventListener('fetch', (event) => {
 
 	// Any failure to reach the server at all: no connection, or none that
 	// answers. An error page from the server is an answer, and is shown.
-	event.respondWith(fetch(request).catch(() => withoutConnection(url)));
+	event.respondWith(visit(request, url));
 });

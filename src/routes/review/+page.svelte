@@ -61,6 +61,7 @@
 	import { KEEP_PAGE, OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import { keepCards, keptCards, wordsAhead } from '#lib/review/kept.ts';
 	import { headwordLatin } from '#lib/latin.ts';
+	import { askJson, posting } from '#lib/ask.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
@@ -70,7 +71,7 @@
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
 		COMMON_DECKS, DECK_IDS, MAX_GOAL_DAYS, MAX_PLAN_LENGTH, NEW_PER_DAY, SAVED_DECK, cleanPlan, listDeck, listOfDeck,
-		newWords, reviewEstimate, reviewWords, wordsOfDeck
+		newWords, reviewEstimate, reviewWords, standingDecks, wordsOfDeck
 	} from '#lib/review/decks.ts';
 	import {
 		AGAIN, GOOD, NEW, REVIEW, answer, dayNumber, newCard, type Grade, type ReviewCard
@@ -263,7 +264,7 @@
 		saved.lists.find((list) => list.id === listOfDeck(deck))?.name ?? m.review.deck[deck] ?? deck;
 	/** The saved words new ones come from: "saved" for all, a list's deck for that list, null when not ticked. */
 	let savedScope = $derived(
-		review.settings.decks.find((deck) => deck === SAVED_DECK || (listOfDeck(deck) !== null && decks.includes(deck)))
+		standingDecks(review.settings.decks, saved.lists).find((deck) => deck === SAVED_DECK || (listOfDeck(deck) !== null && decks.includes(deck)))
 			?? null);
 	const isTicked = (deck: string) => (deck === SAVED_DECK ? savedScope !== null : review.settings.decks.includes(deck));
 	const isPaused = (deck: string) => review.settings.paused.includes(deck);
@@ -505,13 +506,8 @@
 	});
 
 	async function askCards(words: string[]): Promise<WordCard[]> {
-		const res = await fetch('/api/words/cards', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ words, recall: true, meanings: saved.meaningsOf(words) })
-		});
-		if (!res.ok) throw new Error(String(res.status));
-		return (await res.json()).words;
+		// With a limit: on a line that brings nothing, the kept cards take over
+		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf(words) }))).words;
 	}
 
 	async function fetchContent(wanted: string[]) {

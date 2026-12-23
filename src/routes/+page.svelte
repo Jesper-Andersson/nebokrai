@@ -18,7 +18,8 @@
 	import AlikeNote from '#lib/AlikeNote.svelte';
 	import HomeNote from '#lib/HomeNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
-	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
+	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';
+	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import type { AlikeNote as Alike } from '#lib/alike/notes.ts';
 	import type { HomeNote as Home } from '#lib/home/notes.ts';
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
@@ -26,7 +27,7 @@
 	import { alikeSaid, homeSaid, messagesFor } from '#lib/i18n.ts';
 	import { answerFor, answerPath, termOf } from '#lib/in-ukrainian/list.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
-	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
+	import { MAX_QUERY_LENGTH, cutQuery } from '#lib/limits.ts';
 	import type { LookupResult } from '#lib/search/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { TITLE_WORD } from '#lib/title-paths.ts';
@@ -55,11 +56,19 @@
 	let attempt = $state(0);
 	let lastAttempt = 0;
 
+	/**
+	 * A link has been pressed and its page is on the way. Writing the address then
+	 * took the place of that visit: a letter typed and a link pressed at once
+	 * stayed on the search.
+	 */
+	let leaving = false;
+
 	// The address follows the search box, so what is on the page can be sent
 	// to someone, and Back from a word's page returns to the same results.
 	// The address is replaced, not added to: Back must leave the search, not
 	// step through it letter by letter. Shallow: nothing is loaded for it.
 	function showInAddress(q: string) {
+		if (leaving) return;
 		// Untracked: the effect that calls this is about the search, not the address it writes
 		const address = untrack(() => linkTo(q ? `/?q=${encodeURIComponent(q)}` : '/'));
 		if (location.pathname + location.search === address) return;
@@ -76,7 +85,7 @@
 		if (navigation.type === 'enter') return;
 		// Not for showInAddress itself, whose address may already be a letter behind the box
 		if (navigation.type === 'goto' && navigation.shallow) return;
-		const asked = (new URL(location.href).searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH);
+		const asked = cutQuery(new URL(location.href).searchParams.get('q') ?? '');
 		if (asked.trim() !== query.trim()) query = asked;
 	});
 
@@ -142,7 +151,12 @@
 		if (navigation.type === 'goto' && navigation.shallow) return;
 		searches.leaving();
 		// A word's page offers the way back to these results
-		rememberSearch(location.search);
+		// (from the box: on Back and Forward the address is the next page's already)
+		rememberSearch(query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '');
+		if (navigation.willUnload) return;
+		leaving = true;
+		const settled = () => (leaving = false);
+		navigation.complete.then(settled, settled);
 	});
 
 	const key = (entry: { id: number | null; word: string; pos: string }) =>

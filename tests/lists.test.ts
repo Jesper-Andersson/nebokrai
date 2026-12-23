@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-	LIST_ID, cleanListName, nameTaken, newListId, parseLists, planListMerge, pruneLists, renamed, withList,
+	LIST_ID, cleanListName, fitListName, nameTaken, newListId, parseLists, planListMerge, pruneLists, renamed, withList,
 	withWords, withoutList, withoutWords
 } from '../src/lib/lists.ts';
 import { MAX_LISTS, MAX_LIST_NAME, type WordList } from '../src/lib/saved.ts';
@@ -107,4 +107,13 @@ test('changes to the browser\'s copy leave the old lists alone', () => {
 	// An untouched list is the same object, so nothing that shows it is redrawn.
 	assert.equal(withoutWords(lists, 'wordlist-a', ['сир'])[1], lists[1]);
 	assert.equal(pruneLists(lists, new Set(['хліб', 'сир']))[0], lists[0]);
+});
+
+test('a name from a file is made to fit', () => {
+	assert.equal(fitListName('  Урок \t 3\n'), 'Урок 3');
+	assert.equal(fitListName('я'.repeat(MAX_LIST_NAME + 20)), 'я'.repeat(MAX_LIST_NAME));
+	assert.equal(fitListName('я'.repeat(MAX_LIST_NAME - 1) + '😀'), 'я'.repeat(MAX_LIST_NAME - 1), 'no half of an emoji');
+	assert.equal(fitListName(' \n '), '');
+	const long = fitListName('й'.repeat(MAX_LIST_NAME + 20));
+	assert.equal(cleanListName(long), long);
 });

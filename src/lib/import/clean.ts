@@ -5,7 +5,7 @@
 //   п&#x27;яний                                        →  п'яний
 // Pictures and sound are dropped here: an import never carries them.
 import { MAX_WORD_LENGTH } from '../saved.ts';
-import { isCyrillic } from '../search/normalize.ts';
+import { cyrillicTwins, isCyrillic } from '../search/normalize.ts';
 import { areInitialVariants } from '../search/variants.ts';
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -35,19 +35,6 @@ export function fieldText(html: string): string {
 		.replace(/[ \t ]+/g, ' ')
 		.replace(/ *\n */g, '\n')
 		.trim();
-}
-
-// Latin letters drawn like Cyrillic ones, which turn up inside Ukrainian words
-// typed on a mixed keyboard: тваринa with a Latin "a".
-const TWINS: Record<string, string> = {
-	a: 'а', c: 'с', e: 'е', i: 'і', o: 'о', p: 'р', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в',
-	A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', I: 'І', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х'
-};
-
-/** A Ukrainian word with any Latin look-alike letters in it made Cyrillic. Words with no Cyrillic are left alone. */
-export function cyrillicTwins(word: string): string {
-	if (!isCyrillic(word) || !/[a-z]/i.test(word)) return word;
-	return word.replace(/[a-z]/gi, (ch) => TWINS[ch] ?? ch);
 }
 
 /** At most this many words in one piece: a phrase (будь ласка) is a word to learn, a sentence is not. */

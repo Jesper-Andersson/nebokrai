@@ -1039,7 +1039,7 @@ them into named [lists](#lists).
 | Endpoint | Signed in? | |
 |---|---|---|
 | `GET /api/saved` | yes | The account's saved words, exported marks and lists: `{ "words": [...], "exported": {...}, "lists": [...] }`. |
-| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"], "meaning": "noun\|ніж\|knife" }` also puts it in those lists and says which of its [meanings](#saved-meanings) it stands for. |
+| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"], "meaning": "noun\|ніж\|knife", "saved_at": 1794400000000 }` also puts it in those lists, says which of its [meanings](#saved-meanings) it stands for, and gives the day it was first saved (Undo sends it). |
 | `DELETE /api/saved/<word>` | yes | Remove one word, and take it out of every list. `{ "ok": true }`, also when it was not saved. |
 | `POST /api/saved/remove` | yes | Remove the words in `{ "words": ["книга"] }`, at most 5,000, and take them out of every list. `{ "ok": true }`; words that were not saved are skipped. |
 | `POST /api/saved/merge` | yes | Add a browser's saved words and lists to the account. |

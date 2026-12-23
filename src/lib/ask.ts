@@ -13,6 +13,12 @@ export const ANSWER_WAIT_MS = 10_000;
 /** How long before a wait is worth a word (ms). Sooner, the message would only flicker by. */
 export const SLOW_MS = 1000;
 
+/**
+ * How long a form that sends something waits (ms). Longer than for an answer to
+ * read: it may have arrived all the same, and sending it twice is worse than waiting.
+ */
+export const SEND_WAIT_MS = 15_000;
+
 /** The server answered, and the answer was no: 503, 429… */
 export class Refused extends Error {
 	readonly status: number;

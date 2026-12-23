@@ -1,0 +1,9 @@
+{
+	"time": "01:15",
+	"kind": "fixes",
+	"body": {
+		"en": "Importing a file or an Anki deck where a word comes twice now works, and lines like “кіт - cat” are understood.",
+		"uk": "Тепер можна імпортувати файл або колоду Anki, де слово трапляється двічі, а рядки на зразок «кіт - cat» розпізнаються."
+	},
+	"href": "/import"
+}

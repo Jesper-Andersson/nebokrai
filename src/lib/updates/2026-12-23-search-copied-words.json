@@ -1,0 +1,8 @@
+{
+	"time": "01:10",
+	"kind": "fixes",
+	"body": {
+		"en": "A word copied with quotes, brackets or extra spaces, or with a Latin letter among the Cyrillic ones, is now found.",
+		"uk": "Пошук тепер знаходить слово, скопійоване з лапками, дужками, зайвими пробілами або латинською літерою серед кирилиці."
+	}
+}

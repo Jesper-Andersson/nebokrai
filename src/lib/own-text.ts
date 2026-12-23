@@ -6,10 +6,9 @@
 // can be worked out without the page: the cleaning, the words to ask about,
 // and what of the text the learner knows.
 import type { ReviewCard } from './review/fsrs.ts';
-import { cyrillicTwins } from './import/clean.ts';
 import { MAX_WORD_LENGTH } from './saved.ts';
 import { MATCH_MAX, type WordLemmas } from './search/match.ts';
-import { plain } from './search/normalize.ts';
+import { cyrillicTwins, plain } from './search/normalize.ts';
 import { tokens } from './sentence.ts';
 import { hasCard, knownShare, learningShare, vocabOf, type Vocab } from './texts.ts';
 
@@ -29,6 +28,11 @@ const INVISIBLE = /[\u00AD\u200B-\u200D\u2060\uFEFF]/g;
 // "Мама i тато" with a Latin i, the commonest slip of a mixed keyboard. The
 // twins above need a Cyrillic letter in the word itself; this one has only its neighbours.
 const LONE_I = /([Ѐ-ӿ][,;:»”"]?\s+)i(?=\s+[«„“"]?[Ѐ-ӿ])/g;
+// Three more marks written for the apostrophe, which the word pattern of the
+// sentences (sentence.ts) does not know: п`ять became the words п and ять.
+const APOSTROPHE = /(?<=[Ѐ-ӿ]\u0301?)[`‘´](?=[Ѐ-ӿ])/g;
+// A hyphen that keeps a word on one line, as word processors write по‑перше
+const HYPHEN = /\u2011/g;
 const MIXED_WORD = /[A-Za-zЀ-ӿ\u0301]+/g;
 
 /** The text as it is read: one spelling of each letter, nothing invisible in it, at most one empty line in a row. */
@@ -38,6 +42,8 @@ export function cleanText(raw: string): string {
 		.replace(INVISIBLE, '')
 		.replace(/\r\n?|\u2028|\u2029/g, '\n')
 		.replace(MIXED_WORD, cyrillicTwins)
+		.replace(APOSTROPHE, '’')
+		.replace(HYPHEN, '-')
 		.replace(LONE_I, '$1і')
 		.replace(/[^\S\n]+/g, ' ')
 		.replace(/ ?\n ?/g, '\n')

@@ -7,9 +7,8 @@
 // than picking it up along the way (Pan, Rickard and Bjork 2021, a review,
 // mostly of English and of first-language learners). No study of Ukrainian
 // spelling among those who grew up abroad was found.
-import { cyrillicTwins } from '../import/clean.ts';
+import { cyrillicTwins, isCyrillic, plain } from '../search/normalize.ts';
 import type { Random } from '../practice/round.ts';
-import { isCyrillic, plain } from '../search/normalize.ts';
 import { SPELLING_WORDS, type SpellingGroup, type SpellingWord } from './words.ts';
 
 export const ROUND = 10;

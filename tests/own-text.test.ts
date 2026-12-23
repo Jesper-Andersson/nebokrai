@@ -117,3 +117,9 @@ test('a word of a text is every entry it may be', { skip: !existsSync(DB) }, asy
 	assert.deepEqual(found['гурзуля'], { lemmas: [], rank: null });
 	assert.deepEqual(await lemmasOf(db, []), {});
 });
+
+test('every mark typed for an apostrophe keeps its word in one piece', () => {
+	for (const mark of ['`', '‘', '´']) assert.equal(cleanText(`п${mark}ять`), 'п’ять', mark);
+	assert.equal(cleanText('сказав ‘так’'), 'сказав ‘так’', 'a quotation mark stays one');
+	assert.equal(cleanText('по\u2011перше'), 'по-перше');
+});

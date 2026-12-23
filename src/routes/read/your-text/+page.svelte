@@ -29,6 +29,7 @@
 	import SaveButton from '#lib/SaveButton.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import { percent } from '#lib/coverage.ts';
+	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
 		TEXT_MAX, cleanText, fitText, missingWords, paragraphsOf, requestsFor, settleNames, settleShort, shareKnown, shareLearning,
@@ -89,7 +90,8 @@
 		const res = await fetch(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify(body)
+			body: JSON.stringify(body),
+			signal: AbortSignal.timeout(SEND_WAIT_MS)
 		});
 		if (!res.ok) throw new Error(String(res.status));
 		return res.json();

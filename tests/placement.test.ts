@@ -57,7 +57,7 @@ test('part 1 draws 12 words from each band and 20 made-up words, shuffled', () =
 	assert.deepEqual([bandOf(1), bandOf(500), bandOf(501), bandOf(5000), bandOf(5001)], [0, 0, 1, 4, -1]);
 });
 
-test('scoring: a beginner starts at 1, an advanced learner at 2,001, saying yes to everything places nowhere', () => {
+test('scoring: a beginner starts at 1, an advanced learner at 5,001, saying yes to everything places nowhere', () => {
 	const words = drawWords(COMMON, PSEUDO, seeded(3));
 
 	const beginner = scoreWords(answer(words, 0), placeOf, isPseudo);
@@ -65,7 +65,7 @@ test('scoring: a beginner starts at 1, an advanced learner at 2,001, saying yes 
 
 	const advanced = scoreWords(answer(words, 5000), placeOf, isPseudo);
 	assert.deepEqual([advanced.start, advanced.size, advanced.reliable], [MAX_START, 5000, true]);
-	assert.equal(MAX_START, 2001);
+	assert.equal(MAX_START, 5001);
 
 	// Knows the first thousand: starts at 1,001, about 1,000 words
 	const middle = scoreWords(answer(words, 1000), placeOf, isPseudo);

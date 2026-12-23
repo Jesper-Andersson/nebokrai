@@ -5,10 +5,12 @@
        У молодості треба багато **читати**.
 
      молодості opens "мо́лодість, noun · genitive singular · youth". Each word
-     is given its neighbours when only a space stands between them, so a
-     pair that is an entry of its own (будь ласка) is found as one. -->
+     is given its neighbours, two on each side, when only a space stands
+     between them, so a phrase that is an entry of its own (будь ласка, мати на
+     увазі) is found as one. -->
 <script lang="ts">
 	import { plain } from '#lib/search/normalize.ts';
+	import { PHRASE_SIDE } from '#lib/search/phrase-at.ts';
 	import { held, tokens } from '#lib/sentence.ts';
 	import GlossWord from './GlossWord.svelte';
 
@@ -46,15 +48,23 @@
 		return parts.map((token) => (token.word ? n++ : -1));
 	});
 
-	/** The word `step` tokens away from token `i` (−2 or 2), when a space alone stands between. */
-	function neighbour(i: number, step: -2 | 2): string | undefined {
-		const between = parts[i + step / 2];
-		const word = parts[i + step];
-		return between && word?.word && /^\s+$/.test(between.text) ? word.text : undefined;
+	/** The one or two words before token `i` (step −2) or after it (step 2), as far as spaces alone stand between. */
+	function neighbours(i: number, step: -2 | 2): string | undefined {
+		const found: string[] = [];
+		for (let at = i; found.length < PHRASE_SIDE; at += step) {
+			const between = parts[at + step / 2];
+			const word = parts[at + step];
+			if (!between || !word?.word || !/^\s+$/.test(between.text)) break;
+			found.push(word.text);
+		}
+		return (step < 0 ? found.reverse() : found).join(' ') || undefined;
 	}
+
+	/** Whether a full stop comes right after token `i`, as in 5 тис. */
+	const stopAfter = (i: number) => parts[i + 1]?.text.startsWith('.') ?? false;
 </script>
 
-{#snippet word(text: string, i: number)}{#if own.has(plain(text))}<b>{text}</b>{:else}<GlossWord {text} before={neighbour(i, -2)} after={neighbour(i, 2)} marked={unknown?.[wordAt[i]] ?? false} {quiet} {within} note={note?.(text)} />{/if}{/snippet}
+{#snippet word(text: string, i: number)}{#if own.has(plain(text))}<b>{text}</b>{:else}<GlossWord {text} before={neighbours(i, -2)} after={neighbours(i, 2)} stop={stopAfter(i)} marked={unknown?.[wordAt[i]] ?? false} {quiet} {within} note={note?.(text)} />{/if}{/snippet}
 
 <span lang="uk"
 	>{#each held(parts) as token (token.at)}{#if !token.word}{token.text}{:else if token.open || token.close}<span class="held"

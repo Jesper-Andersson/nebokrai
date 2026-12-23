@@ -1513,6 +1513,10 @@ select {
 	font-size: 1rem;
 }
 
+.ui-gloss-more {
+	color: var(--ink-2);
+}
+
 .ui-gloss-also {
 	padding-top: 0.4rem;
 	border-top: 1px solid var(--border);

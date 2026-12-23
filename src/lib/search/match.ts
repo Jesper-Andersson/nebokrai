@@ -10,6 +10,7 @@
 import type { Db } from './db.ts';
 import { plain } from './normalize.ts';
 import { suggest } from './suggest.ts';
+import { vesumLemmas, type LemmaRow } from './vesum-lemmas.ts';
 import { initialVariant } from './variants.ts';
 
 export interface WordMatch {
@@ -89,13 +90,17 @@ const NOT_VOCABULARY = ['character', 'symbol', 'punct', 'suffix', 'prefix', 'int
  * matchWords() is not enough here, because it picks one entry, and a learner
  * who knows водити should not see води marked as new.
  *
- * One query, whatever the number of words. No guesses for a word that is not
- * found: they cost several queries each, and a text has many such words.
+ * One query, whatever the number of words, and two more for those it does not
+ * find: an entry without a table of forms (топтати) has them in VESUM only.
+ * Until 2026-12-22 these were counted as not in the dictionary, though
+ * pressing топтали opened "to trample": 58 of 119 such words in six texts. No
+ * guesses for a word that is not found: they cost several queries each, and a
+ * text has many such words.
  */
-export async function lemmasOf(db: Db, written: string[]): Promise<Record<string, WordLemmas>> {
+export async function lemmasOf(db: Db, written: string[], vesum?: Db): Promise<Record<string, WordLemmas>> {
 	const keys = [...new Set(written.flatMap((w) => [plain(w), initialVariant(w) ?? []].flat()))];
 	const rows = keys.length
-		? await db.all<{ key: string; word: string; pos: string; rank: number | null; pointer: number }>(
+		? await db.all<LemmaRow>(
 			`SELECT k.key, e.word, e.pos, e.freq_rank AS rank,
 			        EXISTS (SELECT 1 FROM senses s WHERE s.entry_id = e.id) AND
 			        NOT EXISTS (SELECT 1 FROM senses s WHERE s.entry_id = e.id
@@ -106,6 +111,12 @@ export async function lemmasOf(db: Db, written: string[]): Promise<Record<string
 			 ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id`,
 			[JSON.stringify(keys), JSON.stringify(NOT_VOCABULARY)])
 		: [];
+	if (vesum) {
+		const have = new Set(rows.map((row) => row.key));
+		const missing = [...new Set(written)]
+			.filter((w) => !have.has(plain(w)) && !have.has(initialVariant(w) ?? '')).map(plain);
+		if (missing.length) rows.push(...await vesumLemmas(db, vesum, missing));
+	}
 	const byKey = new Map<string, typeof rows>();
 	for (const row of rows) {
 		const list = byKey.get(row.key);

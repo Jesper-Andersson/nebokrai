@@ -18,7 +18,7 @@ const MOTHER = 'noun|ма́ти|mother';
 const IT_IS_COLD = 'adj|хо́лодно|it is cold';
 // Four words of the tales that opened on another word spelled the same: a
 // mushroom, a sunbeam on the wall, a pond, sowing
-const LITTLE_FOX = 'noun|лиси́чка|diminutive of лиси́ця: little fox, foxie';
+const LITTLE_FOX = 'noun|лиси́чка|diminutive of лиси́ця (“fox”): little fox, foxie';
 const LITTLE_HARE = 'noun|за́йчик|endearing diminutive of за́єць';
 const TO_BECOME = 'verb|ста́ти|to become';
 const SAT_DOWN = 'verb|сі́сти|to sit down';
@@ -43,7 +43,6 @@ export const POEM_MEANINGS: Chosen = {
 	злитися: 'verb|зли́тися|to flow together, to interflow, to merge, to mingle',
 	коло: 'prep|ко́ло|around (near)',
 	мати: MOTHER,
-	садок: 'noun|садо́к|diminutive of сад: small garden',
 	сіяти: 'verb|сі́яти|to sow',
 	провідний: 'adj|провідни́й|guiding, leading (providing guidance or direction)',
 	геть: 'intj|геть|get out!, get lost!, go away!',

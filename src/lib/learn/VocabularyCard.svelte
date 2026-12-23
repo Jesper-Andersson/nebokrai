@@ -17,7 +17,7 @@
 	import { NEW_HOLD, type Plan } from '#lib/review/cards.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { isPointKey } from '#lib/practice/points.ts';
-	import { COMMON_DECKS, SAVED_DECK, listDeck, wordsOfDeck } from '#lib/review/decks.ts';
+	import { ALL_COMMON_DECKS, SAVED_DECK, commonDecksFor, listDeck, wordsOfDeck } from '#lib/review/decks.ts';
 	import { placementInForce } from '#lib/review/progress.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -58,10 +58,11 @@
 	// Every word of every deck, once, switched on or not. A deck of common
 	// words not yet fetched is counted by its size until it comes.
 	let counts = $derived.by(() => {
-		const decks = [SAVED_DECK, ...saved.lists.map((list) => listDeck(list.id)), ...COMMON_DECKS.map((deck) => deck.id as string)];
+		const common = commonDecksFor(review.settings, review.start);
+		const decks = [SAVED_DECK, ...saved.lists.map((list) => listDeck(list.id)), ...common.map((deck) => deck.id as string)];
 		const pool = new Set(decks.flatMap(wordsOf));
 		let total = pool.size;
-		for (const deck of COMMON_DECKS) if (!review.common.has(deck.id)) total += deck.to - deck.from + 1;
+		for (const deck of common) if (!review.common.has(deck.id)) total += deck.to - deck.from + 1;
 		let known = 0;
 		let learning = 0;
 		for (const word of pool) {
@@ -70,7 +71,7 @@
 			else if (state !== 'new') learning += 1;
 		}
 		// The common words before the placement's start: had, though they have no cards (path.ts)
-		const skipped = COMMON_DECKS.flatMap((deck) => wordsOf(deck.id)).slice(0, review.start - 1);
+		const skipped = ALL_COMMON_DECKS.flatMap((deck) => wordsOf(deck.id)).slice(0, review.start - 1);
 		const placed = skipped.filter((word) => !review.cards.has(word)).length;
 		return { known, learning, placed, total };
 	});

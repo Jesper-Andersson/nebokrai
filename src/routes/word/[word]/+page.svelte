@@ -38,6 +38,7 @@
 	import Translation from '#lib/Translation.svelte';
 	import EditedNote from '#lib/EditedNote.svelte';
 	import Mixed from '#lib/Mixed.svelte';
+	import PhraseList from '#lib/PhraseList.svelte';
 	import { commonsPage } from '#lib/commons.ts';
 	import { formTables } from '#lib/forms.ts';
 	import {
@@ -53,7 +54,7 @@
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
-	import type { Relation, Sense, WordEntry } from '#lib/search/word.ts';
+	import { phrasesOf, type Relation, type Sense, type WordEntry } from '#lib/search/word.ts';
 	import { FROM_TRANSLATIONS, FROM_UK_WIKTIONARY, isThin } from '#lib/search/word.ts';
 	import type { VesumWord } from '#lib/search/vesum-word.ts';
 	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/seo.ts';
@@ -278,8 +279,10 @@
 		{@const fromHead = relatedRows(entry, tables.length > 0)}
 		<!-- Derived words and words of the same root are shown for the entry as a
 		     whole, whichever meaning Wiktionary lists them under -->
-		{@const derived = entry.relations.filter((x) => x.kind === 'derived')}
-		{@const sameRoot = entry.relations.filter((x) => x.kind === 'related')}
+		<!-- A phrase is neither: мати на увазі stands under Phrases, with its meaning -->
+		{@const derived = entry.relations.filter((x) => x.kind === 'derived' && !x.word.includes(' '))}
+		{@const sameRoot = entry.relations.filter((x) => x.kind === 'related' && !x.word.includes(' '))}
+		{@const phrases = phrasesOf(entry.relations)}
 		{@const first = entry.senses.slice(0, FIRST_MEANINGS)}
 		{@const rest = entry.senses.slice(FIRST_MEANINGS)}
 		{@const spelt = settings.roman === 'on' ? headwordLatin(entry.headword) : null}
@@ -407,6 +410,12 @@
 									</SuggestEdit>
 								</p>
 								{#if note}<p class="note" lang="en"><Mixed text={note} lang="en" /></p>{/if}
+								{#if sense.base}
+									<p class="base">
+										<a href={linkTo(wordPath(sense.base.word))} lang="uk"><Stressed text={sense.base.headword} /></a>:
+										<span lang="en"><Mixed text={sense.base.meaning} lang="en" /></span>
+									</p>
+								{/if}
 								{#if sense.examples.length}
 									<ul class="quotes">
 										{#each sense.examples as ex, i (i)}
@@ -478,6 +487,13 @@
 									</li>
 								{/each}
 							</ul>
+						</section>
+					{/if}
+
+					{#if phrases.told.length || phrases.named.length}
+						<section>
+							<h2 class="ui-label">{m.word.phrases}</h2>
+							<PhraseList told={phrases.told} named={phrases.named} />
 						</section>
 					{/if}
 
@@ -936,6 +952,11 @@
 	}
 
 	/* A usage note split off a meaning (splitGloss) */
+	/* The word a participle is made from, with what that means */
+	.base {
+		margin: 0.2rem 0 0;
+	}
+
 	.note {
 		margin-top: 0.3rem;
 		color: var(--ink-2);

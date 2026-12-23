@@ -87,7 +87,7 @@ CREATE TABLE relations (
     id        INTEGER PRIMARY KEY,
     entry_id  INTEGER NOT NULL REFERENCES entries(id),
     sense_n   INTEGER,              -- the meaning it belongs to (senses.n); NULL = the whole entry
-    kind      TEXT NOT NULL,        -- synonym | antonym | derived | related
+    kind      TEXT NOT NULL,        -- synonym | antonym | derived | related | phrase
     word      TEXT NOT NULL,        -- the other word, with stress where it is known: мали́й
     plain     TEXT NOT NULL,        -- its lookup form: малий
     tags      TEXT NOT NULL         -- JSON list: ["colloquial"]
@@ -536,6 +536,60 @@ def add_own_meanings(db, path):
                            [(k, eid, kind) for k, kind in keys if k])
             added += 1
     return added, senses
+
+
+# Parts of speech a phrase is not looked for under: на of мати на увазі
+PHRASE_FILLERS = ("prep", "conj", "particle", "pron", "det", "intj", "name", "character", "symbol", "punct",
+                  "suffix", "prefix", "interfix", "combining_form", "phrase", "prep_phrase")
+# Entries of several words that are no phrase to learn a word by: Річ Посполита, двадцять один
+NOT_PHRASES = ("name", "num")
+# Words in so many phrases that a list of them says nothing: будь ласка is no phrase to learn бути by
+IN_EVERY_PHRASE = ("бути",)
+# Two to four words with nothing but spaces between them: not the notice «увага - слизька підлога»,
+# and not a whole proverb, which would be learnt for itself
+PHRASE = re.compile(r"[Ѐ-ӿ'’-]*[Ѐ-ӿ](?: [Ѐ-ӿ][Ѐ-ӿ'’-]*){1,3}")
+
+
+def add_phrase_links(db):
+    """Name each phrase that has an entry on the pages of the words in it.
+
+    мати на увазі and звертати увагу had entries, and the page of увага named
+    neither: of 1,077 such entries 895 were on no page of a word they contain
+    (2026-12-22). Rows of `relations` of kind 'phrase'. A word of the phrase is
+    one entry, the commonest with the form; in a verb phrase the first word is
+    the verb and the others are not, so мати рацію is on мати "to have" and
+    not on "mother". A phrase the entry already names is left out, and so is a
+    vulgar one, which nobody asked for. Run after the frequency ranks, which
+    choose the entry. Returns how many were added.
+    """
+    fillers = ",".join("?" * len(PHRASE_FILLERS))
+    rows = []
+    for headword, word, pos, tags in db.execute(
+            f"SELECT headword, word, pos, (SELECT group_concat(tags) FROM senses WHERE entry_id = entries.id)"
+            f" FROM entries WHERE instr(word, ' ') > 0 AND offensive IS NULL AND pos NOT IN ({','.join('?' * len(NOT_PHRASES))}) ORDER BY id", NOT_PHRASES).fetchall():
+        key = plain(word)
+        if not PHRASE.fullmatch(key) or plain(headword) != key or re.search('"(vulgar|offensive|derogatory|slur)"', tags or ""):
+            continue
+        for at, part in enumerate(re.findall(r"[Ѐ-ӿ'’-]{2,}", key)):
+            found = db.execute(
+                "SELECT DISTINCT e.id, e.pos, e.freq_rank, e.word FROM search_keys k JOIN entries e ON e.id = k.entry_id"
+                " WHERE k.key = ? AND k.kind IN ('word', 'form') AND e.freq_rank IS NOT NULL"
+                " AND instr(e.word, ' ') = 0 ORDER BY e.freq_rank, e.id", (part,)).fetchall()
+            # до of до речі is the preposition, though a noun has the spelling too
+            if not found or found[0][1] in PHRASE_FILLERS:
+                continue
+            found = [row for row in found if row[1] not in PHRASE_FILLERS and row[3] not in IN_EVERY_PHRASE]
+            if not found:
+                continue
+            if pos == "verb":
+                verb = [row for row in found if (row[1] == "verb") == (at == 0)]
+                found = verb or found
+            rows.append((found[0][0], headword, key))
+    have = set(db.execute("SELECT entry_id, plain FROM relations"))
+    fresh = [row for row in dict.fromkeys(rows) if (row[0], row[2]) not in have]
+    db.executemany("INSERT INTO relations(entry_id, sense_n, kind, word, plain, tags)"
+                   " VALUES (?, NULL, 'phrase', ?, ?, '[]')", fresh)
+    return len(fresh)
 
 
 EXTRA_MEANINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra-meanings.tsv")
@@ -2815,6 +2869,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             thin = {eid for (eid,) in db.execute("SELECT id FROM entries WHERE source IN (?, ?)", THIN_SOURCES)}
             stats.update(add_frequency(db, index, freq, reference, unranked=thin, rare=rare_words()))
             stats["first_entries_placed"], stats["first_entries_unmatched"] = put_first(db, first_entries())
+            stats["phrase_links"] = add_phrase_links(db)
         if tatoeba:
             pairs = tatoeba_pairs(tatoeba)
             ratings = load_ratings()

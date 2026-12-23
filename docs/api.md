@@ -462,17 +462,18 @@ Each item of `relations` is one other word:
 
 | Field | Meaning |
 |---|---|
-| `kind` | `synonym`, `antonym`, `derived` (formed from this word: великий → великодушний) or `related` (of the same root: великий → Великдень). |
+| `kind` | `synonym`, `antonym`, `derived` (formed from this word: великий → великодушний), `related` (of the same root: великий → Великдень) or `phrase` (a phrase with an entry of its own that has the word in it: увага → мати на увазі). |
 | `sense_n` | The meaning it belongs to (`senses[].n`), or `null` when it belongs to the entry as a whole. |
 | `word` | The other word, with its stress mark where it is known (about 96% of them). Can be a phrase. |
 | `tags` | Remarks on the other word: its usage (`colloquial`, `rare`, `dialectal`) or its grammar (`feminine`, `perfective`). Usually empty. |
 | `has_entry` | `true` when the dictionary has that word. Link to it with `wordPath(word)`; show the rest as plain text. |
+| `meaning` | For a phrase that has an entry: its first meaning. |
 
 They come in Wiktionary's order within a meaning, a meaning's words before the entry's. A
 synonym or an antonym also appears on the other word's side: великий names
 малий, so малий names великий, with `sense_n` `null` when Wiktionary did not
 say so itself. The page shows synonyms and antonyms under their meaning and
-the other two kinds in a section of their own.
+the other kinds in sections of their own, phrases apart from words.
 
 `has_entry` on a head form says the same thing about a form beside the
 headword. The page links a form that has it unless the form carries a case:
@@ -503,7 +504,7 @@ Two forms can share the same labels. That means the cell has two variants
 
 `404` with `{ "error": "not_found", "word": "…" }`.
 
-## `GET /api/gloss?w=<word>&before=<word>&after=<word>&in=<text>`
+## `GET /api/gloss?w=<word>&before=<words>&after=<words>&stop=1&in=<text>`
 
 The small card that opens over a word in an example sentence
 (`src/lib/GlossWord.svelte`). Asked once, when the card first opens.
@@ -511,16 +512,18 @@ The small card that opens over a word in an example sentence
 | Parameter | | |
 |---|---|---|
 | `w` | required | The word as the sentence has it: `склянку`. |
-| `before` | optional | The word just before it, only when a space alone stands between them. |
-| `after` | optional | The word just after it, on the same terms. |
+| `before` | optional | The one or two words just before it, only when spaces alone stand between them. |
+| `after` | optional | The one or two words just after it, on the same terms. |
+| `stop` | optional | `1` when a full stop follows, so that `тис` in "5 тис." is the abbreviation of тисяча first and not the yew. |
 | `in` | optional | The poem or story of the site it stands in, by its id or slug: `cherry-orchard`. An unknown one is ignored. |
 
-Each is at most 40 characters; a longer one gets `400` with
+A word is at most 40 characters and a side at most 81; a longer one gets `400` with
 `{ "error": "word_too_long" }`. An empty `w` answers
 `{ "phrase": null, "readings": [] }`.
 
-The word is first read together with `before`, then with `after`, because
-some pairs are entries of their own. For `w=ласка&before=будь&after=склянку`:
+Every run of three or two words with the word in it is looked up first, because
+some phrases are entries of their own. The verb of a phrase may stand in any
+form: `має рацію` is мати рацію, "to be right". For `w=ласка&before=будь&after=склянку`:
 
 ```json
 {
@@ -543,8 +546,8 @@ some pairs are entries of their own. For `w=ласка&before=будь&after=с�
 ```
 
 In a poem or story of the site, the meaning chosen for it by hand
-(`src/lib/chosen-meanings.ts`) goes first: садок in «Садок вишневий коло хати»
-is "small garden" and not "fish pond". Without `in`, a word of a poem is known
+(`src/lib/chosen-meanings.ts`) goes first: коло in «Садок вишневий коло хати»
+is "around" and not "circle". Without `in`, a word of a poem is known
 by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
 browser extension gets the same answer.
 
@@ -554,11 +557,14 @@ For `w=склянку` the one reading has the form that was found, grouped as
 
 | Field | Meaning |
 |---|---|
-| `phrase` | The pair as one entry, or `null`. Only an entry whose `word` has a space counts. |
-| `readings` | Up to three entries the word is, or is a form of, most likely first. Empty when the dictionary does not know the word. |
+| `phrase` | The phrase as one entry, or `null`. Only an entry whose `word` has a space counts. |
+| `readings` | Up to three entries the word is, or is a form of, most likely first. A name comes after the other words when the text has a small letter (`того` is той before Того, "Togo"). Empty when the dictionary does not know the word. |
 | `word`, `headword`, `pos`, `tags` | As in `/api/search`. Link with `wordPath(word)`. |
 | `forms` | Which forms the word is: empty when it is the word itself. |
 | `meaning` | The first meaning, or `null` for a word only VESUM knows. |
+| `more` | Up to four of its other meanings, short, when it has any. |
+| `left` | How many meanings there are besides, when `more` leaves some out. |
+| `base` | For an entry that only points to another word (`створений`, "past passive participle of створи́ти"): that word, `{ "word", "headword", "meaning" }`. |
 | `freq_rank` | As in `/api/search`: the word's place among the most frequent, or `null` when it is too rare to be ranked. |
 | `vesum_only` | Present and `true` when there is no entry, only a known spelling (no link then). |
 | `kind` | As in `/api/search`: what a VESUM-only word is, when VESUM says. |
@@ -577,7 +583,7 @@ There are no "did you mean" guesses.
 ### `POST /api/gloss`
 
 The same card for a word of a reader's own text (`/read/your-text`). Body:
-`{ "w": "біжить", "before": "от", "after": "зайчик" }`, the last two optional.
+`{ "w": "біжить", "before": "от", "after": "зайчик", "stop": true }`, all but `w` optional.
 The words are in the body so that they are in no request log, and the answer
 is not cached.
 
@@ -1229,7 +1235,8 @@ Response `200`:
 ```
 
 `lemmas` are entry spellings, most common first and names last, and empty for a word the
-dictionary does not have; no guesses are made. `rank` is the frequency rank of
+dictionary does not have; no guesses are made. A form that no entry's table has is looked up in
+VESUM (`топтали` → топтати). `rank` is the frequency rank of
 the first. `name` is `only` when every entry the word may be is a name, `also` when some
 are (`роман`), and left out when none is.
 
@@ -1415,11 +1422,11 @@ mark does.
 
 #### `GET /api/review/deck/<deck>`
 
-`<deck>` is `common-500`, `common-1000` or `common-2000`.
+`<deck>` is `common-500`, `common-1000`, `common-2000`, `common-3000` or `common-5000`.
 
 Response `200`: `{ "deck": "common-500", "words": ["не", "я", "в", …] }`. The
 commonest spellings in order, as `/common-words` counts them: places 1 to 500,
-501 to 1,000 and 1,001 to 2,000. Cached like a search. The `saved` deck is the
+501 to 1,000, 1,001 to 2,000, 2,001 to 3,000 and 3,001 to 5,000. The last two leave out coarse words. Cached like a search. The `saved` deck is the
 visitor's own list and has no address here.
 
 #### `GET /api/coverage`

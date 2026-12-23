@@ -70,7 +70,7 @@
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
-		COMMON_DECKS, DECK_IDS, MAX_GOAL_DAYS, MAX_PLAN_LENGTH, NEW_PER_DAY, SAVED_DECK, cleanPlan, listDeck, listOfDeck,
+		ALL_COMMON_DECKS, COMMON_DECKS, DECK_IDS, PAST_DECKS, commonDecksFor, MAX_GOAL_DAYS, MAX_PLAN_LENGTH, NEW_PER_DAY, SAVED_DECK, cleanPlan, listDeck, listOfDeck,
 		newWords, reviewEstimate, reviewWords, standingDecks, wordsOfDeck
 	} from '#lib/review/decks.ts';
 	import {
@@ -257,8 +257,12 @@
 
 	// Saved words first, newest first: they are the ones the visitor asked for.
 	// Every choice of deck there is: the saved words, each list of them, the common words.
+	/** The decks of common words this learner is offered: those past 2,000 once they are near. */
+	let commonDecks = $derived(commonDecksFor(review.settings, review.start));
+	/** Whether the words of all of them have come. */
+	let commonHere = $derived(commonDecks.every((deck) => review.common.has(deck.id)));
 	let decks = $derived([
-		SAVED_DECK, ...saved.lists.map((list) => listDeck(list.id)), ...COMMON_DECKS.map((deck) => deck.id as string)
+		SAVED_DECK, ...saved.lists.map((list) => listDeck(list.id)), ...commonDecks.map((deck) => deck.id as string)
 	]);
 	const deckName = (deck: string) =>
 		saved.lists.find((list) => list.id === listOfDeck(deck))?.name ?? m.review.deck[deck] ?? deck;
@@ -286,7 +290,7 @@
 	/** Where a deck's words can be read: the Saved page, or the page of /common-words it starts on. */
 	function wordsHref(deck: string): string | null {
 		if (deck === SAVED_DECK) return '/saved';
-		const common = COMMON_DECKS.find((d) => d.id === deck);
+		const common = ALL_COMMON_DECKS.find((d) => d.id === deck);
 		return common && common.to <= COMMON_WORDS ? commonPath(Math.floor((common.from - 1) / COMMON_PER_PAGE) + 1) : null;
 	}
 
@@ -333,13 +337,16 @@
 
 	// Your pace: how often the visitor has practised lately, and where the
 	// number of new words a day takes them through the common words. Only once
-	// all three decks of them are here: with one missing the order is wrong.
+	// all the decks of them are here: with one missing the order is wrong. The
+	// words before the placement test's start count as begun: a learner started
+	// at 2,001 was shown the months it would take them to reach 500.
 	let practice = $derived(daysPerWeek(review.days, dayNumber(now), review.settings.goal_days));
 	let paceNow = $derived.by(() => {
-		if (!COMMON_DECKS.every((deck) => review.common.has(deck.id))) return null;
-		const common = COMMON_DECKS.flatMap((deck) => review.common.get(deck.id) ?? []);
+		if (!commonHere) return null;
+		const common = commonDecks.flatMap((deck) => review.common.get(deck.id) ?? []);
+		const had = new Set(common.slice(0, review.start - 1));
 		const queue = newWords(review.settings, savedWords, saved.lists, review.common, review.start);
-		return pace(queue, common, (word) => review.cards.has(word), review.settings.new_per_day, practice.perWeek, now);
+		return pace(queue, common, (word) => had.has(word) || review.cards.has(word), review.settings.new_per_day, practice.perWeek, now);
 	});
 	/** On a phone, whether the goal, plan and typing are unfolded */
 	let habitOpen = $state(false);
@@ -436,7 +443,7 @@
 	$effect(() => {
 		if (!pending || started || !ready) return;
 		const place = pending;
-		const decksHere = COMMON_DECKS.every((deck) => review.common.has(deck.id));
+		const decksHere = commonHere;
 		if (!untrack(() => { newAnyway = place.newAnyway; return cardToday(place.word); }) && !(decksHere && left)) {
 			// Nothing of it is left once the decks are all here: the start screen stays
 			if (decksHere) pending = null;
@@ -546,7 +553,7 @@
 	let keeping: Promise<void> = Promise.resolve();
 	$effect(() => {
 		if (review.offline || !ready || !begun) return;
-		if (!COMMON_DECKS.every((deck) => review.common.has(deck.id))) return;
+		if (!commonHere) return;
 		const all = reviewWords(review.settings, savedWords, saved.lists, review.common);
 		const fresh = newWords(review.settings, savedWords, saved.lists, review.common, review.start);
 		const { new_per_day } = review.settings;
@@ -1090,7 +1097,7 @@
 					</ul>
 					<h3 class="ui-label" id="common-words">{m.review.commonHeading}</h3>
 					<ul class="decks" aria-labelledby="common-words">
-						{#each COMMON_DECKS as deck (deck.id)}
+						{#each commonDecks as deck (deck.id)}
 							{@render deckRow(deck.id)}
 						{/each}
 					</ul>
@@ -1111,7 +1118,10 @@
 					     The decks to tick are the next thing down the page. -->
 					<section class="ui-card today begin" class:alone={!only}>
 						<Icon name="cards" size={28} />
-						<p>{m.review.noWords}</p>
+						<p>{review.start >= PAST_DECKS ? m.review.pastDecks : m.review.noWords}</p>
+						{#if review.start >= PAST_DECKS}
+							<p><a href={linkTo('/read/your-text')}>{m.review.pastDecksText}</a></p>
+						{/if}
 						{#if only}
 							<p class="muted">{m.review.onlyList(deckName(only))} <a href={linkTo('/review')}>{m.review.allDecks}</a></p>
 						{/if}

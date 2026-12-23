@@ -666,6 +666,10 @@ const en = {
 			open: 'Open word',
 			/** Before the other words the same spelling can be: "Also ла́ска noun: caress" */
 			also: 'Also',
+			/** Before the word's next meanings, shortened: "Other meanings: through; via; because of" */
+			more: 'Other meanings:',
+			/** After them, when the word has more still */
+			left: (n: number) => `and ${n} more`,
 			missing: 'This word is not in the dictionary yet.',
 			search: 'Search for it',
 			loading: 'Looking it up…',
@@ -708,6 +712,10 @@ const en = {
 		antonyms: 'Antonyms',
 		/** The section of derived words and words of the same root */
 		family: 'Related words',
+		/** The section of phrases with the word in them */
+		phrases: 'Phrases',
+		/** Before the phrases the dictionary names and does not explain */
+		phrasesNamed: 'Also used, with no meaning here yet:',
 		derived: 'Derived',
 		sameRoot: 'Same root',
 		/** Rows of Related words made from the forms beside the headword (grammar.ts RELATED_HEAD_FORMS) */
@@ -990,6 +998,9 @@ const en = {
 			`${n === 1 ? '1 new word waits' : `${n} new words wait`} until ${limit} cards or fewer are due.`,
 		learnNow: 'Learn new words now',
 		noWords: 'Save some words, or tick a deck of common words, to begin.',
+		/** For one the placement test put past every deck, and the link under it. */
+		pastDecks: 'By your placement test you know all the common words we have cards for. Save words you meet while reading, and they become your cards.',
+		pastDecksText: 'Find new words in a text of your own',
 		/** The decks on /review#decks: ticked, a deck gives new words; started words come back from every deck. */
 		newFrom: 'New words from',
 		newFromNote: 'Words you have started keep coming back, even if you untick their deck.',
@@ -1047,7 +1058,9 @@ const en = {
 			saved: 'Saved words',
 			'common-500': 'Common words 1–500',
 			'common-1000': 'Common words 501–1,000',
-			'common-2000': 'Common words 1,001–2,000'
+			'common-2000': 'Common words 1,001–2,000',
+			'common-3000': 'Common words 2,001–3,000',
+			'common-5000': 'Common words 3,001–5,000'
 		} as Record<string, string>,
 		/**
 		 * The decks as rows on /review, where they sit under one heading and
@@ -1057,7 +1070,9 @@ const en = {
 			saved: 'Your saved words',
 			'common-500': 'The first 500',
 			'common-1000': 'The next 500',
-			'common-2000': 'The 1,000 after that'
+			'common-2000': 'The 1,000 after that',
+			'common-3000': 'Up to 3,000',
+			'common-5000': 'Up to 5,000'
 		} as Record<string, string>,
 		commonHeading: 'Most common words',
 		/** How far a deck has got, as /learn's bar counts it */
@@ -3539,6 +3554,8 @@ const uk: Messages = {
 		gloss: {
 			open: 'Відкрити слово',
 			also: 'Також',
+			more: 'Інші значення:',
+			left: (n) => `і ще ${n}`,
 			missing: 'Цього слова в словнику ще немає.',
 			search: 'Пошукати його',
 			loading: 'Шукаю…',
@@ -3569,6 +3586,8 @@ const uk: Messages = {
 		synonyms: 'Синоніми',
 		antonyms: 'Антоніми',
 		family: 'Споріднені слова',
+		phrases: 'Сталі вислови',
+		phrasesNamed: 'Уживають і такі, але їхніх значень у нас ще немає:',
 		derived: 'Похідні',
 		sameRoot: 'Спільний корінь',
 		relatedRows: {
@@ -3840,6 +3859,8 @@ const uk: Messages = {
 		held: (n, limit) => `Нові слова (${n}) чекають, доки на повторення не залишиться ${limit} карток або менше.`,
 		learnNow: 'Вчити нові слова вже зараз',
 		noWords: 'Щоб почати, збережіть кілька слів або позначте колоду найуживаніших слів.',
+		pastDecks: 'За тестом на рівень, ви знаєте всі найуживаніші слова, для яких у нас є картки. Зберігайте слова, що трапляються вам під час читання, і вони стануть вашими картками.',
+		pastDecksText: 'Знайти нові слова у власному тексті',
 		newFrom: 'Звідки брати нові слова',
 		newFromNote: 'Слова, які ви почали вчити, повертаються, навіть якщо зняти позначку з їхньої колоди.',
 		ofTotal: (n, total) => `${n} з ${total}`,
@@ -3888,13 +3909,17 @@ const uk: Messages = {
 			saved: 'Збережені слова',
 			'common-500': 'Найуживаніші слова 1–500',
 			'common-1000': 'Найуживаніші слова 501–1000',
-			'common-2000': 'Найуживаніші слова 1001–2000'
+			'common-2000': 'Найуживаніші слова 1001–2000',
+			'common-3000': 'Найуживаніші слова 2001–3000',
+			'common-5000': 'Найуживаніші слова 3001–5000'
 		},
 		row: {
 			saved: 'Ваші збережені слова',
 			'common-500': 'Перші 500',
 			'common-1000': 'Наступні 500',
-			'common-2000': 'Ще 1000 після них'
+			'common-2000': 'Ще 1000 після них',
+			'common-3000': 'До 3000',
+			'common-5000': 'До 5000'
 		},
 		commonHeading: 'Найуживаніші слова',
 		known: (n) => `засвоєно: ${n}`,

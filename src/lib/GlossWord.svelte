@@ -38,6 +38,7 @@
 		text,
 		before,
 		after,
+		stop = false,
 		marked = false,
 		quiet = false,
 		within,
@@ -45,9 +46,11 @@
 	}: {
 		/** The word as the sentence has it: склянку */
 		text: string;
-		/** The words either side, only when a space alone stands between (never across a comma). */
+		/** The one or two words either side, only when spaces alone stand between (never across a comma). */
 		before?: string;
 		after?: string;
+		/** A full stop comes right after: тис. may be an abbreviation. */
+		stop?: boolean;
 		/** A word the reader has not learnt yet, in a story: underlined (`unknown` in app.css). */
 		marked?: boolean;
 		/**
@@ -96,14 +99,15 @@
 	async function ask() {
 		if (asking) return;
 		asking = true;
-		const asked: Record<string, string> = { w: plain(text) };
+		// With its capital, which tells Ві́ра from ві́ра
+		const asked: Record<string, string> = { w: text.normalize('NFC').replaceAll('\u0301', '') };
 		if (before) asked.before = plain(before);
 		if (after) asked.after = plain(after);
 		if (within) asked.in = within;
 		try {
 			const found = quiet
-				? await askJson<GlossAnswer>('/api/gloss', posting(asked))
-				: await askJson<GlossAnswer>(`/api/gloss?${new URLSearchParams(asked)}`);
+				? await askJson<GlossAnswer>('/api/gloss', posting({ ...asked, stop }))
+				: await askJson<GlossAnswer>(`/api/gloss?${new URLSearchParams(stop ? { ...asked, stop: '1' } : asked)}`);
 			// "Try again" goes when the answer comes: the keyboard stays in the card
 			const inside = card?.contains(document.activeElement);
 			answer = found;
@@ -175,6 +179,14 @@
 					{/if}
 					{#if main.meaning}
 						<p class="ui-gloss-meaning" lang="en">{main.meaning}</p>
+						{#if main.base}
+							<p class="ui-gloss-meaning"><b lang="uk"><Stressed text={main.base.headword} /></b>: <span lang="en">{main.base.meaning}</span></p>
+						{/if}
+						{#if main.more}
+							<p class="ui-gloss-more">
+								{m.word.gloss.more} <span lang="en">{main.more.join('; ')}</span>{#if main.left}{' '}{m.word.gloss.left(main.left)}{/if}
+							</p>
+						{/if}
 					{:else}
 						<p class="ui-gloss-muted">{main.kind ? m.card.kind[main.kind] : m.card.noEntry}</p>
 					{/if}

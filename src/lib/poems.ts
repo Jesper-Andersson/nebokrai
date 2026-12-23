@@ -78,7 +78,7 @@ export interface Poem {
 	 * that saves them. Written out by hand, because a form alone does not say
 	 * which word it is: "весна золота" is золотий, and never золото. Left out are the
 	 * LITTLE_WORDS and what the dictionary lacks. One whose commonest entry is
-	 * something else (садок, a fish pond) is in POEM_MEANINGS too. іти is
+	 * something else (коло, a circle) is in POEM_MEANINGS too. іти is
 	 * under йти, the same verb in its commoner spelling, so that no list gets it
 	 * twice.
 	 */

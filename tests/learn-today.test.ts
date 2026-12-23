@@ -82,5 +82,6 @@ test('new words come from the first deck with one left', () => {
 	assert.equal(nextStart(common, has('аб')), 501);
 	assert.equal(nextStart(common, has(''), 2), 2);
 	assert.equal(nextStart(common, has('абвг')), 2001);
+	assert.equal(nextStart(new Map([...common, ['common-3000', ['ґ', 'д']], ['common-5000', ['е']]]), has('абвгґде')), 5001);
 	assert.equal(nextStart(new Map(), has('')), 1, 'a deck not fetched yet');
 });

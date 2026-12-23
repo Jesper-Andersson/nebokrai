@@ -63,7 +63,7 @@ test('glosses for words in a sentence', { skip }, async () => {
 
 test('a text of the site is known by its name, or a poem by the words either side', () => {
 	const poem = meaningsAround('cherry-orchard', 'садок');
-	assert.ok(poem?.садок);
+	assert.ok(poem?.коло);
 	// What the extension sends for the title and for «коло хати» in the first line
 	assert.equal(meaningsAround(undefined, 'садок', undefined, 'вишневий'), poem);
 	assert.equal(meaningsAround(undefined, 'Коло', 'вишневий', 'хати'), poem);
@@ -77,11 +77,38 @@ test('a text of the site is known by its name, or a poem by the words either sid
 	assert.equal(meaningsAround('constructor', 'мати'), undefined);
 });
 
+test('a word pressed in a sentence: the likely word, all its meanings, and the phrase it is in', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const vesum = openLocal('vesum.db');
+	const card = (word: string, before?: string, after?: string, stop = false) => glossFor(db, vesum, word, before, after, { stop });
+
+	// того opened as Togo; with a capital it may be either
+	const that = await card('того');
+	assert.equal(that.readings[0].word, 'той');
+
+	// через said "across" and no more
+	const [through] = (await card('через')).readings;
+	assert.ok(through.more!.some((meaning) => /because/.test(meaning)), String(through.more));
+	assert.ok(through.more!.length <= 4 && through.more!.every((meaning) => !meaning.startsWith('[')));
+
+	// The verb of a phrase in any form, and three words together
+	assert.equal((await card('рацію', 'має')).phrase?.word, 'мати рацію');
+	assert.equal((await card('увазі', 'мав на')).phrase?.word, 'мати на увазі');
+	assert.equal((await card('на', 'мати', 'увазі')).phrase?.word, 'мати на увазі');
+	assert.equal((await card('участь', 'взяла')).phrase?.word, 'взяти участь');
+
+	assert.equal((await card('тис', '5', undefined, true)).readings[0].word, 'тис.');
+
+	// A participle says what it means; one without a meaning says it by its verb
+	assert.equal((await card('створений')).readings[0].meaning, 'created, made');
+	assert.equal((await card('бажаний')).readings[0].word, 'бажаний');
+});
+
 test('the meaning that fits the text goes first', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const vesum = openLocal('vesum.db');
 	const ask = (word: string, before?: string, after?: string, text?: string) =>
-		glossFor(db, vesum, word, before, after, meaningsAround(text, word, before, after));
+		glossFor(db, vesum, word, before, after, { meant: meaningsAround(text, word, before, after) });
 
 	assert.equal((await ask('коло')).readings[0].meaning, 'circle');
 	const around = await ask('коло', 'вишневий', 'хати');

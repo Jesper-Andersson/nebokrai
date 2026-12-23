@@ -366,10 +366,10 @@ test('related words', { skip }, async () => {
 	const [pretty] = await wordDetails(db, 'гарний');
 	assert.ok(pretty.relations.some((x) => x.kind === 'synonym' && x.sense_n === 1 && x.word === 'краси́вий'));
 
-	// Every kind is one of the four, and a meaning named is a meaning the entry has
+	// Every kind is one of the five, and a meaning named is a meaning the entry has
 	for (const entry of [big, pretty]) {
 		for (const x of entry.relations) {
-			assert.ok(['synonym', 'antonym', 'derived', 'related'].includes(x.kind));
+			assert.ok(['synonym', 'antonym', 'derived', 'related', 'phrase'].includes(x.kind));
 			assert.ok(x.sense_n === null || entry.senses.some((s) => s.n === x.sense_n));
 		}
 	}

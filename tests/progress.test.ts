@@ -39,7 +39,7 @@ test('a placement record is read defensively', () => {
 		],
 		updated_at: T0
 	});
-	assert.equal(MAX_START, 2001);
+	assert.equal(MAX_START, 5001);
 });
 
 test('a retake replaces the result in force, three are kept, and an undo brings the one before back', () => {

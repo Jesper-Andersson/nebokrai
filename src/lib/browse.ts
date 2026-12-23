@@ -181,6 +181,23 @@ export async function commonRange(db: Db, from: number, to: number): Promise<str
 	return (await commonSpellings(db, to)).slice(from - 1).map((spelling) => spelling.word);
 }
 
+// What a deck past the first 2,000 words leaves out: a card nobody asked for
+// is no place for жид or a curse word, and film subtitles are full of them (34
+// of the words between 2,001 and 5,000). They are found by searching as ever.
+const COARSE = new Set(['vulgar', 'offensive', 'highly-offensive', 'slur', 'derogatory']);
+
+/** `words` without those whose commonest entry is coarse in its first meaning. */
+export async function withoutCoarse(db: Db, words: readonly string[]): Promise<string[]> {
+	const rows = await db.all<{ word: string; tags: string; offensive: number | null }>(
+		`SELECT e.word, s.tags, e.offensive FROM entries e JOIN senses s ON s.entry_id = e.id AND s.n = 1
+		 WHERE e.word IN (SELECT value FROM json_each(?)) AND e.freq_rank IS NOT NULL ORDER BY e.freq_rank DESC`,
+		[JSON.stringify(words)]);
+	// The commonest entry is read last, and stands
+	const coarse = new Map(rows.map(({ word, tags, offensive }) =>
+		[word, Boolean(offensive) || (JSON.parse(tags) as string[]).some((tag) => COARSE.has(tag))]));
+	return words.filter((word) => !coarse.get(word));
+}
+
 /** Words of the common decks that are one word to a learner, or nearly. */
 export interface CommonKin {
 	/**

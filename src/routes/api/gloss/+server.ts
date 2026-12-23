@@ -1,4 +1,4 @@
-// GET /api/gloss?w=…&before=…&after=…&in=… and POST /api/gloss — see docs/api.md.
+// GET /api/gloss?w=…&before=…&after=…&stop=1&in=… and POST /api/gloss — see docs/api.md.
 import { glossFor, MAX_GLOSS_WORD } from '#lib/gloss.ts';
 import { fail } from '#lib/server/account.ts';
 import { cached } from '#lib/server/cache.ts';
@@ -7,26 +7,30 @@ import { readJson } from '#lib/server/request.ts';
 import { meaningsAround } from '#lib/text-meanings.ts';
 import type { RequestHandler } from './$types';
 
-const tooLong = (words: string[]) => words.some((s) => s.length > MAX_GLOSS_WORD);
+// `before` and `after` may each hold two words
+const tooLong = (word: string, sides: string[]) =>
+	word.length > MAX_GLOSS_WORD || sides.some((s) => s.length > MAX_GLOSS_WORD * 2 + 1);
 
 export const GET: RequestHandler = async ({ url }) => {
 	const read = (name: string) => (url.searchParams.get(name) ?? '').trim();
 	const word = read('w');
 	const before = read('before');
 	const after = read('after');
+	const stop = read('stop') === '1';
 	if (!word) return Response.json({ phrase: null, readings: [] });
-	if (tooLong([word, before, after])) return fail(400, 'word_too_long');
+	if (tooLong(word, [before, after])) return fail(400, 'word_too_long');
 
 	const params = new URLSearchParams({ w: word });
 	if (before) params.set('before', before);
 	if (after) params.set('after', after);
+	if (stop) params.set('stop', '1');
 	const text = read('in');
 	const meant = meaningsAround(text, word, before, after);
 	// Named in the kept answer's address only when the text chose something
 	if (text && meant) params.set('in', text);
 	return cached(`${url.origin}/api/gloss?${params}`, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
-		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined, meant));
+		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined, { stop, meant }));
 	});
 };
 
@@ -43,7 +47,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	const after = read('after');
 	const headers = { 'cache-control': 'no-store' };
 	if (!word) return Response.json({ phrase: null, readings: [] }, { headers });
-	if (tooLong([word, before, after])) return fail(400, 'word_too_long');
+	if (tooLong(word, [before, after])) return fail(400, 'word_too_long');
 	const { db, vesum } = await getDatabases();
-	return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined), { headers });
+	return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined, { stop: asked.stop === true }), { headers });
 };

@@ -35,7 +35,7 @@
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { sizeText } from '#lib/learn/path-text.ts';
 	import { STAGE_IDS, grammarHolds, learnerInput, pathOf, workingStage } from '#lib/path.ts';
-	import { grammarPlace, knowsNoneSoFar, nextItemAfter, placeLessons, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
+	import { grammarPlace, knowsNoneSoFar, lessonsKnown, nextItemAfter, type GrammarResult, type WordAnswer, type WordScore } from '#lib/placement.ts';
 	import { readKept, writeKept, type KeptTest, type TestItem } from '#lib/placement-kept.ts';
 	import { POINTS, pointOf } from '#lib/practice/points.ts';
 	import type { Gap, Outcome } from '#lib/practice/round.ts';
@@ -234,7 +234,7 @@
 		}
 		if (!found.reliable) return unreliable();
 		const now = Date.now();
-		result = { at: now, size: found.size, start: found.start, reliable: true, placed: placeLessons(results).placed };
+		result = { at: now, size: found.size, start: found.start, reliable: true, placed: lessonsKnown(results) };
 		review.changeProgress('placement', addResult(review.progress.placement, result, now));
 		forget();
 		stage = 'result';

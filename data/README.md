@@ -305,7 +305,9 @@ list does not mention, so a new one from a Wiktionary update gets a decision.
 ## Related words
 
 `relations` holds the other words Wiktionary lists on an entry or on one of
-its meanings (`sense_n`; empty for the entry as a whole). 23,357 entries name
+its meanings (`sense_n`; empty for the entry as a whole), and from
+`add_phrase_links` a row of kind `phrase` on a word for each phrase of two to
+four words that has an entry of its own (увага: мати на увазі). 23,357 entries name
 at least one, counting the rows added both ways.
 
 | Kind | Rows | Entries | Rows whose word has an entry |

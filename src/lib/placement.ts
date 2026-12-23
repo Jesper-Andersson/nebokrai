@@ -21,7 +21,7 @@
 // works out the lessons placed out with it. No SvelteKit imports.
 import { LESSONS, type Lesson, type LessonGroup } from './practice/lessons.ts';
 import type { Random } from './practice/round.ts';
-import { COMMON_DECKS } from './review/decks.ts';
+import { PAST_DECKS } from './review/decks.ts';
 
 /** The bands of commonest spellings words are drawn from, by place (from 1). */
 export const BANDS = [
@@ -44,16 +44,14 @@ export const KNOWN_SHARE = 0.8;
 export const MAX_FALSE_ALARMS = 0.4;
 /** Fewer made-up words answered than this, and the false alarms cannot be measured. */
 export const MIN_PSEUDO_ANSWERS = 10;
-/**
- * The furthest start: one past the end of the decks of common words. A start
- * past 2,000 means every deck is had; bigger decks are a change of their own.
- */
-export const MAX_START = COMMON_DECKS[COMMON_DECKS.length - 1].to + 1;
+/** The furthest start: one past the end of the decks of common words, which means that every deck is had. */
+export const MAX_START = PAST_DECKS;
 
 /**
  * The lessons part 2 asks about, in order: the ten about cases after
  * prepositions, then the ten of verbs' patterns. The verbs' endings, in
- * every tense and in commands, are not asked about: the patterns' sentences already have a verb in each.
+ * every tense and in commands, are not asked about: the patterns' sentences already have a verb in each
+ * (IMPLIED_LESSONS).
  */
 export const PLACEMENT_LESSONS: readonly Lesson[] = [
 	...LESSONS.filter((lesson) => lesson.group === 'preposition'),
@@ -66,6 +64,15 @@ export const PLACEMENT_LESSONS: readonly Lesson[] = [
  * endings, the nouns and pronouns by themselves, the adjectives and the choice between two verbs are not in the test, nor the longer sentences.
  */
 export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, nouns: 0, adjectives: 0, choice: 0, joining: 0, government: 1 };
+/**
+ * The lessons a learner has who passes every lesson asked about: the verbs'
+ * endings, the nouns and pronouns, and the adjectives. The test does not ask about them, so a perfect
+ * answer to all thirty questions was sent on to the present tense, я читаю
+ * (review of 2026-12-22). Which of two verbs fits (aspect, motion) is not
+ * among them: it is where such a learner still goes wrong.
+ */
+export const IMPLIED_LESSONS: readonly string[] =
+	LESSONS.filter(({ group }) => group === 'endings' || group === 'nouns' || group === 'adjectives').map(({ id }) => id);
 const GROUP_OF = new Map(PLACEMENT_LESSONS.map((lesson) => [lesson.id, lesson.group]));
 /** Items part 2 holds with every lesson's sentences in the dictionary. */
 export const GRAMMAR_ITEMS = PLACEMENT_LESSONS.reduce((sum, lesson) => sum + ITEMS_PER_LESSON[lesson.group], 0);
@@ -242,6 +249,12 @@ export function placeLessons(results: readonly GrammarResult[]): { placed: strin
 		}
 	}
 	return { placed, stopped };
+}
+
+/** The lessons to keep as placed out at the end of the test: those passed, and IMPLIED_LESSONS after all of them. */
+export function lessonsKnown(results: readonly GrammarResult[]): string[] {
+	const { placed } = placeLessons(results);
+	return PLACEMENT_LESSONS.every(({ id }) => placed.includes(id)) ? [...placed, ...IMPLIED_LESSONS] : placed;
 }
 
 /** The place of the next item to ask after `at`, a stopped group's passed over; the items' number when none is left. `lessons` are the items'. */

@@ -12,7 +12,7 @@ import { dueRules } from '../practice/due.ts';
 import { POINTS, isPointKey } from '../practice/points.ts';
 import { plan } from '../review/cards.ts';
 import { dayKey } from '../review/days.ts';
-import { COMMON_DECKS, newWords, nextStart, reviewWords, withStartDeck } from '../review/decks.ts';
+import { PAST_DECKS, commonDecksFor, newWords, nextStart, reviewWords, withStartDeck } from '../review/decks.ts';
 import { dayNumber } from '../review/fsrs.ts';
 import { textsRead } from '../review/progress.ts';
 import type { Review } from '../review.svelte.ts';
@@ -79,13 +79,14 @@ export class LearnDay {
 	// --- The words ---
 
 	#savedWords = $derived.by(() => this.#saved.items.map((item) => item.word));
-	#decksHere = $derived.by(() => COMMON_DECKS.every((deck) => this.#review.common.has(deck.id)));
+	#decks = $derived.by(() => commonDecksFor(this.#review.settings, this.#review.start));
+	#decksHere = $derived.by(() => this.#decks.every((deck) => this.#review.common.has(deck.id)));
 	/**
 	 * The due cards can be counted. Before the decks came, "10 new words" stood
 	 * where "150 cards to review" was a moment later. The header fetches every
 	 * deck not paused, so a paused one is not waited for.
 	 */
-	#counted = $derived.by(() => !this.wordCount || this.#waited || COMMON_DECKS.every(
+	#counted = $derived.by(() => !this.wordCount || this.#waited || this.#decks.every(
 		(deck) => this.#review.common.has(deck.id) || this.#review.settings.paused.includes(deck.id)));
 
 	/**
@@ -120,7 +121,7 @@ export class LearnDay {
 		const room = Math.max(0, review.settings.new_per_day - this.#metToday);
 		// The decks are not fetched for one with no card on the search page: there are words in them
 		if (!room) return 0;
-		if (!this.wordCount && !this.#decksHere) return review.start > COMMON_DECKS[COMMON_DECKS.length - 1].to ? 0 : room;
+		if (!this.wordCount && !this.#decksHere) return review.start >= PAST_DECKS ? 0 : room;
 		const words = (settings: Pick<typeof review.settings, 'decks' | 'paused'>) => plan(
 			review.cards, [], review.settings.new_per_day, this.now,
 			newWords(settings, this.#savedWords, this.#saved.lists, review.common, review.start), false, review.related).fresh.length;

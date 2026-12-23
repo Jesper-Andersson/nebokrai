@@ -2639,6 +2639,25 @@
     ]
    ]
   ],
+  "local": [
+   [
+    6898,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ],
+   [
+    379,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     6299,
@@ -2887,6 +2906,25 @@
     ]
    ]
   ],
+  "local": [
+   [
+    6898,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ],
+   [
+    379,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     6299,
@@ -3623,6 +3661,25 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    20765,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4958,
@@ -3872,6 +3929,25 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    20765,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4958,
@@ -4121,6 +4197,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1387,
+    [
+     "dialectal",
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     124,
@@ -4358,6 +4445,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1387,
+    [
+     "dialectal",
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     124,
@@ -4595,6 +4693,14 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    28792,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     978,
@@ -4845,6 +4951,14 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    28792,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     978,
@@ -5702,6 +5816,38 @@
     ]
    ]
   ],
+  "local": [
+   [
+    54,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     23,
@@ -5961,6 +6107,38 @@
     ]
    ]
   ],
+  "local": [
+   [
+    54,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     23,
@@ -6861,6 +7039,18 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    19089,
+    [
+     null,
+     null,
+     null,
+     "dialectal",
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     2972,
@@ -7111,6 +7301,18 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    19089,
+    [
+     null,
+     null,
+     null,
+     "dialectal",
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     2972,
@@ -8171,6 +8373,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1387,
+    [
+     "dialectal",
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     124,
@@ -8414,6 +8627,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1387,
+    [
+     "dialectal",
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     124,
@@ -11577,6 +11801,16 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    20527,
+    [
+     null,
+     "dialectal",
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4976,
@@ -11814,6 +12048,16 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    20527,
+    [
+     null,
+     "dialectal",
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4976,
@@ -12498,6 +12742,14 @@
     ]
    ]
   ],
+  "local": [
+   [
+    25557,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     3954,
@@ -12739,6 +12991,14 @@
     ]
    ]
   ],
+  "local": [
+   [
+    25557,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     3954,
@@ -12965,6 +13225,44 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1935,
+    [
+     "dialectal"
+    ]
+   ],
+   [
+    54,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     387,
@@ -13199,6 +13497,44 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1935,
+    [
+     "dialectal"
+    ]
+   ],
+   [
+    54,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     387,
@@ -13939,6 +14275,14 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    28792,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     978,
@@ -14189,6 +14533,14 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    28792,
+    [
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     978,
@@ -14439,6 +14791,45 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1331,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    17523,
+    [
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     1831,
@@ -14693,6 +15084,45 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    1331,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    17523,
+    [
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     1831,
@@ -14947,6 +15377,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    25660,
+    [
+     null,
+     null,
+     "dialectal",
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4261,
@@ -15197,6 +15638,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    25660,
+    [
+     null,
+     null,
+     "dialectal",
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4261,
@@ -15393,6 +15845,15 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    3597,
+    [
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4935,
@@ -15535,6 +15996,15 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    3597,
+    [
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4935,
@@ -16348,6 +16818,22 @@
     "archaic"
    ]
   ],
+  "local": [
+   [
+    14310,
+    [
+     "dialectal"
+    ]
+   ],
+   [
+    8938,
+    [
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     1463,
@@ -16623,6 +17109,22 @@
    [
     776,
     "archaic"
+   ]
+  ],
+  "local": [
+   [
+    14310,
+    [
+     "dialectal"
+    ]
+   ],
+   [
+    8938,
+    [
+     null,
+     null,
+     "dialectal"
+    ]
    ]
   ],
   "meant": [
@@ -18329,6 +18831,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    15083,
+    [
+     null,
+     null,
+     "dialectal",
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     5306,
@@ -18560,6 +19073,17 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    15083,
+    [
+     null,
+     null,
+     "dialectal",
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     5306,
@@ -21656,6 +22180,14 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    24364,
+    [
+     "Southwestern"
+    ]
+   ]
+  ],
   "meant": [
    [
     4176,
@@ -21905,6 +22437,14 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    24364,
+    [
+     "Southwestern"
+    ]
+   ]
+  ],
   "meant": [
    [
     4176,
@@ -22136,6 +22676,24 @@
     "dated"
    ]
   ],
+  "local": [
+   [
+    693,
+    [
+     null,
+     "dialectal"
+    ]
+   ],
+   [
+    828,
+    [
+     null,
+     null,
+     "dialectal",
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     1965,
@@ -22343,6 +22901,24 @@
     "dated"
    ]
   ],
+  "local": [
+   [
+    693,
+    [
+     null,
+     "dialectal"
+    ]
+   ],
+   [
+    828,
+    [
+     null,
+     null,
+     "dialectal",
+     null
+    ]
+   ]
+  ],
   "meant": [
    [
     1965,
@@ -24507,6 +25083,18 @@
      ]
     ]
    ]
+  ],
+  "local": [
+   [
+    23420,
+    [
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
   ]
  },
  {
@@ -24684,6 +25272,18 @@
      ]
     ]
    ]
+  ],
+  "local": [
+   [
+    23420,
+    [
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
   ]
  },
  {
@@ -25574,6 +26174,25 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    20765,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4958,
@@ -25823,6 +26442,25 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    20765,
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ],
   "meant": [
    [
     4958,
@@ -28085,7 +28723,17 @@
     "prefix"
    ]
   ],
-  "suggest": []
+  "suggest": [],
+  "local": [
+   [
+    769,
+    [
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ]
  },
  {
   "query": "кал",
@@ -28212,7 +28860,17 @@
     "prefix"
    ]
   ],
-  "suggest": []
+  "suggest": [],
+  "local": [
+   [
+    769,
+    [
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ]
  },
  {
   "query": "неб",
@@ -28777,7 +29435,17 @@
     "prefix"
    ]
   ],
-  "suggest": []
+  "suggest": [],
+  "local": [
+   [
+    769,
+    [
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ]
  },
  {
   "query": "kal",
@@ -28904,7 +29572,17 @@
     "prefix"
    ]
   ],
-  "suggest": []
+  "suggest": [],
+  "local": [
+   [
+    769,
+    [
+     null,
+     null,
+     "dialectal"
+    ]
+   ]
+  ]
  },
  {
   "query": "neb",
@@ -29361,6 +30039,15 @@
     6370,
     "archaic"
    ]
+  ],
+  "local": [
+   [
+    23197,
+    [
+     "dialectal",
+     "dialectal"
+    ]
+   ]
   ]
  },
  {
@@ -29547,6 +30234,15 @@
    [
     6370,
     "archaic"
+   ]
+  ],
+  "local": [
+   [
+    23197,
+    [
+     "dialectal",
+     "dialectal"
+    ]
    ]
   ]
  },
@@ -33376,6 +34072,12 @@
     "добраніч",
     "intj",
     "respelled"
+   ],
+   [
+    34706,
+    "обранець",
+    "noun",
+    "typo"
    ]
   ]
  },
@@ -33389,6 +34091,12 @@
     "добраніч",
     "intj",
     "respelled"
+   ],
+   [
+    34706,
+    "обранець",
+    "noun",
+    "typo"
    ]
   ]
  },
@@ -37366,6 +38074,16 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    4271,
+    [
+     null,
+     null,
+     "Southwestern"
+    ]
+   ]
+  ],
   "meant": [
    [
     4270,
@@ -37519,6 +38237,16 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    4271,
+    [
+     null,
+     null,
+     "Southwestern"
+    ]
+   ]
+  ],
   "meant": [
    [
     4270,
@@ -39586,6 +40314,16 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    4271,
+    [
+     null,
+     null,
+     "Southwestern"
+    ]
+   ]
+  ],
   "meant": [
    [
     4270,
@@ -39740,6 +40478,16 @@
    ]
   ],
   "suggest": [],
+  "local": [
+   [
+    4271,
+    [
+     null,
+     null,
+     "Southwestern"
+    ]
+   ]
+  ],
   "meant": [
    [
     4270,
@@ -43577,5 +44325,1095 @@
     ]
    ]
   ]
+ },
+ {
+  "query": "dyakooyu",
+  "vesum": false,
+  "expect": [
+   [
+    6366,
+    "дякую",
+    "intj",
+    "latin_loose"
+   ],
+   [
+    4938,
+    "дякувати",
+    "verb",
+    "latin_form"
+   ],
+   [
+    40260,
+    "дякую заздалегідь",
+    "intj",
+    "prefix"
+   ]
+  ],
+  "suggest": [],
+  "forms": [
+   [
+    4938,
+    [
+     [
+      "дя́кую",
+      [
+       "first-person",
+       "imperfective",
+       "present",
+       "singular"
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "dyakooyu",
+  "vesum": true,
+  "expect": [
+   [
+    6366,
+    "дякую",
+    "intj",
+    "latin_loose"
+   ],
+   [
+    4938,
+    "дякувати",
+    "verb",
+    "latin_form"
+   ],
+   [
+    40260,
+    "дякую заздалегідь",
+    "intj",
+    "prefix"
+   ]
+  ],
+  "suggest": [],
+  "forms": [
+   [
+    4938,
+    [
+     [
+      "дя́кую",
+      [
+       "first-person",
+       "imperfective",
+       "present",
+       "singular"
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "tsyotsya",
+  "vesum": false,
+  "expect": [
+   [
+    7507,
+    "цьоця",
+    "noun",
+    "latin_loose"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "tsyotsya",
+  "vesum": true,
+  "expect": [
+   [
+    7507,
+    "цьоця",
+    "noun",
+    "latin_loose"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "slookhai",
+  "vesum": false,
+  "expect": [
+   [
+    2077,
+    "слухати",
+    "verb",
+    "latin_form"
+   ]
+  ],
+  "suggest": [],
+  "forms": [
+   [
+    2077,
+    [
+     [
+      "слу́хай",
+      [
+       "imperative",
+       "second-person",
+       "singular"
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "slookhai",
+  "vesum": true,
+  "expect": [
+   [
+    2077,
+    "слухати",
+    "verb",
+    "latin_form"
+   ]
+  ],
+  "suggest": [],
+  "forms": [
+   [
+    2077,
+    [
+     [
+      "слу́хай",
+      [
+       "imperative",
+       "second-person",
+       "singular"
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "boot laska",
+  "vesum": false,
+  "expect": [],
+  "suggest": [
+   [
+    4935,
+    "будь ласка",
+    "phrase",
+    "typo"
+   ]
+  ]
+ },
+ {
+  "query": "boot laska",
+  "vesum": true,
+  "expect": [],
+  "suggest": [
+   [
+    4935,
+    "будь ласка",
+    "phrase",
+    "typo"
+   ]
+  ]
+ },
+ {
+  "query": "holooptsi",
+  "vesum": false,
+  "expect": [],
+  "suggest": [
+   [
+    17918,
+    "голубці",
+    "noun",
+    "typo"
+   ]
+  ]
+ },
+ {
+  "query": "holooptsi",
+  "vesum": true,
+  "expect": [],
+  "suggest": [
+   [
+    17918,
+    "голубці",
+    "noun",
+    "typo"
+   ]
+  ]
+ },
+ {
+  "query": "zoopa",
+  "vesum": false,
+  "expect": [
+   [
+    6363,
+    "зупа",
+    "noun",
+    "latin_loose"
+   ],
+   [
+    2880,
+    "жупан",
+    "noun",
+    "prefix"
+   ]
+  ],
+  "suggest": [],
+  "local": [
+   [
+    6363,
+    [
+     "dialectal"
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "zoopa",
+  "vesum": true,
+  "expect": [
+   [
+    6363,
+    "зупа",
+    "noun",
+    "latin_loose"
+   ],
+   [
+    2880,
+    "жупан",
+    "noun",
+    "prefix"
+   ]
+  ],
+  "suggest": [],
+  "local": [
+   [
+    6363,
+    [
+     "dialectal"
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "zoopark",
+  "vesum": false,
+  "expect": [
+   [
+    1356,
+    "зоопарк",
+    "noun",
+    "latin"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "zoopark",
+  "vesum": true,
+  "expect": [
+   [
+    1356,
+    "зоопарк",
+    "noun",
+    "latin"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "book",
+  "vesum": false,
+  "expect": [
+   [
+    132,
+    "книга",
+    "noun",
+    "english"
+   ],
+   [
+    2213,
+    "книжка",
+    "noun",
+    "english"
+   ],
+   [
+    16352,
+    "забронювати",
+    "verb",
+    "english"
+   ],
+   [
+    7512,
+    "замовити",
+    "verb",
+    "english"
+   ],
+   [
+    16350,
+    "бронювати",
+    "verb",
+    "english"
+   ],
+   [
+    10032,
+    "замовляти",
+    "verb",
+    "english"
+   ],
+   [
+    40950,
+    "зарезервувати",
+    "verb",
+    "english"
+   ],
+   [
+    46421,
+    "резервувати",
+    "verb",
+    "english"
+   ],
+   [
+    10624,
+    "книжковий",
+    "adj",
+    "english"
+   ],
+   [
+    387,
+    "на",
+    "prep",
+    "english_mention"
+   ],
+   [
+    3205,
+    "писати",
+    "verb",
+    "english_mention"
+   ],
+   [
+    2251,
+    "назва",
+    "noun",
+    "english_mention"
+   ],
+   [
+    4360,
+    "сторінка",
+    "noun",
+    "english_mention"
+   ],
+   [
+    2801,
+    "кодекс",
+    "noun",
+    "english_mention"
+   ],
+   [
+    4093,
+    "альбом",
+    "noun",
+    "english_mention"
+   ],
+   [
+    24404,
+    "комікс",
+    "noun",
+    "english_mention"
+   ],
+   [
+    10024,
+    "присвятити",
+    "verb",
+    "english_mention"
+   ],
+   [
+    3637,
+    "Біблія",
+    "name",
+    "english_mention"
+   ],
+   [
+    4343,
+    "розділ",
+    "noun",
+    "english_mention"
+   ],
+   [
+    4722,
+    "блокнот",
+    "noun",
+    "english_mention"
+   ]
+  ],
+  "suggest": [],
+  "meant": [
+   [
+    132,
+    [
+     0
+    ]
+   ],
+   [
+    2213,
+    [
+     0
+    ]
+   ],
+   [
+    16352,
+    [
+     0
+    ]
+   ],
+   [
+    7512,
+    [
+     1
+    ]
+   ],
+   [
+    16350,
+    [
+     0
+    ]
+   ],
+   [
+    10032,
+    [
+     1
+    ]
+   ],
+   [
+    40950,
+    [
+     0
+    ]
+   ],
+   [
+    46421,
+    [
+     0
+    ]
+   ],
+   [
+    10624,
+    [
+     0
+    ]
+   ],
+   [
+    387,
+    [
+     2
+    ]
+   ],
+   [
+    3205,
+    [
+     3
+    ]
+   ],
+   [
+    2251,
+    [
+     2
+    ]
+   ],
+   [
+    4360,
+    [
+     0
+    ]
+   ],
+   [
+    2801,
+    [
+     1
+    ]
+   ],
+   [
+    4093,
+    [
+     0
+    ]
+   ],
+   [
+    24404,
+    [
+     0
+    ]
+   ],
+   [
+    10024,
+    [
+     0
+    ]
+   ],
+   [
+    3637,
+    [
+     0
+    ]
+   ],
+   [
+    4343,
+    [
+     0
+    ]
+   ],
+   [
+    4722,
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "book",
+  "vesum": true,
+  "expect": [
+   [
+    132,
+    "книга",
+    "noun",
+    "english"
+   ],
+   [
+    2213,
+    "книжка",
+    "noun",
+    "english"
+   ],
+   [
+    16352,
+    "забронювати",
+    "verb",
+    "english"
+   ],
+   [
+    7512,
+    "замовити",
+    "verb",
+    "english"
+   ],
+   [
+    16350,
+    "бронювати",
+    "verb",
+    "english"
+   ],
+   [
+    10032,
+    "замовляти",
+    "verb",
+    "english"
+   ],
+   [
+    40950,
+    "зарезервувати",
+    "verb",
+    "english"
+   ],
+   [
+    46421,
+    "резервувати",
+    "verb",
+    "english"
+   ],
+   [
+    10624,
+    "книжковий",
+    "adj",
+    "english"
+   ],
+   [
+    387,
+    "на",
+    "prep",
+    "english_mention"
+   ],
+   [
+    3205,
+    "писати",
+    "verb",
+    "english_mention"
+   ],
+   [
+    2251,
+    "назва",
+    "noun",
+    "english_mention"
+   ],
+   [
+    4360,
+    "сторінка",
+    "noun",
+    "english_mention"
+   ],
+   [
+    2801,
+    "кодекс",
+    "noun",
+    "english_mention"
+   ],
+   [
+    4093,
+    "альбом",
+    "noun",
+    "english_mention"
+   ],
+   [
+    24404,
+    "комікс",
+    "noun",
+    "english_mention"
+   ],
+   [
+    10024,
+    "присвятити",
+    "verb",
+    "english_mention"
+   ],
+   [
+    3637,
+    "Біблія",
+    "name",
+    "english_mention"
+   ],
+   [
+    4343,
+    "розділ",
+    "noun",
+    "english_mention"
+   ],
+   [
+    4722,
+    "блокнот",
+    "noun",
+    "english_mention"
+   ]
+  ],
+  "suggest": [],
+  "meant": [
+   [
+    132,
+    [
+     0
+    ]
+   ],
+   [
+    2213,
+    [
+     0
+    ]
+   ],
+   [
+    16352,
+    [
+     0
+    ]
+   ],
+   [
+    7512,
+    [
+     1
+    ]
+   ],
+   [
+    16350,
+    [
+     0
+    ]
+   ],
+   [
+    10032,
+    [
+     1
+    ]
+   ],
+   [
+    40950,
+    [
+     0
+    ]
+   ],
+   [
+    46421,
+    [
+     0
+    ]
+   ],
+   [
+    10624,
+    [
+     0
+    ]
+   ],
+   [
+    387,
+    [
+     2
+    ]
+   ],
+   [
+    3205,
+    [
+     3
+    ]
+   ],
+   [
+    2251,
+    [
+     2
+    ]
+   ],
+   [
+    4360,
+    [
+     0
+    ]
+   ],
+   [
+    2801,
+    [
+     1
+    ]
+   ],
+   [
+    4093,
+    [
+     0
+    ]
+   ],
+   [
+    24404,
+    [
+     0
+    ]
+   ],
+   [
+    10024,
+    [
+     0
+    ]
+   ],
+   [
+    3637,
+    [
+     0
+    ]
+   ],
+   [
+    4343,
+    [
+     0
+    ]
+   ],
+   [
+    4722,
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "понімаю",
+  "vesum": false,
+  "expect": [],
+  "suggest": []
+ },
+ {
+  "query": "понімаю",
+  "vesum": true,
+  "expect": [
+   [
+    4212,
+    "розуміти",
+    "verb",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "розуміти",
+    "понімати"
+   ]
+  ],
+  "use": [
+   [
+    "розуміти",
+    [
+     [
+      "розумі́ти",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "наоборот",
+  "vesum": false,
+  "expect": [
+   [
+    14273,
+    "навпаки",
+    "adv",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "навпаки",
+    "наоборот"
+   ]
+  ],
+  "use": [
+   [
+    "навпаки",
+    [
+     [
+      "навпаки́",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "наоборот",
+  "vesum": true,
+  "expect": [
+   [
+    14273,
+    "навпаки",
+    "adv",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "навпаки",
+    "наоборот"
+   ]
+  ],
+  "use": [
+   [
+    "навпаки",
+    [
+     [
+      "навпаки́",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "пожалуста",
+  "vesum": false,
+  "expect": [
+   [
+    4935,
+    "будь ласка",
+    "phrase",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "будь ласка",
+    "пожалуста"
+   ]
+  ],
+  "use": [
+   [
+    "будь ласка",
+    [
+     [
+      "будь ла́ска",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "пожалуста",
+  "vesum": true,
+  "expect": [
+   [
+    4935,
+    "будь ласка",
+    "phrase",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "будь ласка",
+    "пожалуста"
+   ]
+  ],
+  "use": [
+   [
+    "будь ласка",
+    [
+     [
+      "будь ла́ска",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "больниця",
+  "vesum": false,
+  "expect": [
+   [
+    7328,
+    "лікарня",
+    "noun",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "лікарня",
+    "больниця"
+   ]
+  ],
+  "use": [
+   [
+    "лікарня",
+    [
+     [
+      "ліка́рня",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "больниця",
+  "vesum": true,
+  "expect": [
+   [
+    7328,
+    "лікарня",
+    "noun",
+    "form"
+   ]
+  ],
+  "suggest": [],
+  "notes": [
+   [
+    "лікарня",
+    "больниця"
+   ]
+  ],
+  "use": [
+   [
+    "лікарня",
+    [
+     [
+      "ліка́рня",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "кобіта",
+  "vesum": false,
+  "expect": [
+   [
+    15121,
+    "кобіта",
+    "noun",
+    "word"
+   ]
+  ],
+  "suggest": [],
+  "local": [
+   [
+    15121,
+    [
+     "Southwestern"
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "кобіта",
+  "vesum": true,
+  "expect": [
+   [
+    15121,
+    "кобіта",
+    "noun",
+    "word"
+   ]
+  ],
+  "suggest": [],
+  "local": [
+   [
+    15121,
+    [
+     "Southwestern"
+    ]
+   ]
+  ]
+ },
+ {
+  "query": "катедра",
+  "vesum": false,
+  "expect": [
+   [
+    6280,
+    "катедра",
+    "noun",
+    "word"
+   ],
+   [
+    28317,
+    "катедральний",
+    "adj",
+    "prefix"
+   ]
+  ],
+  "suggest": []
+ },
+ {
+  "query": "катедра",
+  "vesum": true,
+  "expect": [
+   [
+    6280,
+    "катедра",
+    "noun",
+    "word"
+   ],
+   [
+    28317,
+    "катедральний",
+    "adj",
+    "prefix"
+   ]
+  ],
+  "suggest": []
  }
 ]

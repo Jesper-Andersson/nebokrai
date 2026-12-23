@@ -428,8 +428,8 @@ const en = {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Words from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', practice: 'Practice', terms: 'Terms explained', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -453,6 +453,7 @@ const en = {
 			},
 			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 most common words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
+			heard: { name: 'I grew up hearing it', text: 'You understand Ukrainian, but reading or writing it is hard.' }
 		},
 		/** The line that offers the levelled path, and the link that puts it away again. */
 		plan: {
@@ -1511,6 +1512,76 @@ const en = {
 		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.',
 		unchecked: 'The meanings were checked in Wiktionary. The sentences were written and checked by AI, not yet by a native speaker.'
 	},
+	/** Words from home (/from-home, home/words.ts), and the line about one in a search and on a word's page. */
+	fromHome: {
+		lead: 'You grew up hearing Ukrainian, so you know more than you think. What is missing is mostly letters and spelling, not the language.',
+		steps: 'Where to begin',
+		step: {
+			letters: { name: 'Learn the letters', text: 'You know how the words sound, so the 33 letters come quickly.' },
+			listen: { name: 'Hear a story, then read it', text: 'Choose “Listen first” on a story: you hear it before you see the words.' },
+			family: { name: 'Read what you already say', text: 'A visit to Grandma, written down line by line.' },
+			spelling: { name: 'Hear it, write it', text: 'Hear a word, spell it, and see which letters to watch.' },
+			cases: { name: 'See why you say it that way', text: 'You say до ма́ми and not до ма́ма without thinking. The seven cases explain why.' }
+		},
+		words: 'Words from home',
+		wordsLead: 'Families keep the words they brought with them. A regional word is not a mistake. Here is what you may have heard, and what people say across Ukraine.',
+		/** Over the two columns, for a screen reader and a wide screen */
+		heard: 'At home',
+		across: 'Across Ukraine',
+		part: {
+			family: 'Family and people', food: 'Food and kitchen', house: 'House, clothes and town', everyday: 'Everyday words',
+			older: 'Older spellings', russian: 'From Russian', english: 'From English'
+		},
+		partNote: {
+			family: '', food: '', house: '', everyday: '',
+			older: 'These follow the spelling rules of 1928. The Soviet authorities changed them in 1933, and many families abroad kept the old ones.',
+			russian: 'Mixing Ukrainian and Russian is called surzhyk. Many people speak it, but in writing and formal speech use the Ukrainian word.',
+			english: 'Ukrainians in Canada made these from English. People in Ukraine may not understand them.'
+		},
+		/** After the word and its meaning: "кобіта “woman” is heard mostly in some regions. Across Ukraine: жі́нка." */
+		is: {
+			region: ' is heard mostly in some regions.', older: ' is an older spelling, still used by some families abroad.',
+			russian: ' comes from Russian.', english: ' comes from English.'
+		},
+		instead: { region: 'Across Ukraine:', older: 'Today:', russian: 'In Ukrainian:', english: 'In Ukraine:' },
+		more: 'More words from home',
+		unchecked: 'The list was written and checked by AI, not yet by a native speaker. Your family may have used a word differently.'
+	},
+	/** "Hear it, write it" (/spelling). The words are in spelling/words.ts. */
+	spelling: {
+		lead: 'Hear a word and write it in Ukrainian. If a letter is wrong, you see which one and why.',
+		choose: 'What to practise',
+		all: 'A bit of everything',
+		group: {
+			apostrophe: 'Apostrophe', vowels: 'е or и', soft: 'Soft sign ь', double: 'Double letters',
+			changed: 'Consonants that change', breath: 'г, ґ or х', joined: 'щ, дж and дз'
+		},
+		/** The rule of each group, told after a miss and in the list before a round. */
+		rule: {
+			apostrophe: 'After б, п, в, м, ф and р, an apostrophe shows that я, ю, є or ї starts with a y sound: п’ять sounds like p-yat. Where you hear no y, there is usually none: свя́то.',
+			vowels: 'Without the stress, е and и sound almost the same. Think of a related word where that vowel is stressed.',
+			soft: 'The soft sign ь makes the consonant before it soft. You hear it, but it has no sound of its own.',
+			double: 'A long consonant is written twice, often before я at the end: життя́, весі́лля.',
+			changed: 'In some words a consonant sounds different beside another, or is not said at all, but is still written: in боротьба́ the т sounds like д.',
+			breath: 'Г is a soft breath, as in “hello”. Х is rougher, as in Scottish “loch”. Ґ is a hard g and stands in only a few words.',
+			joined: 'Щ is one letter for two sounds, sh and ch. Дж and дз are two letters, usually for one sound.'
+		},
+		verbs: 'One more to know: verbs that end in -ться sound like -цця. You hear сміє́цця and write сміє́ться.',
+		rules: 'What to watch for',
+		start: 'Hear ten words',
+		kept: 'The words you miss come first next time. This browser remembers them.',
+		ask: 'Write the word you hear',
+		again: 'Play again',
+		field: 'The word in Ukrainian',
+		check: 'Check',
+		giveUp: 'Show me',
+		latin: 'Use Ukrainian letters here. The keyboard button opens them.',
+		noSound: 'This word can’t be played right now.',
+		skip: 'Next word',
+		you: 'You wrote',
+		related: 'Compare:',
+		unchecked: 'The rules were written and checked by AI, not yet by a native speaker.'
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear it.',
@@ -2340,7 +2411,7 @@ const en = {
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it',
 		'moving-to-ukraine': 'Moving to Ukraine',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
@@ -2563,7 +2634,7 @@ const en = {
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
-			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', points: 'Ukrainian grammar explained',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
@@ -2637,6 +2708,8 @@ const en = {
 		phraseGroup: (phrases: string) =>
 			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
 		alike: 'Ukrainian words that look like Russian or Polish ones but mean something else: неділя is Sunday, not a week. A list and a short practice in sentences.',
+		fromHome: 'You grew up hearing Ukrainian but find it hard to read or write? Where to begin, and which words are used across Ukraine for those from home: бараболя, цьоця, ровер, трак.',
+		spelling: 'Hear a Ukrainian word and write it: the apostrophe, the soft sign, unstressed е and и, double letters. See which letter was wrong and why.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
@@ -3221,8 +3294,8 @@ const uk: Messages = {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги', moving: 'Переїзд до України', name: 'Ваше ім’я',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', modern: 'Сучасні тексти', poems: 'Вірші', own: 'Ваш текст'
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', home: 'Слова з дому', phrases: 'Перші фрази', dialogues: 'Діалоги', moving: 'Переїзд до України', name: 'Ваше ім’я',
+				alphabet: 'Абетка', stress: 'Наголос', spelling: 'Почуйте й напишіть', practice: 'Вправи', terms: 'Терміни', stories: 'Оповідання', modern: 'Сучасні тексти', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -3240,6 +3313,7 @@ const uk: Messages = {
 			},
 			reads: { name: 'Я вмію читати кирилицю', text: 'Почніть із перших фраз, а тоді беріться до 500 найуживаніших слів.' },
 			knows: { name: 'Я вже трохи знаю українську', text: 'Короткий тест на рівень підкаже, з чого вам почати.' },
+			heard: { name: 'Українською говорили вдома', text: 'Ви розумієте українську, але читати чи писати нею важко.' }
 		},
 		plan: {
 			ask: 'Хочете вчитися за планом?',
@@ -3628,7 +3702,7 @@ const uk: Messages = {
 			literary: 'книжне', poetic: 'поетичне', informal: 'неформальне', vulgar: 'вульгарне',
 			derogatory: 'зневажливе', pejorative: 'зневажливе', taboo: 'табуйоване', offensive: 'образливе', 'highly-offensive': 'вкрай образливе',
 			slur: 'образа', 'ethnic-slur': 'етнічна образа', 'religious-slur': 'релігійна образа',
-			proscribed: 'позанормативне', nonstandard: 'позанормативне', archaic: 'архаїчне', dialectal: 'діалектне',
+			proscribed: 'позанормативне', nonstandard: 'позанормативне', regional: 'регіональне', Southwestern: 'південно-західне', Canadian: 'канадське', archaic: 'архаїчне', dialectal: 'діалектне',
 			Internet: 'інтернет-мова', endearing: 'пестливе', euphemistic: 'евфемізм', childish: 'дитяче',
 			sometimes: 'іноді', 'gender-neutral': 'гендерно нейтральне', humorous: 'жартівливе', ironic: 'іронічне',
 			neologism: 'неологізм', abbreviation: 'скорочення', literally: 'буквально', idiomatic: 'ідіома',
@@ -4170,6 +4244,71 @@ const uk: Messages = {
 		more: 'Інші оманливо схожі слова',
 		saveHint: 'Збережіть слово закладкою, і картки нагадають вам його.',
 		unchecked: 'Значення перевірено за Вікісловником. Речення написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.'
+	},
+	fromHome: {
+		lead: 'Ви чули українську змалку, тож знаєте більше, ніж здається. Бракує здебільшого літер і правопису, а не самої мови.',
+		steps: 'З чого почати',
+		step: {
+			letters: { name: 'Вивчіть літери', text: 'Ви знаєте, як звучать слова, тож 33 літери запам’ятаються швидко.' },
+			listen: { name: 'Послухайте оповідання, а тоді прочитайте', text: 'Натисніть «Спершу послухати», і текст з’явиться після запису.' },
+			family: { name: 'Прочитайте те, що й так кажете', text: 'Розмова в гостях у бабусі, записана репліка за реплікою.' },
+			spelling: { name: 'Почуйте й напишіть', text: 'Послухайте слово, напишіть його й дізнайтеся, на які літери зважати.' },
+			cases: { name: 'Дізнайтеся, чому ви так кажете', text: 'Ви не замислюючись кажете «до ма́ми», а не «до ма́ма». Чому саме так, пояснюють сім відмінків.' }
+		},
+		words: 'Слова з дому',
+		wordsLead: 'Родини бережуть слова, які привезли із собою. Регіональне слово — не помилка. Ось що ви могли чути вдома і як кажуть по всій Україні.',
+		heard: 'Удома',
+		across: 'По всій Україні',
+		part: {
+			family: 'Родина й люди', food: 'Їжа й кухня', house: 'Дім, одяг і місто', everyday: 'Щоденні слова',
+			older: 'Давніший правопис', russian: 'З російської', english: 'З англійської'
+		},
+		partNote: {
+			family: '', food: '', house: '', everyday: '',
+			older: 'Так писали за правописом 1928 року. 1933-го радянська влада його змінила, а багато родин за кордоном писали по-старому.',
+			russian: 'Суміш української з російською називають суржиком. Так говорить багато людей, але на письмі та в офіційній розмові вживайте українське слово.',
+			english: 'Ці слова українці в Канаді утворили від англійських. В Україні їх можуть не зрозуміти.'
+		},
+		is: {
+			region: ' — слово, яке частіше чути в окремих регіонах.', older: ' — давніше написання, яке досі бережуть деякі родини за кордоном.',
+			russian: ' — слово з російської.', english: ' — слово з англійської.'
+		},
+		instead: { region: 'По всій Україні кажуть', older: 'Тепер пишуть', russian: 'Українською:', english: 'В Україні кажуть' },
+		more: 'Інші слова з дому',
+		unchecked: 'Список склав і перевірив штучний інтелект. Носій мови його ще не перевіряв. У вашій родині слово могли вживати інакше.'
+	},
+	spelling: {
+		lead: 'Послухайте слово й напишіть його українською. Якщо помилитеся, побачите, у якій літері й чому.',
+		choose: 'Що тренувати',
+		all: 'Усього потроху',
+		group: {
+			apostrophe: 'Апостроф', vowels: 'е чи и', soft: 'М’який знак', double: 'Подвоєні літери',
+			changed: 'Приголосні, що змінюються', breath: 'г, ґ чи х', joined: 'щ, дж і дз'
+		},
+		rule: {
+			apostrophe: 'Після «б», «п», «в», «м», «ф» та «р» апостроф показує, що «я», «ю», «є» чи «ї» починається зі звука [й]: «п’ять». Де [й] не чуємо, апострофа зазвичай немає: «свя́то».',
+			vowels: 'Без наголосу «е» та «и» звучать майже однаково. Згадайте споріднене слово, де цей голосний під наголосом.',
+			soft: 'М’який знак показує, що приголосний перед ним м’який. Власного звука він не має.',
+			double: 'Довгий приголосний пишемо двома літерами, часто перед «я» в кінці слова: «життя́», «весі́лля».',
+			changed: 'У деяких словах приголосний поруч з іншим звучить інакше або не вимовляється, але його все одно пишемо: у слові «боротьба́» на місці «т» чуємо [д′].',
+			breath: '«Г» — дзвінкий звук, майже видих. «Х» глухий і шорсткіший. «Ґ» дзвінкий, як «г», але різкий і короткий: «ґа́нок». Він трапляється лише в небагатьох словах.',
+			joined: '«Щ» — одна літера, що позначає два звуки, [ш] і [ч]. А «дж» і «дз» — дві літери, які зазвичай позначають один звук.'
+		},
+		verbs: 'І ще одне: дієслова на «-ться» звучать як «-цця». Чуємо «сміє́цця», а пишемо «сміє́ться».',
+		rules: 'На що зважати',
+		start: 'Послухати десять слів',
+		kept: 'Слова, у яких ви помилилися, наступного разу будуть першими. Їх пам’ятає цей браузер.',
+		ask: 'Напишіть слово, яке чуєте',
+		again: 'Послухати ще раз',
+		field: 'Слово українською',
+		check: 'Перевірити',
+		giveUp: 'Показати слово',
+		latin: 'Тут пишіть українськими літерами. Їх відкриває кнопка «Клавіатура».',
+		noSound: 'Зараз не вдається відтворити це слово.',
+		skip: 'Наступне слово',
+		you: 'Ви написали',
+		related: 'Порівняйте:',
+		unchecked: 'Правила написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.'
 	},
 	alphabet: {
 		lead: 'Навчіться читати 33 літери, по кілька за раз. Натисніть літеру, щоб почути її.',
@@ -4891,7 +5030,7 @@ const uk: Messages = {
 		poems: 'Вірші',
 		'modern-texts': 'Сучасні тексти',
 		'in-ukrainian': 'Яке слово вибрати',
-		'look-alikes': 'Оманливо схожі слова',
+		'look-alikes': 'Оманливо схожі слова', 'from-home': 'Українська з дому', spelling: 'Почуйте й напишіть',
 		list: 'Список за посиланням',
 		'your-name': 'Ваше ім’я українською'
 	},
@@ -5062,7 +5201,7 @@ const uk: Messages = {
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
 			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', moving: 'Українська для переїзду до України', topics: 'Українські слова за темами', numbers: 'Українські числа, дати, час і ціни',
-			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
+			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', fromHome: 'Українська для тих, хто чув її вдома', spelling: 'Вправи з українського правопису на слух', points: 'Пояснення української граматики',
 			ownText: 'Читайте свій український текст', yourName: 'Ваше ім’я українською та у звертанні', poems: 'Українські вірші з англійським перекладом', modernTexts: 'Сучасні українські тексти з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
@@ -5123,6 +5262,8 @@ const uk: Messages = {
 			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		alike: 'Українські слова, схожі на російські чи польські, але з іншим значенням: неділя — це Sunday, а не week. Список і коротка вправа з реченнями.',
+		fromHome: 'Ви чули українську вдома, але читаєте чи пишете нею насилу? З чого почати і які загальновживані слова відповідають домашнім: бараболя, цьоця, ровер, трак.',
+		spelling: 'Послухайте українське слово й напишіть його: апостроф, м’який знак, ненаголошені е та и, подвоєні літери. Дізнайтеся, у якій літері помилка й чому.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
@@ -5395,6 +5536,11 @@ export function formName(m: Messages, lang: Lang, name: string | null, extra: st
 	const rest = extra.map((tag) => tagLabel(m, lang, tag)).join(', ');
 	if (!name) return rest;
 	return rest ? `${name} (${rest})` : name;
+}
+
+/** The line about a word from home as a screen reader is told it: кобіта “woman” is heard mostly in some regions. Across Ukraine: жі́нка. */
+export function homeSaid(m: Messages, note: { word: string; means: string; say: string; kind: 'region' | 'older' | 'russian' | 'english' }): string {
+	return `${note.word} “${note.means}”${m.fromHome.is[note.kind]} ${m.fromHome.instead[note.kind]} ${note.say}.`;
 }
 
 /** The line about a look-alike as a screen reader is told it: In Russian, город means “city”. In Ukrainian that is місто. */

@@ -1666,7 +1666,8 @@ Response `200`:
       "choices": ["допомо́зі", "допомо́гу", "допомо́ги", "допомо́га"],
       "forms": ["допомога", "допомоги", "допомог", "допомозі", "допомогам", "допомогу", "допомогою", "допомогами", "допомогах", "допомого"],
       "tatoeba_id": 5866649,
-      "adapted": false
+      "adapted": false,
+      "readings": { "допомо́га": ["nominative singular"], "допомо́гу": ["accusative singular"], … }
     }
   ]
 }
@@ -1686,6 +1687,11 @@ Response `200`:
   `choices`.
 - `forms` is every spelling of the noun, without stress and in lower case: a
   typed answer found there and not right is the right word in the wrong form.
+- `readings` says what the wrong answers are, so that the page can name the one
+  given: each form that is not right here, with stress, and what it can be
+  (`{ "допомо́гу": ["accusative singular"], "допомо́зі": ["dative singular", "locative singular"] }`;
+  `src/lib/practice/readings.ts`). The vocative is given only for a form that
+  is nothing else. A personal pronoun's have the case alone (`dative`).
 - `number` is `singular` or `plural`.
 - `adapted` is `true` when Nebokrai corrected the Tatoeba sentence
   (`data/tatoeba-corrections.tsv`); the credit then says "adapted". A sentence

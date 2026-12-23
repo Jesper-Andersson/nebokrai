@@ -1999,6 +1999,29 @@ export const en = {
 		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
+		/** What a wrong answer is, after it (practice/given.ts): допомо́гу "is the accusative singular". */
+		given: {
+			is: (names: string[]) => `is ${names.join(', or ')}`,
+			/** With no number, a pronoun's: "the dative form". */
+			cases: (cases: string[], number?: 'singular' | 'plural') =>
+				`the ${[cases.slice(0, -1).join(', '), cases.at(-1)].filter(Boolean).join(' or ')} ${number ?? 'form'}`,
+			/** Before a verb's people: чита́є "goes with" він, вона. */
+			goesWith: 'goes with',
+			people: (people: string[]) => people.join(', '),
+			kinds: {
+				masculine: 'the masculine form',
+				feminine: 'the feminine form',
+				neuter: 'the neuter form',
+				plural: 'the plural form',
+				'masculine inanimate': 'the masculine form for things',
+				'masculine animate': 'the masculine form for people and animals',
+				infinitive: 'the infinitive',
+				imperative: 'a command',
+				past: 'the past tense',
+				present: 'the present tense',
+				future: 'the future tense'
+			} as Record<string, string>
+		},
 		/** A Latin answer near the word: spelled another way, or not finished. */
 		close: 'Almost. Check the spelling and try once more.',
 		/**

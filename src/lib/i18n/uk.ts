@@ -1729,6 +1729,29 @@ export const uk: Messages = {
 			'adj-acc': 'У знахідному відмінку закінчення -ий, -ого, -у або -е.'
 		},
 		notAForm: 'Це не форма слова',
+		given: {
+			is: (names) => `— це ${names.join(' або ')}`,
+			cases: (cases, number) => {
+				const names = cases.map((name) => name.replace(' відмінок', ''));
+				const named = [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(' чи ');
+				return `${named} відмінок${number ? ` ${number === 'singular' ? 'однини' : 'множини'}` : ''}`;
+			},
+			goesWith: '— це форма для',
+			people: (people) => people.map((each) => `«${each}»`).join(' і '),
+			kinds: {
+				masculine: 'форма чоловічого роду',
+				feminine: 'форма жіночого роду',
+				neuter: 'форма середнього роду',
+				plural: 'форма множини',
+				'masculine inanimate': 'форма чоловічого роду для неістот',
+				'masculine animate': 'форма чоловічого роду для істот',
+				infinitive: 'інфінітив',
+				imperative: 'наказовий спосіб',
+				past: 'минулий час',
+				present: 'теперішній час',
+				future: 'майбутній час'
+			}
+		},
 		close: 'Майже. Перевірте написання і спробуйте ще раз.',
 		notes: {
 			'genitive:singular:у':

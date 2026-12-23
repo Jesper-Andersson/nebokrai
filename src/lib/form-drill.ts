@@ -113,6 +113,8 @@ function bare(ask: Ask, given: string): string {
 export function mark(ask: Ask, forms: readonly Form[], headword: string, given: string): Marked {
 	const typed = bare(ask, given);
 	const [answer, ...also] = ask.items.map((item) => plain(item.form));
+	// IP-адреса is written in both alphabets, which a try in Latin letters is not
+	if ([answer, ...also].includes(plain(typed.trim()))) return { as: 'right', found: [] };
 	const as = checkTyped(answer, also, forms.map((form) => plain(form.form)), typed);
 	if (as === 'form') return { as, found: forms.filter((form) => checkTyped(form.form, [], [], typed) === 'right') };
 	const future = ask.key.startsWith('Future|') && ask.lead && WILL[ask.lead];

@@ -22,7 +22,7 @@
      moves; a finished round counts as a day practised. The end leads to
      the sentences of /practice, where the forms are chosen in use. -->
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -152,8 +152,9 @@
 
 	function toField(node: HTMLElement) {
 		if (opened && document.activeElement?.matches(':focus-visible')) return;
-		// Not a bind:this: the group around it is not bound yet when the field is made
-		focus((touch && !keyboardOpen && node.closest<HTMLElement>('.drill')) || node);
+		// Not a bind:this: the group around it is not bound yet when the field is made.
+		// Untracked: shutting the keyboard ran this again and took the focus off the field
+		focus((touch && !untrack(() => keyboardOpen) && node.closest<HTMLElement>('.drill')) || node);
 		show();
 	}
 

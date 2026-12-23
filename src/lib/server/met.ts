@@ -12,8 +12,10 @@ interface Line { at: string; uk: string; en?: string }
 
 /** The line at the place if it has the word, else the first that has. */
 function lineOf(lines: readonly Line[], place: Place): Line | undefined {
-	const has = lines.filter((line) => findWord(line.uk, place.word));
-	return has.find((line) => line.at === place.at) ?? has[0];
+	const has = (line: Line | undefined) => !!line && !!findWord(line.uk, place.word);
+	const there = lines.find((line) => line.at === place.at);
+	// The rest are read only when it has moved: a merge can bring thousands of places
+	return has(there) ? there : lines.find(has);
 }
 
 function met(key: string, place: Place, lines: readonly Line[], title: string, path: string): Met | null {

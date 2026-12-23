@@ -29,7 +29,7 @@ tatoeba_id	word	verdict
 425626	справи	ok
 2598495	книгу	ok
 8227785	дивилися	ok
-6308226	готова	ok
+6308226	готова	a wrong choice (готов) reads as Russian
 467874	зачекайте	ok
 491157	сподіваюся	ok
 472777	чудовий	ok
@@ -45,7 +45,7 @@ tatoeba_id	word	verdict
 6360335	потрібно	ok
 492088	зараз	ok
 492368	показав	ok
-485124	сестра	ok
+485124	сестра	commas missing
 504056	раді	ok
 7423313	чоловіком	ok
 8076899	потрібна	the saw, пила, counted as common for "drank"
@@ -63,17 +63,17 @@ tatoeba_id	word	verdict
 503037	вирішили	ok
 6276049	місці	the voice was misheard three times
 490848	добре	ok
-8227794	ніколи	ok
+8227794	ніколи	the English says there, not here
 6952321	говорить	ok
 5806461	дитиною	ok
 6140359	правдою	ok
 472775	сюди	ok
-492392	довго	ok
+492392	довго	the English asks something else
 10124127	руках	ok
 496056	батьки	ok
 5924993	стоїть	ok
 5923510	дома	ok
-11061279	ніч	ok
+11061279	ніч	ніч and ніж are too close for a computer voice
 508541	часом	ok
 1645267	попросила	ok
 482703	ідея	ok
@@ -144,7 +144,7 @@ tatoeba_id	word	verdict
 6289439	коли	ok
 5789069	квартири	ok
 7082249	відповіді	ok
-511817	дівчинка	ok
+511817	дівчинка	a dash that does not belong
 7249098	підходить	ok
 513015	країною	ok
 484416	вдалося	ok
@@ -155,7 +155,7 @@ tatoeba_id	word	verdict
 920166	розповім	ok
 6807978	дядько	ok
 4913206	співати	ok
-509675	здоров'ям	ok
+509675	здоров'ям	із здоров'ям is clumsy to say
 7076246	тепер	too few words like the missing one
 514157	неправильно	ok
 6061073	історію	too like another
@@ -205,7 +205,7 @@ tatoeba_id	word	verdict
 714870	камеру	the voice was misheard three times
 625490	деревом	ok
 5200588	мовою	ok
-497857	велика	ok
+497857	велика	a hyphen for a dash
 583917	часто	ok
 514828	робота	ok
 551341	запросили	ok
@@ -225,7 +225,7 @@ tatoeba_id	word	verdict
 6463740	прислали	ok
 6463743	мама	the voice was misheard three times
 518651	сподобався	ok
-8095385	годі	ok
+8095385	годі	a comma too many
 490186	поки	ok
 519681	костюм	ok
 5946311	ліжка	ok
@@ -233,13 +233,13 @@ tatoeba_id	word	verdict
 3266001	закрий	закрий на ключ: some teach замкни
 384321	хвилюється	ok
 5731275	клубів	ok
-503477	повітря	ok
+503477	повітря	dated English
 8034610	хочеться	ok
 6905641	залиш	ok
 512698	спав	ok
 514164	зустріла	ok
 1611692	кричить	ok
-490553	знайти	ok
+490553	знайти	a wrong choice (найти) is a Russianism here
 8838849	сном	ok
 6304633	директором	ok
 504173	іти	the voice was misheard three times
@@ -311,15 +311,15 @@ tatoeba_id	word	verdict
 586640	править	ok
 5765575	молодих	ok
 9794032	тривала	ok
-736438	наближалося	ok
+736438	наближалося	наближалося ближче: reads as a translation
 522954	падав	ok
 472668	справжніми	ok
 5702500	прокинулася	ok
-1609700	захист	ok
+1609700	захист	a hyphen for a dash
 504188	виконувати	ok
 4905757	тінь	ok
 507581	знаходиться	ok
-6283539	увійти	ok
+6283539	увійти	the English is a negative question
 1575661	тупі	tone
 539592	побудували	ok
 1626282	згадувати	ok
@@ -379,8 +379,8 @@ tatoeba_id	word	verdict
 6309788	загинуло	tone
 7345891	старому	ok
 505098	пропозицію	ok
-8227726	відкриють	ok
-514423	поїсти	ok
+8227726	відкриють	відкриють for a gate, where відчинять is better
+514423	поїсти	an odd wrong choice (повісьте)
 493983	квиток	ok
 498973	сад	ok
 9455944	позбулися	the stress of позбулися is not sure
@@ -414,7 +414,7 @@ tatoeba_id	word	verdict
 6132488	колір	tone
 6132577	сцена	ok
 883399	постріл	tone
-381276	ввечері	ok
+381276	ввечері	a wrong choice (вечері) is told apart by spelling only
 1567238	добі	ok
 922181	полетіти	ok
 5253248	перейдемо	ok

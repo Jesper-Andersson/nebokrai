@@ -10,6 +10,7 @@
 // not the sentence. That gain is our reasoning, not a finding.
 import type { WordCard } from '../search/word.ts';
 import { typable } from './recall.ts';
+import { HEAR_AFTER_DAYS } from './sound.ts';
 import type { ReviewCard } from './fsrs.ts';
 
 /**
@@ -19,7 +20,10 @@ import type { ReviewCard } from './fsrs.ts';
  */
 export function inTurn(info: WordCard, card: ReviewCard | null | undefined): WordCard {
 	if (!info.more?.length || !info.recall || !card || !typable(card)) return info;
-	const turn = card.reps % (info.more.length + 1);
+	// A word known well is heard every other time (sound.ts). Counted singly, a word
+	// with two sentences then had one for hearing and the other for typing, always
+	const count = card.stability >= HEAR_AFTER_DAYS ? Math.floor(card.reps / 2) : card.reps;
+	const turn = count % (info.more.length + 1);
 	if (!turn) return info;
 	const { example, gap } = info.more[turn - 1];
 	return { ...info, example, recall: { ...info.recall, gap } };

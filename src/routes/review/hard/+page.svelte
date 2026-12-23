@@ -97,6 +97,9 @@
 		if (round) void begin();
 	}
 
+	/** The round on show was asked for at the end of another. */
+	let goOn = $state(false);
+
 	function answer(got: boolean) {
 		if (!round) return;
 		round = answered(round, got);
@@ -135,7 +138,7 @@
 			<p class="note">{m.review.hard.note}</p>
 			<a class="ui-btn" href={linkTo('/review')}>{m.review.end}</a>
 		</div>
-		<HardRoundCard {round} {info} onanswer={answer} />
+		<HardRoundCard {round} {info} {goOn} onanswer={answer} />
 	{:else if round}
 		<!-- The card that had the focus is gone: the heading takes it, and the score is read with it -->
 		<section class="ui-card end">
@@ -155,7 +158,7 @@
 			{/if}
 			<p class="muted" id="hard-later">{m.review.hard.later}</p>
 			<div class="buttons">
-				{#if next}<button type="button" class="ui-btn" onclick={begin}>{m.review.hard.more(next)}</button>{/if}
+				{#if next}<button type="button" class="ui-btn" onclick={() => { goOn = true; void begin(); }}>{m.review.hard.more(next)}</button>{/if}
 				<a class="ui-btn ui-btn-primary" href={linkTo('/review')}>{m.review.backToDecks} <Icon name="arrow-right" size={16} /></a>
 			</div>
 		</section>

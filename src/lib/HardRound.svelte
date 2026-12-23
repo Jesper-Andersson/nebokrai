@@ -5,7 +5,7 @@
      moves a card's day. The keys are the visitor's own there (review/keys.ts).
      Which word is next is in review/hard.ts; the page keeps the round. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -24,10 +24,12 @@
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let { round, info, onanswer }: {
+	let { round, info, goOn = false, onanswer }: {
 		round: HardRound;
 		/** What the card of the round's first word shows. */
 		info: WordCard;
+		/** Begun by the button at the last round's end, which is gone: the first button here takes its focus. */
+		goOn?: boolean;
 		onanswer: (got: boolean) => void;
 	} = $props();
 
@@ -53,7 +55,7 @@
 
 	// The button pressed goes, and the focus with it: the main button that comes
 	// in its place takes it, if it was on one of them (as on /review)
-	let refocus = false;
+	let refocus = untrack(() => goOn);
 	const noteFocus = () => {
 		refocus = document.activeElement instanceof Element && !!document.activeElement.closest('.answers');
 	};

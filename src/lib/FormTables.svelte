@@ -170,7 +170,8 @@
 		<!-- The table on show and no other: its tab chooses the tense, and choosing another starts a round of that -->
 		{#if drill && (!tabbed || tabs.value === table.title)}
 			{#await drill then { default: FormDrill }}
-				<FormDrill {table} {tables} headword={word} {toTable} />
+				<!-- Two words found only in VESUM share a page's place: a new word is a new round -->
+				{#key tables}<FormDrill {table} {tables} headword={word} {toTable} />{/key}
 			{:catch}
 				<p class="also" role="alert">{m.word.typeFailed}</p>
 			{/await}

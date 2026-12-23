@@ -15,6 +15,7 @@
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { GROUPS, answerPath, headingOf, type AnswerGroup } from '#lib/in-ukrainian/list.ts';
+	import { numberPath } from '#lib/numbers/sets.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { data } = $props();
@@ -38,6 +39,8 @@
 			{/each}
 		</ul>
 	{/each}
+	<!-- Asked for as often as these words ("months in Ukrainian"), and told on pages of their own -->
+	<p class="also">{m.intro.seeAlso}: <a href={linkTo(numberPath('months'))}>{m.numbers.title.months}</a> · <a href={linkTo(numberPath('days'))}>{m.numbers.title.days}</a></p>
 </TextPage>
 
 <FeatureList end="prose" />
@@ -57,6 +60,10 @@
 		gap: 0 1rem;
 		padding: 0.4rem 0;
 		border-top: 1px solid var(--border);
+	}
+
+	.also {
+		margin-top: 1.5rem;
 	}
 
 	li a {

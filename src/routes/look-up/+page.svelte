@@ -9,7 +9,7 @@
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
-	let further = $derived({ explained: CASES.map((id) => ({ href: casePath(id), name: m.grammar.terms[id].name })) });
+	let further = $derived({ cases: CASES.map((id) => ({ href: casePath(id), name: m.grammar.terms[id].name })) });
 </script>
 
 <HubPage hub="lookup" title={m.pageTitle['look-up']} {further} />

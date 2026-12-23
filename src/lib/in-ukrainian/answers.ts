@@ -36,7 +36,7 @@ export interface Answer {
 	/** What trips a learner up, a paragraph each. */
 	notes: readonly Both[];
 	/** Pages on the site that go on from here. */
-	see: readonly (AnswerId | '/phrases' | '/phrases/thanks' | '/phrases/family' | '/dialogues' | '/grammar/motion')[];
+	see: readonly (AnswerId | '/phrases' | '/phrases/thanks' | '/phrases/meeting' | '/phrases/family' | '/your-name' | '/dialogues' | '/grammar/motion')[];
 }
 
 const both = (en: string, uk: string): Both => ({ en, uk });
@@ -239,6 +239,48 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 			'Місце називають після «до» в родовому відмінку: «ласка́во про́симо до Украї́ни».')],
 		see: ['hello', 'thank-you', 'please']
 	},
+	'my-name-is': {
+		lead: both(
+			'My name is … is мене́ зва́ти … and then your name. Word for word it is “me to call”, with no word for “is”.',
+			'Знайомлячись, кажуть «мене́ зва́ти …» і додають ім’я в називному відмінку.'),
+		words: [
+			word('мене́ зва́ти', 'the usual way, to anyone', 'звичайний спосіб, для будь-кого',
+				'Привіт! Мене звати Анна.', 'Hi! My name is Anna.'),
+			word('моє́ ім’я́', '“my name”, more formal or on paper', '«моє ім’я» — офіційніше або на письмі',
+				'Моє ім’я Анна, а прізвище — Коваль.', 'My first name is Anna and my surname is Koval.')
+		],
+		notes: [
+			both(
+				'Your name keeps its dictionary form: мене́ зва́ти Оле́на. You may also hear it with an ending, мене́ зва́ти Оле́ною, or with звуть for зва́ти.',
+				'Ім’я стоїть у називному відмінку: «мене́ зва́ти Оле́на». Кажуть також «мене́ зва́ти Оле́ною» і «мене́ звуть».'),
+			both(
+				'When things are relaxed, the name alone will do: Я Оле́на, “I’m Olena”. Then say ду́же приє́мно, “pleased to meet you”.',
+				'У невимушеній розмові досить сказати «Я Оле́на». Далі кажуть «ду́же приє́мно».')
+		],
+		see: ['what-is-your-name', 'hello', '/your-name', '/phrases/meeting']
+	},
+	'what-is-your-name': {
+		lead: both(
+			'What is your name? is як вас зва́ти? to an adult you don’t know, and як тебе́ зва́ти? to a child, or among young people.',
+			'Незнайомих дорослих питають «як вас зва́ти?», а дітей і серед молоді — «як тебе́ зва́ти?».'),
+		words: [
+			word('як вас зва́ти', 'polite, or to several people', 'ввічливо або до кількох людей',
+				'Добрий день! Як вас звати?', 'Hello! What is your name?'),
+			word('як тебе́ зва́ти', 'to a child, or among young people', 'до дитини або серед молоді',
+				'Привіт! Як тебе звати?', 'Hi! What’s your name?'),
+			word('як ва́ше ім’я́', 'polite, a little more formal', 'ввічливо, трохи офіційніше',
+				'Перепрошую, як ваше ім’я?', 'Excuse me, what is your name?')
+		],
+		notes: [
+			both(
+				'The question begins with як, “how”, and not with що, “what”: “how to call you?”',
+				'Питання починається з «як», а не з «що».'),
+			both(
+				'Ім’я́ is the first name and прі́звище the surname. On a form you may be asked for both, and for по ба́тькові, a name made from your father’s.',
+				'«Ім’я́» — це власне ім’я, а «прі́звище» — родове. В анкеті можуть питати ще й «по ба́тькові».')
+		],
+		see: ['my-name-is', 'you', '/your-name', '/phrases/meeting']
+	},
 	congratulations: {
 		lead: both(
 			'Congratulations! is віта́ю! It is the same word as the greeting, literally “I greet” or “I congratulate”.',
@@ -292,6 +334,48 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 			'З 2023 року державне свято Різдва припадає на 25 грудня, і тоді ж святкують Православна церква України та греко-католики. Чимало людей і далі святкує 7 січня.')],
 		see: ['congratulations', 'happy-birthday', '/phrases/family']
 	},
+	'happy-new-year': {
+		lead: both(
+			'Happy New Year! is з Нови́м ро́ком! Word for word it is “with the New Year”.',
+			'На Новий рік вітають словами «з Нови́м ро́ком!».'),
+		words: [
+			word('з Нови́м ро́ком', 'the everyday greeting', 'звичайне вітання',
+				'З Новим роком, друзі!', 'Happy New Year, friends!'),
+			word('щасли́вого Ново́го ро́ку', 'a wish, for a card or a message', 'побажання для листівки чи повідомлення',
+				'Щасливого Нового року вам і вашій родині!', 'A happy New Year to you and your family!')
+		],
+		notes: [
+			both(
+				'The two are in different cases. З Нови́м ро́ком is short for віта́ю з, “I congratulate you on”, with the instrumental. Щасли́вого Ново́го ро́ку is short for бажа́ю, “I wish”, with the genitive.',
+				'Відмінки тут різні: «(віта́ю) з Нови́м ро́ком» — орудний, «(бажа́ю) щасли́вого Ново́го ро́ку» — родовий.'),
+			both(
+				'With Christmas, say з Різдво́м та Нови́м ро́ком!',
+				'Разом із Різдвом: «з Різдво́м та Нови́м ро́ком!».')
+		],
+		see: ['merry-christmas', 'happy-birthday', 'congratulations']
+	},
+	'happy-easter': {
+		lead: both(
+			'Happy Easter! is з Вели́коднем! Many people greet each other with Христо́с воскре́с! and answer Воі́стину воскре́с!',
+			'На Великдень вітають словами «з Вели́коднем!» або «Христо́с воскре́с!» — «Воі́стину воскре́с!».'),
+		words: [
+			word('з Вели́коднем', 'to anyone, spoken or on a card', 'будь-кому, усно чи на листівці',
+				'Вітаю з Великоднем!', 'Happy Easter!', 3188113),
+			word('Христо́с воскре́с', 'the traditional greeting: “Christ is risen!”', 'традиційне вітання',
+				'«Христос воскрес!» — «Воістину воскрес!»', '“Christ is risen!” “He is risen indeed!”'),
+			word('воі́стину воскре́с', 'only as the answer to it', 'лише у відповідь на нього',
+				'«Христос воскрес!» — «Воістину воскрес, бабусю!»', '“Christ is risen!” “He is risen indeed, Grandma!”')
+		],
+		notes: [
+			both(
+				'Easter is Вели́кдень, “great day”. You will also hear па́ска, which is the sweet Easter bread as well.',
+				'Свято називають «Вели́кдень». «Па́ска» — це ще й святковий хліб.'),
+			both(
+				'Most churches in Ukraine still set Easter by the old calendar, so it often comes later than in the West.',
+				'Більшість церков в Україні й далі визначає дату Великодня за юліанським календарем, тож часто він припадає пізніше, ніж на Заході.')
+		],
+		see: ['merry-christmas', 'happy-new-year', 'congratulations']
+	},
 	cheers: {
 		lead: both(
 			'Cheers!, with a glass in your hand, is бу́дьмо! It means “let us be”, and people answer гей!',
@@ -328,6 +412,23 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 				'«Коха́ти» кажуть про людину, у яку закохані. Про їжу, музику чи місто — «люби́ти».')
 		],
 		see: ['love', 'darling', '/phrases/family']
+	},
+	'i-miss-you': {
+		lead: both(
+			'I miss you is я суму́ю за тобо́ю, or я скуча́ю за тобо́ю. To several people, or politely, end with за ва́ми.',
+			'Кажуть «я суму́ю за тобо́ю» або «я скуча́ю за тобо́ю», а ввічливо чи до кількох людей — «за ва́ми».'),
+		words: [
+			word('я суму́ю за тобо́ю', 'I miss you, and I am sad about it', 'з відтінком смутку',
+				'Я дуже сумую за тобою.', 'I miss you very much.', 544768),
+			word('я скуча́ю за тобо́ю', 'I miss you, among friends and family too', 'і рідним, і друзям',
+				'Я дуже скучаю за тобою.', 'I miss you badly.', 895211),
+			word('я ску́чив за тобо́ю', 'I have missed you, said by a man; a woman says я ску́чила', 'каже чоловік; жінка — «я ску́чила»',
+				'Як я за тобою скучив!', 'How I’ve missed you!')
+		],
+		notes: [both(
+			'The person comes after за, in the instrumental case: суму́ю за ма́мою, “I miss Mum”. It works for places too: суму́ю за до́мом, “I miss home”.',
+			'Після «за» — орудний відмінок: «суму́ю за ма́мою», «суму́ю за до́мом». Не «сумую по тобі».')],
+		see: ['i-love-you', 'darling', '/phrases/family']
 	},
 
 	// --- People ---
@@ -693,6 +794,27 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 			'The Ukrainian language is украї́нська мо́ва, or just украї́нська. “In Ukrainian” is украї́нською: як це сказа́ти украї́нською?',
 			'Слово «мо́ва» можна пропустити: «я вчу украї́нську». Кажуть «говори́ти украї́нською», а не «на українській».')],
 		see: ['learn', 'know', '/dialogues']
+	},
+	wormwood: {
+		lead: both(
+			'Wormwood is поли́н. Чорно́биль, the name of the town, is also a plant, but a close relative: mugwort.',
+			'«Wormwood» — це поли́н, найчастіше гіркий. А чорно́биль — інший вид полину, англійською «mugwort».'),
+		words: [
+			word('поли́н', 'wormwood, the bitter herb; also the whole genus, Artemisia', 'гірка трава; також назва всього роду',
+				'Полин дуже гіркий.', 'Wormwood is very bitter.'),
+			word('чорно́биль', 'mugwort, a taller plant with a dark stem', 'вища рослина з темним стеблом',
+				'Біля дороги росте чорнобиль.', 'Mugwort grows by the road.')
+		],
+		titled: 1,
+		notes: [
+			both(
+				'People often say that Chornobyl means “wormwood”, because of the star called Wormwood in the Bible. In Ukrainian that star is Поли́н, not Чорно́биль.',
+				'Часто кажуть, що «Чорно́биль» означає «wormwood», і згадують зорю з Біблії. Українською та зоря зветься Поли́н.'),
+			both(
+				'The town and the plant share a name, but the town was probably called after a person, not after the plant.',
+				'Місто й рослина мають однакову назву, але місто, ймовірно, назвали від давнього особового імені.')
+		],
+		see: ['language', 'delicious']
 	},
 
 	// --- Describing words ---

@@ -19,7 +19,7 @@ export const FEATURES = {
 	cards: '/review', common: '/common-words', topics: '/topics', numbers: '/numbers', which: '/in-ukrainian', alike: '/look-alikes', home: '/from-home',
 	phrases: '/phrases', dialogues: '/dialogues', moving: '/moving-to-ukraine', name: '/your-name',
 	alphabet: '/alphabet', stress: '/stress', spelling: '/spelling',
-	practice: '/practice', build: '/build', check: '/check', explained: '/grammar/points', terms: '/grammar',
+	practice: '/practice', build: '/build', check: '/check', explained: '/grammar/points', cases: '/grammar/cases', terms: '/grammar',
 	stories: '/read', modern: '/modern-texts', poems: '/poems', own: '/read/your-text'
 } as const;
 export type Feature = keyof typeof FEATURES;
@@ -29,7 +29,7 @@ export const HUBS = {
 	vocabulary: { href: '/vocabulary', inside: ['topics', 'numbers', 'alike'] },
 	sound: { href: '/sound-and-spelling', inside: ['stress', 'spelling', 'home'] },
 	reading: { href: '/reading', inside: ['stories', 'modern', 'poems', 'own'] },
-	lookup: { href: '/look-up', inside: ['explained', 'terms', 'common', 'which', 'name'] }
+	lookup: { href: '/look-up', inside: ['explained', 'cases', 'terms', 'common', 'which', 'name'] }
 } as const satisfies Record<string, { href: string; inside: readonly Feature[] }>;
 export type Hub = keyof typeof HUBS;
 

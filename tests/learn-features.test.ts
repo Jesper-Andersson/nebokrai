@@ -43,8 +43,8 @@ test('a page is found by what it is for, in either language', () => {
 		const { name, about, keys } = messagesFor(lang).learn.features;
 		return features.filter((id) => finds(query, [name[id], about[id], keys[id]]));
 	};
-	assert.deepEqual(found('en', 'cases'), ['practice', 'explained', 'terms']);
-	assert.deepEqual(found('uk', 'відмінки'), ['practice', 'explained', 'terms']);
+	assert.deepEqual(found('en', 'cases'), ['practice', 'explained', 'cases', 'terms']);
+	assert.deepEqual(found('uk', 'відмінки'), ['practice', 'explained', 'cases', 'terms']);
 	assert.ok(found('en', 'listening').includes('dialogues'));
 	assert.ok(found('uk', 'слухання').includes('spelling'));
 });

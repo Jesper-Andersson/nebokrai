@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 import { CASES, casePath, termPath } from '../src/lib/grammar.ts';
 import { messagesFor } from '../src/lib/i18n.ts';
+import { CASE_TABLES, formParts } from '../src/lib/practice/case-tables.ts';
 import { CASE_PAGES, casePageOf, verbsAsking, wordsAsking } from '../src/lib/practice/cases.ts';
 import { INTROS, introOf, parts } from '../src/lib/practice/intros.ts';
 import { POINTS } from '../src/lib/practice/points.ts';
@@ -84,6 +85,35 @@ test('every word marked in an example is in the case of its page', { skip: noDb 
 					found.some(({ form, tags }) => form === word && JSON.parse(tags).includes(page.id) && JSON.parse(tags).includes(number)),
 					`${word} is not a ${page.id} ${number} form`
 				);
+			}
+		}
+	}
+});
+
+test('every form in the tables is the dictionary’s, in its case', { skip: noDb }, async () => {
+	const db = openLocal('nebokrai.db');
+	const GENDERS = ['masculine', 'feminine', 'neuter'];
+	for (const table of CASE_TABLES) {
+		const lemmas = table.rows.nominative!.map((cell) => plain(cell.replace(/[[\]]/g, '')));
+		for (const [kase, row] of Object.entries(table.rows)) {
+			assert.equal(row.length, table.columns.length, `${table.id}: ${kase}`);
+			for (const [i, cell] of row.entries()) {
+				const word = table.id === 'adjective' ? 'новий' : table.id === 'many' ? ['брат', 'мама', 'місто'][i] : lemmas[i];
+				const found = await db.all<{ form: string; tags: string }>(
+					'SELECT f.form, f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.word = ?', [word]);
+				const number = table.id === 'many' || (table.id === 'adjective' && i === 3) ? 'plural' : 'singular';
+				for (const text of cell.split(', ')) {
+					const form = formParts(text).map((part) => part.text).join('');
+					assert.ok(
+						found.some(({ form: known, tags: list }) => {
+							const tags: string[] = JSON.parse(list);
+							return known === form && tags.includes(kase)
+								&& (table.id === 'speakers' || table.id === 'others' || tags.includes(number))
+								&& (table.id !== 'adjective' || i === 3 || tags.includes(GENDERS[i]));
+						}),
+						`${table.id}: ${form} is not the ${kase} of ${word}`
+					);
+				}
 			}
 		}
 	}

@@ -11,8 +11,10 @@
 // word's own page says so. Never made in bulk from the dictionary: a page a
 // word with nothing to add is what Google calls scaled content abuse
 // (https://developers.google.com/search/docs/essentials/spam-policies) and
-// Bing content without editorial review, and it would help nobody. Which words
-// people search for is not known here; these are a guess from beginners' lists.
+// Bing content without editorial review, and it would help nobody. The first 48
+// were a guess from beginners' lists. Six more came from what people type into
+// Google and DuckDuckGo (2026-12-23): two about names, two feasts, "I miss you"
+// and wormwood, which people ask for because of Chornobyl.
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 
@@ -22,13 +24,14 @@ export const ANSWERS_PATH = '/in-ukrainian';
 export const GROUPS = {
 	sayings: [
 		'hello', 'good-morning', 'good-night', 'goodbye', 'how-are-you', 'yes', 'no', 'please', 'thank-you', 'sorry', 'welcome',
-		'congratulations', 'happy-birthday', 'merry-christmas', 'cheers', 'i-love-you'
+		'my-name-is', 'what-is-your-name', 'congratulations', 'happy-birthday', 'merry-christmas', 'happy-new-year', 'happy-easter', 'cheers',
+		'i-love-you', 'i-miss-you'
 	],
 	people: [
 		'you', 'friend', 'mother', 'father', 'grandmother', 'grandfather', 'husband', 'wife', 'man', 'woman', 'boy', 'girl', 'baby',
 		'darling'
 	],
-	things: ['home', 'dog', 'cat', 'love', 'peace', 'freedom', 'language'],
+	things: ['home', 'dog', 'cat', 'love', 'peace', 'freedom', 'language', 'wormwood'],
 	describing: ['good', 'beautiful', 'happy', 'delicious', 'cold', 'blue'],
 	doing: ['go', 'know', 'learn', 'ask', 'marry']
 } as const;
@@ -44,6 +47,12 @@ const ALSO: Partial<Record<AnswerId, readonly string[]>> = {
 	goodbye: ['bye'],
 	'thank-you': ['thanks'],
 	sorry: ['excuse me'],
+	welcome: ["you're welcome"],
+	'my-name-is': ['my name'],
+	'what-is-your-name': ["what's your name", 'your name'],
+	'merry-christmas': ['happy christmas'],
+	'i-miss-you': ['miss you'],
+	wormwood: ['mugwort'],
 	mother: ['mom', 'mum'],
 	father: ['dad'],
 	grandmother: ['grandma', 'granny'],
@@ -57,7 +66,10 @@ const ALSO: Partial<Record<AnswerId, readonly string[]>> = {
 	marry: ['married', 'get married']
 };
 
-const CAPITALS: Partial<Record<AnswerId, string>> = { 'i-love-you': 'I love you', 'merry-christmas': 'merry Christmas' };
+const CAPITALS: Partial<Record<AnswerId, string>> = {
+	'i-love-you': 'I love you', 'i-miss-you': 'I miss you', 'merry-christmas': 'merry Christmas',
+	'happy-new-year': 'happy New Year', 'happy-easter': 'happy Easter'
+};
 
 /** good-morning is "good morning". */
 export const termOf = (id: AnswerId): string => CAPITALS[id] ?? id.replaceAll('-', ' ');
@@ -74,6 +86,6 @@ const BY_TERM = new Map(ANSWER_IDS.flatMap((id) =>
 
 /** The page for what was typed in the search box, if there is one: "Friend", "to learn", "thank you!". */
 export function answerFor(query: string): AnswerId | undefined {
-	const term = query.toLowerCase().replace(/[^a-z\s'-]+/g, ' ').replace(/[\s-]+/g, ' ').trim();
+	const term = query.toLowerCase().replaceAll('’', "'").replace(/[^a-z\s'-]+/g, ' ').replace(/[\s-]+/g, ' ').trim();
 	return BY_TERM.get(term) ?? BY_TERM.get(term.replace(/^(to|a|an|the) /, ''));
 }

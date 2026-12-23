@@ -16,6 +16,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { linkTo } from '#lib/link.ts';
 	import CaseList from '#lib/CaseList.svelte';
+	import { CASES_PATH } from '#lib/grammar.ts';
 	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import TextPage from '#lib/TextPage.svelte';
@@ -86,6 +87,7 @@
 	<h2 id="cases">{m.intro.sevenCases}</h2>
 	<p class="about">{m.intro.sevenCasesAbout}</p>
 	<CaseList />
+	<p class="about"><a href={linkTo(CASES_PATH)}>{m.intro.caseTables}</a></p>
 
 	{#each shown as topic (topic.id)}
 		<h2 id={topic.id}>{m.intro.topics[topic.id]}</h2>

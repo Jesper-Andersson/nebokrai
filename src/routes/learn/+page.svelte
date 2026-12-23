@@ -3,11 +3,12 @@
 
      A newcomer, who has reviewed nothing, practised no phrases or letters and
      taken no placement test, is
-     asked where they start from: three answers, each a whole row that leads
+     asked where they start from: four answers, each a whole row that leads
      where that learner should begin. The first two begin with the first
      phrases (/phrases, the owner's pick, 2026-12-21), to be heard and said
      before anything is asked, and go on from there to the letters or the first
-     words; the third is the placement test.
+     words; the third is the placement test, and the fourth, for those who grew
+     up hearing Ukrainian, a page of its own (/from-home, 2026-12-22).
 
      The dashboard: a narrow rail for what is about the learner (the week
      and the last fortnight's reviews), and a wide column for what to do.
@@ -192,7 +193,7 @@
 <PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
 <!-- One answer to "where are you starting from?": the whole row is the link -->
-{#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list', onclick?: () => void)}
+{#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list' | 'speaker', onclick?: () => void)}
 	<li>
 		<a class="choice" href={linkTo(href)} {onclick}>
 			<span class="mark" aria-hidden="true">
@@ -220,6 +221,8 @@
 					phrasesFirst('/alphabet'), m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
 				{@render choice(phrasesFirst('/review?start'), m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
 				{@render choice('/placement', m.learn.start.knows.name, day.placementLeft ? `${m.learn.today.placement}. ${m.learn.today.placementKept}.` : m.learn.start.knows.text, 'list', () => follow(true))}
+				<!-- The test shows printed words, so it finds how well these learners read, not what they know (2026-12-22) -->
+				{@render choice('/from-home', m.learn.start.heard.name, m.learn.start.heard.text, 'speaker', () => follow(true))}
 			</ul>
 			<FeatureList {known} />
 			<div class="kept"><KeptNote newcomer {warn} /></div>

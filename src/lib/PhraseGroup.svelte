@@ -46,13 +46,17 @@
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { withSets } from '#lib/review/progress.ts';
+	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { SPOKEN } from '#lib/spoken.ts';
 
-	let { id, sounds }: {
+	let { id, sounds, spoken = SPOKEN }: {
 		id: GroupId;
 		/** By phrase: its recording, null for none; a phrase the dictionary lacks is not there. */
 		sounds: Record<string, string | null>;
+		/** The computer voice's files; without a connection, those kept here. */
+		spoken?: Readonly<Record<string, string>>;
 	} = $props();
 
 	const settings = useSettings();
@@ -62,7 +66,8 @@
 
 	let phrases = $derived(PHRASES[id]);
 	let place = $derived(GROUP_IDS.indexOf(id));
-	const listening = new Listening(useRadio(), () => phrases, () => sounds);
+	// svelte-ignore state_referenced_locally
+	const listening = new Listening(useRadio(), () => phrases, () => sounds, spoken);
 
 	let progress = $derived<Progress>(review.progress.phrases?.sets ?? {});
 	// Set in the browser: until then nothing is due
@@ -76,6 +81,7 @@
 		alphabet.load();
 		// The account may know groups practised on another device
 		void review.load();
+		if (!review.offline) void keepPhrases(phrases.flatMap(({ word, text }) => (sounds[word] ? [] : [text])));
 		today = dayNumber(Date.now());
 		return listening.start();
 	});
@@ -149,8 +155,15 @@
 
 <PageMeta title="{m.phrases.group[id]} · {m.meta.title.phrases} · {m.meta.site}" {description} />
 
+{#snippet dialogues(primary: boolean)}
+	<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={linkTo('/dialogues')}>{m.pageTitle.dialogues} <Icon name="arrow-right" size={16} /></a>
+{/snippet}
+
 {#snippet onward(primary: boolean)}
-	{#if reads}
+	{#if review.offline}
+		<!-- The letters and the first words need a connection -->
+		{@render dialogues(primary)}
+	{:else if reads}
 		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={linkTo('/review?start')} onclick={firstWords}>{m.phrases.words} <Icon name="arrow-right" size={16} /></a>
 	{:else}
 		<a class={['ui-btn', { 'ui-btn-primary': primary }]} href={linkTo('/alphabet')}>{m.phrases.letters} <Icon name="arrow-right" size={16} /></a>
@@ -187,7 +200,8 @@
 			</button>
 		</div>
 		{#if listening.voiced}
-			<p class="small">{listening.mute ? m.phrases.noVoice : m.phrases.voice}</p>
+			{@const say = review.offline ? m.offlinePhrases : m.phrases}
+			<p class="small">{listening.mute ? say.noVoice : say.voice}</p>
 		{:else if listening.made}
 			<p class="small">{m.phrases.made}</p>
 		{/if}
@@ -210,7 +224,7 @@
 		</nav>
 		<p class="onward">
 			{m.phrases.onward} {@render onward(false)}
-			<a class="ui-btn" href={linkTo('/dialogues')}>{m.pageTitle.dialogues} <Icon name="arrow-right" size={16} /></a>
+			{#if !review.offline}{@render dialogues(false)}{/if}
 		</p>
 	{:else if !over && aloud}
 		{@const asked = round.queue[0]}
@@ -238,7 +252,7 @@
 	{/if}
 </div>
 
-{#if !round || over}<FeatureList end="prose" />{/if}
+{#if !review.offline && (!round || over)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

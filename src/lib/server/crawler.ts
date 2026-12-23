@@ -24,9 +24,10 @@ import { rateKey } from './request.ts';
  * lists of up to 500 words): the flashcards of 500 words read 25,000 rows
  * (measured 2026-12-21), and nothing keeps their answers.
  * /word/kalyna/__data.json is the same page fetched by the app, and counts,
- * and so does /uk/word/kalyna, the page in Ukrainian.
+ * and so does /uk/word/kalyna, the page in Ukrainian. So does a word's picture
+ * (/picture/word/kalyna.png), which a program could ask for just as well.
  */
-const COUNTED = /^\/(word|api\/(word|search|gloss|practice|placement|words\/(match|cards|summary|lemmas)))(\/|$)/;
+const COUNTED = /^\/(word|picture\/(?:uk\/)?word|api\/(word|search|gloss|practice|placement|words\/(match|cards|summary|lemmas)))(\/|$)/;
 
 export function isCounted(url: URL): boolean {
 	const path = barePath(url.pathname);

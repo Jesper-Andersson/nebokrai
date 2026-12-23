@@ -199,7 +199,7 @@
 			<a href={linkTo('/sources')}>Sources and licences</a> for the credits.
 		</p>
 
-		<!-- Until 2026-12-24 thirteen kinds of page each ended with a note that AI
+		<!-- Until 2026-12-24 fourteen kinds of page each ended with a note that AI
 		     had written and checked them. It is said once, here, and the foot of
 		     every page links to it. It stays true: change it only when a native
 		     speaker has read the texts it names. -->

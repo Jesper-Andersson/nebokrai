@@ -25,6 +25,7 @@
 	import type { Gloss, GlossAnswer } from '#lib/gloss.ts';
 	import { messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { meaningKey } from '#lib/meaning.ts';
+	import { placeOf } from '#lib/met.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -42,6 +43,7 @@
 		marked = false,
 		quiet = false,
 		within,
+		line,
 		note
 	}: {
 		/** The word as the sentence has it: склянку */
@@ -62,6 +64,8 @@
 		quiet?: boolean;
 		/** The poem or story the word stands in, by its id or slug: the meaning that fits it goes first (text-meanings.ts). */
 		within?: string;
+		/** The line of that text, poem/hope/4: a word saved from here is shown in it on its flashcard (met.ts). */
+		line?: string;
 		/**
 		 * What the word means here, written by hand (poems.ts), in place of the
 		 * dictionary's answer, which is not asked for. `entry` is the word to open,
@@ -73,6 +77,7 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 	const quick = useQuickSearch();
+	let place = $derived(line && !quiet ? placeOf(line, text) : undefined);
 
 	// The same pause as a grammar word's note: a pointer passing along the
 	// line opens nothing, one resting on a word does not wait long
@@ -210,14 +215,14 @@
 				{#if note.entry}
 					<div class="ui-gloss-actions">
 						<a href={linkTo(wordPath(note.entry))}>{m.word.gloss.open} →</a>
-						<SaveButton word={note.entry} headword={note.entry} meaning={note.meaning} size={18} />
+						<SaveButton word={note.entry} headword={note.entry} meaning={note.meaning} {place} size={18} />
 					</div>
 				{/if}
 			{:else if main}
 				{#if !main.vesum_only}
 					<div class="ui-gloss-actions">
 						<a href={linkTo(wordPath(main.word))}>{m.word.gloss.open} →</a>
-						<SaveButton word={main.word} headword={main.headword} meaning={meaningKey(main, main.meaning)} size={18} />
+						<SaveButton word={main.word} headword={main.headword} meaning={meaningKey(main, main.meaning)} {place} size={18} />
 					</div>
 				{/if}
 				{#if hint}

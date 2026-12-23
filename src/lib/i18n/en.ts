@@ -1116,6 +1116,8 @@ export const en = {
 		undo: 'Undo',
 		undone: 'Answer undone',
 		openWord: 'Open in the dictionary',
+		/** Before the name of the story, poem or text a word was saved from, which is a link. */
+		metIn: 'You met it in',
 		/** Typing the answer to a word reviewed before (RecallCard.svelte). */
 		recall: {
 			heading: 'Answers',

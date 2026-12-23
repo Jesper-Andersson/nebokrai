@@ -19,15 +19,16 @@ test('a word forgotten three times and not known since is hard, the worst first'
 		card('вода', HARD_LAPSES), card('рука', HARD_LAPSES - 1), card('ніч', 8, HARD_UNTIL_DAYS), card('друг', 5, 4),
 		card('день', 5, 1), card('хата', 3, HARD_UNTIL_DAYS - 0.1)
 	);
-	assert.deepEqual(hardWords(cards, cards.keys()), ['день', 'друг', 'вода', 'хата']);
-	assert.deepEqual(hardWords(cards, []), []);
-	assert.deepEqual(hardWords(new Map(), ['вода']), []);
+	assert.deepEqual(hardWords(cards, cards.keys(), T0 - 1), ['день', 'друг', 'вода', 'хата']);
+	assert.deepEqual(hardWords(cards, [], T0 - 1), []);
+	assert.deepEqual(hardWords(new Map(), ['вода'], T0 - 1), []);
+	assert.deepEqual(hardWords(cards, cards.keys(), T0), [], 'words due are for the flashcards');
 });
 
 test('only words of the decks that are not paused, each once', () => {
 	const cards = byWord(card('вода', 3), card('рука', 4), card('practice:bez-gen', 9), card('ніч', 6));
 	const common = new Map([['common-500', ['рука', 'вода']]]);
-	const from = (paused: string[]) => hardWords(cards, reviewWords({ ...DEFAULT_SETTINGS, paused }, ['вода'], [], common));
+	const from = (paused: string[]) => hardWords(cards, reviewWords({ ...DEFAULT_SETTINGS, paused }, ['вода'], [], common), T0 - 1);
 	assert.deepEqual(from([]), ['рука', 'вода'], 'a word in two decks once, a word in none and a rule of grammar never');
 	assert.deepEqual(from(['common-500']), ['вода']);
 	assert.deepEqual(from(['common-500', 'saved']), []);

@@ -1,0 +1,13 @@
+{
+	"time": "23:26",
+	"kind": "new",
+	"title": {
+		"en": "Go over the words you keep forgetting",
+		"uk": "Потренуйте слова, які часто забуваєте"
+	},
+	"body": {
+		"en": "When four or more words keep slipping away, your flashcards offer a short extra round of them. It does not change when the cards come back.",
+		"uk": "Коли таких слів щонайменше чотири, на сторінці карток з’являється короткий додатковий раунд. Він не змінює, коли картки повернуться."
+	},
+	"href": "/review"
+}

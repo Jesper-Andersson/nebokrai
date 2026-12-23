@@ -1,0 +1,13 @@
+{
+	"time": "23:21",
+	"kind": "changed",
+	"title": {
+		"en": "Learn which ending you picked by mistake",
+		"uk": "Дізнайтеся, яке закінчення ви вибрали помилково"
+	},
+	"body": {
+		"en": "After a wrong answer, grammar practice now says what your form was too, such as “accusative singular”, beside the right one.",
+		"uk": "Після неправильної відповіді вправи з граматики показують не лише правильну форму, а й те, чим була ваша, наприклад «знахідний відмінок однини»."
+	},
+	"href": "/practice"
+}

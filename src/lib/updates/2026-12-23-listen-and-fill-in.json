@@ -1,0 +1,13 @@
+{
+	"time": "23:24",
+	"kind": "new",
+	"title": {
+		"en": "Listen to a sentence and fill in a word",
+		"uk": "Послухайте речення й доповніть його"
+	},
+	"body": {
+		"en": "Hear a whole sentence, then pick the missing word from four that sound alike. There are three levels, read by a computer voice.",
+		"uk": "Послухайте ціле речення й виберіть пропущене слово з чотирьох схожих на слух. Є три рівні, а читає комп’ютерний голос."
+	},
+	"href": "/listening"
+}

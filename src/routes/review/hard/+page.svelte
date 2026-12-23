@@ -47,7 +47,7 @@
 	let decksHere = $derived(commonDecksFor(review.settings, review.start).every((deck) => review.common.has(deck.id)));
 	let ready = $derived(review.ready && saved.ready && decksHere);
 	let hard = $derived(
-		hardWords(review.cards, reviewWords(review.settings, saved.items.map((item) => item.word), saved.lists, review.common))
+		hardWords(review.cards, reviewWords(review.settings, saved.items.map((item) => item.word), saved.lists, review.common), Date.now())
 			.filter((word) => !gone.has(word)));
 	/** How many another round would have. */
 	let next = $derived(hardRound(hard, asked).total);
@@ -72,7 +72,7 @@
 		const words = hardRound(hard, asked).queue;
 		try {
 			const { words: found } = await askJson<{ words: WordCard[] }>(
-				'/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf([...words]) }));
+				'/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf([...words]), places: saved.placesOf([...words]) }));
 			// Come back to with Back, the round left was put back meanwhile
 			if (round?.queue.length) return;
 			const has = new Set(found.map((card) => card.word));

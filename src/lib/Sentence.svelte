@@ -20,6 +20,7 @@
 		unknown,
 		quiet = false,
 		within,
+		line,
 		note
 	}: {
 		text: string;
@@ -35,6 +36,8 @@
 		quiet?: boolean;
 		/** The poem or story the sentence is from: see GlossWord. */
 		within?: string;
+		/** Which line of it this is: see GlossWord. */
+		line?: string;
 		/** For a poem (/poems/<poem>): the note written on a word, where it has one. See GlossWord. */
 		note?: (word: string) => { text: string; entry?: string } | undefined;
 	} = $props();
@@ -64,7 +67,7 @@
 	const stopAfter = (i: number) => parts[i + 1]?.text.startsWith('.') ?? false;
 </script>
 
-{#snippet word(text: string, i: number)}{#if own.has(plain(text))}<b>{text}</b>{:else}<GlossWord {text} before={neighbours(i, -2)} after={neighbours(i, 2)} stop={stopAfter(i)} marked={unknown?.[wordAt[i]] ?? false} {quiet} {within} note={note?.(text)} />{/if}{/snippet}
+{#snippet word(text: string, i: number)}{#if own.has(plain(text))}<b>{text}</b>{:else}<GlossWord {text} before={neighbours(i, -2)} after={neighbours(i, 2)} stop={stopAfter(i)} marked={unknown?.[wordAt[i]] ?? false} {quiet} {within} {line} note={note?.(text)} />{/if}{/snippet}
 
 <span lang="uk"
 	>{#each held(parts) as token (token.at)}{#if !token.word}{token.text}{:else if token.open || token.close}<span class="held"

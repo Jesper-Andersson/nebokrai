@@ -48,12 +48,14 @@ export const HARD_ROUND = 10;
 /**
  * The words of `words` (every deck not paused, reviewWords in decks.ts) that
  * are forgotten again and again and not known yet, the worst first: the most
- * often forgotten, then the one that holds the shortest.
+ * often forgotten, then the one that holds the shortest. A word that is due
+ * is left to the flashcards: gone over here a few minutes before, it would be
+ * answered "Good" there from fresh memory and put off for too long.
  */
-export function hardWords(cards: ReadonlyMap<string, ReviewCard>, words: Iterable<string>): string[] {
+export function hardWords(cards: ReadonlyMap<string, ReviewCard>, words: Iterable<string>, now: number): string[] {
 	return [...new Set(words)]
 		.flatMap((word) => cards.get(word) ?? [])
-		.filter((card) => card.lapses >= HARD_LAPSES && card.stability < HARD_UNTIL_DAYS)
+		.filter((card) => card.lapses >= HARD_LAPSES && card.stability < HARD_UNTIL_DAYS && card.due > now)
 		.sort((a, b) => b.lapses - a.lapses || a.stability - b.stability)
 		.map((card) => card.word);
 }

@@ -9,6 +9,7 @@
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import MetIn from './MetIn.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { headwordLatin } from '#lib/latin.ts';
@@ -124,6 +125,7 @@
 						<span class="muted" lang="en">{info.example.en}</span>
 					</p>
 				{/if}
+				{#if info.met}<MetIn met={info.met} />{/if}
 				<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>
 			</div>
 		{/if}

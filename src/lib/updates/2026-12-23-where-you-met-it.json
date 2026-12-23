@@ -1,0 +1,13 @@
+{
+	"time": "23:25",
+	"kind": "new",
+	"title": {
+		"en": "See where you met a word",
+		"uk": "Згадайте, де вам трапилося слово"
+	},
+	"body": {
+		"en": "Save a word from a story, poem or modern text, and the back of its flashcard shows the line you met it in, with a link to the text.",
+		"uk": "Збережіть слово з оповідання, вірша чи сучасного тексту, і на звороті його картки буде рядок, у якому воно вам трапилося, і посилання на текст."
+	},
+	"href": "/read"
+}

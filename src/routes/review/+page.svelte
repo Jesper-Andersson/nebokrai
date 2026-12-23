@@ -47,6 +47,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PaceEstimate from '#lib/PaceEstimate.svelte';
 	import RecallCard from '#lib/RecallCard.svelte';
+	import MetIn from '#lib/MetIn.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import ReviewHeatmap from '#lib/ReviewHeatmap.svelte';
 	import ReviewHelp from '#lib/ReviewHelp.svelte';
@@ -81,6 +82,7 @@
 	} from '#lib/review/keys.ts';
 	import { HARD_OFFER, hardWords } from '#lib/review/hard.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
+	import { inTurn } from '#lib/review/turns.ts';
 	import { askedByEar, wordPlayer } from '#lib/review/sound.ts';
 	import { dueByDay, spread } from '#lib/review/spread.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -370,7 +372,7 @@
 	let nextRound = $derived(Math.min(left, ROUND));
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	/** Words forgotten again and again, for an extra round (/review/hard). Not offline, where it does not open, nor over one deck alone: it is from them all. */
-	let hard = $derived(review.offline || only || !commonHere ? 0 : hardWords(review.cards, words).length);
+	let hard = $derived(review.offline || only || !commonHere ? 0 : hardWords(review.cards, words, now).length);
 	let ready = $derived(review.ready && saved.ready && (!review.offline || kept !== null));
 	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
 	let doneToday = $derived.by(() => {
@@ -395,7 +397,10 @@
 		const size = total / n;
 		return Array.from({ length: n }, (_, i) => Math.min(1, Math.max(0, (doneToday - i * size) / size)));
 	});
-	let info = $derived(current ? content.get(current.word) : undefined);
+	let info = $derived.by(() => {
+		const found = current && content.get(current.word);
+		return found ? inTurn(found, current) : undefined;
+	});
 	// An entry can give the same meaning for several senses (вони: "they" three
 	// times over): on a card it is said once.
 	let glosses = $derived([...new Set(info?.glosses)]);
@@ -517,7 +522,7 @@
 
 	async function askCards(words: string[]): Promise<WordCard[]> {
 		// With a limit: on a line that brings nothing, the kept cards take over
-		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf(words) }))).words;
+		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf(words), places: saved.placesOf(words) }))).words;
 	}
 
 	async function fetchContent(wanted: string[]) {
@@ -567,7 +572,7 @@
 			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
 			keeping = keeping
-				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word)))
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word), (word) => saved.placeOf(word)))
 				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
 		}, 500);
 		return () => clearTimeout(timer);
@@ -1364,6 +1369,7 @@
 									<span class="muted" lang="en">{info.example.en}</span>
 								</p>
 							{/if}
+							{#if info.met}<MetIn met={info.met} />{/if}
 							{@render otherMeaning(info)}
 							<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>
 						</div>

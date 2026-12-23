@@ -206,7 +206,7 @@
 			<RadioPlayer />
 		{/if}
 
-		<Footer />
+		<Footer newest={data.newest} />
 	</div>
 
 	<Toasts />

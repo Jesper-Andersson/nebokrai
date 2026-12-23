@@ -21,7 +21,7 @@
 		// A new tab opens the address itself (leavesUkrainian in address.ts)
 		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 		event.preventDefault();
-		readIn(other);
+		void readIn(other);
 	}
 </script>
 

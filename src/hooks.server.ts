@@ -20,7 +20,10 @@ import { clearSessionCookie, setSessionCookie } from '#lib/server/oauth.ts';
 import { mayWrite } from '#lib/server/request.ts';
 import { getUserDb } from '#lib/server/user-db.ts';
 import { SESSION_COOKIE, SESSION_TOKEN, validateSession } from '#lib/server/users.ts';
-import { readSettings } from '#lib/settings.ts';
+import { readSettings, type Lang } from '#lib/settings.ts';
+
+/** The built file with each language's interface text (scripts/text-files.ts); there is none in `npm run dev`. */
+const TEXT_FILES: Partial<Record<Lang, string>> = typeof __TEXT_FILES__ === 'undefined' ? {} : __TEXT_FILES__;
 
 const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -185,6 +188,7 @@ const answer: Handle = async ({ event, resolve }) => {
 		transformPageChunk: ({ html }) =>
 			html
 				.replace('%app.lang%', settings.lang)
+				.replace('%app.texts%', TEXT_FILES[settings.lang] ? `<link rel="modulepreload" href="${TEXT_FILES[settings.lang]}" />` : '')
 				.replace('%app.theme%', settings.theme === 'system' ? '' : `data-theme="${settings.theme}"`)
 				.replace('%app.bg%', settings.background === 'plain' ? '' : `data-bg="${settings.background}"`)
 				.replace('%app.font%', settings.font === 'serif' ? '' : `data-font="${settings.font}"`)

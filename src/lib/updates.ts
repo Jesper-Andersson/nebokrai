@@ -80,17 +80,15 @@ export function latestId(list: Update[]): string {
 }
 
 /**
- * Whether anything is newer than the entry a browser last saw. Nothing stored
+ * Whether the newest entry is one this browser has not seen. Nothing stored
  * means a first visit, and a newcomer has nothing to catch up on, so no marker.
- * Position decides, not the text of the id: entries of one day are in the order
- * of their times. An id that is no longer in the list falls back to its date.
+ * What a browser stores was the newest entry once, so any other id is an older
+ * one; the days are compared only for a release that is taken back, when the
+ * browser may have seen something newer than the list holds.
  */
-export function hasUnseen(seenId: string, list: Update[]): boolean {
-	const entries = news(list);
-	if (!seenId || !entries.length) return false;
-	const at = entries.findIndex((u) => u.id === seenId);
-	if (at >= 0) return at > 0;
-	return entries[0].date > seenId.slice(0, 10);
+export function hasUnseen(seenId: string, newestId: string): boolean {
+	if (!seenId || !newestId || seenId === newestId) return false;
+	return newestId.slice(0, 10) >= seenId.slice(0, 10);
 }
 
 export interface Month {

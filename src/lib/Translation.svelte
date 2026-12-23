@@ -95,6 +95,8 @@
 		position: relative;
 		/* Room for the words on a meaning of one short word */
 		min-width: min(100%, 11rem);
+		/* A finger's target: a meaning's line on a card is 21.6px */
+		min-height: 24px;
 		padding: 0;
 		border: 0;
 		background: none;

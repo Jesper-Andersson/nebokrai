@@ -6,7 +6,11 @@
 	"type": "module",
 	"imports": {
 		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
+		"#lib/*": "./src/lib/*",
+		"#messages": {
+			"browser": "./src/lib/i18n/one.ts",
+			"default": "./src/lib/i18n/both.ts"
+		}
 	},
 	"scripts": {
 		"dev": "vite dev",

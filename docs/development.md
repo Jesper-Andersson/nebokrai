@@ -30,7 +30,7 @@ each word was last exported, and the lists they sorted the words into.
 `npm run dev` puts an **Edit text** switch in the bottom left corner of every
 page. With it on, click any text, change it in the box that opens and press
 Save (Ctrl+Enter). The change is written into the source file the text comes
-from, `src/lib/i18n.ts` or the page it is written in, and the page updates.
+from, `src/lib/i18n/` or the page it is written in, and the page updates.
 
 - A click on a link's text edits the text. Alt+click follows the link.
 - A text that is written in more than one place is offered as a choice.

@@ -11,8 +11,8 @@
 // (https://revistas.uvigo.es/index.php/vial/article/view/1463).
 //
 // The text is the site's own, written by an AI and read by other AI reviewers;
-// no native speaker has read it, and the pages say so. If one does, change
-// `m.dialogues.unchecked` with it.
+// no native speaker has read it, and About says so (#how-made). If one does,
+// change that text with it.
 //
 // How they are written, held by tests/dialogues.test.ts:
 // - The two speakers take turns, so every line of the learner's has a cue.

@@ -60,7 +60,7 @@
 		font-weight: 700;
 	}
 
-	li { position: relative; grid-template-columns: 11rem minmax(0, 1fr) auto; padding: 0.55rem 0; }
+	li { position: relative; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: 0 0.75rem; }
 	li a { color: var(--ink); text-decoration: none; }
 	li a::after { content: ''; position: absolute; inset: 0; }
 	li:hover a, li:hover .go { color: var(--accent); }

@@ -94,7 +94,7 @@
 				{/each}
 			</div>
 		{/if}
-		{#if v === 'a2'}
+		{#if v === 'a2' || v === 'foot'}
 			<div class="ui-card pad"><ul class="grid top">{#each TOP as [mk, ...l] (l[0])}
 				<li class="item"><span class="mark" aria-hidden="true">{#if mk}<Icon name={mk} size={20} />{:else}<span class="letters" lang="uk">АБВ</span>{/if}</span>
 				<div><a href={linkTo(l[1])}>{l[0]}</a>{#if l[4]}<span class="note">{l[4]}</span>{/if}<p>{l[2]}</p></div><i class="go"><Icon name="chevron-right" size={16} /></i></li>{/each}</ul></div>
@@ -102,7 +102,7 @@
 		{#if v === 'b'}
 			<button class="ui-btn all" type="button" aria-expanded={all} onclick={() => (all = !all)}>{all ? 'Show fewer' : `See all ${COUNT} ways to practise`}</button>
 		{/if}
-		{#if v === 'c' || v === 'foot'}
+		{#if v === 'c'}
 			<div class="ui-card pad rows">
 				{#each GROUPS as g (g.id)}
 					<section>
@@ -115,7 +115,7 @@
 				{/each}
 			</div>
 		{/if}
-		{#if v !== 'a2'}<section class="look">
+		{#if v !== 'a2' && v !== 'foot'}<section class="look">
 			<h3>Look it up</h3>
 			{#if v === 'a'}
 				<ul class="grid">{#each LOOK as l (l[0])}{@render item(l)}{/each}</ul>

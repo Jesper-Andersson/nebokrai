@@ -96,7 +96,7 @@
 		<li><a href={linkTo(ANSWERS_PATH)}>{m.answers.all}</a></li>
 	</ul>
 
-	<p class="foot">{m.answers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	<p class="foot"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 </TextPage>
 
 <FeatureList end="prose" />

@@ -22,7 +22,7 @@
 // so that the ending has to be chosen, or the word most often taken for it.
 //
 // The sentences were written by an AI and read by others; no native speaker
-// has read them, and the page says so.
+// has read them, and About says so (#how-made).
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
 

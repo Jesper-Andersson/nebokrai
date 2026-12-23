@@ -238,7 +238,7 @@
 		<p class="note">{heard ? m.dialogues.voice : m.offlinePhrases.silent}</p>
 
 		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
-		<p class="note">{m.dialogues.unchecked}{#if !review.offline}{' '}<a href={linkTo('/report')}>{m.dialogues.report}</a>{/if}</p>
+		{#if !review.offline}<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
 
 		{#if replies}
 			<p class="buttons">

@@ -1,0 +1,8 @@
+{
+	"time": "00:15",
+	"kind": "fixes",
+	"body": {
+		"en": "On wifi without internet, the pages that work offline no longer say that you are online again.",
+		"uk": "Якщо Wi-Fi є, а інтернету немає, сторінки, які працюють без мережі, більше не повідомляють, що з’єднання відновлено."
+	}
+}

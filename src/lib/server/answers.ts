@@ -20,7 +20,8 @@ export async function answerSounds(origin: string): Promise<Record<string, strin
 			// шкода́ "a pity" and шко́да "a rascal" are spelled alike: the recording is of the one meant
 			for (const { word, headword, audio_url } of rows) {
 				sounds[word] ??= null;
-				if (texts.has(headword)) sounds[word] ??= audio_url;
+				// мене́ зва́ти is "мене́ зва́ти ..." there, з Вели́коднем "з Вели́коднем!"
+				if (texts.has(headword.replace(/\s*(?:!|\.{3})$/, ''))) sounds[word] ??= audio_url;
 			}
 			return sounds;
 		});

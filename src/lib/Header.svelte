@@ -163,12 +163,12 @@
 				class="search"
 				class:away={onSearchPage}
 				aria-label={m.quick.open}
-				title={m.quick.open}
+				aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
+				title="{m.quick.open} ({mac ? '⌘K' : 'Ctrl K'})"
 				onclick={() => (quick.open = true)}
 			>
 				<Icon name="search" size={18} />
-				<span class="label">{m.home.placeholder}</span>
-				<kbd class="ui-kbd">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+				<span class="label">{m.quick.open}</span>
 			</button>
 			{#if goal}
 				{@const label = m.review.goal.week(goal.done, goal.days)}
@@ -258,7 +258,10 @@
 
 	/* Pages, name, tools. The outer two share what the name leaves, so the
 	   name stands in the middle of the bar; each is at least as wide as what
-	   it holds, and the name then gives way before anything is cut. */
+	   it holds, and the name then gives way before anything is cut. So the
+	   tools must fit their share, or they push the name to the left: until
+	   2026-12-23 they were 582px wide in a share of 479px, with the weekly
+	   goal shown, and the name stood 103px left of the title under it. */
 	.inner {
 		display: grid;
 		grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
@@ -522,17 +525,16 @@
 		background: var(--border);
 	}
 
-	/* A button that looks like a search field and opens the quick search */
+	/* Opens the quick search. It was 13rem wide, with "Search a word…" and the
+	   shortcut in it, and too wide for the name to stand in the middle; the
+	   shortcut is in its title now. */
 	.search {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.4rem;
 		box-sizing: border-box;
-		/* As wide as "Шукати слово…" and the key beside it need, and no wider:
-		   the Ukrainian tools then just fit their third of the bar */
-		width: 13rem;
 		height: 2.25rem;
-		padding: 0 0.5rem 0 0.65rem;
+		padding: 0 0.6rem 0 0.5rem;
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--surface-2);
@@ -547,26 +549,18 @@
 		visibility: hidden;
 	}
 
-	.search .label {
-		flex: 1;
-		overflow: hidden;
-		text-align: left;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
 	@media (hover: hover) {
 		.search:hover {
 			color: var(--ink);
 		}
 	}
 
-	/* Three groups in one line are a tight fit: the search field shrinks to
-	   its icon as soon as the window is narrower than the full bar. In em, as
+	/* Three groups in one line are a tight fit: the search button shrinks to
+	   its icon, and the tabs and tools stand closer, as soon as the window is narrower than the full bar. In em, as
 	   the bar grows with the text size set in the browser: in pixels, 20px text
 	   on a 1280px window pushed the settings button out of the window, where
 	   nothing could reach it. */
-	@media (max-width: 70em) {
+	@media (max-width: 73em) {
 		.search {
 			justify-content: center;
 			width: 2.25rem;
@@ -574,9 +568,16 @@
 			background: none;
 		}
 
-		.search .label,
-		.search .ui-kbd {
+		.search .label {
 			display: none;
+		}
+
+		.tools {
+			gap: 0.1rem;
+		}
+
+		nav a {
+			padding: 0 0.45rem;
 		}
 	}
 

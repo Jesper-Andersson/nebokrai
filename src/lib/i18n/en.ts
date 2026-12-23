@@ -1,6 +1,6 @@
 // The interface text in English; uk.ts has the same in Ukrainian, and a change
 // is written in both (../i18n.ts).
-import type { Group, HeadFormKey, OtherFormKey, TermId } from '../grammar.ts';
+import type { CaseId, Group, HeadFormKey, OtherFormKey, TermId } from '../grammar.ts';
 import type { GroupId } from '../phrases.ts';
 import type { DialogueId } from '../dialogues.ts';
 import type { TextId, TextKind } from '../modern-texts.ts';
@@ -1400,7 +1400,7 @@ export const en = {
 			'to-20': 'Ukrainian numbers from 0 to 20 with stress marks and Latin spelling. Hear each one, then practise: a number is said and you type it.',
 			'to-1000': 'Ukrainian tens and hundreds up to a thousand, and how to put them together. Hear each one, then practise: a number is said and you type it.',
 			days: 'The days of the week in Ukrainian with stress marks and Latin spelling, how to say on Monday, and a short practice by ear.',
-			months: 'The twelve months in Ukrainian with stress marks and Latin spelling, how to say in January, and a short practice by ear.',
+			months: 'The twelve months in Ukrainian with stress marks and Latin spelling: July is липень (lypen’). How to say in July, and a short practice by ear.',
 			dates: 'How to say a date in Ukrainian: 5 March is п’яте березня, and on 5 March is п’ятого березня. With a short practice by ear.',
 			time: 'What time is it in Ukrainian: котра година? Full hours, half past, quarter past and quarter to, with a practice where you hear a time and type it.',
 			prices: 'Prices in Ukrainian: how much is it, and when to say гривня, гривні or гривень. Hear a price and type it.'
@@ -1675,7 +1675,7 @@ export const en = {
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
-		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear it.',
+		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear its pronunciation, or see them all in cursive.',
 		onward: 'Know the letters?',
 		onwardGo: 'Go on to the most common words',
 		/** Starts a round of the groups chosen. */
@@ -1691,9 +1691,9 @@ export const en = {
 		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
 		/** The chart and the rounds in printed or in handwritten letters. */
 		styleLabel: 'Show the letters',
-		style: { print: 'Printed', hand: 'Handwritten' },
+		style: { print: 'Printed', hand: 'Cursive' },
 		/** Over the letters that change, each printed and then handwritten. */
-		handNote: 'In notes, cards and signs you will meet handwritten letters. These eight change the most:',
+		handNote: 'In notes, cards and signs you will meet cursive, the handwritten letters. These eight change the most:',
 		handTip: 'Copy each letter with a pen as you go. In a study, adults who wrote new letters by hand learned them faster.',
 		/** Of a letter that is taken for a Latin one with another sound: В is v, not B. */
 		looksLike: (latin: string) => `Looks like the Latin ${latin}`,
@@ -2440,7 +2440,43 @@ export const en = {
 		caseUses: 'When to use it',
 		caseWords: 'Words that ask for it',
 		caseVerbs: 'Verbs:',
-		caseMixUps: 'Easy to mix up'
+		caseMixUps: 'Easy to mix up',
+		/** The link to /grammar/cases, from each case and from the lists of them */
+		caseTables: 'All seven cases in tables'
+	},
+	/** /grammar/cases: all seven in tables. The forms are in practice/case-tables.ts. */
+	cases: {
+		title: 'The seven cases',
+		metaTitle: 'Ukrainian cases chart: all seven with endings',
+		description: 'All seven Ukrainian cases in tables: what each is for, and the endings of nouns, adjectives and personal pronouns, with stress marks. To look up or print.',
+		lead: 'Ukrainian has seven cases. A noun, an adjective or a pronoun changes its form to show what it does in the sentence. Here are all the forms side by side, to look up or to print.',
+		print: 'Print the tables',
+		uses: 'What each case is for',
+		useAndExample: 'Use and example',
+		use: {
+			nominative: 'Who or what does something. This is the form in the dictionary.',
+			genitive: 'Whose something is, what is missing, how much or how many. It also follows many prepositions.',
+			dative: 'The person who gets something, is so many years old, or likes or needs something.',
+			accusative: 'What you see, read or buy. After у and на, where you are going.',
+			instrumental: 'What you do something with, who you are with, what someone works as.',
+			locative: 'Where something is. It always follows a preposition, most often у or на.',
+			vocative: 'The person you are speaking to.'
+		} as Record<CaseId, string>,
+		nouns: 'Nouns',
+		adjectives: 'Adjectives',
+		pronouns: 'Personal pronouns',
+		table: {
+			one: 'One: brother, mum, city', many: 'Several: brothers, mums, cities', adjective: 'New',
+			speakers: 'I, you, we, you (several people, or politely)', others: 'He, she, it, they'
+		},
+		nounNotes: [
+			'In the accusative it matters whether a masculine word names a person or an animal: бачу брата (I see my brother), but бачу парк (I see a park), as in the nominative. In the plural that goes for every gender: бачу мам, but бачу книги.',
+			'These are the commonest endings. Many masculine words have -у in the genitive (парку, цукру), soft words have endings of their own (землею, морем), and a vowel inside a word can change (стіл, стола). The page of each word has its own table.'
+		],
+		adjectiveNote: 'Where the accusative has two forms, the first goes with things and the second with people and animals: новий телефон, but нового лікаря. Adjectives in -ій, such as синій (blue), have soft endings: синя, синього, синьому.',
+		pronounNote: 'After most prepositions він, вона, воно and вони begin with н: у нього, до неї, для них. The stress of мене and тебе moves back: у ме́не, до те́бе. The locative is only used after a preposition: на мені, на ньому.',
+		toAdjectives: 'The lesson on adjectives',
+		toPronouns: 'The lesson on me, you and him'
 	},
 	path: {
 		title: 'Your path',
@@ -2588,6 +2624,7 @@ export const en = {
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', numbers: 'Numbers, dates, time and prices', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
+		'grammar/cases': 'The seven cases',
 		'read/your-text': 'Read your own text',
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
@@ -2810,6 +2847,7 @@ export const en = {
 		 * is enough on the site, but says nothing in a list of other sites' pages.
 		 */
 		title: {
+			alphabet: 'Ukrainian alphabet with pronunciation and cursive',
 			teachers: 'Ukrainian lessons and homework, for teachers',
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
@@ -2874,7 +2912,7 @@ export const en = {
 		saved: 'The words you saved, kept in this browser or in your account.',
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
-		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
+		alphabet: 'The Ukrainian alphabet: all 33 letters with their pronunciation and Latin spelling, printed and in cursive, and a drill that remembers the ones you miss.',
 		topics: 'Ukrainian vocabulary for everyday situations, ten words each: food, shopping, travel, home, family, work, weather and more. Hear, practise and keep them.',
 		numbers: 'Ukrainian numbers, days of the week, months, dates, the time and prices, with stress marks and Latin spelling. Hear them, then practise by ear.',
 		/** At the café: Ukrainian words */

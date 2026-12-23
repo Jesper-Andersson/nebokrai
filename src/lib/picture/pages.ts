@@ -110,6 +110,7 @@ export function pagePicture(m: Messages, path: string): SharePicture | null {
 	if (rest.length) return null;
 
 	if (section === 'grammar' && id === 'cases') {
+		if (more === undefined) return { kicker: m.pageTitle['grammar/points'], title: m.cases.title, sub: 'брат, бра́та, бра́тові, бра́том' };
 		const kase = CASES.find((each) => each === more);
 		return kase ? { kicker: m.pageTitle['grammar/points'], title: m.intro.caseTitle(m.grammar.terms[kase].name), sub: HINTS[kase] } : null;
 	}

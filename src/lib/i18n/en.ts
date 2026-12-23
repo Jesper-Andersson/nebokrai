@@ -414,7 +414,7 @@ export const en = {
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Words from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', practice: 'Practice', build: 'Build a sentence', check: 'Level checks', explained: 'Explanations', terms: 'Terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', listening: 'Listen and fill in', practice: 'Practice', build: 'Build a sentence', check: 'Level checks', explained: 'Explanations', terms: 'Terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1604,6 +1604,26 @@ export const en = {
 		related: 'Compare:',
 		unchecked: 'The rules were written and checked by AI, not yet by a native speaker.'
 	},
+	/** "Listen and fill in" (/listening). The sentences are in listen/sentences.ts. */
+	listening: {
+		lead: 'Hear a whole sentence, then pick the word that is missing from it.',
+		level: (n: number) => `Level ${n}`,
+		/** How common a level's words are. */
+		words: (most: number) => `Words from the ${most.toLocaleString('en')} most common`,
+		start: 'Start',
+		kept: 'A round is ten sentences. This browser remembers which ones you heard, so others come first next time.',
+		voice: 'The voice is a computer’s. The sentences are from Tatoeba. AI chose them, and a native speaker has not yet checked them or their stress marks.',
+		listen: 'Listen first. Then the sentence appears.',
+		ask: 'Which word did you hear?',
+		play: 'Play the sentence',
+		again: 'Play again',
+		slower: 'Slower',
+		noSound: 'This sentence can’t be played right now.',
+		skip: 'Next sentence',
+		keys: 'Keys 1 to 4 choose an answer, R plays the sentence again, Enter goes on.',
+		/** At the end of a round: to the page's start */
+		back: 'All levels'
+	},
 	/** "Build a sentence" (/build). The sentences are in build/sentences.ts; its sets are named after the path's stages. */
 	build: {
 		lead: 'Put whole sentences together in Ukrainian. Begin with the words given, and on a later day type the same sentences yourself.',
@@ -2629,7 +2649,7 @@ export const en = {
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', build: 'Build a sentence', check: 'Level checks',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Level checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
@@ -2855,7 +2875,7 @@ export const en = {
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
-			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', listening: 'Ukrainian listening practice: fill in the missing word', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
@@ -2933,6 +2953,7 @@ export const en = {
 		build: 'Put whole Ukrainian sentences together from the words given, or type them. Every natural word order counts as right, and the usual one is shown.',
 		check: 'Short mixed Ukrainian tests from first words to reading: grammar, vocabulary, listening, a text and sentences to build. See what you can do and what to repeat.',
 		spelling: 'Hear a Ukrainian word and write it: the apostrophe, the soft sign, unstressed е and и, double letters. See which letter was wrong and why.',
+		listening: 'Hear a Ukrainian sentence, then pick the missing word from four that sound alike. Three levels by how common the words are, with the stress marks and the English after each answer.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',

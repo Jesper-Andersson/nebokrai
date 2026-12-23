@@ -70,6 +70,7 @@ function singlePage(m: Messages, path: string): SharePicture | undefined {
 		'/stress': { kicker: t.stress, title: 'за́мок, замо́к' },
 		'/look-alikes': { title: t['look-alikes'] },
 		'/spelling': { title: t.spelling },
+		'/listening': { title: t.listening },
 		'/build': { title: t.build },
 		'/check': { title: t.check },
 		'/from-home': { kicker: t['from-home'], title: 'барабо́ля, цьо́ця, ро́вер' },

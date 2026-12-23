@@ -36,6 +36,7 @@ const PAGES = [
 	'/your-name',
 	'/from-home',
 	'/spelling',
+	'/listening',
 	'/build',
 	'/check',
 	'/check/everyday',

@@ -280,6 +280,7 @@ export const uk: Messages = {
 		deleteFailed: 'Не вдалося видалити обліковий запис. Спробуйте ще раз.'
 	},
 	footer: {
+		site: 'Небокрай',
 		label: 'Нижнє меню',
 		teachers: 'Учителям',
 		nameGloss: 'горизонт, дослівно — «край неба»',

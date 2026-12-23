@@ -87,7 +87,9 @@ export function judge(sentence: BuildSentence, given: readonly string[]): Verdic
 	const words = given.map(same);
 	const right = wordsOf(sentence).map(same);
 	if (words.length === right.length && words.every((word, i) => word === right[i])) return 'usual';
-	if ([sentence.uk, ...sentence.also].some((pattern) => fits(words, pattern))) return 'also';
+	// б stands after a vowel only: я прийшов би, never прийшов б
+	const parted = given.some((word, i) => i > 0 && plain(word) === 'б' && !/[аеєиіїоуюя]$/.test(plain(given[i - 1])));
+	if (!parted && [sentence.uk, ...sentence.also].some((pattern) => fits(words, pattern))) return 'also';
 	return [...words].sort().join(' ') === [...right].sort().join(' ') ? 'order' : 'words';
 }
 

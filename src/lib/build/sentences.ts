@@ -46,7 +46,7 @@ const s = (uk: string, en: string, extra: string[], more: Partial<BuildSentence>
 export const SENTENCES: Readonly<Record<SetId, readonly BuildSentence[]>> = {
 	'first-words': [
 		s('Я живу́ в_мі́сті.', 'I live in a city.', ['мі́сто']),
-		s('Ма́ма на_робо́ті.', 'Mum is at work.', ['робо́ту', 'у']),
+		s('Ма́ма | на_робо́ті.', 'Mum is at work.', ['робо́ту', 'у']),
 		s('Ми йдемо́ в_парк.', 'We are walking to the park.', ['па́рку']),
 		s('Кни́жка | на_столі́.', 'The book is on the table.', ['стіл', 'в']),
 		s('Він іде́ до_шко́ли.', 'He is walking to school.', ['шко́ла']),
@@ -54,7 +54,7 @@ export const SENTENCES: Readonly<Record<SetId, readonly BuildSentence[]>> = {
 		s('У_ме́не є | брат.', 'I have a brother.', ['я'], { also: ['у_ме́не | брат | є'] }),
 		s('Де | ти живе́ш?', 'Where do you live?', ['живу́']),
 		s('Я | п’ю ка́ву вдо́ма.', 'I drink coffee at home.', ['ка́ва'], { also: ['вдо́ма | я | п’ю ка́ву', 'ка́ву | я | п’ю вдо́ма', 'п’ю | я | ка́ву вдо́ма'] }),
-		s('Кіт спить на_дива́ні.', 'The cat is sleeping on the sofa.', ['дива́н'])
+		s('Кіт | спить на_дива́ні.', 'The cat is sleeping on the sofa.', ['дива́н'])
 	],
 	everyday: [
 		s('Я ба́чу твою́_сестру́.', 'I can see your sister.', ['сестра́', 'твоя́']),
@@ -100,9 +100,9 @@ export const SENTENCES: Readonly<Record<SetId, readonly BuildSentence[]>> = {
 		s('Жі́нка, | яку́ | ми зустрі́ли, | працю́є в_ліка́рні.', 'The woman we met works in a hospital.', ['яка́']),
 		s('Прочита́вши_лист, | вона́ запла́кала.', 'Having read the letter, she started to cry.', ['чита́ючи'], { also: ['вона́ запла́кала | прочита́вши_лист', 'вона́ | прочита́вши_лист | запла́кала'] }),
 		s('Якби́ | я мав час, | я_б_прийшо́в.', 'If I had time, I would come.', ['якщо́'], {
-			also: ['я_б_прийшо́в | якби́ | я мав час', 'якби́ | я мав час | я_прийшо́в_б', 'я_прийшо́в_б | якби́ | я мав час'], man: 'by'
+			also: ['я_б_прийшо́в | якби́ | я мав час', 'якби́ | я мав час | я_прийшо́в_би', 'я_прийшо́в_би | якби́ | я мав час'], man: 'by'
 		}),
-		s('Цю_це́ркву збудо́вано сто_ро́ків_тому́.', 'This church was built a hundred years ago.', ['збудо́вана']),
+		s('Цю_це́ркву збудо́вано сто_рокі́в_тому́.', 'This church was built a hundred years ago.', ['збудо́вана']),
 		s('Хоча́ | було́ хо́лодно, | ми пішли́ гуля́ти.', 'Although it was cold, we went for a walk.', ['бо'], { also: ['ми пішли́ гуля́ти | хоча́ | було́ хо́лодно'] }),
 		s('Кни́жка, | про_яку́ | ти говори́в, | ду́же_ціка́ва.', 'The book you were talking about is very interesting.', ['яка́'], { man: 'to' }),
 		s('Вона́ розмовля́ла з_двома́_дру́зями.', 'She was talking to two friends.', ['дру́зів']),

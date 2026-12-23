@@ -75,6 +75,7 @@ test('typed: capitals, stops, the apostrophe and у or в are not mistakes', () 
 	assert.equal(judge(find('Два квитки'), typedWords('Будь ласка, два квитки до Львова.')), 'also');
 	assert.equal(judge(find('Він не прийшов'.replace('прийшов', 'прийшо́в')), typedWords('Він не прийшов, тому що захворів.')), 'usual');
 	assert.equal(judge(find('Якби́'), typedWords('Якби я мав час, я прийшов би')), 'also');
+	assert.equal(judge(find('Якби́'), typedWords('Якби я мав час, я прийшов б')), 'order');
 	assert.equal(judge(coffee, typedWords('я пю каву вдома')), 'words');
 	assert.deepEqual(typedWords('  Так — це я.  '), ['Так', 'це', 'я']);
 });

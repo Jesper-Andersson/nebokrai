@@ -1623,7 +1623,7 @@ export const en = {
 		count: (n: number) => `${n} words`,
 		check: 'Check',
 		giveUp: 'Show me',
-		wrongOrder: 'These are the right words. Try another order: keep a preposition together with its noun.',
+		wrongOrder: 'These are the right words, but in this order the sentence sounds odd or means something else. Check too that each preposition stands before its noun.',
 		wrongWords: 'Not quite. Look at the endings, and at which words belong. Then try once more.',
 		also: 'That order works too. The usual one is:',
 		together: 'The words are right, but the order is not.',

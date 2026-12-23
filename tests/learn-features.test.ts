@@ -1,29 +1,55 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
+import { finds } from '../src/lib/find.ts';
 import { messagesFor } from '../src/lib/i18n.ts';
-import { FEATURES, LEARN_PAGES } from '../src/lib/learn/features.ts';
+import { ALL_WAYS, FEATURES, HUBS, LEARN_PAGES, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Feature } from '../src/lib/learn/features.ts';
 
-const links = FEATURES.flatMap((group) => [...group.links]);
+const features = Object.keys(FEATURES) as Feature[];
 
-test('every feature listed has a page, and is listed once', () => {
-	for (const { href } of links) {
+test('every feature and hub has a page, and none is there twice', () => {
+	for (const href of ALL_WAYS.map(wayHref)) {
 		const page = ['', '/[[page]]'].some((rest) => existsSync(new URL(`../src/routes${href}${rest}/+page.svelte`, import.meta.url)));
 		assert.ok(page, `no page at ${href}`);
 	}
-	assert.equal(new Set(links.map((link) => link.href)).size, links.length);
-	assert.equal(new Set(links.map((link) => link.id)).size, links.length);
+	assert.equal(new Set(ALL_WAYS.map(wayHref)).size, ALL_WAYS.length);
 });
 
-test('every feature and group is named in both languages, and nothing else is', () => {
+test('every feature is reached from the list: by itself, or from one hub', () => {
+	const listed = WAYS.map((way) => way.id);
+	assert.equal(new Set(listed).size, listed.length);
+	for (const id of features) assert.ok(listed.includes(wayTo(id)), id);
+	for (const hub of Object.keys(HUBS)) assert.ok(listed.some((id) => id === hub), hub);
+	const inside = Object.values(HUBS).flatMap((hub): Feature[] => [...hub.inside]);
+	assert.equal(new Set(inside).size, inside.length);
+});
+
+test('a hub is never among those that a phone shows without their line', () => {
+	for (const { id } of WAYS.slice(0, NAMED_ALONE)) assert.ok(!isHub(id), id);
+	assert.equal(NAMED_ALONE % 2, 0, 'they stand two to a row');
+});
+
+test('every feature and hub is named and described in both languages, and nothing else is', () => {
 	for (const lang of ['en', 'uk'] as const) {
-		const { name, group } = messagesFor(lang).learn.features;
-		assert.deepEqual(Object.keys(name).toSorted(), links.map((link) => link.id).toSorted(), lang);
-		assert.deepEqual(Object.keys(group).toSorted(), FEATURES.map((each) => each.id).toSorted(), lang);
+		const { name, about, keys } = messagesFor(lang).learn.features;
+		assert.deepEqual(Object.keys(name).toSorted(), ALL_WAYS.toSorted(), lang);
+		assert.deepEqual(Object.keys(about).toSorted(), ALL_WAYS.toSorted(), lang);
+		assert.deepEqual(Object.keys(keys).toSorted(), features.toSorted(), lang);
 	}
 });
 
-test('the Learn tab covers every feature and the placement test', () => {
-	for (const { href } of links) assert.ok(LEARN_PAGES.includes(href), href);
+test('a page is found by what it is for, in either language', () => {
+	const found = (lang: 'en' | 'uk', query: string) => {
+		const { name, about, keys } = messagesFor(lang).learn.features;
+		return features.filter((id) => finds(query, [name[id], about[id], keys[id]]));
+	};
+	assert.deepEqual(found('en', 'cases'), ['practice', 'explained', 'terms']);
+	assert.deepEqual(found('uk', 'відмінки'), ['practice', 'explained', 'terms']);
+	assert.ok(found('en', 'listening').includes('dialogues'));
+	assert.ok(found('uk', 'слухання').includes('spelling'));
+});
+
+test('the Learn tab covers every feature, the hubs and the placement test', () => {
+	for (const href of ALL_WAYS.map(wayHref)) assert.ok(LEARN_PAGES.includes(href), href);
 	assert.ok(LEARN_PAGES.includes('/placement'));
 });

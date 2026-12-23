@@ -1,24 +1,27 @@
-<!-- Everything there is to learn with, in five short rows (features.ts): on
-     /learn under the path, and at the end of every page it leads to, so that
+<!-- The eleven ways in to everything there is to learn with (features.ts): on
+     /learn under the path, and at the end of every page they lead to, so that
      going from one to another does not mean going back first.
 
-       Words             Flashcards 24 due     Common words
-       Speaking          First phrases 48      Dialogues 6
+       First phrases >                 Alphabet  12 of 33 >
+       Things to say from day one      Learn to read the 33 letters
 
-     On /learn the names carry what is known of each. `end` is for the other
-     pages: a block of its own after the page, as wide as that page is, with
-     the names alone. Those pages leave it out while a round is under way. -->
+     On /learn each says what it is, a few picks stand over the list (picks.ts),
+     and a box finds a page by what it is for, those behind the hubs too. On a
+     phone that must not make /learn longer than the 23 bare names did (the
+     owner, 2026-12-23: a draft with a line under every name "turned out longer
+     than before"). So there one pick is shown, and the first six ways stand
+     two to a row without their line.
+
+     `end` is for the other pages: a block of its own after the page, as wide as
+     that page is, with the names alone. Those pages leave it out while a round
+     is under way. -->
 <script lang="ts">
 	import { linkTo, pagePath } from '#lib/link.ts';
-	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
-	import { DIALOGUE_IDS } from '#lib/dialogues.ts';
+	import { finds, isAsked } from '#lib/find.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { FEATURES, type Feature } from '#lib/learn/features.ts';
-	import { TEXT_IDS } from '#lib/modern-texts.ts';
-	import { POEM_IDS } from '#lib/poems.ts';
-	import { PHRASE_COUNT } from '#lib/phrases.ts';
-	import { LESSONS } from '#lib/practice/lessons.ts';
+	import { ALL_WAYS, FEATURES, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Way } from '#lib/learn/features.ts';
+	import type { Pick } from '#lib/learn/picks.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let {
@@ -27,60 +30,91 @@
 	}: {
 		/** Stands after a page: at the reading width, or as wide as the header. */
 		end?: 'prose' | 'wide';
-		/** What /learn knows of the learner. `stories` is how many /read has: with none, its link is left out. */
-		known?: { due: number; letters: number; allLetters: number; stories: number };
+		/** What /learn knows of the learner. `stories` is how many /read has: with none, they are not found. */
+		known?: { due: number; letters: number; allLetters: number; stories: number; picks: readonly Pick[] };
 	} = $props();
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
+	let t = $derived(m.learn.features);
 
 	/** What stands after a name on /learn. */
-	let notes = $derived.by((): Partial<Record<Feature, string>> => {
-		if (!known) return {};
-		const { note } = m.learn.features;
-		return {
-			cards: known.due ? note.due(known.due) : '',
-			phrases: String(PHRASE_COUNT),
-			dialogues: String(DIALOGUE_IDS.length),
-			alphabet: known.letters ? note.letters(known.letters, known.allLetters) : String(known.allLetters),
-			practice: note.lessons(LESSONS.length),
-			stories: String(known.stories),
-			modern: String(TEXT_IDS.length),
-			poems: String(POEM_IDS.length)
-		};
-	});
-	const shown = (id: Feature) => id !== 'stories' || known?.stories !== 0;
+	let notes = $derived<Partial<Record<Way, string>>>(known ? {
+		cards: known.due ? t.note.due(known.due) : '',
+		alphabet: known.letters ? t.note.letters(known.letters, known.allLetters) : ''
+	} : {});
+
+	let query = $state('');
+	let asked = $derived(isAsked(query));
+	let found = $derived(asked ? ALL_WAYS.filter((id) => {
+		if (id === 'stories' && known?.stories === 0) return false;
+		// "Reading" finds the poems too: a page is looked for by its hub's name as well
+		const hub = isHub(id) ? id : wayTo(id);
+		return finds(query, [t.name[id], t.about[id], t.name[hub], isHub(id) ? '' : t.keys[id]]);
+	}) : []);
+
+	const setName = (pick: Extract<Pick, { why: 'next' }>): string => (m[pick.id].name as Record<string, string>)[pick.set];
 </script>
 
-<nav class={['features', end && 'ui-page end', end]} aria-labelledby="all-features">
-	<h2 id="all-features">{m.learn.features.title}</h2>
-	<ul class="ui-card">
-		{#each FEATURES as group (group.id)}
-			<li>
-				<span class="group" id="features-{group.id}">
-					<span class="mark" aria-hidden="true">
-						{#if group.mark}<Icon name={group.mark} size={18} />{:else}<span class="letters" lang="uk">АБВ</span>{/if}
-					</span>
-					{m.learn.features.group[group.id]}
-				</span>
-				<ul aria-labelledby="features-{group.id}">
-					{#each group.links.filter((link) => shown(link.id)) as link (link.id)}
-						<li>
-							<a href={linkTo(link.href)} aria-current={pagePath() === link.href ? 'page' : undefined}>{m.learn.features.name[link.id]}{#if pagePath() !== link.href}<span class="go"><Icon name="chevron-right" size={14} /></span>{/if}</a>
-							{#if notes[link.id]}<span class="note">{notes[link.id]}</span>{/if}
-						</li>
-					{/each}
-				</ul>
-			</li>
-		{/each}
-	</ul>
+{#snippet way(id: Way, mark: (typeof WAYS)[number]['mark'] | undefined, alone: boolean)}
+	{@const here = pagePath() === wayHref(id)}
+	<li class={{ alone }}>
+		{#if mark !== undefined}
+			<span class="mark" aria-hidden="true">
+				{#if mark}<Icon name={mark} size={20} />{:else}<span class="letters" lang="uk">АБВ</span>{/if}
+			</span>
+		{/if}
+		<span class="text">
+			<a href={linkTo(wayHref(id))} aria-current={here ? 'page' : undefined}>{t.name[id]}</a>
+			{#if notes[id]}<span class="note">{notes[id]}</span>{/if}
+			{#if known}<span class="about">{t.about[id]}</span>{/if}
+		</span>
+		{#if !here}<span class="go"><Icon name="chevron-right" size={16} /></span>{/if}
+	</li>
+{/snippet}
+
+<nav class={['features', end && 'ui-page end', end, { bare: !known }]} aria-labelledby="all-features">
+	<div class="head">
+		<h2 id="all-features">{t.title}</h2>
+		{#if known}
+			<input class="ui-field" type="search" bind:value={query} placeholder={t.find.hint} aria-label={t.find.label} autocomplete="off" />
+		{/if}
+	</div>
+	{#if known}
+		<p class="count" role="status">{asked ? (found.length ? t.find.found(found.length) : t.find.none) : ''}</p>
+	{/if}
+
+	{#if asked}
+		{#if found.length}
+			<ul class="ui-card ways">
+				{#each found as id (id)}{@render way(id, undefined, false)}{/each}
+			</ul>
+		{/if}
+	{:else}
+		{#if known?.picks.length}
+			<ul class="picks">
+				{#each known.picks as pick (pick.id)}
+					<li class="ui-card">
+						<span class="text">
+							<span class="why">{pick.why === 'next' ? t.pick.next(t.name[pick.id]) : t.pick.untried}</span>
+							<a href={linkTo(pick.why === 'next' ? `${FEATURES[pick.id]}/${pick.set}` : FEATURES[pick.id])}>{pick.why === 'next' ? setName(pick) : t.name[pick.id]}</a>
+						</span>
+						<span class="go"><Icon name="chevron-right" size={16} /></span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<ul class="ui-card ways">
+			{#each WAYS as { id, mark }, i (id)}{@render way(id, mark, i < NAMED_ALONE)}{/each}
+		</ul>
+	{/if}
 </nav>
 
 <style>
 	.features {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.6rem;
+		gap: 0.75rem;
 		/* Laid out by its own width: it stands in /learn's column and under pages of two widths */
 		container-type: inline-size;
 	}
@@ -93,6 +127,18 @@
 		max-width: var(--prose);
 	}
 
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+	}
+
+	.head .ui-field {
+		width: 18rem;
+	}
+
 	h2 {
 		margin: 0;
 		color: var(--ink);
@@ -102,33 +148,41 @@
 		line-height: 1.15;
 	}
 
+	.count {
+		margin: 0;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	/* Kept in the page while empty, or a screen reader does not hear it filled; no gap for it */
+	.count:empty {
+		position: absolute;
+	}
+
 	ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.ui-card {
-		padding: 0.25rem 1.25rem;
+	.ways {
+		gap: 0 1.5rem;
+		padding: 0.5rem 1.25rem;
 	}
 
-	.ui-card > li {
-		display: grid;
-		grid-template-columns: 11rem minmax(0, 1fr);
-		align-items: center;
-	}
-
-	.ui-card > li + li {
-		border-top: 1px solid var(--border);
-	}
-
-	.group {
+	li {
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: var(--gap-inline);
-		color: var(--ink-2);
-		font-size: var(--text-sm);
-		font-weight: 600;
+		gap: 0.75rem;
+		min-height: 3.6rem;
+	}
+
+	/* The last of eleven has the row to itself */
+	.ways li:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
 	}
 
 	.mark {
@@ -136,6 +190,7 @@
 		flex: none;
 		place-items: center;
 		width: 1.75rem;
+		color: var(--ink-2);
 	}
 
 	.letters {
@@ -145,36 +200,37 @@
 		letter-spacing: 0.02em;
 	}
 
-	li ul {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0 1rem;
+	.text {
+		flex: 1;
+		min-width: 0;
+		padding-block: 0.4rem;
+		line-height: 1.35;
 	}
 
-	li li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		align-content: center;
-		gap: 0 var(--gap-inline);
-		min-height: 2.9rem;
-	}
-
+	/* A name in the text's own colour, an arrow at the row's end, and the whole
+	   row to press: 23 blue underlined links looked like a page without a design
+	   (the owner, 2026-12-23) */
 	a {
-		padding-block: 0.3rem;
 		color: var(--ink);
 		font-weight: 700;
 		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
 
-	/* The arrow says that a name opens something: 23 blue underlined links looked
-	   like a page without a design (the owner, 2026-12-23) */
-	.go {
-		display: inline-flex;
-		margin-left: 0.15rem;
-		color: var(--muted);
-		vertical-align: -0.1em;
+	a::after {
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radius-md);
+		content: '';
+	}
+
+	a:focus-visible {
+		outline: none;
+	}
+
+	a:focus-visible::after {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
 	}
 
 	/* The page this stands on: where the reader is, not somewhere to go */
@@ -182,40 +238,95 @@
 		color: var(--ink-2);
 	}
 
-	@media (hover: hover) {
-		a:not([aria-current]):hover,
-		a:hover .go {
-			color: var(--accent);
-		}
+	.note {
+		margin-left: 0.35rem;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		white-space: nowrap;
 	}
 
-	.note {
+	.about,
+	.why {
+		display: block;
 		color: var(--ink-2);
 		font-size: var(--text-sm);
 	}
 
-	/* A phone: the group's name over its two links */
+	.go {
+		display: flex;
+		flex: none;
+		color: var(--muted);
+	}
+
+	@media (hover: hover) {
+		li:hover a:not([aria-current]),
+		li:hover .go {
+			color: var(--accent);
+		}
+	}
+
+	.picks {
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0.75rem;
+	}
+
+	.picks li {
+		padding: 0.25rem 1rem;
+	}
+
+	.bare li {
+		min-height: 2.9rem;
+	}
+
+	/* A phone */
 	@container (max-width: 34rem) {
-		.ui-card {
-			padding: 0.2rem 0.9rem;
+		.head .ui-field {
+			width: 100%;
 		}
 
-		.ui-card > li {
+		.picks {
 			grid-template-columns: minmax(0, 1fr);
-			padding: 0.45rem 0 0.1rem;
 		}
 
-		.group {
-			font-size: var(--text-xs);
+		.picks li + li {
+			display: none;
+		}
+
+		.picks li {
+			padding: 0.1rem 0.9rem;
+		}
+
+		.ways {
+			gap: 0 0.75rem;
+			padding: 0.3rem 0.9rem;
+		}
+
+		.ways li {
+			gap: 0.5rem;
+			min-height: 2.75rem;
+		}
+
+		.features:not(.bare) .ways li:not(.alone) {
+			grid-column: 1 / -1;
+		}
+
+		.features:not(.bare) .alone .about {
+			display: none;
+		}
+
+		/* A note too long for its half goes under the name, in line with it */
+		.alone .note {
+			margin-left: 0;
 		}
 
 		.mark {
-			justify-content: start;
-			width: auto;
+			width: 1.5rem;
 		}
 
-		li li {
-			min-height: 2.4rem;
+		/* Two to a row there is no room for an arrow beside "Build a sentence" */
+		.alone .go,
+		.bare .go {
+			display: none;
 		}
 	}
 </style>

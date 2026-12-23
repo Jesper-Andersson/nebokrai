@@ -50,6 +50,7 @@
 	import PathCard from '#lib/learn/PathCard.svelte';
 	import TodayCard from '#lib/learn/TodayCard.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
+	import { picksOf } from '#lib/learn/picks.ts';
 	import { FOLLOW_KEY, isNewcomer, showsPath, showsToday } from '#lib/learn/start.ts';
 	import { LearnDay } from '#lib/learn/today.svelte.ts';
 	import { atStart } from '#lib/path.ts';
@@ -173,7 +174,12 @@
 		due: ready ? day.due : 0,
 		letters: ready ? day.known : 0,
 		allLetters: ALPHABET.length,
-		stories: data.stories
+		stories: data.stories,
+		// For the dashboard only: a newcomer is asked one question, and at the
+		// letters today's list stands alone
+		picks: ready && started && !calm ? picksOf(review.progress, day.tasks, {
+			topics: Object.keys(m.topics.name), dialogues: Object.keys(m.dialogues.name), numbers: Object.keys(m.numbers.name)
+		}, data.stories > 0) : []
 	});
 
 	/** The first phrases not practised yet, and once all have been, `then`. */

@@ -11,6 +11,7 @@ import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { CHECK_IDS, checkPath } from './check/ids.ts';
+import { HUBS } from './learn/features.ts';
 import { CASES, casePath } from './grammar.ts';
 import { TEXT_IDS, textPath } from './modern-texts.ts';
 import { MOVING_IDS, MOVING_PATH, repliesPath } from './moving.ts';
@@ -169,6 +170,8 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 export const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/read/your-text', '/resources', '/support', '/about', '/teachers', '/sources', '/privacy',
 	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/build', '/your-name',
+	// The pages that lead on to several others (learn/features.ts)
+	...Object.values(HUBS).map((hub) => hub.href),
 	// The checks of the path's stages, the list and a page each
 	'/check', ...CHECK_IDS.map(checkPath),
 	// The first phrases, a page for each group

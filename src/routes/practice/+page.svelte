@@ -36,7 +36,7 @@
 	import {
 		LESSONS, isChosen, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
 	} from '#lib/practice/lessons.ts';
-	import { findsLesson, isAsked } from '#lib/practice/find.ts';
+	import { finds, isAsked } from '#lib/find.ts';
 	import { homeworkName } from '#lib/practice/homework-name.ts';
 	import { parseSet, type Homework } from '#lib/practice/homework.ts';
 	import { POINTS_PATH, introPath, lessonHref, lessonName } from '#lib/practice/intros.ts';
@@ -115,7 +115,7 @@
 
 	/** The groups with the lessons that what was typed finds; all of them while nothing is. */
 	let shown = $derived(asked
-		? groups.map((group) => ({ ...group, rows: group.rows.filter((lesson) => findsLesson(query, [
+		? groups.map((group) => ({ ...group, rows: group.rows.filter((lesson) => finds(query, [
 			group.label, lessonName(lesson.id, settings.lang), ...lesson.cues,
 			...lesson.points.flatMap(({ point }) => [ruleOf(point), takes(point) ?? '', meaning(point) ?? '', point.example])
 		])) })).filter((group) => group.rows.length)

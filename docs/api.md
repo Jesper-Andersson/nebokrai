@@ -72,6 +72,7 @@ Response `200`:
 | `use` | The Ukrainian words to say instead of a non-standard word, at most three, each `{ "word", "has_entry" }`: on the entry that answers it (`through.kind` is `nonstandard`), or on a result with `kind: "distorted"`, where it may be empty. Absent otherwise. See "Words that are not standard Ukrainian". |
 | `through` | Present when the query led to this entry without being one of its forms: a reflexive verb with no entry (see "Reflexive verbs"), a word the entry names on its head line (see "Words on a head line"), or a word that is not standard Ukrainian and this entry the word to say instead (`kind: "nonstandard"`). |
 | `old` | Present when every meaning that matched is tagged old: `dated`, `archaic` or `obsolete`, the mildest of those meanings' strongest tags. `swedish` → све́йський has `"old": "obsolete"`. Absent otherwise. |
+| `local` | One item for each of `glosses`: the label of a regional or Surzhyk meaning as the dictionary has it (`Southwestern`, `regional`, `surzhyk`), or `null`. `кобіта` → `["Southwestern"]`. Absent when no meaning has one. |
 | `rude` | Present when a meaning is rude: one entry per item of `glosses`, the tag to show before it (`vulgar`, `derogatory`, `offensive`, `slur`, or `highly-offensive` on every meaning of a word marked highly offensive), or `null` for a plain meaning. `сука` → `"rude": ["vulgar", null]`. Absent otherwise. |
 
 Results arrive already sorted; show them in the order given. The order is
@@ -356,6 +357,16 @@ a Ukrainian word with another meaning: `{ "lang", "word", "means", "say",
 "also" }`. `город` → `ru`, "city", say мі́сто; `sklep` → `pl`, "shop", say
 магази́н. `also` is `true` when the word has the Ukrainian meaning too. The
 words are in `src/lib/alike/words.ts`.
+
+### Words from home
+
+`home` is there when the word typed, or the first result's own word, is one that
+families abroad say and most of Ukraine does not: `{ "word", "means", "say",
+"entry", "kind" }`. `цьоця` → "aunt", say ті́тка, `kind` `region`; the others are
+`older` (a spelling from before 1933), `russian` and `english`. `entry` is the
+entry to open where `say` is a plural (ту́флі, ту́фля). It is not there beside
+`alike`, or where the first result already says what to use instead of a
+non-standard word. The words are in `src/lib/home/words.ts`.
 
 ### Nothing found
 
@@ -1390,7 +1401,7 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The questions of `/stress`, by id, with when each was last asked and whether the first try was right.
     Joined as a union, the answer with the later `at` kept; the newest 1,000.
   - `practice`: `{ "days": ["2026-12-21", "2026-12-22"], "updated_at": … }`. The days something was finished that
-    is no review of a card (a round of the letters, the phrases, a dialogue, the stress or the look-alikes, or a
+    is no review of a card (a round of the letters, the phrases, a dialogue, the stress, the look-alikes or the spelling, or a
     story), by the visitor's own date, oldest first. They count towards the weekly goal and are not in `days`
     above. Joined as a union; the newest 400.
 

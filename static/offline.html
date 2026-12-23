@@ -92,12 +92,12 @@
 				text-decoration: none;
 			}
 
-			/* The way to the flashcards, shown by the service worker to someone who has some kept */
+			/* The ways to what is kept, shown by the service worker to someone who has it */
 			a[hidden] {
 				display: none;
 			}
 
-			a:not([hidden]) + a {
+			a:not([hidden]) ~ a {
 				margin-top: 0.75rem;
 				background: none;
 				box-shadow: inset 0 0 0 1px var(--accent);
@@ -121,7 +121,8 @@
 				<h1>Немає з’єднання</h1>
 				<p>Щоб шукати слова, Небокраю потрібен інтернет.</p>
 			</section>
-			<a href="/review" id="flashcards" hidden>Practise your flashcards · <span lang="uk">Повторити картки</span></a>
+			<a href="/review" data-kept="/review/offline" hidden>Practise your flashcards · <span lang="uk">Повторити картки</span></a>
+			<a href="/phrases/offline" data-kept="/phrases/offline" hidden>Phrases and dialogues · <span lang="uk">Фрази й діалоги</span></a>
 			<a href="">Try again · <span lang="uk">Спробувати ще раз</span></a>
 		</main>
 	</body>

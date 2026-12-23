@@ -4,23 +4,25 @@
 // it on every page.
 //
 // It does two things: a page that cannot be reached is answered with
-// static/offline.html, kept from the day the worker was installed, and the
-// flashcards are answered with a page of their own, /review/offline, for
-// someone who has used them (src/lib/review/kept.ts keeps their words).
+// static/offline.html, kept from the day the worker was installed, and two
+// parts of the site are answered with a page of their own, for someone who has
+// used them: the flashcards with /review/offline (src/lib/review/kept.ts keeps
+// their words), and the phrases, dialogues and words by topic with
+// /phrases/offline (src/lib/keep-phrases.ts keeps their sound).
 //
 // It keeps nothing else, on purpose:
 //
 // - Not pages or API answers. A page differs by cookie (theme, language, who
 //   is signed in), which is also why src/lib/server/cache.ts keeps pages out
 //   of Cloudflare's cache: a kept copy would show one visitor's settings, or
-//   their saved words, to whoever opens the app next. /review/offline is asked
+//   their saved words, to whoever opens the app next. The two above are asked
 //   for without cookies, so the copy kept is nobody's: it reads the settings
 //   and the cards from the browser once it is open.
-// - Not the build's scripts, styles and fonts, but for those of that page.
+// - Not the build's scripts, styles and fonts, but for those of these pages.
 //   They are served with "immutable, max-age=31536000" (_headers), so the
 //   browser's own cache already keeps them for a year; a second copy here
-//   would save nothing. That page's are kept because it is one nobody has
-//   opened with a connection, so the browser may not have them.
+//   would save nothing. These pages' are kept because nobody has opened them
+//   with a connection, so the browser may not have them.
 //
 // Requests to other sites (a radio station's stream, a recording on Wikimedia
 // Commons) are not touched at all.
@@ -30,7 +32,8 @@
 // `npm run check` checks it after the rest.
 import { version } from '$app/env';
 import { barePath, langOf, localPath } from '../lib/address.ts';
-import { KEEP_PAGE, KEPT_CACHE, OFFLINE_REVIEW } from '../lib/review/offline.ts';
+import { KEPT_PAGES, SOUNDS, SOUNDS_CACHE, isOfflinePage, partOf, standIn } from '../lib/offline.ts';
+import { KEPT_CACHE } from '../lib/review/offline.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -41,10 +44,14 @@ const OFFLINE = '/offline.html';
  * is a new worker to the browser, and each new worker fetches the page again.
  */
 const SHELL = 'shell';
-/** The flashcards' page in each language: which one is asked for is only known without a connection. */
-const REVIEW_PAGES = [OFFLINE_REVIEW, localPath(OFFLINE_REVIEW, 'uk')];
-/** Where the flashcards' pages and their scripts and styles are kept. */
-const REVIEW_PAGE = 'flashcards-page';
+/** A kept page in each language: which one is asked for is only known without a connection. */
+const inBoth = (page: string) => [page, localPath(page, 'uk')];
+/**
+ * Where the kept pages and their scripts and styles are. One cache for both,
+ * as they share most of those. Named when the flashcards were the only one: another
+ * name would leave everyone without them until they next opened them.
+ */
+const PAGES = 'flashcards-page';
 /** The header that says which build the kept page is from. */
 const BUILD = 'x-kept-build';
 /** Of the page's headers, those that go with the copy: its policy names the nonce of its own script. */
@@ -75,22 +82,32 @@ sw.addEventListener('install', (event) => {
 
 sw.addEventListener('activate', (event) => {
 	// Whatever an earlier version of this file kept under another name. The
-	// flashcards' page stays, from the last build with that build's own files,
-	// until the flashcards are next opened with a connection.
-	const ours = [SHELL, REVIEW_PAGE, KEPT_CACHE];
+	// kept pages stay, from the last build with that build's own files, until
+	// what they stand in for is next opened with a connection.
+	const ours = [SHELL, PAGES, KEPT_CACHE, SOUNDS_CACHE];
 	event.waitUntil(
 		caches.keys().then((names) => Promise.all(names.filter((name) => !ours.includes(name)).map((name) => caches.delete(name))))
 	);
 });
 
-/** Keep the flashcards' pages with every script and style they name, unless this build's are kept already. */
-async function keepReviewPage(): Promise<void> {
-	const cache = await caches.open(REVIEW_PAGE);
-	const had = await Promise.all(REVIEW_PAGES.map((page) => cache.match(page)));
-	if (had.every((page) => page?.headers.get(BUILD) === version)) return;
+let keeping: Promise<void> = Promise.resolve();
+
+/**
+ * Keep a page with every script and style it names, unless this build's is kept
+ * already. The other one, if it is kept, is fetched anew with it: its files are
+ * then this build's too, and the last build's can all go.
+ */
+async function keepPage(wanted: string): Promise<void> {
+	const cache = await caches.open(PAGES);
+	const isKept = async (page: string) => (await Promise.all(inBoth(page).map((each) => cache.match(each)))).every(Boolean);
+	const isNew = async (page: string) => (await cache.match(page))?.headers.get(BUILD) === version;
+	const bases: string[] = [];
+	for (const page of Object.values(KEPT_PAGES)) if (page === wanted || (await isKept(page))) bases.push(page);
+	const addresses = bases.flatMap(inBoth);
+	if ((await Promise.all(addresses.map(isNew))).every(Boolean)) return;
 	const files = new Set<string>();
 	const pages = new Map<string, Response>();
-	for (const page of REVIEW_PAGES) {
+	for (const page of addresses) {
 		// `omit`: without cookies it is the page of someone signed out with no settings, and holds nothing of this visitor
 		const response = await fetch(page, { credentials: 'omit', cache: 'reload' });
 		if (!response.ok || response.redirected) return;
@@ -115,29 +132,39 @@ async function keepReviewPage(): Promise<void> {
 	for (const [page, copy] of pages) await cache.put(page, copy);
 	// The last build's files, which nothing kept names any more
 	for (const request of await cache.keys()) {
-		if (!REVIEW_PAGES.includes(new URL(request.url).pathname) && !files.has(request.url)) await cache.delete(request);
+		if (!pages.has(new URL(request.url).pathname) && !files.has(request.url)) await cache.delete(request);
 	}
 }
 
 sw.addEventListener('message', (event) => {
-	// Not kept, the page is asked for again at the next visit to the flashcards
-	if (event.data === KEEP_PAGE) event.waitUntil(keepReviewPage().catch(() => {}));
+	const page = typeof event.data === 'string' ? KEPT_PAGES[event.data] : undefined;
+	if (!page) return;
+	// One at a time, as each clears away the files that the pages it kept do not
+	// name. Not kept, the page is asked for again at the next visit.
+	keeping = keeping.then(() => keepPage(page)).catch(() => {});
+	event.waitUntil(keeping);
 });
+
+const keptPage = (address: string) => caches.match(address, { cacheName: PAGES, ignoreVary: true });
 
 /** What a page that cannot be reached is answered with. */
 async function withoutConnection(url: URL): Promise<Response> {
 	const path = barePath(url.pathname);
-	const kept = localPath(OFFLINE_REVIEW, langOf(url.pathname));
-	const review = await caches.match(kept, { cacheName: REVIEW_PAGE, ignoreVary: true });
-	if (review && path === OFFLINE_REVIEW) return review;
+	const lang = langOf(url.pathname);
+	const instead = standIn(path.replace(/(?<=.)\/$/, ''), url.search);
+	const kept = await keptPage(localPath(instead?.page ?? path, lang));
+	if (kept && isOfflinePage(path)) return kept;
 	// Its own address, so that the page knows what it is, reloaded too
-	if (review && path === '/review') return Response.redirect(kept + url.search, 302);
+	if (kept && instead) return Response.redirect(localPath(instead.address, lang), 302);
 	// (`ignoreVary`: the kept page is the answer whatever headers this request carries.)
 	const page = await caches.match(OFFLINE, { ignoreVary: true });
 	if (!page) return Response.error();
-	if (!review) return page;
-	// The way to the flashcards, which offline.html hides from those who have none kept
-	return new Response((await page.text()).replace('id="flashcards" hidden', 'id="flashcards"'), { headers: page.headers });
+	// The ways to what is kept, which offline.html hides from those who have none
+	let html = await page.text();
+	for (const each of Object.values(KEPT_PAGES)) {
+		if (await keptPage(localPath(each, lang))) html = html.replace(`data-kept="${each}" hidden`, `data-kept="${each}"`);
+	}
+	return new Response(html, { headers: page.headers });
 }
 
 sw.addEventListener('fetch', (event) => {
@@ -147,7 +174,7 @@ sw.addEventListener('fetch', (event) => {
 	if (url.origin !== sw.location.origin) return;
 
 	// A script or style of the build: from the network or the browser's own
-	// cache as ever, and only when neither has it from the flashcards' page.
+	// cache as ever, and only when neither has it from the kept pages'.
 	// An answer of "not found" counts too: a connection that comes back between
 	// the kept page and its scripts may meet a newer build without them.
 	if (url.pathname.startsWith(BUILT)) {
@@ -155,8 +182,20 @@ sw.addEventListener('fetch', (event) => {
 			(async () => {
 				const answer = await fetch(request).catch(() => null);
 				if (answer?.ok) return answer;
-				return (await caches.match(request.url, { cacheName: REVIEW_PAGE, ignoreVary: true })) ?? answer ?? Response.error();
+				return (await caches.match(request.url, { cacheName: PAGES, ignoreVary: true })) ?? answer ?? Response.error();
 			})()
+		);
+		return;
+	}
+
+	// The sound of a line: from the network, and without one from what was kept
+	// when its dialogue was opened
+	if (url.pathname.startsWith(SOUNDS)) {
+		event.respondWith(
+			fetch(request).catch(async () => {
+				const file = await caches.match(url.pathname, { cacheName: SOUNDS_CACHE, ignoreVary: true });
+				return file ? partOf(file, request.headers.get('range')) : Response.error();
+			})
 		);
 		return;
 	}

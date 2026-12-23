@@ -9,9 +9,10 @@
 	import { Command, Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import type { AlikeNote } from '#lib/alike/notes.ts';
+	import type { HomeNote } from '#lib/home/notes.ts';
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
-	import { alikeSaid, messagesFor, tagLabel } from '#lib/i18n.ts';
+	import { alikeSaid, homeSaid, messagesFor, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { shownMeanings } from '#lib/search/meanings.ts';
@@ -42,7 +43,7 @@
 	let lastAttempt = 0;
 	// What misspelled English is taken to mean stands in for results where there are none
 	let rows = $derived(found ? (found.results.length ? found.results : found.corrected?.results ?? []) : []);
-	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) + (found.alike ? 1 : 0) > 0);
+	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) + (found.alike ? 1 : 0) + (found.home ? 1 : 0) > 0);
 	// The highlighted row. Set to the first answer when answers arrive, so
 	// Enter opens the best match without an arrow key first.
 	let selected = $state('');
@@ -69,7 +70,7 @@
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
 				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
-				selected = first ? key(first) : answer.alike ? 'alike' : answer.sentences ? 'sentences' : '';
+				selected = first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
 			} catch {
 				if (!controller.signal.aborted) {
 					failed = true;
@@ -149,14 +150,14 @@
 	// other Ukrainian words offered beside it that have a page of their own
 	const answers = (entry: Entry) =>
 		'through' in entry && entry.through?.kind === 'nonstandard' ? entry.through : undefined;
-	// Two meanings, each rude one with its mark before it as on the word's page: (vulgar) bitch
+	// Two meanings, each rude or regional one with its mark before it as on the word's page: (vulgar) bitch
 	// On one line cut short, so the meaning searched for comes first
 	const meanings = (entry: Entry) => {
 		const matched = 'matched_glosses' in entry ? entry.matched_glosses : undefined;
 		const shown = shownMeanings(entry.glosses.length, matched, 2).sort((a, b) => Number(b.sought) - Number(a.sought));
 		return shown.map(({ at: i }) => {
 			const gloss = entry.glosses[i];
-			const mark = 'rude' in entry ? entry.rude?.[i] : null;
+			const mark = ('rude' in entry && entry.rude?.[i]) || ('local' in entry && entry.local?.[i]);
 			return mark ? `(${tagLabel(m, settings.lang, mark)}) ${gloss}` : gloss;
 		}).join('; ');
 	};
@@ -201,6 +202,14 @@
 	<Command.Item class="ui-quick-item" value="alike" onSelect={() => go({ word: plainWord(note.say) })}>
 		<Headword text={note.say} size="sm" />
 		<span class="ui-quick-gloss">{m.alike.inLang[note.lang]} <span lang={note.lang}>{note.word}</span> {note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">“{note.means}”</span></span>
+	</Command.Item>
+{/snippet}
+
+<!-- The word is one from home (home/notes.ts): opens the word used across Ukraine -->
+{#snippet fromHome(note: HomeNote)}
+	<Command.Item class="ui-quick-item" value="home" onSelect={() => go({ word: plainWord(note.entry ?? note.say) })}>
+		<Headword text={note.say} size="sm" />
+		<span class="ui-quick-gloss"><span lang="uk">{note.word}</span> <span lang="en">“{note.means}”</span>{m.fromHome.is[note.kind]}</span>
 	</Command.Item>
 {/snippet}
 
@@ -253,6 +262,7 @@
 									found.corrected?.results.length && m.home.showingFor(found.query.trim(), found.corrected.query),
 									rows.length + found.suggestions.length > 0 && m.home.count(rows.length + found.suggestions.length),
 									found.alike && alikeSaid(m, found.alike),
+									found.home && homeSaid(m, found.home),
 									found.sentences && m.home.sentences,
 									...(found.sentences ?? []).map((s) => s.en)
 								].filter(Boolean).join(' ')
@@ -289,9 +299,11 @@
 									{@const typed = answers(entry)}
 									{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
 									{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
+									{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
 								{/each}
 							{/if}
 							{#if found.alike && (!rows.length || found.corrected?.results.length)}{@render alike(found.alike)}{/if}
+							{#if found.home && (!rows.length || found.corrected?.results.length)}{@render fromHome(found.home)}{/if}
 							{#if found.sentences}
 								<!-- A sentence has no page of its own: any of them opens the search page with them all -->
 								<Command.Group>

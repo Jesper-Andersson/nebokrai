@@ -118,7 +118,7 @@
 		}
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		const target = event.target instanceof Element ? event.target : null;
-		if (target?.closest('[role="dialog"]')) return;
+		if (target?.closest('[role="dialog"], [role="menu"]')) return;
 		if (result) {
 			const on = event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'Space';
 			const pressable = target?.closest('button, a, input');

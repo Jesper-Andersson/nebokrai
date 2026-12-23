@@ -67,6 +67,28 @@ export function looseLatin(text: string): string {
 	return t.replace(/(.)\1+/g, '$1');
 }
 
+const ENGLISH_EAR = /oo|ee/;
+export const EAR_MIN = 5;
+
+/** Whether Latin letters are spelled as English spells sounds: dyakooyu, yeesty. */
+export const byEnglishEar = (text: string): boolean => ENGLISH_EAR.test(text.toLowerCase());
+
+/**
+ * The loose key of a word written down by ear, where that is another key than
+ * looseLatin's: heard_latin() in search.py, which says why.
+ */
+export function heardLatin(text: string): string | null {
+	const heard = looseLatin(text.toLowerCase().replaceAll('oo', 'u').replaceAll('ee', 'i'))
+		.replace(/([bcdfhklmnprstvz])io/g, '$1o');
+	return heard && heard !== looseLatin(text) ? heard : null;
+}
+
+/** Which keys a heard key is looked up among: heard_kinds() in search.py. */
+export function heardKinds(text: string, heard: string): ('latin' | 'latin_form')[] {
+	if (heard.length >= EAR_MIN) return ['latin', 'latin_form'];
+	return /oo/i.test(text) ? ['latin'] : [];
+}
+
 export function isCyrillic(text: string): boolean {
 	return /[Ѐ-ӿ]/.test(text);
 }

@@ -59,6 +59,9 @@ export const MISSING: readonly Missing[] = [
 	})
 ];
 
+/** The nouns above that are not counted: «немає цукрів» says nothing. */
+const UNCOUNTED = new Set(['час', 'вода', 'світло', 'хліб', 'молоко', 'кава', 'чай', 'цукор', 'сир', 'риба', 'олія', 'сіль']);
+
 /** How many different questions the rule has: one for each noun. */
 export const absenceCount = (): number => MISSING.length;
 
@@ -103,7 +106,11 @@ interface NounForm {
  * The question as a round asks it, or null where the dictionary's noun has
  * no genitive singular, or it is spelt as the dictionary form. The wrong
  * choices are the forms a learner hesitates among: the dictionary form (as
- * after є), the accusative (as after маю), and the genitive plural.
+ * after є) and the accusative (as after маю), then others of its table.
+ *
+ * Never the genitive plural: «У мене немає ключів» (I have no keys) is as good
+ * a sentence, and until 2026-12-22 it was struck out as wrong in nearly every
+ * question. Typed, it is right too, where the thing can be counted.
  */
 export function absenceGap(
 	draw: AbsenceDraw, entry: { word: string; headword: string }, forms: readonly NounForm[], random: Random
@@ -116,14 +123,15 @@ export function absenceGap(
 	if (!right.length) return null;
 	const answer = right[0];
 	const rightSpellings = new Set(right.map(plain));
+	const several = new Set(of('genitive', 'plural').map(plain));
 	const nominative = of('nominative', 'singular')[0];
 	if (!nominative || rightSpellings.has(plain(nominative))) return null;
 
 	const others = shuffled(tagged.filter((form) => !form.tags.includes('vocative')).map((form) => form.form), random);
-	const tempting = [nominative, of('accusative', 'singular')[0], of('genitive', 'plural')[0]];
+	const tempting = [nominative, of('accusative', 'singular')[0]];
 	const wrong = new Map<string, string>();
 	for (const form of [...tempting, ...others]) {
-		if (form && !rightSpellings.has(plain(form)) && !wrong.has(plain(form))) wrong.set(plain(form), form);
+		if (form && !rightSpellings.has(plain(form)) && !several.has(plain(form)) && !wrong.has(plain(form))) wrong.set(plain(form), form);
 	}
 
 	const frame = FRAMES[draw.absent.frame];
@@ -135,7 +143,8 @@ export function absenceGap(
 		start: frame.uk.indexOf('___'),
 		length: shown.length,
 		answer,
-		also: [...rightSpellings].filter((spelling) => spelling !== plain(answer)),
+		also: [...new Set([...rightSpellings, ...(UNCOUNTED.has(draw.absent.word) ? [] : several)])]
+			.filter((spelling) => spelling !== plain(answer)),
 		number: 'singular',
 		word: entry.word,
 		headword: entry.headword,

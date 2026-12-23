@@ -106,7 +106,7 @@
 		</ul>
 	</section>
 
-	<p class="note">{m.dialogues.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 </div>
 
 <FeatureList end="prose" />

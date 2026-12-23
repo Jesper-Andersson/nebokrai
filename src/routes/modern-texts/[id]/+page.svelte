@@ -102,7 +102,7 @@
 			<a href={LICENCE_URL} rel="license noopener">CC BY 4.0</a>.
 		</p>
 		<p>{m.modernTexts.changes}</p>
-		<p>{m.modernTexts.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 	</footer>
 </article>
 

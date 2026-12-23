@@ -126,7 +126,7 @@
 				</li>
 			{/each}
 		</ul>
-		<p class="kept">{m.build.order} {m.build.unchecked}</p>
+		<p class="kept">{m.build.order}</p>
 	{:else if stage === 'round' && queue[0]}
 		<div class="bar">
 			<span class="ui-badge">{m.alphabet.count(total - queue.length + 1, total)}</span>

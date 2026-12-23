@@ -227,7 +227,7 @@
 			</dl>
 			<p><Mixed text={m.spelling.verbs} /></p>
 		</section>
-		<p class="kept">{m.spelling.kept} {m.spelling.unchecked}</p>
+		<p class="kept">{m.spelling.kept}</p>
 	{:else if stage === 'round' && queue[0]}
 		<div class="bar">
 			<span class="ui-badge">{m.alphabet.count(finished + 1, total)}</span>

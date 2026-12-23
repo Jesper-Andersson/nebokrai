@@ -34,8 +34,8 @@
 // What is changed: mistakes the proofreaders left, a few words cut, smileys and
 // brand names thinned out, and a text of one block parted into paragraphs. The
 // stress marks, the English and the notes are the site's own, written and
-// checked by AI; no native speaker has read them, and the pages say so
-// (`m.modernTexts.unchecked`).
+// checked by AI; no native speaker has read them, and About says
+// so (#how-made).
 //
 // The notes give each word that the dictionary lacks, or would explain wrongly
 // (галера is a company here, not a ship), and idioms at the word pressed.

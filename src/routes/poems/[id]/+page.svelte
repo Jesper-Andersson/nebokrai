@@ -194,7 +194,7 @@
 			{m.poems.publicDomain(author.died)}
 		</p>
 		<p>{m.poems.changes}</p>
-		<p>{m.poems.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 	</footer>
 </article>
 

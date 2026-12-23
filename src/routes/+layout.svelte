@@ -178,16 +178,6 @@
 	<meta property="og:url" content={address} />
 	<meta property="og:site_name" content={m.meta.site} />
 	<meta property="og:type" content="website" />
-	<!-- The picture a chat or a social network puts beside a link: one for the
-	     whole site (scripts/og-image.ts draws it), with its full address,
-	     because the networks do not resolve a relative one. The last line asks
-	     for the picture at full width instead of as a thumbnail. -->
-	<meta property="og:image" content="{page.url.origin}/og.png" />
-	<meta property="og:image:type" content="image/png" />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content={m.meta.picture} />
-	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <svelte:window onfocus={refresh} onbeforeprint={toPaper} onafterprint={fromPaper} />

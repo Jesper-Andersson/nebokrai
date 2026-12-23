@@ -2787,8 +2787,10 @@ const en = {
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
 		updates: 'What is new on Nebokrai: the features added and the things changed, by date, newest first, each with a link to where it can be seen.',
-		/** What static/og.png shows, for those who cannot see it (scripts/og-image.ts draws it). */
-		picture: 'Nebokrai, a Ukrainian–English dictionary. The entry for небокрай, “horizon”, with its stress marked and an example sentence.',
+		/** What the site is, on the picture its own link shows */
+		kind: 'Ukrainian–English dictionary',
+		/** What that picture shows, for those who cannot see it (src/lib/picture/pages.ts). */
+		picture: 'Nebokrai, a Ukrainian–English dictionary. The word небокрай, “horizon”, with its stress marked.',
 		/** What a word's title promises after its meaning: stress and declension */
 		wordTitleShows: (has: WordFacts) => listOf([has.stress && 'stress', has.table], 'and'),
 		/** книжечка: declension. A word only VESUM knows, which has no meaning to promise. */
@@ -5402,7 +5404,8 @@ const uk: Messages = {
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
 		updates: 'Що нового в Небокраї: додані можливості та зміни за датами, від найновішого, з посиланням на те, де це можна побачити.',
-		picture: 'Небокрай, українсько-англійський словник. Стаття «небокрай» (horizon) з наголосом і прикладом речення.',
+		kind: 'Українсько-англійський словник',
+		picture: 'Небокрай, українсько-англійський словник. Слово «небокрай» (horizon) з позначеним наголосом.',
 		wordTitleShows: (has) => listOf([
 			has.stress && 'наголос', has.table && (has.table === 'conjugation' ? 'дієвідмінювання' : 'відмінювання')
 		], 'і'),

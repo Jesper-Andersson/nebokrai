@@ -17,7 +17,7 @@ export type Lang = 'en' | 'uk';
 const UK = /^\/uk(?=\/|$)/;
 
 /** What is not a page, and so has one address whatever the language. */
-const NOT_PAGES = /^\/(api|login|auth|logout|sitemap|sitemap\.xml|_app)(\/|$)/;
+const NOT_PAGES = /^\/(api|login|auth|logout|sitemap|sitemap\.xml|picture|_app)(\/|$)/;
 
 /** Whether a bare path can be a page, which has an address in each language. */
 export const isPagePath = (path: string): boolean => !NOT_PAGES.test(path);

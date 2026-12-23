@@ -3,7 +3,7 @@
 //
 // The other tests run the site's code without a page, so a page that failed to
 // draw, or a script its own Content-Security-Policy refused, passed all of them.
-// This opens each kind of page and does the four things most visits are made of:
+// This opens each kind of page, asks for the picture its link shows in a chat, and does the four things most visits are made of:
 // search, read a word's page, save the word, tap a word in a story. Then it holds
 // back a script, as happens in the seconds of a release, and last it stops the
 // site and opens a dialogue without it. It fails on
@@ -153,6 +153,13 @@ for (const [lang, width] of [['en', 390], ['uk', 1280]] as const) {
 		// Every link to a page of the site stays in the language, but for the two that change it: in the header and in the footer
 		const strays = await evaluate(`[...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')).filter((href) => !/^\\/(login|_app)\\//.test(href) && /^\\/uk(?=[/?#]|$)/.test(href) !== ${lang === 'uk'})`) as string[];
 		if (strays.length !== 2) problem(`links into the other language: ${strays.join(' ') || 'none, and there should be two'}`);
+		// The picture a chat shows beside a link to it: 16 to 23 are where a PNG says its size
+		const picture = String(await evaluate(`document.querySelector('meta[property="og:image"]')?.content`));
+		const shown = await fetch(picture).catch(() => null);
+		const bytes = Buffer.from((await shown?.arrayBuffer()) ?? new ArrayBuffer());
+		if (shown?.status !== 200 || shown.headers.get('content-type') !== 'image/png' || bytes.length < 24 || bytes.readUInt32BE(16) !== 1200 || bytes.readUInt32BE(20) !== 630) {
+			problem(`no picture for a shared link: ${picture} answered ${shown?.status}`);
+		}
 	}
 }
 

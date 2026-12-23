@@ -40,7 +40,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { useSettings } from '#lib/settings.ts';
+	import { applySetting, useSettings } from '#lib/settings.ts';
 
 	let {
 		id,
@@ -61,7 +61,7 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	type Letter = { kind: 'letter'; id: string; letter: string; code: string; hint?: string; alt?: string };
-	type Special = { kind: 'shift' | 'backspace' | 'space' | 'stress' | 'physical'; id: string };
+	type Special = { kind: 'shift' | 'backspace' | 'space' | 'stress' | 'physical' | 'layout'; id: string };
 	type Key = (Letter | Special) & { col: number; span: number };
 
 	const U = 2; // one key = 2 grid columns
@@ -87,15 +87,17 @@
 	const bottomRow: Key[] = [
 		{ kind: 'letter', id: 'Backquote', letter: "'", code: 'Backquote', col: 1, span: 3 },
 		{ kind: 'physical', id: 'physical', col: 4, span: 3 },
-		{ kind: 'space', id: 'space', col: 7, span: 15 },
+		// The layout, where its keys are: it was in the settings alone, which on a phone cover the keyboard
+		{ kind: 'layout', id: 'layout', col: 7, span: 4 },
+		{ kind: 'space', id: 'space', col: 11, span: 11 },
 		{ kind: 'stress', id: 'stress', col: 22, span: 3 }
 	];
 	// The standard layout's: ґ where the space bar ended, on the key a computer gives it (backslash)
 	const standardBottom: Key[] = [
-		...bottomRow.slice(0, 2),
-		{ kind: 'space', id: 'space', col: 7, span: 12 },
+		...bottomRow.slice(0, 3),
+		{ kind: 'space', id: 'space', col: 11, span: 8 },
 		{ kind: 'letter', id: 'Backslash', letter: 'ґ', code: 'Backslash', col: 19, span: 3 },
-		bottomRow[3]
+		bottomRow[4]
 	];
 
 	const STANDARD: Key[][] = [
@@ -193,6 +195,9 @@
 			onstress();
 		} else if (key.kind === 'physical') {
 			setPhysical(!physical);
+		} else if (key.kind === 'layout') {
+			settings.layout = settings.layout === 'phonetic' ? 'standard' : 'phonetic';
+			applySetting('layout', settings.layout);
 		} else {
 			oninsert(' ');
 		}
@@ -336,6 +341,8 @@
 					? m.keyboard.stress
 					: key.kind === 'physical'
 					? m.keyboard.physical
+					: key.kind === 'layout'
+					? m.keyboard.phonetic
 					: key.kind === 'letter' && key.alt
 						? m.keyboard.holdFor(key.letter, key.alt)
 						: undefined;
@@ -355,7 +362,7 @@
 				style:grid-column="{key.col} / span {key.span}"
 				aria-label={label(key)}
 				title={label(key)}
-				aria-pressed={key.kind === 'shift' ? shift : key.kind === 'physical' ? physical : undefined}
+				aria-pressed={key.kind === 'shift' ? shift : key.kind === 'physical' ? physical : key.kind === 'layout' ? settings.layout === 'phonetic' : undefined}
 				onpointerdown={(event) => down(event, key)}
 				onpointerup={up}
 				onpointerleave={up}
@@ -384,6 +391,7 @@
 						d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"
 					/></svg
 				>
+				{:else if key.kind === 'layout'}<span aria-hidden="true">P→п</span>
 				{:else}{m.keyboard.space}{/if}
 			</button>
 		{/each}
@@ -498,6 +506,17 @@
 		align-items: center;
 		justify-content: center;
 		color: var(--muted);
+	}
+
+	.layout {
+		color: var(--muted);
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+
+	.layout[aria-pressed='true'] {
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.physical svg {

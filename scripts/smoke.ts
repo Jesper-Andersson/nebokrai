@@ -150,9 +150,9 @@ for (const [lang, width] of [['en', 390], ['uk', 1280]] as const) {
 		at = `${address} (${width}px)`;
 		await open(address);
 		if ((await evaluate('document.documentElement.lang')) !== lang) problem(`not in ${lang}`);
-		// Every link to a page of the site stays in the language, but for the one that changes it
+		// Every link to a page of the site stays in the language, but for the two that change it: in the header and in the footer
 		const strays = await evaluate(`[...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')).filter((href) => !/^\\/(login|_app)\\//.test(href) && /^\\/uk(?=[/?#]|$)/.test(href) !== ${lang === 'uk'})`) as string[];
-		if (strays.length !== 1) problem(`links into the other language: ${strays.join(' ') || 'none, and there should be one'}`);
+		if (strays.length !== 2) problem(`links into the other language: ${strays.join(' ') || 'none, and there should be two'}`);
 	}
 }
 
@@ -177,7 +177,7 @@ await until(`location.pathname === '/uk/learn' && document.documentElement.lang 
 await page.send('Page.navigate', { url: `${BASE}/word/kava` });
 await until(`location.pathname === '/uk/word/kava' && document.readyState === 'complete'`, 'a bare address did not go on to the Ukrainian page');
 await new Promise((done) => setTimeout(done, 300));
-await press('footer a[hreflang="en"]', 'the link to the English page');
+await press('header a[hreflang="en"]', 'the link to the English page');
 await until(`location.pathname === '/word/kava' && document.documentElement.lang === 'en'`, 'the page did not change to English');
 await open('/word/kava');
 if ((await evaluate('location.pathname')) !== '/word/kava') problem('English was not remembered');

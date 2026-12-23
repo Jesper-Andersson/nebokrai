@@ -262,9 +262,9 @@ const en = {
 	},
 	settings: {
 		open: 'Settings',
-		/** The menu's three tabs: how the site looks, what a word's page shows, typing and sound. */
-		tabs: { look: 'Look', reading: 'Reading', typing: 'Typing' },
-		appearance: 'Appearance',
+		/** The menu's three tabs: how the site looks, how words are shown, and the rest. */
+		tabs: { look: 'Look', reading: 'Reading', more: 'More' },
+		appearance: 'Theme',
 		system: 'System',
 		light: 'Light',
 		sepia: 'Sepia',
@@ -273,7 +273,11 @@ const en = {
 		layout: 'Keyboard layout',
 		standard: 'ЙЦУКЕН',
 		phonetic: 'Phonetic',
-		layoutHint: 'Phonetic puts each letter on the Latin key that sounds alike.',
+		layoutHints: {
+			standard: 'The usual layout in Ukraine.',
+			phonetic: 'Each letter is on the Latin key that sounds alike.'
+		},
+		layoutUse: 'For typing Ukrainian in the search and in practice.',
 		background: 'Background',
 		backgrounds: { plain: 'Plain', field: 'Field', hills: 'Hills' },
 		font: 'Font',
@@ -282,11 +286,15 @@ const en = {
 		radio: 'Radio',
 		radioHint: 'Button in the corner that plays Ukrainian radio stations.',
 		roman: 'Latin spelling',
-		romanHint: 'A word’s page shows the word in Latin letters too: вода́, vodá.',
+		romanHint: 'Words and phrases are shown in Latin letters too: вода́, vodá.',
 		ipa: 'Phonetic spelling',
-		ipaHint: 'A word’s page shows how it sounds in the International Phonetic Alphabet: [wɔˈda].',
+		/** U+2060 keeps the sound in one piece at the end of a line */
+		ipaHint: 'Word pages and flashcards show how a word sounds in the International Phonetic Alphabet: [wɔ\u2060ˈda].',
 		blur: 'Hide translations',
-		blurHint: 'The English under an example sentence, and the meanings of the word of the day, stay blurred until you press them.'
+		blurHint: 'On word pages, in the word of the day and in grammar practice, the English stays blurred until you press it.',
+		/** The flashcards' settings are on their own page */
+		cards: 'Flashcard settings',
+		cardsHint: 'New words a day, your weekly goal and how you answer.'
 	},
 	/** The radio in the corner of the page (RadioPlayer.svelte). Station names stay as the stations write them. */
 	radio: {
@@ -309,7 +317,7 @@ const en = {
 		legend: 'Account',
 		logIn: 'Log in',
 		signInWith: (provider: string) => `Log in with ${provider}`,
-		signInHint: 'Log in to have your saved words on every device.',
+		signInHint: 'Log in to have your words and progress on every device.',
 		/** KeptNote.svelte: the one note on where progress is kept, for someone logged out */
 		kept: 'Your progress is saved only in this browser.',
 		keptLogIn: 'Log in to have it on every device.',
@@ -325,7 +333,7 @@ const en = {
 		signedInAs: (name: string) => `Logged in as ${name}`,
 		signOut: 'Log out',
 		delete: 'Delete account',
-		deleteConfirm: 'Delete your account and the words saved in it? This cannot be undone.',
+		deleteConfirm: 'Delete your account, with its saved words, lists and progress? This cannot be undone.',
 		deleteFailed: 'Your account couldn’t be deleted. Try again.'
 	},
 	footer: {
@@ -681,6 +689,9 @@ const en = {
 		mode: 'Show the forms or test yourself',
 		/** On a blurred translation (Translation.svelte) */
 		reveal: 'Show the English',
+		/** Once, under the first translation a visitor ever shows, and the message after it is pressed */
+		always: 'Always show the English',
+		alwaysShown: 'The English is always shown now. The settings can hide it again.',
 		table: 'Table',
 		/** The closed row under the first meanings */
 		moreMeanings: (n: number) => `${n} more meaning${n === 1 ? '' : 's'}`,
@@ -2708,7 +2719,8 @@ const en = {
 		space: 'space',
 		holdFor: (key: string, alt: string) => `${key} (hold for ${alt})`,
 		stress: 'Stress mark: adds or removes it on the vowel before the cursor',
-		physical: 'Type Ukrainian on your own keyboard'
+		physical: 'Type Ukrainian on your own keyboard',
+		phonetic: 'Phonetic layout: P types п'
 	},
 	// An address with nothing behind it, or a page that failed (routes/+error.svelte)
 	error: {
@@ -3096,17 +3108,21 @@ const uk: Messages = {
 	},
 	settings: {
 		open: 'Налаштування',
-		tabs: { look: 'Вигляд', reading: 'Читання', typing: 'Набір' },
-		appearance: 'Вигляд',
+		tabs: { look: 'Вигляд', reading: 'Читання', more: 'Інше' },
+		appearance: 'Тема',
 		system: 'Як у системі',
-		light: 'Світлий',
+		light: 'Світла',
 		sepia: 'Сепія',
-		dark: 'Темний',
+		dark: 'Темна',
 		language: 'Мова інтерфейсу',
 		layout: 'Розкладка клавіатури',
 		standard: 'ЙЦУКЕН',
 		phonetic: 'Фонетична',
-		layoutHint: 'Фонетична ставить кожну літеру на латинську клавішу з подібним звуком.',
+		layoutHints: {
+			standard: 'Звичайна українська розкладка.',
+			phonetic: 'Кожна літера стоїть на латинській клавіші з подібним звуком.'
+		},
+		layoutUse: 'Діє, коли ви пишете українською в пошуку та вправах.',
 		background: 'Тло',
 		backgrounds: { plain: 'Однотонне', field: 'Поле', hills: 'Пагорби' },
 		font: 'Шрифт',
@@ -3114,12 +3130,14 @@ const uk: Messages = {
 		fontHint: '«Із засічками» набирає заголовки, приклади речень і сторінки тексту шрифтом Zakon, новим національним шрифтом України!',
 		radio: 'Радіо',
 		radioHint: 'Кнопка в кутку, що вмикає українські радіостанції.',
-		roman: 'Латиницею',
-		romanHint: 'Сторінка слова показує його й латинськими літерами: вода́, vodá.',
+		roman: 'Запис латиницею',
+		romanHint: 'Слова й фрази показано ще й латинськими літерами: вода́, vodá.',
 		ipa: 'Фонетичний запис',
-		ipaHint: 'Сторінка слова показує, як воно звучить, знаками Міжнародного фонетичного алфавіту: [wɔˈda].',
+		ipaHint: 'На сторінках слів і на картках показано, як слово звучить, знаками Міжнародного фонетичного алфавіту: [wɔ\u2060ˈda].',
 		blur: 'Приховувати переклад',
-		blurHint: 'Англійський переклад під прикладом речення і значення слова дня розмиті, доки ви їх не натиснете.'
+		blurHint: 'На сторінках слів, у слові дня та в граматичних вправах англійський переклад розмитий, доки ви на нього не натиснете.',
+		cards: 'Налаштування карток',
+		cardsHint: 'Нові слова на день, мета на тиждень і спосіб відповіді.'
 	},
 	radio: {
 		open: 'Радіо',
@@ -3141,7 +3159,7 @@ const uk: Messages = {
 		legend: 'Обліковий запис',
 		logIn: 'Увійти',
 		signInWith: (provider: string) => `Увійти через ${provider}`,
-		signInHint: 'Увійдіть, щоб збережені слова були на всіх ваших пристроях.',
+		signInHint: 'Увійдіть, щоб ваші слова й поступ були на всіх ваших пристроях.',
 		kept: 'Ваш поступ зберігається лише в цьому браузері.',
 		keptLogIn: 'Увійдіть, щоб мати його на всіх своїх пристроях.',
 		haveOne: 'Уже маєте обліковий запис?',
@@ -3154,7 +3172,7 @@ const uk: Messages = {
 		signedInAs: (name: string) => `Ви увійшли як ${name}`,
 		signOut: 'Вийти',
 		delete: 'Видалити обліковий запис',
-		deleteConfirm: 'Видалити обліковий запис і збережені в ньому слова? Це не можна скасувати.',
+		deleteConfirm: 'Видалити обліковий запис разом зі збереженими словами, списками й поступом? Цього не можна скасувати.',
 		deleteFailed: 'Не вдалося видалити обліковий запис. Спробуйте ще раз.'
 	},
 	footer: {
@@ -3423,6 +3441,8 @@ const uk: Messages = {
 		coverShow: 'Показати форму',
 		mode: 'Показати форми чи перевірити себе',
 		reveal: 'Показати переклад',
+		always: 'Завжди показувати переклад',
+		alwaysShown: 'Тепер переклад завжди видно. Сховати його знову можна в налаштуваннях.',
 		table: 'Таблиця',
 		moreMeanings: (n: number) => `Ще ${counted(n, 'значення', 'значення', 'значень')}`,
 		stressMoves: 'Підкреслено наголошені літери там, де наголос падає не так, як у слові',
@@ -5190,7 +5210,8 @@ const uk: Messages = {
 		space: 'пробіл',
 		holdFor: (key: string, alt: string) => `${key} (утримуйте для ${alt})`,
 		stress: 'Наголос: ставить або знімає його на голосній перед курсором',
-		physical: 'Друкувати українською на своїй клавіатурі'
+		physical: 'Друкувати українською на своїй клавіатурі',
+		phonetic: 'Фонетична розкладка: п на клавіші P'
 	},
 	error: {
 		missingTitle: 'Такої сторінки немає',

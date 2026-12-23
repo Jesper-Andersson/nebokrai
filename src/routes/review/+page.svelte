@@ -406,6 +406,9 @@
 	// on there, and the first card comes up without a second button to find.
 	// Once only: stopping the round must not start it again. The button there
 	// says "Learn 5 new words", so they come however many cards are due.
+	// ?start=today, from "Practise" on a list, a topic, a poem or a story, is the
+	// Start button here: what is due first, and new words only as the day allows.
+	const asStart = page.url.searchParams.get('start') === 'today';
 	let begin = page.url.searchParams.has('start');
 
 	// A round left for another page, "Open in the dictionary" above all, is
@@ -456,9 +459,9 @@
 		}
 	});
 	$effect(() => {
-		if (!begin || !ready || !(left || today.held) || started) return;
+		if (!begin || !ready || !(left || (today.held && !asStart)) || started) return;
 		begin = false;
-		untrack(learnNew);
+		untrack(asStart ? start : learnNew);
 	});
 
 	/** How many cards fall due on each of the days to come, for the calendar. */

@@ -188,7 +188,7 @@ await press('.searchbox input', 'the search box');
 await page.send('Input.insertText', { text: 'кава' });
 await press('main a[href="/word/kava"]', 'the word among the results');
 await until(`location.pathname === '/word/kava' && document.querySelector('main h1')?.textContent.normalize('NFD').replace(/\\u0301/g, '').includes('кава')`, 'the word’s page did not open');
-await press('main .save button:last-of-type', 'the button that saves the word');
+await press('main .save button[aria-pressed]', 'the button that saves the word');
 await until(`document.querySelector('main .save button[aria-pressed="true"]')`, 'the word was not saved');
 await open('/saved');
 await until(`document.querySelector('main a[href="/word/kava"]')`, 'the word is not on the Saved page');

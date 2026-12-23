@@ -6,8 +6,13 @@
      Given the meaning shown beside it, it saves the word with that one
      (meaning.ts). On a word saved with another meaning (за́мок the castle,
      beside замо́к the lock) it stands empty, and a press changes the card to
-     this one: a spelling has one card. -->
+     this one: a spelling has one card.
+     In a row that begins at the left (a word's page), the buttons after the
+     bookmark are given as its children: the list button then comes after them,
+     in room kept for it. Coming in before the bookmark it moved the row, and
+     on a laptop stood where the bookmark had been, under a second press. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { mergeProps } from 'bits-ui';
 	import { Toggle } from 'melt/builders';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -20,7 +25,7 @@
 	import Tip from './Tip.svelte';
 	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
-	let { word, headword, meaning, others, size = 18 }: {
+	let { word, headword, meaning, others, size = 18, children }: {
 		word: string;
 		headword: string;
 		/** What the word means where this button stands (meaningKey); without it the card shows the commonest meaning. */
@@ -28,6 +33,8 @@
 		/** The meanings that stand on the same page for the same spelling, each with a button of its own. */
 		others?: readonly string[];
 		size?: number;
+		/** The buttons that stand after the bookmark, in a row that begins at the left. */
+		children?: Snippet;
 	} = $props();
 
 	const settings = useSettings();
@@ -115,12 +122,14 @@
 	let label = $derived(toggle.value ? m.card.unsave : elsewhere ? m.card.useMeaning : m.card.save);
 </script>
 
+{#snippet lists()}{#if toggle.value}<ListPicker words={[word]} {size} bind:open={pickerOpen} />{/if}{/snippet}
+
 <!-- One box for the two buttons, so a row that spreads its items out keeps
      them together. The list button is there only for a saved word, and before
      the bookmark: these sit at the right-hand end of their row, so the
      bookmark stays where the finger is. -->
-<span class="save">
-	{#if toggle.value}<ListPicker words={[word]} {size} bind:open={pickerOpen} />{/if}
+<span class="save" class:spread={children}>
+	{#if !children}{@render lists()}{/if}
 	<Tip {label}>
 		{#snippet trigger(props)}
 			<button
@@ -133,6 +142,10 @@
 			</button>
 		{/snippet}
 	</Tip>
+	{#if children}
+		{@render children()}
+		{#if toggle.value}{@render lists()}{:else}<span class="ui-icon-btn room" aria-hidden="true"><Icon name="list" {size} /></span>{/if}
+	{/if}
 </span>
 
 <style>
@@ -140,5 +153,14 @@
 		display: inline-flex;
 		flex: none;
 		align-items: center;
+	}
+
+	/* Its buttons are the row's own, and wrap with the others where text is set large */
+	.spread {
+		display: contents;
+	}
+
+	.room {
+		visibility: hidden;
 	}
 </style>

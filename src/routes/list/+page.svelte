@@ -88,7 +88,7 @@
 	/** The visitor's own list that holds them all; without one, all the saved words. */
 	let practice = $derived.by(() => {
 		const own = saved.lists.find((each) => words.every((word) => each.words.includes(word)));
-		return own ? `/review?list=${own.id}` : '/review?deck=saved';
+		return `/review?${own ? `list=${own.id}` : 'deck=saved'}&start=today`;
 	});
 	let adding = $state(false);
 	/** The button that added them is gone: the link in its place takes the focus. */

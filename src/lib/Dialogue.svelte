@@ -206,7 +206,7 @@
 <div class="ui-page page">
 	<!-- Read out but not shown in a round, which begins at its first line -->
 	<header class={{ 'ui-sr-only': round && !over }}>
-		<p class="place">{m.dialogues.place(DIALOGUE_IDS.indexOf(id) + 1, DIALOGUE_IDS.length)}</p>
+		<p class="place"><a href={linkTo('/dialogues')}>{m.pageTitle.dialogues}</a> · {m.dialogues.place(DIALOGUE_IDS.indexOf(id) + 1, DIALOGUE_IDS.length)}</p>
 		<h1 class="ui-title">{m.dialogues.name[id]}</h1>
 		<p class="lead">{m.dialogues.scene[id]}</p>
 	</header>
@@ -326,6 +326,14 @@
 	.note {
 		color: var(--on-page);
 		font-size: var(--text-sm);
+	}
+
+	.place a {
+		display: inline-block;
+		min-height: 1.5rem;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	.note a {

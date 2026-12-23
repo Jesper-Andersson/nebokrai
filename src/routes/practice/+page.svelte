@@ -35,7 +35,7 @@
 	} from '#lib/practice/lessons.ts';
 	import { homeworkName } from '#lib/practice/homework-name.ts';
 	import { parseSet, type Homework } from '#lib/practice/homework.ts';
-	import { introPath, lessonName } from '#lib/practice/intros.ts';
+	import { POINTS_PATH, introPath, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -215,6 +215,7 @@
 			</div>
 			{#if answers === 'auto'}<p class="muted auto" id="practice-auto">{m.practice.autoNote}</p>{/if}
 		</section>
+		<p class="all"><a href={linkTo(POINTS_PATH)}><Icon name="book" size={16} /> {m.intro.points}</a></p>
 
 		{#each groups as group (group.id)}
 		<section class="group" aria-labelledby={group.id}>
@@ -396,6 +397,17 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Every lesson's explanation, for someone who came to read and not to be asked */
+	.all a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--gap-tight);
+		min-height: 1.5rem;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
 	/* The colours of how well a rule is held, as /learn showed them until 2026-11-18:
 	   known in full, being learnt a tint of it, shaky amber, not begun an empty box */
 	[data-state='known'] {
@@ -496,6 +508,8 @@
 	}
 
 	.n {
+		/* On a phone 10 stood as a 1 over a 0 */
+		white-space: nowrap;
 		color: var(--muted);
 		font-weight: 700;
 	}

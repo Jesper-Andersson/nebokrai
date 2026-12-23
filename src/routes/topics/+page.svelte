@@ -1,6 +1,8 @@
 <!-- /topics: the words by topic (word-topics.ts), each a row that opens it, with
      its first words. In any order: the journey may be the one needed today. How
-     many of a topic's words are saved stands under those begun. -->
+     many of a topic's words are saved stands under those begun, and a tick by
+     those practised, as by a dialogue: until 2026-12-23 it meant that all ten
+     were saved, and a round left no mark at all. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { linkTo } from '#lib/link.ts';
@@ -10,15 +12,19 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
+	import type { Progress } from '#lib/returns.ts';
 	import { askToKeep } from '#lib/keep-page.ts';
 	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { WORD_TOPICS, WORD_TOPIC_IDS, topicPath, type WordTopicId } from '#lib/word-topics.ts';
 
 	const settings = useSettings();
-	const saved = useSaved();
 	const review = useReview();
+	const saved = useSaved();
 	let m = $derived(messagesFor(settings.lang));
+
+	let progress = $derived<Progress<WordTopicId>>(review.progress.topics?.sets ?? {});
+	onMount(() => void review.load());
 
 	const FIRST = 4;
 	const savedOf = (id: WordTopicId) => WORD_TOPICS[id].filter(({ word }) => saved.has(word)).length;
@@ -43,13 +49,9 @@
 				<a href={linkTo(topicPath(id))}>
 					<span class="text">
 						<b>{m.topics.name[id]}</b>
+						{#if progress[id]}<Icon name="check" size={16} /><span class="ui-sr-only">, {m.dialogues.practised}</span>{/if}
 						<span class="note" lang="uk">{words.slice(0, FIRST).map(({ word }) => word).join(', ')}…</span>
-						{#if kept}
-							<span class="note kept">
-								{#if kept === words.length}<Icon name="check" size={16} />{/if}
-								{m.topics.kept(kept, words.length)}
-							</span>
-						{/if}
+						{#if kept}<span class="note">{m.topics.kept(kept, words.length)}</span>{/if}
 					</span>
 					<Icon name="arrow-right" size={18} />
 				</a>
@@ -104,14 +106,6 @@
 		display: block;
 		color: var(--on-page);
 		font-size: var(--text-sm);
-	}
-
-	.kept {
-		display: flex;
-		align-items: center;
-		gap: 0.3rem;
-		color: var(--ink);
-		font-weight: 700;
 	}
 
 	@media (hover: hover) {

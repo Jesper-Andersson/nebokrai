@@ -71,6 +71,7 @@
 	} from '#lib/practice/round.ts';
 	import { tipFor } from '#lib/practice/tips.ts';
 	import type { Typed } from '#lib/review/recall.ts';
+	import { bringIntoView } from '#lib/round-layout.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -239,6 +240,14 @@
 	/** Typing with the on-screen keyboard: once answered, the keyboard is out of
 	 *  use, and the verdict and the rule take its room instead of the sentence's. */
 	let inDock = $derived(!choice && keyboard.open);
+
+	// A miss is explained at once: under a new rule's tip the verdict and the
+	// rule stood behind the bar at the foot, and a phone showed only a red and a
+	// green button (at 390 × 664 the verdict began at 493px and the bar at 485)
+	let told: HTMLElement | undefined = $state();
+	$effect(() => {
+		if (result?.outcome === 'missed' && !inDock) void tick().then(() => bringIntoView(told));
+	});
 
 	// On a phone the card reaches down to the foot of the screen, so the bar
 	// sits under the thumb and the sentence in the middle of what is left.
@@ -443,7 +452,7 @@
 		</div>
 
 		<!-- What answering tells, on a grey ground once the answer had to be given -->
-		<div class="after" class:shown-answer={result?.outcome === 'missed' && !inDock}>
+		<div class="after" class:shown-answer={result?.outcome === 'missed' && !inDock} bind:this={told}>
 			<!-- One place for the first step's line while typing and then the
 			     verdict, kept unseen until either is there. Typing with the
 			     on-screen keyboard, the verdict comes in the keyboard's place. -->

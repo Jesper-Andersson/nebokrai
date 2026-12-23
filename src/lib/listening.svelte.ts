@@ -30,8 +30,14 @@ export class Listening {
 	#stop = () => {};
 	#timer: ReturnType<typeof setTimeout> | undefined;
 
-	/** `sounds` has each one's recording by `word`: null for none, and nothing for what the dictionary lacks. */
-	constructor(radio: Pick<Radio, 'duck'>, items: () => readonly Phrase[], sounds: () => Record<string, string | null>, spoken = SPOKEN) {
+	/**
+	 * `sounds` has each one's recording by `word`: null for none, and nothing for what the dictionary lacks.
+	 * `spoken` has the computer voice's files by `text`; the numbers have a list of their own.
+	 */
+	constructor(
+		radio: Pick<Radio, 'duck'>, items: () => readonly Phrase[], sounds: () => Record<string, string | null>,
+		spoken: Readonly<Record<string, string>> = SPOKEN
+	) {
 		this.#radio = radio;
 		this.#items = items;
 		this.#sounds = sounds;

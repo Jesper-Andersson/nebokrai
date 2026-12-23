@@ -79,6 +79,7 @@
 	import {
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
 	} from '#lib/review/keys.ts';
+	import { HARD_OFFER, hardWords } from '#lib/review/hard.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
 	import { askedByEar, wordPlayer } from '#lib/review/sound.ts';
 	import { dueByDay, spread } from '#lib/review/spread.ts';
@@ -368,6 +369,8 @@
 	 */
 	let nextRound = $derived(Math.min(left, ROUND));
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
+	/** Words forgotten again and again, for an extra round (/review/hard). Not offline, where it does not open, nor over one deck alone: it is from them all. */
+	let hard = $derived(review.offline || only || !commonHere ? 0 : hardWords(review.cards, words).length);
 	let ready = $derived(review.ready && saved.ready && (!review.offline || kept !== null));
 	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
 	let doneToday = $derived.by(() => {
@@ -1159,6 +1162,7 @@
 								<button type="button" class="resume" onclick={learnNew}>{m.review.learnNow}</button>
 							</p>
 						{/if}
+						{@render hardOffer()}
 					</section>
 				{/if}
 
@@ -1485,6 +1489,13 @@
 	{#if card.entries && saved.has(card.word) && !review.offline}<MeaningPicker shown={card} entries={card.entries} />{/if}
 {/snippet}
 
+<!-- An extra round for words that the days between cards have not helped -->
+{#snippet hardOffer()}
+	{#if ready && hard >= HARD_OFFER}
+		<p class="muted note">{m.review.hard.offer(hard)} · <a class="resume tall" href={linkTo('/review/hard')}>{m.review.hard.practise}</a></p>
+	{/if}
+{/snippet}
+
 {#snippet dayBar()}
 	<div class="day" aria-hidden="true">
 		{#each dayPieces as full, i (i)}<span style:--full={full}></span>{/each}
@@ -1504,6 +1515,7 @@
 		{/if}
 		{#if dayPieces.length > 1}{@render dayBar()}{/if}
 		{#if after}<p class="muted">{after}</p>{/if}
+		{#if !roundOver}{@render hardOffer()}{/if}
 		<div class="answers">
 			{#if canUndo}<button type="button" class="ui-btn" onclick={undo}>{m.review.undo}</button>{/if}
 			{#if roundOver}
@@ -1921,6 +1933,11 @@
 		text-decoration: underline;
 		text-underline-offset: 0.15em;
 		cursor: pointer;
+	}
+
+	/* A link on a line of its own: 24px for a finger, without a taller line */
+	.resume.tall {
+		padding-block: 0.35rem;
 	}
 
 	/* How far a deck has got: known in the accent, learning paler, as on /learn */

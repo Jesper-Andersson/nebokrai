@@ -1167,6 +1167,21 @@ export const en = {
 		/** Under a finished day's last round */
 		nextAfterRound: (when: string) => `That’s every card for now. The next one is due in ${when}.`,
 		backToDecks: 'Back to the decks',
+		/** An extra round of the words forgotten again and again (/review/hard) */
+		hard: {
+			/** On the flashcards' start screen and at a day's end, before the link */
+			offer: (n: number) => `Words you keep forgetting: ${n}`,
+			practise: 'Practise them',
+			note: 'An extra round: it does not change when these cards come back.',
+			got: 'Got it',
+			score: (n: number, total: number) =>
+				total === 1 ? (n ? 'You recalled the word first time.' : 'You recalled the word in the end.') : `You recalled ${n} of ${total} words first time.`,
+			tip: 'If a word will not stick, tie it to something of your own: a picture, a person, or a sentence about your life.',
+			later: 'Practising these words again tomorrow helps more than going over them again now.',
+			/** Another round, of the words after these */
+			more: (n: number) => (n === 1 ? 'Practise 1 more word' : `Practise ${n} more words`),
+			none: 'There are no words here at the moment. A word appears once you have forgotten it three times on your flashcards, and leaves when you know it well.'
+		},
 		span: {
 			min: (n: number) => `${n} min`,
 			h: (n: number) => `${n} h`,
@@ -2645,6 +2660,7 @@ export const en = {
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', numbers: 'Numbers, dates, time and prices', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
+		'review/hard': 'Words you keep forgetting',
 		'read/your-text': 'Read your own text',
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
@@ -2934,6 +2950,7 @@ export const en = {
 		saved: 'The words you saved, kept in this browser or in your account.',
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
+		hard: 'An extra round of the flashcard words you keep forgetting. It does not change when the cards come back.',
 		alphabet: 'Learn to read the Ukrainian alphabet: all 33 letters with their sounds and Latin spelling, and a drill on letters and real words that remembers the ones you miss.',
 		topics: 'Ukrainian vocabulary for everyday situations, ten words each: food, shopping, travel, home, family, work, weather and more. Hear, practise and keep them.',
 		numbers: 'Ukrainian numbers, days of the week, months, dates, the time and prices, with stress marks and Latin spelling. Hear them, then practise by ear.',

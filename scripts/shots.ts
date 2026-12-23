@@ -29,6 +29,7 @@ const PAGES = [
 	'/learn',
 	'/saved',
 	'/review',
+	'/review/hard',
 	'/alphabet',
 	'/phrases',
 	'/stress',

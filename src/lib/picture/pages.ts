@@ -94,6 +94,7 @@ function singlePage(m: Messages, path: string): SharePicture | undefined {
 		'/privacy': { title: t.privacy },
 		'/updates': { title: t.updates },
 		'/review': { title: t.review },
+		'/review/hard': { title: t['review/hard'] },
 		'/saved': { title: t.saved },
 		'/list': { title: t.list },
 		'/import': { title: t.import },

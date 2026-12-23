@@ -41,7 +41,7 @@ export const NOBODY_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Я щойно переїхала й [ніко́го] тут {не знаю}.', 'ко́гось', 'I’ve just moved and I don’t know anybody here.', 'ніхто́ / хтось'],
 			['Сьогодні неділя, тому ми [ніку́ди] {не поспішаємо}.', 'куди́сь', 'It’s Sunday, so we’re not hurrying anywhere.', 'ніку́ди / куди́сь'],
 			['Я шукав ключі по всій квартирі, але [ніде́] {не знайшов}.', 'десь', 'I looked for the keys all over the flat but didn’t find them anywhere.', 'ніде́ / десь'],
-			['Він образився і [ніко́му] {не сказав} до побачення.', 'кому́сь', 'He took offence and didn’t say goodbye to anybody.', 'ніхто́ / хтось'],
+			['Він образився і [ніко́му] {не сказав} ні слова.', 'кому́сь', 'He took offence and didn’t say a word to anybody.', 'ніхто́ / хтось'],
 			['Дякую, мені [нічо́го] {не потрібно}.', 'щось', 'Thank you, I don’t need anything.', 'ніщо́ / щось'],
 			['[Ніхто́] з нас {не хоче} йти додому так рано.', 'хтось', 'None of us wants to go home so early.', 'ніхто́ / хтось'],
 			['На вулиці темно й порожньо, [ніко́го] {не видно}.', 'ко́гось', 'It’s dark and empty outside, there’s nobody to be seen.', 'ніхто́ / хтось']
@@ -69,7 +69,7 @@ export const NOBODY_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['{Ніщо} [не ті́шить] мене більше, ніж добра книжка.', 'Nothing pleases me more than a good book.', 'ті́шити'],
 			['Цієї книжки {ніде} [не продаю́ть].', 'This book isn’t sold anywhere.', 'продава́ти'],
 			['Він {нікого} [не бої́ться], навіть великих собак.', 'He is afraid of nobody, not even big dogs.', 'боя́тися'],
-			['Дівчинка сьогодні {нічого} [не ї́ла], бо в неї болів живіт.', 'The girl has eaten nothing today because she had a stomach ache.', 'ї́сти'],
+			['Дівчинка сьогодні {нічого} [не ї́ла], бо в неї болів живіт.', 'The girl ate nothing today because she had a stomach ache.', 'ї́сти'],
 			['{Ніхто} нам [не допомі́г] нести валізи.', 'Nobody helped us carry the suitcases.', 'допомогти́']
 		]),
 		...withNe('somebody-no-ne', false, [

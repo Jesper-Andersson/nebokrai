@@ -1195,10 +1195,10 @@ export const INTROS: readonly Intro[] = [
 		sources: [SOURCES['ul-tomu'], SOURCES['ru19-3']],
 		title: 'Because, so and although: бо, тому, хоча',
 		searchTitle: 'Ukrainian because and although: бо, тому що, тому, хоча',
-		titleUk: 'Причина й наслідок: бо, тому, хоча',
+		titleUk: 'Бо, тому, хоча: як поєднати речення',
 		pattern: 'бо / тому що + reason; тому + result',
 		example: '{сплю, [бо] втомився}',
-		lead: 'Use {[бо]} or {[тому що]} before a reason: {Я взяв парасольку, [бо] йшов дощ} (I took an umbrella because it was raining). Use {[тому]} before a result: {Йшов дощ, [тому] я взяв парасольку} (it was raining, so I took an umbrella). Use {[хоча]} where one thing happens in spite of another: {Він гуляє, [хоча] йде дощ} (he is out walking, although it is raining).',
+		lead: 'Use {[бо]} or {[тому що]} before a reason: {Я взяв парасольку, [бо] йшов дощ} (I took an umbrella because it was raining). Use {[тому]} before a result: {Ішов дощ, [тому] я взяв парасольку} (it was raining, so I took an umbrella). Use {[хоча]} where one thing happens in spite of another: {Він гуляє, [хоча] йде дощ} (he is out walking, although it is raining).',
 		notes: [
 			note(
 				'тому or тому що?',
@@ -1214,7 +1214,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'To answer a why',
-				'{Чому ти вчиш українську?} can be answered with {[Бо] мені подобається} or {[Тому що] мені подобається}. An answer is the one place where {бо} often comes first.'
+				'{Чому ти вчиш українську?} can be answered with {[Бо] вона мені подобається} or {[Тому що] вона мені подобається}. An answer is the main place where {бо} often comes first.'
 			)
 		]
 	},
@@ -1225,7 +1225,7 @@ export const INTROS: readonly Intro[] = [
 		sources: [SOURCES['ul-svii'], SOURCES['ru18-4']],
 		title: 'My own, your own, her own: свій',
 		searchTitle: 'Ukrainian свій: my own, his own, or його and її',
-		titleUk: 'Свій чи його: чия це річ',
+		titleUk: 'Свій чи його: чиє це?',
 		pattern: 'свій = the subject’s own; його, її = someone else’s',
 		example: '{вона любить [свою] роботу}',
 		lead: 'When a thing belongs to the one who does the action, Ukrainian says {[свій]}, whoever that is: {Марія любить [свою] роботу} (Maria loves her job). {Марія любить [її] роботу} is about some other woman’s work. English says her for both.',
@@ -1235,16 +1235,16 @@ export const INTROS: readonly Intro[] = [
 				'{свій} is my, your, his, her, our and their: {я люблю [свою] роботу}, {ти любиш [свою] роботу}, {вони люблять [свою] роботу}. With I and you, people also say {мою} and {твою} here, and grammars advise {свою}. With he, she and they, the choice changes the meaning.'
 			),
 			note(
-				'Never with the subject',
-				'{свій} points back to the subject, so it can’t be part of it. {[Її] син живе тут} (her son lives here), but {Вона любить [свого] сина} (she loves her son). The same goes after {що}: {Вона каже, що [її] син удома}.'
+				'Not with the subject',
+				'{свій} points back to the subject, so it is not normally part of it. {[Її] син живе тут} (her son lives here), but {Вона любить [свого] сина} (she loves her son). The same goes after {що}: {Вона каже, що [її] син удома}.'
 			),
 			note(
 				'It changes like мій',
-				'{свій} takes the gender, number and case of the thing: {сво[ю] сестру}, {сво[го] брата}, {у сво[єму] місті}, {зі сво[їми] друзями}. {його} and {її} never change.'
+				'{свій} takes the gender, number and case of the thing: {сво[ю] сестру}, {сво[го] брата}, {у сво[єму] місті}, {зі сво[їми] друзями}. {його} and {її} never change, but {їхній} (their) does: {їхн[ього] кота}.'
 			),
 			note(
 				'To have one’s own',
-				'In one kind of sentence {свій} does stand with the subject. It then means of one’s own: {У нього є [своя] машина} (he has a car of his own).'
+				'In some sentences {свій} does stand with the subject. It then means of one’s own: {У нього є [своя] машина} (he has a car of his own).'
 			)
 		]
 	},
@@ -1257,7 +1257,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Хтось і ніхто: подвійне заперечення',
 		pattern: 'ніхто + не + verb; хтось + verb',
 		example: '{[ніхто не] знає}',
-		lead: 'After {[ніхто]} (nobody), {[нічого]} (nothing) and {[ніколи]} (never) the verb still takes {[не]}: {Ніхто [не] знає} is nobody knows. English allows one negative, and Ukrainian needs both. {[хтось]} (somebody) and {[щось]} (something) stand with a plain verb: {Хтось стукає}.',
+		lead: 'After {[ніхто]} (nobody), {[нічого]} (nothing) and {[ніколи]} (never) the verb still takes {[не]}: {Ніхто [не] знає} is nobody knows. English allows one negative, and Ukrainian needs both. {[хтось]} (somebody) and {[щось]} (something) stand with a plain verb: {Хтось стукає}. {Хтось не прийшов} is good Ukrainian too, but means that one person did not come.',
 		notes: [
 			note(
 				'Two rows of words',
@@ -1273,7 +1273,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'A preposition goes inside',
-				'It splits the word in three: {[ні з ким] не говорю}, {[ні про що] не думаю}, {[ні до кого] не йду}. {хтось} stays whole: {говорю [з кимось]}.'
+				'It is then written as three words: {[ні з ким] не говорю}, {[ні про що] не думаю}, {[ні до кого] не йду}. {хтось} stays whole: {говорю [з кимось]}.'
 			)
 		]
 	},
@@ -1291,11 +1291,11 @@ export const INTROS: readonly Intro[] = [
 		notes: [
 			note(
 				'The endings',
-				'Genitive and locative: {дв[ох]}, {трь[ох]}, {чотирь[ох]}. Dative: {дв[ом]}, {трь[ом]}, {чотирь[ом]}. Instrumental: {дв[ома]}, {трь[ома]}, {чотир[ма]}. From five up there are only two: {п’ят[и]} in the genitive, dative and locative, and {п’ять[ма]} in the instrumental.'
+				'Genitive and locative: {дв[ох]}, {трь[ох]}, {чотирь[ох]}. Dative: {дв[ом]}, {трь[ом]}, {чотирь[ом]}. Instrumental: {дв[ома]}, {трь[ома]}, {чотир[ма]}. From five to twenty, and in thirty, there are only two: {п’ят[и]} in the genitive, dative and locative, and {п’ять[ма]} in the instrumental.'
 			),
 			note(
 				'The noun',
-				'As a subject or a plain object, the number decides the noun’s form: {два [друзі]}, {п’ять [друзів]}. In the other cases they go together: {з п’ятьма [друзями]}, {у трьох [містах]}. So {з п’ятьма друзів} is wrong.'
+				'While the number keeps its dictionary form, it decides the noun’s form: {два [друзі]}, {п’ять [друзів]}, {за п’ять [хвилин]}. When the number changes, the two go together: {з п’ятьма [друзями]}, {у трьох [містах]}. So {з п’ятьма друзів} is wrong.'
 			),
 			note(
 				'People you see',
@@ -1303,7 +1303,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'Longer forms',
-				'From five up you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Seven and eight change inside: {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
+				'For the same numbers you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Seven and eight change inside: {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
 			)
 		]
 	}

@@ -39,7 +39,7 @@ export const NUMBER_CASE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Учора я {зустріла} [двох] {однокласників} у парку.', 'дві / двом', 'Yesterday I met two classmates in the park.', 'два']
 		]),
 		...pickRows('number-two-dat', [
-			['Учителька {допомогла} [двом] {учням} з вправою.', 'двох / двома́', 'The teacher helped two pupils with the exercise.', 'два'],
+			['Учителька {допомогла} [двом] {учням} виконати вправу.', 'двох / двома́', 'The teacher helped two pupils do the exercise.', 'два'],
 			['Я {подарувала} квіти [трьом] {подругам}.', 'трьох / трьома́', 'I gave flowers to three friends.', 'три'],
 			['Він {написав} листи [чотирьо́м] {письменникам}.', 'чотирьо́х / чотирма́', 'He wrote letters to four writers.', 'чоти́ри'],
 			['Лікар {порадив} [двом] {пацієнтам} більше гуляти.', 'два / двома́', 'The doctor advised two patients to go for more walks.', 'два'],
@@ -86,7 +86,7 @@ export const NUMBER_CASE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Наше село стоїть {між двома} [озе́рами].', 'озе́ра / озе́р', 'Our village stands between two lakes.', 'о́зеро'],
 			['Я допоміг {трьом} [тури́стам] знайти вокзал.', 'тури́сти / тури́стів', 'I helped three tourists find the station.', 'тури́ст'],
 			['Бабуся надіслала подарунки {п’яти} [ону́кам].', 'ону́ки / ону́ків', 'Grandma sent presents to five grandchildren.', 'ону́к'],
-			['Про це написали {у трьох} [газе́тах].', 'газе́ти / газе́т', 'Three newspapers wrote about it.', 'газе́та'],
+			['Про це написали {у трьох} [газе́тах].', 'газе́ти / газе́т', 'It was written about in three newspapers.', 'газе́та'],
 			['Ми були {на двох} [конце́ртах] за один тиждень.', 'конце́рти / конце́ртів', 'We went to two concerts in one week.', 'конце́рт'],
 			['Кімната {з чотирма} [ві́кнами] дуже світла.', 'ві́кна / ві́кон', 'A room with four windows is very light.', 'вікно́'],
 			['Нові квартири здають {у шести} [буди́нках] на цій вулиці.', 'буди́нки / буди́нків', 'New flats are being let in six buildings on this street.', 'буди́нок'],

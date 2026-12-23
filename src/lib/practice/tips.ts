@@ -1067,7 +1067,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Гуляємо, [хоча] вже пізно.', 'We’re out walking, although it’s late.', 'хоча'),
 			example('Він їсть, [бо] голодний.', 'He’s eating because he’s hungry.', 'бо')
 		],
-		rule: 'What you would expect follows {[бо]}. What you would not expect follows {[хоча]}.'
+		rule: 'The reason follows {[бо]}. What might have stopped it, but did not, follows {[хоча]}.'
 	},
 	'own-whose': {
 		examples: [
@@ -1081,21 +1081,21 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Тут живе [його] сестра.', 'His sister lives here.', 'його'),
 			example('Він любить [свою] сестру.', 'He loves his sister.', 'свій')
 		],
-		rule: '{свій} is never with the subject: {[її] син живе тут}, but {вона любить [свого] сина}.'
+		rule: '{свій} does not usually go with the subject: {[її] син живе тут}, but {вона любить [свого] сина}.'
 	},
 	'own-form': {
 		examples: [
 			example('Я люблю [своє] місто.', 'I love my city.', 'місто'),
 			example('Він говорить про [свою] роботу.', 'He is talking about his work.', 'робота')
 		],
-		rule: '{свій} takes the gender and case of its noun, as {мій} does: {сво[ю] сестру}, {сво[єму] братові}.'
+		rule: '{свій} takes the gender, number and case of its noun, as {мій} does: {сво[ю] сестру}, {сво[єму] братові}.'
 	},
 	'nobody-word': {
 		examples: [
 			example('Тут [ніхто] не живе.', 'Nobody lives here.', 'ніхто'),
 			example('Там [хтось] співає.', 'Somebody is singing there.', 'хтось')
 		],
-		rule: 'With {не} or {немає}: {[ніхто]}, {[нічого]}. Without: {[хтось]}, {[щось]}.'
+		rule: 'With {не} or {немає}: {[ніхто]}, {[нічого]}. With a plain verb: {[хтось]}, {[щось]}.'
 	},
 	'nobody-verb': {
 		examples: [
@@ -1114,7 +1114,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 	'number-two': {
 		examples: [
 			example('Вона гуляє з [двома] дітьми.', 'She is out walking with two children.', 'два'),
-			example('Я працюю без [трьох] колег.', 'I’m working without three of my colleagues.', 'три')
+			example('Сьогодні немає [трьох] учнів.', 'Three pupils are away today.', 'три')
 		],
 		rule: 'Genitive and locative: {[двох]}, {[трьох]}. Dative: {[двом]}, {[трьом]}. Instrumental: {[двома]}, {[трьома]}.'
 	},
@@ -1123,14 +1123,14 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Вона прийде після [п’яти] уроків.', 'She’ll come after five lessons.', 'п’ять'),
 			example('Дім із [десятьма] вікнами.', 'A house with ten windows.', 'десять')
 		],
-		rule: 'Instrumental: {п’ять[ма]}, {десять[ма]}. The other cases: {п’ят[и]}, {десят[и]}.'
+		rule: 'Genitive, dative and locative: {п’ят[и]}, {десят[и]}. Instrumental: {п’ять[ма]}, {десять[ма]}.'
 	},
 	'number-noun': {
 		examples: [
-			example('Я маю п’ять [братів] тут.', 'I have five brothers here.', 'брат'),
-			example('Він із двома [друзями] вдома.', 'He is at home with two friends.', 'друг')
+			example('П’ять [друзів] прийшли в гості.', 'Five friends came to visit.', 'друг'),
+			example('З двома [сестрами] завжди весело.', 'With two sisters it’s always fun.', 'сестра')
 		],
-		rule: '{п’ять} alone gives {п’ять [друзів]}. After {з}, {у} and the rest, the noun takes the same case: {з п’ятьма [друзями]}.'
+		rule: '{п’ять} unchanged gives {п’ять [друзів]}. Once the number changes, the noun takes the same case: {з п’ятьма [друзями]}.'
 	}
 };
 

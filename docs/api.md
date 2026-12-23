@@ -624,7 +624,7 @@ presses a key or scrolls there, or it has been in view for 10 seconds
 (`engaged`, at most once a page); and after a search whose answer was on
 screen for 1.5 seconds or one of whose results was opened, once it is known
 whether the visit was engaged (below); and when a round of the alphabet
-trainer, of grammar practice or of the stress practice ends, or a flashcard session runs out of cards
+trainer, of grammar practice or of another exercise (`FINISHED` in `src/lib/stats-sections.ts`) ends, or a flashcard session runs out of cards
 (`finished`).
 
 A later page of a visit is engaged at once, and says so with its view
@@ -1405,8 +1405,10 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The stories marked as read with the button at their end, by slug (lower-case letters, digits and
     `-`), each with its level (1 to 5) and when it was last marked; `read` is `false` once the mark
     was taken back. Joined as a union, the mark with the later `at` kept; at most 2,000.
-  - `phrases`, `dialogues`, `topics` and `numbers`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
-    The groups of first phrases, the everyday dialogues, the topics of words, and the pages of `/numbers`, that were practised: how many rounds
+  - `checks`: `{ "stages": { "everyday": { "at": 1794400000000, "right": 15, "total": 18 } }, "updated_at": … }`.
+    The best result in the check of each stage of the path (`/check`). Joined stage by stage, the better one kept.
+  - `phrases`, `dialogues`, `topics`, `numbers` and `build`: `{ "sets": { "hello": { "times": 2, "day": 20768 } }, "updated_at": … }`.
+    The groups of first phrases, the everyday dialogues, the topics of words, the pages of `/numbers`, and the sets of `/build`, that were practised: how many rounds
     counted (1 to 5) and the day of the last one, in days since 1970 by the visitor's own date. Joined as
     a union, the copy with more `times` kept, and of as many the later `day`; at most 200.
   - `stress`: `{ "asked": { "word:вода": { "at": 1794400000000, "right": true } }, "updated_at": … }`.

@@ -11,8 +11,7 @@
 //
 // What the sources say (looked up 2026-12-23): Ukrainian Lessons and Read
 // Ukrainian! 18.4 both give the first rule. The 2024 State Standard's lists up
-// to A2 and part of B1 were read and do not name свій, so its level is our
-// guess. No study was found of practising it in Ukrainian.
+// to B1 were read and do not name свій, so its level is our guess. No study was found of practising it in Ukrainian.
 //
 // Left out on purpose:
 //   Я люблю мою / свою роботу    grammars ask for свою, but people do say мою
@@ -32,7 +31,7 @@ const whose = (why: string, own: boolean, rows: readonly Whose[]): Pick[] =>
 export const OWN_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 	'own-whose': [
 		...whose('own-same', true, [
-			['{Олена} забула [свій] паспорт удома, тому повернулася.', 'її́', 'Olena forgot her passport at home, so she went back.', 'її́'],
+			['{Олена} забула [свій] паспорт удома, тому повернулася.', 'її́', 'Olena left her passport at home, so she went back.', 'її́'],
 			['{Тарас} продав [свою́] стару машину й купив велосипед.', 'його́', 'Taras sold his old car and bought a bike.', 'його́'],
 			['{Бабуся} щоранку поливає [свої́] квіти на балконі.', 'її́', 'Every morning Grandma waters her flowers on the balcony.', 'її́'],
 			['{Діти} поскладали [свої́] іграшки в коробку й пішли спати.', 'ї́хні', 'The children put their toys in the box and went to bed.', 'ї́хній'],
@@ -41,15 +40,15 @@ export const OWN_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['{Марія} дуже любить [свою́] роботу, хоча заробляє небагато.', 'її́', 'Maria loves her job, although she doesn’t earn much.', 'її́'],
 			['{Дідусь} часто розповідає онукам про [своє́] дитинство в селі.', 'його́', 'Grandpa often tells his grandchildren about his childhood in the village.', 'його́'],
 			['{Сусіди} продали [свій] будинок і переїхали до моря.', 'ї́хній', 'The neighbours sold their house and moved to the seaside.', 'ї́хній'],
-			['{Андрій} записав [свій] номер телефону й дав мені папірець.', 'його́', 'Andrii wrote down his phone number and gave me the piece of paper.', 'його́']
+			['{Андрій} записав [свій] номер телефону й дав мені папірець.', 'його́', 'Andrii wrote down his own phone number and gave me the piece of paper.', 'його́']
 		]),
 		...whose('own-other', false, [
 			['{Марко} захворів, тому {я} годувала [його́] собаку.', 'свого́', 'Marko fell ill, so I fed his dog.', 'його́'],
 			['{Оксана} поїхала у відпустку, і {ми} поливаємо [її́] квіти.', 'свої́', 'Oksana has gone on holiday, and we’re watering her flowers.', 'її́'],
-			['{Бабуся} погано бачить, тому {я} читаю їй уголос [її́] листи.', 'свої́', 'Grandma can’t see well, so I read her letters aloud to her.', 'її́'],
+			['{Бабуся} загубила окуляри, тому {я} читаю їй уголос [її́] пошту.', 'свою́', 'Grandma has lost her glasses, so I am reading her post aloud to her.', 'її́'],
 			['{Сусіди} поїхали до моря, і {мій брат} доглядає [ї́хнього] кота.', 'свого́', 'The neighbours have gone to the seaside, and my brother is looking after their cat.', 'ї́хній'],
 			['{Письменник} помер молодим, але {люди} досі читають [його́] книжки.', 'свої́', 'The writer died young, but people still read his books.', 'його́'],
-			['{Петро} співає в хорі, і {ми} не пропускаємо [його́] концертів.', 'свої́х', 'Petro sings in a choir, and we never miss his concerts.', 'його́'],
+			['{Петро} співає в хорі, і {ми} ніколи не пропускаємо [його́] концертів.', 'свої́х', 'Petro sings in a choir, and we never miss his concerts.', 'його́'],
 			['{Наша вчителька} хворіє, тому {інший учитель} веде [її́] уроки.', 'свої́', 'Our teacher is ill, so another teacher is giving her lessons.', 'її́'],
 			['{Діти} сплять, а {мама} тихенько лагодить [ї́хні] іграшки.', 'свої́', 'The children are asleep, and Mum is quietly mending their toys.', 'ї́хній'],
 			['{Катерина} чудово готує, і {всі гості} хвалять [її́] борщ.', 'свій', 'Kateryna is a wonderful cook, and all the guests praise her borshch.', 'її́'],

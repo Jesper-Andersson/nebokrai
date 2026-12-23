@@ -37,7 +37,7 @@ export const BECAUSE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Ми купили новий холодильник, [бо] {старий зламався}.', 'тому́', 'We bought a new fridge because the old one had broken.', 'бо / тому́']
 		]),
 		...pickRows('because-result', [
-			['Йшов дощ, [тому́] {я взяв парасольку}.', 'бо', 'It was raining, so I took an umbrella.', 'тому́ / бо'],
+			['Ішов дощ, [тому́] {я взяв парасольку}.', 'бо', 'It was raining, so I took an umbrella.', 'тому́ / бо'],
 			['Вона захворіла, [тому́] {не прийшла на роботу}.', 'тому́ що', 'She had fallen ill, so she didn’t come to work.', 'тому́ / тому́ що'],
 			['Автобус зламався, [тому́] {ми запізнилися}.', 'бо', 'The bus broke down, so we were late.', 'тому́ / бо'],
 			['Завтра свято, [тому́] {магазини не працюватимуть}.', 'тому́ що', 'Tomorrow is a holiday, so the shops will be closed.', 'тому́ / тому́ що'],
@@ -71,7 +71,7 @@ export const BECAUSE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Я не зрозумів фільму, [бо] {заснув на початку}.', 'хоча́', 'I didn’t understand the film because I fell asleep at the beginning.', 'бо / хоча́'],
 			['Дітям час спати, [бо] {вже дуже пізно}.', 'хоча́', 'It’s time for the children to go to bed, because it’s very late.', 'бо / хоча́'],
 			['Сніг тане, [тому́ що] {світить сонце}.', 'хоча́', 'The snow is melting because the sun is shining.', 'тому́ що / хоча́'],
-			['Бабуся не чує телефону, [бо] {телевізор працює дуже голосно}.', 'хоча́', 'Grandma can’t hear the phone because the television is very loud.', 'бо / хоча́'],
+			['Бабуся не чує телефона, [бо] {телевізор працює дуже голосно}.', 'хоча́', 'Grandma can’t hear the phone because the television is very loud.', 'бо / хоча́'],
 			['Він подякував нам, [тому́ що] {ми йому допомогли}.', 'хоча́', 'He thanked us because we had helped him.', 'тому́ що / хоча́']
 		])
 	]

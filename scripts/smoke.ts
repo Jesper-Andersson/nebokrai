@@ -30,14 +30,11 @@ const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-<<<<<<< HEAD
-	'/phrases/offline', '/phrases/offline?at=/dialogues/cafe', '/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/your-name', '/read', '/read/your-text',
-=======
 	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/your-name', '/read', '/read/your-text',
->>>>>>> origin/main
 	'/placement', '/review', '/review/offline', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates',
-	'/moving-to-ukraine', '/moving-to-ukraine/taxi', '/dialogues/taxi'
+	'/moving-to-ukraine', '/moving-to-ukraine/taxi', '/dialogues/taxi',
+	'/phrases/offline', '/phrases/offline?at=/dialogues/cafe'
 ];
 
 const stop = (why: string): never => {

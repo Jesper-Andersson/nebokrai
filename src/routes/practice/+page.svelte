@@ -20,7 +20,6 @@
      one last opened here or on /learn, or else the first not yet known. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
-	import Ways from '#lib/learn/Ways.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
@@ -168,13 +167,6 @@
 		if (from?.url.pathname === to?.url.pathname && from?.url.search === to?.url.search) begun = '';
 	});
 
-	// DRAFT
-	let v = $derived(page.url.searchParams.get('v'));
-	let q = $state('');
-	let openGroup = $state<string | null>(null);
-	let nextUp = $derived(openLesson(lessons, null));
-	const matches = (l: (typeof lessons)[number]) => `${lessonName(l.id, settings.lang)} ${l.cues.join(' ')} ${l.points.map(({ point }) => meaning(point) + ' ' + point.example + ' ' + (point.case ?? '')).join(' ')}`.toLowerCase().includes(q.trim().toLowerCase());
-	let shownGroups = $derived(v && q.trim() ? groups.map((g) => ({ ...g, rows: g.rows.filter(matches) })).filter((g) => g.rows.length) : groups);
 	let startButton: HTMLButtonElement | undefined = $state();
 
 	/** Back to the lessons. The button pressed is gone, so Start takes the focus. */
@@ -238,32 +230,6 @@
 			</div>
 			{#if answers === 'auto'}<p class="muted auto" id="practice-auto">{m.practice.autoNote}</p>{/if}
 		</section>
-		{#if v}
-			<div class="find"><input class="ui-field" type="search" bind:value={q} placeholder="Find: future, without, на…" aria-label="Find a lesson" /></div>
-			{#if nextUp && !q.trim()}
-				<div class="ui-card nextup">
-					<div><small>Next lesson</small><b>{lessonName(nextUp.id, settings.lang)}</b><span lang="uk">{nextUp.cues.join(' · ')}</span></div>
-					<button type="button" class="ui-btn">Practise</button>
-				</div>
-			{/if}
-			<div class="ui-card gs">
-				{#each shownGroups as group (group.id)}
-					{@const isOn = !!q.trim() || openGroup === group.id}
-					{@const known = group.rows.filter((l) => l.known === l.points.length).length}
-					<section>
-						<button type="button" class="g" aria-expanded={isOn} onclick={() => (openGroup = isOn ? null : group.id)}>
-							<span class="gt"><b>{group.label}</b>{#if !isOn}<span>{group.rows.map((l) => lessonName(l.id, settings.lang)).slice(0, 3).join(' · ')}{#if group.rows.length > 3}{` and ${group.rows.length - 3} more`}{/if}</span>{/if}</span>
-							<small>{known ? `${known} of ${group.rows.length} known` : `${group.rows.length} lessons`}</small>
-							<i class:up={isOn}><Icon name="chevron-down" size={18} /></i>
-						</button>
-						{#if isOn}<ul class="ls">{#each group.rows as l (l.id)}
-							<li><span class="gt"><b>{lessonName(l.id, settings.lang)}</b><span lang="uk">{l.cues.join(' · ')}</span></span>
-							<span class="segments" aria-hidden="true">{#each l.points as { point, state } (point.id)}<i data-state={state}></i>{/each}</span>
-							<i><Icon name="chevron-right" size={16} /></i></li>{/each}</ul>{/if}
-					</section>
-				{/each}
-			</div>
-		{:else}
 		<p class="all"><a href={linkTo(POINTS_PATH)}><Icon name="book" size={16} /> {m.intro.points}</a></p>
 
 		{#each groups as group (group.id)}
@@ -394,13 +360,12 @@
 		</div>
 		</section>
 		{/each}
-		{/if}
 
 		<KeptNote />
 	{/if}
 </div>
 
-{#if v}<div class="ui-page foot"><Ways v="foot" /></div>{:else if !round || over}<FeatureList end="prose" />{/if}
+{#if !round || over}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {
@@ -865,18 +830,4 @@
 			display: grid;
 		}
 	}
-	.foot { max-width: var(--prose); margin-top: var(--gap-section); }
-	.nextup { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; }
-	.nextup div, .gt { display: grid; gap: 0.1rem; min-width: 0; }
-	.nextup small, .g small { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
-	.gt span, .nextup span { overflow: hidden; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.4; }
-	.gs { padding: 0 1rem; }
-	.gs section + section { border-top: 1px solid var(--border); }
-	.g { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem; width: 100%; padding: 0.8rem 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-	.g > i, .ls li > i { display: grid; color: var(--muted); }
-	.g > i.up { transform: rotate(180deg); }
-	.ls { padding-bottom: 0.5rem; }
-	.ls li { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 0.75rem; padding: 0.55rem 0; }
-	.ls .gt span { white-space: nowrap; text-overflow: ellipsis; }
-	@media (max-width: 640px) { .ls li { grid-template-columns: minmax(0, 1fr) 4rem auto; } .g { gap: 0.5rem; } }
 </style>

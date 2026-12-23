@@ -10,6 +10,7 @@ import { EXTENSION_LIVE } from './extension.ts';
 import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
+import { CHECK_IDS, checkPath } from './check/ids.ts';
 import { CASES, casePath } from './grammar.ts';
 import { TEXT_IDS, textPath } from './modern-texts.ts';
 import { MOVING_IDS, MOVING_PATH, repliesPath } from './moving.ts';
@@ -167,7 +168,9 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 /** The pages for everyone, apart from the words. /saved and /report are left out on purpose. */
 export const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/read/your-text', '/resources', '/support', '/about', '/teachers', '/sources', '/privacy',
-	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/your-name',
+	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/build', '/your-name',
+	// The checks of the path's stages, the list and a page each
+	'/check', ...CHECK_IDS.map(checkPath),
 	// The first phrases, a page for each group
 	...GROUP_IDS.map(groupPath),
 	// The everyday dialogues, the list and a page each

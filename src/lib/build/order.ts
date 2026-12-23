@@ -1,0 +1,105 @@
+// How a sentence that was built is read (/build): the marks of sentences.ts,
+// the words to choose from, and whether an order is right.
+//
+// Three answers and not two. Right words in an order that parts a preposition
+// from its noun, or the two halves of a sentence, are not the same mistake as
+// a wrong ending, and saying only "wrong" to both would teach neither.
+//
+// Nothing here imports from Svelte, so `npm test` runs it.
+import { cyrillicTwins, plain } from '../search/normalize.ts';
+import type { Random } from '../practice/round.ts';
+import type { BuildSentence } from './sentences.ts';
+
+const BARE = /[.,!?…«»:;]/g;
+
+/** The sentence as it is read, with stress and punctuation: Я живу́ в мі́сті. */
+export const shown = (sentence: BuildSentence): string => sentence.uk.replaceAll(' | ', ' ').replaceAll('_', ' ');
+
+/** Its words in the usual order, with stress, as the tiles show them: small, but for a name. */
+export function wordsOf(sentence: BuildSentence): string[] {
+	const [first, ...rest] = shown(sentence).replace(BARE, '').split(' ');
+	return [first.toLocaleLowerCase('uk'), ...rest];
+}
+
+/** The words to choose from, those that do not belong among them, in no order. */
+export function tilesOf(sentence: BuildSentence, random: Random): string[] {
+	const right = wordsOf(sentence);
+	const out = [...right, ...sentence.extra];
+	for (let tries = 0; tries < 5; tries++) {
+		for (let i = out.length - 1; i > 0; i--) {
+			const j = Math.floor(random() * (i + 1));
+			[out[i], out[j]] = [out[j], out[i]];
+		}
+		// Never the answer as it stands
+		if (right.some((word, i) => out[i] !== word)) break;
+	}
+	return out;
+}
+
+/**
+ * A word as it is compared. у and в are one word, as are і and й, з, із and
+ * зі, and уже and вже: which is written goes by the sounds around it, so an
+ * order turned round, or a typed answer, may have the other.
+ */
+export function same(word: string): string {
+	const bare = plain(cyrillicTwins(word)).replace(BARE, '');
+	if (bare === 'у') return 'в';
+	if (bare === 'й') return 'і';
+	if (bare === 'би') return 'б';
+	if (bare === 'із' || bare === 'зі') return 'з';
+	return bare.replace(/^у(?=[бвгґджзклмнпрстфхцчшщ])/, 'в').replace(/^й(?=[бвгґджзклмнпрстфхцчшщ])/, 'і');
+}
+
+/** What was typed, word by word. */
+export const typedWords = (typed: string): string[] =>
+	// бо and тому що are the same because, and the comma may stand in the second
+	typed.replace(BARE, ' ').replace(/(^|\s)тому\s+що(?=\s)/giu, '$1бо').replace(/\s[-–—]\s/g, ' ').trim().split(/\s+/).filter(Boolean);
+
+/** The groups between the bars, each a list of its words. */
+const segments = (pattern: string): string[][][] =>
+	pattern.split(' | ').map((part) => part.split(' ').map((group) => group.split('_').map(same)));
+
+/** Whether the words are these groups, each once, in any order. */
+function anyOrder(words: readonly string[], groups: readonly string[][]): boolean {
+	if (!groups.length) return !words.length;
+	return groups.some((group, i) =>
+		group.every((word, at) => words[at] === word) && anyOrder(words.slice(group.length), groups.toSpliced(i, 1)));
+}
+
+function fits(words: readonly string[], pattern: string): boolean {
+	let at = 0;
+	for (const groups of segments(pattern)) {
+		const length = groups.flat().length;
+		if (!anyOrder(words.slice(at, at + length), groups)) return false;
+		at += length;
+	}
+	return at === words.length;
+}
+
+/**
+ * `usual`: as the sentence is written; `also`: another order that is as good;
+ * `order`: the right words, in an order that parts what belongs together;
+ * `words`: a word is wrong, missing or too many.
+ */
+export type Verdict = 'usual' | 'also' | 'order' | 'words';
+
+export function judge(sentence: BuildSentence, given: readonly string[]): Verdict {
+	const words = given.map(same);
+	const right = wordsOf(sentence).map(same);
+	if (words.length === right.length && words.every((word, i) => word === right[i])) return 'usual';
+	if ([sentence.uk, ...sentence.also].some((pattern) => fits(words, pattern))) return 'also';
+	return [...words].sort().join(' ') === [...right].sort().join(' ') ? 'order' : 'words';
+}
+
+export const isRight = (verdict: Verdict): boolean => verdict === 'usual' || verdict === 'also';
+
+/** The words given that are not in the sentence, to be marked once it is shown. */
+export function strangers(sentence: BuildSentence, given: readonly string[]): boolean[] {
+	const left = wordsOf(sentence).map(same);
+	return given.map((word) => {
+		const at = left.indexOf(same(word));
+		if (at < 0) return true;
+		left.splice(at, 1);
+		return false;
+	});
+}

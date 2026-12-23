@@ -30,7 +30,7 @@
 			входите через Google або GitHub, ми зберігаємо ваш ідентифікатор у цьому сервісі, ваше ім’я,
 			збережені слова й те, які їхні значення ви вивчаєте, назви ваших списків, те, які слова ви експортували, ваші повторення на
 			картках, результат тесту на рівень, те, наскільки добре ви знаєте кожну літеру абетки, те,
-			які оповідання ви позначили прочитаними, які перші фрази, діалоги, теми й числа ви тренували й коли, вашу
+			які оповідання ви позначили прочитаними, які перші фрази, діалоги, теми, числа й набори речень ви тренували й коли, ваш найкращий результат у кожній перевірці, вашу
 			останню відповідь на кожне запитання у вправах на наголос і дні, у які ви займалися, щоб усе це було на всіх ваших
 			пристроях. Ми не просимо вашу електронну адресу й ніколи не бачимо вашого пароля. «Видалити обліковий запис» у
 			налаштуваннях одразу видаляє все це. Щоб знати, скільки людей продовжує вчитися, ми рахуємо,
@@ -167,7 +167,7 @@
 		<p>
 			Ще ми рахуємо, лише як загальні числа за кожен день і без жодних відомостей про вас, скільки
 			завершено раундів на тренажері абетки,
-			у граматичних вправах, у вправах на наголос і на правопис, скільки завершено сеансів
+			у граматичних вправах, у вправах на наголос, на правопис і на складання речень, скільки пройдено перевірок за етапами, скільки завершено сеансів
 			повторення карток і скільки разів кожну сторінку слова, для якого ще немає значення,
 			відкривала людина, а не програма.
 		</p>
@@ -235,7 +235,7 @@
 			Google or GitHub, we store that service’s id for you, your name, your saved words and
 			which of their meanings you are learning, the names you give your lists, which words you have exported, your flashcard reviews, your placement
 			test result, how well you know each letter of the alphabet, which stories you have marked as
-			read, which first phrases, dialogues, topics and numbers you have practised and when, your last answer to
+			read, which first phrases, dialogues, topics, numbers and sets of sentences you have practised and when, your best result in each level check, your last answer to
 			each question of the stress practice, and the days you practised on, so that they follow
 			you to every device. We do not ask for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
@@ -365,7 +365,7 @@
 		</p>
 		<p>
 			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
-			of grammar, stress and spelling practice finished, flashcard sessions finished, and how often each word page
+			of grammar, stress, spelling and sentence practice finished, level checks finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
 		</p>
 		<p>

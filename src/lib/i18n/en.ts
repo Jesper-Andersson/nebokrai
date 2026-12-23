@@ -398,6 +398,8 @@ export const en = {
 		verbChoice: 'Choosing the verb',
 		/** Over the lessons on sentences of two parts: який, якби, participles. */
 		joining: 'Longer sentences',
+		/** Over the lessons on свій, ніхто and двох: pronouns and numbers beyond the first ones. */
+		finer: 'More pronouns and numbers',
 		/** Each lesson in a word or two, in the list beside the open one. */
 		rulesKnown: (n: number, total: number) => `${n} of ${total} rules known`,
 		practise: 'Practise',
@@ -410,7 +412,7 @@ export const en = {
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Words from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', practice: 'Practice', explained: 'Explanations', terms: 'Terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', practice: 'Practice', build: 'Build a sentence', check: 'Level checks', explained: 'Explanations', terms: 'Terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -1592,6 +1594,88 @@ export const en = {
 		related: 'Compare:',
 		unchecked: 'The rules were written and checked by AI, not yet by a native speaker.'
 	},
+	/** "Build a sentence" (/build). The sentences are in build/sentences.ts; its sets are named after the path's stages. */
+	build: {
+		lead: 'Put whole sentences together in Ukrainian. Begin with the words given, and on a later day type the same sentences yourself.',
+		order: 'Ukrainian word order is fairly free, so more than one order can be right. The usual one is shown each time.',
+		unchecked: 'The sentences were written and checked by AI, not yet by a native speaker.',
+		/** What each set practises. */
+		about: {
+			'first-words': 'Where things are and where people go',
+			everyday: 'What you see, have and lack',
+			'getting-around': 'Questions, numbers and travel',
+			conversations: 'What people think, want and do for each other',
+			reading: 'Longer sentences, as in books and the news'
+		} as Record<string, string>,
+		withWords: 'Use the words given',
+		byTyping: 'Type it all',
+		done: (times: number) => (times === 1 ? 'Practised once' : `Practised ${times} times`),
+		ask: 'Say this in Ukrainian. You won’t need every word.',
+		askTyped: 'Write this in Ukrainian',
+		/** After the English, where the Ukrainian verb shows a man and the English does not. */
+		man: { by: '(said by a man)', to: '(said to a man)' },
+		answer: 'Your sentence',
+		words: 'Words to choose from',
+		takeBack: 'take back',
+		field: 'The sentence in Ukrainian',
+		count: (n: number) => `${n} words`,
+		check: 'Check',
+		giveUp: 'Show me',
+		wrongOrder: 'These are the right words. Try another order: keep a preposition together with its noun.',
+		wrongWords: 'Not quite. Look at the endings, and at which words belong. Then try once more.',
+		also: 'That order works too. The usual one is:',
+		together: 'The words are right, but the order is not.',
+		yours: 'You wrote:',
+		hear: 'Hear it',
+		missed: 'Sentences to look at again',
+		back: 'All sets',
+		next: (name: string) => `Next: ${name}`
+	},
+	/** The checks of the path's stages (/check, check/check.ts). The stages' names are in `path.stage`. */
+	check: {
+		title: (stage: string) => `Check: ${stage}`,
+		lead: 'A short mixed check for each stage of your path after the letters: grammar, words, listening, reading and building sentences.',
+		free: 'Take a check whenever you like. Nothing is locked, and your best result is kept.',
+		about: (n: number) => `${n} questions, about five minutes. You see at once whether each answer is right.`,
+		asks: 'What it asks',
+		part: { grammar: 'Grammar', words: 'Words', listening: 'Listening', reading: 'Reading', building: 'Building sentences' },
+		/** Over each question. */
+		ask: {
+			grammar: 'Which one fits?', words: 'What does it mean?', listening: 'What do you hear?', reading: 'Read the text and answer',
+			building: 'Say this in Ukrainian'
+		},
+		start: 'Start the check',
+		best: (right: number, total: number) => `Your best result so far: ${right} of ${total}.`,
+		/** A result, short: beside a stage in the list, and over its parts. */
+		score: (right: number, total: number) => `${right} of ${total}`,
+		failed: 'The questions could not be fetched. Check your connection and try again.',
+		play: 'Play',
+		noSound: 'This line can’t be played right now, so it won’t count.',
+		skip: 'Next question',
+		answerIs: 'The answer is',
+		passed: (stage: string) => `Well done! You can do what the stage “${stage}” asks for.`,
+		notYet: 'Not quite there yet. Practise what is listed below, and take the check again on another day.',
+		canNow: 'What you can do now',
+		/** What a learner who passes can do. The first line stands beside the stage in the list. */
+		can: {
+			'first-words': ['Say where something is and where you are going', 'Introduce yourself and say where you live and work', 'Order a coffee and understand the reply'],
+			everyday: ['Say what you see, what you have and what is missing', 'Follow a short conversation in a shop or with family', 'Read a few simple sentences about someone’s day'],
+			'getting-around': ['Buy tickets, ask the way and talk about prices', 'Count things with the right ending', 'Read a short text about a trip'],
+			conversations: ['Say what you think, want and like, and for whom you do something', 'Understand a conversation with a doctor or a landlord', 'Follow a story with a beginning and an end'],
+			reading: ['Follow longer sentences with який, якби and хоча', 'Understand a conversation at an office or with someone who repairs things', 'Read a page of prose and see what is meant between the lines']
+		} as Record<string, string[]>,
+		repeat: 'Worth another look',
+		dialogue: (name: string) => `Dialogue: ${name}`,
+		again: 'Take it again',
+		next: (stage: string) => `Next check: ${stage}`,
+		toLearn: 'Back to Learn',
+		/** On the path's card, once a stage is reached and its check not taken. */
+		offer: (stage: string) => `Take the check for “${stage}”`,
+		/** In the path's list of stages. */
+		take: 'Take the check',
+		taken: (right: number, total: number) => `Check: ${right} of ${total}`,
+		unchecked: 'The text and the questions were written and checked by AI, not yet by a native speaker.'
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear it.',
@@ -1816,6 +1900,17 @@ export const en = {
 			'participle-no': 'has been written, with no subject',
 			'adverb-time': 'while doing, or having done',
 			'adverb-who': 'the same person in both parts, or not',
+			'because-so': 'because, or so',
+			'because-although': 'although, or because',
+			'own-whose': 'one’s own, or someone else’s',
+			'own-subject': 'her son lives here, or she loves her son',
+			'own-form': 'the ending of свій',
+			'nobody-word': 'nobody, or somebody',
+			'nobody-verb': 'nobody knows: не beside the verb',
+			'nobody-form': 'nobody in the cases, and ні з ким',
+			'number-two': 'of two, to two, with two',
+			'number-five': 'of five, with five',
+			'number-noun': 'which form the noun takes beside the number',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -2030,7 +2125,30 @@ export const en = {
 				'adverb-while': 'At the same time',
 				'adverb-after': 'First one, then the other',
 				'adverb-same': 'The same person in both parts',
-				'adverb-other': 'Another subject, or none'
+				'adverb-other': 'Another subject, or none',
+				'because-reason': 'The reason follows',
+				'because-result': 'The result follows',
+				'although-despite': 'You would not expect it',
+				'although-reason': 'It is the reason',
+				'own-same': 'It is the subject’s own',
+				'own-other': 'It is someone else’s',
+				'own-is-subject': 'It is the subject itself',
+				'own-not-subject': 'It is not the subject',
+				'own-form-verb': 'What the verb asks for',
+				'own-form-prep': 'After a preposition',
+				'nobody-with-ne': 'Beside не or немає',
+				'nobody-without-ne': 'With no не',
+				'nobody-needs-ne': 'After ніхто and words like it',
+				'somebody-no-ne': 'After хтось and words like it',
+				'nobody-case': 'The verb asks for a case',
+				'nobody-split': 'With a preposition',
+				'number-two-gen': 'Genitive, locative, and people you see',
+				'number-two-dat': 'Dative',
+				'number-two-ins': 'Instrumental',
+				'number-five-y': 'Genitive, dative, locative',
+				'number-five-ma': 'Instrumental',
+				'number-noun-case': 'The number has changed',
+				'number-noun-plain': 'The number has not changed'
 			} as Record<string, string>,
 			/** Once answered: why the verb fits. */
 			why: {
@@ -2092,7 +2210,30 @@ export const en = {
 				'adverb-while': 'Both go on at the same time: the imperfective, in -чи.',
 				'adverb-after': 'One is done before the other: the perfective, in -вши.',
 				'adverb-same': 'The verbal adverb names nobody, so the one who does it must be the subject of the main part.',
-				'adverb-other': 'The main part has another subject, or none, so a verbal adverb can’t go with it: say коли.'
+				'adverb-other': 'The main part has another subject, or none, so a verbal adverb can’t go with it here: say коли.',
+				'because-reason': 'What follows is the reason: бо or тому що.',
+				'because-result': 'What follows is the result: тому.',
+				'although-despite': 'One thing happens in spite of the other: хоча.',
+				'although-reason': 'One thing is the reason for the other: бо or тому що.',
+				'own-same': 'It belongs to the one who does the action: свій.',
+				'own-other': 'It belongs to someone other than the one who does the action: його, її or їхній.',
+				'own-is-subject': 'This is the subject of its own part of the sentence, and свій does not go with it here.',
+				'own-not-subject': 'It is not the subject, and it belongs to the subject: свій.',
+				'own-form-verb': 'The verb asks for the case, and свій takes the gender and number of its noun.',
+				'own-form-prep': 'The preposition asks for the case, and свій takes the gender and number of its noun.',
+				'nobody-with-ne': 'The verb has не, or it is немає, so the word begins with ні-.',
+				'nobody-without-ne': 'There is no не, and it is about somebody or something: the word ends in -сь.',
+				'nobody-needs-ne': 'After ніхто, нічого or ніколи the verb still needs не.',
+				'somebody-no-ne': 'хтось, щось and колись do not say no, so не is not needed here.',
+				'nobody-case': 'ніхто and ніщо take the case the verb asks for, as хто and що do.',
+				'nobody-split': 'The preposition goes between ні and the rest: ні з ким, ні про що.',
+				'number-two-gen': 'The word before asks for the genitive or the locative, or it is people who are met or seen: -ох.',
+				'number-two-dat': 'To whom: the dative, in -ом.',
+				'number-two-ins': 'With, between, or what the verb asks for: the instrumental, in -ома, or чотирма.',
+				'number-five-y': 'From five to twenty, and in thirty, the genitive, dative and locative are alike: -и.',
+				'number-five-ma': 'With, between, in front of, or what the verb asks for: the instrumental, in -ма.',
+				'number-noun-case': 'The number has changed for the case, and the noun takes the same case.',
+				'number-noun-plain': 'The number is in its dictionary form, so it decides the noun: три яблука, but п’ять книжок.'
 			} as Record<string, string>
 		},
 		/** A rule's card (RuleCard.svelte): it opens over the first sentence of a rule never met, and behind "?" after. */
@@ -2455,7 +2596,7 @@ export const en = {
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', build: 'Build a sentence', check: 'Level checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
@@ -2681,7 +2822,7 @@ export const en = {
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
-			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', points: 'Ukrainian grammar explained',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
@@ -2756,6 +2897,8 @@ export const en = {
 			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
 		alike: 'Ukrainian words that look like Russian or Polish ones but mean something else: неділя is Sunday, not a week. A list and a short practice in sentences.',
 		fromHome: 'You grew up hearing Ukrainian but find it hard to read or write? Where to begin, and which words are used across Ukraine for those from home: бараболя, цьоця, ровер, трак.',
+		build: 'Put whole Ukrainian sentences together from the words given, or type them. Every natural word order counts as right, and the usual one is shown.',
+		check: 'Short mixed Ukrainian tests from first words to reading: grammar, vocabulary, listening, a text and sentences to build. See what you can do and what to repeat.',
 		spelling: 'Hear a Ukrainian word and write it: the apostrophe, the soft sign, unstressed е and и, double letters. See which letter was wrong and why.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',

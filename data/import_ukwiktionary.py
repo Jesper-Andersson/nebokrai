@@ -41,7 +41,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 import new_words
-from import_wiktionary import (COMMON_ENGLISH, ENGLISH_WORD, FROM_UK_WIKTIONARY, STRESS, plain, strip_stress,
+from import_wiktionary import (COMMON_ENGLISH, ENGLISH_WORD, FROM_UK_WIKTIONARY, STRESS, mended_gloss, plain, strip_stress,
                                word_keys)
 
 # The template that opens a part of speech: {{імен uk 3*a f una|...}}
@@ -65,7 +65,7 @@ def english(section):
     Empty templates and {{t-needed|en}} give nothing."""
     found = []
     for m in re.finditer(r"^\|\s*en\s*=(.*)$", section, re.M):
-        value = m.group(1)
+        value = re.sub(r"<!--.*?-->|<[a-z]+ ?/?>", "", m.group(1))
         value = re.sub(r"\{\{t[o+-]?\|en\|([^|{}]*)[^{}]*\}\}", r"\1", value)
         value = re.sub(r"\{\{[^{}]*\}\}", "", value)
         value = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", value)
@@ -74,8 +74,8 @@ def english(section):
         # a broken line of the template ("|en= scheming")
         words = [w for w in words if re.search(r"[A-Za-z]{2}", w) and not re.search(r"[Ѐ-ӿ~=|]", w)]
         if words:
-            found.append(", ".join(dict.fromkeys(words)))
-    return list(dict.fromkeys(found))
+            found.append(mended_gloss(", ".join(dict.fromkeys(words))))
+    return list(dict.fromkeys(gloss for gloss in found if gloss))
 
 
 def headword(title, section):

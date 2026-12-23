@@ -191,9 +191,64 @@ def wiktionary_text(text):
     When the stress falls on the last letter after an apostrophe or in a phrase,
     the extract puts a space before the stress mark: "ім'я ́", "все одно ́",
     "хай живе ́!" for ім'я́, все одно́, хай живе́! The mark belongs to the
-    letter before the space.
+    letter before the space. A letter typed on a Latin keyboard, cтрива́ти with
+    a Latin c, is made Cyrillic (cyrillic_only).
     """
-    return re.sub(r"\s+(?=" + STRESS + ")", "", unicodedata.normalize("NFC", text))
+    return cyrillic_only(re.sub(r"\s+(?=" + STRESS + ")", "", unicodedata.normalize("NFC", text)))
+
+
+# Latin letters that look like Cyrillic ones. Some Tatoeba sentences were typed with them: "допомiг" with a
+# Latin i was read as допом and г, and stood as the example for г., "hour". So were 60 spellings on
+# Wiktionary (cтрива́ти, шу́мнo, Тóня with a Latin ó): they look right and match nothing.
+LOOK_ALIKE = str.maketrans("aceiopxyïABCEHIKMOPTX", "асеіорхуїАВСЕНІКМОРТХ")
+LOOK_ALIKE.update({ord(latin): cyrillic + STRESS for latin, cyrillic in zip("áéíóýÁÉÍÓ", "аеіоуАЕІО")})
+FROM_CYRILLIC = str.maketrans("асеіорхуАВСЕНІКМОРТХ", "aceiopxyABCEHIKMOPTX")
+LATIN_LETTER = re.compile("[A-Za-zïÏáéíóýÁÉÍÓ]")
+UKRAINIAN_LETTER = re.compile("[А-Яа-яІіЇїЄєҐґ]")
+WORD_OF_LETTERS = re.compile("(?:[^\\W\\d_]" + STRESS + "?)+")
+
+
+def cyrillic_only(text):
+    """The text with Latin look-alikes made Cyrillic, in words that have a Cyrillic letter already.
+
+    A word that holds any other Latin letter (СD) is left as it is, and so is
+    a word all in Latin letters (Tom).
+    """
+    def mend(match):
+        word = match.group()
+        if not UKRAINIAN_LETTER.search(word) and "ï" not in word.lower():  # ïï is її typed whole with them
+            return word
+        mended = word.translate(LOOK_ALIKE)
+        return word if LATIN_LETTER.search(mended) else mended
+    return WORD_OF_LETTERS.sub(mend, unicodedata.normalize("NFC", text)) if LATIN_LETTER.search(text) else text
+
+
+def mended_gloss(gloss):
+    """A meaning without what its editor left in it, "" when nothing is left.
+
+    Wiki and HTML marks (барс was a "large feline mammal, ''Panthera uncia''",
+    and міродайний meant "<br>"), a verb's "(''transitive'')", a comma or a
+    semicolon at the end, and a Cyrillic letter in an English word ("сrass"
+    with a Cyrillic с, which no search for crass found).
+    """
+    gloss = re.sub(r"<!--.*?-->|<[a-z]+ ?/?>", " ", gloss)
+    gloss = re.sub(r"\(''[a-z]+''\) |^\(\) ", "", gloss).replace("''", "")
+    gloss = re.sub(r"[;, ]+$", "", re.sub(r" {2,}", " ", gloss)).strip()
+
+    def english(match):
+        word = match.group().translate(FROM_CYRILLIC)
+        return match.group() if CYRILLIC.search(word) else word
+    gloss = re.sub(r"[^\W\d_]*(?:[A-Za-z][Ѐ-ӿ]|[Ѐ-ӿ][A-Za-z])[^\W\d_]*", english, cyrillic_only(gloss))
+    return gloss if re.search(r"[^\W_]", gloss) else ""
+
+
+def tidy_headword(headword, word):
+    """A headword as the page's head line has it, without what is no part of the word:
+    "к (k)", "а !", "бо́рзий m animal .", "Па́пуа -Нова́ Гвіне́я". The dots of
+    "мене́ зва́ти ..." stay as they are: search knows such a headword by them."""
+    headword = re.sub(r"(?:\s+(?:[a-z]+|\([a-z]+\)|\.(?!\.)))+$", "", headword)
+    headword = re.sub(r"\s+!$", "!", headword)
+    return headword.replace(" -", "-") if "-" in word and " -" not in word else headword
 
 
 CYRILLIC = re.compile("[\u0400-\u04FF]")
@@ -525,7 +580,8 @@ def add_own_meanings(db, path):
                 "INSERT INTO entries(word, headword, pos, tags, head_forms, source) VALUES (?,?,?,?,'[]','nebokrai')",
                 (word, headword, pos, json.dumps(tags))).lastrowid
             keys = word_keys(word)
-            for n, gloss in enumerate((g.strip() for g in glosses.split(";") if g.strip()), 1):
+            # Not at a semicolon in brackets: "bridge (of a ship; in gymnastics)" is one meaning
+            for n, gloss in enumerate((g.strip() for g in re.split(r";(?![^(]*\))", glosses) if g.strip()), 1):
                 db.execute("INSERT INTO senses(entry_id, n, gloss, tags, examples) VALUES (?,?,?,'[]','[]')",
                            (eid, n, gloss))
                 senses += 1
@@ -615,12 +671,19 @@ def add_meanings(db, rows):
 
     зарядка had only its older meaning, morning exercise, and not a phone's
     charger. first-meanings.tsv says which of them leads. A word with no such
-    entry, or several, is left alone, and so is a meaning the entry has.
+    entry, or several, is left alone, and so is a meaning the entry has. Where
+    several share the spelling, the row has the stress and names the entry of
+    that headword which has no meaning yet: переходи́ти beside перехо́дити.
     Returns how many were added, and the words of the rows left alone.
     """
     added, unmatched = 0, []
     for word, pos, gloss in rows:
-        entries = db.execute("SELECT id FROM entries WHERE word = ? AND pos = ?", (word, pos)).fetchall()
+        entries = db.execute("SELECT id FROM entries WHERE word = ? AND pos = ?", (strip_stress(word), pos)).fetchall()
+        if STRESS in word:
+            entries = db.execute(
+                "SELECT id FROM entries e WHERE headword = ? AND pos = ? AND NOT EXISTS (SELECT 1 FROM senses WHERE"
+                " entry_id = e.id AND gloss NOT IN (SELECT value FROM json_each(?)))",
+                (word, pos, json.dumps([g for w, p, g in rows if (w, p) == (word, pos)], ensure_ascii=False))).fetchall()
         if len(entries) != 1 or db.execute("SELECT 1 FROM senses WHERE entry_id = ? AND gloss = ?",
                                            (entries[0][0], gloss)).fetchone():
             unmatched.append(word)
@@ -635,6 +698,19 @@ def add_meanings(db, rows):
                 db.execute("INSERT INTO search_keys(key, entry_id, kind) VALUES (?,?,'english')", (key, eid))
         added += 1
     return added, unmatched
+
+
+def drop_meaningless(db):
+    """Take out the entries that have no meaning at all, once extra-meanings.tsv has given its own.
+
+    Wiktionary has pages that only ask for a translation, and empty twins of a
+    real page: search showed a second card for Росія and Україна with nothing
+    on it (2026-12-23). Returns how many went.
+    """
+    empty = db.execute("SELECT id FROM entries e WHERE NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = e.id)").fetchall()
+    for table, column in (("search_keys", "entry_id"), ("forms", "entry_id"), ("relations", "entry_id"), ("entries", "id")):
+        db.executemany(f"DELETE FROM {table} WHERE {column} = ?", empty)
+    return len(empty)
 
 
 # own-meanings.tsv's checked column: empty until a person has read the row
@@ -866,6 +942,7 @@ def add_translations(db, path, skip: "set | frozenset" = frozenset(), review=Non
                     and p.lower() != english_word.lower()]
             if said:
                 gloss += f" ({'; '.join(said)})"
+            gloss = mended_gloss(gloss)
             glosses.setdefault(gloss, set()).update(tag for tag in t.get("tags") or [] if tag in USAGE_TAGS)
             # The English word alone: the words that explain which "board" is
             # meant ("managing committee") are not meanings of the Ukrainian
@@ -1117,20 +1194,47 @@ def drop_unfit_synonyms(db, turned_down):
     return len(gone)
 
 
-def related_words(source, sense_n):
+# Letters no Ukrainian word has: Дніпро named eight old spellings (Днѣпровая) among its derived words
+OLD_LETTER = re.compile("[ѣъыэёѪѫѢЪЫЭЁҏ]")
+# "натика́тися impf нашто́вхуватися", "млин m and моло́ти", "випро́шувати impf прохати випро́хувати"
+BETWEEN_WORDS = re.compile(r"\s+(?:(?:m|f|n|pf|impf)\s+)?and\s+|\s+(?:m|f|n|pf|impf)\s+(?=[Ѐ-ӿ])")
+
+
+def words_named(text, page=None):
+    """The words in one item of Wiktionary's lists, which now and then holds two, or a note beside the word.
+
+    "боло́тна пропа́сниця[marsh fever]]>" is one word and the rest of a broken
+    link, "plural: лю́ди" and "synonyms at багатовікови́й" have a note before it.
+    `page` is the word whose list it is: "випро́шувати impf прохати випро́хувати"
+    on прохати has it between the two.
+    """
+    # Romanisation attached, "мольфар (molʹfar)"
+    text = re.sub(r"\s*\([^)]*\)$", "", wiktionary_text(text.strip()))
+    text = re.sub(r"\[[^\]]*(?:\]\][^>]*>|$)|<$", "", text)
+    if ">" in text:
+        return []
+    found = []
+    for word in BETWEEN_WORDS.split(text):
+        word = re.sub(r"^(?:[A-Z]?[a-z]+:?\s+)+(?=[Ѐ-ӿ])", "", word)
+        if page and word != text:
+            word = word.removeprefix(page + " ")
+        # A gender or aspect mark in Latin letters: "не́бо n", "сі́яти impf"
+        word = re.sub(r":?(?:\s+[A-Za-z.:-]+)*:?$", "", word)
+        # A note or a Latin-letter term is not a Ukrainian word
+        if TOKEN.search(word) and not OLD_LETTER.search(word):
+            found.append(word)
+    return found
+
+
+def related_words(source, sense_n, page=None):
     """Rows for `relations` from the lists on an entry (sense_n None) or on one
     of its meanings: (sense_n, kind, word, plain, tags)."""
     rows = []
     for field, kind in RELATIONS.items():
         for item in source.get(field) or []:
-            # A few come with their romanisation attached, "мольфар (molʹfar)", or
-            # with a gender or aspect mark in Latin letters: "не́бо n", "сі́яти impf"
-            word = re.sub(r"\s*\([^)]*\)$", "", wiktionary_text((item.get("word") or "").strip()))
-            word = re.sub(r"(?:\s+[A-Za-z.:-]+)+$", "", word)
-            if not TOKEN.search(word):  # a note or a Latin-letter term, not a Ukrainian word
-                continue
             tags = [t for t in item.get("tags") or [] if t not in NOISE_TAGS and t not in RELATION_NOISE]
-            rows.append((sense_n, kind, word, plain(word), json.dumps(tags, ensure_ascii=False)))
+            for word in words_named(item.get("word") or "", page):
+                rows.append((sense_n, kind, word, plain(word), json.dumps(tags, ensure_ascii=False)))
     return rows
 
 
@@ -1209,6 +1313,19 @@ def own_rows(word, table):
     own = {row(f) for f in table
            if plain(f.get("form", "")) == key and {"personal", "pronoun"} <= set(f.get("tags", []))}
     return [f for f in table if row(f) in own] if own else table
+
+
+def fitting_head_forms(word, head_forms, table):
+    """The forms beside a corrected headword that are the word's own: its cases only where its table
+    (`table`, plain spellings) has them, and an adjective made from it only where it starts the same way."""
+    def fits(form):
+        key, tags = plain(form["form"]), set(form["tags"])
+        if key in table:
+            return True
+        if "adjective" in tags and key[:5] != plain(word)[:5]:
+            return False
+        return not latin_only(key) and not {"canonical", *INFLECTION_TAGS} & tags
+    return [form for form in head_forms if fits(form)]
 
 
 def is_own_table(word, table):
@@ -1584,8 +1701,10 @@ def add_tatoeba(db, index, pairs, per_entry=3, ratings=None, fixes=None):
     candidates = collections.defaultdict(list)
     named = collections.Counter()  # entry id -> sentences about a stock character
     for sid, text, english, rating, adapted, original in short_first(pairs, ratings, fixes):
-        found = {e for m in TOKEN.finditer(text)
-                 for e in readings(m.group(), english, starts_sentence(text, m.start()))}
+        # Without its stress mark, which cuts a word in two: замо́к "lock" stood as an example of к, "to"
+        bare = strip_stress(text)
+        found = {e for m in TOKEN.finditer(bare)
+                 for e in readings(m.group(), english, starts_sentence(bare, m.start()))}
         names = bool(STOCK_NAMES.search(text)) or bool(rating and "names" in rating[2])
         for eid in found:
             if len(candidates[eid]) < per_entry and not (names and named[eid]):
@@ -1673,6 +1792,25 @@ def gloss_corrections(path=GLOSS_CORRECTIONS):
                 raise ValueError(f"{path}:{n}: want word, pos, wrong, right and source, tab-separated")
             word, pos, wrong, right, _source = cols
             fixes[(word, pos)].append((wrong, right))
+    return fixes
+
+
+HEADWORDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "headword-corrections.tsv")
+
+
+def headword_corrections(path=HEADWORDS):
+    """The hand-written headwords for pages whose head line is wrong: (word, pos) -> the
+    headword with its stress, or None for a page to leave out."""
+    fixes = {}
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 4 or not all(cols):
+                raise ValueError(f"{path}:{n}: want word, pos, headword and source, tab-separated")
+            fixes[(cols[0], cols[1])] = None if cols[2] == "-" else unicodedata.normalize("NFC", cols[2])
     return fixes
 
 
@@ -1860,27 +1998,6 @@ def excluded_sentences(path=EXCLUDED):
                 raise ValueError(f"{path}:{n}: {cols[0]} is listed twice")
             excluded[int(cols[0])] = cols[1]
     return excluded
-
-
-# Latin letters that look like Cyrillic ones. Some Tatoeba sentences were typed with them: "допомiг" with a
-# Latin i was read as допом and г, and stood as the example for г., "hour".
-LOOK_ALIKE = str.maketrans("aceiopxyïABCEHIKMOPTX", "асеіорхуїАВСЕНІКМОРТХ")
-CYRILLIC = re.compile("[А-Яа-яІіЇїЄєҐґ]")
-
-
-def cyrillic_only(text):
-    """The text with Latin look-alikes made Cyrillic, in words that have a Cyrillic letter already.
-
-    A word that holds any other Latin letter (СD) is left as it is, and so is
-    a word all in Latin letters (Tom).
-    """
-    def mend(match):
-        word = match.group()
-        if not CYRILLIC.search(word) and "ï" not in word.lower():  # ïï is її typed whole with them
-            return word
-        mended = word.translate(LOOK_ALIKE)
-        return word if re.search("[A-Za-zïÏ]", mended) else mended
-    return re.sub(r"[^\W\d_]+", mend, unicodedata.normalize("NFC", text)) if re.search("[A-Za-zïÏ]", text) else text
 
 
 def tatoeba_pairs(folder, corrections=None, excluded=None):
@@ -2670,8 +2787,10 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
                      "DROP TABLE IF EXISTS meta; DROP TABLE IF EXISTS entries;")
     db.executescript(SCHEMA + CLOZE_SCHEMA)
     stats = dict(lines=0, skipped_form_of=0, kept_form_of=0, entries=0, senses=0, forms=0,
-                 with_table=0, other_words_table=0, with_audio=0, with_examples=0, latin_script_skipped=0, glosses_corrected=0)
+                 with_table=0, other_words_table=0, with_audio=0, with_examples=0, latin_script_skipped=0, glosses_corrected=0,
+                 headwords_corrected=0, pages_left_out=0)
     gloss_fixes = gloss_corrections()
+    headword_fixes = headword_corrections()
     kept_kinds = collections.Counter()
     kept_links = []  # (entry id, plain spelling of the word its page points at)
 
@@ -2686,7 +2805,10 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             kept = True
             stats["kept_form_of"] += 1
 
-        word = e["word"]
+        word = page = cyrillic_only(e["word"])
+        if headword_fixes.get((word, e["pos"]), word) is None:
+            stats["pages_left_out"] += 1
+            continue
         forms = e.get("forms") or []
         canonical = next((f for f in forms if "canonical" in f.get("tags", [])), None)
         headword = wiktionary_text(canonical["form"]) if canonical else word
@@ -2694,6 +2816,13 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
         bare = re.sub(r"(?:\s+[A-Za-z\[\]]+)+$", "", headword)
         if bare != headword and plain(bare) == plain(word):
             headword = bare
+        headword = tidy_headword(headword, word)
+        if (word, e["pos"]) in headword_fixes:
+            headword = headword_fixes[(word, e["pos"])]
+            # The page's own title is misspelt too: авіяціяний for авіяці́йний
+            if plain(headword) != plain(word):
+                word = strip_stress(headword)
+            stats["headwords_corrected"] += 1
         if latin_only(headword) and e["pos"] not in NOT_VOCABULARY:
             stats["latin_script_skipped"] += 1  # Podlachian: voný, ja nazyvájusie
             continue
@@ -2711,6 +2840,12 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             # "also dva": a Latin spelling, not another Ukrainian one
             and not ("alternative" in f.get("tags", []) and latin_only(f["form"]))
         ]
+
+        if (page, e["pos"]) in headword_fixes:
+            # The genitive beside a wrong headword is the wrong word's: целини́ beside цілина́
+            table = [f for f in forms if f.get("source") in ("declension", "conjugation")]
+            head_forms = fitting_head_forms(
+                word, head_forms, {plain(f["form"]) for f in table} if is_own_table(word, table) else set())
 
         # Wiktionary files a participle under its verb's part of speech, but it
         # declines as an adjective (ство́рений, ство́рена, ство́реного), and the
@@ -2746,10 +2881,13 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             gloss = "; ".join(s.get("glosses") or [])
             if not gloss:
                 continue
-            for wrong, right in gloss_fixes.get((word, e["pos"]), ()):
+            for wrong, right in gloss_fixes.get((page, e["pos"]), ()):
                 if wrong in gloss:
                     gloss = gloss.replace(wrong, right)
                     stats["glosses_corrected"] += 1
+            gloss = mended_gloss(gloss)
+            if not gloss:  # зі́лля's second meaning was "."
+                continue
             n += 1
             indexed = gloss
             if names_a_word:
@@ -2773,7 +2911,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
                        (eid, n, gloss, json.dumps(sense_tags(s), ensure_ascii=False),
                         json.dumps(examples, ensure_ascii=False)))
             stats["senses"] += 1
-            related += related_words(s, n)
+            related += related_words(s, n, word)
             for w in set(re.findall(r"[a-z]+(?:[-'][a-z]+)*", indexed.lower())):
                 if len(w) > 1:
                     keys.add((w, "english"))
@@ -2781,7 +2919,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
 
         # The other words this entry names. One named for a meaning is not
         # repeated for the whole entry, and the entry does not name itself.
-        related += related_words(e, None)
+        related += related_words(e, None, word)
         seen = set()
         for sense_n, kind, other, other_plain, other_tags in related:
             if other_plain == plain(word) or (sense_n, kind, other_plain) in seen:
@@ -2853,14 +2991,16 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
         # Next to the input files, in data/raw/, which git ignores
         new_words.write_review(os.path.join(os.path.dirname(translations or ukwiktionary),
                                             "new-words-review.tsv"), review)
+    stats["extra_meanings_added"], stats["extra_meanings_unmatched"] = add_meanings(db, extra_meanings())
+    stats["senses"] += stats["extra_meanings_added"]
+    stats["meaningless_dropped"] = drop_meaningless(db)
+    stats["entries"] -= stats["meaningless_dropped"]
     stats["marked_offensive"], stats["offensive_unreviewed"] = mark_offensive(db, marked_offensive())
     stats["kept_linked_back"] = link_kept_pages(db, kept_links)
     stats["head_keys"] = add_head_keys(db)
     stats.update(finish_relations(db))
     stats["unfit_synonyms_dropped"] = drop_unfit_synonyms(db, turned_down)
     stats["partners_and_examples_fixed"] = fix_partners_and_examples(db)
-    stats["extra_meanings_added"], stats["extra_meanings_unmatched"] = add_meanings(db, extra_meanings())
-    stats["senses"] += stats["extra_meanings_added"]
     stats["meanings_reordered"], stats["first_meanings_unmatched"] = order_meanings(db, first_entries(FIRST_MEANINGS))
     if freq or tatoeba:
         index = form_index(db, leading_entries(db, first_entries()))

@@ -1,0 +1,50 @@
+# Headwords that English Wiktionary's pages have wrong: a typing slip (силою was shown as си́лоб), the
+# stress line of another word, or only the first half of a proverb. Applied whenever nebokrai.db is built
+# (import_wiktionary.py, headword_corrections()). Marks that merely stick to a headword ("к (k)", "а !")
+# and Latin letters among Cyrillic ones are put right by rule and need no row.
+#
+# One line per page, four columns separated by tabs:
+#   word      the page's title
+#   pos       its part of speech as the extract has it (noun, verb, adj, ...)
+#   headword  the right spelling with its stress; where it is spelled otherwise than the page's title, the
+#             title is wrong too and the entry takes this spelling. A hyphen leaves the page out.
+#   source    what is wrong, and when
+#
+# Fix the page on Wiktionary too; once the extract has it right, the row can go.
+# Lines starting with # are comments.
+силою	adv	си́лою	typing slip си́лоб, 2026-12-23
+типу	adv	ти́пу	a note stuck to the headword, 2026-12-23
+Алмати	name	Алмати́	the word stood twice, 2026-12-23
+цілина	noun	цілина́	headword was the Russian целина́, 2026-12-23
+в'язаний	adj	в'я́заний	apostrophe missing, 2026-12-23
+ущільнювач	noun	ущі́льнювач	letter missing, 2026-12-23
+чаїтися	verb	чаї́тися	-ся missing, 2026-12-23
+випростувати	verb	випро́стувати	two headwords in one, 2026-12-23
+вовцюган	noun	вовцюга́н	headword of вовцюга, 2026-12-23
+гірш	adv	гірш	headword of гірше, 2026-12-23
+кліфгенґер	noun	кліфге́нґер	headword of the other spelling, 2026-12-23
+Прищепа	name	Прище́па	letter wrong, 2026-12-23
+Станиславів	name	Станисла́вів	headword of the other spelling, 2026-12-23
+Станиславів	adj	Станисла́вів	headword of the other spelling, 2026-12-23
+синельниківський	adj	сине́льниківський	letters missing, 2026-12-23
+Федорівський	adj	Фе́дорівський	headword of another spelling, 2026-12-23
+йобанарот	intj	йобанаро́т	headword of another spelling, 2026-12-23
+нетактовний	adj	нетакто́вний	letters swapped, 2026-12-23
+єрь	noun	єрь	letter missing, 2026-12-23
+Придніпровська низина	name	Придніпро́вська низовина́	the page is about низовина, its forms too, 2026-12-23
+авіяціяний	adj	авіяці́йний	the page's title is misspelt, 2026-12-23
+-хлинути	verb	-хлину́ти	hyphen missing, 2026-12-23
+-дягати	suffix	-дяга́ти	headword of the perfective, 2026-12-23
+-їзм	suffix	-ї́зм	headword of -ізм, 2026-12-23
+око за око, зуб за зуб	phrase	о́ко за о́ко, зуб за зуб	cut at the comma, 2026-12-23
+пролетарі всіх країн, єднайтеся	phrase	пролетарі́ всіх краї́н, єдна́йтеся	cut at the comma, 2026-12-23
+терпи, козаче, отаманом будеш	phrase	терпи́, коза́че, ота́маном бу́деш	cut at the comma, 2026-12-23
+вари, срако, борщ, а я піду на москалів дивитися	phrase	вари́, сра́ко, борщ, а я піду́ на москалі́в диви́тися	cut at the comma, 2026-12-23
+моя хата скраю, я нічого не знаю	phrase	моя́ ха́та скра́ю, я нічо́го не зна́ю	cut at the comma, 2026-12-23
+ранні пташки росу п'ють, а пізні слізки ллють	proverb	ра́нні пташки́ росу́ п'ють, а пі́зні слі́зки ллють	cut at the comma, 2026-12-23
+як не срачка, то болячка	phrase	як не сра́чка, то боля́чка	cut at the comma, 2026-12-23
+краще синиця в руках, ніж журавель у небі	phrase	кра́ще сини́ця в рука́х, ніж жураве́ль у не́бі	cut at the comma, 2026-12-23
+не тільки…, але й…	conj	не ті́льки…, але́ й…	cut at the comma, 2026-12-23
+не тільки…, а й…	conj	не ті́льки…, а й…	cut at the comma, 2026-12-23
+бизнес	noun	-	a Russian spelling with the headword of бізнес; nonstandard.tsv answers it, 2026-12-23
+Гвінея-Бисау	name	-	misspelt twin of Гвінея-Бісау, 2026-12-23

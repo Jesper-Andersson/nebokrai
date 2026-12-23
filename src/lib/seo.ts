@@ -1,7 +1,6 @@
 // What search engines are told about the site: the title and description of a
-// word's page, and the sitemap that lists every page worth finding. The word
-// pages can only be reached by typing in the search box, so without the
-// sitemap a crawler would never see them.
+// word's page, and the sitemap that lists the pages to put forward. The other
+// word pages are reached through the lists by letter (/words).
 //
 // Nothing here imports from SvelteKit, so `npm test` can run it.
 import {
@@ -196,46 +195,69 @@ export const PAGES = [
 const xml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /**
- * Addresses in one part of the sitemap. A file may hold 50,000, and the whole
- * list came to about 48,490 in December 2026, so one more large load of words
- * would have broken it. Half of that leaves each part room and is quicker to make.
+ * The most addresses in one part of the sitemap. A file may hold 50,000; half
+ * of that leaves room and is quicker to make.
  */
 export const SITEMAP_PART = 25_000;
 
+/** A word this common is in the sitemap even without an example sentence. */
+export const SITEMAP_COMMON = 10_000;
+
 /**
- * Every page's path, one per word page, most common words first. Several
- * words can share a page (а, А and -а are all /word/a); each page is listed once.
+ * Every address the sitemap names, in groups that never share a part, so that
+ * Search Console (which can count each part by itself) tells the pages for
+ * learners from the words.
  *
- * Before the words come the pages that list them (browse.ts): the ten of the
- * common words, and each letter's, as many as its words fill. A letter is a
- * Cyrillic address, written here the way a browser sends it (%D0%BF for п).
+ * First the pages for everyone and the stories. Then the pages that list the
+ * words (browse.ts): the ten of the common words, and each letter's, as many
+ * as its words fill. A letter is a Cyrillic address, written here the way a
+ * browser sends it (%D0%BF for п). After them the words, most common first.
+ *
+ * Not every word: those with an example sentence and the SITEMAP_COMMON
+ * commonest, 15,700 of 48,300 pages. All were listed until December 2026. On 24
+ * November Google dropped about 17,000 of the 22,000 pages it had indexed,
+ * and it left 26,600 more unread. Half the words have neither an example nor
+ * a rank, and many of those pages are a headword and one line. The rest keep
+ * their pages, may be indexed, and are reached from the lists by letter; they
+ * are only not put forward. Several words can share a page (а, А and -а are
+ * all /word/a); it is listed once, when any of them qualifies.
  */
-async function sitemapPaths(db: Db): Promise<string[]> {
-	const rows = await db.all<{ word: string }>(
-		'SELECT word FROM entries GROUP BY word ORDER BY min(coalesce(freq_rank, 1e9)), word');
+async function sitemapGroups(db: Db): Promise<string[][]> {
+	const rows = await db.all<{ word: string; shown: number }>(
+		`SELECT word, max(coalesce(freq_rank, 1e9) <= ${SITEMAP_COMMON}
+		   OR EXISTS (SELECT 1 FROM examples WHERE entry_id = entries.id)
+		   OR EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND examples <> '[]')) AS shown
+		 FROM entries GROUP BY word ORDER BY min(coalesce(freq_rank, 1e9)), word`);
 	// The Ukrainian addresses of the pages whose text is in Ukrainian there. Not of
-	// the words: those pages differ in their labels alone, a search engine learns
-	// of them from the page in English (hreflang, routes/+layout.svelte), and 48,000 more
-	// addresses here would keep it from the ones that are new to it.
-	const paths = new Set([...PAGES, ...PAGES.map((path) => localPath(path, 'uk'))]);
-	for (let page = 1; page <= COMMON_WORDS / COMMON_PER_PAGE; page++) paths.add(commonPath(page));
+	// the words: those pages differ in their labels alone, and a search engine learns
+	// of them from the page in English (hreflang, routes/+layout.svelte).
+	const pages = new Set([...PAGES, ...PAGES.map((path) => localPath(path, 'uk'))]);
+	// The stories, once the database has them (data/import_stories.py)
+	try {
+		for (const { slug } of await db.all<{ slug: string }>('SELECT slug FROM texts ORDER BY id')) pages.add(`/read/${slug}`);
+	} catch {
+		// no stories' tables in this database yet
+	}
+	const words = new Set<string>();
+	for (let page = 1; page <= COMMON_WORDS / COMMON_PER_PAGE; page++) words.add(commonPath(page));
 	const under = new Map<string, number>();
 	for (const { word } of rows) {
 		const letter = letterOf(word) ?? OTHER;
 		under.set(letter, (under.get(letter) ?? 0) + 1);
 	}
 	for (const letter of [...ALPHABET, OTHER]) {
-		const pages = Math.ceil((under.get(letter) ?? 0) / WORDS_PER_PAGE);
-		for (let page = 1; page <= pages; page++) paths.add(encodeURI(letterPath(letter, page)));
+		const count = Math.ceil((under.get(letter) ?? 0) / WORDS_PER_PAGE);
+		for (let page = 1; page <= count; page++) words.add(encodeURI(letterPath(letter, page)));
 	}
-	// The stories, once the database has them (data/import_stories.py)
-	try {
-		for (const { slug } of await db.all<{ slug: string }>('SELECT slug FROM texts ORDER BY id')) paths.add(`/read/${slug}`);
-	} catch {
-		// no stories' tables in this database yet
-	}
-	for (const { word } of rows) paths.add(wordPath(word));
-	return [...paths];
+	for (const { word, shown } of rows) if (shown) words.add(wordPath(word));
+	return [[...pages], [...words]];
+}
+
+/** The groups cut into parts of at most SITEMAP_PART addresses. */
+async function sitemapParts(db: Db): Promise<string[][]> {
+	return (await sitemapGroups(db)).flatMap((group) =>
+		Array.from({ length: Math.ceil(group.length / SITEMAP_PART) }, (_, i) =>
+			group.slice(i * SITEMAP_PART, (i + 1) * SITEMAP_PART)));
 }
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -243,15 +265,15 @@ const NAMESPACE = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
 
 /** sitemap.xml: the list of the sitemap's parts, /sitemap/1.xml and on. */
 export async function sitemapIndex(db: Db, origin: string): Promise<string> {
-	const parts = Math.ceil((await sitemapPaths(db)).length / SITEMAP_PART);
+	const parts = (await sitemapParts(db)).length;
 	const maps = Array.from({ length: parts }, (_, i) => `<sitemap><loc>${xml(`${origin}/sitemap/${i + 1}.xml`)}</loc></sitemap>`);
 	return [HEAD, `<sitemapindex ${NAMESPACE}>`, ...maps, '</sitemapindex>', ''].join('\n');
 }
 
 /** One part of the sitemap, counted from 1, or null when there is no such part. */
 export async function sitemapPart(db: Db, origin: string, part: number): Promise<string | null> {
-	const paths = (await sitemapPaths(db)).slice((part - 1) * SITEMAP_PART, part * SITEMAP_PART);
-	if (!paths.length) return null;
+	const paths = (await sitemapParts(db))[part - 1];
+	if (!paths) return null;
 	const urls = paths.map((path) => `<url><loc>${xml(origin + path)}</loc></url>`);
 	return [HEAD, `<urlset ${NAMESPACE}>`, ...urls, '</urlset>', ''].join('\n');
 }

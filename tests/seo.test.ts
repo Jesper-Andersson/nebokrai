@@ -4,9 +4,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
-import { wordSlug } from '../src/lib/search/slug.ts';
+import { wordPath, wordSlug } from '../src/lib/search/slug.ts';
 import { formAtSlug, wordDetails, wordDetailsBySlug, wordsSpelledLike } from '../src/lib/search/word.ts';
-import { SITEMAP_PART, answerTitle, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
+import { SITEMAP_COMMON, SITEMAP_PART, answerTitle, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
 import type { WordEntry } from '../src/lib/search/word.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
 
@@ -88,7 +88,7 @@ test('descriptions fit in a search result', { skip: !hasDb }, async () => {
 	}
 });
 
-test('the sitemap lists every word page once', { skip: !wholeDictionary() && 'needs the whole nebokrai.db' }, async () => {
+test('the sitemap lists the pages and the words put forward, each once', { skip: !wholeDictionary() && 'needs the whole nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
 	const locs = (text: string) => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 	const index = await sitemapIndex(db, 'https://nebokrai.app');
@@ -106,8 +106,8 @@ test('the sitemap lists every word page once', { skip: !wholeDictionary() && 'ne
 	}
 	assert.equal(await sitemapPart(db, 'https://nebokrai.app', parts.length + 1), null, 'no part after the last');
 	assert.equal(new Set(urls).size, urls.length, 'no address twice');
-	assert.ok(urls.length > 25_000, `${urls.length} addresses`);
-	for (const page of ['/', '/about', '/learn', '/privacy', '/resources', '/grammar', '/alphabet', '/practice', '/support', '/sources', '/word/kalyna', '/word/knyha', '/word/kyiv', '/uk', '/uk/learn', '/uk/grammar/cases/genitive']) {
+	assert.ok(urls.length > 15_000, `${urls.length} addresses`);
+	for (const page of ['/', '/about', '/learn', '/privacy', '/resources', '/grammar', '/alphabet', '/practice', '/support', '/sources', '/word/voda', '/word/knyha', '/word/kyiv', '/uk', '/uk/learn', '/uk/grammar/cases/genitive']) {
 		assert.ok(urls.includes(`https://nebokrai.app${page}`), page);
 	}
 	// The pages that list the words: the common ones, and each letter's, as
@@ -126,20 +126,37 @@ test('the sitemap lists every word page once', { skip: !wholeDictionary() && 'ne
 	// brackets are for the one entry spelled ")))", the smiley.
 	assert.ok(urls.every((url) => /^https:\/\/nebokrai\.app\/[A-Za-z0-9\-/%._~()]*$/.test(url)));
 
-	// Every word is covered by the address the word page answers at.
-	const words = await db.all<{ word: string }>('SELECT DISTINCT word FROM entries');
-	const listed = new Set(urls);
-	for (const { word } of words) {
-		const slug = wordSlug(word);
-		assert.ok(listed.has(`https://nebokrai.app/word/${slug || encodeURIComponent(word)}`), word);
-		// A word with no slug is found by its own spelling (routes/word/[word]/+page.server.ts).
-		if (!slug) assert.ok((await wordDetails(db, word)).length > 0, `${word} has no entry`);
+	// Every word, listed or not, has an address its page answers at: one with no
+	// slug is found by its own spelling (routes/word/[word]/+page.server.ts).
+	for (const { word } of await db.all<{ word: string }>('SELECT DISTINCT word FROM entries')) {
+		if (!wordSlug(word)) assert.ok((await wordDetails(db, word)).length > 0, `${word} has no entry`);
 	}
 	// A sample of addresses really leads to entries: the most common, and every 500th after.
 	const slugs = urls.filter((url) => /\/word\/[a-z0-9-]+$/.test(url)).map((url) => url.split('/word/')[1]);
 	for (let n = 0; n < slugs.length; n += 500) {
 		assert.ok((await wordDetailsBySlug(db, slugs[n])).length > 0, `/word/${slugs[n]} has no entry`);
 	}
+});
+
+test('a word is in the sitemap for an example sentence or for being common', { skip: !hasDb }, async () => {
+	const db = openLocal('nebokrai.db');
+	const [pages, words] = await Promise.all([1, 2].map(async (part) => {
+		const text = await sitemapPart(db, 'https://nebokrai.app', part);
+		return new Set([...text!.matchAll(/<loc>https:\/\/nebokrai\.app([^<]*)<\/loc>/g)].map((match) => match[1]));
+	}));
+	// Two files, so that Search Console counts the pages for learners by themselves
+	assert.ok(pages.has('/learn') && pages.has('/uk/learn'));
+	assert.ok(![...pages].some((path) => /^\/(word|words|common-words)(\/|$)/.test(path) && path !== '/words'));
+	assert.ok(words.has('/common-words') && ![...words].some((path) => !/^\/(word|words|common-words)(\/|$)/.test(path)));
+
+	const rows = await db.all<{ word: string; freq_rank: number | null; example: number }>(
+		`SELECT word, freq_rank, (id IN (SELECT entry_id FROM examples)
+		   OR id IN (SELECT entry_id FROM senses WHERE examples <> '[]')) AS example FROM entries`);
+	const earned = new Set(rows
+		.filter((row) => row.example || (row.freq_rank !== null && row.freq_rank <= SITEMAP_COMMON))
+		.map((row) => wordPath(row.word)));
+	assert.deepEqual([...words].filter((path) => path.startsWith('/word/')).sort(), [...earned].sort());
+	assert.ok(rows.some((row) => !earned.has(wordPath(row.word))), 'some words are left out');
 });
 
 test('robots.txt points at the sitemap and keeps crawlers off the API', () => {

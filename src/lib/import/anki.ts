@@ -210,14 +210,15 @@ export function collectionOf(db: SqlDb): AnkiCollection {
 		reviews.set(card, list);
 	}
 
-	const cards = db.all('SELECT id, nid, did, ord, type, queue, due, ivl, reps, lapses, data FROM cards').map((c) => ({
+	const cards = db.all('SELECT id, nid, did, ord, type, queue, due, ivl, reps, lapses, data, odue, odid FROM cards').map((c) => ({
 		id: num(c.id),
 		note: num(c.nid),
-		deck: num(c.did),
+		// In a filtered deck a card has its own deck and day beside, and the day it stands on is a made-up one
+		deck: num(c.odid) || num(c.did),
 		ord: num(c.ord),
 		type: num(c.type),
 		queue: num(c.queue),
-		due: num(c.due),
+		due: num(c.odid) ? num(c.odue) || num(c.due) : num(c.due),
 		interval: num(c.ivl),
 		reps: num(c.reps),
 		lapses: num(c.lapses),

@@ -1,0 +1,8 @@
+{
+	"time": "01:19",
+	"kind": "fixes",
+	"body": {
+		"en": "With large text set in your browser, the menu at the top no longer runs off the screen.",
+		"uk": "Якщо в браузері вибрано великий шрифт, меню вгорі більше не виходить за край екрана."
+	}
+}

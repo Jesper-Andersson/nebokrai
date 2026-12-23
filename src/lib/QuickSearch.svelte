@@ -5,7 +5,7 @@
      that a word in an example sentence can open it with itself typed in. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { Command, Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import type { AlikeNote } from '#lib/alike/notes.ts';
@@ -49,11 +49,26 @@
 	let selected = $state('');
 	let input = $state<HTMLInputElement | null>(null);
 
+	// Enter pressed before the answer to what is in the box has come. The rows
+	// are then still those of the search before, and Enter opened кава for
+	// whoever had typed дім over it. The press is kept until the answer comes.
+	let pressed = '';
+	const isAnswered = () => found?.query.trim() === quick.query.trim();
+
+	function onEnter(event: KeyboardEvent) {
+		const q = quick.query.trim();
+		if (event.key !== 'Enter' || event.isComposing || !q || isAnswered() || failed) return;
+		event.preventDefault();
+		event.stopPropagation();
+		pressed = q;
+	}
+
 	$effect(() => {
 		const q = quick.query.trim();
 		// Asked again by hand, it says so at once
 		slow = attempt !== lastAttempt;
 		lastAttempt = attempt;
+		if (pressed !== q) pressed = '';
 		if (!q) {
 			slow = false;
 			found = null;
@@ -71,6 +86,10 @@
 				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
 				selected = first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
+				if (pressed === q && selected) {
+					await tick();
+					input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+				}
 			} catch {
 				if (!controller.signal.aborted) {
 					failed = true;
@@ -219,7 +238,8 @@
 		<Dialog.Content class="ui-quick" aria-describedby={undefined}>
 			<Dialog.Title class="ui-sr-only">{m.quick.title}</Dialog.Title>
 			<Command.Root shouldFilter={false} loop label={m.quick.title} bind:value={selected}>
-				<div class="ui-quick-field">
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<div class="ui-quick-field" onkeydowncapture={onEnter}>
 					<Icon name="search" size={20} />
 					<Command.Input
 						class="ui-quick-input"

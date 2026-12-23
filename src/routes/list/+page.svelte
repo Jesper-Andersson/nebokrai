@@ -25,11 +25,14 @@
 	import SaidPhrase from '#lib/SaidPhrase.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import SayRound from '#lib/SayRound.svelte';
+	import { ANSWER_WAIT_MS } from '#lib/ask.ts';
+	import { TOPIC_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { Listening } from '#lib/listening.svelte.ts';
 	import { answered, roundOf, type Phrase, type Round } from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { MAX_SAVED } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -40,6 +43,7 @@
 
 	const settings = useSettings();
 	const saved = useSaved();
+	const review = useReview();
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
 
@@ -56,6 +60,7 @@
 
 	onMount(() => {
 		read();
+		void review.load();
 		return listening.start();
 	});
 
@@ -76,7 +81,8 @@
 		const found = await fetch('/api/words/cards', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ words: wanted.words })
+			body: JSON.stringify({ words: wanted.words, meanings: TOPIC_MEANINGS }),
+			signal: AbortSignal.timeout(ANSWER_WAIT_MS)
 		}).then(async (res) => (res.ok ? ((await res.json()).words as WordCard[]) : null)).catch(() => null);
 		// Another list was opened meanwhile
 		if (list === wanted) cards = found;
@@ -109,7 +115,7 @@
 		}
 		adding = true;
 		added = true;
-		const count = await saved.importWords(words, name);
+		const count = await saved.importWords(words, name, TOPIC_MEANINGS);
 		adding = false;
 		if (count === null) {
 			added = false;
@@ -166,6 +172,8 @@
 		if (aloud) listening.hush();
 		round = answered(round, right);
 		if (round.queue.length) return;
+		// The day counts as practised, as after a round of a topic
+		review.finishRound(Date.now());
 		next += ROUND;
 		if (next < items.length) return;
 		next = 0;
@@ -235,7 +243,7 @@
 		{#if unknown}<p class="notice">{m.sharedList.unknown(unknown)}</p>{/if}
 		{#if items.length}
 			<HearList {items} {listening} href={(item) => wordPath(item.word)}>
-				{#snippet action(item)}<SaveButton word={item.word} headword={item.text} />{/snippet}
+				{#snippet action(item)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
 			</HearList>
 
 			<div class="buttons">

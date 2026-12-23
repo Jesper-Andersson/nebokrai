@@ -5,7 +5,7 @@
 // one showing: the page itself has to say what it showed.
 const KEY = 'last-search';
 
-/** Called by the search page as it is left, with `location.search`. */
+/** Called by the search page as it is left, with `?q=…` of what its box holds. */
 export function rememberSearch(search: string): void {
 	try {
 		sessionStorage.setItem(KEY, search);

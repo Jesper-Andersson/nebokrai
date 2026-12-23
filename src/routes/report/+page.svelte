@@ -3,6 +3,9 @@
      has a Turnstile secret, the form carries Cloudflare's bot check and
      sends its token along (src/lib/Turnstile.svelte). -->
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { linkTo } from '#lib/link.ts';
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -19,9 +22,9 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
-	// svelte-ignore state_referenced_locally
 	/** The kinds that are about a word's entry, which "What should it be?" fits */
 	const WORD_KINDS: (ReportKind | null)[] = ['meaning', 'stress', 'forms', 'missing', 'example'];
+	// svelte-ignore state_referenced_locally
 	let kind = $state<ReportKind | null>(data.kind);
 	let message = $state('');
 	let email = $state('');
@@ -29,7 +32,8 @@
 	let sending = $state(false);
 	let showError = $state(false);
 	// Why sending failed, if it did.
-	let failure = $state<'too_many' | 'check' | 'failed' | null>(null);
+	let failure = $state<'too_many' | 'check' | 'email' | 'failed' | null>(null);
+	let mailbox: HTMLInputElement | undefined = $state();
 	// The bot check's token, once Cloudflare is satisfied, and the box itself
 	let token = $state<string | null>(null);
 	let check = $state<Turnstile>();
@@ -60,6 +64,18 @@
 		}
 	}
 
+	// The page stays in place when it is come to again, from the footer of the
+	// thank-you or for another word: the form is then a new one. Not in the
+	// other language, where the report being written goes on.
+	afterNavigate(({ from, to, type }) => {
+		if (type === 'enter' || from?.route.id !== to?.route.id) return;
+		if (!sent && from?.url.search === to?.url.search) return;
+		reset();
+		kind = data.kind;
+	});
+
+	const focus = (heading: HTMLElement) => heading.focus();
+
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		if (sending) return;
@@ -77,12 +93,15 @@
 			const res = await fetch('/api/report', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ ...payload, entry: data.entry?.id ?? null, website, turnstile: token })
+				body: JSON.stringify({ ...payload, entry: data.entry?.id ?? null, website, turnstile: token }),
+				signal: AbortSignal.timeout(SEND_WAIT_MS)
 			});
 			if (res.status === 429) failure = 'too_many';
-			else if (res.status === 403 && (await res.json()).error === 'bot_check') failure = 'check';
-			else if (!res.ok) failure = 'failed';
-			else sent = true;
+			else if (res.ok) sent = true;
+			else {
+				const { error } = await res.json();
+				failure = error === 'bot_check' ? 'check' : error === 'invalid_email' ? 'email' : 'failed';
+			}
 		} catch {
 			failure = 'failed';
 		} finally {
@@ -91,6 +110,9 @@
 			// wrong, the next try needs a new one
 			if (failure) check?.reset();
 		}
+		if (failure !== 'email') return;
+		await tick();
+		mailbox?.focus();
 	}
 
 	function reset() {
@@ -104,7 +126,8 @@
 <TextPage title={m.report.title} description={m.meta.report}>
 	{#if sent}
 		<section class="thanks" aria-live="polite">
-			<h2>{m.report.thanks}</h2>
+			<!-- The form that had the focus is gone -->
+			<h2 tabindex="-1" {@attach focus}>{m.report.thanks}</h2>
 			<p>{m.report.thanksBody}</p>
 
 			{#if (data.entry && !data.ownEntry) || (kind === 'missing' && data.query)}
@@ -179,7 +202,8 @@
 
 			<label class="field" for="report-email">
 				<span>{m.report.emailLabel}</span>
-				<input id="report-email" class="ui-field" type="email" autocomplete="email" bind:value={email} />
+				<input id="report-email" class="ui-field" type="email" autocomplete="email" bind:value={email} bind:this={mailbox}
+					aria-invalid={failure === 'email'} aria-describedby={failure === 'email' ? 'report-failure' : undefined} />
 				<small class="muted">{m.report.emailHint}</small>
 			</label>
 
@@ -196,11 +220,11 @@
 			{/if}
 
 			{#if showError && (!kind || !message.trim())}
-				<p class="error" id="report-error" role="alert">{m.report.required}</p>
+				<p class="error" id="report-error" role="alert">{kind ? m.report.required : m.report.noKind}</p>
 			{/if}
 			{#if failure}
-				<p class="error" role="alert">
-					{failure === 'too_many' ? m.report.tooMany : failure === 'check' ? m.report.check : m.report.failed}
+				<p class="error" id="report-failure" role="alert">
+					{failure === 'email' ? m.report.badEmail : failure === 'too_many' ? m.report.tooMany : failure === 'check' ? m.report.check : m.report.failed}
 				</p>
 			{/if}
 

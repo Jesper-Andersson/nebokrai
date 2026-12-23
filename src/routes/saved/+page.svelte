@@ -35,6 +35,7 @@
 	import MeaningPicker from '#lib/MeaningPicker.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import ShareList from '#lib/ShareList.svelte';
+	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
 	import { plan } from '#lib/review/cards.ts';
@@ -355,7 +356,8 @@
 			const res = await fetch('/api/words/cards', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ words, meanings: saved.meaningsOf(words) })
+				body: JSON.stringify({ words, meanings: saved.meaningsOf(words) }),
+				signal: AbortSignal.timeout(SEND_WAIT_MS)
 			});
 			if (!res.ok) throw new Error(String(res.status));
 			for (const card of (await res.json()).words as WordCard[]) cards.set(card.word, card);

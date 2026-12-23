@@ -23,7 +23,7 @@
 	import { MISSING_MAX } from '#lib/import/missing.ts';
 	import { planImport, wordsToMatch, type Matches } from '#lib/import/plan.ts';
 	import { readText } from '#lib/import/text.ts';
-	import { listPath } from '#lib/lists.ts';
+	import { fitListName, listPath, nameTaken } from '#lib/lists.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { LEARNING, RELEARNING, REVIEW, dayNumber } from '#lib/review/fsrs.ts';
 	import { MAX_LIST_NAME, MAX_SAVED, SUMMARY_MAX } from '#lib/saved.ts';
@@ -60,7 +60,7 @@
 	let tab = $state<'all' | 'none' | 'several' | 'suspended'>('all');
 	let shown = $state(PAGE);
 	let now = $state(Date.now());
-	let result = $state<{ saved: number; cards: number; list: string; listId: string | null } | null>(null);
+	let result = $state<{ saved: number; cards: number; list: string | null; listId: string | null } | null>(null);
 
 	let items = $derived(col ? ankiItems(col, now, fieldOf) : textItems);
 	let plan = $derived(planImport(items, matches, { withSuspended, picks, skipWords, skipItems }));
@@ -145,7 +145,9 @@
 		const ask = () => fetch(url, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify(body)
+			body: JSON.stringify(body),
+			// A few hundred words take the server a while; a line that brings nothing takes for ever
+			signal: AbortSignal.timeout(30_000)
 		});
 		let res = await ask();
 		// A long list full of words the dictionary lacks takes more requests than
@@ -194,7 +196,22 @@
 	}
 
 	const baseName = (name: string) => name.replace(/\.[^.]+$/, '').trim();
-	const cut = (name: string) => [...name].slice(0, MAX_LIST_NAME).join('').trim();
+
+	/** What reads an Anki deck, fetched when one is chosen; null when it could not be, which is no fault of the deck. */
+	async function loadReader() {
+		try {
+			const [{ default: initSqlJs }, { default: wasm }, { decompress }, { fromSqlJs, readAnki }] = await Promise.all([
+				import('sql.js'),
+				import('sql.js/dist/sql-wasm-browser.wasm?url'),
+				import('fzstd'),
+				import('#lib/import/anki.ts')
+			]);
+			const SQL = await initSqlJs({ locateFile: () => wasm });
+			return (deck: File) => readAnki(deck, fromSqlJs(SQL), decompress);
+		} catch {
+			return null;
+		}
+	}
 
 	async function read(file: File): Promise<void> {
 		stage = 'reading';
@@ -214,20 +231,19 @@
 			const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
 			// "PK": a zip, which is what an Anki deck is, whatever its name
 			if (head[0] === 0x50 && head[1] === 0x4b) {
-				const [{ default: initSqlJs }, { default: wasm }, { decompress }, { fromSqlJs, readAnki }] = await Promise.all([
-					import('sql.js'),
-					import('sql.js/dist/sql-wasm-browser.wasm?url'),
-					import('fzstd'),
-					import('#lib/import/anki.ts')
-				]);
-				const SQL = await initSqlJs({ locateFile: () => wasm });
-				const read = await readAnki(file, fromSqlJs(SQL), decompress);
+				const reader = await loadReader();
+				if (!reader) {
+					error = t.errors.network;
+					stage = 'choose';
+					return;
+				}
+				const read = await reader(file);
 				fieldOf = ukrainianFields(read);
 				col = read;
-				listName = cut(mainDeck(read) || baseName(file.name));
+				listName = fitListName(mainDeck(read) || baseName(file.name));
 			} else {
 				textItems = readText(await file.text()).items;
-				listName = cut(baseName(file.name));
+				listName = fitListName(baseName(file.name));
 			}
 		} catch {
 			error = t.errors.unreadable;
@@ -358,7 +374,7 @@
 	async function runImport(): Promise<void> {
 		stage = 'importing';
 		error = null;
-		const name = cut(listName) || cut(baseName(fileName));
+		const name = fitListName(listName) || fitListName(baseName(fileName));
 		sendMissing();
 		const count = await saved.importWords(plan.words, name);
 		if (count === null) {
@@ -367,8 +383,12 @@
 			return;
 		}
 		await review.importCards(plan.cards, col ? ankiDays(col) : {}).catch(() => {});
-		const list = saved.lists.find((l) => l.name === name);
-		result = { saved: plan.words.length, cards: plan.cards.length, list: name, listId: list?.id ?? null };
+		// None when there are as many lists as there may be. Not every word when Saved is full
+		const list = saved.lists.find((l) => nameTaken([l], name));
+		result = {
+			saved: plan.words.filter((word) => saved.has(word)).length, cards: plan.cards.length,
+			list: list?.name ?? null, listId: list?.id ?? null
+		};
 		stage = 'done';
 	}
 

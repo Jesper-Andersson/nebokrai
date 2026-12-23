@@ -1,0 +1,8 @@
+{
+	"time": "01:20",
+	"kind": "fixes",
+	"body": {
+		"en": "The report form now says what is missing, or that the email address looks wrong.",
+		"uk": "Форма звернення тепер підказує, чого бракує, і попереджає про можливу помилку в адресі пошти."
+	}
+}

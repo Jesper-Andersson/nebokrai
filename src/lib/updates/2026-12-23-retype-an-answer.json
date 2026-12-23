@@ -1,0 +1,9 @@
+{
+	"time": "01:12",
+	"kind": "fixes",
+	"body": {
+		"en": "In grammar and spelling practice, typing after a wrong answer now replaces it instead of adding to it.",
+		"uk": "У вправах із граматики й правопису нова відповідь тепер замінює помилкову, а не дописується до неї."
+	},
+	"href": "/practice"
+}

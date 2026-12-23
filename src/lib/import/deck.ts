@@ -25,6 +25,31 @@ export interface ImportItem {
 	meaning: string;
 }
 
+/**
+ * One item for each text. Two lines of a file or two notes of a deck can say
+ * the same word, and the page tells its rows, its choices and what is left out
+ * by the text: a repeated line stopped it altogether (2026-12-23). A card that
+ * is not suspended stands before one that is, and of two alike the one answered
+ * last. A card with no text, only a picture, names nothing to import.
+ */
+export function oncePerSource(items: ImportItem[]): ImportItem[] {
+	const once = new Map<string, ImportItem>();
+	for (const item of items) {
+		if (!item.source) continue;
+		const had = once.get(item.source);
+		if (!had) {
+			once.set(item.source, item);
+			continue;
+		}
+		const later = (item.progress?.last_review ?? 0) > (had.progress?.last_review ?? 0);
+		const first = item.suspended === had.suspended ? (later ? item : had) : item.suspended ? had : item;
+		once.set(item.source, {
+			...first, words: [...new Set([...had.words, ...item.words])], meaning: first.meaning || had.meaning || item.meaning
+		});
+	}
+	return [...once.values()];
+}
+
 const STATES: Record<number, CardState> = { 1: LEARNING, 2: REVIEW, 3: RELEARNING };
 const HOUR = 3_600_000;
 
@@ -114,7 +139,7 @@ export function ankiItems(col: AnkiCollection, now: number, fields = ukrainianFi
 	for (const card of col.cards) byNote.set(card.note, [...(byNote.get(card.note) ?? []), card]);
 	const lastAt = (c: AnkiCard) => c.reviews.at(-1)?.at ?? 0;
 
-	return col.notes.flatMap((note) => {
+	return oncePerSource(col.notes.flatMap((note) => {
 		const cards = byNote.get(note.id);
 		if (!cards) return [];
 		const card = [...cards].sort((a, b) => lastAt(b) - lastAt(a) || b.reps - a.reps || a.ord - b.ord)[0];
@@ -127,7 +152,7 @@ export function ankiItems(col: AnkiCollection, now: number, fields = ukrainianFi
 			suspended: cards.every((c) => c.queue === -1),
 			meaning: meaningOf(note.fields.filter((_, i) => i !== chosen))
 		}];
-	});
+	}));
 }
 
 /** Reviews per day, from Anki's log, for the heatmap and the weekly goal. */

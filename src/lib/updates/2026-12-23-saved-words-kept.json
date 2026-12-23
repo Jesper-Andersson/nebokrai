@@ -1,0 +1,9 @@
+{
+	"time": "01:16",
+	"kind": "fixes",
+	"body": {
+		"en": "A word saved while you log in is no longer lost if the connection drops, and Undo keeps the day you first saved it.",
+		"uk": "Слово, збережене під час входу, більше не губиться, якщо зникає з’єднання, а «Скасувати» повертає слово з датою, коли ви зберегли його вперше."
+	},
+	"href": "/saved"
+}

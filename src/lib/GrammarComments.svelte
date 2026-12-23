@@ -28,6 +28,7 @@
 	import { Collapsible } from 'melt/builders';
 	import { page } from '$app/state';
 	import { MAX_COMMENT, MAX_COMMENT_NAME, type Comment } from '#lib/comments.ts';
+	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { useToasts } from '#lib/toasts.ts';
@@ -121,7 +122,8 @@
 			const response = await fetch('/api/comments', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ page: pageId, body, name, agreed, turnstile: token })
+				body: JSON.stringify({ page: pageId, body, name, agreed, turnstile: token }),
+				signal: AbortSignal.timeout(SEND_WAIT_MS)
 			});
 			status = response.status;
 			if (status === 200) added = ((await response.json()) as { comment: Comment | null }).comment;

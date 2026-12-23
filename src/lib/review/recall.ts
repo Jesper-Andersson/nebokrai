@@ -5,9 +5,8 @@
 // note behind this is in the plan for the feature. Also what /practice uses to
 // mark a typed answer, so the two pages mark alike. No Svelte and no browser,
 // so `npm test` runs this file.
-import { cyrillicTwins } from '../import/clean.ts';
+import { cyrillicTwins, isCyrillic, looseLatin, nationalTranslit, plain } from '../search/normalize.ts';
 import { latin } from '../latin.ts';
-import { isCyrillic, looseLatin, nationalTranslit, plain } from '../search/normalize.ts';
 import { tokens } from '../sentence.ts';
 import { REVIEW, type ReviewCard } from './fsrs.ts';
 import type { Random } from '../practice/round.ts';

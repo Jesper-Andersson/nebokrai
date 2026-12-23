@@ -208,3 +208,7 @@ test('the unchecked tag is not grammar, so it is never a part', () => {
 		['perfective']
 	);
 });
+
+test('a note of the program that read Wiktionary is no remark', () => {
+	assert.deepEqual(remarkTags(['error-lua-exec', 'colloquial', 'form-of', 'alt-of', 'morpheme']), ['colloquial']);
+});

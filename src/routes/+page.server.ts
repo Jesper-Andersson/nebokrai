@@ -2,7 +2,7 @@ import { sayingWords, type CommonWord } from '#lib/browse.ts';
 import { FIRST_TO_SAY } from '#lib/review/decks.ts';
 import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
-import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
+import { cutQuery } from '#lib/limits.ts';
 import type { LookupResult } from '#lib/search/suggest.ts';
 import { today, wordOfDay, type WordOfDay } from '#lib/word-of-day.ts';
 import type { PageServerLoad } from './$types';
@@ -56,7 +56,7 @@ async function firstWords(origin: string): Promise<CommonWord[]> {
 // this word up here". Without `q` the page is the empty search box.
 export const load: PageServerLoad = async ({ url, fetch }) => {
 	// A longer query is cut where the search box itself stops typing
-	const query = (url.searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH).trim();
+	const query = cutQuery(url.searchParams.get('q') ?? '').trim();
 
 	// Asked of /api/search, not of the database, so the answer is the one the
 	// page gets while typing, and comes from Cloudflare's cache when it is there.

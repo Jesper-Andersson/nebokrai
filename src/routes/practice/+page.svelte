@@ -23,6 +23,7 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import HomeworkLink from '#lib/HomeworkLink.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -128,7 +129,8 @@
 	// rule at a time for verb endings; within a single day it made no difference
 	// (https://sc-pan.github.io/pdf/PTLOR_2019W.pdf). Not before the cards
 	// are read: a round grades from them, and an empty map would make every
-	// rule new again. Once only: stopping must not start it over.
+	// rule new again. Once for each time the link is followed: stopping must not
+	// start it over, and neither does changing the language in the middle.
 	let linked = $derived.by(() => {
 		const rule = page.url.searchParams.get('rule');
 		if (rule) return pointOf(rule) ? [rule] : null;
@@ -147,11 +149,21 @@
 	});
 	/** The lesson whose homework box is open. */
 	let setting = $state<string | null>(null);
-	let begin = true;
+	/** The part of the address the last linked round was begun for; '' for none. */
+	let begun = $state.raw('');
 	$effect(() => {
-		if (!begin || !review.ready || !(linked || mixed)) return;
-		begin = false;
-		round = linked ? { only: linked, homework } : {};
+		if (!review.ready) return;
+		const asked = linked || mixed ? page.url.search : '';
+		if (asked === begun) return;
+		begun = asked;
+		// Back from a linked round to the page without one: the lessons again
+		round = !asked ? null : linked ? { only: linked, homework } : {};
+	});
+	// The page stays in place from one linked round to the next, so a teacher who
+	// had stopped one round and pressed "Open" on new homework got the list
+	// again. The same link pressed a second time begins its round once more.
+	afterNavigate(({ from, to }) => {
+		if (from?.url.pathname === to?.url.pathname && from?.url.search === to?.url.search) begun = '';
 	});
 
 	let startButton: HTMLButtonElement | undefined = $state();
@@ -176,7 +188,9 @@
 		{#if round.homework && !over}
 			<p class="muted homework">{m.practice.homework.is(homeworkName(round.homework, settings.lang))}</p>
 		{/if}
-		<PracticeRound offered={round.only ? offered : picks} {...round} answers={round.homework ? (round.homework.typing ? 'type' : 'choice') : answers} bind:over onstop={stop} />
+		{#key round}
+			<PracticeRound offered={round.only ? offered : picks} {...round} answers={round.homework ? (round.homework.typing ? 'type' : 'choice') : answers} bind:over onstop={stop} />
+		{/key}
 	{:else}
 		<section class="ui-card toolbar" aria-busy={!review.ready}>
 			<div class="answer">

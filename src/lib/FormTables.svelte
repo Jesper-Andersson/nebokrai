@@ -13,8 +13,14 @@
      the form, press its place, and it is shown; pressed again, it is covered
      again. Nothing is marked right or wrong and nothing is kept:
      the learner is the judge. The dictionary form's own cell stays in sight
-     (coverable in forms.ts). -->
+     (coverable in forms.ts).
+
+     The third choice, "Type them", asks the forms of the table on show one at
+     a time and marks them (FormDrill.svelte). It is offered where there are a
+     few forms to ask, and fetched only when it is chosen: most who open a
+     word never do, and this is the site's most visited page. -->
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { RadioGroup } from 'bits-ui';
 	import { Tabs } from 'melt/builders';
 	import { cellKey, coverable, type CellItem, type FormTable } from '#lib/forms.ts';
@@ -31,9 +37,12 @@
 	// no form is marked as moving the stress.
 	// `suggest` names the entry while the word page's pencil is pressed: each
 	// form can then be pressed to suggest a correction (SuggestEdit.svelte).
-	let { tables, headword = '', suggest = null }: {
+	// `word` is the dictionary form where `headword` was left out of the
+	// comparing: a pronoun's typed round has to say which word it asks.
+	let { tables, headword = '', word = headword, suggest = null }: {
 		tables: FormTable[];
 		headword?: string;
+		word?: string;
 		suggest?: Pick<SuggestPlace, 'word' | 'pos' | 'headword'> | null;
 	} = $props();
 
@@ -56,20 +65,43 @@
 
 	// --- Covering the forms ---
 
-	let covered = $state(false);
+	type Mode = 'table' | 'test' | 'type';
+	let mode = $state<Mode>('table');
+	let covered = $derived(mode === 'test');
 	/** The covered cells pressed open, by their keys. Replaced, never changed in place. */
 	let shown = $state.raw<ReadonlySet<string>>(new Set());
 	let cover = $derived(coverable(tables, headword));
 
-	function setCovered(on: boolean) {
-		covered = on;
+	function setMode(next: Mode) {
+		mode = next;
 		shown = new Set();
+		// Fetched the first time it is chosen, and again after a failure
+		if (next === 'type' && (!drill || drillFailed)) {
+			drillFailed = false;
+			drill = import('./FormDrill.svelte');
+			drill.catch(() => (drillFailed = true));
+		}
 	}
 
 	function flip(key: string) {
 		const next = new Set(shown);
 		if (!next.delete(key)) next.add(key);
 		shown = next;
+	}
+
+	// --- Typing the forms ---
+
+	/** Fewer forms than this make no round. */
+	const FEWEST = 4;
+	let typable = $derived(coverable(tables, word).cells.length >= FEWEST);
+	let drill = $state.raw<Promise<typeof import('./FormDrill.svelte')>>();
+	let drillFailed = false;
+	let modes: HTMLElement | null = $state(null);
+
+	/** From the end of a round back to the table: the button pressed is gone, so the switch takes the focus. */
+	function toTable() {
+		setMode('table');
+		void tick().then(() => modes?.querySelector<HTMLElement>('[data-state="checked"]')?.focus());
 	}
 </script>
 
@@ -103,11 +135,13 @@
 			class="ui-segmented mode"
 			orientation="horizontal"
 			aria-label={m.word.mode}
-			value={covered ? 'test' : 'table'}
-			onValueChange={(value) => setCovered(value === 'test')}
+			value={mode}
+			onValueChange={(value) => setMode(value as Mode)}
+			bind:ref={modes}
 		>
 			<RadioGroup.Item class="ui-segment" value="table">{m.word.table}</RadioGroup.Item>
 			<RadioGroup.Item class="ui-segment" value="test">{m.word.cover}</RadioGroup.Item>
+			{#if typable}<RadioGroup.Item class="ui-segment" value="type">{m.word.type}</RadioGroup.Item>{/if}
 		</RadioGroup.Root>
 		{#if covered}
 			<span class="how">{m.word.coverHow}</span>
@@ -131,7 +165,17 @@
 	<!-- The pronouns of an adjective's columns (він, воно, вона, вони). A noun's
 	     Singular and Plural get none: "вони" over one column alone explains nothing. -->
 	{@const gendered = table.columns.some((col) => GENDERS.includes(col))}
-	<div {...tabbed ? tabs.getContent(table.title) : {}} class="table-wrap">
+	<div {...tabbed ? tabs.getContent(table.title) : {}} class:table-wrap={mode !== 'type'}>
+	{#if mode === 'type'}
+		<!-- The table on show and no other: its tab chooses the tense, and choosing another starts a round of that -->
+		{#if drill && (!tabbed || tabs.value === table.title)}
+			{#await drill then { default: FormDrill }}
+				<FormDrill {table} {tables} headword={word} {toTable} />
+			{:catch}
+				<p class="also" role="alert">{m.word.typeFailed}</p>
+			{/await}
+		{/if}
+	{:else}
 		<table class:gendered>
 			<!-- Read out, not shown, when the tab above already names the table -->
 			<caption class:ui-sr-only={tabbed}>
@@ -192,6 +236,7 @@
 				<b lang="uk">бу́ду <Stressed text={headword} /></b>.
 			</p>
 		{/if}
+	{/if}
 	</div>
 {/each}
 
@@ -214,7 +259,7 @@
 		font-size: var(--text-sm);
 	}
 
-	/* Two choices as wide as their words, not the whole column */
+	/* Choices as wide as their words, not the whole column */
 	.tools :global(.mode) {
 		display: inline-flex;
 	}
@@ -222,6 +267,13 @@
 	.tools :global(.mode .ui-segment) {
 		flex: none;
 		padding-inline: 0.8rem;
+	}
+
+	/* Three choices in Ukrainian were 3px too wide for a 390px phone, and the last fell to a second line */
+	@media (max-width: 600px) {
+		.tools :global(.mode .ui-segment) {
+			padding-inline: 0.5rem;
+		}
 	}
 
 	.count {

@@ -675,8 +675,16 @@ export const en = {
 		coverAgain: 'Cover again',
 		/** Said of a covered place, before the names of its row and column. */
 		coverShow: 'Show the form',
-		/** The switch above the tables: the table as it is, or covered to test oneself */
-		mode: 'Show the forms or test yourself',
+		/** Typing the forms of a table, one at a time (FormDrill.svelte): the switch's third choice, beside "Test yourself" */
+		type: 'Type them',
+		/** Gives a form up and shows it */
+		typeShow: 'Show me',
+		/** бу́ду чита́ти typed where the table has чита́тиму */
+		typeTwoWords: 'That is right too. Now type the future in one word.',
+		typeToTable: 'Back to the table',
+		typeFailed: 'This part couldn’t be loaded. Check your connection, then choose it again.',
+		/** The switch above the tables: the table as it is, covered to test oneself, or its forms typed */
+		mode: 'Show the forms, test yourself or type them',
 		/** On a blurred translation (Translation.svelte) */
 		reveal: 'Show the English',
 		/** Once, under the first translation a visitor ever shows, and the message after it is pressed */

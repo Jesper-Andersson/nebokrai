@@ -438,7 +438,9 @@ export const en = {
 			},
 			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 most common words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
-			heard: { name: 'I grew up hearing it', text: 'You understand Ukrainian, but reading or writing it is hard.' }
+			heard: { name: 'I grew up hearing it', text: 'You understand Ukrainian, but reading or writing it is hard.' },
+			/** Before links to the two pages for those who have not decided (/is-ukrainian-hard, /russian-or-ukrainian) */
+			deciding: 'Not sure yet?'
 		},
 		/** The line that offers the levelled path, and the link that puts it away again. */
 		plan: {
@@ -2637,6 +2639,7 @@ export const en = {
 		'in-ukrainian': 'Which word to use',
 		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', build: 'Build a sentence', check: 'Level checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
+		'is-ukrainian-hard': 'Is Ukrainian hard to learn?', 'russian-or-ukrainian': 'Should you learn Russian or Ukrainian?',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
 	},
@@ -2858,6 +2861,7 @@ export const en = {
 		title: {
 			alphabet: 'Ukrainian alphabet with pronunciation and cursive',
 			teachers: 'Ukrainian lessons and homework, for teachers',
+			hard: 'Is Ukrainian hard to learn, and how long does it take?', russianOr: 'Should you learn Russian or Ukrainian?',
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
@@ -2875,6 +2879,8 @@ export const en = {
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
+		hard: 'How long it takes to learn Ukrainian, in hours and beside Spanish, Russian and Japanese; what is easy, what is hard, and where an English speaker can begin.',
+		russianOr: 'Why choose Ukrainian: over 300 years of bans, what is happening to the language in the occupied territories now, and how it differs from Russian. With sources.',
 		teachers: 'Teach Ukrainian with Nebokrai: grammar by level, stories, homework links with the same sentences for everyone, and pages to print. Free, with no accounts.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
 		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',

@@ -40,6 +40,8 @@ const PAGES = [
 	'/check',
 	'/check/everyday',
 	'/teachers',
+	'/is-ukrainian-hard',
+	'/russian-or-ukrainian',
 	'/dialogues',
 	'/dialogues/cafe',
 	'/moving-to-ukraine',

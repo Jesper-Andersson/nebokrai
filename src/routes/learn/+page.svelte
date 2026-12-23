@@ -224,6 +224,12 @@
 				<!-- The test shows printed words, so it finds how well these learners read, not what they know (2026-12-22) -->
 				{@render choice('/from-home', m.learn.start.heard.name, m.learn.start.heard.text, 'speaker', () => follow(true))}
 			</ul>
+			<!-- Under the answers, for one who came to find out whether to begin at all -->
+			<p class="deciding">
+				{m.learn.start.deciding}
+				<a href={linkTo('/is-ukrainian-hard')}>{m.pageTitle['is-ukrainian-hard']}</a>
+				<a href={linkTo('/russian-or-ukrainian')}>{m.pageTitle['russian-or-ukrainian']}</a>
+			</p>
 			<FeatureList {known} />
 			<div class="kept"><KeptNote newcomer {warn} /></div>
 		</div>
@@ -390,6 +396,21 @@
 		color: var(--on-page);
 		font-size: var(--text-lg);
 		line-height: 1.5;
+	}
+
+	.deciding {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 1.1rem;
+		margin: 0;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.deciding a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	.choices {

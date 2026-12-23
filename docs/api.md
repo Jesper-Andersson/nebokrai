@@ -926,7 +926,7 @@ One story. The fields of `/api/texts` (inside `text`), and:
 
 | Field | Meaning |
 |---|---|
-| `cover_url` | The first page's illustration, on Storybooks; `null` for a tale. |
+| `cover_url` | The first page's illustration, on Storybooks; `null` for a tale. The site does not show it: its covers are its own (`src/lib/covers.ts`). |
 | `bare` | The share of words of two or more syllables left without a stress mark. |
 | `contents` | The pages in order. Page 1 is the title page, and its one sentence is the title. |
 | `en` | The English of the whole page; it is not split into sentences. |

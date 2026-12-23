@@ -4,7 +4,7 @@
        ← Stories
        [cover]  Ду́же висо́кий чолові́к
                 Level 2 · 11 pages · 74 words · you know 81%
-       Cornelius Gulere, illustrated by …, read by Oksana Duchak · Storybooks Canada, CC BY 3.0
+       Cornelius Gulere, read by Oksana Duchak · Storybooks Canada, CC BY 3.0
        [▶ Page 3 of 11 · Read by Oksana Duchak ─ 1×  |  Listen first ○  English ○]
        Underlined words are ones you have not learnt yet. Tap any word for its meaning.
        ▶ Його моти́ка була́ закоротка.
@@ -39,6 +39,7 @@
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
+	import { coverMaker } from '#lib/cover-makers.ts';
 	import { coverOf } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
 	import { STORY_MEANINGS } from '#lib/chosen-meanings.ts';
@@ -75,12 +76,15 @@
 	let pages = $derived(text.contents.filter((p) => p.page > 1));
 	let title = $derived(text.title.replaceAll('́', ''));
 	let cover = $derived(coverOf(text.slug));
+	let symbol = $derived(coverMaker(text.slug));
+	// The book's illustrator is not named: none of the book's pictures is shown here
+	let shownCredits = $derived(text.credits.filter((c) => c.role !== 'Illustrated by'));
 	let readBy = $derived(text.credits.filter((c) => c.role === 'Read by').map((c) => c.name).join(', '));
 	/** "written by Cornelius Gulere", in the page's language; a role the colophon names otherwise stays as it is. */
 	const credit = (c: { role: string; name: string }) => `${m.read.role[c.role] ?? c.role.toLowerCase()} ${c.name}`;
 	const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 	let licence = $derived(text.licence === 'Public domain' ? m.read.publicDomain : text.licence);
-	let credits = $derived(capital(text.credits.map(credit).join(', ')));
+	let credits = $derived(capital(shownCredits.map(credit).join(', ')));
 
 	let english = $state(false);
 
@@ -409,7 +413,7 @@
 	<footer class="colophon">
 		<h2>{m.read.colophon}</h2>
 		<ul>
-			{#each text.credits as c (c.role + c.name)}
+			{#each shownCredits as c (c.role + c.name)}
 				<li>{capital(credit(c))}</li>
 			{/each}
 		</ul>
@@ -422,6 +426,12 @@
 			{m.read.from}: <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
 			<a href={text.licence_url} rel="license noopener">{licence}</a>. {isReadAloud(text) ? m.read.changes : m.read.changesTale}
 		</p>
+		{#if symbol}
+			<p>
+				{m.read.cover(symbol.maker)} <a href={symbol.url} rel="noopener">{symbol.site}</a>
+				(<a href={symbol.licenceUrl} rel="license noopener">{symbol.licence}</a>). {m.read.coverChanges}
+			</p>
+		{/if}
 	</footer>
 </article>
 

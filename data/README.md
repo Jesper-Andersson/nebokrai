@@ -685,10 +685,16 @@ credits.
 
 Ten more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
 `data/folk-tales/`, whose README says what was changed. They are read from the
-repository, have no recordings, and their covers are drawn, not fetched. They
+repository, and have no recordings. They
 are there because the Storybooks stories come from Africa and none is one a
 Ukrainian grew up with, and because a tale repeats its words: Рукавичка names
 the mouse six times.
+
+**Covers:** a new story needs `src/lib/assets/covers/<slug>.svg`, 480 by 360: one
+symbol from the story, 270 high, in the middle, on the colour of its level
+(`tests/covers.test.ts` holds the five colours). The symbols are from
+[Game-icons.net](https://game-icons.net/); add the maker to
+`src/lib/cover-makers.ts` and, if new, to the Sources page.
 
 The script makes the three tables again on every run and prints, per story,
 its level, word count, unknown words, and the share left without a stress mark. `--check` stops with an error if a lemma has no entry, a stress mark is

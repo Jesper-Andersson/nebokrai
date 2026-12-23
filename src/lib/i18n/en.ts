@@ -2736,7 +2736,7 @@ export const en = {
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
-		lead: 'Short illustrated stories, most of them read aloud. Press a word for its meaning.',
+		lead: 'Short stories and folk tales, most of them read aloud. Press a word for its meaning.',
 		/** The tabs over the list: all stories, or one level. */
 		levels: 'Levels',
 		all: 'All',
@@ -2788,7 +2788,6 @@ export const en = {
 		/** The credits, as the story's own colophon names each part. */
 		role: {
 			'Written by': 'written by',
-			'Illustrated by': 'illustrated by',
 			'Translated by': 'translated by',
 			'Read by': 'read by',
 			// The tales of data/folk-tales/
@@ -2804,7 +2803,10 @@ export const en = {
 		changes: 'Nebokrai added the stress marks and split the pages into sentences.',
 		/** The same line for a tale from the 1918 reader. */
 		changesTale:
-			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks, the English and the cover.',
+			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',
+		/** Who drew the symbol on the cover: "… from Game-icons.net (CC BY 3.0). Nebokrai changed its colours." */
+		cover: (maker: string) => `The symbol on the cover is by ${maker}, from`,
+		coverChanges: 'Nebokrai changed its colours.',
 		publicDomain: 'public domain'
 	},
 	meta: {
@@ -2839,7 +2841,7 @@ export const en = {
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
 		teachers: 'Teach Ukrainian with Nebokrai: grammar by level, stories, homework links with the same sentences for everyone, and pages to print. Free, with no accounts.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
-		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
+		read: 'Short Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
 		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
@@ -2854,7 +2856,7 @@ export const en = {
 			`${title} (${english}): ${words} words of everyday modern Ukrainian with stress marks, the English of each paragraph, and a meaning for every word.`,
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
-			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
+			`${title} (${english}): a Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, grammar terms explained, and grammar practice.',
 		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and up to 30 grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',

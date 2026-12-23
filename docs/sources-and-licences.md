@@ -151,6 +151,14 @@ The cog that opens the weekly goal's settings is the "settings" icon from
 [Lucide](https://lucide.dev/) (ISC licence). The site's other line icons were
 drawn for it.
 
+The symbols on the covers of the stories are from
+[Game-icons.net](https://game-icons.net/)
+([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), made by Delapouite,
+Lorc, Skoll, Caro Asercion and Quoting. The crocodile and the hippo are from
+Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
+([MIT licence](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)).
+Nebokrai changed their colours and added the backgrounds.
+
 ### Stories
 
 (The text for `/sources` once the reader at `/read` is built; the stories are
@@ -163,9 +171,10 @@ first written for [African Storybook](https://africanstorybook.org/). Each is
 available under the
 [Creative Commons Attribution licence](https://creativecommons.org/licenses/by/4.0/),
 version 3.0 or 4.0 as the story says, and each story names its writer,
-illustrator, translator and reader and links to the original. Nebokrai adds
+translator and reader and links to the original. Nebokrai adds
 stress marks to the words whose stress the dictionary knows for certain and
-splits the pages into sentences; it changes nothing else. Each page is read
+splits the pages into sentences; it changes nothing else. The books' pictures
+are not shown, so their illustrators are named only in the data (`/api/texts`). Each page is read
 aloud by the person the story names. The 11 Ukrainian stories there under a
 non-commercial licence are not used.
 
@@ -263,8 +272,10 @@ nothing from VESUM is put in the form or stored with the suggestion.
 | The computer voice of the dialogues, phrases and numbers (Piper's `ukrainian_tts`, 2023) | CC0, by its model card; the collection it is published in is MIT | None; we name it anyway | Sources page; the line under a dialogue or a list of phrases says that a computer voice reads it. Files: `static/audio/spoken/*.mp3`, made with their lists (`src/lib/spoken.ts`, `src/lib/numbers/spoken.ts`) by `data/spoken_lines.py`. Only the sound is served, not the model |
 | Tatoeba | CC BY 2.0 FR | Credit the author of each sentence; say if changed | Link each sentence to `tatoeba.org/sentences/show/<id>` (`tatoeba_id` is stored); a sentence corrected by `data/tatoeba-corrections.tsv` is credited "Tatoeba #id, adapted" |
 | FrequencyWords | CC BY-SA 4.0 | Credit; share-alike | Sources page |
-| Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, illustrator, translator and reader; link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
-| Tales (ten texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English and the covers (`src/lib/assets/covers/*.svg`) are Nebokrai's own |
+| Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, translator and reader (and the illustrator wherever a picture is shown); link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
+| Tales (ten texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English is Nebokrai's own |
+| The symbols on the covers of the stories (37 from Game-icons.net, by Delapouite, Lorc, Skoll, Caro Asercion and Quoting) | CC BY 3.0 | Name the maker, link the licence, say what was changed | The end of each story's page (`src/lib/cover-makers.ts`), the comment in each file and the Sources page. Files: `src/lib/assets/covers/*.svg` |
+| The crocodile and the hippo on two covers (Fluent Emoji, Microsoft) | MIT | Keep the copyright line and the licence's name with the copy | The same places |
 | Modern texts (eight pieces from UA-GEC 2.1.3; `src/lib/modern-texts.ts`) | CC BY 4.0, by the corpus's paper and README. Its package on PyPI also carries a CC0 label; we follow the stricter one | Credit, link to the licence, say if changed | "About this text" on each page (UA-GEC, the text's number, the licence, what was changed) and the Sources page. The corpus does not name the authors |
 | VESUM, and dict_uk's `twisters.lst` (suggestions for non-standard words) | CC BY-NC-SA 4.0 | Credit; no commercial use; share-alike | Sources page; under every table of VESUM's forms on a word page; kept in its own database |
 | Background photo "field" (Igor Karimov, Unsplash) | Unsplash Licence | No credit required; we give it anyway | Sources page. Files: `src/lib/assets/backgrounds/field-*.webp` |

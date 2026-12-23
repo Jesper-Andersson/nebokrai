@@ -10,8 +10,8 @@ import {
 } from '../src/lib/practice/choice.ts';
 import { drawGaps, pointCounts } from '../src/lib/practice/gaps.ts';
 import { seededRandom } from '../src/lib/practice/intros.ts';
-import { LESSONS } from '../src/lib/practice/lessons.ts';
-import { POINTS } from '../src/lib/practice/points.ts';
+import { LESSONS, isChosen } from '../src/lib/practice/lessons.ts';
+import { POINTS, pointOf } from '../src/lib/practice/points.ts';
 import { ROUND } from '../src/lib/practice/round.ts';
 import { TIPS } from '../src/lib/practice/tips.ts';
 import type { Db } from '../src/lib/search/db.ts';
@@ -92,7 +92,7 @@ test('the sentences are drawn in the order asked, without the dictionary', async
 });
 
 test("a lesson's page shows an example of every reason", () => {
-	for (const lesson of LESSONS.filter((each) => each.group === 'choice')) {
+	for (const lesson of LESSONS.filter((each) => isChosen(each.group))) {
 		const whys = lesson.points.flatMap((point) => [...new Set(picksOf(point).map(({ why }) => why))]);
 		assert.equal(choiceExamples(lesson.points).length, whys.length);
 	}
@@ -124,8 +124,11 @@ test('half the sentences of each aspect rule want the perfective', { skip }, asy
 test('every verb offered is a form of its dictionary form, stress and all', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const wrong: string[] = [];
-	for (const point of points) {
-		for (const pick of picksOf(point)) {
+	// Verbs whose forms the small dictionary of CI lacks; checked against the whole one on 2026-12-22
+	const lacks = new Set(['заї́хати']);
+	// What is chosen is not always a verb's own form: the longer sentences have a test of their own, below
+	for (const point of points.filter((id) => !pointOf(id)!.words)) {
+		for (const pick of picksOf(point).filter(({ words }) => !words.some((word) => lacks.has(word)))) {
 			// буду читати: the form of its own is читати
 			const forms = [readPick(pick.uk).answer, ...pick.choices].map((form) => form.replace(/^бу́д\S+ /, ''));
 			for (const [i, form] of forms.entries()) {
@@ -135,11 +138,36 @@ test('every verb offered is a form of its dictionary form, stress and all', { sk
 				);
 				// A word of one syllable has no mark: пив, вчив
 				const bare = (text: string) => ((text.match(/[аеєиіїоуюя]/gi) ?? []).length === 1 ? text.replaceAll(STRESS, '') : text);
-				if (!rows.some((row) => bare(row.form) === bare(form.toLowerCase()))) wrong.push(`${pick.words[i]}: ${form} (${rows.map((row) => row.form)})`);
+				if (!rows.some((row) => bare(row.form).replaceAll("'", '’') === bare(form.toLowerCase()))) wrong.push(`${pick.words[i]}: ${form} (${rows.map((row) => row.form)})`);
 			}
 		}
 	}
 	assert.deepEqual(wrong, []);
+});
+
+test('every word offered for a longer sentence is stressed as the dictionary has it', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const bare = (text: string) => ((text.match(/[аеєиіїоуюя]/gi) ?? []).length === 1 ? text.replaceAll(STRESS, '') : text).replaceAll("'", '’');
+	const wrong: string[] = [];
+	const checked = new Set<string>();
+	const missing = new Set<string>();
+	for (const point of points.filter((id) => pointOf(id)!.words)) {
+		for (const pick of picksOf(point)) {
+			const words = [readPick(pick.uk).answer, ...pick.choices].flatMap((form) => form.toLowerCase().split(' '));
+			for (const word of words.filter((each) => !['б', 'би'].includes(each))) {
+				if (checked.has(word) || missing.has(word)) continue;
+				const rows = await db.all<{ form: string }>(
+					'SELECT form FROM forms WHERE plain = ? UNION SELECT headword AS form FROM entries WHERE word = ?', [plain(word), plain(word)]
+				);
+				// Wiktionary has few participles by their endings: those were checked by hand
+				if (!rows.length) missing.add(word);
+				else if (rows.some((row) => bare(row.form.toLowerCase()) === bare(word))) checked.add(word);
+				else wrong.push(`${word} (${rows.map((row) => row.form)})`);
+			}
+		}
+	}
+	assert.deepEqual(wrong, []);
+	assert.ok(checked.size > missing.size, `${checked.size} checked, ${missing.size} not in the dictionary`);
 });
 
 test('a tip marks a verb of its rule, and its line has both sides', () => {

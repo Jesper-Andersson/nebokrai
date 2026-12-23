@@ -1,9 +1,10 @@
-// GET /api/gloss?w=…&before=…&after=… and POST /api/gloss — see docs/api.md.
+// GET /api/gloss?w=…&before=…&after=…&in=… and POST /api/gloss — see docs/api.md.
 import { glossFor, MAX_GLOSS_WORD } from '#lib/gloss.ts';
 import { fail } from '#lib/server/account.ts';
 import { cached } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { readJson } from '#lib/server/request.ts';
+import { meaningsAround } from '#lib/text-meanings.ts';
 import type { RequestHandler } from './$types';
 
 const tooLong = (words: string[]) => words.some((s) => s.length > MAX_GLOSS_WORD);
@@ -19,9 +20,13 @@ export const GET: RequestHandler = async ({ url }) => {
 	const params = new URLSearchParams({ w: word });
 	if (before) params.set('before', before);
 	if (after) params.set('after', after);
+	const text = read('in');
+	const meant = meaningsAround(text, word, before, after);
+	// Named in the kept answer's address only when the text chose something
+	if (text && meant) params.set('in', text);
 	return cached(`${url.origin}/api/gloss?${params}`, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
-		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined));
+		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined, meant));
 	});
 };
 

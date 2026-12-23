@@ -1,6 +1,6 @@
 <!-- The top bar, set like the head of a dictionary page: the four pages as
      tabs on the left, the name in the middle, and on the right the link to
-     support Ukraine, quick search and settings. A ribbon in the flag's colours closes it. It
+     support Ukraine, quick search, the other language and settings. A ribbon in the flag's colours closes it. It
      stays at the top of the window while the page scrolls. -->
 <script lang="ts">
 	import { linkTo, pagePath } from '#lib/link.ts';
@@ -17,6 +17,7 @@
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Icon from './Icon.svelte';
+	import LanguageLink from './LanguageLink.svelte';
 	import Logo from './Logo.svelte';
 	import QuickSearch from './QuickSearch.svelte';
 	import SettingsMenu from './SettingsMenu.svelte';
@@ -188,6 +189,7 @@
 					<span aria-hidden="true">{goal.done}/{goal.days}</span>
 				</a>
 			{/if}
+			<LanguageLink short class="language" />
 			<SettingsMenu />
 		</div>
 	</div>
@@ -399,13 +401,15 @@
 	nav a:focus-visible,
 	.logo:focus-visible,
 	.search:focus-visible,
-	.support:focus-visible {
+	.support:focus-visible,
+	.tools :global(.language:focus-visible) {
 		/* Inside the edge: the sticky header would cut a ring outside it */
 		outline-offset: -2px;
 	}
 
 	.logo:focus-visible,
-	.support:focus-visible {
+	.support:focus-visible,
+	.tools :global(.language:focus-visible) {
 		border-radius: var(--radius-md);
 	}
 
@@ -461,6 +465,20 @@
 
 	.goal.met .track {
 		stroke: var(--right);
+	}
+
+	/* The other language's name, as quiet as the link to the funds */
+	.tools :global(.language) {
+		display: flex;
+		flex: none;
+		align-items: center;
+		box-sizing: border-box;
+		height: 2.25rem;
+		padding: 0 0.5rem;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		white-space: nowrap;
 	}
 
 	/* The way to /support, the funds to donate to. No frame: a box here was
@@ -661,6 +679,10 @@
 		nav a[aria-current='page']::after {
 			width: calc(100% - 1rem);
 			width: calc(round(down, 100% - 1rem - 10px, 28px) + 10px);
+		}
+
+		.tools :global(.language) {
+			height: 2.75rem;
 		}
 
 		.search {

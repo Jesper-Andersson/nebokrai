@@ -15,6 +15,7 @@
 	import { DIALOGUE_IDS } from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { FEATURES, type Feature } from '#lib/learn/features.ts';
+	import { TEXT_IDS } from '#lib/modern-texts.ts';
 	import { POEM_IDS } from '#lib/poems.ts';
 	import { PHRASE_COUNT } from '#lib/phrases.ts';
 	import { LESSONS } from '#lib/practice/lessons.ts';
@@ -44,6 +45,7 @@
 			alphabet: known.letters ? note.letters(known.letters, known.allLetters) : String(known.allLetters),
 			practice: note.lessons(LESSONS.length),
 			stories: String(known.stories),
+			modern: String(TEXT_IDS.length),
 			poems: String(POEM_IDS.length)
 		};
 	});

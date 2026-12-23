@@ -487,7 +487,7 @@ Two forms can share the same labels. That means the cell has two variants
 
 `404` with `{ "error": "not_found", "word": "…" }`.
 
-## `GET /api/gloss?w=<word>&before=<word>&after=<word>`
+## `GET /api/gloss?w=<word>&before=<word>&after=<word>&in=<text>`
 
 The small card that opens over a word in an example sentence
 (`src/lib/GlossWord.svelte`). Asked once, when the card first opens.
@@ -497,6 +497,7 @@ The small card that opens over a word in an example sentence
 | `w` | required | The word as the sentence has it: `склянку`. |
 | `before` | optional | The word just before it, only when a space alone stands between them. |
 | `after` | optional | The word just after it, on the same terms. |
+| `in` | optional | The poem or story of the site it stands in, by its id or slug: `cherry-orchard`. An unknown one is ignored. |
 
 Each is at most 40 characters; a longer one gets `400` with
 `{ "error": "word_too_long" }`. An empty `w` answers
@@ -524,6 +525,12 @@ some pairs are entries of their own. For `w=ласка&before=будь&after=с�
   ]
 }
 ```
+
+In a poem or story of the site, the meaning chosen for it by hand
+(`src/lib/chosen-meanings.ts`) goes first: садок in «Садок вишневий коло хати»
+is "small garden" and not "fish pond". Without `in`, a word of a poem is known
+by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
+browser extension gets the same answer.
 
 For `w=склянку` the one reading has the form that was found, grouped as
 `groupMatched()` in `src/lib/forms.ts` groups it:
@@ -1550,6 +1557,12 @@ and `adj-acc` (the adjective of a noun in the accusative: нову книгу, �
 вчителя). They come in the same shape, from `src/lib/practice/adjectives.ts`,
 the noun marked as what decides: `Це нова книга.`
 
+Four points say whose something is: `poss-my` (мій, твій), `poss-our` (наш,
+ваш), `poss-his` (його or її, by the owner) and `poss-their` (їхній). Three
+compare: `comp-ish` (новіший), `comp-own` (більший, кращий) and `comp-most`
+(найкращий), where `word` is the plain adjective. They come in the same shape,
+from `possessives.ts` and `comparisons.ts` in `src/lib/practice/`.
+
 Three points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once), `aspect-process` (going on or finished) and `aspect-future`
 (буду читати or прочитаю, two words against one). They ask for no case either. Their sentences are written whole in
@@ -1557,6 +1570,19 @@ Three points are a choice between the two verbs of a pair: `aspect-habit`
 читав газету.` Four more choose between the verbs of motion, from
 `src/lib/practice/motion.ts`: `motion-way` (йти or їхати), `motion-foot` (йти
 or ходити), `motion-ride` (їхати or їздити) and `motion-four` (all four).
+
+Four more ask for a verb of motion with its prefix (`src/lib/practice/prefixes.ts`):
+`prefix-arrive` (прийти or піти), `prefix-inside` (зайти or вийти), `prefix-way`
+(підійти, відійти, перейти, дійти, обійти) and `prefix-often` (прийти or
+приходити).
+
+Twelve ask in the same shape for what holds a longer sentence together, so
+`choices` there are not always verbs, and can be a few words: `yakyi-gender`,
+`yakyi-case` and `yakyi-prep` (який, `relative.ts`); `if-word` and `if-verb`
+(якщо or якби), `shchob-word` and `shchob-verb` (що or щоб, `conditions.ts`);
+`participle-ending`, `participle-who` and `participle-no` (написаний, написано,
+`participles.ts`); `adverb-time` and `adverb-who` (читаючи, прочитавши,
+`verbal-adverbs.ts`): `Повертаючись додому, я зустрів сусіда.`
 
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in
@@ -1575,6 +1601,11 @@ singular whose ending changes. Named more than once, the easiest comes first.
 The page asks this of a rule the learner has not met, where it has a tip
 (`src/lib/practice/tips.ts`). At most 6 points of a request are drawn so; the
 rest are drawn as usual.
+
+With `&set=<letters and digits, 4 to 12>` the sentences and the order of their
+choices are the same for every request that names the same points and the same
+set, until the dictionary's sentences change: homework
+(`src/lib/practice/homework.ts`). A set written any other way is ignored.
 
 Response `200`:
 

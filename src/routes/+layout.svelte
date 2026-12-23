@@ -6,7 +6,7 @@
 	import { localPath } from '#lib/address.ts';
 	import { keepChosen, linkTo, pageLang, pagePath } from '#lib/link.ts';
 	import '../app.css';
-	import { onMount, type Component } from 'svelte';
+	import { onMount, untrack, type Component } from 'svelte';
 	import Appeal from '#lib/Appeal.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -24,7 +24,7 @@
 	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import { provideReview } from '#lib/review.svelte.ts';
 	import { provideSaved } from '#lib/saved.svelte.ts';
-	import { provideSettings, type Lang } from '#lib/settings.ts';
+	import { catchUp, provideSettings, type Lang } from '#lib/settings.ts';
 	import { unstressed } from '#lib/stress.ts';
 	import Toasts from '#lib/Toasts.svelte';
 	import { provideToasts } from '#lib/toasts.ts';
@@ -44,6 +44,17 @@
 		}
 	});
 	provideSettings(settings);
+
+	// Again when the language changes, which `blur` can depend on, and when
+	// the visitor comes back to this tab: a theme chosen in another one did
+	// not reach it until a reload, and its menu still said the old one.
+	// Not while printing, which is always in the light theme (toPaper).
+	let printing = false;
+	const refresh = () => printing || untrack(() => catchUp(settings));
+	$effect(() => {
+		void settings.lang;
+		refresh();
+	});
 
 	let address = $derived(page.url.origin + linkTo(pagePath()));
 	/** The page's address in a language, without its parameters */
@@ -92,6 +103,21 @@
 		const noMeaning = page.route.id === '/word/[word]' && page.status === 200 && page.data.entries?.length === 0;
 		countPage(page.status === 404 ? NOT_FOUND : pagePath(), entered, noMeaning);
 	});
+
+	// Paper is white whatever the screen is: printed from the dark theme, a
+	// lesson came out pale grey on nothing, or a black sheet (December 2026).
+	// The rest of printing is in app.css.
+	let screenTheme: string | null = null;
+	function toPaper() {
+		printing = true;
+		screenTheme = document.documentElement.getAttribute('data-theme');
+		document.documentElement.setAttribute('data-theme', 'light');
+	}
+	function fromPaper() {
+		printing = false;
+		if (screenTheme) document.documentElement.setAttribute('data-theme', screenTheme);
+		else document.documentElement.removeAttribute('data-theme');
+	}
 
 	// Words copied off a page lose their stress marks (stress.ts, unstressed).
 	// Not in a text box: what the visitor typed there, a stress mark from the
@@ -156,7 +182,8 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<svelte:document oncopy={copy} />
+<svelte:window onfocus={refresh} onbeforeprint={toPaper} onafterprint={fromPaper} />
+<svelte:document oncopy={copy} onvisibilitychange={() => document.hidden || refresh()} />
 
 <Tooltip.Provider delayDuration={350}>
 	<div class="frame">

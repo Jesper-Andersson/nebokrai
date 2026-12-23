@@ -51,7 +51,7 @@ function reviewed(points: string[], daysAgo: number): Map<string, ReviewCard> {
 	return cards;
 }
 
-test('every point is named once, by a preposition, a number or a verb, and a case, its endings or the verbs to choose between', () => {
+test('every point is named once, by a preposition, a number or a verb, and a case, its endings or the words to choose between', () => {
 	assert.equal(new Set(ids).size, ids.length);
 	assert.deepEqual(numbers, ['one-nom', 'few-nom', 'many-gen']);
 	for (const point of POINTS) {
@@ -59,7 +59,7 @@ test('every point is named once, by a preposition, a number or a verb, and a cas
 		assert.equal(pointOf(point.id), point);
 		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj)-[a-z]+(-yty)?$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj|poss|comp)-[a-z]+(-yty)?$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc
@@ -185,7 +185,7 @@ test("a round of a lesson is that lesson's points, dealt evenly and apart", () =
 });
 
 test('every point has a short example phrase in Ukrainian letters', () => {
-	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[а-щьюяєіїґʼ' ]+$/u, point.id);
+	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[а-щьюяєіїґʼ', ]+$/u, point.id);
 	assert.equal(new Set(POINTS.map((point) => point.example)).size, POINTS.length);
 });
 
@@ -709,4 +709,44 @@ test('every being is in the dictionary with an accusative that is not its dictio
 	const quiet = openLocal('nebokrai.db');
 	await drawGaps(quiet, ['who-acc', 'who-acc'], seeded());
 	assert.equal(quiet.queries, 2);
+});
+
+test('no form that would be right in good Ukrainian is offered as wrong', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const cases: Record<string, string> = { gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative' };
+	const forms = new Map<string, { id: number; form: string; tags: string }[]>();
+	for (const point of ['cherez-acc', 'za-acc', 'na-acc', 'na-loc', 'po-loc', 'do-gen', 'z-ins']) {
+		const wanted = cases[point.slice(-3)];
+		for (let round = 0; round < 5; round++) {
+			for (const gap of await drawGaps(db, Array(20).fill(point), Math.random)) {
+				if (!forms.has(gap.word)) {
+					forms.set(gap.word, await db.all<{ id: number; form: string; tags: string }>(
+						"SELECT e.id, f.form, f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.word = ? AND e.pos IN ('noun', 'name')",
+						[gap.word]
+					));
+				}
+				// Two entries of one spelling (око) have forms of their own, and a gap does not say whose it has
+				if (new Set(forms.get(gap.word)!.map(({ id }) => id)).size > 1) continue;
+				for (const choice of gap.choices.filter((form) => form !== gap.answer)) {
+					// через ___ with дощ and дощі: both are the accusative, and nothing says how many
+					const asked = forms.get(gap.word)!.filter(({ form, tags }) => form === choice && JSON.parse(tags).includes(wanted));
+					assert.deepEqual(asked, [], `${gap.uk}: ${choice} is a ${wanted} too`);
+					if (gap.number === 'singular' && wanted === 'locative') {
+						assert.doesNotMatch(plain(choice), /[оеє]ві$/, `${gap.uk}: ${choice} is a second locative`);
+					}
+				}
+			}
+		}
+	}
+});
+
+test('дахові is taken for на даху, and "Що це за торт?" is not asked', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const gaps = [];
+	for (let round = 0; round < 30; round++) gaps.push(...(await drawGaps(db, Array(20).fill('na-loc'), Math.random)));
+	const roof = gaps.find((gap) => gap.word === 'дах' && gap.number === 'singular');
+	assert.ok(roof, 'no sentence with на даху was drawn');
+	assert.equal(checkAnswer(roof, 'дахові'), 'right');
+	const [{ n }] = await db.all<{ n: number }>("SELECT COUNT(*) AS n FROM cloze WHERE point = 'za-acc' AND uk LIKE '%о це за %'");
+	assert.equal(n, 0);
 });

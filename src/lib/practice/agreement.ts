@@ -1,7 +1,8 @@
 // A word that takes its ending from another word in the sentence, for the
 // practice page (/practice): a verb in the past tense from who did it (past.ts),
 // in the future from who will (future.ts), a command from who is spoken to
-// (commands.ts), an adjective from its noun (adjectives.ts).
+// (commands.ts), an adjective from its noun (adjectives.ts,
+// comparisons.ts), and мій or його from the thing or the owner (possessives.ts).
 //
 //   Сестра ___ музику.       слухати   слухала
 //   Оля: «Я ___ цей фільм».  бачити    бачила
@@ -33,7 +34,7 @@ import { endingOf, type Gap, type Random } from './round.ts';
 
 /** One rule: its rows, and how a word is put in each. */
 export interface AgreementRule {
-	pos: 'verb' | 'adj';
+	pos: 'verb' | 'adj' | 'pron';
 	/** Who or what each row is for, in Ukrainian, with its ending: він -в. A row's `form` is its place in `forms`. */
 	rows: readonly { who: string; ending: string; form: number }[];
 	/** The word its card shows in every row: читати. */
@@ -139,15 +140,23 @@ export function drawAgreement(point: string, rule: AgreementRule, random: Random
 export const agreementRows = (rule: AgreementRule): { person: string; stem: string; ending: string }[] =>
 	rule.rows.map(({ who, ending }) => ({ person: who, stem: rule.stem(rule.shown), ending }));
 
-/** A lesson's tables: the rules whose rows are for the same people share one, a column to a rule. */
+/**
+ * Letters across a table, at most, for a phone 390px wide: the four verbs of
+ * the future (future.ts) ran 90px off it, and новіший, більший and найкращий
+ * side by side, 30 letters with their nouns, stood on the panel's edge.
+ */
+const ACROSS = 27;
+const longest = (words: readonly string[]) => Math.max(...words.map((word) => word.length));
+const letters = (who: readonly string[], columns: readonly { word: string; cells: { stem: string; ending: string }[] }[]) =>
+	longest(who) + columns.reduce((sum, { word, cells }) => sum + longest([word, ...cells.map(({ stem, ending }) => stem + ending)]), 0);
+
+/** A lesson's tables: the rules whose rows are for the same people share one, a column to a rule, as far as a phone has room. */
 export function agreementTables(rules: readonly AgreementRule[]): { who: readonly string[]; columns: { word: string; cells: { stem: string; ending: string }[] }[] }[] {
 	const out: ReturnType<typeof agreementTables> = [];
 	for (const rule of rules) {
 		const who = rule.rows.map((row) => row.who);
 		const column = { word: rule.shown, cells: agreementRows(rule).map(({ stem, ending }) => ({ stem, ending })) };
-		// Four verbs beside six persons (future.ts) ran 90px off a phone, so two stand side by side there
-		const most = who.length > 4 ? 2 : 4;
-		const table = out.find((each) => each.who.join() === who.join() && each.columns.length < most);
+		const table = out.find((each) => each.who.join() === who.join() && letters(who, [...each.columns, column]) <= ACROSS);
 		if (table) table.columns.push(column);
 		else out.push({ who, columns: [column] });
 	}

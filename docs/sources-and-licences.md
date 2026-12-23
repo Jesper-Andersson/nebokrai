@@ -180,6 +180,18 @@ stress marks, the English and the notes. The rules for adding one are at the
 top of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
 protected in Ukraine for 70 years from the day they were cleared.
 
+### Modern texts
+
+**The modern texts** (`/modern-texts`, in `src/lib/modern-texts.ts`) are eight
+short pieces by native speakers from
+[UA-GEC](https://github.com/grammarly/ua-gec) 2.1.3, a corpus of texts given by
+volunteers and corrected by proofreaders (Oleksiy Syvokon, Olena Nahorna, Pavlo
+Kuchmiichuk and Nastasiia Osidach, Grammarly), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nebokrai corrected a
+few more mistakes, shortened the texts in places, and added the stress marks,
+the English and the notes. The rules for adding one are at the top of
+`src/lib/modern-texts.ts`.
+
 ### Grammar points
 
 (A note for this file, not text for `/sources`: each grammar point's page names
@@ -253,6 +265,7 @@ nothing from VESUM is put in the form or stored with the suggestion.
 | FrequencyWords | CC BY-SA 4.0 | Credit; share-alike | Sources page |
 | Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, illustrator, translator and reader; link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
 | Tales (ten texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English and the covers (`src/lib/assets/covers/*.svg`) are Nebokrai's own |
+| Modern texts (eight pieces from UA-GEC 2.1.3; `src/lib/modern-texts.ts`) | CC BY 4.0, by the corpus's paper and README. Its package on PyPI also carries a CC0 label; we follow the stricter one | Credit, link to the licence, say if changed | "About this text" on each page (UA-GEC, the text's number, the licence, what was changed) and the Sources page. The corpus does not name the authors |
 | VESUM, and dict_uk's `twisters.lst` (suggestions for non-standard words) | CC BY-NC-SA 4.0 | Credit; no commercial use; share-alike | Sources page; under every table of VESUM's forms on a word page; kept in its own database |
 | Background photo "field" (Igor Karimov, Unsplash) | Unsplash Licence | No credit required; we give it anyway | Sources page. Files: `src/lib/assets/backgrounds/field-*.webp` |
 | Background photo "hills" (neslihan, Pexels) | Pexels Licence | No credit required; we give it anyway | Sources page. Files: `src/lib/assets/backgrounds/hills-*.webp` |

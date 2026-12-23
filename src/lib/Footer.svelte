@@ -2,16 +2,17 @@
      the credit line, and the pages the header has no room for. Its top
      edge is the horizon the site is named after, sky over land. -->
 <script lang="ts">
-	import { linkTo, pageIn, pagePath, readIn } from '#lib/link.ts';
+	import { linkTo, pagePath } from '#lib/link.ts';
 	import { EXTENSION_LIVE } from '#lib/extension.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { onMount } from 'svelte';
-	import { applySetting, useSettings, type Lang } from '#lib/settings.ts';
+	import { applySetting, useSettings } from '#lib/settings.ts';
 	import { UPDATES } from '#lib/updates-list.ts';
 	import { hasUnseen, latestId } from '#lib/updates.ts';
 	import Grammar from './Grammar.svelte';
 	import Headword from './Headword.svelte';
+	import LanguageLink from './LanguageLink.svelte';
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
@@ -32,6 +33,7 @@
 	// After them comes the one way out of the site: the community's Discord.
 	const links = $derived([
 		{ href: '/about', label: m.footer.about },
+		{ href: '/teachers', label: m.footer.teachers },
 		{ href: '/updates', label: m.footer.updates },
 		{ href: '/words', label: m.footer.words },
 		{ href: '/sources', label: m.footer.sources },
@@ -52,17 +54,6 @@
 		applySetting('seen', latestId(UPDATES));
 		settings.seen = latestId(UPDATES);
 	});
-
-	// The page in the other language. It was in the settings menu alone, and
-	// someone sent to a page in a language they do not read looks for the other
-	// one at the foot of it.
-	let other = $derived<Lang>(settings.lang === 'uk' ? 'en' : 'uk');
-	function switchLanguage(event: MouseEvent) {
-		// A new tab opens the address itself (leavesUkrainian in address.ts)
-		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-		event.preventDefault();
-		readIn(other);
-	}
 
 	// /words is the current page on /words/п too
 	const current = (href: string) => pagePath() === href || pagePath().startsWith(href + '/');
@@ -87,8 +78,7 @@
 					<a href={linkTo(link.href)} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
 				{/if}
 			{/each}
-			<!-- A plain link, so that a crawler and a reader without scripts can follow it too -->
-			<a href={pageIn(other)} lang={other} hreflang={other} onclick={switchLanguage}>{other === 'uk' ? 'Українська' : 'English'}</a>
+			<LanguageLink />
 			<a class="ui-btn discord" href={DISCORD} rel="noopener">
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<path
@@ -161,8 +151,9 @@
 		gap: 0 1.5rem;
 	}
 
-	/* Padding for a taller tap area */
-	nav a:not(.discord) {
+	/* Padding for a taller tap area. :global, as one of the links is
+	   LanguageLink's own. */
+	nav :global(a:not(.discord)) {
 		padding-block: 0.4rem;
 		color: var(--ink-2);
 		font-size: var(--text-sm);
@@ -182,7 +173,7 @@
 	/* The gold line of the header's current page, here under whatever the
 	   pointer is on */
 	@media (hover: hover) {
-		nav a:not(.discord):hover {
+		nav :global(a:not(.discord):hover) {
 			color: var(--ink);
 			text-decoration: underline;
 			text-decoration-thickness: 2px;
@@ -191,7 +182,7 @@
 		}
 	}
 
-	nav a:not(.discord):focus-visible {
+	nav :global(a:not(.discord):focus-visible) {
 		border-radius: var(--radius-sm);
 	}
 
@@ -217,7 +208,7 @@
 	}
 
 	@media (pointer: coarse) {
-		nav a:not(.discord) {
+		nav :global(a:not(.discord)) {
 			padding-block: 0.6rem;
 		}
 

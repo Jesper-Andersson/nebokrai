@@ -274,7 +274,7 @@
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		const target = event.target instanceof Element ? event.target : null;
 		// Not while the quick search or a grammar note is open over the page
-		if (target?.closest('[role="dialog"]')) return;
+		if (target?.closest('[role="dialog"], [role="menu"]')) return;
 		if (result) {
 			const on = event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'Space';
 			// A focused button or link is pressed by these keys itself. A word of
@@ -308,7 +308,7 @@
 				<span class="meaning">({meaning})</span>
 			</p>
 			<p class="persons" lang="uk">
-				{#each endingRows(point.id) as { person, ending } (person)}<span>{person} <b>-{ending}</b></span>{/each}
+				{#each endingRows(point.id) as { person, stem, ending } (person)}<span>{person} <b>{stem ? '-' : ''}{ending}</b></span>{/each}
 			</p>
 		{:else if point.ask}
 			<!-- A verb's pattern: дякувати + кому?, its case named under it -->

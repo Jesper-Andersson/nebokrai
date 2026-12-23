@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { ANSWER_MEANINGS, POEM_MEANINGS, STORY_MEANINGS, TOPIC_MEANINGS, type Chosen } from '../src/lib/chosen-meanings.ts';
+import { ANSWER_MEANINGS, MODERN_MEANINGS, POEM_MEANINGS, STORY_MEANINGS, TOPIC_MEANINGS, type Chosen } from '../src/lib/chosen-meanings.ts';
 import { ANSWERS } from '../src/lib/in-ukrainian/answers.ts';
 import { bare } from '../src/lib/in-ukrainian/words.ts';
 import { MAX_MEANING, chosenEntry, glossAt, looksAlike, meaningKey, parseMeaning, parseMeanings } from '../src/lib/meaning.ts';
@@ -87,7 +87,7 @@ test('the meanings chosen by hand are in the dictionary, and not what a card sho
 	const db = openLocal('nebokrai.db');
 	const small = (await db.all("SELECT 1 FROM meta WHERE key = 'part'")).length > 0;
 	const all: [string, Chosen][] = [
-		['topics', TOPIC_MEANINGS], ['poems', POEM_MEANINGS], ...Object.entries(ANSWER_MEANINGS), ...Object.entries(STORY_MEANINGS)
+		['topics', TOPIC_MEANINGS], ['poems', POEM_MEANINGS], ['modern texts', MODERN_MEANINGS], ...Object.entries(ANSWER_MEANINGS), ...Object.entries(STORY_MEANINGS)
 	];
 	for (const [where, chosen] of all) {
 		for (const [word, key] of Object.entries(chosen)) {
@@ -96,7 +96,8 @@ test('the meanings chosen by hand are in the dictionary, and not what a card sho
 			// The small dictionary of the tests lacks some words, and one entry of садок and of злитися
 			if (small && at < 0 && entries.length < 2) continue;
 			assert.ok(at >= 0, `${where}: ${word}`);
-			assert.ok(at > 0 || glossAt(key, entries[0], [entries[0].senses[0].gloss]) < 0, `${where}: ${word} needs none`);
+			// A word with one entry is chosen over another word with the same form: тане is та́нути's, and the name Та́ня's
+			assert.ok(at > 0 || entries.length === 1 || glossAt(key, entries[0], [entries[0].senses[0].gloss]) < 0, `${where}: ${word} needs none`);
 		}
 	}
 });

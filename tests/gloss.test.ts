@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { glossFor } from '../src/lib/gloss.ts';
+import { meaningsAround } from '../src/lib/text-meanings.ts';
 import { openLocal } from './local-db.ts';
 
 const haveData = existsSync('nebokrai.db') && existsSync('vesum.db');
@@ -58,4 +59,38 @@ test('glosses for words in a sentence', { skip }, async () => {
 	// Nothing to look up
 	assert.deepEqual(await glossFor(db, vesum, '  '), { phrase: null, readings: [] });
 	assert.deepEqual((await glossFor(db, vesum, 'Tatoeba')).readings, []);
+});
+
+test('a text of the site is known by its name, or a poem by the words either side', () => {
+	const poem = meaningsAround('cherry-orchard', 'садок');
+	assert.ok(poem?.садок);
+	// What the extension sends for the title and for «коло хати» in the first line
+	assert.equal(meaningsAround(undefined, 'садок', undefined, 'вишневий'), poem);
+	assert.equal(meaningsAround(undefined, 'Коло', 'вишневий', 'хати'), poem);
+	assert.equal(meaningsAround(undefined, 'коло', 'садок вишневий', 'хати хрущі'), poem);
+	// Both neighbours, or it is another text; and a word alone says nothing
+	assert.equal(meaningsAround(undefined, 'садок', 'дитячий', 'вишневий'), undefined);
+	assert.equal(meaningsAround(undefined, 'садок', undefined, 'зачинено'), undefined);
+	assert.equal(meaningsAround(undefined, 'геть'), undefined);
+	assert.ok(meaningsAround('telesyk', 'мати')?.мати);
+	assert.ok(meaningsAround('frozen-thames', 'тане')?.танути);
+	assert.equal(meaningsAround('constructor', 'мати'), undefined);
+});
+
+test('the meaning that fits the text goes first', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const vesum = openLocal('vesum.db');
+	const ask = (word: string, before?: string, after?: string, text?: string) =>
+		glossFor(db, vesum, word, before, after, meaningsAround(text, word, before, after));
+
+	assert.equal((await ask('коло')).readings[0].meaning, 'circle');
+	const around = await ask('коло', 'вишневий', 'хати');
+	assert.equal(around.readings[0].meaning, 'around (near)');
+	assert.ok(around.readings.some((r) => r.meaning === 'circle'));
+
+	assert.equal((await ask('мати', 'а', 'йому', 'telesyk')).readings[0].meaning, 'mother');
+	// A form that only the verb has stays the verb
+	const has = await ask('має', 'що', 'робити', 'dytyna-visliuk');
+	assert.deepEqual(has.readings.map((r) => r.pos), (await ask('має')).readings.map((r) => r.pos));
+	assert.equal(has.readings[0].pos, 'verb');
 });

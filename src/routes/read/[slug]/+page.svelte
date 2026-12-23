@@ -19,7 +19,7 @@
      never the browser's voice; a story nobody reads (the tales of
      data/folk-tales/) has none and shows no player. The English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
-     more and none of the entries it may be is known (stateOf): before that,
+     more and none of the entries it may be is on a flashcard (hasCard): before that,
      every word would be.
 
      With "Listen first" on, a page's text is hidden until its recording has
@@ -45,14 +45,13 @@
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import { stateOf } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { isRead, withText } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { isReadAloud, knownShare, siteOf } from '#lib/texts.ts';
+	import { hasCard, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	let { data } = $props();
@@ -88,13 +87,13 @@
 	let wordCards = $derived(live ? [...review.cards.keys()].filter((key) => !key.startsWith('grammar:')).length : 0);
 	let marking = $derived(wordCards >= MARK_FROM);
 	let share = $derived(wordCards ? percent(knownShare(text.vocab, review.cards, now)) : null);
-	const isKnown = (lemmas: string[]) => lemmas.some((w) => stateOf(review.cards.get(w), now) === 'known');
+	let learning = $derived(wordCards ? percent(learningShare(text.vocab, review.cards, now)) : 0);
 
-	/** The words to offer at the end: the commonest entry of each word not known, not yet saved. */
+	/** The words to offer at the end: the commonest entry of each word with no card, not yet saved. */
 	let newWords = $derived.by(() => {
 		if (!live) return [];
 		const out = new Set<string>();
-		for (const [lemmas] of text.vocab) if (!isKnown(lemmas) && !saved.has(lemmas[0])) out.add(lemmas[0]);
+		for (const [lemmas] of text.vocab) if (!hasCard(lemmas, review.cards) && !saved.has(lemmas[0])) out.add(lemmas[0]);
 		return [...out];
 	});
 	let adding = $state(false);
@@ -226,7 +225,7 @@
 	/** For each word of a sentence, in order: underline it? */
 	function marks(lemmas: string[][]): boolean[] | undefined {
 		if (!marking) return undefined;
-		return lemmas.map((l) => l.length > 0 && !isKnown(l));
+		return lemmas.map((l) => l.length > 0 && !hasCard(l, review.cards));
 	}
 </script>
 
@@ -249,7 +248,8 @@
 					text.level ? m.read.level(text.level) : null,
 					m.read.pages(pages.length),
 					m.read.words(text.tokens),
-					share !== null ? m.read.known(share) : null
+					share !== null ? m.read.known(share) : null,
+					learning ? m.read.learning(learning) : null
 				]
 					.filter(Boolean)
 					.join(' · ')}
@@ -261,7 +261,7 @@
 		<a href={text.licence_url} rel="license noopener">{licence}</a>
 	</p>
 
-	<div class="player" class:bare={!hasAudio} style:top="{header}px">
+	<div class="player no-print" class:bare={!hasAudio} style:top="{header}px">
 		{#if hasAudio}
 			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play} title={playing ? m.read.pause : m.read.play}>
 				<Icon name={playing ? 'stop' : 'play'} size={18} filled />
@@ -290,7 +290,7 @@
 			</label>
 		</div>
 	</div>
-	<p class="key">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}</p>
+	<p class="key no-print">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}</p>
 
 	<div class="pages">
 		{#each pages as page, i (page.page)}
@@ -318,6 +318,7 @@
 						{#each page.sentences as sentence, n (sentence.n)}{#if n}{#if sentence.uk.startsWith('\n')}<br />{:else}{' '}{/if}{/if}<Sentence
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
+								within={text.slug}
 							/>{/each}
 					</p>
 					{#if english}<p class="en" lang="en">{page.en}</p>{/if}
@@ -718,6 +719,14 @@
 
 		.divider {
 			display: none;
+		}
+	}
+
+	/* On paper there is no button to hang the text beside, and the space kept
+	   for it cut off the first letters of every line */
+	@media print {
+		.story-page {
+			margin-left: 0;
 		}
 	}
 </style>

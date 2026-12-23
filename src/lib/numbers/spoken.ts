@@ -4,18 +4,6 @@
 // Made by data/spoken_lines.py; do not edit by hand.
 
 export const NUMBERS_SPOKEN: Readonly<Record<string, string>> = {
-	"трина́дцять": '/audio/spoken/a06af54ef75b.mp3',
-	"чотирна́дцять": '/audio/spoken/95115cf2ac98.mp3',
-	"шістна́дцять": '/audio/spoken/356b7f35689c.mp3',
-	"сімна́дцять": '/audio/spoken/f8e2f48252c6.mp3',
-	"вісімна́дцять": '/audio/spoken/3581efdd0177.mp3',
-	"дев'ятна́дцять": '/audio/spoken/022bbca7c04a.mp3',
-	"чоти́риста": '/audio/spoken/f0a1fe3533b4.mp3',
-	"п'ятсо́т": '/audio/spoken/6172cfd907a6.mp3',
-	"шістсо́т": '/audio/spoken/e17d90d7ef90.mp3',
-	"сімсо́т": '/audio/spoken/1c325bca71e2.mp3',
-	"вісімсо́т": '/audio/spoken/0ec44841cdd7.mp3',
-	"дев'ятсо́т": '/audio/spoken/22ee41cc6cf3.mp3',
 	"два́дцять оди́н": '/audio/spoken/9afb6f383f1f.mp3',
 	"три́дцять чоти́ри": '/audio/spoken/9e0de605e6aa.mp3',
 	"шістдеся́т три": '/audio/spoken/fa03248ce664.mp3',

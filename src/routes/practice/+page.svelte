@@ -24,14 +24,17 @@
 	import { RadioGroup } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
+	import HomeworkLink from '#lib/HomeworkLink.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PracticeRound from '#lib/PracticeRound.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import {
-		LESSONS, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
+		LESSONS, isChosen, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
 	} from '#lib/practice/lessons.ts';
+	import { homeworkName } from '#lib/practice/homework-name.ts';
+	import { parseSet, type Homework } from '#lib/practice/homework.ts';
 	import { introPath, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
@@ -85,14 +88,15 @@
 
 	let lessons = $derived(lessonRows(offered, held, review.placedLessons));
 	let open = $derived(openLesson(lessons, chosen));
-	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, and their patterns (дякувати + кому?). */
+	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, their patterns (дякувати + кому?), and sentences of two parts. */
 	let groups = $derived(
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
 			{ id: 'practice-endings', label: m.learn.verbEndings, rows: lessons.filter((lesson) => lesson.group === 'endings') },
 			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
-			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') }
+			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') },
+			{ id: 'practice-joining', label: m.learn.joining, rows: lessons.filter((lesson) => lesson.group === 'joining') }
 		].filter((group) => group.rows.length)
 	);
 	const meaning = (point: Point) => meaningOfPoint(m.practice.meaning, point, settings.lang);
@@ -112,7 +116,7 @@
 	// --- A round ---
 
 	/** The round being answered: of rules chosen, of the weak spots, or of whatever is due. */
-	let round = $state.raw<{ only?: readonly string[]; weak?: boolean } | null>(null);
+	let round = $state.raw<{ only?: readonly string[]; weak?: boolean; homework?: Homework } | null>(null);
 	/** The round is answered and its score is on show (PracticeRound.svelte). */
 	let over = $state(false);
 
@@ -131,11 +135,22 @@
 		return lesson ? lesson.points : null;
 	});
 	let mixed = $derived(page.url.searchParams.has('start'));
+	/** With &set=…, the link is homework: the same sentences for everyone, answered the way the link says. */
+	let homework = $derived.by((): Homework | undefined => {
+		const { searchParams: asked } = page.url;
+		const set = parseSet(asked.get('set'));
+		if (!set || !linked) return undefined;
+		return {
+			set, rule: asked.get('rule') ?? undefined, lesson: asked.get('lesson') ?? undefined, typing: asked.get('answer') === 'type'
+		};
+	});
+	/** The lesson whose homework box is open. */
+	let setting = $state<string | null>(null);
 	let begin = true;
 	$effect(() => {
 		if (!begin || !review.ready || !(linked || mixed)) return;
 		begin = false;
-		round = linked ? { only: linked } : {};
+		round = linked ? { only: linked, homework } : {};
 	});
 
 	let startButton: HTMLButtonElement | undefined = $state();
@@ -157,7 +172,10 @@
 	{#if !offered.length}
 		<p class="note">{m.practice.none}</p>
 	{:else if round}
-		<PracticeRound offered={round.only ? offered : picks} {...round} {answers} bind:over onstop={stop} />
+		{#if round.homework && !over}
+			<p class="muted homework">{m.practice.homework.is(homeworkName(round.homework, settings.lang))}</p>
+		{/if}
+		<PracticeRound offered={round.only ? offered : picks} {...round} answers={round.homework ? (round.homework.typing ? 'type' : 'choice') : answers} bind:over onstop={stop} />
 	{:else}
 		<section class="ui-card toolbar" aria-busy={!review.ready}>
 			<div class="answer">
@@ -248,13 +266,21 @@
 								<Icon name="book" size={16} />
 								{m.intro.explain}
 							</a>
+							{#if setting === lesson.id}
+								<HomeworkLink lesson={lesson.id} points={lesson.points.map(({ point }) => point)} onclose={() => (setting = null)} />
+							{:else}
+								<button type="button" class="explain set" onclick={() => (setting = lesson.id)}>
+									<Icon name="share" size={16} />
+									{m.practice.homework.make}
+								</button>
+							{/if}
 							<!-- Wide: the table, as on /learn -->
 							<table>
 								<thead>
 									<tr>
-										<th>{lesson.group === 'preposition' ? m.learn.column.after : lesson.group === 'choice' ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
+										<th>{lesson.group === 'preposition' ? m.learn.column.after : isChosen(lesson.group) ? m.practice.verb.clues : lesson.group === 'adjectives' ? m.grammar.terms.adjective.name : m.learn.column.verb}</th>
 										<!-- A choice's verbs are in the lesson's row above, and a column of them pushed the button off the card -->
-										{#if lesson.group !== 'choice'}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
+										{#if !isChosen(lesson.group)}<th>{lesson.group === 'endings' || lesson.group === 'adjectives' ? m.practice.rule.endings : m.learn.column.takes}</th>{/if}
 										<th>{m.learn.column.means}</th>
 										<th>{m.learn.column.example}</th>
 										<th>{m.learn.column.state}</th>
@@ -540,6 +566,21 @@
 		color: var(--accent);
 		font-size: var(--text-sm);
 		font-weight: 600;
+	}
+
+	/* The button beside the lesson's link looks like it: both are things to do with the lesson */
+	.set {
+		min-height: 24px;
+		margin-left: 1rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		cursor: pointer;
+	}
+
+	.homework {
+		margin: 0;
 	}
 
 	.state {

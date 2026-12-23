@@ -36,7 +36,7 @@
 	import { agreementTables } from '#lib/practice/agreement.ts';
 	import { agreementRule } from '#lib/practice/agreement-rules.ts';
 	import { choiceRules } from '#lib/practice/choice.ts';
-	import { LESSONS } from '#lib/practice/lessons.ts';
+	import { LESSONS, isChosen } from '#lib/practice/lessons.ts';
 	import { meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { endingsOf, type EndingRow } from '#lib/practice/rules.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -104,13 +104,17 @@
 			links.push({ href: '/grammar#adjective', text: m.intro.glossary(m.grammar.terms.adjective.name) });
 			links.push({ href: casePath('accusative'), text: m.intro.caseTitle(m.grammar.terms.accusative.name) });
 		}
-		if (data.id === 'aspect') {
+		if (data.id === 'aspect' || data.id === 'verbal-adverbs') {
 			for (const id of ['imperfective', 'perfective'] as const) links.push({ href: `/grammar#${id}`, text: m.intro.glossary(m.grammar.terms[id].name) });
 		}
+		if (data.id === 'possessives' || data.id === 'comparisons') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
 		if (data.id === 'commands') {
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
 		}
+		if (data.id === 'motion-prefixes') links.push({ href: introPath('motion'), text: introTitle(introOf('motion')!, settings.lang) });
+		if (data.id === 'conditions') links.push({ href: introPath('past-tense'), text: introTitle(introOf('past-tense')!, settings.lang) });
+		if (data.id === 'participles') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
 		if (data.id === 'future-tense') links.push({ href: introPath('aspect'), text: introTitle(introOf('aspect')!, settings.lang) });
 		if (group === 'government' || group === 'endings') links.push({ href: introPath(PRESENT_TENSE), text: introTitle(introOf(PRESENT_TENSE)!, settings.lang) });
 		const following = lesson ? LESSONS[LESSONS.indexOf(lesson) + 1] : undefined;
@@ -124,7 +128,7 @@
 	// Where the verb itself is chosen, all of it is.
 	const sentence = (example: Example): Part[] => {
 		const end = example.start + example.length;
-		const cut = group === 'choice' ? example.start
+		const cut = isChosen(group) ? example.start
 			: example.start + (example.stem ?? endingStart(example.uk.slice(example.start, end), example.word));
 		return [
 			{ text: example.uk.slice(0, cut), uk: true },
@@ -196,7 +200,7 @@
 					{/each}
 				</tbody>
 			</table>
-		{:else if group === 'choice'}
+		{:else if isChosen(group)}
 			<!-- A choice of verb: what is meant, the words that say so, and the verb -->
 			<table class="stack">
 				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
@@ -297,15 +301,15 @@
 
 	{@render notes(after)}
 
-	<div class="go">
+	<div class="go no-print">
 		<a class="ui-btn ui-btn-primary" href={linkTo(`/practice?lesson=${data.id}`)}>
 			{m.intro.start} <Icon name="arrow-right" size={16} />
 		</a>
 		{#if present}<a class="skip" href={linkTo(introPath(next.id))}>{m.intro.next(lessonName(next.id, settings.lang))}</a>{/if}
 	</div>
 
-	<h2>{m.intro.seeAlso}</h2>
-	<ul class="see">
+	<h2 class="no-print">{m.intro.seeAlso}</h2>
+	<ul class="see no-print">
 		{#each seeAlso as link (link.href)}<li><a href={linkTo(link.href)}><Mixed text={link.text} /></a></li>{/each}
 	</ul>
 

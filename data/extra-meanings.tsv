@@ -4,7 +4,8 @@
 # put one first. Once the entry has the same text, the row is skipped and can go.
 #
 # One line per meaning, three columns separated by tabs:
-#   word      the spelling without stress marks
+#   word      the spelling without stress marks; with them for one of several entries of a spelling that
+#             has no meaning yet (переходи́ти beside перехо́дити)
 #   pos       its part of speech (noun, verb, adj, ...)
 #   meaning   the English
 #
@@ -85,3 +86,49 @@
 обстріл	noun	shelling
 кв.	adj	abbreviation of кварти́ра (“flat, apartment”), in an address
 г.	noun	abbreviation of грам (“gram”), written г
+# Pages of Wiktionary that only ask for a translation, 2026-12-23. The unclear ones were compared with СУМ
+# (goroh.pp.ua); an entry still without a meaning after this file is left out of the dictionary.
+-ечок	suffix	forms diminutives of masculine nouns, often endearing: мішок “sack”, мішечок “little sack”
+-очок	suffix	forms diminutives of masculine nouns, often endearing: садок “garden”, садочок “little garden”
+-очка	suffix	forms diminutives of feminine nouns, often endearing: зірка “star”, зірочка “little star”
+-ичка	suffix	forms diminutives of feminine nouns, often endearing: вода “water”, водичка “a little water”
+-ушка	suffix	forms diminutive and affectionate feminine nouns: дочка “daughter”, дочушка “dear little daughter”
+-шка	suffix	forms feminine nouns, many of them diminutives of nouns in -ха: муха “fly”, мушка “little fly”
+переходи́ти	verb	to go all over (a place), to walk everywhere
+переходи́ти	verb	(colloquial) to take a move back and make another (in chess or draughts)
+пово́дитися	verb	to be the custom, to be usual (impersonal)
+пово́дитися	verb	to go, to fare (impersonal, of life or business)
+поводи́тися	verb	(colloquial) to keep company with someone for a while
+селищний	adj	settlement, of a settlement (селищна рада “settlement council”)
+бичок	noun	young bull, bull calf
+аванложа	noun	small room behind a theatre box
+авансодавець	noun	person or company that pays an advance
+авансотримач	noun	recipient of an advance payment
+авансоутримувач	noun	holder of an advance payment
+авансування	noun	advance payment, paying in advance
+аварійник	noun	emergency repair worker
+аварійність	noun	accident rate; likelihood of accidents
+авіамоторобудування	noun	aircraft engine manufacturing
+авіаобприскувач	noun	aerial sprayer (for crops or forests)
+авіаобробка	noun	aerial spraying, crop dusting
+авіапатрулювання	noun	air patrol, patrolling by aircraft
+авіаракетобудування	noun	aircraft and rocket manufacturing
+авіасекстант	noun	aircraft sextant (a navigation instrument)
+авіатика	noun	(dated) aviation
+авіатравма	noun	injury from an aircraft accident
+авіафахівець	noun	aviation specialist
+авіахім	noun	(historical) Aviakhim, a Soviet society for aviation and the chemical industry
+авіахімовець	noun	(historical) member of Aviakhim, a Soviet society for aviation and the chemical industry
+авіаційник	noun	aviation worker, aviator
+авізування	noun	notification of a payment or a delivery (in banking and trade)
+авіста	noun	note on a bill of exchange that it is payable on presentation, or a set time after it
+авлос	noun	aulos (an ancient Greek double-reed pipe)
+авран	noun	hedge hyssop (a medicinal herb, genus Gratiola)
+аврикула	noun	auricula (a garden primrose, Primula auricula)
+автоаерозапчастина	noun	spare part for cars and aircraft
+автоалієнація	noun	self-alienation
+автоапологія	noun	defence of oneself, self-justification
+автобальзам	noun	car polish (for the care and protection of the bodywork)
+автоблокування	noun	automatic block signalling (on railways); automatic locking
+автовага	noun	weighbridge, vehicle scales
+автогенник	noun	gas welder, oxy-fuel cutter (a worker)

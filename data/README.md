@@ -282,6 +282,19 @@ The importer puts right four kinds of slip in the extract:
   (по́перек "wait, loins" becomes "waist, loins"). Fix the page on
   Wiktionary as well; once the extract has the fix, the row matches nothing
   and can go. `glosses_corrected` in `meta.stats` counts the rows that matched.
+- **What an editor left in a meaning.** `mended_gloss` takes out wiki and HTML
+  marks, a comma at the end and a Cyrillic letter in an English word. A meaning
+  with nothing else in it ("<br>", ".") is no meaning.
+- **A headword that is not the word.** `tidy_headword` takes off what merely
+  sticks to it (`к (k)`, `бо́рзий m animal .`), and Latin letters typed among
+  Cyrillic ones (`cтрива́ти`) are made Cyrillic. The rest is by hand in
+  `data/headword-corrections.tsv`: силою was shown as си́лоб, a proverb only as
+  far as its comma. A hyphen there leaves a page out.
+- **No meaning at all.** Some pages only ask for a translation, and Росія and
+  Україна each had an empty second page. `data/extra-meanings.tsv` gives the
+  real words a meaning; `drop_meaningless` leaves the others out (7 in December 2026).
+- **Two words in one item of a list.** `words_named` parts "млин m and моло́ти"
+  and drops the rest of a broken link after a related word.
 
 ## Usage labels in the gloss text, and highly offensive words
 

@@ -37,6 +37,20 @@
 		['Which word to use', '/in-ukrainian', 'Two words for “friend”: which one fits', 'how to say difference'],
 		['Your name in Ukrainian', '/your-name', 'How it is written, and how to say hello to you', 'name spelling']
 	];
+	type T = [mark: any, ...L];
+	const TOP: T[] = [
+		['cards', 'Flashcards', '/review', 'Words come back just before you forget them', '', '24 due'],
+		['list', 'Vocabulary', '/topics', 'Words by topic, numbers and dates, look-alike words'],
+		['speaker', 'First phrases', '/phrases', '48 things to say from day one'],
+		['message', 'Dialogues', '/dialogues', 'Everyday conversations, and five for moving to Ukraine'],
+		[null, 'Alphabet', '/alphabet', 'Learn to read the 33 letters, a few at a time'],
+		['mic', 'Sound and spelling', '/stress', 'Word stress, writing what you hear, and help if you grew up hearing it'],
+		['table', 'Grammar lessons', '/practice', '44 short lessons: put the word in its right form'],
+		['pencil', 'Build a sentence', '/build', 'Put words in order, then type the sentence yourself'],
+		['target', 'Level checks', '/check', 'A short mixed test for each stage of the path'],
+		['book', 'Reading', '/reading', 'Stories, modern texts, poems, or a text of your own'],
+		['search', 'Look it up', '/grammar', 'Grammar explained, case tables, common words, your name']
+	];
 	const PICKS: [why: string, ...L][] = [
 		['Go on with', 'Words by topic: At the café', '/topics/cafe', 'You practised this on Monday'],
 		['Not tried yet', 'Dialogues', '/dialogues', 'Listen to a conversation, then say your own part'],
@@ -80,6 +94,11 @@
 				{/each}
 			</div>
 		{/if}
+		{#if v === 'a2'}
+			<div class="ui-card pad"><ul class="grid top">{#each TOP as [mk, ...l] (l[0])}
+				<li class="item"><span class="mark" aria-hidden="true">{#if mk}<Icon name={mk} size={20} />{:else}<span class="letters" lang="uk">АБВ</span>{/if}</span>
+				<div><a href={linkTo(l[1])}>{l[0]}</a>{#if l[4]}<span class="note">{l[4]}</span>{/if}<p>{l[2]}</p></div><i class="go"><Icon name="chevron-right" size={16} /></i></li>{/each}</ul></div>
+		{/if}
 		{#if v === 'b'}
 			<button class="ui-btn all" type="button" aria-expanded={all} onclick={() => (all = !all)}>{all ? 'Show fewer' : `See all ${COUNT} ways to practise`}</button>
 		{/if}
@@ -96,14 +115,14 @@
 				{/each}
 			</div>
 		{/if}
-		<section class="look">
+		{#if v !== 'a2'}<section class="look">
 			<h3>Look it up</h3>
 			{#if v === 'a'}
 				<ul class="grid">{#each LOOK as l (l[0])}{@render item(l)}{/each}</ul>
 			{:else}
 				<ul class="inline">{#each LOOK as l (l[0])}<li><a href={linkTo(l[1])}>{l[0]}<i class="go"><Icon name="chevron-right" size={14} /></i></a></li>{/each}</ul>
 			{/if}
-		</section>
+		</section>{/if}
 	{/if}
 </nav>
 
@@ -128,6 +147,8 @@
 	.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
 	.picks li { padding: 0.8rem 1rem; }
 	.why { display: block; margin-bottom: 0.2rem; color: var(--muted); font-size: var(--text-xs); }
+	.top { padding: 0.5rem 0; }
+	.top .item { display: flex; align-items: center; gap: 0.75rem; }
 	.all { justify-self: start; }
 	.look { padding-top: 0.4rem; }
 	.look h3 { margin-bottom: 0.3rem; }

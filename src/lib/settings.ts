@@ -101,36 +101,65 @@ const YEAR = 60 * 60 * 24 * 365;
 // enough that a reader who closed it on the first day sees it once more.
 const MONTH = 60 * 60 * 24 * 30;
 
+/** The settings a `document.cookie` holds, for a page in `lang`. */
+export function settingsIn(cookies: string, lang: Lang): Settings {
+	const values = new Map(
+		cookies.split('; ').map((pair) => {
+			const at = pair.indexOf('=');
+			return [pair.slice(0, at), pair.slice(at + 1)] as const;
+		})
+	);
+	return readSettings((name) => values.get(name), lang);
+}
+
+/**
+ * Browser only: bring the page up to the cookies. They may say something else
+ * than the page does: a theme chosen in another tab, or `blur`, which until it
+ * is chosen depends on the language, and turned itself off on the first reload
+ * after the language was changed.
+ */
+export function catchUp(settings: Settings): void {
+	// With cookies blocked, the choices are in the page alone
+	if (!navigator.cookieEnabled) return;
+	const { lang: _, ...kept } = settingsIn(document.cookie, settings.lang);
+	Object.assign(settings, kept);
+	mark('data-theme', kept.theme, 'system');
+	mark('data-bg', kept.background, 'plain');
+	mark('data-font', kept.font, 'serif');
+}
+
+/** The settings app.css reads off <html>; the usual one is no attribute at all. */
+function mark(attribute: string, value: string, usual: string): void {
+	if (value === usual) document.documentElement.removeAttribute(attribute);
+	else document.documentElement.setAttribute(attribute, value);
+}
+
 /** Browser only: remember a setting and apply it to the page at once. */
 export function applySetting<K extends keyof Settings>(name: K, value: Settings[K]): void {
-	const root = document.documentElement;
 	if (name === 'theme') {
+		mark('data-theme', value as Theme, 'system');
 		if (value === 'system') {
 			document.cookie = 'theme=; path=/; max-age=0; samesite=lax';
-			root.removeAttribute('data-theme');
 		} else {
 			document.cookie = `theme=${value}; path=/; max-age=${YEAR}; samesite=lax`;
-			root.setAttribute('data-theme', value);
 		}
 	} else if (name === 'lang') {
 		document.cookie = `lang=${value}; path=/; max-age=${YEAR}; samesite=lax`;
 	} else if (name === 'background') {
 		// <html data-bg="field"> puts the photo behind the page (app.css).
+		mark('data-bg', value as Background, 'plain');
 		if (value === 'plain') {
 			document.cookie = 'bg=; path=/; max-age=0; samesite=lax';
-			root.removeAttribute('data-bg');
 		} else {
 			document.cookie = `bg=${value}; path=/; max-age=${YEAR}; samesite=lax`;
-			root.setAttribute('data-bg', value);
 		}
 	} else if (name === 'font') {
 		// <html data-font="sans"> sets the reading roles in Fixel (app.css).
+		mark('data-font', value as FontChoice, 'serif');
 		if (value === 'serif') {
 			document.cookie = 'font=; path=/; max-age=0; samesite=lax';
-			root.removeAttribute('data-font');
 		} else {
 			document.cookie = `font=${value}; path=/; max-age=${YEAR}; samesite=lax`;
-			root.setAttribute('data-font', value);
 		}
 	} else if (name === 'blur') {
 		document.cookie = `blur=${value}; path=/; max-age=${YEAR}; samesite=lax`;

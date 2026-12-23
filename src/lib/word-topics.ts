@@ -190,5 +190,5 @@ export const topicAfter = (id: WordTopicId): WordTopicId =>
 
 /** The everyday dialogue set in the same place, to meet such words in use. */
 export const TOPIC_DIALOGUE: Readonly<Partial<Record<WordTopicId, DialogueId>>> = {
-	cafe: 'cafe', market: 'shop', town: 'directions', doctor: 'doctor', family: 'grandma'
+	cafe: 'cafe', market: 'shop', town: 'directions', doctor: 'doctor', family: 'grandma', home: 'flat'
 };

@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isNewcomer, nextSteps, parseChoice, readsLetters, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
+import { isNewcomer, parseChoice, readsLetters, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
 import { atStart, pathOf, type PathInput } from '../src/lib/path.ts';
 
-const NOTHING: Begun = { words: false, rules: false, placed: false, phrases: false, reviewDays: {}, practisedDays: [] };
+const NOTHING: Begun = { words: false, rules: false, placed: false, saved: false, phrases: false, reviewDays: {}, practisedDays: [] };
 
 test('someone who has done nothing is a newcomer', () => {
 	assert.equal(isNewcomer(NOTHING), true);
@@ -25,14 +25,8 @@ test('a finished round of the first phrases ends being a newcomer (2026-12-22)',
 	assert.equal(isNewcomer({ ...NOTHING, phrases: true }), false);
 });
 
-test('one who has begun without a card is offered a next step, never nothing', () => {
-	const at = { started: true, cards: false, phrases: false, reads: false, words: true };
-	assert.deepEqual(nextSteps(at), ['letters'], 'a round of the letters, or a test that placed at the start');
-	assert.deepEqual(nextSteps({ ...at, phrases: true }), ['phrases', 'letters']);
-	assert.deepEqual(nextSteps({ ...at, reads: true }), ['words'], 'the test placed past the letters');
-	assert.deepEqual(nextSteps({ ...at, reads: true, words: false }), ['grammar'], 'every common word known');
-	assert.deepEqual(nextSteps({ ...at, cards: true }), [], 'the cards have lines of their own');
-	assert.deepEqual(nextSteps({ ...at, started: false }), [], 'a newcomer gets the ways in');
+test('a saved word ends being a newcomer: /learn asked where to start beside 47 of them (2026-12-22)', () => {
+	assert.equal(isNewcomer({ ...NOTHING, saved: true }), false);
 });
 
 test('the letters are read when all are known, when said so, or when the test starts past 500 words', () => {
@@ -78,10 +72,11 @@ test('the first two stages are the letters and the first words', () => {
 });
 
 test('today’s list stands while the letters are the step, until everything is asked for', () => {
-	const at = { stage: 'letters', words: 5, rules: false, placed: false, choice: null, everything: false } as const;
+	const at = { stage: 'letters', words: 5, rules: 0, placed: false, choice: null, everything: false } as const;
 	assert.equal(showsToday(at), true);
 	assert.equal(showsToday({ ...at, choice: 'on' }), true);
+	assert.equal(showsToday({ ...at, rules: 2 }), true, 'a round of grammar tried early leaves the list');
 	for (const change of [
-		{ stage: 'first-words' }, { words: 30 }, { rules: true }, { placed: true }, { choice: 'off' as const }, { everything: true }
+		{ stage: 'first-words' }, { words: 30 }, { rules: 8 }, { placed: true }, { choice: 'off' as const }, { everything: true }
 	]) assert.equal(showsToday({ ...at, ...change }), false, JSON.stringify(change));
 });

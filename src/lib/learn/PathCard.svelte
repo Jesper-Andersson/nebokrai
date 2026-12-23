@@ -20,6 +20,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
 	import { goText, openText, stepText } from '#lib/learn/path-text.ts';
+	import { REACHED_KEY, readReached } from '#lib/learn/start.ts';
 	import { STAGE_IDS, grammarHolds, learnerInput, pathOf, reachedStages, workingStage, type PathInput, type TextRead } from '#lib/path.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -32,6 +33,7 @@
 		texts,
 		onskipletters,
 		onhide,
+		underToday = false,
 		title,
 		children
 	}: {
@@ -46,6 +48,8 @@
 		onskipletters?: () => void;
 		/** Puts the path away for good: /learn shows it when asked for, and at the first two stages until hidden. */
 		onhide?: () => void;
+		/** Today's list stands over it and holds the one blue button: the card then only says how far. */
+		underToday?: boolean;
 		/** Another heading, and a card of the page's own in place of the stage: today's list (TodayCard.svelte). */
 		title?: string;
 		children?: Snippet;
@@ -54,17 +58,6 @@
 	const settings = useSettings();
 	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
-
-	const REACHED_KEY = 'path-reached';
-
-	function readReached(): string[] {
-		try {
-			const value: unknown = JSON.parse(localStorage.getItem(REACHED_KEY) ?? '[]');
-			return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
-		} catch {
-			return []; // storage blocked, or not JSON
-		}
-	}
 
 	/** The stages this browser has kept as reached. */
 	let kept = $state<string[]>([]);
@@ -98,6 +91,8 @@
 	});
 
 	let step = $derived(path.next?.criterion ?? null);
+	/** The words of the stage's next deck, counted: "0 of 2 steps done" was all that two weeks and 140 words showed (2026-12-22). */
+	let words = $derived(working.criteria.find((c) => c.kind === 'deck' && !c.done));
 	/** The next step is a lesson's second round, which has to wait for tomorrow. */
 	let waits = $derived(step?.again === 'tomorrow');
 	let hasPlacement = $derived((review.progress.placement?.results.length ?? 0) > 0);
@@ -123,12 +118,17 @@
 		<div class="name">
 			<p class="stage">{m.path.stage[working.id]}</p>
 			<p class="muted">{ready ? barLabel : '–'}</p>
+			{#if ready && words}<p class="muted">{m.path.words(words.have, words.need, words.learning ?? 0)}</p>{/if}
 			<!-- Nothing else is left of the stage today: when it goes on, and the button reviews meanwhile -->
 			{#if ready && waits && step}<p class="holds">{openText(m, step, input.lessons)}</p>{/if}
 			{#if ready && !allReached && grammarHolds(working)}<p class="holds">{m.path.grammarHolds}</p>{/if}
 		</div>
 		<div class="go">
-			{#if ready && step && !waits}
+			{#if ready && underToday}
+				{#if step?.kind === 'letters' && onskipletters}
+					<button type="button" class="skip" onclick={onskipletters}>{m.learn.first.letters.skip}</button>
+				{/if}
+			{:else if ready && step && !waits}
 				<a class="ui-btn ui-btn-primary" href={linkTo(step.href)}>{goText(m, step, input.lessons)} <Icon name="arrow-right" size={16} /></a>
 				{#if step.kind === 'letters' && onskipletters}
 					<button type="button" class="skip" onclick={onskipletters}>{m.learn.first.letters.skip}</button>

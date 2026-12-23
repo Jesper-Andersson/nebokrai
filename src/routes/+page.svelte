@@ -16,12 +16,14 @@
 	import FirstWords from '#lib/FirstWords.svelte';
 	import WordOfDay from '#lib/WordOfDay.svelte';
 	import AlikeNote from '#lib/AlikeNote.svelte';
+	import HomeNote from '#lib/HomeNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import type { AlikeNote as Alike } from '#lib/alike/notes.ts';
+	import type { HomeNote as Home } from '#lib/home/notes.ts';
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
-	import { alikeSaid, messagesFor } from '#lib/i18n.ts';
+	import { alikeSaid, homeSaid, messagesFor } from '#lib/i18n.ts';
 	import { answerFor, answerPath, termOf } from '#lib/in-ukrainian/list.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
@@ -68,6 +70,10 @@
 	// while a search is showing: the box takes what the address says. The page
 	// stays in place for such a visit, so the lines above do not run again.
 	afterNavigate((navigation) => {
+		// The page just loaded has its search from its address already. What else the
+		// box holds was typed before the scripts came: on a slow phone that takes
+		// 6 to 16 seconds, and the search was then wiped (2026-12-22)
+		if (navigation.type === 'enter') return;
 		// Not for showInAddress itself, whose address may already be a letter behind the box
 		if (navigation.type === 'goto' && navigation.shallow) return;
 		const asked = (new URL(location.href).searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH);
@@ -172,8 +178,9 @@
 		const cards = answer.results.length + answer.suggestions.length + (answer.corrected?.results.length ?? 0);
 		return [
 			answer.corrected?.results.length && m.home.showingFor(answer.query.trim(), answer.corrected.query),
-			cards ? m.home.count(cards) : !answer.sentences && !answer.alike && m.home.noMatches(answer.query),
+			cards ? m.home.count(cards) : !answer.sentences && !answer.alike && !answer.home && m.home.noMatches(answer.query),
 			answer.alike && alikeSaid(m, answer.alike),
+			answer.home && homeSaid(m, answer.home),
 			...(answer.sentences ? [m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
 		].filter(Boolean).join(' ');
 	};
@@ -275,6 +282,11 @@
 	<li class="alike"><AlikeNote {note} /></li>
 {/snippet}
 
+<!-- The word is one from home: regional, an older spelling, from Russian or English (home/notes.ts) -->
+{#snippet fromHome(note: Home)}
+	<li class="alike"><HomeNote {note} /></li>
+{/snippet}
+
 <PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
 <svelte:window ononline={() => failed && query.trim() && (attempt += 1)} />
@@ -289,13 +301,16 @@
 		<svg class="word" viewBox={word.box} style:--ems={word.ems} aria-hidden="true"><path d={word.d} /></svg>
 	</h1>
 
-	<div class="searchbox">
+	<!-- A form, so that Enter searches before the scripts have come: the server
+	     answers /?q= too. With them the search is made while typing. -->
+	<form class="searchbox" role="search" action={linkTo('/')} onsubmit={(event) => event.preventDefault()}>
 		<div class="field">
 			<Icon name="search" size={20} />
 			<!-- With the on-screen keyboard open, keep the phone's own keyboard closed -->
 			<input
 				bind:this={input}
 				bind:value={query}
+				name="q"
 				placeholder={m.home.placeholder}
 				aria-label={m.home.placeholder}
 				maxlength={MAX_QUERY_LENGTH}
@@ -337,7 +352,7 @@
 				<UkrainianKeyboard id="uk-keyboard"{input} oninsert={insert} onbackspace={backspace} onstress={stress} />
 			{/if}
 		</div>
-	</div>
+	</form>
 </div>
 
 <!-- What the search found, said to a screen reader: the cards arrive under
@@ -370,6 +385,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
 		{#if found.alike && !found.results.length}{@render alike(found.alike)}{/if}
+		{#if found.home && !found.results.length}{@render fromHome(found.home)}{/if}
 		<!-- "friend" is друг or подруга: the page that says when to use which -->
 		{#if answer}
 			<li class="note which"><a href={linkTo(answerPath(answer))}>{m.answers.which(termOf(answer))}</a></li>
@@ -398,6 +414,7 @@
 			<li><WordCard {entry} /></li>
 			<!-- After the first card: whoever means the Ukrainian word has it at the top still -->
 			{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
+			{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
 		{/each}
 		{#if found.sentences}
 			<li><FoundSentences sentences={found.sentences} /></li>
@@ -408,13 +425,13 @@
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
-		{#if found.results.length || found.suggestions.length || found.corrected || found.alike}
+		{#if found.results.length || found.suggestions.length || found.corrected || found.alike || found.home}
 			<!-- At the end of the list: a reader who has scrolled past every card
 			     without finding the word can still ask for it (the cards may only
 			     start with what was typed, or be guesses). Not when the search is a
 			     spelling the dictionary knows. After an English search (dog) the
 			     reader can give the Ukrainian word they were looking for. -->
-			{#if canAddWord(found.query) && !hasWord(found) && !found.alike}
+			{#if canAddWord(found.query) && !hasWord(found) && !found.alike && !found.home}
 				<li class="note add">
 					{m.addWord.notMeant}
 					<AddWord word={found.query} label={m.addWord.add(found.query.trim())} />

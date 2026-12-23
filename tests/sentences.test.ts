@@ -51,6 +51,10 @@ test('a whole sentence finds one like it', { skip }, async () => {
 	assert.equal(await first('where is the toilet'), 'Де туалет?');
 	assert.equal(await first('скільки коштує'), 'Скільки це коштує?');
 	assert.equal(await first('where are you from'), 'Звідки ви?');
+	assert.equal(await first('where is the shelter'), 'Де тут укриття?');
+	assert.equal(await first('rent a flat'), 'Я хочу зняти квартиру.');
+	assert.equal(await first('карткою чи готівкою'), 'Карткою чи готівкою?');
+	assert.equal(await first('НЕМАЄ ГАРЯЧОЇ ВОДИ'), 'Немає гарячої води.');
 	// An entry that means just that needs none, nor does one word
 	assert.equal(await first('I love you'), undefined);
 	assert.equal(await first('kava'), undefined);
@@ -59,4 +63,20 @@ test('a whole sentence finds one like it', { skip }, async () => {
 	assert.deepEqual(await sentencesFor(db, 'to the of'), []);
 	const examples = await sentencesFor(db, 'I learned to live without her');
 	assert.ok(examples[0].tatoeba_id);
+});
+
+test('a sign is answered with itself, and with no word one letter away', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	for (const [sign, uk] of [['ВІД СЕБЕ', 'Від себе'], ['ДО СЕБЕ', 'До себе'], ['без вихідних', 'Без вихідних'], ['та ні', 'Та ні.']]) {
+		const answer = await withSentences(db, await lookup(db, sign));
+		assert.equal(answer.sentences?.[0]?.uk.replaceAll('\u0301', ''), uk);
+		assert.deepEqual(answer.suggestions, [], sign);
+	}
+	// Two words that are both Ukrainian: only a guess that shares one of them
+	assert.deepEqual((await lookup(db, 'як справа')).suggestions.map((g) => g.word), ['як справи']);
+	// An order carries its mark
+	const [order] = (await lookup(db, 'Стій!')).results;
+	assert.equal(order.word, 'стояти');
+	assert.equal(order.matched_forms?.[0]?.form, 'стій');
+	assert.equal((await lookup(db, 'вул.')).results[0]?.word, 'вул.');
 });

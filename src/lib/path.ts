@@ -31,6 +31,8 @@ export type StageId = (typeof STAGE_IDS)[number];
 /** How many of a deck's words are known, of how many. */
 export interface DeckCount {
 	known: number;
+	/** Begun and not known yet. */
+	learning?: number;
 	total: number;
 }
 
@@ -80,6 +82,8 @@ export interface Criterion {
 	need: number;
 	done: boolean;
 	href: string;
+	/** For a deck, how many more of its words are being learnt. */
+	learning?: number;
 	/** For lessons, the first not yet done, by id: what the next step opens. */
 	lesson?: string;
 	/** For that lesson, when all it wants is a second round: whether it can be had now or only tomorrow. */
@@ -166,7 +170,8 @@ export const STAGE_NEEDS: Readonly<Record<StageId, readonly Need[]>> = {
 	]
 };
 
-const DECK_HREF = (deck: CommonDeckId) => `/review?deck=${deck}`;
+// `start`: straight to the first card. Without it the step led to a page with a second Start
+const DECK_HREF = (deck: CommonDeckId) => `/review?deck=${deck}&start`;
 
 /** The words of a deck before `start`: had through the placement test, without cards. */
 function placedIn(deck: CommonDeckId, start: number): number {
@@ -204,7 +209,7 @@ function criterion(need: Need, input: PathInput): Criterion | null {
 			// Known through cards or placed by the test, whichever is more: the
 			// placed words have no cards, and cards begun before a placement still count
 			const have = Math.min(Math.max(count?.known ?? 0, placedIn(need.deck, input.start)), total);
-			return { kind: 'deck', key: need.deck, have, need: wanted, done: have >= wanted, href: DECK_HREF(need.deck) };
+			return { kind: 'deck', key: need.deck, have, need: wanted, done: have >= wanted, href: DECK_HREF(need.deck), learning: count?.learning ?? 0 };
 		}
 		case 'lessons': {
 			const ofGroup = input.lessons.filter((lesson) => lesson.group === need.group);
@@ -288,8 +293,10 @@ export function deckCounts(
 	for (const { id } of COMMON_DECKS) {
 		const words = common.get(id);
 		if (!words) continue;
-		const known = words.filter((word) => pointState(cards.get(word), now) === 'known').length;
-		counts[id] = { known, total: words.length };
+		const states = words.map((word) => pointState(cards.get(word), now));
+		const known = states.filter((state) => state === 'known').length;
+		const learning = states.filter((state) => state !== 'known' && state !== 'new').length;
+		counts[id] = { known, learning, total: words.length };
 	}
 	return counts;
 }

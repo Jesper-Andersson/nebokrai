@@ -35,6 +35,7 @@
 
 <style>
 	.quiet {
+		min-height: 24px;
 		justify-self: start;
 		padding: 0;
 		border: 0;

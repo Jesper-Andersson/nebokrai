@@ -31,6 +31,9 @@
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
+	import { LearnDay } from '#lib/learn/today.svelte.ts';
+	import { taskText } from '#lib/learn/today-text.ts';
+	import { nextTask } from '#lib/learn/today.ts';
 	import { DropdownMenu, RadioGroup, Switch } from 'bits-ui';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -50,10 +53,13 @@
 	import ReviewKeys from '#lib/ReviewKeys.svelte';
 	import { sendFinished } from '#lib/hit.ts';
 	import ForgetNote from '#lib/review/ForgetNote.svelte';
-	import OfflineNote from '#lib/review/OfflineNote.svelte';
+	import OfflineNote from '#lib/OfflineNote.svelte';
 	import ReminderForm from '#lib/review/ReminderForm.svelte';
 	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
-	import { keepCards, keepPage, keptCards, wordsAhead } from '#lib/review/kept.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { standsFor } from '#lib/offline.ts';
+	import { KEEP_PAGE, OFFLINE_REVIEW } from '#lib/review/offline.ts';
+	import { keepCards, keptCards, wordsAhead } from '#lib/review/kept.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
@@ -304,11 +310,22 @@
 	// one deck practised alone gives both.
 	let words = $derived(
 		(only ? wordsOf(only) : reviewWords(review.settings, savedWords, saved.lists, review.common)).filter(here));
+	/**
+	 * One deck's new words in the order they are met from all of them: the ones to
+	 * say first, and from where the placement test starts. The deck as it stands
+	 * when the test is past the whole of it, and it was opened all the same.
+	 */
+	const newOf = (deck: string): string[] => {
+		const from = newWords({ decks: [deck], paused: [] }, savedWords, saved.lists, review.common, review.start);
+		return from.length ? from : wordsOf(deck);
+	};
 	let newFrom = $derived(
-		(only ? wordsOf(only) : newWords(review.settings, savedWords, saved.lists, review.common, review.start)).filter(here));
+		(only ? newOf(only) : newWords(review.settings, savedWords, saved.lists, review.common, review.start)).filter(here));
 	// /review?start=5, from today's list on /learn: a first sitting of five new
 	// words, whatever the day's number is. Without it the number stands again.
 	let few = $derived(Number(page.url.searchParams.get('start')) || Infinity);
+	/** Without a connection, and none of these decks' words are kept: the page said that the cards "still work" over a round of none. */
+	let nothingKept = $derived(review.offline && kept !== null && !words.length && !newFrom.length);
 	let today = $derived(
 		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway, review.related));
 	let estimate = $derived(reviewEstimate(review.settings.new_per_day));
@@ -337,7 +354,10 @@
 	let inRound = $derived(capped ? Math.min(left, ROUND - reviewed) : left);
 	/** What the bar over the card counts to: a short round grows when a card has to come back in it. */
 	let roundSize = $derived(capped ? ROUND : reviewed + answersLeft(today));
-	/** The round Start leads to: how many cards, and the minutes at ten seconds an answer (as reviewEstimate has it). */
+	/**
+	 * The round Start leads to: how many cards, and the minutes at ten seconds an answer (as reviewEstimate has it).
+	 * Its own minutes: until 2026-12-22 "Next: 20 cards" stood over "about 25 minutes", which were for all 150.
+	 */
 	let nextRound = $derived(Math.min(left, ROUND));
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	let ready = $derived(review.ready && saved.ready && (!review.offline || kept !== null));
@@ -351,8 +371,6 @@
 		}
 		return n;
 	});
-	/** Minutes for every card still to come today, at ten seconds an answer. */
-	let dayMinutes = $derived(Math.max(1, Math.round(answersLeft(today) / 6)));
 	/**
 	 * The day in pieces of a round each, how full each is, from 0 to 1: the
 	 * rounds read as a count, and the one under way fills as it goes. Past
@@ -459,6 +477,15 @@
 		return due;
 	});
 
+	// What today's list on /learn has after the cards, to go on to from the round's end
+	const day = new LearnDay(review, saved);
+	onMount(() => day.load(page.data.user?.id ?? null));
+	let onward = $derived.by(() => {
+		// After a round of one deck there may be cards due in the others
+		const task = nextTask(day.tasks.filter((task) => task.kind !== 'words' || (only !== null && task.due > 0)));
+		return task && taskText(m, task, day.about);
+	});
+
 	/** When the next card in the decks falls due, once today's are done. */
 	let nextDue = $derived.by(() => {
 		let soonest = Infinity;
@@ -515,21 +542,29 @@
 	}
 
 	// For a day without a connection: the coming cards and the page itself are
-	// kept, for someone who has begun some. Once a visit, when the decks are
-	// here; from all of them, though this visit may be for one.
-	let keeping = false;
+	// kept, for someone who has begun some. When the decks are here, from all of
+	// them though this visit may be for one, and again when they change: until
+	// 2026-12-22 it was once a visit, and a deck ticked just before the train
+	// left had no cards on it.
+	let begun = $derived(review.cards.size > 0);
+	let keeping: Promise<void> = Promise.resolve();
 	$effect(() => {
-		if (keeping || review.offline || !ready || !review.cards.size) return;
+		if (review.offline || !ready || !begun) return;
 		if (!COMMON_DECKS.every((deck) => review.common.has(deck.id))) return;
-		keeping = true;
-		untrack(() => {
-			const ahead = wordsAhead(
-				review.cards, reviewWords(review.settings, savedWords, saved.lists, review.common),
-				newWords(review.settings, savedWords, saved.lists, review.common, review.start),
-				review.settings.new_per_day, Date.now(), review.related);
+		const all = reviewWords(review.settings, savedWords, saved.lists, review.common);
+		const fresh = newWords(review.settings, savedWords, saved.lists, review.common, review.start);
+		const { new_per_day } = review.settings;
+		// A moment later, so that three decks ticked in a row are one request. The
+		// cards are read then, and not followed: each answer would ask again.
+		const timer = setTimeout(() => {
+			const ahead = wordsAhead(review.cards, all, fresh, new_per_day, Date.now(), review.related);
+			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
-			void keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word)).then(keepPage).catch(() => {});
-		});
+			keeping = keeping
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word)))
+				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
+		}, 500);
+		return () => clearTimeout(timer);
 	});
 
 	/** Signed out, with cards enough to miss, in a browser that may delete them (review/forget.ts). */
@@ -565,6 +600,7 @@
 		now = Date.now();
 		roundOver = capped && reviewed >= ROUND && left > 0;
 		if (current) recent = [...recent.slice(1 - KIN_APART), current.word];
+		day.now = now;
 		current = roundOver ? null : nextUp(today, now, {
 			newFirst: newAnyway && today.due.length > NEW_HOLD, met, turn: shown + 1,
 			recent, kin: review.related.kin
@@ -932,7 +968,13 @@
 		{/if}
 	</header>
 
-	{#if review.offline}<OfflineNote busy={started} account={saved.signedIn} />{/if}
+	{#if review.offline}
+		<OfflineNote
+			icon="cards" busy={started} back={linkTo(standsFor(page.url, OFFLINE_REVIEW))}
+			works={nothingKept ? m.review.offline.none : `${m.review.offline.works} ${saved.signedIn ? m.review.offline.later : m.review.offline.here}`}
+			link={saved.signedIn ? m.review.offline.send : m.review.offline.open}
+		/>
+	{/if}
 
 	{#if !started}
 		{#if warn}<ForgetNote />{/if}
@@ -1088,9 +1130,9 @@
 								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
 								<p class="muted">
 									{#if doneToday}
-										{m.review.doneToday(doneToday, left)} · {m.review.aboutMinutes(dayMinutes)}
+										{m.review.aboutMinutes(nextMinutes)} · {m.review.doneToday(doneToday, left)}
 									{:else}
-										{m.review.aboutMinutes(dayMinutes)}
+										{m.review.aboutMinutes(nextMinutes)}
 										{#if left > nextRound}· {m.review.inAll(left)}{/if}
 									{/if}
 									{#if today.fresh.length}· {m.review.newAmong(today.fresh.length)}{/if}
@@ -1398,7 +1440,7 @@
 			{/if}
 		</section>
 	{:else if roundOver}
-		{@render roundEnd(`${m.review.doneToday(doneToday, left)} · ${m.review.aboutMinutes(dayMinutes)}`)}
+		{@render roundEnd(m.review.doneToday(doneToday, left))}
 	{:else}
 		{@render roundEnd(nextDue < Infinity && nextDue > now ? m.review.nextAfterRound(label(nextDue - now)) : '')}
 	{/if}
@@ -1464,10 +1506,16 @@
 					{left >= ROUND ? m.review.another(ROUND) : m.review.keepGoing}
 				</button>
 			{:else}
-				<!-- A way on beside the way back: the round's end was the one page
-				     of the path that led nowhere but to the decks it came from -->
-				<a class="ui-btn" href={linkTo('/learn')}>{m.nav.learn}</a>
-				<button type="button" class="ui-btn ui-btn-primary" onclick={stop} {@attach takeFocus}>{m.review.backToDecks}</button>
+				<!-- The day's next thing beside the way back, named: until 2026-12-22 the
+				     blue button led to the decks, and the way on said only "Learn" -->
+				<button type="button" class={['ui-btn', { 'ui-btn-primary': review.offline }]} onclick={stop} {@attach review.offline && takeFocus}>{m.review.backToDecks}</button>
+				{#if review.offline}
+					<!-- No other page opens without a connection -->
+				{:else if onward}
+					<a class="ui-btn ui-btn-primary" href={linkTo(onward.href)} onclick={stop} {@attach takeFocus}>{m.path.go(onward.short ?? onward.name)} <Icon name="arrow-right" size={16} /></a>
+				{:else}
+					<a class="ui-btn ui-btn-primary" href={linkTo('/learn')} {@attach takeFocus}>{m.nav.learn}</a>
+				{/if}
 			{/if}
 		</div>
 	</section>
@@ -2361,6 +2409,13 @@
 	/* Short labels stay on one line: the row is only as wide as they need */
 	.end .answers .ui-btn {
 		white-space: nowrap;
+	}
+
+	/* But a lesson's name in "Next: …" is longer than a phone is wide */
+	.end .answers a.ui-btn {
+		flex-shrink: 1;
+		max-width: 100%;
+		white-space: normal;
 	}
 
 	/* When the card comes back, over what the answer is */

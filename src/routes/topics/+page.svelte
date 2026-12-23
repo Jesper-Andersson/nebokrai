@@ -13,6 +13,8 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import type { Progress } from '#lib/returns.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { WORD_TOPICS, WORD_TOPIC_IDS, topicPath, type WordTopicId } from '#lib/word-topics.ts';
 
@@ -26,6 +28,10 @@
 
 	const FIRST = 4;
 	const savedOf = (id: WordTopicId) => WORD_TOPICS[id].filter(({ word }) => saved.has(word)).length;
+
+	onMount(() => {
+		if (!review.offline) void askToKeep(KEEP_PHRASES).catch(() => {});
+	});
 </script>
 
 <PageMeta title="{m.meta.title.topics} · {m.meta.site}" description={m.meta.topics} />
@@ -54,7 +60,7 @@
 	</ul>
 </div>
 
-<FeatureList end="prose" />
+{#if !review.offline}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

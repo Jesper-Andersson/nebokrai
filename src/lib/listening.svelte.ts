@@ -26,14 +26,22 @@ export class Listening {
 	readonly #radio: Pick<Radio, 'duck'>;
 	readonly #items: () => readonly Phrase[];
 	readonly #sounds: () => Record<string, string | null>;
+	readonly #spoken: Readonly<Record<string, string>>;
 	#stop = () => {};
 	#timer: ReturnType<typeof setTimeout> | undefined;
 
-	/** `sounds` has each one's recording by `word`: null for none, and nothing for what the dictionary lacks. */
-	constructor(radio: Pick<Radio, 'duck'>, items: () => readonly Phrase[], sounds: () => Record<string, string | null>) {
+	/**
+	 * `sounds` has each one's recording by `word`: null for none, and nothing for what the dictionary lacks.
+	 * `spoken` has the computer voice's files by `text`; the numbers have a list of their own.
+	 */
+	constructor(
+		radio: Pick<Radio, 'duck'>, items: () => readonly Phrase[], sounds: () => Record<string, string | null>,
+		spoken: Readonly<Record<string, string>> = SPOKEN
+	) {
 		this.#radio = radio;
 		this.#items = items;
 		this.#sounds = sounds;
+		this.#spoken = spoken;
 	}
 
 	/** Those that can be heard here. */
@@ -41,11 +49,11 @@ export class Listening {
 	/** Some have no sound file and are left to the browser's voice. */
 	voiced = $derived.by(() => this.#items().some((item) => !this.#file(item)));
 	/** Some have no recording by a person, but a file made with a computer voice. */
-	made = $derived.by(() => this.#items().some(({ word, text }) => !this.recorded(word) && text in SPOKEN));
+	made = $derived.by(() => this.#items().some(({ word, text }) => !this.recorded(word) && text in this.#spoken));
 
 	/** A person's recording, or else the file a computer voice made (spoken.ts). */
 	#file({ word, text }: Phrase): string | undefined {
-		return this.#sounds()[word] || SPOKEN[text];
+		return this.#sounds()[word] || this.#spoken[text];
 	}
 
 	/** A person said it: a file made with a computer voice is not a recording. */

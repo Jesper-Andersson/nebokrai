@@ -283,6 +283,7 @@ export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string])[] =
 	['воздух', 'air', 'пові́тря'],
 	['лес', 'forest', 'ліс'],
 	['куча', 'pile', 'ку́па'],
+	['погреб', 'cellar', 'по́гріб'],
 	['шаг', 'step', 'крок'],
 	['мусор', 'rubbish', 'сміття́'],
 	['вечер', 'evening', 'ве́чір'],

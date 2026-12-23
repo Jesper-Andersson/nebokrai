@@ -5,6 +5,7 @@
 import { termOf, type Group, type HeadFormKey, type OtherFormKey, type TermId } from './grammar.ts';
 import type { GroupId } from './phrases.ts';
 import type { DialogueId } from './dialogues.ts';
+import type { TextId, TextKind } from './modern-texts.ts';
 import type { PoemId } from './poems.ts';
 import type { WordTopicId } from './word-topics.ts';
 import type { NumberPart, NumberSetId } from './numbers/sets.ts';
@@ -261,9 +262,9 @@ const en = {
 	},
 	settings: {
 		open: 'Settings',
-		/** The menu's three tabs: how the site looks, what a word's page shows, typing and sound. */
-		tabs: { look: 'Look', reading: 'Reading', typing: 'Typing' },
-		appearance: 'Appearance',
+		/** The menu's three tabs: how the site looks, how words are shown, and the rest. */
+		tabs: { look: 'Look', reading: 'Reading', more: 'More' },
+		appearance: 'Theme',
 		system: 'System',
 		light: 'Light',
 		sepia: 'Sepia',
@@ -272,7 +273,11 @@ const en = {
 		layout: 'Keyboard layout',
 		standard: 'ЙЦУКЕН',
 		phonetic: 'Phonetic',
-		layoutHint: 'Phonetic puts each letter on the Latin key that sounds alike.',
+		layoutHints: {
+			standard: 'The usual layout in Ukraine.',
+			phonetic: 'Each letter is on the Latin key that sounds alike.'
+		},
+		layoutUse: 'For typing Ukrainian in the search and in practice.',
 		background: 'Background',
 		backgrounds: { plain: 'Plain', field: 'Field', hills: 'Hills' },
 		font: 'Font',
@@ -281,11 +286,15 @@ const en = {
 		radio: 'Radio',
 		radioHint: 'Button in the corner that plays Ukrainian radio stations.',
 		roman: 'Latin spelling',
-		romanHint: 'A word’s page shows the word in Latin letters too: вода́, vodá.',
+		romanHint: 'Words and phrases are shown in Latin letters too: вода́, vodá.',
 		ipa: 'Phonetic spelling',
-		ipaHint: 'A word’s page shows how it sounds in the International Phonetic Alphabet: [wɔˈda].',
+		/** U+2060 keeps the sound in one piece at the end of a line */
+		ipaHint: 'Word pages and flashcards show how a word sounds in the International Phonetic Alphabet: [wɔ\u2060ˈda].',
 		blur: 'Hide translations',
-		blurHint: 'The English under an example sentence, and the meanings of the word of the day, stay blurred until you press them.'
+		blurHint: 'On word pages, in the word of the day and in grammar practice, the English stays blurred until you press it.',
+		/** The flashcards' settings are on their own page */
+		cards: 'Flashcard settings',
+		cardsHint: 'New words a day, your weekly goal and how you answer.'
 	},
 	/** The radio in the corner of the page (RadioPlayer.svelte). Station names stay as the stations write them. */
 	radio: {
@@ -308,7 +317,7 @@ const en = {
 		legend: 'Account',
 		logIn: 'Log in',
 		signInWith: (provider: string) => `Log in with ${provider}`,
-		signInHint: 'Log in to have your saved words on every device.',
+		signInHint: 'Log in to have your words and progress on every device.',
 		/** KeptNote.svelte: the one note on where progress is kept, for someone logged out */
 		kept: 'Your progress is saved only in this browser.',
 		keptLogIn: 'Log in to have it on every device.',
@@ -324,7 +333,7 @@ const en = {
 		signedInAs: (name: string) => `Logged in as ${name}`,
 		signOut: 'Log out',
 		delete: 'Delete account',
-		deleteConfirm: 'Delete your account and the words saved in it? This cannot be undone.',
+		deleteConfirm: 'Delete your account, with its saved words, lists and progress? This cannot be undone.',
 		deleteFailed: 'Your account couldn’t be deleted. Try again.'
 	},
 	footer: {
@@ -404,21 +413,25 @@ const en = {
 		verbEndings: 'Verb endings',
 		/** Over the lesson on adjectives, which take their ending from the noun (нова книга). */
 		adjectives: 'Adjectives and possessives',
+		/** Over the lessons on nouns and pronouns by themselves: gender, plurals, objects, me and him. */
+		nouns: 'Nouns and pronouns',
 		/** Over the lessons on which of two or more verbs fits (читати or прочитати). */
 		verbChoice: 'Choosing the verb',
+		/** Over the lessons on sentences of two parts: який, якби, participles. */
+		joining: 'Longer sentences',
 		/** Each lesson in a word or two, in the list beside the open one. */
 		rulesKnown: (n: number, total: number) => `${n} of ${total} rules known`,
 		practise: 'Practise',
 		/** The columns of the open lesson's table. */
-		column: { after: 'After', verb: 'Verb', takes: 'The noun takes', means: 'Means', example: 'Example', state: 'State' },
+		column: { after: 'After', verb: 'Verb', word: 'Word', takes: 'The noun takes', means: 'Means', example: 'Example', state: 'State' },
 		state: { new: 'Not started', weak: 'Needs practice', learning: 'Learning', known: 'Known' },
 		/** Every page for learners, in one list (learn/features.ts): the rows, the pages in them, and what is said after a page's name. */
 		features: {
 			title: 'Ways to practise',
 			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', phrases: 'First phrases', dialogues: 'Dialogues', name: 'Your name',
-				alphabet: 'Alphabet', stress: 'Word stress', practice: 'Practice', explained: 'Explanations', terms: 'Terms', stories: 'Stories', poems: 'Poems', own: 'Your own text'
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Words from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', practice: 'Practice', explained: 'Explanations', terms: 'Terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
 			},
 			note: {
 				due: (n: number) => `${n} due`,
@@ -442,6 +455,7 @@ const en = {
 			},
 			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 most common words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
+			heard: { name: 'I grew up hearing it', text: 'You understand Ukrainian, but reading or writing it is hard.' }
 		},
 		/** The line that offers the levelled path, and the link that puts it away again. */
 		plan: {
@@ -462,6 +476,15 @@ const en = {
 			done: 'Done today',
 			go: 'Start',
 			more: 'Do more',
+			/** The button of a row done today with nothing more to give */
+			see: 'Open',
+			/** Under "150 cards to review": they come a round at a time */
+			aRound: (n: number) => `${n} at a time`,
+			/** When no lesson, card or phrase is left: a story, or another page to read on */
+			storyOr: 'Or a poem, or a text of your own',
+			placement: 'Finish the placement test',
+			placementKept: 'Your answers are still here',
+			allDone: 'That’s everything for today.',
 			grammarNote: 'Easier once you know the letters',
 			grammarGo: 'See it now',
 			everything: 'Show everything on this page',
@@ -474,6 +497,8 @@ const en = {
 			/** Under the count: the first words due, and how many more. */
 			dueWords: (words: string, more: number) => (more ? `${words} and ${more} more` : words),
 			learnNew: (n: number) => (n === 1 ? 'Learn 1 new word' : `Learn ${n} new words`),
+			/** In place of that button, once the day's new words have been met */
+			newDone: 'Today’s new words are done',
 			browse: 'Browse the 1,000 most common words'
 		},
 		/** The grammar points on /learn, with the lesson to practise next above them. */
@@ -667,6 +692,9 @@ const en = {
 		mode: 'Show the forms or test yourself',
 		/** On a blurred translation (Translation.svelte) */
 		reveal: 'Show the English',
+		/** Once, under the first translation a visitor ever shows, and the message after it is pressed */
+		always: 'Always show the English',
+		alwaysShown: 'The English is always shown now. The settings can hide it again.',
 		table: 'Table',
 		/** The closed row under the first meanings */
 		moreMeanings: (n: number) => `${n} more meaning${n === 1 ? '' : 's'}`,
@@ -939,9 +967,10 @@ const en = {
 		/** Over the flashcards on /review/offline */
 		offline: {
 			works: 'You are offline, but your flashcards still work.',
+			/** In its place when none of the words of the ticked decks are kept */
+			none: 'You are offline, and no cards from the decks you have ticked are kept in this browser. Open the flashcards once with a connection to keep a week of them.',
 			later: 'Your answers go to your account when you are next online.',
 			here: 'Your answers are kept in this browser.',
-			back: 'You are online again.',
 			send: 'Send your answers to your account',
 			open: 'Open the flashcards online'
 		},
@@ -1184,6 +1213,18 @@ const en = {
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
+	/** The phrases, dialogues and topics without a connection (/phrases/offline). */
+	offlinePhrases: {
+		title: 'Phrases, dialogues and topics',
+		works: 'You are offline, but these pages still work.',
+		all: 'All phrases, dialogues and topics',
+		open: 'Open this page online',
+		/** Under a list whose recordings are not kept */
+		voice: 'Recordings need a connection. Offline, your device’s Ukrainian voice reads these instead, if it has one.',
+		noVoice: 'Recordings need a connection, and your device has no Ukrainian voice to read these offline.',
+		/** Under a dialogue whose lines were not kept, on a device with no voice of its own */
+		silent: 'The sound of this dialogue is not kept in this browser.'
+	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {
 		/** After "Everyday dialogues", which is a link: "Everyday dialogues · 1 of 5" */
@@ -1194,7 +1235,12 @@ const en = {
 			directions: 'Asking the way',
 			meeting: 'Meeting someone',
 			doctor: 'At the doctor’s',
-			grandma: 'Calling Grandma'
+			grandma: 'Calling Grandma',
+			taxi: 'In a taxi',
+			flat: 'Renting a flat',
+			repair: 'No hot water',
+			parcel: 'Collecting a parcel',
+			office: 'At a public office'
 		} as Record<DialogueId, string>,
 		scene: {
 			cafe: 'You order a coffee and something to go with it.',
@@ -1202,7 +1248,12 @@ const en = {
 			directions: 'You ask a passer-by how to get to the station.',
 			meeting: 'You get to know Marta, who is about your age.',
 			doctor: 'You have a sore throat and see a doctor.',
-			grandma: 'You ring your grandmother to ask how she is.'
+			grandma: 'You ring your grandmother to ask how she is.',
+			taxi: 'You take a taxi to your new address.',
+			flat: 'You look at a flat and ask about the rent.',
+			repair: 'You ring your landlady because something has broken.',
+			parcel: 'You pick up a parcel at the delivery office.',
+			office: 'You register your address and are given a form to fill in.'
 		} as Record<DialogueId, string>,
 		/** One thing worth knowing about the dialogue's Ukrainian, under it. */
 		tip: {
@@ -1211,10 +1262,15 @@ const en = {
 			directions: '«Хвилин десять» is “about ten minutes”. With the number first, «десять хвилин», it is simply “ten minutes”.',
 			meeting: 'Marta says «ти», as people of the same age often do. To an older person, a stranger or an official, say «ви». Put in your own name and country; after «з» the country is in the genitive: Канада, «з Канади».',
 			doctor: '«Перший поверх», the “first floor”, is the one at street level: floors in Ukraine are counted from there.',
-			grandma: 'Speaking to someone usually changes the word: бабуся becomes «бабусю!», мама «мамо!» and тато «тату!». Most people say «ти» to their own grandmother, though some families say «ви». With your partner’s grandmother, start with «ви».'
+			grandma: 'Speaking to someone usually changes the word: бабуся becomes «бабусю!», мама «мамо!» and тато «тату!». Most people say «ти» to their own grandmother, though some families say «ви». With your partner’s grandmother, start with «ви».',
+			taxi: '«Під’їзд» is the entrance to a block of flats. A long building has several, each with its number, so drivers and couriers ask which one is yours.',
+			flat: '«Комунальні» is short for «комунальні послуги»: heating, water, electricity and so on. Rent is often named without them, so ask what is included.',
+			repair: 'After «немає» the thing that is missing is in the genitive: гаряча вода, «немає гарячої води». The same way you can say «немає світла» (the power is out) or «немає газу» (there is no gas).',
+			parcel: '«Накладна» is the delivery slip, and its number is your tracking number. Say your own surname in place of «Сміт».',
+			office: 'Many papers are handled at a «ЦНАП», short for «Центр надання адміністративних послуг». Which documents you need depends on your case, so ask the office before you go.'
 		} as Record<DialogueId, string>,
 		/** Who the learner talks with. */
-		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma' } as Record<DialogueId, string>,
+		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma', taxi: 'Driver', flat: 'Landlady', repair: 'Landlady', parcel: 'Clerk', office: 'Clerk' } as Record<DialogueId, string>,
 		you: 'You',
 		lead: 'Listen to a conversation, then say your own part from memory.',
 		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
@@ -1244,6 +1300,39 @@ const en = {
 			`Practise this again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
 		finished: 'That was the last repeat. Come back to this dialogue whenever you like.',
 		remind: 'Practise your dialogues again'
+	},
+	/** Moving to Ukraine (/moving-to-ukraine): the way through five situations, and a round of understanding the reply for each. The replies are in moving.ts. */
+	moving: {
+		lead: 'Five situations from your first weeks. In each one, take part in a conversation, then practise understanding what people say back.',
+		done: (n: number, total: number) => `${n} of ${total} done`,
+		conversation: 'The conversation',
+		replies: 'Understand the replies',
+		/** The big button, by why it leads there; `what` is a conversation's name or `repliesOf` one. */
+		start: (what: string) => `Start: ${what}`,
+		next: (what: string) => `Next: ${what}`,
+		repeat: (what: string) => `Practise again: ${what}`,
+		finished: 'You have done all five. Each part comes back here when it is time to practise it again.',
+		repliesOf: (name: string) => `${name}, the replies`,
+		useful: 'Also useful',
+		phrases: 'First phrases',
+		topic: (name: string) => `Words: ${name}`,
+		rules: 'This page teaches the language, not the rules. Ask the office itself which documents you need.',
+		/** Over a round's title: "Moving to Ukraine · 1 of 5" */
+		place: (n: number, total: number) => `Moving to Ukraine · ${n} of ${total}`,
+		repliesLead: 'You ask a question and hear one of three replies. Choose what it means.',
+		willAsk: 'What you will ask',
+		begin: 'Start listening',
+		readFirst: 'Read the replies first',
+		/** In a round */
+		youAsk: 'You ask',
+		hear: 'Play the reply',
+		whatSaid: 'What does the reply mean?',
+		inWriting: 'Show it in writing',
+		keys: 'Keys 1 to 3 choose an answer, R plays the reply, Enter goes on.',
+		back: 'Back to the questions',
+		returns: (days: number) =>
+			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. They will be marked on the Moving to Ukraine page.`,
+		all: 'All five situations'
 	},
 	/** Words by topic (/topics): the list of topics, and the ten words of one. The words are in word-topics.ts; a round's own words are those of the phrases. */
 	topics: {
@@ -1393,6 +1482,7 @@ const en = {
 			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
 		finished: 'That was the last repeat. Come back to these whenever you like.',
 		remind: 'Practise your numbers again',
+		made: 'Lines without a recording are read by a computer voice.',
 		voice: 'Lines without a recording are read by your browser’s Ukrainian voice, if it has one.',
 		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.',
 		unchecked: 'Written and checked by AI, not yet by a native speaker.'
@@ -1438,6 +1528,76 @@ const en = {
 		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.',
 		unchecked: 'The meanings were checked in Wiktionary. The sentences were written and checked by AI, not yet by a native speaker.'
 	},
+	/** Words from home (/from-home, home/words.ts), and the line about one in a search and on a word's page. */
+	fromHome: {
+		lead: 'You grew up hearing Ukrainian, so you know more than you think. What is missing is mostly letters and spelling, not the language.',
+		steps: 'Where to begin',
+		step: {
+			letters: { name: 'Learn the letters', text: 'You know how the words sound, so the 33 letters come quickly.' },
+			listen: { name: 'Hear a story, then read it', text: 'Choose “Listen first” on a story: you hear it before you see the words.' },
+			family: { name: 'Read what you already say', text: 'A visit to Grandma, written down line by line.' },
+			spelling: { name: 'Hear it, write it', text: 'Hear a word, spell it, and see which letters to watch.' },
+			cases: { name: 'See why you say it that way', text: 'You say до ма́ми and not до ма́ма without thinking. The seven cases explain why.' }
+		},
+		words: 'Words from home',
+		wordsLead: 'Families keep the words they brought with them. A regional word is not a mistake. Here is what you may have heard, and what people say across Ukraine.',
+		/** Over the two columns, for a screen reader and a wide screen */
+		heard: 'At home',
+		across: 'Across Ukraine',
+		part: {
+			family: 'Family and people', food: 'Food and kitchen', house: 'House, clothes and town', everyday: 'Everyday words',
+			older: 'Older spellings', russian: 'From Russian', english: 'From English'
+		},
+		partNote: {
+			family: '', food: '', house: '', everyday: '',
+			older: 'These follow the spelling rules of 1928. The Soviet authorities changed them in 1933, and many families abroad kept the old ones.',
+			russian: 'Mixing Ukrainian and Russian is called surzhyk. Many people speak it, but in writing and formal speech use the Ukrainian word.',
+			english: 'Ukrainians in Canada made these from English. People in Ukraine may not understand them.'
+		},
+		/** After the word and its meaning: "кобіта “woman” is heard mostly in some regions. Across Ukraine: жі́нка." */
+		is: {
+			region: ' is heard mostly in some regions.', older: ' is an older spelling, still used by some families abroad.',
+			russian: ' comes from Russian.', english: ' comes from English.'
+		},
+		instead: { region: 'Across Ukraine:', older: 'Today:', russian: 'In Ukrainian:', english: 'In Ukraine:' },
+		more: 'More words from home',
+		unchecked: 'The list was written and checked by AI, not yet by a native speaker. Your family may have used a word differently.'
+	},
+	/** "Hear it, write it" (/spelling). The words are in spelling/words.ts. */
+	spelling: {
+		lead: 'Hear a word and write it in Ukrainian. If a letter is wrong, you see which one and why.',
+		choose: 'What to practise',
+		all: 'A bit of everything',
+		group: {
+			apostrophe: 'Apostrophe', vowels: 'е or и', soft: 'Soft sign ь', double: 'Double letters',
+			changed: 'Consonants that change', breath: 'г, ґ or х', joined: 'щ, дж and дз'
+		},
+		/** The rule of each group, told after a miss and in the list before a round. */
+		rule: {
+			apostrophe: 'After б, п, в, м, ф and р, an apostrophe shows that я, ю, є or ї starts with a y sound: п’ять sounds like p-yat. Where you hear no y, there is usually none: свя́то.',
+			vowels: 'Without the stress, е and и sound almost the same. Think of a related word where that vowel is stressed.',
+			soft: 'The soft sign ь makes the consonant before it soft. You hear it, but it has no sound of its own.',
+			double: 'A long consonant is written twice, often before я at the end: життя́, весі́лля.',
+			changed: 'In some words a consonant sounds different beside another, or is not said at all, but is still written: in боротьба́ the т sounds like д.',
+			breath: 'Г is a soft breath, as in “hello”. Х is rougher, as in Scottish “loch”. Ґ is a hard g and stands in only a few words.',
+			joined: 'Щ is one letter for two sounds, sh and ch. Дж and дз are two letters, usually for one sound.'
+		},
+		verbs: 'One more to know: verbs that end in -ться sound like -цця. You hear сміє́цця and write сміє́ться.',
+		rules: 'What to watch for',
+		start: 'Hear ten words',
+		kept: 'The words you miss come first next time. This browser remembers them.',
+		ask: 'Write the word you hear',
+		again: 'Play again',
+		field: 'The word in Ukrainian',
+		check: 'Check',
+		giveUp: 'Show me',
+		latin: 'Use Ukrainian letters here. The keyboard button opens them.',
+		noSound: 'This word can’t be played right now.',
+		skip: 'Next word',
+		you: 'You wrote',
+		related: 'Compare:',
+		unchecked: 'The rules were written and checked by AI, not yet by a native speaker.'
+	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
 		lead: 'Learn to read the 33 letters, a few at a time. Press a letter to hear it.',
@@ -1447,6 +1607,11 @@ const en = {
 		start: (n: number) => (n === 1 ? 'Practise 1 letter' : `Practise ${n} letters`),
 		/** Over the six groups, which are chosen among. */
 		choose: 'Letters to practise',
+		/** Beside `choose`: takes every group, or none once all are taken. */
+		selectAll: 'Select all',
+		deselectAll: 'Deselect all',
+		/** With no group chosen a round cannot start. */
+		chooseOne: 'Choose at least one group to practise.',
 		/** What a tile's colour and ring mean; a count follows each. */
 		legend: { known: 'Known', learning: 'Learning', round: 'In this round' },
 		/** The chart and the rounds in printed or in handwritten letters. */
@@ -1510,6 +1675,9 @@ const en = {
 		canRead: 'You can now read',
 		/** Goes on to the next group of letters, named. */
 		nextLetters: (group: string) => `Next letters: ${group}`,
+		/** Over a letter shown before it is first asked, and the button under it. */
+		newLetter: 'New letter',
+		gotIt: 'Got it',
 		ask: {
 			letterChoice: 'How is this letter read?',
 			letterType: 'Type it in Latin letters',
@@ -1607,6 +1775,20 @@ const en = {
 			'command-ai': 'commands in -й: -те is added for ви',
 			'command-y': 'commands in -и: it becomes -іть for ви',
 			'command-soft': 'commands in -ь: -те is added for ви',
+			'stem-pysaty': 'the last consonant changes: пиш-, каж-, мож-, хоч-',
+			'stem-zhyty': 'a stem to learn with the verb: жив-, йд-, їд-, бер-',
+			'gender-who': 'he, she or it: by how the noun ends',
+			'gender-this': 'this: by the gender of the noun',
+			'gender-hidden': 'nouns whose ending does not show their gender',
+			'plural-ending': 'more than one: the ending, by how the noun ends',
+			'plural-change': 'more than one: a vowel changes or drops out',
+			'plural-own': 'people, children, friends, eyes: learn them whole',
+			'object-thing': 'what you eat, read or see (accusative)',
+			'object-living': 'whom you see, know or love (accusative)',
+			'pronoun-whom': 'me, you, him: after a verb (accusative)',
+			'pronoun-to': 'to me, to you, to him (dative)',
+			'pronoun-u': 'me, you, him: after у, до, для, без and про',
+			'pronoun-with': 'with me, with you, with him (instrumental)',
 			'poss-my': 'my, your: by the thing owned',
 			'poss-our': 'our, your: by the thing owned',
 			'poss-his': 'his or her: by the owner, and never changing',
@@ -1624,6 +1806,22 @@ const en = {
 			'motion-foot': 'on foot: one trip, or how often',
 			'motion-ride': 'by transport: one trip, or how often',
 			'motion-four': 'both questions at once',
+			'prefix-arrive': 'coming, or leaving',
+			'prefix-inside': 'in, or out',
+			'prefix-way': 'up to, away from, across, as far as, round',
+			'prefix-often': 'one time, or again and again',
+			'yakyi-gender': 'who, which: its gender comes from the noun before',
+			'yakyi-case': 'who, whom: its case comes from its own part of the sentence',
+			'yakyi-prep': 'in which, with whom, about which',
+			'if-word': 'if it happens, or if it were so',
+			'if-verb': 'will, or would',
+			'shchob-word': 'a fact, or a wish',
+			'shchob-verb': 'so as to, or so that someone else does',
+			'participle-ending': 'written, open, sold: the ending goes by the noun',
+			'participle-who': 'written by her, or the woman who wrote it',
+			'participle-no': 'has been written, with no subject',
+			'adverb-time': 'while doing, or having done',
+			'adverb-who': 'the same person in both parts, or not',
 			'nemaie-gen': 'there is no, I have no',
 			'z-gen': 'from, out of, off',
 			'dlia-gen': 'for',
@@ -1683,6 +1881,20 @@ const en = {
 			'command-ai': 'This verb takes -й for ти and -йте for ви.',
 			'command-y': 'This verb takes -и for ти and -іть for ви.',
 			'command-soft': 'This verb takes -ь for ти and -ьте for ви.',
+			'stem-pysaty': 'The last consonant changes here, and then come -у, -еш, -е, -емо, -ете, -уть.',
+			'stem-zhyty': 'This verb has a stem of its own. The endings are -у, -еш, -е, -емо, -ете, -уть.',
+			'gender-who': 'The words are він, вона, воно and вони.',
+			'gender-this': 'It is цей, ця, це or ці, by the noun.',
+			'gender-hidden': 'The words are він, вона, воно and вони.',
+			'plural-ending': 'The plural of this noun has another ending.',
+			'plural-change': 'The vowel changes or drops out, and then comes -и or -і.',
+			'plural-own': 'This plural has to be learnt whole: люди, діти, друзі, очі.',
+			'object-thing': 'Only feminine -а and -я change, to -у and -ю. Other things stay as they are.',
+			'object-living': 'A man or a male animal takes -а or -я; a noun in -а or -я takes -у or -ю.',
+			'pronoun-whom': 'The forms are мене, тебе, його, її, нас, вас and їх.',
+			'pronoun-to': 'The forms are мені, тобі, йому, їй, нам, вам and їм.',
+			'pronoun-u': 'The forms are мене, тебе, нього, неї, нас, вас and них.',
+			'pronoun-with': 'The forms are мною, тобою, ним, нею, нами, вами and ними.',
 			'poss-my': 'It is -ій, -оя, -оє or -ої, by the thing owned.',
 			'poss-our': 'It is наш, наша, наше or наші, and ваш the same way.',
 			'poss-his': 'His is його, and her is її.',
@@ -1759,8 +1971,11 @@ const en = {
 		/** A sentence asked as which verb fits (PracticeVerb.svelte, practice/choice.ts). */
 		verb: {
 			ask: 'Which verb fits?',
+			/** Where the choice is not between verbs: який, якби, a participle. */
+			askOne: 'Which one fits?',
 			/** Read by a screen reader where the verb is left out. */
 			gap: 'missing verb',
+			gapOne: 'missing words',
 			/** Over the words that decide: щодня, нарешті. */
 			clues: 'Clue words',
 			keys: (n: number) => `Keys 1 ${n > 2 ? 'to' : 'and'} ${n} choose an answer; Enter goes on.`,
@@ -1780,7 +1995,48 @@ const en = {
 				'motion-foot-trip': 'On foot, one trip',
 				'motion-foot-often': 'On foot, how often',
 				'motion-ride-trip': 'By transport, one trip',
-				'motion-ride-often': 'By transport, how often'
+				'motion-ride-often': 'By transport, how often',
+				'prefix-come': 'Coming, arriving',
+				'prefix-leave': 'Leaving, setting off',
+				'prefix-in': 'In',
+				'prefix-out': 'Out',
+				'prefix-up-to': 'Up to, closer',
+				'prefix-away': 'Away from',
+				'prefix-across': 'Across',
+				'prefix-as-far-as': 'All the way to',
+				'prefix-round': 'Round',
+				'prefix-each-time': 'Again and again',
+				'prefix-one-time': 'One time',
+				'yakyi-masculine': 'After a masculine noun',
+				'yakyi-feminine': 'After a feminine noun',
+				'yakyi-neuter': 'After a neuter noun',
+				'yakyi-plural': 'After a plural',
+				'yakyi-subject': 'It does the action',
+				'yakyi-object': 'It is seen, met, bought',
+				'yakyi-other': 'The verb asks for another case',
+				'yakyi-locative': 'Where: locative',
+				'yakyi-instrumental': 'With, under, above: instrumental',
+				'yakyi-genitive': 'To, from, without: genitive',
+				'yakyi-accusative': 'About, for: accusative',
+				'if-real': 'It may well happen',
+				'if-unreal': 'It is only imagined',
+				'would-main': 'What would happen',
+				'past-after-yakby': 'Right after якби',
+				'will-main': 'What will happen',
+				'shcho-fact': 'A fact',
+				'shchob-wish': 'A wish or an aim',
+				'shchob-same': 'The same person does both',
+				'shchob-other': 'Someone else does it',
+				'participle-subject': 'What the sentence is about',
+				'participle-case': 'After a noun in another case',
+				'participle-done-to': 'It was done to it',
+				'participle-doer': 'They did it',
+				'no-accusative': 'The noun is accusative',
+				'no-agree': 'The noun is nominative',
+				'adverb-while': 'At the same time',
+				'adverb-after': 'First one, then the other',
+				'adverb-same': 'The same person in both parts',
+				'adverb-other': 'Another subject, or none'
 			} as Record<string, string>,
 			/** Once answered: why the verb fits. */
 			why: {
@@ -1801,7 +2057,48 @@ const en = {
 				'motion-now-yikhaty': 'Under way now, in one direction: їхати.',
 				'motion-plan-yikhaty': 'Planned for one particular time: їхати.',
 				'motion-often-yizdyty': 'It says how often, not one trip: їздити.',
-				'motion-general-yizdyty': 'A skill, or riding or driving around, not one trip: їздити.'
+				'motion-general-yizdyty': 'A skill, or riding or driving around, not one trip: їздити.',
+				'prefix-come': 'They get to the place: при-.',
+				'prefix-leave': 'They set off and are gone: по-, which is пі- in піти.',
+				'prefix-in': 'From outside to inside: за-.',
+				'prefix-out': 'From inside to outside: ви-.',
+				'prefix-up-to': 'Closer to something: під-, with до.',
+				'prefix-away': 'Further from something: від-, with від.',
+				'prefix-across': 'From one side to the other: пере-.',
+				'prefix-as-far-as': 'All the way to the goal: до-, which is ді- in дійти, with до.',
+				'prefix-round': 'Round something: об-, which is обі- in обійти.',
+				'prefix-each-time': 'It happens again and again, so the verb is imperfective: -ходити, -їжджати.',
+				'prefix-one-time': 'It happened once and was done, so the verb is perfective: -йти, -їхати.',
+				'yakyi-masculine': 'The noun before is masculine, so it is який.',
+				'yakyi-feminine': 'The noun before is feminine, so it is яка.',
+				'yakyi-neuter': 'The noun before is neuter, so it is яке.',
+				'yakyi-plural': 'The noun before is plural, so it is які.',
+				'yakyi-subject': 'It does the action in its own part of the sentence, so it is nominative.',
+				'yakyi-object': 'Someone else does the action to it, so it is accusative.',
+				'yakyi-other': 'The verb or word in its own part asks for this case: допомагати кому, користуватися чим.',
+				'yakyi-locative': 'у, в and на, saying where, ask for the locative.',
+				'yakyi-instrumental': 'з (with), під and над, saying where, ask for the instrumental.',
+				'yakyi-genitive': 'до, від, без and з (from) ask for the genitive.',
+				'yakyi-accusative': 'про, за (paying for), чекати на and запізнитися на ask for the accusative.',
+				'if-real': 'It may well happen, and there is no би in the sentence: якщо.',
+				'if-unreal': 'It is only imagined, as the past form with би shows: якби.',
+				'would-main': 'After якби, the other part says what would happen: the past form with би or б.',
+				'past-after-yakby': 'якби already has би in it, so the verb after it is in the past form, whatever the time.',
+				'will-main': 'With якщо it may well happen, so the other part is in the future.',
+				'shcho-fact': 'It is told as a fact: що.',
+				'shchob-wish': 'It is wanted or aimed at, not yet a fact: щоб.',
+				'shchob-same': 'The same person does both things, so after щоб comes the form in -ти.',
+				'shchob-other': 'Someone else is to do it, so after щоб comes the past form.',
+				'participle-subject': 'The participle takes the gender and number of its noun.',
+				'participle-case': 'The participle takes the case of its noun too, as an adjective does.',
+				'participle-done-to': 'The one who did it is in the instrumental, so this is what it was done to: a participle.',
+				'participle-doer': 'This person did it, so it is який and the verb. The participle is only for what something is done to.',
+				'no-accusative': 'The noun is accusative, so nothing here is the subject: the form in -но or -то.',
+				'no-agree': 'The noun is nominative, so the participle agrees with it.',
+				'adverb-while': 'Both go on at the same time: the imperfective, in -чи.',
+				'adverb-after': 'One is done before the other: the perfective, in -вши.',
+				'adverb-same': 'The verbal adverb names nobody, so the one who does it must be the subject of the main part.',
+				'adverb-other': 'The main part has another subject, or none, so a verbal adverb can’t go with it: say коли.'
 			} as Record<string, string>
 		},
 		/** A rule's card (RuleCard.svelte): it opens over the first sentence of a rule never met, and behind "?" after. */
@@ -1972,6 +2269,7 @@ const en = {
 		topics: {
 			verbs: 'Verbs',
 			'verb-cases': 'Verbs and their cases',
+			nouns: 'Nouns and pronouns',
 			adjectives: 'Adjectives and possessives',
 			prepositions: 'Prepositions',
 			sentences: 'Sentences',
@@ -2021,6 +2319,9 @@ const en = {
 		} as Record<string, string>,
 		/** Under the stage's name: "Stage 3 of 6 · 2 of 4 steps done". */
 		progress: (n: number, of: number, done: number, steps: number) => `Stage ${n} of ${of} · ${done} of ${steps} steps done`,
+		/** Under it: the words of the stage's next step, those not yet known counted too. */
+		words: (known: number, need: number, learning: number) =>
+			`${known} of ${need} words known${learning ? ` · ${learning} being learnt` : ''}`,
 		allReached: (of: number) => `All ${of} stages reached`,
 		/** Beside a stage's name in the list. */
 		done: 'done',
@@ -2153,8 +2454,10 @@ const en = {
 		'grammar/points': 'Grammar explanations',
 		'read/your-text': 'Read your own text',
 		poems: 'Poems',
+		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it',
+		'moving-to-ukraine': 'Moving to Ukraine',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian'
 	},
@@ -2221,7 +2524,7 @@ const en = {
 		more: 'Show more',
 		/** The name of the list the words are saved into. */
 		list: 'From my texts',
-		allSaved: 'You know or have saved every word of this text that the dictionary has.'
+		allSaved: 'Every word of this text that the dictionary has is saved or in your flashcards.'
 	},
 	/** /poems, the poems for adults, and /poems/<poem>, one of them (poems.ts, which has the verses and the notes on their words). */
 	poems: {
@@ -2259,6 +2562,35 @@ const en = {
 		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.',
 		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
 	},
+	/** /modern-texts, prose of today for adults, and /modern-texts/<text>, one of them (modern-texts.ts, which has the texts and the notes on their words). */
+	modernTexts: {
+		lead: 'Eight short texts by Ukrainians of today, written for other adults and not for learners. Read them in Ukrainian, press any word, and turn on the English when you need it.',
+		/** On the Stories page, after the link here, whose text is the page's name. */
+		invite: 'A letter, essays and a comic diary, for when the stories feel childish.',
+		/** What sort of text it is: "Letter · 214 words". */
+		kind: { letter: 'Letter', essay: 'Essay', post: 'Blog post', story: 'Humour' } as Record<TextKind, string>,
+		/** What a text is about: on the list, and under its title. */
+		about: {
+			'frozen-thames': 'When the Thames still froze, Londoners held fairs on it. One of them ended badly for a pub.',
+			'a-letter-about-chernihiv': 'Hanna tells her sister where to spend a week’s holiday, and what it will cost.',
+			'life-in-a-flat': 'The first of two answers to one question: is it better to live in a flat or in a house? Burglars, weeds and crowded buses decide it.',
+			'life-in-a-house': 'The second answer, from someone who has never lived in a flat. The roof needs patching, and that is fine.',
+			'chinese-style-chicken': 'How a busy person came to love a dish that takes up to two hours.',
+			'the-day-i-felt-happy': 'After two months of illness, a woman walks along the shore and notices that nothing hurts.',
+			'a-programmers-diary': 'A month at a company with no plan, no specification and one manager after another. Much of it is office and gamers’ slang.',
+			'two-summits': 'Friends set out for a mountain in the Carpathians, in the wrong shoes and too late in the morning.'
+		} as Record<TextId, string>,
+		notes: 'Words in this text',
+		notesLead: 'Everyday turns of phrase, slang, names, and words used here in a less common sense.',
+		next: 'Next text:',
+		colophon: 'About this text',
+		/** Around two links: Written by a volunteer for <UA-GEC>, …, and published under <CC BY 4.0>. */
+		from: 'Given by a native speaker to',
+		fromCorpus: '(text',
+		fromEnd: '), a collection of Ukrainian texts corrected by proofreaders. It does not name its authors. Licence:',
+		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.',
+		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
+	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
@@ -2271,6 +2603,8 @@ const en = {
 		levelShort: 'Level',
 		/** Under a story on the list, once the visitor has cards: the share of its words they know. */
 		known: (percent: number) => `you know ${percent}%`,
+		/** After it: the share of the words that have a card and are not known yet. */
+		learning: (percent: number) => `learning ${percent}%`,
 		words: (n: number) => (n === 1 ? '1 word' : `${n} words`),
 		pages: (n: number) => (n === 1 ? '1 page' : `${n} pages`),
 		none: 'No stories to read yet.',
@@ -2285,7 +2619,7 @@ const en = {
 		readBy: (name: string) => `Read by ${name}`,
 		speed: 'Reading speed',
 		/** Under the player. The first once the visitor has 20 cards, when the underlines begin. */
-		key: 'Underlined words are ones you have not learnt yet. Press any word for its meaning.',
+		key: 'Underlined words are not in your flashcards yet. Press any word for its meaning.',
 		keyNew: 'Press any word for its meaning.',
 		/** A switch by the player: the text waits until it has been heard. */
 		listenFirst: 'Listen first',
@@ -2299,7 +2633,7 @@ const en = {
 			n === 1 ? `1 word saved to the list “${title}”` : `${n} words saved to the list “${title}”`,
 		addFailed: 'The words couldn’t be saved. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
-		allSaved: 'Every word of this story is known or saved.',
+		allSaved: 'Every word of this story is saved or in your flashcards.',
 		/** Before the title of the story after this one, in its button */
 		next: 'Next story:',
 		/** The button at a story's end, the same button once pressed, and what stands beside it then. */
@@ -2346,9 +2680,9 @@ const en = {
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
-			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
-			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', points: 'Ukrainian grammar explained',
-			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', words: 'All Ukrainian words by letter'
+			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', points: 'Ukrainian grammar explained',
+			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
 		letterTitle: (letter: string) => `Ukrainian words beginning with ${letter}`,
@@ -2370,6 +2704,11 @@ const en = {
 		poemTitle: (title: string, author: string) => `${title}, ${author}: poem with English translation`,
 		poem: (title: string, author: string, english: string) =>
 			`${title} (${english}) by ${author}: the Ukrainian text with stress marks, an English line for each line, and a meaning for every word.`,
+		modernTexts: 'Eight short texts by Ukrainians of today, for adults who learn the language: a letter, essays and a comic diary, with stress marks, English and the hard words explained.',
+		/** One modern text's page: Чому я живу в квартирі (Why I live in a flat): Ukrainian text with English translation */
+		modernTextTitle: (title: string, english: string) => `${title} (${english}): Ukrainian text with English translation`,
+		modernText: (title: string, english: string, words: number) =>
+			`${title} (${english}): ${words} words of everyday modern Ukrainian with stress marks, the English of each paragraph, and a meaning for every word.`,
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
 			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
@@ -2409,12 +2748,15 @@ const en = {
 		topicTitle: (name: string) => `${name}: Ukrainian words`,
 		topic: (name: string, words: string) =>
 			`${name}: ten Ukrainian words to hear and practise, such as ${words}. Each with its stress, meaning and Latin spelling.`,
-		dialogues: 'Six short Ukrainian dialogues with English: at the café, at the shop, asking the way, meeting someone, at the doctor’s and calling Grandma. Listen, read, then say your own part.',
+		dialogues: 'Eleven short Ukrainian dialogues with English, from the café and the doctor’s to renting a flat and taking a taxi. Listen, read, then say your own part.',
+		moving: 'Ukrainian for your first weeks in Ukraine: a taxi, a flat, a repair, a parcel and a public office. Say your part, then practise understanding the replies.',
 		phrases: 'First Ukrainian phrases to hear and say: hello, thank you, how are you, my name is. Each with its stress, meaning and Latin spelling, then a short practice.',
 		/** A later group of the phrases, with its first few */
 		phraseGroup: (phrases: string) =>
 			`Ukrainian phrases to hear and say: ${phrases} and more. Each with its stress, meaning and Latin spelling, then a short practice.`,
 		alike: 'Ukrainian words that look like Russian or Polish ones but mean something else: неділя is Sunday, not a week. A list and a short practice in sentences.',
+		fromHome: 'You grew up hearing Ukrainian but find it hard to read or write? Where to begin, and which words are used across Ukraine for those from home: бараболя, цьоця, ровер, трак.',
+		spelling: 'Hear a Ukrainian word and write it: the apostrophe, the soft sign, unstressed е and и, double letters. See which letter was wrong and why.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',
@@ -2484,7 +2826,8 @@ const en = {
 		space: 'space',
 		holdFor: (key: string, alt: string) => `${key} (hold for ${alt})`,
 		stress: 'Stress mark: adds or removes it on the vowel before the cursor',
-		physical: 'Type Ukrainian on your own keyboard'
+		physical: 'Type Ukrainian on your own keyboard',
+		phonetic: 'Phonetic layout: P types п'
 	},
 	// An address with nothing behind it, or a page that failed (routes/+error.svelte)
 	error: {
@@ -2500,6 +2843,8 @@ const en = {
 		offline: 'This page needs a connection. It will open by itself when you are back online.',
 		retry: 'Try again',
 		toFlashcards: 'Practise your flashcards',
+		/** On a page kept for use without a connection, once there is one */
+		backOnline: 'You are online again.',
 		searchFor: (word: string) => `Search for “${word}”`,
 		toDictionary: 'To the dictionary',
 		toLearn: 'To Learn',
@@ -2870,17 +3215,21 @@ const uk: Messages = {
 	},
 	settings: {
 		open: 'Налаштування',
-		tabs: { look: 'Вигляд', reading: 'Читання', typing: 'Набір' },
-		appearance: 'Вигляд',
+		tabs: { look: 'Вигляд', reading: 'Читання', more: 'Інше' },
+		appearance: 'Тема',
 		system: 'Як у системі',
-		light: 'Світлий',
+		light: 'Світла',
 		sepia: 'Сепія',
-		dark: 'Темний',
+		dark: 'Темна',
 		language: 'Мова інтерфейсу',
 		layout: 'Розкладка клавіатури',
 		standard: 'ЙЦУКЕН',
 		phonetic: 'Фонетична',
-		layoutHint: 'Фонетична ставить кожну літеру на латинську клавішу з подібним звуком.',
+		layoutHints: {
+			standard: 'Звичайна українська розкладка.',
+			phonetic: 'Кожна літера стоїть на латинській клавіші з подібним звуком.'
+		},
+		layoutUse: 'Діє, коли ви пишете українською в пошуку та вправах.',
 		background: 'Тло',
 		backgrounds: { plain: 'Однотонне', field: 'Поле', hills: 'Пагорби' },
 		font: 'Шрифт',
@@ -2888,12 +3237,14 @@ const uk: Messages = {
 		fontHint: '«Із засічками» набирає заголовки, приклади речень і сторінки тексту шрифтом Zakon, новим національним шрифтом України!',
 		radio: 'Радіо',
 		radioHint: 'Кнопка в кутку, що вмикає українські радіостанції.',
-		roman: 'Латиницею',
-		romanHint: 'Сторінка слова показує його й латинськими літерами: вода́, vodá.',
+		roman: 'Запис латиницею',
+		romanHint: 'Слова й фрази показано ще й латинськими літерами: вода́, vodá.',
 		ipa: 'Фонетичний запис',
-		ipaHint: 'Сторінка слова показує, як воно звучить, знаками Міжнародного фонетичного алфавіту: [wɔˈda].',
+		ipaHint: 'На сторінках слів і на картках показано, як слово звучить, знаками Міжнародного фонетичного алфавіту: [wɔ\u2060ˈda].',
 		blur: 'Приховувати переклад',
-		blurHint: 'Англійський переклад під прикладом речення і значення слова дня розмиті, доки ви їх не натиснете.'
+		blurHint: 'На сторінках слів, у слові дня та в граматичних вправах англійський переклад розмитий, доки ви на нього не натиснете.',
+		cards: 'Налаштування карток',
+		cardsHint: 'Нові слова на день, мета на тиждень і спосіб відповіді.'
 	},
 	radio: {
 		open: 'Радіо',
@@ -2915,7 +3266,7 @@ const uk: Messages = {
 		legend: 'Обліковий запис',
 		logIn: 'Увійти',
 		signInWith: (provider: string) => `Увійти через ${provider}`,
-		signInHint: 'Увійдіть, щоб збережені слова були на всіх ваших пристроях.',
+		signInHint: 'Увійдіть, щоб ваші слова й поступ були на всіх ваших пристроях.',
 		kept: 'Ваш поступ зберігається лише в цьому браузері.',
 		keptLogIn: 'Увійдіть, щоб мати його на всіх своїх пристроях.',
 		haveOne: 'Уже маєте обліковий запис?',
@@ -2928,7 +3279,7 @@ const uk: Messages = {
 		signedInAs: (name: string) => `Ви увійшли як ${name}`,
 		signOut: 'Вийти',
 		delete: 'Видалити обліковий запис',
-		deleteConfirm: 'Видалити обліковий запис і збережені в ньому слова? Це не можна скасувати.',
+		deleteConfirm: 'Видалити обліковий запис разом зі збереженими словами, списками й поступом? Цього не можна скасувати.',
 		deleteFailed: 'Не вдалося видалити обліковий запис. Спробуйте ще раз.'
 	},
 	footer: {
@@ -2981,18 +3332,20 @@ const uk: Messages = {
 		verbPatterns: 'Дієслівне керування',
 		verbEndings: 'Закінчення дієслів',
 		adjectives: 'Прикметники та присвійні займенники',
+		nouns: 'Іменники й займенники',
 		verbChoice: 'Вибір дієслова',
+		joining: 'Складніші речення',
 		// "з" takes the genitive: з 1 правила, з 3 правил
 		rulesKnown: (n, total) => `засвоєно ${n} з ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'правила' : 'правил'}`,
 		practise: 'Тренувати',
-		column: { after: 'Після', verb: 'Дієслово', takes: 'Відмінок', means: 'Значення', example: 'Приклад', state: 'Стан' },
+		column: { after: 'Після', verb: 'Дієслово', word: 'Слово', takes: 'Відмінок', means: 'Значення', example: 'Приклад', state: 'Стан' },
 		state: { new: 'Не розпочато', weak: 'Потребує практики', learning: 'Вивчається', known: 'Засвоєно' },
 		features: {
 			title: 'Усе для практики',
 			group: { words: 'Слова', speaking: 'Мовлення', letters: 'Літери й звуки', grammar: 'Граматика', reading: 'Читання' },
 			name: {
-				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', phrases: 'Перші фрази', dialogues: 'Діалоги', name: 'Ваше ім’я',
-				alphabet: 'Абетка', stress: 'Наголос', practice: 'Вправи', explained: 'Пояснення', terms: 'Терміни', stories: 'Оповідання', poems: 'Вірші', own: 'Ваш текст'
+				cards: 'Картки', common: 'Найуживаніші слова', topics: 'Слова за темами', numbers: 'Числа, дати й час', which: 'Яке слово вибрати', alike: 'Оманливо схожі слова', home: 'Слова з дому', phrases: 'Перші фрази', dialogues: 'Діалоги', moving: 'Переїзд до України', name: 'Ваше ім’я',
+				alphabet: 'Абетка', stress: 'Наголос', spelling: 'Почуйте й напишіть', practice: 'Вправи', explained: 'Пояснення', terms: 'Терміни', stories: 'Оповідання', modern: 'Сучасні тексти', poems: 'Вірші', own: 'Ваш текст'
 			},
 			note: {
 				due: (n) => `${n} на сьогодні`,
@@ -3010,6 +3363,7 @@ const uk: Messages = {
 			},
 			reads: { name: 'Я вмію читати кирилицю', text: 'Почніть із перших фраз, а тоді беріться до 500 найуживаніших слів.' },
 			knows: { name: 'Я вже трохи знаю українську', text: 'Короткий тест на рівень підкаже, з чого вам почати.' },
+			heard: { name: 'Українською говорили вдома', text: 'Ви розумієте українську, але читати чи писати нею важко.' }
 		},
 		plan: {
 			ask: 'Хочете вчитися за планом?',
@@ -3028,6 +3382,12 @@ const uk: Messages = {
 			done: 'На сьогодні зроблено',
 			go: 'Почати',
 			more: 'Ще раунд',
+			see: 'Відкрити',
+			aRound: (n) => `по ${n} за раз`,
+			storyOr: 'Або вірш чи власний текст',
+			placement: 'Завершити тест на рівень',
+			placementKept: 'Ваші відповіді збережено',
+			allDone: 'На сьогодні все.',
 			grammarNote: 'Буде легше, коли знатимете літери',
 			grammarGo: 'Переглянути зараз',
 			everything: 'Показати все на цій сторінці',
@@ -3038,6 +3398,7 @@ const uk: Messages = {
 			reviewNow: 'Повторити зараз',
 			dueWords: (words, more) => (more ? `${words} і ще ${more}` : words),
 			learnNew: (n) => `Вивчити ${counted(n, 'нове слово', 'нові слова', 'нових слів')}`,
+			newDone: 'На сьогодні нових слів більше немає',
 			browse: 'Переглянути 1000 найуживаніших слів'
 		},
 		points: {
@@ -3189,6 +3550,8 @@ const uk: Messages = {
 		coverShow: 'Показати форму',
 		mode: 'Показати форми чи перевірити себе',
 		reveal: 'Показати переклад',
+		always: 'Завжди показувати переклад',
+		alwaysShown: 'Тепер переклад завжди видно. Сховати його знову можна в налаштуваннях.',
 		table: 'Таблиця',
 		moreMeanings: (n: number) => `Ще ${counted(n, 'значення', 'значення', 'значень')}`,
 		stressMoves: 'Підкреслено наголошені літери там, де наголос падає не так, як у слові',
@@ -3389,7 +3752,7 @@ const uk: Messages = {
 			literary: 'книжне', poetic: 'поетичне', informal: 'неформальне', vulgar: 'вульгарне',
 			derogatory: 'зневажливе', pejorative: 'зневажливе', taboo: 'табуйоване', offensive: 'образливе', 'highly-offensive': 'вкрай образливе',
 			slur: 'образа', 'ethnic-slur': 'етнічна образа', 'religious-slur': 'релігійна образа',
-			proscribed: 'позанормативне', nonstandard: 'позанормативне', archaic: 'архаїчне', dialectal: 'діалектне',
+			proscribed: 'позанормативне', nonstandard: 'позанормативне', regional: 'регіональне', Southwestern: 'південно-західне', Canadian: 'канадське', archaic: 'архаїчне', dialectal: 'діалектне',
 			Internet: 'інтернет-мова', endearing: 'пестливе', euphemistic: 'евфемізм', childish: 'дитяче',
 			sometimes: 'іноді', 'gender-neutral': 'гендерно нейтральне', humorous: 'жартівливе', ironic: 'іронічне',
 			neologism: 'неологізм', abbreviation: 'скорочення', literally: 'буквально', idiomatic: 'ідіома',
@@ -3451,9 +3814,9 @@ const uk: Messages = {
 		},
 		offline: {
 			works: 'Інтернету немає, але картки працюють.',
+			none: 'Інтернету немає, а карток із позначених колод у цьому браузері не збережено. Відкрийте картки один раз, коли буде з’єднання, і в браузері збережеться запас приблизно на тиждень.',
 			later: 'Відповіді потраплять до вашого облікового запису, коли з’явиться з’єднання.',
 			here: 'Відповіді зберігаються в цьому браузері.',
-			back: 'З’єднання відновлено.',
 			send: 'Зберегти відповіді в обліковому записі',
 			open: 'Відкрити картки онлайн'
 		},
@@ -3658,6 +4021,15 @@ const uk: Messages = {
 		remind: 'Потренуйте перші фрази ще раз',
 		groupsDue: (n) => `${counted(n, 'група', 'групи', 'груп')} на повторення`
 	},
+	offlinePhrases: {
+		title: 'Фрази, діалоги й теми',
+		works: 'Інтернету немає, але ці сторінки працюють.',
+		all: 'Усі фрази, діалоги й теми',
+		open: 'Відкрити цю сторінку онлайн',
+		voice: 'Для записів потрібен інтернет. Без нього фрази й слова читає український голос вашого пристрою, якщо він є.',
+		noVoice: 'Для записів потрібен інтернет, а українського голосу, який читав би фрази й слова без нього, на вашому пристрої немає.',
+		silent: 'Озвучення цього діалогу в цьому браузері не збережено.'
+	},
 	dialogues: {
 		place: (n, total) => `${n} з ${total}`,
 		name: {
@@ -3666,7 +4038,12 @@ const uk: Messages = {
 			directions: 'Як пройти?',
 			meeting: 'Знайомство',
 			doctor: 'У лікаря',
-			grandma: 'Дзвінок до бабусі'
+			grandma: 'Дзвінок до бабусі',
+			taxi: 'У таксі',
+			flat: 'Оренда квартири',
+			repair: 'Немає гарячої води',
+			parcel: 'Отримання посилки',
+			office: 'У ЦНАПі'
 		},
 		scene: {
 			cafe: 'Ви замовляєте каву й щось до неї.',
@@ -3674,7 +4051,12 @@ const uk: Messages = {
 			directions: 'Ви питаєте в перехожого, як дійти до вокзалу.',
 			meeting: 'Ви знайомитеся з Мартою. Вона приблизно вашого віку.',
 			doctor: 'У вас болить горло, і ви прийшли до лікаря.',
-			grandma: 'Ви телефонуєте бабусі, щоб дізнатися, як вона.'
+			grandma: 'Ви телефонуєте бабусі, щоб дізнатися, як вона.',
+			taxi: 'Ви їдете на таксі до свого нового дому.',
+			flat: 'Ви оглядаєте квартиру й розпитуєте про оренду.',
+			repair: 'Ви телефонуєте власниці квартири, бо щось зламалося.',
+			parcel: 'Ви забираєте посилку у відділенні.',
+			office: 'Ви реєструєте місце проживання й заповнюєте заяву.'
 		},
 		tip: {
 			cafe: '«Мені каву» — звичний спосіб щось замовити. Те, що ви просите, стоїть у знахідному відмінку: не «кава», а «каву».',
@@ -3682,9 +4064,14 @@ const uk: Messages = {
 			directions: '«Хвилин десять» означає «приблизно десять хвилин». Якщо число стоїть першим, «десять хвилин», то це просто десять хвилин.',
 			meeting: 'Марта каже «ти», як часто роблять ровесники. До старших, незнайомих і в офіційних розмовах звертайтеся на «ви». Підставте своє ім’я та країну; після «з» вона стоїть у родовому відмінку: Канада, «з Канади».',
 			doctor: '«Перший поверх» — це той, що на рівні вулиці: в Україні поверхи рахують від нього.',
-			grandma: 'Коли ми до когось звертаємося, слово стоїть у кличному відмінку: бабуся — «бабусю!», мама — «мамо!», тато — «тату!». До своєї бабусі здебільшого звертаються на «ти», хоча в деяких родинах — на «ви». З бабусею коханої людини починайте з «ви».'
+			grandma: 'Коли ми до когось звертаємося, слово стоїть у кличному відмінку: бабуся — «бабусю!», мама — «мамо!», тато — «тату!». До своєї бабусі здебільшого звертаються на «ти», хоча в деяких родинах — на «ви». З бабусею коханої людини починайте з «ви».',
+			taxi: '«Під’їзд» — це вхід до багатоквартирного будинку. У довгому будинку їх кілька, і кожен має номер, тому водії та кур’єри питають, який саме ваш.',
+			flat: '«Комунальні» — це скорочення від «комунальні послуги»: опалення, вода, електроенергія тощо. Ціну часто називають без них, тому запитайте, що до неї входить.',
+			repair: 'Після «немає» іменник стоїть у родовому відмінку: гаряча вода, «немає гарячої води». Так само кажуть «немає світла» та «немає газу».',
+			parcel: '«Накладна» — це документ на посилку, а за її номером посилку відстежують. Замість «Сміт» назвіть своє прізвище.',
+			office: 'ЦНАП — це Центр надання адміністративних послуг. Які документи потрібні, залежить від вашої ситуації, тому запитайте про це в самому центрі, перш ніж іти.'
 		},
-		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар', grandma: 'Бабуся' },
+		other: { cafe: 'Бариста', shop: 'Продавець', directions: 'Перехожий', meeting: 'Марта', doctor: 'Лікар', grandma: 'Бабуся', taxi: 'Водійка', flat: 'Власниця', repair: 'Власниця', parcel: 'Працівниця', office: 'Працівниця' },
 		you: 'Ви',
 		lead: 'Послухайте розмову, а тоді скажіть свої репліки з пам’яті.',
 		unchecked: 'Ці діалоги написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.',
@@ -3712,6 +4099,35 @@ const uk: Messages = {
 			`Потренуйте цей діалог знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
 		finished: 'Це було останнє повторення. Повертайтеся до цього діалогу, коли захочете.',
 		remind: 'Потренуйте діалоги ще раз'
+	},
+	moving: {
+		lead: 'П’ять ситуацій із ваших перших тижнів в Україні. У кожній спершу візьміть участь у розмові, а тоді потренуйтеся розуміти, що вам відповідають.',
+		done: (n, total) => `Виконано ${n} з ${total}`,
+		conversation: 'Розмова',
+		replies: 'Розуміння відповідей',
+		start: (what) => `Почати: ${what}`,
+		next: (what) => `Далі: ${what}`,
+		repeat: (what) => `Повторити: ${what}`,
+		finished: 'Ви пройшли всі п’ять ситуацій. Коли настане час щось повторити, ви побачите це тут.',
+		repliesOf: (name) => `${name}, відповіді`,
+		useful: 'Також стане в пригоді',
+		phrases: 'Перші фрази',
+		topic: (name) => `Слова: ${name}`,
+		rules: 'Ця сторінка вчить мови, а не правил. Які документи потрібні, запитайте в самій установі.',
+		place: (n, total) => `Переїзд до України · ${n} з ${total}`,
+		repliesLead: 'Ви ставите запитання й чуєте одну з трьох відповідей. Виберіть, що вона означає.',
+		willAsk: 'Що ви запитаєте',
+		begin: 'Почати слухати',
+		readFirst: 'Спершу прочитати відповіді',
+		youAsk: 'Ви питаєте',
+		hear: 'Прослухати відповідь',
+		whatSaid: 'Що означає відповідь?',
+		inWriting: 'Показати текст',
+		keys: 'Клавіші: 1–3 — вибрати відповідь, R — прослухати її, Enter — далі.',
+		back: 'Назад до запитань',
+		returns: (days) =>
+			`Повторіть ці відповіді ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Ми позначимо їх на сторінці «Переїзд до України».`,
+		all: 'Усі п’ять ситуацій'
 	},
 	topics: {
 		name: {
@@ -3852,6 +4268,7 @@ const uk: Messages = {
 			`Потренуйте це знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
 		finished: 'Це було останнє повторення. Повертайтеся сюди, коли захочете.',
 		remind: 'Потренуйте числа ще раз',
+		made: 'Те, що не має запису, читає комп’ютерний голос.',
 		voice: 'Те, що не має запису, читає український голос вашого браузера, якщо він є.',
 		noVoice: 'У вашому браузері немає українського голосу, тому те, що не має запису, прослухати тут не можна. У вправі воно буде написане.',
 		unchecked: 'Цю сторінку написав і перевірив штучний інтелект. Носій мови її ще не перевіряв.'
@@ -3888,12 +4305,80 @@ const uk: Messages = {
 		saveHint: 'Збережіть слово закладкою, і картки нагадають вам його.',
 		unchecked: 'Значення перевірено за Вікісловником. Речення написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.'
 	},
+	fromHome: {
+		lead: 'Ви чули українську змалку, тож знаєте більше, ніж здається. Бракує здебільшого літер і правопису, а не самої мови.',
+		steps: 'З чого почати',
+		step: {
+			letters: { name: 'Вивчіть літери', text: 'Ви знаєте, як звучать слова, тож 33 літери запам’ятаються швидко.' },
+			listen: { name: 'Послухайте оповідання, а тоді прочитайте', text: 'Натисніть «Спершу послухати», і текст з’явиться після запису.' },
+			family: { name: 'Прочитайте те, що й так кажете', text: 'Розмова в гостях у бабусі, записана репліка за реплікою.' },
+			spelling: { name: 'Почуйте й напишіть', text: 'Послухайте слово, напишіть його й дізнайтеся, на які літери зважати.' },
+			cases: { name: 'Дізнайтеся, чому ви так кажете', text: 'Ви не замислюючись кажете «до ма́ми», а не «до ма́ма». Чому саме так, пояснюють сім відмінків.' }
+		},
+		words: 'Слова з дому',
+		wordsLead: 'Родини бережуть слова, які привезли із собою. Регіональне слово — не помилка. Ось що ви могли чути вдома і як кажуть по всій Україні.',
+		heard: 'Удома',
+		across: 'По всій Україні',
+		part: {
+			family: 'Родина й люди', food: 'Їжа й кухня', house: 'Дім, одяг і місто', everyday: 'Щоденні слова',
+			older: 'Давніший правопис', russian: 'З російської', english: 'З англійської'
+		},
+		partNote: {
+			family: '', food: '', house: '', everyday: '',
+			older: 'Так писали за правописом 1928 року. 1933-го радянська влада його змінила, а багато родин за кордоном писали по-старому.',
+			russian: 'Суміш української з російською називають суржиком. Так говорить багато людей, але на письмі та в офіційній розмові вживайте українське слово.',
+			english: 'Ці слова українці в Канаді утворили від англійських. В Україні їх можуть не зрозуміти.'
+		},
+		is: {
+			region: ' — слово, яке частіше чути в окремих регіонах.', older: ' — давніше написання, яке досі бережуть деякі родини за кордоном.',
+			russian: ' — слово з російської.', english: ' — слово з англійської.'
+		},
+		instead: { region: 'По всій Україні кажуть', older: 'Тепер пишуть', russian: 'Українською:', english: 'В Україні кажуть' },
+		more: 'Інші слова з дому',
+		unchecked: 'Список склав і перевірив штучний інтелект. Носій мови його ще не перевіряв. У вашій родині слово могли вживати інакше.'
+	},
+	spelling: {
+		lead: 'Послухайте слово й напишіть його українською. Якщо помилитеся, побачите, у якій літері й чому.',
+		choose: 'Що тренувати',
+		all: 'Усього потроху',
+		group: {
+			apostrophe: 'Апостроф', vowels: 'е чи и', soft: 'М’який знак', double: 'Подвоєні літери',
+			changed: 'Приголосні, що змінюються', breath: 'г, ґ чи х', joined: 'щ, дж і дз'
+		},
+		rule: {
+			apostrophe: 'Після «б», «п», «в», «м», «ф» та «р» апостроф показує, що «я», «ю», «є» чи «ї» починається зі звука [й]: «п’ять». Де [й] не чуємо, апострофа зазвичай немає: «свя́то».',
+			vowels: 'Без наголосу «е» та «и» звучать майже однаково. Згадайте споріднене слово, де цей голосний під наголосом.',
+			soft: 'М’який знак показує, що приголосний перед ним м’який. Власного звука він не має.',
+			double: 'Довгий приголосний пишемо двома літерами, часто перед «я» в кінці слова: «життя́», «весі́лля».',
+			changed: 'У деяких словах приголосний поруч з іншим звучить інакше або не вимовляється, але його все одно пишемо: у слові «боротьба́» на місці «т» чуємо [д′].',
+			breath: '«Г» — дзвінкий звук, майже видих. «Х» глухий і шорсткіший. «Ґ» дзвінкий, як «г», але різкий і короткий: «ґа́нок». Він трапляється лише в небагатьох словах.',
+			joined: '«Щ» — одна літера, що позначає два звуки, [ш] і [ч]. А «дж» і «дз» — дві літери, які зазвичай позначають один звук.'
+		},
+		verbs: 'І ще одне: дієслова на «-ться» звучать як «-цця». Чуємо «сміє́цця», а пишемо «сміє́ться».',
+		rules: 'На що зважати',
+		start: 'Послухати десять слів',
+		kept: 'Слова, у яких ви помилилися, наступного разу будуть першими. Їх пам’ятає цей браузер.',
+		ask: 'Напишіть слово, яке чуєте',
+		again: 'Послухати ще раз',
+		field: 'Слово українською',
+		check: 'Перевірити',
+		giveUp: 'Показати слово',
+		latin: 'Тут пишіть українськими літерами. Їх відкриває кнопка «Клавіатура».',
+		noSound: 'Зараз не вдається відтворити це слово.',
+		skip: 'Наступне слово',
+		you: 'Ви написали',
+		related: 'Порівняйте:',
+		unchecked: 'Правила написав і перевірив штучний інтелект. Носій мови їх ще не перевіряв.'
+	},
 	alphabet: {
 		lead: 'Навчіться читати 33 літери, по кілька за раз. Натисніть літеру, щоб почути її.',
 		onward: 'Уже знаєте літери?',
 		onwardGo: 'Перейдіть до найуживаніших слів',
 		start: (n) => `Тренувати ${counted(n, 'літеру', 'літери', 'літер')}`,
 		choose: 'Які літери тренувати',
+		selectAll: 'Вибрати всі',
+		deselectAll: 'Скасувати вибір',
+		chooseOne: 'Виберіть принаймні одну групу, щоб почати.',
 		legend: { known: 'Вивчені', learning: 'Вивчаються', round: 'У цьому раунді' },
 		styleLabel: 'Вигляд літер',
 		style: { print: 'Друковані', hand: 'Рукописні' },
@@ -3944,6 +4429,8 @@ const uk: Messages = {
 		count: (n, total) => `${n} з ${total}`,
 		canRead: 'Тепер ви можете прочитати',
 		nextLetters: (group) => `Далі: ${group}`,
+		newLetter: 'Нова літера',
+		gotIt: 'Зрозуміло',
 		ask: {
 			letterChoice: 'Як читається ця літера?',
 			letterType: 'Наберіть її латинкою',
@@ -4028,6 +4515,20 @@ const uk: Messages = {
 			'command-ai': 'наказовий спосіб на -й: з «ви» додається -те',
 			'command-y': 'наказовий спосіб на -и: з «ви» закінчення -іть',
 			'command-soft': 'наказовий спосіб на -ь: з «ви» додається -те',
+			'stem-pysaty': 'останній приголосний основи змінюється: пиш-, каж-, мож-, хоч-',
+			'stem-zhyty': 'основу треба запам’ятати: жив-, йд-, їд-, бер-',
+			'gender-who': '«він», «вона» чи «воно»: за закінченням іменника',
+			'gender-this': 'вказівний займенник: за родом іменника',
+			'gender-hidden': 'іменники, рід яких не видно із закінчення',
+			'plural-ending': 'множина: закінчення залежить від кінця слова',
+			'plural-change': 'множина: голосний змінюється або випадає',
+			'plural-own': 'множина, яку треба запам’ятати',
+			'object-thing': 'неживий предмет, на який спрямована дія (знахідний відмінок)',
+			'object-living': 'людина або тварина, на яку спрямована дія (знахідний відмінок)',
+			'pronoun-whom': 'особові займенники після дієслова (знахідний відмінок)',
+			'pronoun-to': 'особові займенники в давальному відмінку',
+			'pronoun-u': 'особові займенники після «у», «до», «для», «без» і «про»',
+			'pronoun-with': 'особові займенники в орудному відмінку',
 			'poss-my': '«мій», «твій»: форма залежить від того, що належить',
 			'poss-our': '«наш», «ваш»: форма залежить від того, що належить',
 			'poss-his': '«його» чи «її»: залежить від власника, форма незмінна',
@@ -4045,6 +4546,22 @@ const uk: Messages = {
 			'motion-foot': 'пішки: один раз чи взагалі',
 			'motion-ride': 'транспортом: один раз чи взагалі',
 			'motion-four': 'обидва питання разом',
+			'prefix-arrive': 'прибути чи вирушити',
+			'prefix-inside': 'усередину чи назовні',
+			'prefix-way': 'ближче, далі, на другий бік, до самої мети, навколо',
+			'prefix-often': 'один раз чи багато разів',
+			'yakyi-gender': 'рід і число — від іменника перед «який»',
+			'yakyi-case': 'відмінок залежить від ролі у своїй частині речення',
+			'yakyi-prep': '«який» після прийменника',
+			'if-word': 'реальна умова чи уявна',
+			'if-verb': 'майбутній час чи умовний спосіб',
+			'shchob-word': 'факт чи бажання',
+			'shchob-verb': 'дію виконує та сама особа чи інша',
+			'participle-ending': 'дієприкметник узгоджується з іменником',
+			'participle-who': 'що зроблено чи хто зробив',
+			'participle-no': 'форми на -но, -то: підмета немає',
+			'adverb-time': 'водночас чи спершу',
+			'adverb-who': 'одна особа в обох частинах чи різні',
 			'nemaie-gen': 'відсутність: кого? чого? немає',
 			'z-gen': 'звідки?; з якого матеріалу чи з якої групи',
 			'dlia-gen': 'призначення: для кого? для чого?',
@@ -4093,6 +4610,20 @@ const uk: Messages = {
 			'command-ai': 'Це дієслово має -й з «ти» і -йте з «ви».',
 			'command-y': 'Це дієслово має -и з «ти» і -іть з «ви».',
 			'command-soft': 'Це дієслово має -ь з «ти» і -ьте з «ви».',
+			'stem-pysaty': 'Тут змінюється останній приголосний, а далі -у, -еш, -е, -емо, -ете, -уть.',
+			'stem-zhyty': 'Це дієслово має особливу основу. Закінчення: -у, -еш, -е, -емо, -ете, -уть.',
+			'gender-who': 'Тут «він», «вона», «воно» або «вони».',
+			'gender-this': 'Тут «цей», «ця», «це» або «ці», залежно від іменника.',
+			'gender-hidden': 'Тут «він», «вона», «воно» або «вони».',
+			'plural-ending': 'У множині цей іменник має інше закінчення.',
+			'plural-change': 'Голосний змінюється або випадає, а далі -и або -і.',
+			'plural-own': 'Цю форму треба запам’ятати: люди, діти, друзі, очі.',
+			'object-thing': 'Змінюються лише -а та -я жіночого роду: на -у та -ю. Інші назви предметів не змінюються.',
+			'object-living': 'Чоловічий рід має -а або -я, а слова на -а чи -я мають -у або -ю.',
+			'pronoun-whom': 'Форми: мене, тебе, його, її, нас, вас, їх.',
+			'pronoun-to': 'Форми: мені, тобі, йому, їй, нам, вам, їм.',
+			'pronoun-u': 'Форми: мене, тебе, нього, неї, нас, вас, них.',
+			'pronoun-with': 'Форми: мною, тобою, ним, нею, нами, вами, ними.',
 			'poss-my': 'Тут -ій, -оя, -оє або -ої, залежно від іменника.',
 			'poss-our': 'Тут «наш», «наша», «наше» або «наші», і так само «ваш».',
 			'poss-his': 'Про нього кажуть «його», а про неї — «її».',
@@ -4157,7 +4688,9 @@ const uk: Messages = {
 		},
 		verb: {
 			ask: 'Яке дієслово пасує?',
+			askOne: 'Що тут пасує?',
 			gap: 'пропущене дієслово',
+			gapOne: 'пропущені слова',
 			clues: 'Слова-підказки',
 			keys: (n) => `Клавіші ${n > 2 ? `1–${n}` : '1 і 2'} обирають відповідь; Enter веде далі.`,
 			when: {
@@ -4175,7 +4708,48 @@ const uk: Messages = {
 				'motion-foot-trip': 'Пішки, один раз',
 				'motion-foot-often': 'Пішки, як часто',
 				'motion-ride-trip': 'Транспортом, один раз',
-				'motion-ride-often': 'Транспортом, як часто'
+				'motion-ride-often': 'Транспортом, як часто',
+				'prefix-come': 'Прибуття',
+				'prefix-leave': 'Вирушання',
+				'prefix-in': 'Усередину',
+				'prefix-out': 'Назовні',
+				'prefix-up-to': 'Ближче',
+				'prefix-away': 'Далі від чогось',
+				'prefix-across': 'На другий бік',
+				'prefix-as-far-as': 'До самої мети',
+				'prefix-round': 'Навколо',
+				'prefix-each-time': 'Багато разів',
+				'prefix-one-time': 'Один раз',
+				'yakyi-masculine': 'Після іменника чоловічого роду',
+				'yakyi-feminine': 'Після іменника жіночого роду',
+				'yakyi-neuter': 'Після іменника середнього роду',
+				'yakyi-plural': 'Після множини',
+				'yakyi-subject': 'Виконує дію',
+				'yakyi-object': 'На нього спрямована дія',
+				'yakyi-other': 'Дієслово вимагає іншого відмінка',
+				'yakyi-locative': 'Місцевий відмінок',
+				'yakyi-instrumental': 'Орудний відмінок',
+				'yakyi-genitive': 'Родовий відмінок',
+				'yakyi-accusative': 'Знахідний відмінок',
+				'if-real': 'Це може статися',
+				'if-unreal': 'Це лише уявне',
+				'would-main': 'Що сталося б',
+				'past-after-yakby': 'Одразу після «якби»',
+				'will-main': 'Що станеться',
+				'shcho-fact': 'Факт',
+				'shchob-wish': 'Бажання або мета',
+				'shchob-same': 'Обидві дії виконує одна особа',
+				'shchob-other': 'Дію виконує хтось інший',
+				'participle-subject': 'При підметі',
+				'participle-case': 'При іменнику в іншому відмінку',
+				'participle-done-to': 'Це зроблено',
+				'participle-doer': 'Ця особа зробила',
+				'no-accusative': 'Іменник у знахідному відмінку',
+				'no-agree': 'Іменник у називному відмінку',
+				'adverb-while': 'Водночас',
+				'adverb-after': 'Спершу одне, потім інше',
+				'adverb-same': 'Одна особа в обох частинах',
+				'adverb-other': 'Інший підмет або його немає'
 			},
 			why: {
 				'aspect-repeated': 'Дія повторювалася, тому дієслово недоконаного виду.',
@@ -4195,7 +4769,48 @@ const uk: Messages = {
 				'motion-now-yikhaty': 'Рух відбувається зараз і в один бік: їхати.',
 				'motion-plan-yikhaty': 'Ідеться про одну заплановану поїздку: їхати.',
 				'motion-often-yizdyty': 'Ідеться про те, як часто це буває, а не про один раз: їздити.',
-				'motion-general-yizdyty': 'Ідеться про вміння або рух у різних напрямках, а не про одну поїздку: їздити.'
+				'motion-general-yizdyty': 'Ідеться про вміння або рух у різних напрямках, а не про одну поїздку: їздити.',
+				'prefix-come': 'Хтось прибуває на місце: при-.',
+				'prefix-leave': 'Хтось вирушає, і його вже немає: по- (у «піти» — пі-).',
+				'prefix-in': 'Ззовні всередину: за-.',
+				'prefix-out': 'Зсередини назовні: ви-.',
+				'prefix-up-to': 'Ближче до чогось: під-, з прийменником «до».',
+				'prefix-away': 'Далі від чогось: від-, з прийменником «від».',
+				'prefix-across': 'З одного боку на другий: пере-.',
+				'prefix-as-far-as': 'До самої мети: до- (у «дійти» — ді-), з прийменником «до».',
+				'prefix-round': 'Навколо чогось: об- (в «обійти» — обі-).',
+				'prefix-each-time': 'Дія повторюється, тому дієслово недоконаного виду: -ходити, -їжджати.',
+				'prefix-one-time': 'Дія відбулася один раз і завершилася, тому дієслово доконаного виду: -йти, -їхати.',
+				'yakyi-masculine': 'Іменник перед ним чоловічого роду, тому «який».',
+				'yakyi-feminine': 'Іменник перед ним жіночого роду, тому «яка».',
+				'yakyi-neuter': 'Іменник перед ним середнього роду, тому «яке».',
+				'yakyi-plural': 'Іменник перед ним у множині, тому «які».',
+				'yakyi-subject': 'У своїй частині речення це підмет, тому називний відмінок.',
+				'yakyi-object': 'Дію виконує хтось інший, а це прямий додаток, тому знахідний відмінок.',
+				'yakyi-other': 'Цього відмінка вимагає дієслово або прикметник у тій самій частині речення: допомагати кому, вдячний кому, користуватися чим.',
+				'yakyi-locative': 'Прийменники «у», «в» і «на» про місце вимагають місцевого відмінка.',
+				'yakyi-instrumental': 'Прийменники «з» (разом із кимось), «під» і «над» про місце вимагають орудного відмінка.',
+				'yakyi-genitive': 'Прийменники «до», «від», «без» і «з» (звідки) вимагають родового відмінка.',
+				'yakyi-accusative': 'Після «про», «заплатити за», «чекати на» і «запізнитися на» — знахідний відмінок.',
+				'if-real': 'Це цілком може статися, і в реченні немає «би»: якщо.',
+				'if-unreal': 'Це лише уявне, що видно з минулого часу й «би»: якби.',
+				'would-main': 'Після «якби» друга частина каже, що сталося б: форма минулого часу з «би» або «б».',
+				'past-after-yakby': 'У слові «якби» вже є «би», тому після нього форма минулого часу, хоч би про який час ішлося.',
+				'will-main': 'Умова з «якщо» реальна, тому друга частина в майбутньому часі.',
+				'shcho-fact': 'Про це сказано як про факт: що.',
+				'shchob-wish': 'Це бажання або мета, а не факт: щоб.',
+				'shchob-same': 'Обидві дії виконує та сама особа, тому після «щоб» інфінітив.',
+				'shchob-other': 'Дію має виконати хтось інший, тому після «щоб» форма минулого часу.',
+				'participle-subject': 'Дієприкметник має той самий рід і число, що й іменник.',
+				'participle-case': 'Дієприкметник має і той самий відмінок, що й іменник.',
+				'participle-done-to': 'Виконавця названо в орудному відмінку, тож ідеться про те, що зроблено: дієприкметник.',
+				'participle-doer': 'Ця особа сама виконала дію, тому «який» і дієслово. Пасивний дієприкметник — лише про те, що зроблено.',
+				'no-accusative': 'Іменник у знахідному відмінку, отже, підмета немає: форма на -но або -то.',
+				'no-agree': 'Іменник у називному відмінку, тому дієприкметник узгоджується з ним.',
+				'adverb-while': 'Обидві дії відбуваються водночас: недоконаний вид, -чи.',
+				'adverb-after': 'Одна дія завершилася раніше за другу: доконаний вид, -вши.',
+				'adverb-same': 'Дієприслівник не називає виконавця, тому ним має бути підмет головної частини.',
+				'adverb-other': 'У головній частині інший підмет або його немає, тому дієприслівник тут не можна вжити: потрібне «коли».'
 			}
 		},
 		rule: {
@@ -4348,6 +4963,7 @@ const uk: Messages = {
 		topics: {
 			verbs: 'Дієслова',
 			'verb-cases': 'Дієслова та відмінки',
+			nouns: 'Іменники й займенники',
 			adjectives: 'Прикметники та присвійні займенники',
 			prepositions: 'Прийменники',
 			sentences: 'Речення',
@@ -4390,6 +5006,7 @@ const uk: Messages = {
 			reading: 'Читання'
 		},
 		progress: (n, of, done, steps) => `Етап ${n} з ${of} · виконано ${done} з ${steps}`,
+		words: (known, need, learning) => `засвоєно ${known} з ${need} слів${learning ? ` · вивчаєте ще ${learning}` : ''}`,
 		allReached: (of) => `Пройдено всі ${of} етапів`,
 		done: 'пройдено',
 		now: 'зараз',
@@ -4494,13 +5111,15 @@ const uk: Messages = {
 		privacy: 'Приватність', stats: 'Відвідуваність', suggestions: 'Пропозиції', import: 'Імпорт слів', updates: 'Оновлення',
 		sources: 'Джерела й ліцензії', teachers: 'Учителям',
 		extension: 'Небокрай у вашому браузері', placement: 'Тест на рівень',
+		'moving-to-ukraine': 'Переїзд до України',
 		dialogues: 'Діалоги на щодень', topics: 'Слова за темами', numbers: 'Числа, дати, час і ціни', stress: 'Наголос у словах',
 		phrases: 'Перші фрази',
 		'grammar/points': 'Пояснення граматики',
 		'read/your-text': 'Читайте свій текст',
 		poems: 'Вірші',
+		'modern-texts': 'Сучасні тексти',
 		'in-ukrainian': 'Яке слово вибрати',
-		'look-alikes': 'Оманливо схожі слова',
+		'look-alikes': 'Оманливо схожі слова', 'from-home': 'Українська з дому', spelling: 'Почуйте й напишіть',
 		list: 'Список за посиланням',
 		'your-name': 'Ваше ім’я українською'
 	},
@@ -4553,11 +5172,11 @@ const uk: Messages = {
 		save: (n) => (n === 1 ? 'Зберегти це слово' : `Зберегти ${counted(n, 'слово', 'слова', 'слів')}`),
 		more: 'Показати ще',
 		list: 'З моїх текстів',
-		allSaved: 'Усі слова цього тексту, які є в словнику, ви вже знаєте або зберегли.'
+		allSaved: 'Усі слова цього тексту, які є в словнику, вже збережено або додано до карток.'
 	},
 	poems: {
-		lead: 'Десять класичних віршів для дорослих, від найкоротшого. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
-		invite: 'Десять класичних творів для дорослих із поясненням кожного слова.',
+		lead: 'Десять класичних віршів, від найкоротшого. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
+		invite: 'Десять класичних творів із поясненням кожного слова.',
 		lines: (n) => counted(n, 'рядок', 'рядки', 'рядків'),
 		about: {
 			'day-and-night': 'Чотири рядки про очікування того, хто скаже правду. Шевченко написав їх приблизно за чотири місяці до смерті.',
@@ -4585,6 +5204,30 @@ const uk: Messages = {
 		changes: 'Небокрай подав його сучасним правописом, додав наголоси, англійський переклад і пояснення слів. Переклад передає кожен рядок близько до тексту й не римується.',
 		unchecked: 'Наголоси, переклад і пояснення створено за допомогою ШІ, і носій мови їх ще не перевіряв.'
 	},
+	modernTexts: {
+		lead: 'Вісім коротких текстів, які сучасні українці написали для дорослих читачів, а не для учнів. Читайте українською, натискайте на слова, а коли треба, увімкніть англійський переклад.',
+		invite: 'Лист, есеї та жартівливий щоденник, якщо оповідання здаються надто дитячими.',
+		kind: { letter: 'Лист', essay: 'Есей', post: 'Допис', story: 'Гумор' },
+		about: {
+			'frozen-thames': 'Коли Темза ще замерзала, лондонці влаштовували на ній ярмарки. Один із них погано скінчився для пабу.',
+			'a-letter-about-chernihiv': 'Ганна радить сестрі, куди поїхати у відпустку на тиждень і скільки це коштуватиме.',
+			'life-in-a-flat': 'Перша з двох відповідей на одне запитання: де краще жити, у квартирі чи в будинку? Вирішують злодії, бур’яни й тісний транспорт.',
+			'life-in-a-house': 'Друга відповідь: її автор ніколи не жив у квартирі. Дах треба латати, і це нормально.',
+			'chinese-style-chicken': 'Як вічно зайнята людина полюбила страву, яку готують до двох годин.',
+			'the-day-i-felt-happy': 'Після двох місяців хвороби жінка йде берегом моря й помічає, що в неї нічого не болить.',
+			'a-programmers-diary': 'Місяць у компанії без плану, без технічного завдання і з менеджерами, що змінюють один одного. Багато офісного й геймерського сленгу.',
+			'two-summits': 'Друзі вирушають на гору в Карпатах: не в тому взутті й запізно вранці.'
+		},
+		notes: 'Слова в цьому тексті',
+		notesLead: 'Розмовні вислови, сленг, назви та слова, ужиті тут у менш звичному значенні.',
+		next: 'Наступний текст:',
+		colophon: 'Про цей текст',
+		from: 'Цей текст носій мови передав до',
+		fromCorpus: '(номер',
+		fromEnd: '), корпусу українських текстів, які виправили коректори. Імен авторів там не вказано. Ліцензія:',
+		changes: 'Де було треба, Небокрай виправив ще кілька помилок, скоротив текст, дав йому назву й поділив на абзаци. Він також додав наголоси, англійський переклад і пояснення слів. Думки в тексті належать його авторові.',
+		unchecked: 'Наголоси, переклад і пояснення створено за допомогою ШІ, і носій мови їх ще не перевіряв.'
+	},
 	read: {
 		title: 'Оповідання',
 		lead: 'Короткі оповідання й казки з малюнками, більшість із них прочитано вголос. Натисніть на слово, щоб побачити його значення.',
@@ -4593,6 +5236,7 @@ const uk: Messages = {
 		level: (n) => `Рівень ${n}`,
 		levelShort: 'Рівень',
 		known: (percent) => `ви знаєте ${percent}%`,
+		learning: (percent) => `вивчаєте ${percent}%`,
 		words: (n) => counted(n, 'слово', 'слова', 'слів'),
 		pages: (n) => counted(n, 'сторінка', 'сторінки', 'сторінок'),
 		none: 'Оповідань поки немає.',
@@ -4605,7 +5249,7 @@ const uk: Messages = {
 		pageOf: (n, total) => `Сторінка ${n} з ${total}`,
 		readBy: (name) => `Читає ${name}`,
 		speed: 'Швидкість читання',
-		key: 'Підкреслені слова ви ще не вивчили. Натисніть на будь-яке слово, щоб побачити його значення.',
+		key: 'Підкреслених слів ще немає серед ваших карток. Натисніть на будь-яке слово, щоб побачити його значення.',
 		keyNew: 'Натисніть на будь-яке слово, щоб побачити його значення.',
 		listenFirst: 'Спершу послухати',
 		keyListen: 'Натисніть «Слухати»: текст кожної сторінки з’явиться, щойно ви її прослухаєте.',
@@ -4615,7 +5259,7 @@ const uk: Messages = {
 			n === 1 ? `Додати нове слово до списку «${title}»` : `Додати ${counted(n, 'нове слово', 'нові слова', 'нових слів')} до списку «${title}»`,
 		added: (n, title) => `${counted(n, 'слово збережено', 'слова збережено', 'слів збережено')} до списку «${title}»`,
 		addFailed: 'Не вдалося зберегти слова. Спробуйте ще раз за хвилину.',
-		allSaved: 'Усі слова цього оповідання ви вже знаєте або зберегли.',
+		allSaved: 'Усі слова цього оповідання вже збережено або додано до карток.',
 		next: 'Наступне оповідання:',
 		mark: 'Позначити прочитаним',
 		unmark: 'Позначити непрочитаним',
@@ -4646,9 +5290,9 @@ const uk: Messages = {
 			resources: 'Ресурси для вивчення української', grammar: 'Українські граматичні терміни з поясненнями',
 			practice: 'Вправи з української граматики', read: 'Оповідання українською з аудіо для тих, хто вивчає мову',
 			extension: 'Українсько-англійський словник у вашому браузері', placement: 'Тест на рівень української',
-			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', topics: 'Українські слова за темами', numbers: 'Українські числа, дати, час і ціни',
-			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', points: 'Пояснення української граматики',
-			ownText: 'Читайте свій український текст', yourName: 'Ваше ім’я українською та у звертанні', poems: 'Українські вірші з англійським перекладом', words: 'Усі українські слова за літерами'
+			phrases: 'Перші українські фрази', dialogues: 'Українські діалоги на щодень', moving: 'Українська для переїзду до України', topics: 'Українські слова за темами', numbers: 'Українські числа, дати, час і ціни',
+			stress: 'Вправи на наголос в українських словах', alike: 'Міжмовні омоніми: українська, російська, польська', fromHome: 'Українська для тих, хто чув її вдома', spelling: 'Вправи з українського правопису на слух', points: 'Пояснення української граматики',
+			ownText: 'Читайте свій український текст', yourName: 'Ваше ім’я українською та у звертанні', poems: 'Українські вірші з англійським перекладом', modernTexts: 'Сучасні українські тексти з англійським перекладом', words: 'Усі українські слова за літерами'
 		},
 		letterTitle: (letter) => `Українські слова на літеру ${letter}`,
 		storyTitle: (title, english, aloud) => `${title} (${english}): оповідання українською${aloud ? ' з аудіо' : ''}`,
@@ -4660,10 +5304,14 @@ const uk: Messages = {
 		read: 'Короткі українські оповідання з малюнками й казки для тих, хто вивчає мову: більшість прочитано вголос, кожне слово пояснено англійською, а поруч видно, яку частку слів ви вже знаєте.',
 		yourName: 'Дізнайтеся, як ваше ім’я пишеться українською і як воно змінюється у звертанні: John — це Джон, а вітання — «Привіт, Джоне!» Ім’я лишається у вашому браузері.',
 		ownText: 'Вставте будь-який український текст і читайте його: натисніть на слово, щоб побачити значення, дізнайтеся, яку частку тексту ви вже знаєте, і збережіть слова, які варто вивчити.',
-		poems: 'Десять класичних українських віршів для дорослих: Шевченко, Леся Українка, Франко та інші. З наголосами, англійським перекладом кожного рядка й поясненням слів.',
+		poems: 'Десять класичних українських віршів: Шевченко, Леся Українка, Франко та інші. З наголосами, англійським перекладом кожного рядка й поясненням слів.',
 		poemTitle: (title, author) => `${title}, ${author}: вірш з англійським перекладом`,
 		poem: (title, author) =>
 			`${title} (${author}): український текст із наголосами, англійський переклад кожного рядка й пояснення слів.`,
+		modernTexts: 'Вісім коротких текстів сучасних українців для дорослих, які вивчають мову: лист, есеї та жартівливий щоденник, з наголосами, англійським перекладом і поясненням складних слів.',
+		modernTextTitle: (title, english) => `${title} (${english}): український текст з англійським перекладом`,
+		modernText: (title, english, words) =>
+			`${title} (${english}): ${counted(words, 'слово', 'слова', 'слів')} живої сучасної мови з наголосами, англійським перекладом кожного абзацу й поясненням слів.`,
 		readStory: (title, english, level, aloud) =>
 			`${title} (${english}): українське оповідання з малюнками для тих, хто вивчає мову${level ? `, рівень ${level} з 5` : ''}; ${aloud ? 'його читають уголос, а ' : ''}кожне слово пояснено англійською.`,
 		learn: 'Почніть вивчати українську: абетка з вправами на всі 33 літери, 1000 найуживаніших слів, граматичні терміни з поясненнями та вправи з граматики.',
@@ -4698,11 +5346,14 @@ const uk: Messages = {
 		topicTitle: (name) => `${name}: українські слова`,
 		topic: (name, words) =>
 			`${name}: десять українських слів, щоб слухати й тренувати (${words} та інші). Кожне з наголосом, значенням і записом латинкою.`,
-		dialogues: 'Шість коротких українських діалогів з англійським перекладом: у кав’ярні, у магазині, як пройти, знайомство, у лікаря та дзвінок до бабусі. Слухайте, читайте й кажіть свої репліки.',
+		dialogues: 'Одинадцять коротких українських діалогів з англійським перекладом: від кав’ярні й лікаря до оренди квартири й таксі. Слухайте, читайте й кажіть свої репліки.',
+		moving: 'Українська для перших тижнів в Україні: таксі, квартира, ремонт, посилка та ЦНАП. Скажіть свої репліки й навчіться розуміти відповіді.',
 		phraseGroup: (phrases) =>
 			`Українські фрази, щоб слухати й повторювати: ${phrases} та інші. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.`,
 		phrases: 'Перші українські фрази, щоб слухати й повторювати: привіт, дякую, як справи, мене звати. Кожна з наголосом, значенням і записом латинкою, а тоді коротка вправа.',
 		alike: 'Українські слова, схожі на російські чи польські, але з іншим значенням: неділя — це Sunday, а не week. Список і коротка вправа з реченнями.',
+		fromHome: 'Ви чули українську вдома, але читаєте чи пишете нею насилу? З чого почати і які загальновживані слова відповідають домашнім: бараболя, цьоця, ровер, трак.',
+		spelling: 'Послухайте українське слово й напишіть його: апостроф, м’який знак, ненаголошені е та и, подвоєні літери. Дізнайтеся, у якій літері помилка й чому.',
 		stress: 'Потренуйтеся в українських наголосах: прочитайте слово без знака наголосу, знайдіть наголошену голосну й перевірте себе. Є й іменники, у яких наголос у множині переходить на інший склад.',
 		practice: 'Тренуйте українську граматику на справжніх реченнях: заповніть пропуск після прийменника потрібним відмінком. Десять речень у раунді, а кожне правило повертається, перш ніж забудеться.',
 		report: 'Повідомте про помилку в словнику або про проблему на сайті.',
@@ -4766,7 +5417,8 @@ const uk: Messages = {
 		space: 'пробіл',
 		holdFor: (key: string, alt: string) => `${key} (утримуйте для ${alt})`,
 		stress: 'Наголос: ставить або знімає його на голосній перед курсором',
-		physical: 'Друкувати українською на своїй клавіатурі'
+		physical: 'Друкувати українською на своїй клавіатурі',
+		phonetic: 'Фонетична розкладка: п на клавіші P'
 	},
 	error: {
 		missingTitle: 'Такої сторінки немає',
@@ -4780,6 +5432,7 @@ const uk: Messages = {
 		offline: 'Для цієї сторінки потрібен інтернет. Вона відкриється сама, щойно з’єднання відновиться.',
 		retry: 'Спробувати ще раз',
 		toFlashcards: 'Повторити картки',
+		backOnline: 'З’єднання відновлено.',
 		searchFor: (word: string) => `Шукати «${word}»`,
 		toDictionary: 'До словника',
 		toLearn: 'До навчання',
@@ -4974,6 +5627,11 @@ export function formName(m: Messages, lang: Lang, name: string | null, extra: st
 	const rest = extra.map((tag) => tagLabel(m, lang, tag)).join(', ');
 	if (!name) return rest;
 	return rest ? `${name} (${rest})` : name;
+}
+
+/** The line about a word from home as a screen reader is told it: кобіта “woman” is heard mostly in some regions. Across Ukraine: жі́нка. */
+export function homeSaid(m: Messages, note: { word: string; means: string; say: string; kind: 'region' | 'older' | 'russian' | 'english' }): string {
+	return `${note.word} “${note.means}”${m.fromHome.is[note.kind]} ${m.fromHome.instead[note.kind]} ${note.say}.`;
 }
 
 /** The line about a look-alike as a screen reader is told it: In Russian, город means “city”. In Ukrainian that is місто. */

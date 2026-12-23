@@ -72,6 +72,7 @@ Response `200`:
 | `use` | The Ukrainian words to say instead of a non-standard word, at most three, each `{ "word", "has_entry" }`: on the entry that answers it (`through.kind` is `nonstandard`), or on a result with `kind: "distorted"`, where it may be empty. Absent otherwise. See "Words that are not standard Ukrainian". |
 | `through` | Present when the query led to this entry without being one of its forms: a reflexive verb with no entry (see "Reflexive verbs"), a word the entry names on its head line (see "Words on a head line"), or a word that is not standard Ukrainian and this entry the word to say instead (`kind: "nonstandard"`). |
 | `old` | Present when every meaning that matched is tagged old: `dated`, `archaic` or `obsolete`, the mildest of those meanings' strongest tags. `swedish` → све́йський has `"old": "obsolete"`. Absent otherwise. |
+| `local` | One item for each of `glosses`: the label of a regional or Surzhyk meaning as the dictionary has it (`Southwestern`, `regional`, `surzhyk`), or `null`. `кобіта` → `["Southwestern"]`. Absent when no meaning has one. |
 | `rude` | Present when a meaning is rude: one entry per item of `glosses`, the tag to show before it (`vulgar`, `derogatory`, `offensive`, `slur`, or `highly-offensive` on every meaning of a word marked highly offensive), or `null` for a plain meaning. `сука` → `"rude": ["vulgar", null]`. Absent otherwise. |
 
 Results arrive already sorted; show them in the order given. The order is
@@ -306,6 +307,9 @@ and its `match` says how the guess was made:
 | `sound` | `превіт` → привіт, `shastya` → щастя, `kiev` → Київ | Letters that sound alike: е/и/і, щ/ш. |
 | `typo` | `привфт` → привіт, `молако` → молоко | One letter wrong, missing, extra, or two swapped. |
 
+When every word of a query of several is Ukrainian, a `typo` guess is there only
+if it shares a word with the query: `від себе` does not offer відшити.
+
 At most five, most certain first. Example for `/api/search?q=превіт`:
 
 ```json
@@ -347,7 +351,9 @@ word being typed is completed (`tomor` → `tomorrow`).
 three sentences near it, closest first, each `{ "uk", "en" }` with `href` when a
 page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
 Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
-example sentences (`sentences.ts`); `where is the toilet` → Де туале́т?
+example sentences (`sentences.ts`); `where is the toilet` → Де туале́т? When one
+of the site's own lines is just what was typed, as the sign `ДО СЕБЕ` is,
+`suggestions` is empty.
 
 ### Russian and Polish look-alikes
 
@@ -356,6 +362,16 @@ a Ukrainian word with another meaning: `{ "lang", "word", "means", "say",
 "also" }`. `город` → `ru`, "city", say мі́сто; `sklep` → `pl`, "shop", say
 магази́н. `also` is `true` when the word has the Ukrainian meaning too. The
 words are in `src/lib/alike/words.ts`.
+
+### Words from home
+
+`home` is there when the word typed, or the first result's own word, is one that
+families abroad say and most of Ukraine does not: `{ "word", "means", "say",
+"entry", "kind" }`. `цьоця` → "aunt", say ті́тка, `kind` `region`; the others are
+`older` (a spelling from before 1933), `russian` and `english`. `entry` is the
+entry to open where `say` is a plural (ту́флі, ту́фля). It is not there beside
+`alike`, or where the first result already says what to use instead of a
+non-standard word. The words are in `src/lib/home/words.ts`.
 
 ### Nothing found
 
@@ -1390,7 +1406,7 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
     The questions of `/stress`, by id, with when each was last asked and whether the first try was right.
     Joined as a union, the answer with the later `at` kept; the newest 1,000.
   - `practice`: `{ "days": ["2026-12-21", "2026-12-22"], "updated_at": … }`. The days something was finished that
-    is no review of a card (a round of the letters, the phrases, a dialogue, the stress or the look-alikes, or a
+    is no review of a card (a round of the letters, the phrases, a dialogue, the stress, the look-alikes or the spelling, or a
     story), by the visitor's own date, oldest first. They count towards the weekly goal and are not in `days`
     above. Joined as a union; the newest 400.
 
@@ -1563,6 +1579,18 @@ compare: `comp-ish` (новіший), `comp-own` (більший, кращий) 
 (найкращий), where `word` is the plain adjective. They come in the same shape,
 from `possessives.ts` and `comparisons.ts` in `src/lib/practice/`.
 
+Fourteen more come in the same shape. Two are verbs with a stem of their own:
+`stem-pysaty` (пишу, можу) and `stem-zhyty` (живу, йду). Three are the gender
+of nouns: `gender-who` (він, вона, воно or вони for a thing), `gender-this`
+(цей, ця, це, ці) and `gender-hidden` (nouns whose ending does not tell). Three
+are the plural: `plural-ending`, `plural-change` (стіл, столи) and `plural-own`
+(люди, діти). Two are the accusative with no preposition: `object-thing`
+(каву) and `object-living` (брата). Four are the personal pronouns:
+`pronoun-whom` (мене), `pronoun-to` (мені), `pronoun-u` (у мене, у нього) and
+`pronoun-with` (зі мною). They come from `stems.ts`, `gender.ts`, `plurals.ts`,
+`objects.ts` and `pronouns.ts` in `src/lib/practice/`; `word` is the dictionary
+form, and for the gender rules він or цей.
+
 Three points are a choice between the two verbs of a pair: `aspect-habit`
 (repeated or once), `aspect-process` (going on or finished) and `aspect-future`
 (буду читати or прочитаю, two words against one). They ask for no case either. Their sentences are written whole in
@@ -1570,6 +1598,19 @@ Three points are a choice between the two verbs of a pair: `aspect-habit`
 читав газету.` Four more choose between the verbs of motion, from
 `src/lib/practice/motion.ts`: `motion-way` (йти or їхати), `motion-foot` (йти
 or ходити), `motion-ride` (їхати or їздити) and `motion-four` (all four).
+
+Four more ask for a verb of motion with its prefix (`src/lib/practice/prefixes.ts`):
+`prefix-arrive` (прийти or піти), `prefix-inside` (зайти or вийти), `prefix-way`
+(підійти, відійти, перейти, дійти, обійти) and `prefix-often` (прийти or
+приходити).
+
+Twelve ask in the same shape for what holds a longer sentence together, so
+`choices` there are not always verbs, and can be a few words: `yakyi-gender`,
+`yakyi-case` and `yakyi-prep` (який, `relative.ts`); `if-word` and `if-verb`
+(якщо or якби), `shchob-word` and `shchob-verb` (що or щоб, `conditions.ts`);
+`participle-ending`, `participle-who` and `participle-no` (написаний, написано,
+`participles.ts`); `adverb-time` and `adverb-who` (читаючи, прочитавши,
+`verbal-adverbs.ts`): `Повертаючись додому, я зустрів сусіда.`
 
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in

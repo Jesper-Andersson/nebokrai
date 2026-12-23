@@ -42,8 +42,8 @@ under the
 [Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/).
 The site plays its own copies of them, each cut down to the letter and cleaned
 of noise; the copies are available under the same licence.
-The dialogues, and the first phrases that have no recording, are read by a
-computer voice: [ukrainian_tts for Piper](https://huggingface.co/rhasspy/piper-voices),
+The dialogues, and the first phrases and numbers that have no recording, are
+read by a computer voice: [ukrainian_tts for Piper](https://huggingface.co/rhasspy/piper-voices),
 trained on recordings given to the public domain
 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
@@ -180,6 +180,18 @@ stress marks, the English and the notes. The rules for adding one are at the
 top of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
 protected in Ukraine for 70 years from the day they were cleared.
 
+### Modern texts
+
+**The modern texts** (`/modern-texts`, in `src/lib/modern-texts.ts`) are eight
+short pieces by native speakers from
+[UA-GEC](https://github.com/grammarly/ua-gec) 2.1.3, a corpus of texts given by
+volunteers and corrected by proofreaders (Oleksiy Syvokon, Olena Nahorna, Pavlo
+Kuchmiichuk and Nastasiia Osidach, Grammarly), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nebokrai corrected a
+few more mistakes, shortened the texts in places, and added the stress marks,
+the English and the notes. The rules for adding one are at the top of
+`src/lib/modern-texts.ts`.
+
 ### Grammar points
 
 (A note for this file, not text for `/sources`: each grammar point's page names
@@ -248,11 +260,12 @@ nothing from VESUM is put in the form or stored with the suggestion.
 | Nebokrai's own entries (`data/abbreviations.tsv` and `data/own-meanings.tsv`, marked `source = 'nebokrai'`) | CC BY-SA 4.0 | Ours to license; kept under Wiktionary's licence so the dictionary stays one dataset | Sources page; "From Nebokrai's own writing" on each such word page, with "not yet checked by a person" until someone has |
 | Wikimedia Commons audio | per file, mostly CC BY-SA or public domain | Credit the author of each file | Link to the file's Commons page beside the play button |
 | The letters' recordings on the alphabet page (32 files by Tabrus, Wikimedia Commons, 2023) | CC BY-SA 4.0 | Credit the author, link to the licence, say what was changed, share the changed files under the same licence | The line under the letters on `/alphabet` (author, licence, "cut down to the letter and cleaned of noise"); each letter's original on Commons beside its play button; Sources page. The files are `static/audio/letters/*.mp3`, made with their list (`src/lib/alphabet/recordings.ts`) by `data/letter_recordings.py`, and are CC BY-SA 4.0 themselves |
-| The computer voice of the dialogues and phrases (Piper's `ukrainian_tts`, 2023) | CC0, by its model card; the collection it is published in is MIT | None; we name it anyway | Sources page; the line under a dialogue or a list of phrases says that a computer voice reads it. Files: `static/audio/spoken/*.mp3`, made with their list (`src/lib/spoken.ts`) by `data/spoken_lines.py`. Only the sound is served, not the model |
+| The computer voice of the dialogues, phrases and numbers (Piper's `ukrainian_tts`, 2023) | CC0, by its model card; the collection it is published in is MIT | None; we name it anyway | Sources page; the line under a dialogue or a list of phrases says that a computer voice reads it. Files: `static/audio/spoken/*.mp3`, made with their lists (`src/lib/spoken.ts`, `src/lib/numbers/spoken.ts`) by `data/spoken_lines.py`. Only the sound is served, not the model |
 | Tatoeba | CC BY 2.0 FR | Credit the author of each sentence; say if changed | Link each sentence to `tatoeba.org/sentences/show/<id>` (`tatoeba_id` is stored); a sentence corrected by `data/tatoeba-corrections.tsv` is credited "Tatoeba #id, adapted" |
 | FrequencyWords | CC BY-SA 4.0 | Credit; share-alike | Sources page |
 | Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, illustrator, translator and reader; link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
 | Tales (ten texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English and the covers (`src/lib/assets/covers/*.svg`) are Nebokrai's own |
+| Modern texts (eight pieces from UA-GEC 2.1.3; `src/lib/modern-texts.ts`) | CC BY 4.0, by the corpus's paper and README. Its package on PyPI also carries a CC0 label; we follow the stricter one | Credit, link to the licence, say if changed | "About this text" on each page (UA-GEC, the text's number, the licence, what was changed) and the Sources page. The corpus does not name the authors |
 | VESUM, and dict_uk's `twisters.lst` (suggestions for non-standard words) | CC BY-NC-SA 4.0 | Credit; no commercial use; share-alike | Sources page; under every table of VESUM's forms on a word page; kept in its own database |
 | Background photo "field" (Igor Karimov, Unsplash) | Unsplash Licence | No credit required; we give it anyway | Sources page. Files: `src/lib/assets/backgrounds/field-*.webp` |
 | Background photo "hills" (neslihan, Pexels) | Pexels Licence | No credit required; we give it anyway | Sources page. Files: `src/lib/assets/backgrounds/hills-*.webp` |

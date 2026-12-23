@@ -34,11 +34,13 @@
 	import { answered, roundOf, type Phrase, type Round } from '#lib/phrases.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { MAX_SAVED } from '#lib/saved.ts';
-	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_PHRASES } from '#lib/offline.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import { TOPIC_DIALOGUE, WORD_TOPICS, WORD_TOPIC_IDS, topicAfter, topicPath, topicReturns, type WordTopicId } from '#lib/word-topics.ts';
@@ -52,6 +54,8 @@
 	const settings = useSettings();
 	const review = useReview();
 	const saved = useSaved();
+	/** Without a connection nothing here can be saved or looked up. */
+	const { offline } = review;
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
 
@@ -62,6 +66,7 @@
 	const listening = new Listening(useRadio(), () => items, () => sounds);
 
 	onMount(() => {
+		if (!offline) void askToKeep(KEEP_PHRASES).catch(() => {});
 		// The account may know topics practised on another device
 		void review.load();
 		return listening.start();
@@ -170,7 +175,9 @@
 {/snippet}
 
 {#snippet flashcards(primary: boolean)}
-	{#if unsaved.length}
+	{#if offline}
+		<!-- Not offered: a save would be lost when the account's list comes back -->
+	{:else if unsaved.length}
 		<button type="button" class={['ui-btn', { 'ui-btn-primary': primary }]} aria-disabled={adding} onclick={add}>
 			<Icon name="bookmark" size={16} /> {m.topics.add(unsaved.length, words.length)}
 		</button>
@@ -190,16 +197,18 @@
 	</header>
 
 	{#if !round}
-		<HearList {items} {listening} href={(item) => wordPath(item.word)}>
-			{#snippet action(item)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
-		</HearList>
+		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
+		<HearList {items} {listening} href={(item) => (offline ? undefined : wordPath(item.word))} action={offline ? undefined : bookmark} />
 
 		<div class="buttons">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>{m.topics.practise(items.length)}</button>
 			<PlayAll {listening} play={m.phrases.playAll} stop={m.phrases.stopAll} />
 			{@render flashcards(false)}
 		</div>
-		{#if listening.voiced}<p class="place">{listening.mute ? m.topics.noVoice : m.topics.voice}</p>{/if}
+		{#if listening.voiced}
+			{@const say = offline ? m.offlinePhrases : m.topics}
+			<p class="place">{listening.mute ? say.noVoice : say.voice}</p>
+		{/if}
 
 		<div class="buttons onward">
 			{#if dialogue}
@@ -215,7 +224,7 @@
 		<PhraseRound {items} {round} {listen} onanswer={answer} onstop={backToList} />
 	{:else}
 		<RoundEnd {round} {listening} describedby="topic-keep">
-			<p id="topic-keep">{unsaved.length ? m.topics.keep : m.topics.keeping}</p>
+			<p id="topic-keep">{#if !unsaved.length}{m.topics.keeping}{:else if !offline}{m.topics.keep}{/if}</p>
 			<div class="buttons">
 				{@render flashcards(true)}
 				<button type="button" class="ui-btn" onclick={practise}>{m.topics.say}</button>
@@ -226,7 +235,7 @@
 	{/if}
 </div>
 
-{#if !round || over}<FeatureList end="prose" />{/if}
+{#if !offline && (!round || over)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

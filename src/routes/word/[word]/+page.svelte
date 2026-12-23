@@ -17,6 +17,7 @@
 	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
 	import AlikeNote from '#lib/AlikeNote.svelte';
+	import HomeNote from '#lib/HomeNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import FormTables from '#lib/FormTables.svelte';
 	import FrequencyMeter from '#lib/FrequencyMeter.svelte';
@@ -243,6 +244,14 @@
 		<div class="alikes">
 			{#each data.alikes as note (note.lang)}<p><AlikeNote {note} /></p>{/each}
 			<p><a href={linkTo('/look-alikes')}>{m.alike.more}</a></p>
+		</div>
+	{/if}
+
+	<!-- кобіта is said in the west, and жі́нка everywhere -->
+	{#if data.home}
+		<div class="alikes">
+			<p><HomeNote note={data.home} /></p>
+			<p><a href="{linkTo('/from-home')}#words">{m.fromHome.more}</a></p>
 		</div>
 	{/if}
 

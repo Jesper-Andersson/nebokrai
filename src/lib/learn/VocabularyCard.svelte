@@ -14,7 +14,9 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { sizeText } from '#lib/learn/path-text.ts';
-	import type { Plan } from '#lib/review/cards.ts';
+	import { NEW_HOLD, type Plan } from '#lib/review/cards.ts';
+	import { dayNumber } from '#lib/review/fsrs.ts';
+	import { isPointKey } from '#lib/practice/points.ts';
 	import { COMMON_DECKS, SAVED_DECK, listDeck, wordsOfDeck } from '#lib/review/decks.ts';
 	import { placementInForce } from '#lib/review/progress.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -26,12 +28,15 @@
 		now,
 		ready,
 		today,
+		fresh,
 		onlearnnew
 	}: {
 		now: number;
 		ready: boolean;
 		/** Today's reviews, as /review and the header count them (plan in review/cards.ts). */
 		today: Plan;
+		/** New words there are left to meet today. */
+		fresh: number;
 		/** Before /review?start: makes sure there is a deck new words come from. */
 		onlearnnew: () => void;
 	} = $props();
@@ -69,6 +74,9 @@
 		const placed = skipped.filter((word) => !review.cards.has(word)).length;
 		return { known, learning, placed, total };
 	});
+
+	let metToday = $derived(
+		[...review.cards.values()].some((card) => !isPointKey(card.word) && dayNumber(card.added_at) === dayNumber(now)));
 
 	/** The placement test's estimate of the words known, while the cards do not say more. */
 	let estimate = $derived.by(() => {
@@ -114,7 +122,7 @@
 				{#if ready && dueCards.length}<p class="muted">{dueLine}</p>{/if}
 			</div>
 			{#if ready && dueCards.length}
-				<a class="ui-btn ui-btn-primary" href={linkTo('/review')}>{m.learn.vocab.reviewNow} <Icon name="arrow-right" size={16} /></a>
+				<a class="ui-btn" href={linkTo('/review')}>{m.learn.vocab.reviewNow} <Icon name="arrow-right" size={16} /></a>
 			{/if}
 		</div>
 		<div class="known">
@@ -164,10 +172,16 @@
 				{/if}
 			</div>
 			<div class="actions">
-				{#if review.settings.new_per_day > 0}
+				<!-- Not over a long pile of cards, where /review holds them back too, nor once
+				     the day's are met: the button then led to a page with nothing on it -->
+				{#if ready && fresh && dueCards.length > NEW_HOLD}
+					<p class="muted">{m.review.held(fresh, NEW_HOLD)}</p>
+				{:else if ready && fresh}
 					<a class="ui-btn" href={linkTo('/review?start')} onclick={onlearnnew}>
-						{m.learn.vocab.learnNew(review.settings.new_per_day)} <Icon name="arrow-right" size={16} />
+						{m.learn.vocab.learnNew(fresh)} <Icon name="arrow-right" size={16} />
 					</a>
+				{:else if ready && metToday}
+					<p class="muted">{m.learn.vocab.newDone}</p>
 				{/if}
 				<a class="browse" href={linkTo('/common-words')}>{m.learn.vocab.browse}</a>
 			</div>

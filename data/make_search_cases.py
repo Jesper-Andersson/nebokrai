@@ -53,6 +53,9 @@ QUERIES = [
     "Minsk", "Odessa", "went", "walked", "running", "thought", "I", "імя", "пятниця",
     # search-as-you-type prefixes
     "кал", "неб", "чит", "kal", "neb", "pry",
+    # an order carries its mark, an abbreviation keeps its own; two known words get no guess one letter away
+    # (від себе, not відшити), but one that shares a word (як справи)
+    "Стій!", "вул.", "Від себе", "як справа",
     # only VESUM knows these
     "книжечку", "походити", "дорівнює",
     # ... and says what they are: a surname, a given name, a patronymic; сокирко is a surname beside the
@@ -105,6 +108,11 @@ QUERIES = [
     "tomorow", "restaraunt", "freind", "thier", "tomor", "good mornig", "beleive", "speek", "pryvt",
     # one spelling, several forms, stressed apart: руки́ (genitive singular), ру́ки (plural)
     "руки", "кави", "ruky",
+    # Latin letters by an English ear: oo for у, ee for і, ts-yo; a phrase, and words that are English
+    "dyakooyu", "tsyotsya", "slookhai", "boot laska", "holooptsi", "zoopa", "zoopark", "book",
+    # words from Russian that are said at home, and what to say instead: one VESUM has a form of, one
+    # it lacks, two suggestions as one phrase; and a regional word, whose card says so
+    "понімаю", "наоборот", "пожалуста", "больниця", "кобіта", "катедра",
 ]
 
 if __name__ == "__main__":
@@ -138,6 +146,10 @@ if __name__ == "__main__":
             old = [[r["id"], r["old"]] for r in got["results"] if r.get("old")]
             if old:
                 case["old"] = old
+            # Which meanings are regional or Surzhyk: [id, a label or none for each meaning]
+            local = [[r["id"], r["local"]] for r in got["results"] if r.get("local")]
+            if local:
+                case["local"] = local
             # Which meanings the English words are in: [id, places]
             meant = [[r["id"], r["matched_glosses"]] for r in got["results"] if r.get("matched_glosses")]
             if meant:

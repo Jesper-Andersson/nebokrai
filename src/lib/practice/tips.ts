@@ -327,6 +327,104 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Some commands end in {[-ь]} for {ти} and {[-ьте]} for {ви}. Start from the {ти} form: {станеш}, {стан[ь]}.'
 	},
+	'stem-pysaty': {
+		examples: [
+			example('Я пиш[у] листа.', 'I am writing a letter.', 'писати'),
+			example('Ти хоч[еш] чаю?', 'Do you want some tea?', 'хотіти')
+		],
+		rule: 'The last consonant changes: {писати → пиш-}, {могти → мож-}. Then add {[-у]}, {[-еш]}, {[-е]}, {[-емо]}, {[-ете]}, {[-уть]}.'
+	},
+	'stem-zhyty': {
+		examples: [
+			example('Я жив[у] тут.', 'I live here.', 'жити'),
+			example('Він йд[е] додому.', 'He is going home.', 'йти')
+		],
+		rule: 'Learn the {я} form with the verb: {жити, я живу}. The rest follows: {[-у]}, {[-еш]}, {[-е]}, {[-емо]}, {[-ете]}, {[-уть]}.'
+	},
+	'gender-who': {
+		examples: [
+			example('Це стіл, [він] новий.', 'This is a table, it is new.', 'стіл'),
+			example('Це лампа, [вона] стара.', 'This is a lamp, it is old.', 'лампа')
+		],
+		rule: 'A noun ending in a consonant is {[він]}, in {-а} or {-я} {[вона]}, in {-о} or {-е} {[воно]}. More than one is {[вони]}.'
+	},
+	'gender-this': {
+		examples: [
+			example('Мені подобається ц[я] школа.', 'I like this school.', 'школа'),
+			example('Скільки коштує ц[ей] чай?', 'How much is this tea?', 'чай')
+		],
+		rule: 'This goes by the noun: {ц[ей]} for {він}, {ц[я]} for {вона}, {ц[е]} for {воно}, {ц[і]} for more than one.'
+	},
+	'gender-hidden': {
+		examples: [
+			example('Це кінь, [він] молодий.', 'This is a horse, it is young.', 'кінь'),
+			example('Це моя постіль, [вона] чиста.', 'This is my bedding, it is clean.', 'постіль')
+		],
+		rule: 'Learn these with the noun. In {-ь}: {[він]} or {[вона]}. In {-ння}, and {ім’я}: {[воно]}. Only plural: {[вони]}.'
+	},
+	'plural-ending': {
+		examples: [
+			example('Це мої кімнат[и].', 'These are my rooms.', 'кімната'),
+			example('Тут є кафе й готел[і].', 'There are cafés and hotels here.', 'готель')
+		],
+		rule: 'Most take {[-и]}; after {ч}, {ш}, {-ь} or {-я} {[-і]}; {-й} and {-ія} {[-ї]}. Neuter: {-о} takes {[-а]}, {-е} {[-я]}, {-ння} stays.'
+	},
+	'plural-change': {
+		examples: [
+			example('Це мої кот[и].', 'These are my cats.', 'кіт'),
+			example('Це теплі дн[і].', 'These are warm days.', 'день')
+		],
+		rule: 'The vowel before the last consonant can change ({і → о}) or drop out ({день → дн-}). Then add {[-и]} or {[-і]} as usual.'
+	},
+	'plural-own': {
+		examples: [
+			example('Тут є [люди].', 'There are people here.', 'людина'),
+			example('Це мої [друзі].', 'These are my friends.', 'друг')
+		],
+		rule: 'Learn these whole: {людина → [люди]}, {дитина → [діти]}, {друг → [друзі]}, {око → [очі]}.'
+	},
+	'object-thing': {
+		examples: [
+			example('Я п’ю вод[у].', 'I am drinking water.', 'вода'),
+			example('Вона співає пісн[ю].', 'She is singing a song.', 'пісня')
+		],
+		rule: 'What you eat, read or see: feminine {-а} becomes {[-у]} and {-я} becomes {[-ю]}. Other things stay as they are: {чай}, {молоко}.'
+	},
+	'object-living': {
+		examples: [
+			example('Я бачу друг[а].', 'I can see my friend.', 'друг'),
+			example('Він любить тітк[у].', 'He loves his aunt.', 'тітка')
+		],
+		rule: 'A man or a male animal takes {[-а]} or {[-я]}. A woman, or any noun in {-а} or {-я}, takes {[-у]} or {[-ю]}.'
+	},
+	'pronoun-whom': {
+		examples: [
+			example('Він бачить [мене].', 'He can see me.', 'я'),
+			example('Я люблю [її].', 'I love her.', 'вона')
+		],
+		rule: 'Whom you see, know or love: {[мене]}, {[тебе]}, {[його]}, {[її]}, {[нас]}, {[вас]}, {[їх]}.'
+	},
+	'pronoun-to': {
+		examples: [
+			example('Скажи [мені].', 'Tell me.', 'я'),
+			example('Я пишу [їй].', 'I am writing to her.', 'вона')
+		],
+		rule: 'To whom you give, write or say something: {[мені]}, {[тобі]}, {[йому]}, {[їй]}, {[нам]}, {[вам]}, {[їм]}.'
+	},
+	'pronoun-u': {
+		examples: [
+			example('У [мене] є кіт.', 'I have a cat.', 'я'),
+			example('У [нього] є кіт.', 'He has a cat.', 'він')
+		],
+		rule: 'After {у}, {до}, {для}, {без}: {[мене]}, {[тебе]}, {[нас]}, {[вас]}. Him, her and them begin with {н}: {[нього]}, {[неї]}, {[них]}.'
+	},
+	'pronoun-with': {
+		examples: [
+			example('Він зі [мною].', 'He is with me.', 'я'),
+			example('Я з [нею].', 'I am with her.', 'вона')
+		],
+		rule: 'After {з} (with): {зі [мною]}, {[тобою]}, {[ним]}, {[нею]}, {[нами]}, {[вами]}, {[ними]}.'
+	},
 	'poss-my': {
 		examples: [
 			example('Це м[оя] книга.', 'This is my book.', 'мій'),
@@ -844,6 +942,118 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Бабуся наглядає за онук[ом].', 'Grandma looks after her grandson.', 'онук')
 		],
 		rule: 'The one you look after, after {за}: {-а} becomes {[-ою]} ({[-ею]} after {ж}, {ч}, {ш}, {щ}), {-я} (not {-ння}) {[-ею/-єю]}. Most others take {[-ом/-ем/-єм]}.'
+	},
+	'prefix-arrive': {
+		examples: [
+			example('Мама [прийшла] додому.', 'Mum has come home.', 'прийти'),
+			example('Тато [поїхав] на роботу.', 'Dad has left for work.', 'поїхати')
+		],
+		rule: 'Coming, to where we are: {[при]йти}, {[при]їхати}. Leaving, off and gone: {[пі]ти}, {[по]їхати}.'
+	},
+	'prefix-inside': {
+		examples: [
+			example('Вона [вийшла] з кімнати.', 'She went out of the room.', 'вийти'),
+			example('Він [зайшов] у магазин.', 'He went into a shop.', 'зайти')
+		],
+		rule: 'In: {[за]йти в клас}, {[за]йти до класу}. Out: {[ви]йти з класу}. By transport: {[за]їхати}, {[ви]їхати}.'
+	},
+	'prefix-way': {
+		examples: [
+			example('Він [підійшов] до столу.', 'He went up to the table.', 'підійти'),
+			example('Ми [перейшли] через дорогу.', 'We crossed the road.', 'перейти')
+		],
+		rule: 'Up to {[піді]йти до}, away {[віді]йти від}, across {[пере]йти через}, all the way {[ді]йти до}, round {[обі]йти}.'
+	},
+	'prefix-often': {
+		examples: [
+			example('Він щодня [приходить] пізно.', 'He comes late every day.', 'приходити'),
+			example('Він щойно [прийшов] додому.', 'He has just come home.', 'прийти')
+		],
+		rule: 'Again and again: {щодня [приходить]}, with {-ходити} or {-їжджати}. Once: {щойно [прийшов]}, with {-йти} or {-їхати}.'
+	},
+	'yakyi-gender': {
+		examples: [
+			example('Це друг, [який] допоміг.', 'This is the friend who helped.', 'друг'),
+			example('Ось книжка, [яка] загубилася.', 'Here’s the book that got lost.', 'книжка')
+		],
+		rule: 'It goes by the noun before: {друг, [який]}; {книжка, [яка]}; {місто, [яке]}; {люди, [які]}.'
+	},
+	'yakyi-case': {
+		examples: [
+			example('Дівчина, [яка] співає, моя сестра.', 'The girl who is singing is my sister.', 'дівчина'),
+			example('Ось фото, [яке] вона зробила.', 'Here’s the photo she took.', 'фото')
+		],
+		rule: 'Who is singing? {дівчина, [яка] співає}. Whom do I see? {дівчина, [яку] я бачу}. Whom do I help? {дівчина, [якій] я допомагаю}.'
+	},
+	'yakyi-prep': {
+		examples: [
+			example('Дім, у [якому] вона живе.', 'The house she lives in.', 'дім'),
+			example('Подруга, з [якою] я працюю.', 'The friend I work with.', 'подруга')
+		],
+		rule: 'The preposition comes first and gives the case: {дім, у [якому] я живу}; {друг, з [яким] я працюю}; {друг, до [якого] я їду}.'
+	},
+	'if-word': {
+		examples: [
+			example('Подзвони, [якщо] він прийде.', 'Call me if he comes.', 'якщо'),
+			example('Прийшов би, [якби] міг.', 'He would come if he could.', 'якби')
+		],
+		rule: 'It may well happen: {[якщо] буде час}. Only imagined, with the past form: {[якби] був час, я б прийшов}.'
+	},
+	'if-verb': {
+		examples: [
+			example('Якби знала, [сказала б] тобі.', 'If I knew, I would tell you.', 'сказати'),
+			example('Якщо зможу, [прийду] завтра.', 'If I can, I’ll come tomorrow.', 'прийти')
+		],
+		rule: 'After {якби} the past form, then the past form with {би}: {якби я [знав], я [сказав би]}. With {якщо}, usually the future: {[скажу]}.'
+	},
+	'shchob-word': {
+		examples: [
+			example('Я знаю, [що] він удома.', 'I know that he’s at home.', 'що'),
+			example('Прошу, [щоб] ти слухав.', 'I’m asking you to listen.', 'щоб')
+		],
+		rule: 'A fact: {знаю, [що] він прийшов}. A wish or an aim: {хочу, [щоб] він прийшов}.'
+	},
+	'shchob-verb': {
+		examples: [
+			example('Прийшов, щоб [поговорити] з нами.', 'He came to talk to us.', 'поговорити'),
+			example('Хочу, щоб він [подзвонив] мені.', 'I want him to call me.', 'подзвонити')
+		],
+		rule: 'The same person: {я прийшов, щоб [допомогти]}. Someone else: {хочу, щоб ти [допоміг]}, in the past form.'
+	},
+	'participle-ending': {
+		examples: [
+			example('Магазин уже [зачинений] на обід.', 'The shop is already closed for lunch.', 'зачинити'),
+			example('Ось листи, [написані] від руки.', 'Here are the letters written by hand.', 'написати')
+		],
+		rule: 'It ends as an adjective does: {лист [написаний]}, {книжка [написана]}, {слово [написане]}, {у листі, [написаному] вчора}.'
+	},
+	'participle-who': {
+		examples: [
+			example('Це торт, [спечений] мамою.', 'This is a cake baked by Mum.', 'спекти'),
+			example('Ось дівчина, [яка співала] вчора.', 'Here’s the girl who sang yesterday.', 'співати')
+		],
+		rule: 'It was done to it: {книжка, [написана] лікарем}. They did it: {лікар, [який написав] книжку}.'
+	},
+	'participle-no': {
+		examples: [
+			example('Школу вже [відремонтовано] повністю.', 'The school has been completely repaired.', 'відремонтувати'),
+			example('Кава вже [зварена] для тебе.', 'The coffee is already made for you.', 'зварити')
+		],
+		rule: 'The noun is accusative, with no subject: {книжку [написано]}. The noun is the subject: {книжка [написана]}.'
+	},
+	'adverb-time': {
+		examples: [
+			example('Він співав, [миючи] посуд.', 'He sang while washing the dishes.', 'мити'),
+			example('Вона пішла, [зачинивши] двері.', 'She left, having closed the door.', 'зачинити')
+		],
+		rule: 'At the same time: {[читаючи]}, imperfective. Done first: {[прочитавши]}, perfective.'
+	},
+	'adverb-who': {
+		examples: [
+			example('Прийшовши, [вона лягла] спати.', 'When she got home, she went to bed.', 'лягти'),
+			example('Дощило, [коли ми гуляли] містом.', 'It was raining when we were walking around town.', 'гуляти')
+		],
+		rule: 'One person does both: {повертаючись, [я зустрів] друга}. Another subject follows: {[коли я повертався], почався дощ}.'
 	}
 };
 

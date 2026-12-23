@@ -40,7 +40,8 @@
 		</p>
 		<p>
 			Щоб картки працювали без інтернету, ваш браузер також зберігає ті, які знадобляться вам
-			найближчими днями. Якщо строк дії входу закінчиться або ви вийдете з облікового запису раніше,
+			найближчими днями. З тією ж метою він зберігає тексти фраз, діалогів і слів за темами, щойно ви
+			відкриєте щось із них, і комп’ютерне озвучення фраз та діалогів, які ви відкрили. Якщо строк дії входу закінчиться або ви вийдете з облікового запису раніше,
 			ніж у ньому збережуться ваші відповіді, вони залишаться в цьому браузері й нікому не
 			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис. Так само в
 			браузері залишаються зміни до списку збережених слів, доки не потраплять до облікового запису.
@@ -166,7 +167,7 @@
 		<p>
 			Ще ми рахуємо, лише як загальні числа за кожен день і без жодних відомостей про вас, скільки
 			завершено раундів на тренажері абетки,
-			у граматичних вправах і у вправах на наголос, скільки завершено сеансів
+			у граматичних вправах, у вправах на наголос і на правопис, скільки завершено сеансів
 			повторення карток і скільки разів кожну сторінку слова, для якого ще немає значення,
 			відкривала людина, а не програма.
 		</p>
@@ -181,7 +182,7 @@
 		<p>
 			Дещо завантажується з інших сайтів, які бачать ваш запит так само, як будь-який сайт: записи
 			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли слово
-			автоматично озвучує картка чи вправа на наголос (і там, і там звук можна вимкнути), фото профілю на сторінці
+			автоматично озвучує картка чи вправа на наголос (і там, і там звук можна вимкнути) або вправа на правопис, фото профілю на сторінці
 			<a href={linkTo('/about')}>Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
 			яка відрізняє людину від програми, — з Cloudflare (Turnstile).
 		</p>
@@ -236,10 +237,12 @@
 		</p>
 		<p>
 			So that flashcards work without a connection, your browser also keeps the cards you will need
-			in the coming days. If you are logged out before your answers have reached your account, those
+			in the coming days. For the same reason it keeps the text of the phrases, dialogues and words by
+			topic once you have opened any of them, and the computer voice of the phrases and dialogues you opened. If you are logged out before your answers have reached your account, those
 			answers stay in this browser, shown to no one, until you log in to the same account again. So
 			does a change to your saved words that has not reached it. A placement test you have not
-			finished stays in this browser for up to two weeks, so that you can go on with it.
+			finished stays in this browser for up to two weeks, so that you can go on with it. The words
+			you misspell in the spelling practice stay in this browser only.
 		</p>
 
 		<h2>Sharing a list by link</h2>
@@ -356,7 +359,7 @@
 		</p>
 		<p>
 			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
-			of grammar practice and of the stress practice finished, flashcard sessions finished, and how often each word page
+			of grammar, stress and spelling practice finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
 		</p>
 		<p>
@@ -370,7 +373,7 @@
 		<p>
 			Three things are loaded from other sites, which see the request as any site would: recordings
 			come from Wikimedia Commons when you press play, or when a flashcard or the stress practice
-			plays a word by itself (both can be turned off), the profile picture on the
+			plays a word by itself (both can be turned off), or in the spelling practice, the profile picture on the
 			<a href={linkTo('/about')}>About</a> page comes from GitHub, and the check on the report page that
 			tells a person from a program comes from Cloudflare (Turnstile).
 		</p>

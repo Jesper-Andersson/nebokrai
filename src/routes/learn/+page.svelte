@@ -3,15 +3,18 @@
 
      A newcomer, who has reviewed nothing, practised no phrases or letters and
      taken no placement test, is
-     asked where they start from: three answers, each a whole row that leads
+     asked where they start from: four answers, each a whole row that leads
      where that learner should begin. The first two begin with the first
      phrases (/phrases, the owner's pick, 2026-12-21), to be heard and said
      before anything is asked, and go on from there to the letters or the first
-     words; the third is the placement test.
+     words; the third is the placement test, and the fourth, for those who grew
+     up hearing Ukrainian, a page of its own (/from-home, 2026-12-22).
 
      The dashboard: a narrow rail for what is about the learner (the week
      and the last fortnight's reviews), and a wide column for what to do.
-     Under the path stands the list of every page there is to learn
+     First comes today's list (TodayCard.svelte), for every learner since
+     2026-12-22, and the path under it says how far they have got. After them
+     stands the list of every page there is to learn
      with (FeatureList.svelte; the owner's pick, 2026-12-22), then Vocabulary with
      the cards due, and Grammar points with the lesson to practise next. The
      first nine points were listed there too, two screens of a phone, and what
@@ -21,8 +24,8 @@
      has not hidden it (a choice kept in this browser): some learn in their
      own order.
 
-     Between the two, while the letters are being learnt, stands today's short
-     list (TodayCard.svelte; user's pick "1B", 2026-12-17): one round of the
+     Between the two, while the letters are being learnt, today's list stands
+     alone (user's pick "1B", 2026-12-17): one round of the
      letters used to open the whole dashboard, with nothing in it yet. "Show
      everything on this page" opens it all the same, and is remembered.
 
@@ -33,11 +36,11 @@
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { Alphabet } from '#lib/alphabet.svelte.ts';
-	import { metAmong, stateOf as letterState } from '#lib/alphabet/drill.ts';
 	import { ALPHABET_LETTERS as ALPHABET } from '#lib/alphabet/letters.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import ActivityCard from '#lib/learn/ActivityCard.svelte';
@@ -47,17 +50,13 @@
 	import PathCard from '#lib/learn/PathCard.svelte';
 	import TodayCard from '#lib/learn/TodayCard.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
-	import { FOLLOW_KEY, isNewcomer, parseChoice, showsPath, showsToday, type PathChoice } from '#lib/learn/start.ts';
-	import { atStart, learnerInput, pathOf, workingStage } from '#lib/path.ts';
-	import { POINTS, cardKey, isPointKey } from '#lib/practice/points.ts';
-	import { plan } from '#lib/review/cards.ts';
-	import { dayKey } from '#lib/review/days.ts';
+	import { FOLLOW_KEY, isNewcomer, showsPath, showsToday } from '#lib/learn/start.ts';
+	import { LearnDay } from '#lib/learn/today.svelte.ts';
+	import { atStart } from '#lib/path.ts';
+	import { POINTS, cardKey } from '#lib/practice/points.ts';
 	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
-	import { dayNumber } from '#lib/review/fsrs.ts';
-	import { COMMON_DECKS, newWords, reviewWords, withStartDeck } from '#lib/review/decks.ts';
-	import { dialoguePath, dialogueReturns, type DialogueProgress } from '#lib/dialogues.ts';
-	import { numberPath, numberReturns, type NumberProgress } from '#lib/numbers/sets.ts';
-	import { dueGroups, groupPath, nextGroup, type Progress } from '#lib/phrases.ts';
+	import { COMMON_DECKS } from '#lib/review/decks.ts';
+	import { groupPath, nextGroup, type Progress } from '#lib/phrases.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { textsRead } from '#lib/review/progress.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -80,44 +79,34 @@
 	});
 	let warn = $derived(atRisk && Math.max(review.cards.size, saved.items.length) >= WORTH_KEEPING);
 
-	/** Whether the learner asked for the levelled path, or to hide it: kept in this browser alone. */
-	let pathChoice = $state<PathChoice>(null);
+	/** What there is to do today, and how far the learner has got. */
+	const day = new LearnDay(review, saved, () => offered, () => data.stories > 0);
 	/** The whole dashboard was asked for while today's list would do. */
 	const EVERYTHING_KEY = 'learn-everything';
 	let everything = $state(false);
-	/** The groups of first phrases practised already, and those to practise again today. */
+	/** The groups of first phrases practised already. */
 	let phrases = $derived<Progress>(review.progress.phrases?.sets ?? {});
-	let phrasesDue = $derived(dueGroups(phrases, dayNumber(now)));
-	/** The next group of them, for one who has begun, and whether a round was finished today. */
-	let phrasesNext = $derived(nextGroup(phrases));
-	let phrasesToday = $derived(Object.values(phrases).some(({ day }) => day === dayNumber(now)));
-	/** The same for the everyday dialogues. */
-	let dialogues = $derived<DialogueProgress>(review.progress.dialogues?.sets ?? {});
-	let dialoguesDue = $derived(dialogueReturns.due(dialogues, dayNumber(now)));
-	/** And for the numbers, dates, time and prices. */
-	let numbersDue = $derived(numberReturns.due((review.progress.numbers?.sets ?? {}) as NumberProgress, dayNumber(now)));
-
 	onMount(() => {
 		void review.load();
 		// All three, switched on or not: the words known count them all
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
 		alphabet.load();
 		try {
-			pathChoice = parseChoice(localStorage.getItem(FOLLOW_KEY));
 			everything = localStorage.getItem(EVERYTHING_KEY) === '1';
 		} catch {
-			// Storage blocked: the path stays away, and can be shown for this visit
+			// Storage blocked: today's list alone, while it would do
 		}
-		const tick = setInterval(() => (now = Date.now()), 60_000);
+		day.load(page.data.user?.id ?? null);
+		const tick = setInterval(() => (now = day.now = Date.now()), 60_000);
 		return () => clearInterval(tick);
 	});
 
 	// Hiding is kept as 'off', not as nothing: a learner at the first stages is
 	// shown the path unasked, and must not have it come back after hiding it
 	function follow(on: boolean) {
-		pathChoice = on ? 'on' : 'off';
+		day.choice = on ? 'on' : 'off';
 		try {
-			localStorage.setItem(FOLLOW_KEY, pathChoice);
+			localStorage.setItem(FOLLOW_KEY, day.choice);
 		} catch {
 			// Kept for this visit only
 		}
@@ -134,30 +123,17 @@
 	}
 
 	// Until then every figure would be a nought that is not true
-	let ready = $derived(review.ready && saved.ready && alphabet.ready);
+	let ready = $derived(review.ready && saved.ready && alphabet.ready && day.now > 0);
 
 	// --- Flashcards: the words ---
 
-	let savedWords = $derived(saved.items.map((item) => item.word));
-	/** As /review counts them, and the header: reviews from every deck not paused, new words from the ones ticked. */
-	let cardsToday = $derived(plan(
-		review.cards, reviewWords(review.settings, savedWords, saved.lists, review.common), review.settings.new_per_day, now,
-		newWords(review.settings, savedWords, saved.lists, review.common, review.start)));
-	let wordsBegun = $derived([...review.cards.keys()].some((key) => !isPointKey(key)));
+	let wordsBegun = $derived(day.wordCount > 0);
 
 	// --- Grammar: the rules ---
 
 	// A rule with no sentences is never asked (/practice leaves it out too)
 	let offered = $derived(POINTS.filter((point) => data.sentences[point.id]).map((point) => point.id));
-	let rulesBegun = $derived(offered.map(cardKey).some((key) => review.cards.has(key)));
-
-	// --- The letters ---
-
-	let letters = $derived.by(() => {
-		const counts = { new: 0, learning: 0, known: 0 };
-		for (const { letter } of ALPHABET) counts[letterState(alphabet.progress[letter])] += 1;
-		return counts;
-	});
+	let rulesBegun = $derived(offered.map(cardKey).filter((key) => review.cards.has(key)).length);
 
 	// A newcomer has reviewed nothing: no card, no rule, no day, no placement
 	// test. The test counts (2026-11-18): the third answer below leads to it,
@@ -166,56 +142,36 @@
 	// 2026-12-17 (owner's decision D4), or "I'm new" led back to this question.
 	let placed = $derived((review.progress.placement?.results.length ?? 0) > 0);
 	let started = $derived(!isNewcomer({
-		words: wordsBegun, rules: rulesBegun, placed, phrases: Object.keys(phrases).length > 0, reviewDays: review.days, practisedDays: review.practisedDays
+		words: wordsBegun, rules: rulesBegun > 0, placed, saved: saved.items.length > 0, phrases: Object.keys(phrases).length > 0, reviewDays: review.days, practisedDays: review.practisedDays
 	}));
 
 	// --- The path ---
 
 	/** The stories read; null where /read has none, which leaves them out of the path. */
 	let texts = $derived(data.stories ? textsRead(review.progress.reading) : null);
-	let pathLetters = $derived({ known: letters.known, total: ALPHABET.length, skipped: alphabet.skipped });
 	let decksHere = $derived(COMMON_DECKS.every((deck) => review.common.has(deck.id)));
 	// At the letters or the first words the path leads, unless the learner hid it.
 	// Past the letters it waits for the decks: without them every word looks unknown.
-	let path = $derived(ready
-		? pathOf(learnerInput({
-			cards: review.cards, common: review.common, frequency: review.frequency, letters: pathLetters,
-			start: review.start, offered, placed: review.placedLessons, texts, now
-		}))
-		: null);
-	let early = $derived(path !== null && atStart(path) && (path.current === null || decksHere));
-	let following = $derived(showsPath(pathChoice, early));
+	let early = $derived(ready && atStart(day.path) && (day.path.current === null || decksHere));
+	let following = $derived(showsPath(day.choice, early));
 
 	// --- Today's short list, while the letters are being learnt ---
 
-	let wordCards = $derived([...review.cards.values()].filter((card) => !isPointKey(card.word)));
 	// A test that placed the learner at the very start, as one who knew none of
 	// its words, moved nothing: they keep today's short list, not a page of
 	// noughts (2026-12-21)
 	let placedAhead = $derived(placed && (review.start > 1 || review.placedLessons.size > 0));
-	const todayFor = (all: boolean) => started && path !== null && showsToday({
-		stage: workingStage(path).id, words: wordCards.length, rules: rulesBegun, placed: placedAhead, choice: pathChoice, everything: all
+	const todayFor = (all: boolean) => started && ready && showsToday({
+		stage: day.stage.id, words: day.wordCount, rules: rulesBegun, placed: placedAhead, choice: day.choice, everything: all
 	});
 	let calm = $derived(todayFor(everything));
 	/** The whole page stands where the list could: a way back to it. */
 	let couldBeCalm = $derived(!calm && todayFor(false));
-	let met = $derived(metAmong(alphabet.progress, ALPHABET.map(({ letter }) => letter)));
-
-	/**
-	 * Before following a link to /review?start: switch on the deck the first
-	 * words are in, the 500 commonest or where the placement test put the
-	 * learner, so that there the first card comes up with no deck to find and
-	 * no second button.
-	 */
-	function firstWords() {
-		const decks = withStartDeck(review.settings, review.start);
-		if (decks) review.change(decks);
-	}
 
 	/** What the list of features says after their names: nothing the learner did is counted until it is read. */
 	let known = $derived({
-		due: ready ? cardsToday.learning.length + cardsToday.due.length : 0,
-		letters: ready ? letters.known : 0,
+		due: ready ? day.due : 0,
+		letters: ready ? day.known : 0,
 		allLetters: ALPHABET.length,
 		stories: data.stories
 	});
@@ -230,37 +186,14 @@
 	function readsCyrillic() {
 		alphabet.skip();
 		follow(true);
-		firstWords();
+		day.startWords();
 	}
 </script>
 
 <PageMeta title="{m.pageTitle.learn} · {m.meta.site}" description={m.meta.learn} />
 
-<!-- First phrases, dialogues or numbers practised on an earlier day, to be practised again today -->
-{#snippet again(href: string, mark: 'speaker' | 'message', title: string, which: string[])}
-	<a class="choice again" href={linkTo(href)}>
-		<span class="mark" aria-hidden="true"><Icon name={mark} size={22} /></span>
-		<span class="choice-text">
-			<b>{title}</b>
-			<span>{which.join(' · ')}</span>
-		</span>
-		<Icon name="arrow-right" size={22} />
-	</a>
-{/snippet}
-{#snippet practiseAgain()}
-	{#if phrasesDue.length}
-		{@render again(groupPath(phrasesDue[0]), 'speaker', m.phrases.remind, phrasesDue.map((id) => m.phrases.group[id]))}
-	{/if}
-	{#if dialoguesDue.length}
-		{@render again(dialoguePath(dialoguesDue[0]), 'message', m.dialogues.remind, dialoguesDue.map((id) => m.dialogues.name[id]))}
-	{/if}
-	{#if numbersDue.length}
-		{@render again(numberPath(numbersDue[0]), 'speaker', m.numbers.remind, numbersDue.map((id) => m.numbers.name[id]))}
-	{/if}
-{/snippet}
-
 <!-- One answer to "where are you starting from?": the whole row is the link -->
-{#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list', onclick?: () => void)}
+{#snippet choice(href: string, name: string, text: string, mark: 'letters' | 'cards' | 'list' | 'speaker', onclick?: () => void)}
 	<li>
 		<a class="choice" href={linkTo(href)} {onclick}>
 			<span class="mark" aria-hidden="true">
@@ -278,7 +211,6 @@
 <div class={['ui-page page', { waiting: !ready, newcomer: !started || calm }]}>
 	{#if !started}
 		<div class="main start">
-			{@render practiseAgain()}
 			<div>
 				<h1 class="title">{m.learn.start.title}</h1>
 				<p class="lead">{m.learn.start.lead}</p>
@@ -288,7 +220,9 @@
 				{@render choice(
 					phrasesFirst('/alphabet'), m.learn.start.fresh.name, m.learn.start.fresh.text(ALPHABET.length), 'letters', () => follow(true))}
 				{@render choice(phrasesFirst('/review?start'), m.learn.start.reads.name, m.learn.start.reads.text, 'cards', readsCyrillic)}
-				{@render choice('/placement', m.learn.start.knows.name, m.learn.start.knows.text, 'list', () => follow(true))}
+				{@render choice('/placement', m.learn.start.knows.name, day.placementLeft ? `${m.learn.today.placement}. ${m.learn.today.placementKept}.` : m.learn.start.knows.text, 'list', () => follow(true))}
+				<!-- The test shows printed words, so it finds how well these learners read, not what they know (2026-12-22) -->
+				{@render choice('/from-home', m.learn.start.heard.name, m.learn.start.heard.text, 'speaker', () => follow(true))}
 			</ul>
 			<FeatureList {known} />
 			<div class="kept"><KeptNote newcomer {warn} /></div>
@@ -297,22 +231,15 @@
 		<div class="main calm">
 			<h1 class="ui-sr-only">{m.pageTitle.learn}</h1>
 			<GoalCard {now} {ready} />
-			{@render practiseAgain()}
-			<PathCard {now} {ready} {offered} {texts} letters={pathLetters} title={m.learn.today.title}>
-				<TodayCard
-					{met} known={letters.known} total={ALPHABET.length}
-					lettersToday={review.letterDays.includes(dayKey(now))}
-					due={cardsToday.learning.length + cardsToday.due.length}
-					wordsToday={wordCards.filter((card) => dayNumber(card.added_at) === dayNumber(now)).length}
-					begun={wordsBegun}
-					phrases={phrasesNext} {phrasesToday}
-					onlearnnew={firstWords}
-				/>
+			<PathCard {now} {ready} {offered} {texts} letters={day.letters} title={m.learn.today.title}>
+				<TodayCard {day} />
 			</PathCard>
 			<FeatureList {known} />
 			<p class="ways">
 				<button type="button" class="quiet" onclick={() => showEverything(true)}>{m.learn.today.everything}</button>
 				<button type="button" class="quiet" onclick={() => alphabet.skip()}>{m.learn.start.reads.name}</button>
+				<!-- One who saved a word before coming here is not asked where they start, and may know a good deal -->
+				{#if !placed && !day.placementLeft}<a class="quiet" href={linkTo('/placement')}>{m.home.start.placement}</a>{/if}
 			</p>
 			<div class="kept"><KeptNote {warn} /></div>
 		</div>
@@ -329,10 +256,13 @@
 		</aside>
 
 		<div class="main">
-			{@render practiseAgain()}
+			<section class="today today-slot" aria-labelledby="learn-today">
+				<h2 id="learn-today">{m.learn.today.title}</h2>
+				<TodayCard {day} />
+			</section>
 			{#if following}
 				<div class="path-slot">
-					<PathCard {now} {ready} {offered} {texts} letters={pathLetters}
+					<PathCard {now} {ready} {offered} {texts} letters={day.letters} underToday
 						onskipletters={() => alphabet.skip()} onhide={() => follow(false)} />
 					{#if couldBeCalm}
 						<button type="button" class="quiet back" onclick={() => showEverything(false)}>{m.learn.today.onlyToday}</button>
@@ -345,12 +275,8 @@
 					{m.learn.plan.about}
 				</p>
 			{/if}
-			<!-- The rest of the first phrases, for one who began them and is still at the first words -->
-			{#if early && phrasesNext && Object.keys(phrases).length && !phrasesDue.length}
-				{@render again(groupPath(phrasesNext), 'speaker', m.home.start.phrases, [m.phrases.next(m.phrases.group[phrasesNext])])}
-			{/if}
 			<div class="features-slot"><FeatureList {known} /></div>
-			<div class="vocab-slot"><VocabularyCard {now} {ready} today={cardsToday} onlearnnew={firstWords} /></div>
+			<div class="vocab-slot"><VocabularyCard {now} {ready} today={day.cards} fresh={day.fresh} onlearnnew={() => day.startWords()} /></div>
 			<div class="grammar-slot"><GrammarPoints {offered} {now} {ready} /></div>
 		</div>
 	{/if}
@@ -545,6 +471,21 @@
 		font-weight: 800;
 	}
 
+	.today {
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	/* As VocabularyCard's heading */
+	h2 {
+		margin: 0;
+		color: var(--ink);
+		font-family: var(--font-heading);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.15;
+	}
+
 	.plan {
 		margin: 0;
 		color: var(--on-page);
@@ -596,7 +537,7 @@
 			order: -3;
 		}
 
-		.again,
+		.today-slot,
 		.path-slot,
 		.features-slot,
 		.vocab-slot,
@@ -612,8 +553,6 @@
 			order: 1;
 		}
 
-		.start .again,
-		.calm .again,
 		.start .kept,
 		.calm .kept {
 			order: 0;

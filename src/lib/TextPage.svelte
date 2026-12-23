@@ -166,7 +166,9 @@
 	}
 
 	/* The list beside the sheet: on its left, where the window has room for
-	   both margins (15rem here, 13rem for "On this page"); else under it */
+	   both margins (15rem here, 13rem for "On this page"); else under it.
+	   From 79rem, not 80: Safari takes the scrollbar off the width it goes by,
+	   so its window of 1280px, a small laptop's, counts as 1268 */
 	.row {
 		display: flex;
 		flex-direction: column-reverse;
@@ -181,7 +183,7 @@
 		margin: 0 auto 2rem;
 	}
 
-	@media (min-width: 80rem) {
+	@media (min-width: 79rem) {
 		.row {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) var(--prose) minmax(0, 1fr);

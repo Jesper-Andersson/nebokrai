@@ -11,6 +11,7 @@
 		ANKI_VALUES, AnkiError, NOTE_TYPE, ankiChoices, ankiFieldNames, browserInvoke, defaultFields, fieldsProblem,
 		parseTags, type AnkiSettings, type AnkiValue
 	} from '#lib/anki-connect.ts';
+	import { isWebKit } from '#lib/webkit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -124,8 +125,12 @@
 
 			{#if status === 'offline'}
 				<p class="ui-anki-offline" role="status">
-					{t.offline}
-					<button type="button" class="ui-btn" onclick={load}>{m.export.ankiRetry}</button>
+					{#if isWebKit(navigator.userAgent)}
+						{m.export.ankiError.blocked.body}
+					{:else}
+						{t.offline}
+						<button type="button" class="ui-btn" onclick={load}>{m.export.ankiRetry}</button>
+					{/if}
 				</p>
 			{/if}
 

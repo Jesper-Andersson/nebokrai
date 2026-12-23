@@ -101,7 +101,9 @@ const CSS = `.card { font-family: arial; font-size: 22px; text-align: center; }
 
 /**
  * Why a send did not happen:
- * - `unreachable`: nothing answered (Anki is closed, the add-on is missing, or the browser blocked the request)
+ * - `unreachable`: nothing answered (Anki is closed, the add-on is missing, or the browser blocked the request;
+ *   WebKit always blocks it, as a page on https may not ask for http, not even on the computer itself:
+ *   https://bugs.webkit.org/show_bug.cgi?id=171934)
  * - `denied`: the visitor said no when Anki asked whether this site may connect
  * - `key`: AnkiConnect is set to want an API key, which this site does not ask for
  * - `setup`: the chosen note type is gone from Anki, or its fields no longer fit the choices

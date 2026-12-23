@@ -13,7 +13,7 @@
 	import Mixed from '#lib/Mixed.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import { CASES, EXAMPLES, GROUPS, HINTS, casePath, type CaseId, type Group } from '#lib/grammar.ts';
+	import { CASES, CASES_PATH, EXAMPLES, GROUPS, HINTS, casePath, type CaseId, type Group } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { POINTS_PATH, PRESENT_TENSE, introPath, lessonName, lessonsWithCase } from '#lib/practice/intros.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -105,6 +105,7 @@
 						</tbody>
 					</table>
 				</div>
+				<p class="practise"><a href={linkTo(CASES_PATH)}>{m.intro.caseTables}</a></p>
 			{/if}
 
 			<dl>

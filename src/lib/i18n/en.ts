@@ -316,6 +316,8 @@ export const en = {
 		deleteFailed: 'Your account couldn’t be deleted. Try again.'
 	},
 	footer: {
+		/** Over the links about the site itself: About, For teachers, Updates, Report a problem */
+		site: 'Nebokrai',
 		label: 'Footer',
 		teachers: 'For teachers',
 		/** The site's name, set as a dictionary entry of its own. */

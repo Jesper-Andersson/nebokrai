@@ -62,6 +62,9 @@ const CAPITALS: Partial<Record<AnswerId, string>> = { 'i-love-you': 'I love you'
 /** good-morning is "good morning". */
 export const termOf = (id: AnswerId): string => CAPITALS[id] ?? id.replaceAll('-', ' ');
 
+/** The same where it stands alone, at the start of a row: "Good morning". */
+export const headingOf = (id: AnswerId): string => termOf(id).replace(/^./, (first) => first.toUpperCase());
+
 export const isAnswer = (id: string): id is AnswerId => (ANSWER_IDS as readonly string[]).includes(id);
 
 export const answerPath = (id: AnswerId): string => `${ANSWERS_PATH}/${id}`;

@@ -11,13 +11,15 @@
      and kept with the flashcards (review.svelte.ts), so an account holds it
      and a sentence answered counts towards the day's reviews and the streak.
 
-     Before a round: a toolbar (how to answer, Weak spots, Start), then a row
-     per lesson laid out as the Learn page's Grammar card lays them out
-     (lessonRows in lessons.ts): its short name, the words it teaches, a bar
-     of one segment per rule coloured by how well it is held, and a button
-     for a round of that lesson. One lesson is open and shows its rules,
-     each of which starts a round of that rule alone. The lesson open is the
-     one last opened here or on /learn, or else the first not yet known. -->
+     Before a round: a toolbar (how to answer, Weak spots, Start), the lesson
+     to practise next as /learn names it, a box to find a lesson by a word, and
+     the lessons in eight groups, each a row that opens. With all 44 in sight
+     the page was eight screens of a phone (the owner found it "very long",
+     2026-12-23). A group opens to a row per lesson (lessonRows in lessons.ts):
+     its short name, the words it teaches, a bar of one segment per rule
+     coloured by how well it is held, and a button for a round of that lesson.
+     A lesson opens in turn to its rules, each of which starts a round of that
+     rule alone. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -34,9 +36,10 @@
 	import {
 		LESSONS, isChosen, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
 	} from '#lib/practice/lessons.ts';
+	import { findsLesson, isAsked } from '#lib/practice/find.ts';
 	import { homeworkName } from '#lib/practice/homework-name.ts';
 	import { parseSet, type Homework } from '#lib/practice/homework.ts';
-	import { POINTS_PATH, introPath, lessonName } from '#lib/practice/intros.ts';
+	import { POINTS_PATH, introPath, lessonHref, lessonName } from '#lib/practice/intros.ts';
 	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -63,12 +66,18 @@
 	// How to answer is this browser's to remember, as the alphabet trainer's choices are
 	const ANSWER_KEY = 'practice-answer';
 	let answers = $state<Answer>('auto');
-	/** The lesson last opened, here or on /learn. */
-	let chosen = $state<string | null>(null);
+	/** The lesson last opened when the page was, here or on /learn: the next one named must not change while lessons are looked through. */
+	let last = $state<string | null>(null);
+	/** The group and the lesson open now. */
+	let openGroup = $state<string | null>(null);
+	let opened = $state<string | null>(null);
+	/** What was typed to find a lesson. */
+	let query = $state('');
+	let asked = $derived(isAsked(query));
 
 	onMount(() => {
 		void review.load();
-		chosen = readOpenLesson();
+		last = readOpenLesson();
 		try {
 			answers = parseAnswer(localStorage.getItem(ANSWER_KEY));
 		} catch {
@@ -88,7 +97,7 @@
 	// --- The lessons ---
 
 	let lessons = $derived(lessonRows(offered, held, review.placedLessons));
-	let open = $derived(openLesson(lessons, chosen));
+	let next = $derived(openLesson(lessons, last));
 	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, their patterns (дякувати + кому?), sentences of two parts, and the harder pronouns and numbers. */
 	let groups = $derived(
 		[
@@ -104,9 +113,21 @@
 	);
 	const meaning = (point: Point) => meaningOfPoint(m.practice.meaning, point, settings.lang);
 
+	/** The groups with the lessons that what was typed finds; all of them while nothing is. */
+	let shown = $derived(asked
+		? groups.map((group) => ({ ...group, rows: group.rows.filter((lesson) => findsLesson(query, [
+			group.label, lessonName(lesson.id, settings.lang), ...lesson.cues,
+			...lesson.points.flatMap(({ point }) => [ruleOf(point), takes(point) ?? '', meaning(point) ?? '', point.example])
+		])) })).filter((group) => group.rows.length)
+		: groups);
+	let found = $derived(shown.reduce((n, group) => n + group.rows.length, 0));
+
+	/** A group's first lessons, by name, while it is closed. */
+	const NAMED = 3;
+
 	function choose(id: string) {
-		chosen = id;
-		rememberOpenLesson(id);
+		opened = opened === id ? null : id;
+		if (opened) rememberOpenLesson(id);
 	}
 
 	/** What a rule asks for: the case of the noun, a verb's endings, or the verbs to choose between. */
@@ -232,12 +253,54 @@
 		</section>
 		<p class="all"><a href={linkTo(POINTS_PATH)}><Icon name="book" size={16} /> {m.intro.points}</a></p>
 
-		{#each groups as group (group.id)}
-		<section class="group" aria-labelledby={group.id}>
-		<h2 class="ui-label" id={group.id}>{group.label}</h2>
-		<div class="ui-card rows">
+		{#if next}
+			<div class="ui-card next">
+				<div class="next-text">
+					<p class="muted">{m.learn.points.next}</p>
+					<h2>{lessonName(next.id, settings.lang)}</h2>
+					<p class="cues" lang="uk">{next.cues.join(' · ')}</p>
+				</div>
+				<!-- As on /learn: a lesson not begun opens its page first -->
+				<a class="ui-btn" href={linkTo(review.ready ? lessonHref(next, lessons) : `/practice?lesson=${next.id}`)}
+					aria-label={m.practice.practiseLesson(lessonName(next.id, settings.lang))}>
+					{m.learn.practise} <Icon name="arrow-right" size={16} />
+				</a>
+			</div>
+		{/if}
+
+		<div class="find">
+			<input class="ui-field" type="search" bind:value={query} placeholder={m.practice.find.hint} aria-label={m.practice.find.label} autocomplete="off" />
+			<p class="muted" role="status">{asked ? (found ? m.practice.find.found(found) : m.practice.find.none) : ''}</p>
+		</div>
+
+		{#if shown.length}
+		<div class="ui-card groups">
+		{#each shown as group (group.id)}
+		{@const unfolded = asked || openGroup === group.id}
+		{@const known = group.rows.filter((lesson) => lesson.known === lesson.points.length).length}
+		<section aria-labelledby={group.id}>
+		<!-- While a word is being looked for every group left is open, and there is nothing to press -->
+		{#if asked}
+			<h2 class="found" id={group.id}>{group.label}</h2>
+		{:else}
+			<h2>
+				<button type="button" class="group" aria-expanded={unfolded} aria-controls="{group.id}-lessons"
+					onclick={() => (openGroup = unfolded ? null : group.id)}>
+					<span class="group-text">
+						<span id={group.id}>{group.label}</span>
+						{#if !unfolded}
+							<small>{group.rows.slice(0, NAMED).map((lesson) => lessonName(lesson.id, settings.lang)).join(' · ')}{#if group.rows.length > NAMED}{' '}{m.practice.andMore(group.rows.length - NAMED)}{/if}</small>
+						{/if}
+					</span>
+					<span class="muted">{known ? m.practice.lessonsKnown(known, group.rows.length) : m.learn.features.note.lessons(group.rows.length)}</span>
+					<span class="fold-mark"><Icon name="chevron-down" size={18} /></span>
+				</button>
+			</h2>
+		{/if}
+		{#if unfolded}
+		<div class="rows" id="{group.id}-lessons">
 			{#each group.rows as lesson (lesson.id)}
-				{@const isOpen = lesson.id === open?.id}
+				{@const isOpen = lesson.id === opened}
 				{@const name = lessonName(lesson.id, settings.lang)}
 				<div class="row" class:open={isOpen}>
 					<div class="head">
@@ -358,8 +421,11 @@
 				</div>
 			{/each}
 		</div>
+		{/if}
 		</section>
 		{/each}
+		</div>
+		{/if}
 
 		<KeptNote />
 	{/if}
@@ -469,16 +535,107 @@
 		font-weight: 600;
 	}
 
-	/* --- A list of lessons under its heading, the heading close to its card --- */
+	h2 {
+		margin: 0;
+		color: var(--ink);
+		font-size: 1rem;
+		font-weight: 700;
+		line-height: 1.35;
+	}
+
+	/* --- The lesson to practise next --- */
+	.next {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.8rem 1rem;
+	}
+
+	.next-text {
+		min-width: 0;
+	}
+
+	.next .ui-btn {
+		flex: none;
+	}
+
+	.cues {
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+	}
+
+	/* --- The box that finds a lesson, and how many it found --- */
+	.find p:empty {
+		display: none;
+	}
+
+	.find p {
+		margin-top: 0.4rem;
+	}
+
+	/* --- A group of lessons: a row that opens --- */
+	.groups {
+		overflow: hidden;
+	}
+
+	section + section {
+		border-top: 1px solid var(--border);
+	}
+
+	.found {
+		padding: 0.75rem 1rem 0.4rem;
+	}
+
 	.group {
 		display: grid;
-		gap: 0.5rem;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		padding: 0.8rem 1rem;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.group:focus-visible {
+		outline-offset: -3px;
+	}
+
+	.group-text {
+		display: grid;
+		gap: 0.1rem;
+	}
+
+	.group small {
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		font-weight: 400;
+		line-height: 1.4;
+	}
+
+	.group .muted {
+		font-weight: 400;
+		white-space: nowrap;
+	}
+
+	.fold-mark {
+		display: flex;
+		color: var(--muted);
+		transition: transform var(--duration);
+	}
+
+	.group[aria-expanded='true'] .fold-mark {
+		transform: rotate(180deg);
 	}
 
 	/* --- A row per lesson --- */
 	.rows {
-		padding: 0.25rem 0;
-		overflow: hidden;
+		border-top: 1px solid var(--border);
 	}
 
 	.row + .row {
@@ -529,10 +686,9 @@
 		font-weight: 700;
 	}
 
+	/* The words under the name: beside it they broke a long name into three lines */
 	.names {
-		display: flex;
-		align-items: baseline;
-		gap: 0.6rem;
+		display: grid;
 		min-width: 0;
 	}
 
@@ -738,7 +894,8 @@
 	}
 
 	@media (hover: hover) {
-		.toggle:hover b {
+		.toggle:hover b,
+		.group:hover [id] {
 			color: var(--accent);
 		}
 
@@ -811,11 +968,6 @@
 		.count,
 		.wide {
 			display: none;
-		}
-
-		.names {
-			flex-direction: column;
-			gap: 0;
 		}
 
 		.fold {

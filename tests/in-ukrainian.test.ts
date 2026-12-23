@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ANSWERS } from '../src/lib/in-ukrainian/answers.ts';
-import { ANSWER_IDS, answerFor, answerPath, termOf } from '../src/lib/in-ukrainian/list.ts';
+import { ANSWER_IDS, answerFor, answerPath, headingOf, termOf } from '../src/lib/in-ukrainian/list.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
 
 const STRESS = '́';
@@ -68,4 +68,11 @@ test('the words and sentences are the dictionary’s', { skip }, async () => {
 		}
 	}
 	assert.deepEqual(wrong, []);
+});
+
+test('a word that stands alone begins with a capital, and keeps its other letters', () => {
+	assert.equal(headingOf('good-morning'), 'Good morning');
+	assert.equal(headingOf('merry-christmas'), 'Merry Christmas');
+	assert.equal(headingOf('i-love-you'), 'I love you');
+	for (const id of ANSWER_IDS) assert.match(headingOf(id), /^[A-Z]/);
 });

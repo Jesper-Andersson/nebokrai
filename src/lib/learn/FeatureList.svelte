@@ -66,7 +66,7 @@
 				<ul aria-labelledby="features-{group.id}">
 					{#each group.links.filter((link) => shown(link.id)) as link (link.id)}
 						<li>
-							<a href={linkTo(link.href)} aria-current={pagePath() === link.href ? 'page' : undefined}>{m.learn.features.name[link.id]}</a>
+							<a href={linkTo(link.href)} aria-current={pagePath() === link.href ? 'page' : undefined}>{m.learn.features.name[link.id]}{#if pagePath() !== link.href}<span class="go"><Icon name="chevron-right" size={14} /></span>{/if}</a>
 							{#if notes[link.id]}<span class="note">{notes[link.id]}</span>{/if}
 						</li>
 					{/each}
@@ -162,22 +162,30 @@
 
 	a {
 		padding-block: 0.3rem;
-		color: var(--accent);
+		color: var(--ink);
 		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		text-decoration: none;
 		overflow-wrap: anywhere;
+	}
+
+	/* The arrow says that a name opens something: 23 blue underlined links looked
+	   like a page without a design (the owner, 2026-12-23) */
+	.go {
+		display: inline-flex;
+		margin-left: 0.15rem;
+		color: var(--muted);
+		vertical-align: -0.1em;
 	}
 
 	/* The page this stands on: where the reader is, not somewhere to go */
 	a[aria-current='page'] {
-		color: var(--ink);
-		text-decoration: none;
+		color: var(--ink-2);
 	}
 
 	@media (hover: hover) {
-		a:hover {
-			color: var(--link-hover);
+		a:not([aria-current]):hover,
+		a:hover .go {
+			color: var(--accent);
 		}
 	}
 

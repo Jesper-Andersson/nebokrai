@@ -1819,6 +1819,16 @@ export const en = {
 			notCopied: 'Couldn’t copy the result',
 			redo: 'Do it again'
 		},
+		/** The box over the lessons that finds one by a word: what stands in it, its name, and what it found. */
+		find: {
+			hint: 'Find: future, without, на…',
+			label: 'Find a lesson',
+			found: (n: number) => (n === 1 ? '1 lesson found' : `${n} lessons found`),
+			none: 'No lesson found. Try another word.'
+		},
+		/** After the first three lessons of a group: how many more it has, and in its corner how many are known. */
+		andMore: (n: number) => `and ${n} more`,
+		lessonsKnown: (n: number, total: number) => `${n} of ${total} known`,
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
 		/** Starts a round of the rules held least well, and what such a round is. */

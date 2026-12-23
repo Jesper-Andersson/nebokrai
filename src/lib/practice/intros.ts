@@ -161,6 +161,11 @@ const SOURCES = {
 	'ru8-2': { title: 'Read Ukrainian! 8.2: Form of the past imperfective', url: 'https://ukrainianlanguage.org.uk/read/unit08/page8-2.htm' },
 	'dobra-16-1': { title: 'Dobra Forma 16.1: Adjectives, gender and number', url: 'https://opentext.ku.edu/dobraforma/chapter/16-1/' },
 	'ru9-3': { title: 'Read Ukrainian! 9.3: Case endings of adjectives', url: 'https://www.ukrainianlanguage.org.uk/read/unit09/page9-3.htm' },
+	'ul-tomu': { title: 'Ukrainian Lessons: тому and тому що', url: 'https://www.ukrainianlessons.com/tomu-and-tomu-shcho/' },
+	'ul-svii': { title: 'Ukrainian Lessons: твій and свій', url: 'https://www.ukrainianlessons.com/reflexive-possessive-pronoun/' },
+	'ul-negation': { title: 'Ukrainian Lessons: Double negatives', url: 'https://www.ukrainianlessons.com/negation-in-ukrainian/' },
+	'ru18-7': { title: 'Read Ukrainian! 18.7: Indefinite and other pronouns', url: 'https://ukrainianlanguage.org.uk/read/unit18/page18-7.htm' },
+	'wikt-piat': { title: 'Wiktionary: п’ять', url: 'https://en.wiktionary.org/wiki/п%27ять' },
 	'ru10-3': { title: 'Read Ukrainian! 10.3: The first conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-3.htm' },
 	'ru10-4': { title: 'Read Ukrainian! 10.4: The second conjugation', url: 'https://ukrainianlanguage.org.uk/read/unit10/page10-4.htm' },
 } satisfies Record<string, Source>;
@@ -1182,6 +1187,125 @@ export const INTROS: readonly Intro[] = [
 				'A few verbs ending in -ати or -яти take the second set: {спати → сп[лю], сп[иш]}; {стояти → сто[ю], сто[їш]}. A word’s page shows all its forms.'
 			)
 		]
+	},
+	{
+		id: 'because-although',
+		level: 'A1',
+		levelNote: '{хоча}: not found in the Standard up to B1.',
+		sources: [SOURCES['ul-tomu'], SOURCES['ru19-3']],
+		title: 'Because, so and although: бо, тому, хоча',
+		searchTitle: 'Ukrainian because and although: бо, тому що, тому, хоча',
+		titleUk: 'Причина й наслідок: бо, тому, хоча',
+		pattern: 'бо / тому що + reason; тому + result',
+		example: '{сплю, [бо] втомився}',
+		lead: 'Use {[бо]} or {[тому що]} before a reason: {Я взяв парасольку, [бо] йшов дощ} (I took an umbrella because it was raining). Use {[тому]} before a result: {Йшов дощ, [тому] я взяв парасольку} (it was raining, so I took an umbrella). Use {[хоча]} where one thing happens in spite of another: {Він гуляє, [хоча] йде дощ} (he is out walking, although it is raining).',
+		notes: [
+			note(
+				'тому or тому що?',
+				'One little word turns the sentence round. {тому} is so, or that’s why; {тому що} is because. {Я втомився, [тому] спав} is I was tired, so I slept. {Я спав, [тому що] втомився} is I slept because I was tired.'
+			),
+			note(
+				'бо or тому що?',
+				'They mean the same. {бо} is shorter and very common in talk. It stands between the two parts, and does not usually open a sentence. To begin with the reason, take {оскільки}: {[Оскільки] йде дощ, ми вдома}.'
+			),
+			note(
+				'The comma',
+				'A comma stands before {бо}, {тому що}, {тому} and {хоча} when they join two parts: {Я вдома, [бо] йде дощ}. If {хоча} comes first, the comma stands where its part ends: {[Хоча] йде дощ, ми гуляємо}.'
+			),
+			note(
+				'To answer a why',
+				'{Чому ти вчиш українську?} can be answered with {[Бо] мені подобається} or {[Тому що] мені подобається}. An answer is the one place where {бо} often comes first.'
+			)
+		]
+	},
+	{
+		id: 'ones-own',
+		level: 'B1',
+		levelEstimated: true,
+		sources: [SOURCES['ul-svii'], SOURCES['ru18-4']],
+		title: 'My own, your own, her own: свій',
+		searchTitle: 'Ukrainian свій: my own, his own, or його and її',
+		titleUk: 'Свій чи його: чия це річ',
+		pattern: 'свій = the subject’s own; його, її = someone else’s',
+		example: '{вона любить [свою] роботу}',
+		lead: 'When a thing belongs to the one who does the action, Ukrainian says {[свій]}, whoever that is: {Марія любить [свою] роботу} (Maria loves her job). {Марія любить [її] роботу} is about some other woman’s work. English says her for both.',
+		notes: [
+			note(
+				'For every person',
+				'{свій} is my, your, his, her, our and their: {я люблю [свою] роботу}, {ти любиш [свою] роботу}, {вони люблять [свою] роботу}. With I and you, people also say {мою} and {твою} here, and grammars advise {свою}. With he, she and they, the choice changes the meaning.'
+			),
+			note(
+				'Never with the subject',
+				'{свій} points back to the subject, so it can’t be part of it. {[Її] син живе тут} (her son lives here), but {Вона любить [свого] сина} (she loves her son). The same goes after {що}: {Вона каже, що [її] син удома}.'
+			),
+			note(
+				'It changes like мій',
+				'{свій} takes the gender, number and case of the thing: {сво[ю] сестру}, {сво[го] брата}, {у сво[єму] місті}, {зі сво[їми] друзями}. {його} and {її} never change.'
+			),
+			note(
+				'To have one’s own',
+				'In one kind of sentence {свій} does stand with the subject. It then means of one’s own: {У нього є [своя] машина} (he has a car of his own).'
+			)
+		]
+	},
+	{
+		id: 'nobody-somebody',
+		level: 'B1',
+		sources: [SOURCES['ul-negation'], SOURCES['ru18-7']],
+		title: 'Somebody and nobody: хтось, ніхто',
+		searchTitle: 'Ukrainian ніхто and хтось: nobody, somebody, nothing',
+		titleUk: 'Хтось і ніхто: подвійне заперечення',
+		pattern: 'ніхто + не + verb; хтось + verb',
+		example: '{[ніхто не] знає}',
+		lead: 'After {[ніхто]} (nobody), {[нічого]} (nothing) and {[ніколи]} (never) the verb still takes {[не]}: {Ніхто [не] знає} is nobody knows. English allows one negative, and Ukrainian needs both. {[хтось]} (somebody) and {[щось]} (something) stand with a plain verb: {Хтось стукає}.',
+		notes: [
+			note(
+				'Two rows of words',
+				'{-сь} makes some-, and {ні-} makes no-: {хтось, ніхто}; {щось, ніщо}; {десь, ніде} (where); {кудись, нікуди} (where to); {колись, ніколи} (when).'
+			),
+			note(
+				'More than one',
+				'As many as you like can stand in one sentence, with one {не}: {[Ніхто] [ніколи] [нічого] не каже} (nobody ever says anything).'
+			),
+			note(
+				'They change by case',
+				'As {хто} and {що} do: {[нікого] не бачу}, {[нікому] не кажу}, {[нічого] не бачу}, {[нічим] не цікавлюся}. The object is {нічого}, not {ніщо}.'
+			),
+			note(
+				'A preposition goes inside',
+				'It splits the word in three: {[ні з ким] не говорю}, {[ні про що] не думаю}, {[ні до кого] не йду}. {хтось} stays whole: {говорю [з кимось]}.'
+			)
+		]
+	},
+	{
+		id: 'numbers-in-cases',
+		level: 'B1',
+		sources: [SOURCES['wp-grammar'], SOURCES['wikt-piat']],
+		notesFirst: 1,
+		title: 'With two, after five: двома, п’яти',
+		searchTitle: 'Ukrainian numbers in the cases: двох, двом, двома, п’яти',
+		titleUk: 'Числівники у відмінках: двома, п’яти',
+		pattern: 'двох, двом, двома; п’яти, п’ятьма',
+		example: '{з [двома] дітьми}',
+		lead: 'A number changes with the case too. After {біля} (near), which asks for the genitive, two is {[двох]}: {біля [двох] парків}. After {з} (with), which asks for the instrumental, it is {[двома]}: {з [двома] дітьми}. The noun beside it takes the same case.',
+		notes: [
+			note(
+				'The endings',
+				'Genitive and locative: {дв[ох]}, {трь[ох]}, {чотирь[ох]}. Dative: {дв[ом]}, {трь[ом]}, {чотирь[ом]}. Instrumental: {дв[ома]}, {трь[ома]}, {чотир[ма]}. From five up there are only two: {п’ят[и]} in the genitive, dative and locative, and {п’ять[ма]} in the instrumental.'
+			),
+			note(
+				'The noun',
+				'As a subject or a plain object, the number decides the noun’s form: {два [друзі]}, {п’ять [друзів]}. In the other cases they go together: {з п’ятьма [друзями]}, {у трьох [містах]}. So {з п’ятьма друзів} is wrong.'
+			),
+			note(
+				'People you see',
+				'When two, three or four people are seen or met, the accusative is like the genitive: {я бачу [двох] друзів}, but {я бачу [два] будинки}.'
+			),
+			note(
+				'Longer forms',
+				'From five up you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Seven and eight change inside: {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
+			)
+		]
 	}
 ];
 
@@ -1265,15 +1389,15 @@ export type TopicId = 'verbs' | 'verb-cases' | 'nouns' | 'adjectives' | 'preposi
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verbs', points: [PRESENT_TENSE, 'verb-stems', 'past-tense', 'future-tense', 'commands', 'aspect', 'motion', 'motion-prefixes', 'participles', 'verbal-adverbs'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
-	{ id: 'nouns', points: ['noun-gender', 'plurals', 'objects', 'pronouns'] },
+	{ id: 'nouns', points: ['noun-gender', 'plurals', 'objects', 'pronouns', 'ones-own', 'nobody-somebody'] },
 	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
 	{
 		id: 'prepositions',
 		points: LESSONS.filter((lesson) => lesson.group === 'preposition' && !['who-whom', 'there-is-no', 'numbers'].includes(lesson.id))
 			.map((lesson) => lesson.id)
 	},
-	{ id: 'sentences', points: ['who-whom', 'there-is-no', 'relative', 'conditions', 'that-and-so-that'] },
-	{ id: 'numbers', points: ['numbers'] }
+	{ id: 'sentences', points: ['who-whom', 'there-is-no', 'relative', 'conditions', 'that-and-so-that', 'because-although'] },
+	{ id: 'numbers', points: ['numbers', 'numbers-in-cases'] }
 ];
 
 const rank = (id: string): number => LEVELS.indexOf(introOf(id)?.level ?? 'B1');

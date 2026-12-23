@@ -1619,6 +1619,12 @@ Twelve ask in the same shape for what holds a longer sentence together, so
 `participles.ts`); `adverb-time` and `adverb-who` (читаючи, прочитавши,
 `verbal-adverbs.ts`): `Повертаючись додому, я зустрів сусіда.`
 
+Eleven more ask that way too: `because-so` and `because-although` (бо, тому
+що, тому, хоча, `because.ts`); `own-whose`, `own-subject` and `own-form`
+(свій or його, `own.ts`); `nobody-word`, `nobody-verb` and `nobody-form`
+(ніхто, хтось, ні з ким, `nobody.ts`); `number-two`, `number-five` and
+`number-noun` (двох, п’яти, з двома друзями, `number-cases.ts`).
+
 The point `nemaie-gen` is немає with the genitive singular (there is no, I
 have none). Its sentences are made the same way, from the nouns and frames in
 `src/lib/practice/absence.ts`: `У мене немає брата.`, `tatoeba_id` `0`.

@@ -10,7 +10,8 @@
 // (prefixes.ts). The lessons on longer sentences ask the same way for a word
 // that is no verb, or for a whole clause: який (relative.ts), якщо and якби,
 // що and щоб (conditions.ts), a participle (participles.ts), a verbal adverb
-// (verbal-adverbs.ts). They are not drawn from Tatoeba, because in most real
+// (verbal-adverbs.ts), бо, тому and хоча (because.ts). So do свій (own.ts), хтось
+// and ніхто (nobody.ts) and the numbers in the cases (number-cases.ts). They are not drawn from Tatoeba, because in most real
 // sentences either verb is good Ukrainian and only the meaning differs; here
 // each has to have a clue that leaves one. A verb is always chosen, never
 // typed: to type it a learner would have to be told which verb.
@@ -19,8 +20,12 @@
 // it.
 import { plain } from '../search/normalize.ts';
 import { ASPECT_PICKS, ASPECT_RULES } from './aspect.ts';
+import { BECAUSE_PICKS, BECAUSE_RULES } from './because.ts';
 import { CONDITION_PICKS, CONDITION_RULES } from './conditions.ts';
 import { MOTION_PICKS, MOTION_RULES } from './motion.ts';
+import { NOBODY_PICKS, NOBODY_RULES } from './nobody.ts';
+import { NUMBER_CASE_PICKS, NUMBER_CASE_RULES } from './number-cases.ts';
+import { OWN_PICKS, OWN_RULES } from './own.ts';
 import { PARTICIPLE_PICKS, PARTICIPLE_RULES } from './participles.ts';
 import { PREFIX_PICKS, PREFIX_RULES } from './prefixes.ts';
 import { RELATIVE_PICKS, RELATIVE_RULES } from './relative.ts';
@@ -51,10 +56,12 @@ export interface ChoiceRule {
 }
 
 const PICKS: Readonly<Record<string, readonly Pick[]>> = {
-	...ASPECT_PICKS, ...MOTION_PICKS, ...PREFIX_PICKS, ...RELATIVE_PICKS, ...CONDITION_PICKS, ...PARTICIPLE_PICKS, ...VERBAL_ADVERB_PICKS
+	...ASPECT_PICKS, ...MOTION_PICKS, ...PREFIX_PICKS, ...RELATIVE_PICKS, ...CONDITION_PICKS, ...PARTICIPLE_PICKS, ...VERBAL_ADVERB_PICKS,
+	...BECAUSE_PICKS, ...OWN_PICKS, ...NOBODY_PICKS, ...NUMBER_CASE_PICKS
 };
 const RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	...ASPECT_RULES, ...MOTION_RULES, ...PREFIX_RULES, ...RELATIVE_RULES, ...CONDITION_RULES, ...PARTICIPLE_RULES, ...VERBAL_ADVERB_RULES
+	...ASPECT_RULES, ...MOTION_RULES, ...PREFIX_RULES, ...RELATIVE_RULES, ...CONDITION_RULES, ...PARTICIPLE_RULES, ...VERBAL_ADVERB_RULES,
+	...BECAUSE_RULES, ...OWN_RULES, ...NOBODY_RULES, ...NUMBER_CASE_RULES
 };
 
 export const isChoicePoint = (point: string): boolean => point in PICKS;

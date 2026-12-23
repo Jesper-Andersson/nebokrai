@@ -63,7 +63,7 @@ export const PLACEMENT_LESSONS: readonly Lesson[] = [
  * is one question (кому?) over several verbs. 10 × 2 + 10 × 1 = 30. The verbs'
  * endings, the nouns and pronouns by themselves, the adjectives and the choice between two verbs are not in the test, nor the longer sentences.
  */
-export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, nouns: 0, adjectives: 0, choice: 0, joining: 0, government: 1 };
+export const ITEMS_PER_LESSON: Readonly<Record<LessonGroup, number>> = { preposition: 2, endings: 0, nouns: 0, adjectives: 0, choice: 0, joining: 0, finer: 0, government: 1 };
 /**
  * The lessons a learner has who passes every lesson asked about: the verbs'
  * endings, the nouns and pronouns, and the adjectives. The test does not ask about them, so a perfect

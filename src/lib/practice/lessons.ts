@@ -24,12 +24,13 @@ import type { PointState } from './round.ts';
  * comparisons.ts) with мій and its like (possessives.ts), nouns and pronouns by themselves (gender.ts,
  * plurals.ts, objects.ts, pronouns.ts), which of two verbs
  * fits (choice.ts), what holds a longer sentence together (який, якби, participles; asked by choice.ts too),
+ * the harder pronouns and numbers (свій, ніхто, двох: asked by it as well),
  * or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
  */
-export type LessonGroup = 'preposition' | 'endings' | 'nouns' | 'adjectives' | 'choice' | 'joining' | 'government';
+export type LessonGroup = 'preposition' | 'endings' | 'nouns' | 'adjectives' | 'choice' | 'joining' | 'finer' | 'government';
 
 /** Whether a lesson's rules are a choice by a clue (choice.ts), and not an ending or a case. */
-export const isChosen = (group: LessonGroup | undefined): boolean => group === 'choice' || group === 'joining';
+export const isChosen = (group: LessonGroup | undefined): boolean => group === 'choice' || group === 'joining' || group === 'finer';
 
 export interface Lesson {
 	id: string;
@@ -79,7 +80,13 @@ export const LESSONS: readonly Lesson[] = [
 	{ id: 'conditions', group: 'joining', points: ['if-word', 'if-verb'] },
 	{ id: 'that-and-so-that', group: 'joining', points: ['shchob-word', 'shchob-verb'] },
 	{ id: 'participles', group: 'joining', points: ['participle-ending', 'participle-who', 'participle-no'] },
-	{ id: 'verbal-adverbs', group: 'joining', points: ['adverb-time', 'adverb-who'] }
+	{ id: 'verbal-adverbs', group: 'joining', points: ['adverb-time', 'adverb-who'] },
+	// Four that a comparison with another free course found missing (2026-12-23). Its learners meet
+	// бо early, but the first lessons' rounds are full, and whoever wants it can open it at any time
+	{ id: 'because-although', group: 'joining', points: ['because-so', 'because-although'] },
+	{ id: 'ones-own', group: 'finer', points: ['own-whose', 'own-subject', 'own-form'] },
+	{ id: 'nobody-somebody', group: 'finer', points: ['nobody-word', 'nobody-verb', 'nobody-form'] },
+	{ id: 'numbers-in-cases', group: 'finer', points: ['number-two', 'number-five', 'number-noun'] }
 ];
 
 /** A lesson as the pages show it: its rules that have sentences, how well each is held, and the words it teaches. */

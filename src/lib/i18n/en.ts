@@ -1626,7 +1626,7 @@ export const en = {
 		words: (most: number) => `Words from the ${most.toLocaleString('en')} most common`,
 		start: 'Start',
 		kept: 'A round is ten sentences. This browser remembers which ones you heard, so others come first next time.',
-		voice: 'The voice is a computer’s. The sentences are from Tatoeba. AI chose them, and a native speaker has not yet checked them or their stress marks.',
+		voice: 'The voice is a computer’s. The sentences are from Tatoeba.',
 		listen: 'Listen first. Then the sentence appears.',
 		ask: 'Which word did you hear?',
 		play: 'Play the sentence',

@@ -3,7 +3,7 @@
 //
 // Nothing here imports from SvelteKit, so `npm test` can run it.
 import { barePath, langOf, localPath } from '../address.ts';
-import { OFFLINE_REVIEW } from '../review/offline.ts';
+import { isOfflinePage, standsFor } from '../offline.ts';
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -110,8 +110,9 @@ export function returnPath(referer: string | null, origin: string): string | nul
 		const url = new URL(referer);
 		if (url.origin !== origin) return null;
 		if (/^\/(login|auth|logout|api)(\/|$)/.test(url.pathname)) return null;
-		// The flashcards kept for use without a connection send back to the real ones
-		const path = (barePath(url.pathname) === OFFLINE_REVIEW ? localPath('/review', langOf(url.pathname)) : url.pathname) + url.search;
+		// A page kept for use without a connection sends back to the real one
+		const bare = barePath(url.pathname);
+		const path = isOfflinePage(bare) ? localPath(standsFor(url, bare), langOf(url.pathname)) : url.pathname + url.search;
 		return isLocalPath(path) ? path : null;
 	} catch {
 		return null;

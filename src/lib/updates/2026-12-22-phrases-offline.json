@@ -1,0 +1,13 @@
+{
+	"time": "23:21",
+	"kind": "new",
+	"title": {
+		"en": "Phrases and dialogues without a connection",
+		"uk": "Фрази й діалоги без інтернету"
+	},
+	"body": {
+		"en": "Open any phrase group, dialogue or topic once, and the text of them all works offline, with the sound of the dialogues you opened.",
+		"uk": "Відкрийте один раз будь-яку групу фраз, діалог чи тему, і тексти всіх фраз, діалогів і тем будуть доступні без інтернету, а відкриті діалоги — ще й зі звуком."
+	},
+	"href": "/phrases"
+}

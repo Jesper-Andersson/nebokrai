@@ -1,41 +1,49 @@
-<!-- Over the flashcards on /review/offline: that they work without a
-     connection, where the answers go, and the way back once there is one. -->
+<!-- Over a page kept for use without a connection (/review/offline,
+     /phrases/offline): what works here, and the way back once there is one. -->
 <script lang="ts">
-	import { linkTo } from '#lib/link.ts';
 	import { onMount } from 'svelte';
-	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	/** `busy`: a round is under way, which is not to be cut short; `account`: the cards are an account's. */
-	let { busy, account }: { busy: boolean; account: boolean } = $props();
+	let { icon, works, back, link, busy }: {
+		icon: 'cards' | 'message';
+		/** What is said without a connection. */
+		works: string;
+		/** The page this one stands in for, and what its link says once there is a connection. */
+		back: string;
+		link: string;
+		/** Something is under way here that is not to be cut short; otherwise the page goes back by itself. */
+		busy: boolean;
+	} = $props();
 
 	const settings = useSettings();
-	let m = $derived(messagesFor(settings.lang).review.offline);
-	let back = $derived(linkTo(`/review${page.url.search}`));
+	let m = $derived(messagesFor(settings.lang));
 
 	let online = $state(false);
+	/** A link was followed: a connection that came back in that moment took the visitor here again instead. */
+	let leaving = false;
 	onMount(() => {
 		online = navigator.onLine;
 	});
 </script>
 
 <svelte:window
+	onbeforeunload={() => (leaving = true)}
 	onoffline={() => (online = false)}
 	ononline={() => {
 		online = true;
-		if (!busy) location.replace(back);
+		if (!busy && !leaving) location.replace(back);
 	}}
 />
 
 <p class="note" role="status">
-	<Icon name="cards" size={18} />
+	<Icon name={icon} size={18} />
 	<span>
 		{#if online}
-			{m.back} <a href={back} data-sveltekit-reload>{account ? m.send : m.open}</a>
+			{m.error.backOnline} <a href={back} data-sveltekit-reload>{link}</a>
 		{:else}
-			{m.works} {account ? m.later : m.here}
+			{works}
 		{/if}
 	</span>
 </p>

@@ -58,14 +58,16 @@ browser's bars; it is not a separate program and has no data of its own.
 |---|---|
 | `static/manifest.webmanifest` | The app's name, colours, icons and shortcuts. Linked from `src/app.html`. |
 | `static/icons/` | The icons, drawn from the logo by `npm run app-icons`. |
-| `src/service-worker/` | Shows `static/offline.html` when a page cannot be reached, and answers `/review` with a kept copy of `/review/offline`, in either language, fetched without cookies, with its scripts and styles. It keeps nothing else: pages and API answers differ by cookie, and the browser's own cache already holds the build's files. |
+| `src/service-worker/` | Shows `static/offline.html` when a page cannot be reached, and answers `/review` with a kept copy of `/review/offline`, and `/phrases`, `/dialogues` and `/topics` with one of `/phrases/offline`, in either language, fetched without cookies, with their scripts and styles (`src/lib/offline.ts` says which stands in for which). It keeps nothing else: pages and API answers differ by cookie, and the browser's own cache already holds the build's files. |
 | `tests/installable.test.ts` | Holds the manifest, the icons, the offline page and the service worker together. |
 
 The service worker has a `tsconfig.json` of its own and is type-checked at the
 end of `npm run check`. It runs during `npm run dev` too: stop the dev server
 and reload, and the offline page appears. Chrome's developer tools show the
-manifest and the worker under Application. Only the flashcards work offline,
-for someone who has opened them with a connection: `src/lib/review/kept.ts`
-keeps the cards of the coming week, and the answers wait in the browser until a
-page is next opened online. Try that against a build, not `npm run dev`, whose
+manifest and the worker under Application. Two parts of the site work offline,
+for someone who has opened them with a connection. The flashcards:
+`src/lib/review/kept.ts` keeps the cards of the coming week, and the answers wait
+in the browser until a page is next opened online. And the phrases, dialogues
+and words by topic: their text comes with the kept page, and
+`src/lib/keep-phrases.ts` keeps the sound of each that is opened. Try that against a build, not `npm run dev`, whose
 scripts are not kept. Every search asks the server.

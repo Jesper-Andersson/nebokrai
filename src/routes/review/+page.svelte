@@ -53,10 +53,13 @@
 	import ReviewKeys from '#lib/ReviewKeys.svelte';
 	import { sendFinished } from '#lib/hit.ts';
 	import ForgetNote from '#lib/review/ForgetNote.svelte';
-	import OfflineNote from '#lib/review/OfflineNote.svelte';
+	import OfflineNote from '#lib/OfflineNote.svelte';
 	import ReminderForm from '#lib/review/ReminderForm.svelte';
 	import { WORTH_KEEPING, mayForget, thisBrowser } from '#lib/review/forget.ts';
-	import { keepCards, keepPage, keptCards, wordsAhead } from '#lib/review/kept.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { standsFor } from '#lib/offline.ts';
+	import { KEEP_PAGE, OFFLINE_REVIEW } from '#lib/review/offline.ts';
+	import { keepCards, keptCards, wordsAhead } from '#lib/review/kept.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
@@ -321,6 +324,8 @@
 	// /review?start=5, from today's list on /learn: a first sitting of five new
 	// words, whatever the day's number is. Without it the number stands again.
 	let few = $derived(Number(page.url.searchParams.get('start')) || Infinity);
+	/** Without a connection, and none of these decks' words are kept: the page said that the cards "still work" over a round of none. */
+	let nothingKept = $derived(review.offline && kept !== null && !words.length && !newFrom.length);
 	let today = $derived(
 		plan(review.cards, words, Math.min(review.settings.new_per_day, few), now, newFrom, !newAnyway, review.related));
 	let estimate = $derived(reviewEstimate(review.settings.new_per_day));
@@ -534,21 +539,29 @@
 	}
 
 	// For a day without a connection: the coming cards and the page itself are
-	// kept, for someone who has begun some. Once a visit, when the decks are
-	// here; from all of them, though this visit may be for one.
-	let keeping = false;
+	// kept, for someone who has begun some. When the decks are here, from all of
+	// them though this visit may be for one, and again when they change: until
+	// 2026-12-22 it was once a visit, and a deck ticked just before the train
+	// left had no cards on it.
+	let begun = $derived(review.cards.size > 0);
+	let keeping: Promise<void> = Promise.resolve();
 	$effect(() => {
-		if (keeping || review.offline || !ready || !review.cards.size) return;
+		if (review.offline || !ready || !begun) return;
 		if (!COMMON_DECKS.every((deck) => review.common.has(deck.id))) return;
-		keeping = true;
-		untrack(() => {
-			const ahead = wordsAhead(
-				review.cards, reviewWords(review.settings, savedWords, saved.lists, review.common),
-				newWords(review.settings, savedWords, saved.lists, review.common, review.start),
-				review.settings.new_per_day, Date.now(), review.related);
+		const all = reviewWords(review.settings, savedWords, saved.lists, review.common);
+		const fresh = newWords(review.settings, savedWords, saved.lists, review.common, review.start);
+		const { new_per_day } = review.settings;
+		// A moment later, so that three decks ticked in a row are one request. The
+		// cards are read then, and not followed: each answer would ask again.
+		const timer = setTimeout(() => {
+			const ahead = wordsAhead(review.cards, all, fresh, new_per_day, Date.now(), review.related);
+			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
-			void keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word)).then(keepPage).catch(() => {});
-		});
+			keeping = keeping
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word)))
+				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
+		}, 500);
+		return () => clearTimeout(timer);
 	});
 
 	/** Signed out, with cards enough to miss, in a browser that may delete them (review/forget.ts). */
@@ -952,7 +965,13 @@
 		{/if}
 	</header>
 
-	{#if review.offline}<OfflineNote busy={started} account={saved.signedIn} />{/if}
+	{#if review.offline}
+		<OfflineNote
+			icon="cards" busy={started} back={linkTo(standsFor(page.url, OFFLINE_REVIEW))}
+			works={nothingKept ? m.review.offline.none : `${m.review.offline.works} ${saved.signedIn ? m.review.offline.later : m.review.offline.here}`}
+			link={saved.signedIn ? m.review.offline.send : m.review.offline.open}
+		/>
+	{/if}
 
 	{#if !started}
 		{#if warn}<ForgetNote />{/if}

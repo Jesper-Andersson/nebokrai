@@ -327,6 +327,8 @@ export const en = {
 		about: 'About',
 		/** Short in the footer, so that its links stay on one row beside the name */
 		sources: 'Sources',
+		/** To the part of About that says which texts AI wrote and that no native speaker has checked them */
+		howMade: 'How it’s made',
 		/** The page's whole name, for a link inside a sentence (/common-words) */
 		sourcesPage: 'Sources and licences',
 		/** The browser extension's page; shown once a store has it (extension.ts) */
@@ -1296,8 +1298,6 @@ export const en = {
 		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma', taxi: 'Driver', flat: 'Landlady', repair: 'Landlady', parcel: 'Clerk', office: 'Clerk' } as Record<DialogueId, string>,
 		you: 'You',
 		lead: 'Listen to a conversation, then say your own part from memory.',
-		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
-		unchecked: 'Written and checked by AI, not yet by a native speaker.',
 		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
@@ -1507,8 +1507,7 @@ export const en = {
 		remind: 'Practise your numbers again',
 		made: 'Lines without a recording are read by a computer voice.',
 		voice: 'Lines without a recording are read by your browser’s Ukrainian voice, if it has one.',
-		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.',
-		unchecked: 'Written and checked by AI, not yet by a native speaker.'
+		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.'
 	},
 	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
 	stress: {
@@ -1548,8 +1547,7 @@ export const en = {
 		alsoMeans: 'also means',
 		say: 'In Ukrainian that is',
 		more: 'More look-alike words',
-		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.',
-		unchecked: 'The meanings were checked in Wiktionary. The sentences were written and checked by AI, not yet by a native speaker.'
+		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.'
 	},
 	/** Words from home (/from-home, home/words.ts), and the line about one in a search and on a word's page. */
 	fromHome: {
@@ -1584,7 +1582,7 @@ export const en = {
 		},
 		instead: { region: 'Across Ukraine:', older: 'Today:', russian: 'In Ukrainian:', english: 'In Ukraine:' },
 		more: 'More words from home',
-		unchecked: 'The list was written and checked by AI, not yet by a native speaker. Your family may have used a word differently.'
+		families: 'Your family may have used a word differently.'
 	},
 	/** "Hear it, write it" (/spelling). The words are in spelling/words.ts. */
 	spelling: {
@@ -1618,8 +1616,7 @@ export const en = {
 		noSound: 'This word can’t be played right now.',
 		skip: 'Next word',
 		you: 'You wrote',
-		related: 'Compare:',
-		unchecked: 'The rules were written and checked by AI, not yet by a native speaker.'
+		related: 'Compare:'
 	},
 	/** "Listen and fill in" (/listening). The sentences are in listen/sentences.ts. */
 	listening: {
@@ -1645,7 +1642,6 @@ export const en = {
 	build: {
 		lead: 'Put whole sentences together in Ukrainian. Begin with the words given, and on a later day type the same sentences yourself.',
 		order: 'Ukrainian word order is fairly free, so more than one order can be right. The usual one is shown each time.',
-		unchecked: 'The sentences were written and checked by AI, not yet by a native speaker.',
 		/** What each set practises. */
 		about: {
 			'first-words': 'Where things are and where people go',
@@ -1720,8 +1716,7 @@ export const en = {
 		offer: (stage: string) => `Take the check for “${stage}”`,
 		/** In the path's list of stages. */
 		take: 'Take the check',
-		taken: (right: number, total: number) => `Check: ${right} of ${total}`,
-		unchecked: 'The text and the questions were written and checked by AI, not yet by a native speaker.'
+		taken: (right: number, total: number) => `Check: ${right} of ${total}`
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
@@ -2682,7 +2677,6 @@ export const en = {
 		group: { sayings: 'Things to say', people: 'People', things: 'Things', describing: 'Describing words', doing: 'Doing words' },
 		notes: 'Good to know',
 		motion: 'Verbs of motion',
-		unchecked: 'Written and checked by AI, not yet by a native speaker.',
 		all: 'All these words',
 		/** Before links to these pages, on a word's own page */
 		compare: 'Which word to use:',
@@ -2741,8 +2735,7 @@ export const en = {
 		alphabet: 'See the letters and their sounds',
 		why: 'Many names change their ending when you speak to the person: Оксана, but Привіт, Оксано!',
 		vocative: 'More about this form, the vocative',
-		all: (n: number) => `All ${n} names in our list`,
-		unchecked: 'The names were checked by AI in Ukrainian dictionaries and on the web, not yet by a native speaker.'
+		all: (n: number) => `All ${n} names in our list`
 	},
 	/** /read/your-text: a text the learner pastes (src/lib/own-text.ts). The rest of its words are those of `read`. */
 	ownText: {
@@ -2807,8 +2800,7 @@ export const en = {
 		from: 'From',
 		fromSite: ', as Ukrainian Wikisource has it.',
 		publicDomain: (died: number) => `The author died in ${died}, and the poem is in the public domain.`,
-		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.',
-		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
+		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.'
 	},
 	/** /modern-texts, prose of today for adults, and /modern-texts/<text>, one of them (modern-texts.ts, which has the texts and the notes on their words). */
 	modernTexts: {
@@ -2836,8 +2828,7 @@ export const en = {
 		from: 'Given by a native speaker to',
 		fromCorpus: '(text',
 		fromEnd: '), a collection of Ukrainian texts corrected by proofreaders. It does not name its authors. Licence:',
-		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.',
-		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
+		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.'
 	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {

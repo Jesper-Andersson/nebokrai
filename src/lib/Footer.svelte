@@ -132,6 +132,7 @@
 			<p>© 2026 Jesper Andersson · {m.footer.data}</p>
 			<div class="small">
 				{@render to('/sources', m.footer.sources)}
+				{@render to('/about#how-made', m.footer.howMade)}
 				{@render to('/privacy', m.footer.privacy)}
 				<LanguageLink />
 			</div>
@@ -324,6 +325,11 @@
 
 		.site {
 			flex: 1;
+		}
+
+		/* Four links on one row at 390px; in Ukrainian the wider gap put the last on a row of its own */
+		.small {
+			column-gap: 1rem;
 		}
 
 		.site ul {

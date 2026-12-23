@@ -193,7 +193,6 @@
 			{/each}
 		</ul>
 	</details>
-	<p class="small">{m.yourName.unchecked}</p>
 </div>
 
 <FeatureList end="prose" />

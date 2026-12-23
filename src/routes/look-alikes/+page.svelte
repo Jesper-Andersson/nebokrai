@@ -149,7 +149,6 @@
 				{#each words as each (each.word)}{@render row(each)}{/each}
 			</ul>
 		</section>
-		<p class="note under">{m.alike.unchecked}</p>
 	{/if}
 </div>
 
@@ -172,19 +171,13 @@
 	}
 
 	.lead,
-	.know,
-	.under {
+	.know {
 		color: var(--on-page);
 	}
 
 	.note {
 		color: var(--muted);
 		font-size: var(--text-sm);
-	}
-
-	/* On the page and not on a card: full ink over a background photo */
-	.note.under {
-		color: var(--on-page);
 	}
 
 	.begin {

@@ -88,7 +88,7 @@
 				</table>
 			</div>
 		{/each}
-		<p class="under">{m.fromHome.unchecked}</p>
+		<p class="under">{m.fromHome.families}</p>
 	</section>
 </div>
 

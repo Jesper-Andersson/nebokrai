@@ -77,7 +77,7 @@
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		const target = event.target instanceof Element ? event.target : null;
 		// Not while a word's card or the quick search is open, or something is typed
-		if (target?.closest('[role="dialog"], input, textarea, select')) return;
+		if (target?.closest('[role="dialog"], [role="menu"], input, textarea, select')) return;
 		if (event.code === 'KeyR') {
 			card?.querySelector<HTMLButtonElement>('.reply button')?.click();
 			return;

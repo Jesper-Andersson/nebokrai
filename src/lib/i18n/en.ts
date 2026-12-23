@@ -434,7 +434,7 @@ export const en = {
 				which: 'how to say difference hello thanks love translate', alike: 'false friends surzhyk', home: 'heritage family dialect spelling',
 				phrases: 'speaking listening hello greetings thanks conversation', dialogues: 'speaking listening conversation café cafe shop doctor directions', moving: 'speaking listening taxi flat rent parcel office volunteer', name: 'names spelling vocative',
 				alphabet: 'letters cyrillic handwriting cursive read', stress: 'pronunciation accent speaking', spelling: 'listening dictation writing',
-				practice: 'exercises cases verbs endings tenses prepositions practise practice drill', build: 'writing word order grammar', check: 'test exam quiz level listening',
+				practice: 'exercises case cases verbs endings tenses prepositions practise practice drill', build: 'writing word order grammar', check: 'test exam quiz level listening',
 				explained: 'rules cases verbs endings tenses explanations', terms: 'glossary cases gender',
 				stories: 'books audio listening tales children', modern: 'articles essays blog', poems: 'poetry shevchenko', own: 'paste article news song lyrics'
 			},

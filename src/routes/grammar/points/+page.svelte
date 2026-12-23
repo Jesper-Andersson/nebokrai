@@ -292,13 +292,13 @@
 	}
 
 	tbody th a {
-		color: var(--accent);
+		color: var(--ink);
 		text-decoration: none;
 	}
 
 	@media (hover: hover) {
 		tbody th a:hover {
-			text-decoration: underline;
+			color: var(--accent);
 		}
 	}
 

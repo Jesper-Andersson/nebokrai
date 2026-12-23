@@ -231,14 +231,13 @@
 	td a {
 		display: inline-block;
 		padding-block: 0.1rem;
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		color: var(--ink);
+		text-decoration: none;
 	}
 
 	@media (hover: hover) {
 		td a:hover {
-			color: var(--link-hover);
+			color: var(--accent);
 		}
 	}
 </style>

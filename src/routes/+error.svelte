@@ -14,8 +14,8 @@
 	import { linkTo, pagePath } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { ANSWER_WAIT_MS } from '#lib/ask.ts';
 	import { standIn } from '#lib/offline.ts';
+	import { reached } from '#lib/reached.ts';
 	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -43,10 +43,6 @@
 		void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
 	});
 
-	/** Whether the site answers at all, whatever it answers. */
-	const reached = () =>
-		fetch(location.href, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(ANSWER_WAIT_MS) }).then(() => true, () => false);
-
 	/**
 	 * Ask for the page again, as a full load: the script it lacked is one the
 	 * browser may remember as failed. Only once the site is reached, as a load
@@ -56,7 +52,7 @@
 	async function retry() {
 		if (trying) return;
 		trying = true;
-		if (await reached()) return location.reload();
+		if (await reached(location.href)) return location.reload();
 		trying = false;
 		online = false;
 		stillOffline = true;
@@ -69,7 +65,7 @@
 		for (const wait of [0, 1000, 2000, 4000, 8000]) {
 			await new Promise((done) => setTimeout(done, wait));
 			if (trying || !navigator.onLine) return;
-			if (await reached()) return location.reload();
+			if (await reached(location.href)) return location.reload();
 		}
 	}
 

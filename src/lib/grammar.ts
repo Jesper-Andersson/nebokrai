@@ -38,8 +38,11 @@ const IS_TERM = new Set<string>(TERMS);
 export const CASES: CaseId[] = GROUPS.cases.slice(1) as CaseId[];
 export type CaseId = Exclude<(typeof GROUPS)['cases'][number], 'declension'>;
 
+/** The seven side by side (practice/case-tables.ts). */
+export const CASES_PATH = '/grammar/cases';
+
 /** The page of a case (practice/cases.ts). */
-export const casePath = (id: CaseId): string => `/grammar/cases/${id}`;
+export const casePath = (id: CaseId): string => `${CASES_PATH}/${id}`;
 
 /** Where a term is told in full: a case has a page of its own, any other word its place in the guide. */
 export const termPath = (id: TermId): string =>

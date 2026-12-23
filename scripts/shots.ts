@@ -57,6 +57,7 @@ const PAGES = [
 	'/numbers',
 	'/numbers/time',
 	'/grammar',
+	'/grammar/cases',
 	'/grammar/cases/genitive',
 	'/common-words',
 	'/about',

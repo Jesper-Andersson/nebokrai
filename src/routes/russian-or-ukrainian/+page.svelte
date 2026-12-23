@@ -6,6 +6,10 @@
      are not neutral, and never pretends to be a page for learning Russian:
      that would be a doorway page to Google, and a trick to the reader.
 
+     AI wrote it, and it says so at the top, not only on About: the page is about
+     politics and history, where the EU's AI Act (article 50) asks for a label
+     unless a person has reviewed the text and answers for it.
+
      Every claim of fact links to where it was read (2026-12-23). A figure or
      a finding here is changed only together with its source. -->
 <script lang="ts">
@@ -54,6 +58,7 @@
 		<p>
 			Ми робимо українсько-англійський словник, тож ми не нейтральні. Тому біля фактів є посилання на джерела.
 		</p>
+		<p class="muted">Цю сторінку написав і перевірив штучний інтелект. <a href={linkTo('/about#how-made')}>Як створено цей сайт</a></p>
 
 		<h2 id="now">Що відбувається тепер</h2>
 		<p>
@@ -192,6 +197,7 @@
 		<p>
 			We make a Ukrainian dictionary, so we are not neutral. That is why the facts below have links to their sources.
 		</p>
+		<p class="muted">This page was written and checked by AI. <a href={linkTo('/about#how-made')}>How this site is made</a></p>
 
 		<h2 id="now">What is happening now</h2>
 		<p>
@@ -322,7 +328,7 @@
 			alphabet</a>, or see <a href={linkTo('/learn')}>what else is here</a>. All of it is free.
 		</p>
 	{/if}
-	<p class="muted note">{m.answers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	<p class="muted note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 </TextPage>
 
 <style>

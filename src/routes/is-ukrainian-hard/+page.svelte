@@ -165,7 +165,7 @@
 		</ol>
 		<p>Still choosing? Read <a href={linkTo('/russian-or-ukrainian')}>whether to learn Russian or Ukrainian</a>.</p>
 	{/if}
-	<p class="muted note">{m.answers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	<p class="muted note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 </TextPage>
 
 <style>

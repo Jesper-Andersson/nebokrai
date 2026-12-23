@@ -86,11 +86,11 @@
 	.go {
 		display: flex;
 		align-self: center;
-		color: var(--muted);
+		color: var(--accent);
 	}
 
 	@media (hover: hover) {
-		li:hover :is(a, .go) {
+		li:hover a {
 			color: var(--accent);
 		}
 	}

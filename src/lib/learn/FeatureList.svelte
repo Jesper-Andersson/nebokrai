@@ -207,7 +207,7 @@
 		line-height: 1.35;
 	}
 
-	/* A name in the text's own colour, an arrow at the row's end, and the whole
+	/* A name in the text's own colour, a blue arrow at the row's end, and the whole
 	   row to press: 23 blue underlined links looked like a page without a design
 	   (the owner, 2026-12-23) */
 	a {
@@ -255,12 +255,11 @@
 	.go {
 		display: flex;
 		flex: none;
-		color: var(--muted);
+		color: var(--accent);
 	}
 
 	@media (hover: hover) {
-		li:hover a:not([aria-current]),
-		li:hover .go {
+		li:hover a:not([aria-current]) {
 			color: var(--accent);
 		}
 	}
@@ -323,10 +322,10 @@
 			width: 1.5rem;
 		}
 
-		/* Two to a row there is no room for an arrow beside "Build a sentence" */
-		.alone .go,
-		.bare .go {
-			display: none;
+		/* Two to a row, the arrow stays: without it a name and an icon do not read as a link */
+		.alone,
+		.bare .ways li {
+			gap: 0.4rem;
 		}
 	}
 </style>

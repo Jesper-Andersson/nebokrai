@@ -301,7 +301,7 @@
 	.go {
 		display: inline-flex;
 		margin-left: 0.15rem;
-		color: var(--muted);
+		color: var(--accent);
 		vertical-align: -0.1em;
 	}
 

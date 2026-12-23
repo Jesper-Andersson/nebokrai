@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
+	import LinkRow from '#lib/LinkRow.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { coverOf } from '#lib/covers.ts';
@@ -91,10 +92,7 @@
 		</section>
 	</div>
 
-	<a class="ui-card row own" href={linkTo(FEATURES.own)}>
-		<span><b>{t.name.own}</b><small>{t.about.own}</small></span>
-		<Icon name="chevron-right" size={18} />
-	</a>
+	<div class="ui-card"><LinkRow href={FEATURES.own} name={t.name.own} about={t.about.own} /></div>
 </div>
 
 <FeatureList end="wide" />
@@ -153,7 +151,7 @@
 
 	a :global(svg) {
 		flex: none;
-		color: var(--muted);
+		color: var(--accent);
 	}
 
 	.all {
@@ -213,18 +211,9 @@
 		padding: 0.65rem 0;
 	}
 
-	.own {
-		padding: 0.9rem 1.25rem;
-	}
-
-	.own small {
-		color: var(--ink-2);
-	}
-
 	@media (hover: hover) {
 		a:hover b,
-		.all:hover,
-		a:hover :global(svg) {
+		.all:hover {
 			color: var(--accent);
 		}
 	}
@@ -241,10 +230,6 @@
 		.two {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 1.5rem;
-		}
-
-		.own {
-			padding: 0.8rem 1rem;
 		}
 	}
 </style>

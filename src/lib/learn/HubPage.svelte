@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
+	import LinkRow from '#lib/LinkRow.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -34,17 +35,11 @@
 	<ul class="ui-card rows">
 		{#each inside as id (id)}
 			<li>
-				<a class="row" href={linkTo(FEATURES[id])}>
-					<span>
-						<b>{t.name[id]}</b>
-						<span class="about">{t.about[id]}</span>
-					</span>
-					<Icon name="chevron-right" size={18} />
-				</a>
+				<LinkRow href={FEATURES[id]} name={t.name[id]} about={t.about[id]} />
 				{#if further[id]}
 					<ul class="further" aria-label={t.name[id]}>
 						{#each further[id] as { href, name } (href)}
-							<li><a class="ui-chip" href={linkTo(href)}>{name}</a></li>
+							<li><a href={linkTo(href)}>{name}<Icon name="chevron-right" size={14} /></a></li>
 						{/each}
 					</ul>
 				{/if}
@@ -83,55 +78,49 @@
 		border-top: 1px solid var(--border);
 	}
 
-	.row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.9rem 1.25rem;
-		color: var(--ink);
-		text-decoration: none;
-	}
-
-	.row :global(svg) {
-		flex: none;
-		color: var(--muted);
-	}
-
-	.row:focus-visible {
-		outline-offset: -3px;
-	}
-
-	.about {
-		display: block;
-		color: var(--ink-2);
-		font-size: var(--text-sm);
-	}
-
+	/* In straight columns: as chips, each as wide as its name, twelve topics
+	   were "hard to parse at a glance" (the owner, 2026-12-24) */
 	.further {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--gap-inline);
-		padding: 0 1.25rem 1.1rem;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 1.25rem;
+		padding: 0 1.25rem 0.9rem;
+	}
+
+	.further li {
+		display: grid;
+		border-top: 1px solid var(--border);
 	}
 
 	.further a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.4rem;
+		min-height: 2.6rem;
+		padding-block: 0.3rem;
+		color: var(--ink);
+		font-size: var(--text-sm);
+		line-height: 1.3;
 		text-decoration: none;
 	}
 
+	.further :global(svg) {
+		flex: none;
+		color: var(--accent);
+	}
+
 	@media (hover: hover) {
-		.row:hover :is(b, :global(svg)) {
+		.further a:hover {
 			color: var(--accent);
 		}
 	}
 
 	@media (max-width: 640px) {
-		.row {
-			padding: 0.8rem 1rem;
-		}
-
 		.further {
-			padding: 0 1rem 1rem;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0 1rem;
+			padding: 0 1rem 0.7rem;
 		}
 	}
 </style>

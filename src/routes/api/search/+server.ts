@@ -1,5 +1,6 @@
 // GET /api/search?q=…&limit=… — see docs/api.md.
 import { withAlike } from '#lib/alike/notes.ts';
+import { withHome } from '#lib/home/notes.ts';
 import { cached } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
@@ -20,6 +21,6 @@ export const GET: RequestHandler = async ({ url }) => {
 	const key = `${url.origin}/api/search?${new URLSearchParams({ q: query, limit: String(limit) })}`;
 	return cached(key, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
-		return Response.json(withAlike(await withSentences(db, await lookup(db, query, { limit, vesum }))));
+		return Response.json(withHome(withAlike(await withSentences(db, await lookup(db, query, { limit, vesum })))));
 	});
 };

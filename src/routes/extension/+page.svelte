@@ -25,7 +25,7 @@
 <TextPage title={m.pageTitle.extension} metaTitle={m.meta.title.extension} description={m.meta.extension}>
 	<p class="lead">
 		{#if uk}
-			Двічі клацніть українське слово на будь-якій сторінці і побачите, що це за слово і що воно означає,
+			Двічі клацніть українське слово на будь-якій сторінці, і побачите, що це за слово і що воно означає,
 			не відриваючись від читання.
 		{:else}
 			Double-click a Ukrainian word on any page and see what it is and what it means, without leaving

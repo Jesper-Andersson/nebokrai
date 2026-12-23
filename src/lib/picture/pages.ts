@@ -8,6 +8,7 @@
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 import { ALPHABET, COMMON_PER_PAGE, COMMON_WORDS, OTHER, listGloss } from '../browse.ts';
+import { isCheck } from '../check/ids.ts';
 import { DIALOGUES, isDialogue } from '../dialogues.ts';
 import { CASES, HINTS } from '../grammar.ts';
 import { posLabel, tagLabel, type Messages } from '../i18n.ts';
@@ -69,6 +70,8 @@ function singlePage(m: Messages, path: string): SharePicture | undefined {
 		'/stress': { kicker: t.stress, title: 'за́мок, замо́к' },
 		'/look-alikes': { title: t['look-alikes'] },
 		'/spelling': { title: t.spelling },
+		'/build': { title: t.build },
+		'/check': { title: t.check },
 		'/from-home': { kicker: t['from-home'], title: 'барабо́ля, цьо́ця, ро́вер' },
 		'/your-name': { kicker: t['your-name'], title: 'Приві́т, Джо́не!' },
 		'/read': { title: t.read },
@@ -127,6 +130,8 @@ export function pagePicture(m: Messages, path: string): SharePicture | null {
 				? { kicker: m.pageTitle['moving-to-ukraine'], title: m.moving.repliesOf(m.dialogues.name[id]), sub: REPLIES[id][0].question.text } : null;
 		case 'topics':
 			return isWordTopic(id) ? { kicker: m.pageTitle.topics, title: m.topics.name[id], sub: taste(WORD_TOPICS[id], 4) } : null;
+		case 'check':
+			return isCheck(id) ? { kicker: m.pageTitle.check, title: m.path.stage[id], sub: m.check.can[id][0] } : null;
 		case 'numbers':
 			return isNumberSet(id) ? { kicker: m.pageTitle.numbers, title: m.numbers.name[id], sub: taste(NUMBER_SETS[id].parts[0].items, 3) } : null;
 		case 'poems':

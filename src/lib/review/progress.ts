@@ -1,7 +1,7 @@
 // The learner's progress outside the cards, as it is stored and exchanged:
 // the placement test's results, the alphabet trainer's letters, the texts
 // read, the first phrases, dialogues, topics and numbers practised, the answers of the
-// stress practice, and the days any of it was done on. Each is a record of its own, kept in the account as one row
+// stress practice, the sentences built, the checks taken, and the days any of it was done on. Each is a record of its own, kept in the account as one row
 // (user_progress, server/users.ts) and joined with the browser's copy by
 // POST /api/review/sync, so letters learnt on a phone are known on the laptop.
 //
@@ -16,7 +16,7 @@ import { MAX_START } from '../placement.ts';
 import { GAPS, type Practised } from '../returns.ts';
 import { addDay, dayKey, dayOfKey, keyOfDay, parseDayList, type DayList } from './days.ts';
 
-export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'topics', 'numbers', 'stress', 'practice'] as const;
+export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'topics', 'numbers', 'stress', 'build', 'checks', 'practice'] as const;
 export type ProgressKind = (typeof PROGRESS_KINDS)[number];
 
 // --- Placement ---
@@ -84,7 +84,7 @@ const TEXT_LEVELS = [1, 5] as const;
 
 // --- First phrases and dialogues ---
 
-/** What comes back in whole sets (returns.ts): the groups of the first phrases, the dialogues, the topics of words, or the numbers' pages. */
+/** What comes back in whole sets (returns.ts): the groups of the first phrases, the dialogues, the topics of words, the numbers' pages, or the sentences to build. */
 export interface SetsRecord {
 	/**
 	 * By the set's id. Any id that could be one is kept: this file is part of
@@ -114,6 +114,29 @@ export interface StressRecord {
 export const MAX_ASKED = 1000;
 const QUESTION_ID = /^[a-z]{1,16}:[^\s"\\]{1,40}$/u;
 
+// --- The checks of the path's stages ---
+
+/** The best result of a stage's check, and when it was reached. */
+export interface CheckMark {
+	at: number;
+	right: number;
+	total: number;
+}
+
+export interface ChecksRecord {
+	/** By the stage's id (path.ts). */
+	stages: Record<string, CheckMark>;
+	updated_at: number;
+}
+
+const MAX_CHECKS = 20;
+
+/** The better of two results: the larger share right, and of two alike the later. */
+const betterCheck = (a: CheckMark, b: CheckMark): CheckMark => {
+	const by = b.right * a.total - a.right * b.total;
+	return by > 0 || (by === 0 && b.at > a.at) ? b : a;
+};
+
 // --- Days practised ---
 
 /** The days something was finished that is no review of a card (review/days.ts DayList): they count towards the weekly goal. */
@@ -131,6 +154,8 @@ export interface ProgressRecords {
 	topics?: SetsRecord;
 	numbers?: SetsRecord;
 	stress?: StressRecord;
+	build?: SetsRecord;
+	checks?: ChecksRecord;
 	practice?: PracticeRecord;
 }
 
@@ -221,6 +246,17 @@ export function parseStress(value: unknown, now = Date.now()): StressRecord | nu
 	return { asked: newest(asked), updated_at: time(value.updated_at, now) };
 }
 
+export function parseChecks(value: unknown, now = Date.now()): ChecksRecord | null {
+	if (!isObject(value) || !isObject(value.stages)) return null;
+	const stages: Record<string, CheckMark> = {};
+	for (const [id, mark] of Object.entries(value.stages).slice(0, MAX_CHECKS)) {
+		if (!SET_ID.test(id) || !isObject(mark) || !whole(mark.total, 1, 100) || !whole(mark.right, 0, mark.total)) continue;
+		const at = time(mark.at, now);
+		if (at) stages[id] = { at, right: mark.right, total: mark.total };
+	}
+	return { stages, updated_at: time(value.updated_at, now) };
+}
+
 export function parsePractice(value: unknown, now = Date.now()): PracticeRecord | null {
 	if (!isObject(value) || !Array.isArray(value.days)) return null;
 	// The learner's own date, which may be a day ahead of the server's
@@ -243,6 +279,8 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	const topics = parseSets(value.topics, now);
 	const numbers = parseSets(value.numbers, now);
 	const stress = parseStress(value.stress, now);
+	const build = parseSets(value.build, now);
+	const checks = parseChecks(value.checks, now);
 	const practice = parsePractice(value.practice, now);
 	if (placement) records.placement = placement;
 	if (alphabet) records.alphabet = alphabet;
@@ -252,6 +290,8 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	if (topics) records.topics = topics;
 	if (numbers) records.numbers = numbers;
 	if (stress) records.stress = stress;
+	if (build) records.build = build;
+	if (checks) records.checks = checks;
 	if (practice) records.practice = practice;
 	return records;
 }
@@ -325,6 +365,13 @@ export function mergeStress(a: StressRecord, b: StressRecord): StressRecord {
 	return { asked: newest(asked), updated_at: Math.max(a.updated_at, b.updated_at) };
 }
 
+/** Every stage checked in either copy, by its better result. */
+export function mergeChecks(a: ChecksRecord, b: ChecksRecord): ChecksRecord {
+	const stages: Record<string, CheckMark> = { ...a.stages };
+	for (const [id, mark] of Object.entries(b.stages)) stages[id] = stages[id] ? betterCheck(stages[id], mark) : mark;
+	return { stages, updated_at: Math.max(a.updated_at, b.updated_at) };
+}
+
 /** Every day in either copy: a day practised on two devices is one day. */
 export function mergePractice(a: PracticeRecord, b: PracticeRecord): PracticeRecord {
 	return { days: parseDayList([...a.days, ...b.days]), updated_at: Math.max(a.updated_at, b.updated_at) };
@@ -341,6 +388,8 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	const topics = a.topics && b.topics ? mergeSets(a.topics, b.topics) : a.topics ?? b.topics;
 	const numbers = a.numbers && b.numbers ? mergeSets(a.numbers, b.numbers) : a.numbers ?? b.numbers;
 	const stress = a.stress && b.stress ? mergeStress(a.stress, b.stress) : a.stress ?? b.stress;
+	const build = a.build && b.build ? mergeSets(a.build, b.build) : a.build ?? b.build;
+	const checks = a.checks && b.checks ? mergeChecks(a.checks, b.checks) : a.checks ?? b.checks;
 	const practice = a.practice && b.practice ? mergePractice(a.practice, b.practice) : a.practice ?? b.practice;
 	if (placement) out.placement = placement;
 	if (alphabet) out.alphabet = alphabet;
@@ -350,6 +399,8 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	if (topics) out.topics = topics;
 	if (numbers) out.numbers = numbers;
 	if (stress) out.stress = stress;
+	if (build) out.build = build;
+	if (checks) out.checks = checks;
 	if (practice) out.practice = practice;
 	return out;
 }
@@ -448,6 +499,10 @@ export function withAnswer(record: StressRecord | undefined, id: string, right: 
 	const at = Math.max(now, (record?.asked[id]?.at ?? 0) + 1);
 	return { asked: newest({ ...record?.asked, [id]: { at, right } }), updated_at: Math.max(at, record?.updated_at ?? 0) };
 }
+
+/** The record with a stage's check taken; an earlier, better result stays. */
+export const withCheck = (record: ChecksRecord | undefined, id: string, right: number, total: number, now: number): ChecksRecord =>
+	mergeChecks(record ?? { stages: {}, updated_at: 0 }, { stages: { [id]: { at: now, right, total } }, updated_at: now });
 
 /** The record with the day of `now` in it. */
 export const withDay = (record: PracticeRecord | undefined, now: number): PracticeRecord =>

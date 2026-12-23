@@ -47,7 +47,8 @@ test('every sentence is complete: one verb, a clue, partners for each choice and
 			assert.ok(gap.clues!.length >= 1, pick.uk);
 			assert.doesNotMatch(gap.uk, /[{}[\]\u0301]/, pick.uk);
 			assert.match(gap.uk, /^[А-ЯІЇЄҐа-яіїєґ’,\- ]+[.?!]$/, pick.uk);
-			assert.equal(gap.uk.slice(gap.start, gap.start + gap.length).toLowerCase(), plain(gap.answer));
+			// Through plain on both sides: п’яти is compared with the dictionary's kind of apostrophe
+			assert.equal(plain(gap.uk.slice(gap.start, gap.start + gap.length)), plain(gap.answer));
 			assert.match(pick.en, /[.?!]$/, pick.en);
 			assert.ok(gap.choices.length >= 2 && gap.choices.length <= 4, pick.uk);
 			assert.equal(new Set(gap.choices).size, gap.choices.length, pick.uk);

@@ -11,7 +11,7 @@ export const FEATURES = [
 	{ id: 'words', mark: 'cards', links: [{ id: 'cards', href: '/review' }, { id: 'common', href: '/common-words' }, { id: 'topics', href: '/topics' }, { id: 'numbers', href: '/numbers' }, { id: 'which', href: '/in-ukrainian' }, { id: 'alike', href: '/look-alikes' }, { id: 'home', href: '/from-home' }] },
 	{ id: 'speaking', mark: 'speaker', links: [{ id: 'phrases', href: '/phrases' }, { id: 'dialogues', href: '/dialogues' }, { id: 'moving', href: '/moving-to-ukraine' }, { id: 'name', href: '/your-name' }] },
 	{ id: 'letters', mark: null, links: [{ id: 'alphabet', href: '/alphabet' }, { id: 'stress', href: '/stress' }, { id: 'spelling', href: '/spelling' }] },
-	{ id: 'grammar', mark: 'table', links: [{ id: 'practice', href: '/practice' }, { id: 'explained', href: '/grammar/points' }, { id: 'terms', href: '/grammar' }] },
+	{ id: 'grammar', mark: 'table', links: [{ id: 'practice', href: '/practice' }, { id: 'build', href: '/build' }, { id: 'check', href: '/check' }, { id: 'explained', href: '/grammar/points' }, { id: 'terms', href: '/grammar' }] },
 	{ id: 'reading', mark: 'book', links: [{ id: 'stories', href: '/read' }, { id: 'modern', href: '/modern-texts' }, { id: 'poems', href: '/poems' }, { id: 'own', href: '/read/your-text' }] }
 ] as const;
 

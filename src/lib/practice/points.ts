@@ -80,7 +80,7 @@ const endings = (id: string, cue: string, list: string, example: string): Point 
 	({ id, kind: 'endings', cue, endings: list, source: 'frames', example });
 const choice = (id: string, cue: string, verbs: string, example: string): Point =>
 	({ id, kind: 'choice', cue, verbs, source: 'frames', example });
-/** A choice of what holds a longer sentence together, which is not a verb (relative.ts, conditions.ts, participles.ts, verbal-adverbs.ts). */
+/** A choice of what holds a longer sentence together, which is not a verb (relative.ts, conditions.ts, participles.ts, verbal-adverbs.ts, because.ts), or of a pronoun or number (own.ts, nobody.ts, number-cases.ts). */
 const joining = (id: string, cue: string, words: string, example: string): Point =>
 	({ ...choice(id, cue, words, example), words: true });
 const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
@@ -208,7 +208,18 @@ export const POINTS: readonly Point[] = [
 	joining('participle-who', 'цим лікарем / цю книжку', 'написана · який написав', 'написана лікарем'),
 	joining('participle-no', 'книжку / книжка', 'написано · написана', 'книжку написано'),
 	joining('adverb-time', 'під час / потім', 'читаючи · прочитавши', 'читаючи, сміялася'),
-	joining('adverb-who', 'я / інший', 'повертаючись · коли я повертався', 'коли я повертався')
+	joining('adverb-who', 'я / інший', 'повертаючись · коли я повертався', 'коли я повертався'),
+	joining('because-so', 'чому? / і що далі?', 'бо · тому що · тому', 'сплю, бо втомився'),
+	joining('because-although', 'холодно, але / тому', 'хоча · бо', 'гуляю, хоча холодно'),
+	joining('own-whose', 'Марія → Марія / я → Марія', 'свій · його · її', 'мама любить свою роботу'),
+	joining('own-subject', 'син живе / любить сина', 'її · свій', 'її син живе тут'),
+	joining('own-form', 'місто / у місті', 'свою · своєму · своїми', 'у своєму місті'),
+	joining('nobody-word', 'не відповів / стукає', 'ніхто · хтось', 'ніхто не відповів'),
+	joining('nobody-verb', 'ніхто / хтось', 'не знає · знає', 'ніхто не знає'),
+	joining('nobody-form', 'бачу кого? / з ким?', 'нікого · ні з ким', 'ні з ким не говорю'),
+	joining('number-two', 'біля / кому? / з', 'двох · двом · двома', 'з двома дітьми'),
+	joining('number-five', 'після / з', 'п’яти · п’ятьма', 'після десяти уроків'),
+	joining('number-noun', 'п’ять / з п’ятьма', 'друзів · друзями', 'з шістьма друзями')
 ];
 
 const BY_ID = new Map(POINTS.map((point) => [point.id, point]));

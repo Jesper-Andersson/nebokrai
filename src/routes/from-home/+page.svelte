@@ -81,7 +81,7 @@
 									<b lang="uk">{each.word}</b>
 									<span lang="en">{each.means}</span>
 								</th>
-								<td><a lang="uk" href={linkTo(wordPath(unstressed(each.entry ?? each.say)))}><Stressed text={each.say} /></a></td>
+								<td><a lang="uk" href={linkTo(wordPath(unstressed(each.entry ?? each.say)))}><Stressed text={each.say} /><span class="go"><Icon name="chevron-right" size={14} /></span></a></td>
 							</tr>
 						{/each}
 					</tbody>
@@ -233,6 +233,14 @@
 		padding-block: 0.1rem;
 		color: var(--ink);
 		text-decoration: none;
+	}
+
+	/* What says that it opens something, now that it is neither blue nor underlined */
+	.go {
+		display: inline-flex;
+		margin-left: 0.15rem;
+		color: var(--muted);
+		vertical-align: -0.1em;
 	}
 
 	@media (hover: hover) {

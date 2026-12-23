@@ -56,8 +56,8 @@ export const NAMED_ALONE = 6;
 export const wayTo = (id: Feature): Way =>
 	id === 'moving' ? 'dialogues' : ((Object.keys(HUBS) as Hub[]).find((hub) => (HUBS[hub].inside as readonly Feature[]).includes(id)) ?? id);
 
-/** All that the filter looks through: the hubs after the pages. */
-export const ALL_WAYS: readonly Way[] = [...(Object.keys(FEATURES) as Feature[]), ...(Object.keys(HUBS) as Hub[])];
+/** All that the filter looks through, the hubs first: "reading" asks for Reading before the poems in it. */
+export const ALL_WAYS: readonly Way[] = [...(Object.keys(HUBS) as Hub[]), ...(Object.keys(FEATURES) as Feature[])];
 
 /**
  * The pages under the header's Learn tab: all of these, and the placement

@@ -13,6 +13,7 @@
      The groups are TOPICS in practice/intros.ts. A pattern is English, as
      the points' pages are; on a phone it goes under the point's name. -->
 <script lang="ts">
+	import Icon from '#lib/Icon.svelte';
 	import { linkTo } from '#lib/link.ts';
 	import CaseList from '#lib/CaseList.svelte';
 	import Mixed from '#lib/Mixed.svelte';
@@ -103,7 +104,7 @@
 					{#each topic.points as point (point.id)}
 						<tr>
 							<th scope="row">
-								<a href={linkTo(introPath(point.id))}><Mixed text={introTitle(point, settings.lang)} /></a>
+								<a href={linkTo(introPath(point.id))}><Mixed text={introTitle(point, settings.lang)} /><span class="go"><Icon name="chevron-right" size={14} /></span></a>
 								<span class="under" lang="en"><Mixed text={point.pattern} lang="en" /></span>
 							</th>
 							<td><span class="ui-level" data-level={point.level} title={m.intro.levels[point.level]}>{point.level}</span></td>
@@ -294,6 +295,14 @@
 	tbody th a {
 		color: var(--ink);
 		text-decoration: none;
+	}
+
+	/* What says that it opens something, now that it is neither blue nor underlined */
+	.go {
+		display: inline-flex;
+		margin-left: 0.15rem;
+		color: var(--muted);
+		vertical-align: -0.1em;
 	}
 
 	@media (hover: hover) {

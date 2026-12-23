@@ -10,6 +10,9 @@
      say so under the button, as on the newcomer's first card: a learner who
      has reviewed a word no longer sees that card, and was held at stage 1.
 
+     The stage reached last offers its check (/check) until it has been taken, and
+     the list has a link to the check of each stage reached.
+
      A stage once reached stays reached. That is kept in this browser, and
      only once the coverage table is here: before it, a stage that asks for
      coverage would look met for a moment and be kept as reached. -->
@@ -19,6 +22,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import StageBar from '#lib/learn/StageBar.svelte';
+	import { checkPath, isCheck, type CheckId } from '#lib/check/ids.ts';
 	import { goText, openText, stepText } from '#lib/learn/path-text.ts';
 	import { REACHED_KEY, readReached } from '#lib/learn/start.ts';
 	import { STAGE_IDS, grammarHolds, learnerInput, pathOf, reachedStages, workingStage, type PathInput, type TextRead } from '#lib/path.ts';
@@ -95,6 +99,9 @@
 	let words = $derived(working.criteria.find((c) => c.kind === 'deck' && !c.done));
 	/** The next step is a lesson's second round, which has to wait for tomorrow. */
 	let waits = $derived(step?.again === 'tomorrow');
+	/** The checks taken, and the one to offer: of the stage reached last, until it has been taken. */
+	let checks = $derived(review.progress.checks?.stages ?? {});
+	let toCheck = $derived<CheckId | null>(path.current && isCheck(path.current) && !checks[path.current] ? path.current : null);
 	let hasPlacement = $derived((review.progress.placement?.results.length ?? 0) > 0);
 	let barLabel = $derived(
 		allReached ? m.path.allReached(STAGE_IDS.length) : m.path.progress(working.n, STAGE_IDS.length, stepsDone, working.criteria.length));
@@ -122,6 +129,7 @@
 			<!-- Nothing else is left of the stage today: when it goes on, and the button reviews meanwhile -->
 			{#if ready && waits && step}<p class="holds">{openText(m, step, input.lessons)}</p>{/if}
 			{#if ready && !allReached && grammarHolds(working)}<p class="holds">{m.path.grammarHolds}</p>{/if}
+			{#if ready && toCheck}<p class="holds"><a href={linkTo(checkPath(toCheck))}>{m.check.offer(m.path.stage[toCheck])}</a></p>{/if}
 		</div>
 		<div class="go">
 			{#if ready && underToday}
@@ -172,6 +180,11 @@
 									<li>{stepText(m, criterion)}</li>
 								{/each}
 							</ul>
+						{/if}
+						{#if isCheck(stage.id) && (stage.reached || current)}
+							{@const result = checks[stage.id]}
+							<a class="check" href={linkTo(checkPath(stage.id))} aria-label="{result ? m.check.taken(result.right, result.total) : m.check.take}: {m.path.stage[stage.id]}"
+								>{result ? m.check.taken(result.right, result.total) : m.check.take}</a>
 						{/if}
 					</li>
 				{/each}
@@ -377,10 +390,13 @@
 	}
 
 	.steps a,
+	.holds a,
+	.check,
 	.retake {
 		color: var(--accent);
 	}
 
+	.check,
 	.retake {
 		justify-self: start;
 		font-size: var(--text-sm);

@@ -89,7 +89,7 @@
 
 	let lessons = $derived(lessonRows(offered, held, review.placedLessons));
 	let open = $derived(openLesson(lessons, chosen));
-	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, their patterns (дякувати + кому?), and sentences of two parts. */
+	/** The lists, each under its heading: the cases after prepositions, the verbs' own endings, which of two verbs, their patterns (дякувати + кому?), sentences of two parts, and the harder pronouns and numbers. */
 	let groups = $derived(
 		[
 			{ id: 'practice-cases', label: m.learn.cases, rows: lessons.filter((lesson) => lesson.group === 'preposition') },
@@ -98,7 +98,8 @@
 			{ id: 'practice-adjectives', label: m.learn.adjectives, rows: lessons.filter((lesson) => lesson.group === 'adjectives') },
 			{ id: 'practice-choice', label: m.learn.verbChoice, rows: lessons.filter((lesson) => lesson.group === 'choice') },
 			{ id: 'practice-verbs', label: m.learn.verbPatterns, rows: lessons.filter((lesson) => lesson.group === 'government') },
-			{ id: 'practice-joining', label: m.learn.joining, rows: lessons.filter((lesson) => lesson.group === 'joining') }
+			{ id: 'practice-joining', label: m.learn.joining, rows: lessons.filter((lesson) => lesson.group === 'joining') },
+			{ id: 'practice-finer', label: m.learn.finer, rows: lessons.filter((lesson) => lesson.group === 'finer') }
 		].filter((group) => group.rows.length)
 	);
 	const meaning = (point: Point) => meaningOfPoint(m.practice.meaning, point, settings.lang);

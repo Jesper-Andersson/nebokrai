@@ -1054,6 +1054,83 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Дощило, [коли ми гуляли] містом.', 'It was raining when we were walking around town.', 'гуляти')
 		],
 		rule: 'One person does both: {повертаючись, [я зустрів] друга}. Another subject follows: {[коли я повертався], почався дощ}.'
+	},
+	'because-so': {
+		examples: [
+			example('Я сплю, [бо] втомився.', 'I’m sleeping because I’m tired.', 'бо'),
+			example('Холодно, [тому] ми вдома.', 'It’s cold, so we’re at home.', 'тому')
+		],
+		rule: 'The reason comes after {[бо]} or {[тому що]}. The result comes after {[тому]}.'
+	},
+	'because-although': {
+		examples: [
+			example('Гуляємо, [хоча] вже пізно.', 'We’re out walking, although it’s late.', 'хоча'),
+			example('Він їсть, [бо] голодний.', 'He’s eating because he’s hungry.', 'бо')
+		],
+		rule: 'The reason follows {[бо]}. What might have stopped it, but did not, follows {[хоча]}.'
+	},
+	'own-whose': {
+		examples: [
+			example('Мама любить [свою] роботу.', 'Mum loves her job.', 'свій'),
+			example('Я люблю [її] борщ.', 'I love her borshch.', 'її')
+		],
+		rule: 'It belongs to the one who does it: {[свій]}. It belongs to someone else: {[його]}, {[її]}, {[їхній]}.'
+	},
+	'own-subject': {
+		examples: [
+			example('Тут живе [його] сестра.', 'His sister lives here.', 'його'),
+			example('Він любить [свою] сестру.', 'He loves his sister.', 'свій')
+		],
+		rule: '{свій} does not usually go with the subject: {[її] син живе тут}, but {вона любить [свого] сина}.'
+	},
+	'own-form': {
+		examples: [
+			example('Я люблю [своє] місто.', 'I love my city.', 'місто'),
+			example('Він говорить про [свою] роботу.', 'He is talking about his work.', 'робота')
+		],
+		rule: '{свій} takes the gender, number and case of its noun, as {мій} does: {сво[ю] сестру}, {сво[єму] братові}.'
+	},
+	'nobody-word': {
+		examples: [
+			example('Тут [ніхто] не живе.', 'Nobody lives here.', 'ніхто'),
+			example('Там [хтось] співає.', 'Somebody is singing there.', 'хтось')
+		],
+		rule: 'With {не} or {немає}: {[ніхто]}, {[нічого]}. With a plain verb: {[хтось]}, {[щось]}.'
+	},
+	'nobody-verb': {
+		examples: [
+			example('Ніхто [не знає] цього слова.', 'Nobody knows this word.', 'знати'),
+			example('Хтось [співає] на вулиці.', 'Somebody is singing in the street.', 'співати')
+		],
+		rule: 'After {ніхто}, {нічого}, {ніколи} the verb still needs {[не]}: {ніхто [не] знає}.'
+	},
+	'nobody-form': {
+		examples: [
+			example('Я [нічого] не чую.', 'I can’t hear anything.', 'ніщо'),
+			example('Він [нікому] не вірить.', 'He trusts nobody.', 'ніхто')
+		],
+		rule: 'It takes the case the verb asks for: {[нікого] не бачу}. A preposition goes inside: {[ні з ким]}.'
+	},
+	'number-two': {
+		examples: [
+			example('Вона гуляє з [двома] дітьми.', 'She is out walking with two children.', 'два'),
+			example('Сьогодні немає [трьох] учнів.', 'Three pupils are away today.', 'три')
+		],
+		rule: 'Genitive and locative: {[двох]}, {[трьох]}. Dative: {[двом]}, {[трьом]}. Instrumental: {[двома]}, {[трьома]}.'
+	},
+	'number-five': {
+		examples: [
+			example('Вона прийде після [п’яти] уроків.', 'She’ll come after five lessons.', 'п’ять'),
+			example('Дім із [десятьма] вікнами.', 'A house with ten windows.', 'десять')
+		],
+		rule: 'Genitive, dative and locative: {п’ят[и]}, {десят[и]}. Instrumental: {п’ять[ма]}, {десять[ма]}.'
+	},
+	'number-noun': {
+		examples: [
+			example('П’ять [друзів] прийшли в гості.', 'Five friends came to visit.', 'друг'),
+			example('З двома [сестрами] завжди весело.', 'With two sisters it’s always fun.', 'сестра')
+		],
+		rule: '{п’ять} unchanged gives {п’ять [друзів]}. Once the number changes, the noun takes the same case: {з п’ятьма [друзями]}.'
 	}
 };
 

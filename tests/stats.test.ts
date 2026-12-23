@@ -566,8 +566,8 @@ test('rounds finished and Polish or Swedish visitors are day totals, a language 
 	await recordFinished(db, 'review', T0 - DAY);
 	const { tallies } = await statsReport(db, T0, 2);
 	assert.deepEqual(tallies, [
-		{ day: '2026-11-13', finished: { alphabet: 0, practice: 0, review: 1, stress: 0, 'look-alikes': 0, spelling: 0 }, languages: { pl: 0, sv: 0 } },
-		{ day: '2026-11-14', finished: { alphabet: 2, practice: 0, review: 0, stress: 0, 'look-alikes': 0, spelling: 0 }, languages: { pl: 1, sv: 1 } }
+		{ day: '2026-11-13', finished: { alphabet: 0, practice: 0, review: 1, stress: 0, 'look-alikes': 0, spelling: 0, build: 0, check: 0 }, languages: { pl: 0, sv: 0 } },
+		{ day: '2026-11-14', finished: { alphabet: 2, practice: 0, review: 0, stress: 0, 'look-alikes': 0, spelling: 0, build: 0, check: 0 }, languages: { pl: 1, sv: 1 } }
 	]);
 	// Neither is a breakdown the page lists, nor a visitor
 	const report = await statsReport(db, T0, 2);

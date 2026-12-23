@@ -32,6 +32,7 @@
 		NUMBER_SETS, NUMBER_SET_IDS, ROUND, newNumberRound, numberPath, numberReturns, numbersAfter,
 		type NumberProgress, type NumberSetId
 	} from '#lib/numbers/sets.ts';
+	import { NUMBERS_SPOKEN } from '#lib/numbers/spoken.ts';
 	import { answered, type Round } from '#lib/phrases.ts';
 	import { introPath } from '#lib/practice/intros.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
@@ -56,8 +57,8 @@
 	let name = $derived(m.numbers.name[id]);
 	let following = $derived(numbersAfter(id));
 	/** For the lists, and for what a round asks, which "Play all" leaves alone. */
-	const listening = new Listening(radio, () => set.parts.flatMap((part) => [...part.items]), () => sounds);
-	const asking = new Listening(radio, () => set.pool, () => sounds);
+	const listening = new Listening(radio, () => set.parts.flatMap((part) => [...part.items]), () => sounds, NUMBERS_SPOKEN);
+	const asking = new Listening(radio, () => set.pool, () => sounds, NUMBERS_SPOKEN);
 
 	let progress = $derived((review.progress.numbers?.sets ?? {}) as NumberProgress);
 	// Set in the browser: until then nothing is due
@@ -174,7 +175,11 @@
 				<HearList items={part.items} {listening} name={part.id} href={(line) => (line.word in sounds ? wordPath(line.word) : undefined)} />
 			</section>
 		{/each}
-		{#if listening.voiced}<p class="note">{listening.mute ? m.numbers.noVoice : m.numbers.voice}</p>{/if}
+		{#if listening.voiced}
+			<p class="note">{listening.mute ? m.numbers.noVoice : m.numbers.voice}</p>
+		{:else if listening.made}
+			<p class="note">{m.numbers.made}</p>
+		{/if}
 		<p class="note">{m.numbers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 
 		{#if following}

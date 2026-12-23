@@ -1392,6 +1392,7 @@ const en = {
 			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
 		finished: 'That was the last repeat. Come back to these whenever you like.',
 		remind: 'Practise your numbers again',
+		made: 'Lines without a recording are read by a computer voice.',
 		voice: 'Lines without a recording are read by your browser’s Ukrainian voice, if it has one.',
 		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.',
 		unchecked: 'Written and checked by AI, not yet by a native speaker.'
@@ -3807,6 +3808,7 @@ const uk: Messages = {
 			`Потренуйте це знову ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
 		finished: 'Це було останнє повторення. Повертайтеся сюди, коли захочете.',
 		remind: 'Потренуйте числа ще раз',
+		made: 'Те, що не має запису, читає комп’ютерний голос.',
 		voice: 'Те, що не має запису, читає український голос вашого браузера, якщо він є.',
 		noVoice: 'У вашому браузері немає українського голосу, тому те, що не має запису, прослухати тут не можна. У вправі воно буде написане.',
 		unchecked: 'Цю сторінку написав і перевірив штучний інтелект. Носій мови її ще не перевіряв.'

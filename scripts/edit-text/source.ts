@@ -5,7 +5,7 @@
 //
 // The site's text is written in two ways, and each is found its own way:
 //
-//   - src/lib/i18n.ts: a string or a template under a key of `en` or `uk`.
+//   - src/lib/i18n/en.ts and uk.ts: a string or a template under a key of `en` or `uk`.
 //     The file is parsed, so a text is found whatever quotes it is in, and a
 //     template is found from what it printed: "3 selected" leads to
 //     `${n} selected`.
@@ -24,7 +24,7 @@ export interface Spot {
 	/** From the repository's root, with forward slashes */
 	file: string;
 	line: number;
-	/** The key in i18n.ts (home.placeholder); null for text written in a page */
+	/** The key in i18n/en.ts (home.placeholder); null for text written in a page */
 	key: string | null;
 	lang: Lang;
 	/** What the edit box starts with */
@@ -65,7 +65,7 @@ const lineOf = (source: string, offset: number) => source.slice(0, offset).split
 
 const spotId = (file: string, start: number, end: number) => `${file}:${start}:${end}`;
 
-// ---- src/lib/i18n.ts ----
+// ---- src/lib/i18n/ ----
 
 type Text = ts.StringLiteral | ts.NoSubstitutionTemplateLiteral | ts.TemplateExpression;
 
@@ -127,7 +127,7 @@ function messageTexts(source: string, file: string) {
 	return { tree, found };
 }
 
-/** The places in i18n.ts that print `clicked`: first those that are it word for word, then the templates. */
+/** The places in i18n/en.ts or uk.ts that print `clicked`: first those that are it word for word, then the templates. */
 export function messageSpots(source: string, file: string, clicked: string): Spot[] {
 	const wanted = squash(clicked);
 	if (!wanted) return [];

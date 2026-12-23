@@ -1,6 +1,6 @@
 <!-- The text editor of `npm run dev`: a switch in the corner of every page.
      With it on, a click on any text opens a box to change it, and Save writes
-     the change into the source file the text comes from: src/lib/i18n.ts or
+     the change into the source file the text comes from: src/lib/i18n/ or
      the page it is written in. The dev server finds the place and does the
      writing (scripts/edit-text/plugin.ts); the page then updates by itself.
 

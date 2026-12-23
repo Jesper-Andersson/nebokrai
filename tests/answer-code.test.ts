@@ -17,7 +17,7 @@ test('a search depends on the search, its word list and the way it is kept, not 
 	}
 	assert.ok(builtFrom(ROOT, WORD).includes('src/lib/search/word.ts'));
 	// Texts change in nearly every release. Were they in here, the answers would not outlive one.
-	for (const root of [SEARCH, WORD]) assert.ok(!builtFrom(ROOT, root).includes('src/lib/i18n.ts'), root);
+	for (const root of [SEARCH, WORD]) assert.deepEqual(builtFrom(ROOT, root).filter((file) => file.startsWith('src/lib/i18n')), [], root);
 });
 
 test('every file that keeps answers names its code, and no key is kept by two files', () => {

@@ -20,8 +20,8 @@
 	{#if settings.lang === 'uk'}
 		<p class="lead">
 			У Небокраї немає реклами й сторонніх трекерів; відвідування ми рахуємо самі, анонімно.
-			Файли cookie потрібні лише для входу, для налаштувань і щоб пам’ятати, яке оновлення сайту
-			ви бачили останнім.
+			Файли cookie потрібні лише для входу й налаштувань, а також щоб пам’ятати, яке оновлення сайту
+			ви бачили останнім, і відрізняти людей від ботів.
 		</p>
 
 		<h2>Збережені слова й обліковий запис</h2>
@@ -192,6 +192,12 @@
 			підрахунку відвідувань.
 		</p>
 		<p>
+			Щоб відрізняти людей від ботів, Cloudflare виконує у вашому браузері коротку перевірку, коли ви
+			відкриваєте сторінку. Її результат зберігається у файлі cookie з назвою <code>cf_clearance</code>,
+			який може лишатися у вашому браузері до року. Ми не читаємо цей файл і не використовуємо його
+			ні для чого іншого.
+		</p>
+		<p>
 			Радіо, яке можна ввімкнути в налаштуваннях, грає просто із сервера станції: коли ви вмикаєте
 			станцію, ваш браузер з’єднується з нею, і вона бачить вашу IP-адресу, як будь-який сайт, який
 			ви відкриваєте. Доки ви не натиснули «Слухати», жодна станція нічого не отримує.
@@ -219,8 +225,8 @@
 	{:else}
 		<p class="lead">
 			Nebokrai has no ads and no third-party trackers; we count visits ourselves, anonymously.
-			Cookies are used only for logging in, for your settings and to remember the last site
-			update you saw.
+			Cookies are used only for logging in, for your settings, to remember the last site update
+			you saw and to tell people from bots.
 		</p>
 
 		<h2>Saved words and your account</h2>
@@ -381,6 +387,11 @@
 			The site runs on Cloudflare, which every request passes through. We do not store your IP
 			address: it is used only for a few minutes, to limit how many reports can be sent in a row, and
 			for the day's visit count.
+		</p>
+		<p>
+			To tell people from bots, Cloudflare runs a short check in your browser when you open a page.
+			It keeps the result in a cookie called <code>cf_clearance</code>, which can stay in your
+			browser for up to a year. We do not read this cookie or use it for anything else.
 		</p>
 		<p>
 			The radio you can switch on in the settings plays straight from each station’s server: when

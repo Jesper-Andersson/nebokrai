@@ -11,10 +11,11 @@
 // words only; the other kinds also recognise inflected forms (кнегу -> книга).
 
 import type { AlikeNote } from '../alike/notes.ts';
+import type { HomeNote } from '../home/notes.ts';
 import type { Db } from './db.ts';
 import type { FoundSentence } from './sentences.ts';
 import {
-	TYPO_MIN, deletes, editsApart, fromRussianLetters, fromWrongLayout, isCyrillic,
+	TYPO_MIN, byEnglishEar, deletes, editsApart, fromRussianLetters, fromWrongLayout, heardKinds, heardLatin, isCyrillic,
 	looseLatin, nationalTranslit, plain, soundKey
 } from './normalize.ts';
 import {
@@ -66,6 +67,7 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 	let latin: string;
 	let retyped: Promise<number[]>;
 	let retypedKind: number;
+	let heard: string | null = null; // the key of a word written down by ear
 	if (isCyrillic(q)) {
 		const key = plain(q);
 		const fixed = fromRussianLetters(key);
@@ -76,13 +78,17 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 		retyped = exact(plain(fromWrongLayout(q)));
 		retypedKind = 0;
 		latin = looseLatin(q);
+		heard = heardLatin(q);
 	}
-	const sk = latin ? soundKey(latin) : '';
+	const ear = heard ? heardKinds(q, heard) : [];
+	const sk = latin ? soundKey(heard && byEnglishEar(q) ? heard : latin) : '';
 	const typos = Boolean(latin) && options.typos !== false && sk.length >= TYPO_MIN;
-	const [again, spelled, spelledForm, sounds, soundsForm, variants, typed] = await Promise.all([
+	const [again, spelled, spelledForm, byEar, byEarForm, sounds, soundsForm, variants, typed] = await Promise.all([
 		retyped,
 		latin ? keyed(latin, 'latin') : none,
 		latin ? keyed(latin, 'latin_form') : none,
+		ear.includes('latin') ? keyed(heard!, 'latin') : none,
+		ear.includes('latin_form') ? keyed(heard!, 'latin_form') : none,
 		latin ? keyed(sk, 'sound') : none,
 		latin ? keyed(sk, 'sound_form') : none,
 		typos
@@ -96,7 +102,7 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 	add(again, retypedKind);
 
 	if (latin) {
-		add([...spelled, ...spelledForm], 1);
+		add([...spelled, ...spelledForm, ...byEar, ...byEarForm], 1);
 		add([...sounds, ...soundsForm], 2);
 		if (typos) {
 			const near = new Set<number>([...variants, ...typed]);
@@ -145,6 +151,9 @@ export async function suggest(db: Db, query: string, options: SuggestOptions = {
 		.slice(0, limit)
 		.map((r) => r.guess);
 }
+
+/** Letters in the loose key of several Latin words before a typo is guessed at: PHRASE_TYPO_MIN in search.py. */
+const PHRASE_TYPO_MIN = 8;
 
 // How misspelled English is put right: english_guesses() in search.py, which says how each was chosen.
 const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
@@ -267,6 +276,8 @@ export interface LookupResult {
 	sentences?: FoundSentence[];
 	/** The word typed is Russian or Polish and looks like a Ukrainian one (alike/notes.ts). */
 	alike?: AlikeNote;
+	/** The word is one people know from home: regional, an older spelling, or from Russian or English (home/notes.ts). */
+	home?: HomeNote;
 }
 
 /**
@@ -303,12 +314,12 @@ export async function lookup(
 	// Nothing, or only loose matches ("kiev" is mentioned in a few meanings but
 	// the user wants Київ). Typo guesses are the least certain, so they are
 	// offered only when there is nothing better to show, and not for several
-	// Latin words, where they would mostly be noise for English.
+	// short Latin words, where they would mostly be noise for English.
 	const onlyPrefix = [...kinds].every((k) => k === 'prefix');
 	const guesses = await suggest(db, query, {
 		limit: options.suggestions ?? 5,
 		exclude: new Set(results.map((r) => r.id)),
-		typos: onlyPrefix && (!query.trim().includes(' ') || isCyrillic(query))
+		typos: onlyPrefix && (!query.trim().includes(' ') || isCyrillic(query) || looseLatin(query).length >= PHRASE_TYPO_MIN)
 	});
 	const suggestions = await notFar(db, options.vesum, query, guesses);
 	const answer: LookupResult = { query, results, suggestions };

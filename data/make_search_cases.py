@@ -108,6 +108,11 @@ QUERIES = [
     "tomorow", "restaraunt", "freind", "thier", "tomor", "good mornig", "beleive", "speek", "pryvt",
     # one spelling, several forms, stressed apart: руки́ (genitive singular), ру́ки (plural)
     "руки", "кави", "ruky",
+    # Latin letters by an English ear: oo for у, ee for і, ts-yo; a phrase, and words that are English
+    "dyakooyu", "tsyotsya", "slookhai", "boot laska", "holooptsi", "zoopa", "zoopark", "book",
+    # words from Russian that are said at home, and what to say instead: one VESUM has a form of, one
+    # it lacks, two suggestions as one phrase; and a regional word, whose card says so
+    "понімаю", "наоборот", "пожалуста", "больниця", "кобіта", "катедра",
 ]
 
 if __name__ == "__main__":
@@ -141,6 +146,10 @@ if __name__ == "__main__":
             old = [[r["id"], r["old"]] for r in got["results"] if r.get("old")]
             if old:
                 case["old"] = old
+            # Which meanings are regional or Surzhyk: [id, a label or none for each meaning]
+            local = [[r["id"], r["local"]] for r in got["results"] if r.get("local")]
+            if local:
+                case["local"] = local
             # Which meanings the English words are in: [id, places]
             meant = [[r["id"], r["matched_glosses"]] for r in got["results"] if r.get("matched_glosses")]
             if meant:

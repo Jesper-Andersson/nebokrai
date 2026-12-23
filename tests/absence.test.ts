@@ -52,3 +52,26 @@ test('every noun makes a sentence with its genitive singular', { skip: !existsSy
 	assert.equal(round.length, 10);
 	assert.equal(new Set(round.map((gap) => gap.word)).size, 10);
 });
+
+test('the plural is never a wrong choice, and is right when typed: у мене немає ключів', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, async () => {
+	const db = openLocal('nebokrai.db');
+	let typed = 0;
+	for (const noun of MISSING) {
+		const entry = (await db.all<{ id: number; word: string; headword: string }>(
+			"SELECT id, word, headword FROM entries WHERE pos = 'noun' AND word = ? ORDER BY id", [noun.word]))[0];
+		const forms = await db.all<{ form: string; plain: string; tags: string }>(
+			'SELECT form, plain, tags FROM forms WHERE entry_id = ?', [entry.id]);
+		const plurals = new Set(forms.filter(({ tags }) => {
+			const all: string[] = JSON.parse(tags);
+			return all.includes('genitive') && all.includes('plural');
+		}).map((form) => form.plain));
+		for (const seed of ['a', 'b', 'c']) {
+			const gap = absenceGap({ point: ABSENCE_POINT, absent: noun, noun }, entry, forms, seededRandom(seed));
+			if (!gap) continue;
+			const wrong = gap.choices.map(plain).filter((choice) => choice !== plain(gap.answer));
+			assert.deepEqual(wrong.filter((choice) => plurals.has(choice)), [], gap.uk);
+			if (gap.also?.some((each) => plurals.has(plain(each)))) typed += 1;
+		}
+	}
+	assert.ok(typed > 0);
+});

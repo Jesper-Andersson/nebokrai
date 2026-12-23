@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { KEPT_PAGES } from '../src/lib/offline.ts';
+
 interface Icon {
 	src: string;
 	sizes: string;
@@ -78,20 +80,22 @@ test('the offline page stands alone and stays out of search engines', () => {
 test('the service worker keeps no page that is anyone’s', () => {
 	const worker = readFileSync('src/service-worker/index.ts', 'utf8');
 	assert.match(worker, /const OFFLINE = '\/offline\.html';/);
-	// Three things are put in a cache: the offline page, the flashcards' page
-	// in each language and that page's files. Any other page would show one visitor's settings
-	// or saved words to the next, and so would that one asked for with cookies.
+	// Three things are put in a cache: the offline page, the pages kept for use
+	// without a connection in each language, and those pages' files. Any other page would show one visitor's settings
+	// or saved words to the next, and so would those asked for with cookies.
 	const puts = worker.match(/\.(put|addAll)\([^,]*|cache\.add\([^,]*/g) ?? [];
 	assert.deepEqual(puts.sort(), ['.put(OFFLINE', '.put(address', '.put(page']);
 	assert.ok(worker.includes('cache.put(OFFLINE, page)'));
-	assert.ok(worker.includes("const REVIEW_PAGES = [OFFLINE_REVIEW, localPath(OFFLINE_REVIEW, 'uk')];"));
-	assert.ok(worker.includes('for (const page of REVIEW_PAGES) {'));
+	assert.deepEqual(Object.values(KEPT_PAGES), ['/review/offline', '/phrases/offline']);
+	assert.ok(worker.includes('Object.values(KEPT_PAGES)) if (page === wanted ||'));
+	assert.ok(worker.includes('for (const page of addresses) {'));
 	assert.ok(worker.includes("fetch(page, { credentials: 'omit', cache: 'reload' })"));
-	// The way to the flashcards is in the offline page, hidden until there are some
-	assert.match(readFileSync('static/offline.html', 'utf8'), /<a href="\/review" id="flashcards" hidden>/);
-	assert.ok(worker.includes(`replace('id="flashcards" hidden', 'id="flashcards"')`));
+	// The way to each is in the offline page, hidden until it is kept
+	const offline = readFileSync('static/offline.html', 'utf8');
+	for (const page of Object.values(KEPT_PAGES)) assert.ok(offline.includes(` data-kept="${page}" hidden>`), page);
+	assert.ok(worker.includes('replace(`data-kept="${each}" hidden`, `data-kept="${each}"`)'));
 	// Not the answer as it came: one that arrived by a redirect cannot answer a visit
 	assert.ok(worker.includes('new Response(await response.blob(),'));
-	// And only a visit to a page, or a file of the build, is answered by the worker at all
+	// And only a visit to a page, a file of the build or the sound of a line is answered by the worker at all
 	assert.ok(worker.includes("if (request.mode !== 'navigate') return;"));
 });

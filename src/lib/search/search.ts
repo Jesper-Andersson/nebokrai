@@ -33,7 +33,7 @@
 
 import type { Db } from './db.ts';
 import lists from './english.json' with { type: 'json' };
-import { isCyrillic, looseLatin, nationalTranslit, plain } from './normalize.ts';
+import { EAR_MIN, byEnglishEar, heardKinds, heardLatin, isCyrillic, looseLatin, nationalTranslit, plain } from './normalize.ts';
 
 export type MatchKind =
 	| 'word' | 'form' | 'head' | 'latin' | 'english' | 'latin_form' | 'latin_loose' | 'english_mention' | 'prefix';
@@ -70,10 +70,18 @@ const NOT_OFFERED = new Set(['лолікон', 'сьотакон', 'хентай
 // An entry found only through a meaning tagged like this, or marked offensive,
 // goes after every plain result: RUDE in search.py.
 const RUDE = new Set(['vulgar', 'offensive', 'highly-offensive', 'derogatory', 'slur']);
+/** Said before a meaning not used everywhere, or not standard: LOCAL in search.py, which says why. */
+const LOCAL = ['surzhyk', 'Canadian', 'Southwestern', 'regional', 'dialectal'];
 
 /** What a card says before each rude meaning: rude_marks() in search.py, which says why. */
 function rudeMarks(senses: { tags: string[] }[], offensive: unknown): (string | null)[] | undefined {
 	const marks = senses.map((s) => (offensive ? 'highly-offensive' : s.tags.find((t) => RUDE.has(t)) ?? null));
+	return marks.some(Boolean) ? marks : undefined;
+}
+
+/** What a card says before each regional or Surzhyk meaning: local_marks() in search.py. */
+function localMarks(senses: { tags: string[] }[]): (string | null)[] | undefined {
+	const marks = senses.map((s) => LOCAL.find((t) => s.tags.includes(t)) ?? null);
 	return marks.some(Boolean) ? marks : undefined;
 }
 
@@ -227,6 +235,11 @@ export interface SearchResult {
 	 * it (vulgar, derogatory, highly-offensive…), or null for a plain one.
 	 */
 	rude?: (string | null)[];
+	/**
+	 * Set when a meaning is regional or Surzhyk: for each of `glosses`, the tag
+	 * to say before it (Southwestern, dialectal, surzhyk…), or null.
+	 */
+	local?: (string | null)[];
 	/** True when there is no dictionary entry, only a known spelling. */
 	vesum_only?: true;
 	/** On a VESUM-only result, what the word is, when VESUM says: a surname, an abbreviation. */
@@ -658,6 +671,18 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			byBase = new Set(rows.filter((r) => bases.includes(r.key) && !hits.has(r.entry_id)).map((r) => r.entry_id));
 			add([...byBase].map((entry_id) => ({ entry_id, kind: 'english' as const })));
 		}
+		// dyakooyu is дякую and not дякою, tsyotsya is цьоця: heard_latin() in search.py
+		const heard = oneWord && !english.size && !byBase.size && (byEnglishEar(q) || !latin.length) ? heardLatin(q) : null;
+		if (heard) {
+			const byEar = await db.all<KeyRow>(
+				`SELECT entry_id, kind FROM search_keys WHERE key=?
+				 AND kind IN (SELECT value FROM json_each(?))`, [heard, JSON.stringify(heardKinds(q, heard))]);
+			if (byEar.length || (!latin.length && heard.length >= EAR_MIN)) {
+				for (const row of latin) hits.delete(row.entry_id);
+				add(byEar);
+				key = heard;
+			}
+		}
 		if (hits.size < limit && key && oneWord && key.length >= 3) {
 			add(await prefixed(db, 'latin', key, key + '{', limit, hits), RANK.prefix);
 		}
@@ -783,6 +808,8 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		if (meant.length) result.matched_glosses = meant;
 		const rude = rudeMarks(senses, e.offensive);
 		if (rude) result.rude = rude;
+		const local = localMarks(senses);
+		if (local) result.local = local;
 		const led = through.get(e.id);
 		if (led && rank === RANK.form) {
 			result.through = led.kind === 'head' ? headThrough(result.head_forms, led.word) : { word: led.word, kind: led.kind };

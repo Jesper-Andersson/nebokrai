@@ -37,7 +37,7 @@
 	// What a card needs of an entry: a search result, a guess, or the word of
 	// the day all have it
 	type CardEntry = Pick<SearchResult, 'word' | 'headword' | 'pos' | 'tags' | 'head_forms' | 'glosses' | 'freq_rank'> &
-		Partial<Pick<SearchResult, 'vesum_only' | 'matched_forms' | 'matched_glosses' | 'rude'>>;
+		Partial<Pick<SearchResult, 'vesum_only' | 'matched_forms' | 'matched_glosses' | 'rude' | 'local'>>;
 
 	let {
 		entry,
@@ -73,6 +73,9 @@
 	// "(vulgar)" before a rude meaning, as the word's page says it: without it
 	// су́ка's "bitch, fucker" stood in a search row like any other meaning
 	let rude = $derived('rude' in entry ? entry.rude : undefined);
+	// "(Southwestern)" before кобі́та's "woman", which stood there as the ordinary word (2026-12-22)
+	let local = $derived('local' in entry ? entry.local : undefined);
+	const marks = (at: number) => [rude?.[at], local?.[at]].filter((tag) => tag != null);
 	// A VESUM-only word has no entry, so nothing to save; its page has its forms and no meaning.
 	let vesumOnly = $derived('vesum_only' in entry && entry.vesum_only === true);
 	// Present when the query was an inflected form of this word. Empty when
@@ -161,7 +164,7 @@
 			<ol class="ui-senses">
 				{#each shown as { at, sought } (at)}
 					{@const gloss = entry.glosses[at]}
-					<li lang="en" class:sought style:counter-set="sense {at + 1}">{#if rude?.[at]}<i class="rude" lang={settings.lang}>({tagLabel(m, settings.lang, rude[at]!)})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}<Mixed text={gloss} lang="en" />{/if}</li>
+					<li lang="en" class:sought style:counter-set="sense {at + 1}">{#if marks(at).length}<i class="mark" lang={settings.lang}>({marks(at).map((tag) => tagLabel(m, settings.lang, tag)).join(', ')})</i>{' '}{/if}{#if hideMeanings}<Translation text={gloss} muted={false} />{:else}<Mixed text={gloss} lang="en" />{/if}</li>
 				{/each}
 			</ol>
 			{#if more > 0}
@@ -209,7 +212,7 @@
 </article>
 
 <style>
-	.rude {
+	.mark {
 		color: var(--muted);
 	}
 

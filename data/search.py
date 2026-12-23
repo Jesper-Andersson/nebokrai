@@ -155,6 +155,50 @@ def rude_marks(senses, offensive):
     return marks if any(marks) else None
 
 
+# Said before a meaning that is not used everywhere, or is not standard, the
+# most telling first. The word page said "(Southwestern)" before кобі́та's
+# "woman", and its search card only "woman": whoever stopped there took it for
+# the ordinary word (a review as someone who heard Ukrainian at home, 2026-12-22).
+LOCAL = ("surzhyk", "Canadian", "Southwestern", "regional", "dialectal")
+
+
+def local_marks(senses):
+    """What a result's card says before each regional or Surzhyk meaning, as
+    rude_marks() does; None when no meaning is one."""
+    marks = [next((t for t in LOCAL if t in tags), None) for _, tags in senses]
+    return marks if any(marks) else None
+
+
+def heard_latin(text):
+    """The loose key of a word written down by ear, or None where that is
+    loose_latin()'s own.
+
+    People who know a word from home and not from a page spell it as English
+    does: oo for у (dyakooyu, slookhai) and ee for і or и (yeesty). Doubled
+    letters are collapsed in a loose key, so dyakooyu was дякою. And they write
+    the soft ьо they hear, which the standard spelling leaves out: tsyotsya is
+    цьоця, whose key comes from "tsotsia" (2026-12-22)."""
+    heard = loose_latin(text.lower().replace("oo", "u").replace("ee", "i"))
+    heard = re.sub(r"([bcdfhklmnprstvz])io", r"\1o", heard)
+    return heard if heard and heard != loose_latin(text) else None
+
+
+EAR_MIN = 5  # letters in a heard key before it can be a form
+
+
+def heard_kinds(text, heard):
+    """Which keys a heard key is looked up among. A short one only among the
+    dictionary forms, and only for oo: zoopa is зупа, but speek is "speak"
+    misspelled and not спік or шпик."""
+    if len(heard) >= EAR_MIN:
+        return ["latin", "latin_form"]
+    return ["latin"] if "oo" in text.lower() else []
+
+
+def by_english_ear(text):
+    return "oo" in text.lower() or "ee" in text.lower()
+
+
 def unfit(word, senses, offensive):
     """True when a word is not to be offered unasked: its main meaning is
     tagged UNFIT, the site marks it highly offensive, or it is in NOT_OFFERED."""
@@ -588,9 +632,11 @@ def search(db, query, limit=20, vesum=None):
     else:
         words = ENGLISH_WORD.findall(q.lower())
         key = loose_latin(q)
+        latin = []
         if key and " " not in q:
-            add(db.execute("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('latin','latin_form')",
-                           (key,)))
+            latin = db.execute("SELECT entry_id, kind FROM search_keys WHERE key=? AND kind IN ('latin','latin_form')",
+                               (key,)).fetchall()
+            add(latin)
         # English: every word of the query must appear in the entry's meanings,
         # as typed or, for a plural, in the singular (siblings, sibling).
         # One-letter words have no key, so "I love you" asks for love and you.
@@ -617,6 +663,19 @@ def search(db, query, limit=20, vesum=None):
             add(((eid, "english") for eid in english))
             by_base = {eid for eid, k in rows if k in bases} - set(hits)
             add(((eid, "english") for eid in by_base))
+        # Only where the query is no English word: "look" is not to be лук
+        heard = None
+        if " " not in q and not english and not by_base and (by_english_ear(q) or not latin):
+            heard = heard_latin(q)
+        if heard:
+            by_ear = db.execute("SELECT entry_id, kind FROM search_keys WHERE key=?"
+                                " AND kind IN (SELECT value FROM json_each(?))",
+                                (heard, json.dumps(heard_kinds(q, heard)))).fetchall()
+            if by_ear or not latin and len(heard) >= EAR_MIN:
+                for eid, _ in latin:
+                    hits.pop(eid, None)
+                add(by_ear)
+                key = heard
         if len(hits) < limit and key and " " not in q and len(key) >= 3:
             add(prefixed(db, "latin", key, key + "{", limit, hits), RANK["prefix"])
 
@@ -751,6 +810,9 @@ def search(db, query, limit=20, vesum=None):
         rude = rude_marks(senses, offensive)
         if rude:
             result["rude"] = rude
+        local = local_marks(senses)
+        if local:
+            result["local"] = local
         if rank in (RANK["form"], RANK["latin_form"]):
             result["matched_forms"] = matched_forms(db, eid, key, cyrillic)
         if meant:
@@ -808,6 +870,7 @@ def suggest(db, query, limit=5, exclude=(), typos=True):
     if not q:
         return []
     found = {}  # entry_id -> index into GUESS
+    heard = None  # the key of a word written down by ear
 
     def add(ids, kind):
         for eid in ids:
@@ -830,9 +893,12 @@ def suggest(db, query, limit=5, exclude=(), typos=True):
     else:
         add(exact(plain(q.lower().translate(KEYBOARD))), 0)
         latin = loose_latin(q)
+        heard = heard_latin(q)
     if latin:
         add(keyed(latin, "latin") + keyed(latin, "latin_form"), 1)
-        sk = sound_key(latin)
+        for kind in heard_kinds(q, heard) if heard else []:
+            add(keyed(heard, kind), 1)
+        sk = sound_key(heard if heard and by_english_ear(q) else latin)
         add(keyed(sk, "sound") + keyed(sk, "sound_form"), 2)
         if typos and len(sk) >= TYPO_MIN:
             variants = json.dumps(sorted(deletes(sk) | {sk}), ensure_ascii=False)
@@ -865,6 +931,8 @@ def suggest(db, query, limit=5, exclude=(), typos=True):
     results.sort(key=lambda r: r[:4])
     return [r[4] for r in results[:limit]]
 
+
+PHRASE_TYPO_MIN = 8  # letters in the loose key of several Latin words before a typo is guessed at
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 CORRECT_MIN = 4     # shorter words are one letter from too many others
@@ -988,9 +1056,12 @@ def lookup(db, query, limit=20, vesum=None, suggestions=5):
     # Nothing, or only loose matches ("kiev" is mentioned in a few meanings
     # but the user wants Київ). Typo guesses are the least certain, so they
     # are offered only when there is nothing better to show.
-    # A typo guess for several Latin words would mostly be noise for English.
+    # A typo guess for several short Latin words would mostly be noise for
+    # English; in a longer phrase one letter is seldom all that differs from a
+    # Ukrainian one by chance ("bood lasko", "dobrey dehn").
     only_prefix = not kinds - {"prefix"}
-    typos = only_prefix and (" " not in query.strip() or bool(re.search(r"[Ѐ-ӿ]", query)))
+    typos = only_prefix and (" " not in query.strip() or bool(re.search(r"[Ѐ-ӿ]", query))
+                             or len(loose_latin(query)) >= PHRASE_TYPO_MIN)
     answer["suggestions"] = suggest(db, query, limit=suggestions, exclude={r["id"] for r in results}, typos=typos)
     answer["suggestions"] = not_far(db, vesum, query, answer["suggestions"])
     # "dobry den" is добрий день whatever English is near it

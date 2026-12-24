@@ -278,10 +278,14 @@ export async function sitemapIndex(db: Db, origin: string): Promise<string> {
 	return [HEAD, `<sitemapindex ${NAMESPACE}>`, ...maps, '</sitemapindex>', ''].join('\n');
 }
 
-/** One part of the sitemap, counted from 1, or null when there is no such part. */
-export async function sitemapPart(db: Db, origin: string, part: number): Promise<string | null> {
+/**
+ * One part of the sitemap, counted from 1, or null when there is no such part.
+ * `dates` says when a page's text last changed (server/page-dates.ts); a page
+ * it does not name, such as every word, is listed without a date.
+ */
+export async function sitemapPart(db: Db, origin: string, part: number, dates: Record<string, string> = {}): Promise<string | null> {
 	const paths = (await sitemapParts(db))[part - 1];
 	if (!paths) return null;
-	const urls = paths.map((path) => `<url><loc>${xml(origin + path)}</loc></url>`);
+	const urls = paths.map((path) => `<url><loc>${xml(origin + path)}</loc>${dates[path] ? `<lastmod>${xml(dates[path])}</lastmod>` : ''}</url>`);
 	return [HEAD, `<urlset ${NAMESPACE}>`, ...urls, '</urlset>', ''].join('\n');
 }

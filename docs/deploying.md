@@ -27,7 +27,13 @@ npx wrangler tail     # live logs
 npx wrangler rollback # back to the previous version
 ```
 
-After a release, the same job tells Bing which pages for learners were added,
+Before a release, the same job notes what each page for learners says and
+compares it with the release before (`scripts/note-pages.ts`). A page whose text
+is another gets a new date, and the sitemap gives that date as `<lastmod>`, which
+is how Google learns what to read again. A release by hand has no dates in its
+sitemap until the next one from `main`.
+
+After a release, the job tells Bing which pages for learners were added,
 changed or taken away, through [IndexNow](https://www.indexnow.org)
 (`scripts/tell-bing.ts`). Bing passes the addresses on to the other search
 engines that take part, Yandex and Seznam among them; Google does not. The
@@ -38,6 +44,7 @@ release. A failure here is a warning, and the pages are told of with the next
 release. To see what would be sent, after a build:
 
 ```sh
+npm run note-pages -- before.json after.json
 npm run tell-bing -- before.json after.json   # sends nothing without --send
 ```
 

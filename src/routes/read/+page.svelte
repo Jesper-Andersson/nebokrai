@@ -1,5 +1,6 @@
 <!-- /read: the stories to read, as a grid of covers (Figma, "Stories reader",
-     List 2, picked 2026-11-18). The tabs choose a level, or all of them;
+     List 2, picked 2026-11-18). A cover is one symbol on the colour of the
+     story's level (src/lib/covers.ts). The tabs choose a level, or all of them;
      /read?level=2 is a level's own address, which the learning path links to.
      Under each story, once the visitor has cards, the share of its words
      they know, from the cards in this browser (knownShare in texts.ts):

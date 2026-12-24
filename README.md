@@ -64,7 +64,7 @@
 ## Run it locally
 
 Needs Node.js 22.18 or later and Python 3. The dictionary is not in the repository, but a small one of about
-14,000 entries is, packed for the tests. It is enough for the pages and nearly all tests:
+16,000 entries is, packed for the tests. It is enough for the pages and nearly all tests:
 
 ```sh
 npm ci

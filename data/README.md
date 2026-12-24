@@ -442,7 +442,8 @@ word page shows behind the mark. `add_examples.py` and `add_cloze.py` apply
 them to a built database without new entry ids.
 
 Two files name sentences by hand for one entry each, for common words the
-matching leaves without any (in December 2026, 451 of the 5,000 commonest).
+matching leaves without any (in December 2026, 451 of the 5,000 commonest and
+1,466 of the next 5,000).
 `chosen-examples.tsv` holds Tatoeba ids: зуб has two entries that mean "tooth",
 so none of Tatoeba's 104 sentences could be matched to either.
 `own-examples.tsv` holds sentences written for Nebokrai, where Tatoeba has none

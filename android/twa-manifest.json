@@ -40,6 +40,18 @@
     {
       "name": "upload key",
       "value": "82:B2:BF:1D:C6:18:21:FB:19:FB:FA:75:85:B8:C6:91:89:A0:54:A5:6B:4A:CB:74:DA:E3:54:A2:32:D0:46:0D"
+    },
+    {
+      "name": "Google Play, Android 16 and older",
+      "value": "7E:81:2C:EA:54:FD:C3:51:C8:B3:4B:8A:69:AD:19:4F:C8:85:DE:BF:55:19:2A:D8:16:BC:FC:C7:3E:A6:42:B3"
+    },
+    {
+      "name": "Google Play, Android 17 and newer, classical",
+      "value": "AB:3B:BA:78:8C:D0:BD:69:69:38:7F:12:C1:6E:02:25:75:CA:9D:2F:BB:F2:04:85:1B:9F:A8:C7:CC:CE:28:D6"
+    },
+    {
+      "name": "Google Play, Android 17 and newer, post-quantum",
+      "value": "B5:B4:E4:C9:57:CF:6F:96:97:11:74:16:AB:CF:07:CB:91:5E:66:28:1C:1A:FA:AA:A0:9E:8A:A4:32:6D:F0:15"
     }
   ],
   "additionalTrustedOrigins": [],

@@ -7,7 +7,7 @@
      the parts that are written here would count as passed for less. A line
      that cannot be played is left out and not counted. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import BuildQuestion from '#lib/BuildQuestion.svelte';
 	import CheckQuestion from '#lib/CheckQuestion.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -30,6 +30,7 @@
 	import { wordPlayer } from '#lib/review/sound.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
+	import { bringIntoView, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
 
@@ -65,7 +66,6 @@
 		return () => {
 			started += 1;
 			player.stop();
-			delete document.documentElement.dataset.practising;
 		};
 	});
 
@@ -107,8 +107,7 @@
 			answers = [];
 			silent = false;
 			stage = 'round';
-			// While a round runs, a phone's header slims down (Header.svelte)
-			document.documentElement.dataset.practising = '';
+			toTop();
 		} catch {
 			if (mine === started) failed = true;
 		} finally {
@@ -131,7 +130,10 @@
 		player.stop();
 		silent = false;
 		at += 1;
-		if (at < questions.length) return void hear();
+		if (at < questions.length) {
+			toTop();
+			return void hear();
+		}
 		leave('result');
 		sendFinished('check');
 		const ms = Date.now();
@@ -142,8 +144,20 @@
 	function leave(to: 'setup' | 'result') {
 		player.stop();
 		stage = to;
-		delete document.documentElement.dataset.practising;
 	}
+
+	let heading: HTMLElement | undefined = $state();
+
+	/** Back to the start. The button pressed is gone, so the page's title takes the focus. */
+	async function stop() {
+		leave('setup');
+		await tick();
+		heading?.focus();
+	}
+
+	let bar: HTMLElement | undefined = $state();
+	/** Each question from its beginning: the button that goes on can be far down the one before it. */
+	const toTop = () => void tick().then(() => bringIntoView(bar));
 
 	/** A place to read on after a miss, and its name; each once, however often it was missed. */
 	const linkOf = (repeat: Repeat): { href: string; text: string; word?: boolean } => {
@@ -167,7 +181,7 @@
 
 <div class="ui-page page">
 	{#if stage !== 'round'}<a class="up" href={linkTo('/check')}>{m.pageTitle.check}</a>{/if}
-	<h1 class={stage === 'round' ? 'ui-sr-only' : 'ui-title'}>{m.check.title(name)}</h1>
+	<h1 class={stage === 'round' ? 'ui-sr-only' : 'ui-title'} tabindex="-1" bind:this={heading}>{m.check.title(name)}</h1>
 
 	{#if stage === 'setup'}
 		<p class="lead">{m.check.about(TOTAL)}</p>
@@ -185,10 +199,10 @@
 		</section>
 		<p class="lead small">{m.check.free}</p>
 	{:else if stage === 'round' && now}
-		<div class="bar">
+		<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(at + 1, questions.length)}</span>
 			<span class="part">{m.check.part[now.part]}</span>
-			<button type="button" class="ui-btn" onclick={() => leave('setup')}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={stop}>{m.practice.stop}</button>
 		</div>
 		{#key now}
 			{#if now.part === 'building'}
@@ -308,14 +322,6 @@
 		display: none;
 	}
 
-	/* How far the check has come, which part it is at, and the way out of it */
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-	}
-
 	.part {
 		color: var(--on-page);
 		font-size: var(--text-sm);
@@ -327,6 +333,7 @@
 	}
 
 	/* Focused by the page, not by the reader's Tab: no ring around a title */
+	h1:focus,
 	.score:focus {
 		outline: none;
 	}
@@ -347,7 +354,10 @@
 		padding-left: 1.2rem;
 	}
 
+	/* 24px high, enough for a thumb */
 	.list a {
+		display: inline-block;
+		min-height: 24px;
 		color: var(--accent);
 	}
 

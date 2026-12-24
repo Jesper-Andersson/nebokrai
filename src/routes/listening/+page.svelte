@@ -260,10 +260,16 @@
 
 	.level {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.9rem 1.25rem;
+	}
+
+	/* With large text Start goes under the words, not out of the screen */
+	.level > div {
+		flex: 1 1 9rem;
 	}
 
 	.level h2 {

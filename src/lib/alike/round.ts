@@ -71,7 +71,12 @@ export function choices(asked: LookAlike, known: Known, random: () => number): s
 	// A verb among nouns would be told by its "to"
 	const others = [...new Set(LOOK_ALIKES.map((each) => each.means))]
 		.filter((means) => !means.split(', ').some((one) => said.has(one)) && verb(means) === verb(asked.means));
-	return shuffled([...own, ...shuffled(others, random).slice(0, 2)], random);
+	const [first, ...rest] = shuffled(others, random);
+	// Nor do the two others share a meaning: "to think, to suppose" beside "to consider, to think"
+	// shows that neither is the answer
+	const taken = new Set(first.split(', '));
+	const second = rest.find((means) => !means.split(', ').some((one) => taken.has(one)))!;
+	return shuffled([...own, first, second], random);
 }
 
 /** A sentence in three: before the word asked, the word, and after it. */

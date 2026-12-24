@@ -29,6 +29,8 @@ const RUN_OUT = 'verb|вибіга́ти|to run out (outside)';
 // Longer than what is kept of a meaning, so cut as a saved one is
 const DRESS_UP = meaningKey({ pos: 'verb', headword: 'вбира́ти' },
 	'alternative form of убира́ти impf (“to attire, to dress; to adorn, to dress; to don, to put on”)')!;
+const TO_LOOM = meaningKey({ pos: 'verb', headword: 'мрі́ти' },
+	'to loom (to appear indistinctly, e.g. when seen on the horizon or through the murk)')!;
 const BEAT_IN = meaningKey({ pos: 'verb', headword: 'вби́ти' },
 	'to beat in, to drive in, to hammer in, to stick in (insert something into a surface or object with force)')!;
 const INTERESTING = 'adj|ціка́во|it is interesting';
@@ -50,7 +52,10 @@ export const POEM_MEANINGS: Chosen = {
 	провідний: 'adj|провідни́й|guiding, leading (providing guidance or direction)',
 	геть: 'intj|геть|get out!, get lost!, go away!',
 	заки: 'conj|за́ки|until, before',
-	вбирати: DRESS_UP
+	вбирати: DRESS_UP,
+	ген: 'adv|ген|far away, over yonder',
+	край: 'noun|край|edge',
+	мріти: TO_LOOM
 };
 
 /**

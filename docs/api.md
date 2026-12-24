@@ -96,7 +96,8 @@ gives хло́пець before хуй); typed in full, such a word is found first
 
 A one-word English query that is no meaning of its own but a past or `-ing`
 form is looked up as its verb: `went` and `walked` give йти, while `thought`
-stays ду́мка. `I` gives я.
+stays ду́мка. A comparative or superlative with no meaning of its own is its
+adjective: `happier` gives щасли́вий. `I` gives я.
 
 Among results of equal standing a result with `old` comes last (`україна`
 gives the country Украї́на before the dated укра́їна), and one whose `match` is
@@ -353,7 +354,14 @@ page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
 Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
 example sentences (`sentences.ts`); `where is the toilet` → Де туале́т? When one
 of the site's own lines is just what was typed, as the sign `ДО СЕБЕ` is,
-`suggestions` is empty.
+`taught` is `true`, `suggestions` is empty, and the lines are the answer before
+any `results`: `at school` → у шко́лі, before ла́ва "desk (at school)". That holds
+for one word too, where the dictionary lacks it (`goldfish`). A sentence that
+says no is never offered for one that does not, nor the other way round.
+
+A phrase the dictionary writes another way is looked up that way first: `i am
+cold` and `im cold` are answered as `I'm cold`, `sister in law` as
+`sister-in-law`, `в мене є` as `у мене є`.
 
 ### Russian and Polish look-alikes
 
@@ -1662,6 +1670,12 @@ singular whose ending changes. Named more than once, the easiest comes first.
 The page asks this of a rule the learner has not met, where it has a tip
 (`src/lib/practice/tips.ts`). At most 6 points of a request are drawn so; the
 rest are drawn as usual.
+
+A point named with `:long` (`diakuvaty-dat:long`) gets a sentence of eight
+words or more: one from the dictionary's table, or one written for the verb's
+pattern (`src/lib/practice/long.ts`, `tatoeba_id` `0`). The page asks this of
+about half the sentences of a rule the learner knows. A point with no longer
+sentence, or none left in this request, is drawn as usual.
 
 With `&set=<letters and digits, 4 to 12>` the sentences and the order of their
 choices are the same for every request that names the same points and the same

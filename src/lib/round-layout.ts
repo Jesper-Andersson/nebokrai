@@ -8,11 +8,25 @@
 // "I said it" at 705–819px, and at 360 × 640 the alphabet's Next took the
 // focus and pulled the page 361px up, away from the letter that was asked.
 
-/** For the bar over a round (`{@attach practising}`): slims a phone's header while the round is on the page (Header.svelte). */
+/**
+ * Enter held down on a button presses it over and over, and in a round the next
+ * button takes the focus each time: half a second in a level check answered
+ * four questions that nobody had read (2026-12-24). Only the first press counts.
+ */
+export function pressOnce(event: KeyboardEvent): void {
+	if (event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('button')) event.preventDefault();
+}
+
+/**
+ * For the bar over a round (`{@attach practising}`): slims a phone's header
+ * while the round is on the page (Header.svelte), and holds Enter to one press.
+ */
 export function practising(): () => void {
 	document.documentElement.dataset.practising = '';
+	window.addEventListener('keydown', pressOnce);
 	return () => {
 		delete document.documentElement.dataset.practising;
+		window.removeEventListener('keydown', pressOnce);
 	};
 }
 

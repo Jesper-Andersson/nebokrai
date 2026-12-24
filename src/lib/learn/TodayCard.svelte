@@ -5,14 +5,20 @@
      owner's pick "1B" (2026-12-17), made for the letters' stage alone; since
      2026-12-22 every learner has the list, as one who came back after three
      months found 150 cards a screen below a button that said something else.
+     Each has the sign its exercise has in the list below (features.ts). Until
+     2026-12-24 a number stood there instead, and "1. 350 cards" and "2. 5 rules"
+     were two numbers to read before the first word; the blue button says what
+     comes first, and a screen reader still counts the rows.
      Nothing is locked: each row leads somewhere at any time. Which learner
      sees the list alone, without the page under it, is showsToday in start.ts. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
+	import { MARKS } from '#lib/learn/features.ts';
+	import Mark from '#lib/learn/Mark.svelte';
 	import type { LearnDay } from '#lib/learn/today.svelte.ts';
-	import { taskText } from '#lib/learn/today-text.ts';
+	import { taskMark, taskText } from '#lib/learn/today-text.ts';
 	import type { Task } from '#lib/learn/today.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -30,13 +36,15 @@
 	const more = (task: Task) => task.kind === 'letters' || (task.kind === 'phrases' && task.next !== null);
 </script>
 
-<ol class="ui-card list" aria-busy={!day.tasks.length}>
-	{#each day.tasks as task, i (task.kind)}
+<!-- The role is said outright: Safari takes a list without its numbers for no list -->
+<ol class="ui-card list" role="list" aria-busy={!day.tasks.length}>
+	{#each day.tasks as task (task.kind)}
 		{@const text = taskText(m, task, day.about)}
 		{@const go = task.done && more(task) ? m.learn.today.more : text.go}
 		<li>
+			<Mark mark={taskMark(task)} />
 			<div class="text">
-				<h3>{i + 1}. {text.name}</h3>
+				<h3>{text.name}</h3>
 				{#if text.about || text.minutes || task.done}
 					<p>
 						{#if text.about}{text.about}{#if task.done || text.minutes}{' · '}{/if}{/if}
@@ -52,6 +60,7 @@
 	{/each}
 	{#if later}
 		<li class="later">
+			<Mark mark={MARKS.practice} />
 			<div class="text">
 				<h3>{m.learn.grammar}</h3>
 				<p>{m.learn.today.grammarNote}</p>
@@ -67,6 +76,8 @@
 		display: grid;
 		margin: 0;
 		padding: 0.2rem 1rem;
+		/* For the sign's width (Mark.svelte) */
+		container-type: inline-size;
 		list-style: none;
 	}
 
@@ -75,7 +86,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.6rem 1rem;
+		gap: 0.6rem 0.75rem;
 		padding-block: 1rem;
 		border-top: 1px solid var(--border);
 	}
@@ -84,9 +95,18 @@
 		border-top: 0;
 	}
 
+	/* A phone: the sign takes room from the words, some of which then need a
+	   line more. Closer together, the list is no longer than it was without. */
+	@container (max-width: 34rem) {
+		li {
+			column-gap: 0.5rem;
+			padding-block: 0.8rem;
+		}
+	}
+
 	.text {
 		display: grid;
-		flex: 1 1 12rem;
+		flex: 1 1 9rem;
 		gap: 0.3rem;
 		min-width: 0;
 	}

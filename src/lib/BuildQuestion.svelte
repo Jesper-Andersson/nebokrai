@@ -59,6 +59,7 @@
 
 	const uid = $props.id();
 	let field: HTMLInputElement | undefined = $state();
+	let answer: HTMLElement | undefined = $state();
 	let bank: HTMLElement | undefined = $state();
 
 	/** A touch screen: its own keyboard may have no Ukrainian, and opening it unasked hides the page. */
@@ -94,7 +95,8 @@
 
 	function check(event?: SubmitEvent) {
 		event?.preventDefault();
-		if (result || !given.length) return;
+		// Pressed again with nothing changed, the last try would be spent unawares
+		if (result || hint || !given.length) return;
 		const verdict = judge(sentence, given);
 		if (isRight(verdict)) return settle(verdict);
 		misses += 1;
@@ -113,6 +115,9 @@
 		const target = event.target instanceof Element ? event.target : null;
 		if (target?.closest('input, textarea, [role="dialog"], [role="menu"]') || !picked.length) return;
 		event.preventDefault();
+		const last = target?.closest('.answer button') === answer?.querySelector('li:last-child button');
+		// The button in focus is the one that goes: its word in the bank takes the focus
+		if (last) return takeBack(picked.length - 1);
 		picked.pop();
 		hint = null;
 	}
@@ -158,7 +163,7 @@
 			</form>
 			<p class="small" id="{uid}-count">{m.build.count(wordsOf(sentence).length)}</p>
 		{:else}
-			<ol class="answer" aria-label={m.build.answer} lang="uk">
+			<ol class="answer" aria-label={m.build.answer} lang="uk" bind:this={answer}>
 				{#each picked as i, at (i)}
 					<li><button type="button" class="ui-btn tile" aria-label="{tiles[i]}, {m.build.takeBack}" onclick={() => takeBack(at)}><span><Stressed text={tiles[i]} /></span></button></li>
 				{/each}

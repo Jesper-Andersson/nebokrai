@@ -245,6 +245,10 @@ EXACT_GAP = 8
 PLACING = re.compile(r"\b(?:of|in|from|near|on)\s+[A-Z]")
 
 
+# How Wiktionary begins the meaning of бі́льший, before the English
+DERIVED = re.compile(r"^(?:comparative degree|superlative degree) of [^:]*:[\s;]*")
+
+
 def exact_parts(gloss):
     """The parts of a meaning a query can be exactly, lowercased: the meaning
     without its brackets and final dots, or each item of a list of short ones
@@ -259,6 +263,8 @@ def exact_parts(gloss):
     bare = None
     while bare != gloss:
         bare, gloss = gloss, re.sub(r"\([^()]*\)", "", gloss)
+    # "comparative degree of вели́кий: bigger, larger" is "bigger"
+    gloss = DERIVED.sub("", gloss)
     for segment in gloss.split(";"):
         items = [p.strip() for p in segment.split(",")]
         listed = not PLACING.search(segment) and all(len(p.removeprefix("to ").split()) <= 4 for p in items)
@@ -421,6 +427,8 @@ def singulars(word):
         return [word[:-2]]
     if word in IRREGULAR_PLURALS:
         return [IRREGULAR_PLURALS[word]]
+    if word.endswith("men") and len(word) > 4:
+        return [word[:-3] + "man"]  # policemen -> policeman
     if len(word) < 4 or not word.endswith("s") or word in NOT_PLURALS or word.endswith(("ss", "us", "is")):
         return []
     found = [word[:-1]]
@@ -459,6 +467,13 @@ IRREGULAR_VERBS = {
     "sank": "sink", "shot": "shoot", "shut": "shut", "slid": "slide", "smelt": "smell", "spun": "spin",
     "struck": "strike", "swore": "swear", "swept": "sweep", "tore": "tear",
     "torn": "tear", "wept": "weep",
+    "learnt": "learn", "burnt": "burn", "dreamt": "dream", "spelt": "spell", "spoilt": "spoil",
+    "leapt": "leap", "leant": "lean", "fled": "flee", "dealt": "deal", "knelt": "kneel", "bent": "bend",
+    "bred": "breed", "clung": "cling", "crept": "creep", "flung": "fling", "swung": "swing",
+    "sprang": "spring", "shone": "shine", "spat": "spit", "shown": "show", "rang": "ring",
+    "rung": "ring", "sought": "seek", "shaken": "shake", "shrank": "shrink", "shrunk": "shrink",
+    "sworn": "swear", "woven": "weave", "misunderstood": "misunderstand", "overheard": "overhear",
+    "overslept": "oversleep", "withdrew": "withdraw", "lit": "light",
 }
 
 
@@ -482,6 +497,23 @@ def verb_bases(word):
     if len(stem) >= 3 and stem[-1] == stem[-2] and stem[-1] not in "aeiouyls":
         found.append(stem[:-1])  # running -> run, stopped -> stop; not called -> cal
     return found
+
+
+def degree_bases(word):
+    """The adjectives an English comparative or superlative may be of: safer ->
+    saf, safe; happiest -> happi, happie, happy; bigger -> bigg, bigge, big.
+    Asked only of adjectives and adverbs, as "speaker" is not "speak". Until
+    2026-12-24 "happier" was taken for a misspelled "happen"."""
+    for end in ("est", "er"):
+        if word.endswith(end) and len(word) >= len(end) + 3:
+            stem = word[:-len(end)]
+            found = [stem, stem + "e"]
+            if stem.endswith("i"):
+                found.append(stem[:-1] + "y")
+            if stem[-1] == stem[-2]:
+                found.append(stem[:-1])
+            return found
+    return []
 
 
 # "I" is я. The English key list leaves one-letter words out, so it is looked
@@ -558,6 +590,7 @@ def search(db, query, limit=20, vesum=None):
 
     stubs = []  # words only VESUM knows
     english = set()  # entries whose meanings have every word of the query
+    by_degree = False  # `bases` are the adjectives a comparative may be of
     bases, by_base = [], set()  # the verbs a past or -ing form may be, and the entries only they find
     through = {}  # entry id -> the word that led to it, which is not one of its forms
     use_of = {}  # entry id -> the Ukrainian words offered, when it answers a non-standard word
@@ -648,6 +681,9 @@ def search(db, query, limit=20, vesum=None):
         listed = {word for word, _, _ in first}
         if len(content) == 1:
             bases = verb_bases(content[0])
+            if not bases:
+                bases = degree_bases(content[0])
+                by_degree = bool(bases)
         if q in PRONOUNS:
             keys[content[0]].append(PRONOUNS[q])
         # One query for every key: the words, their singulars and their verbs
@@ -709,8 +745,10 @@ def search(db, query, limit=20, vesum=None):
         if own:
             by_base = set()
         else:
+            if by_degree:  # "safer" is безпечний, and "speaker" is no "speak"
+                by_base = {eid for eid in by_base if loaded[eid][0][2] in ("adj", "adv")}
             wanted |= set(bases)
-            as_verb |= {"to " + b for b in bases}
+            as_verb |= set() if by_degree else {"to " + b for b in bases}
             english |= by_base
 
     results = []
@@ -792,7 +830,8 @@ def search(db, query, limit=20, vesum=None):
         # A meaning marked slang, derogatory and so on goes after the plain
         # ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
         marked = bool(matched) and all(MARKED & set(t) for _, t in matched)
-        if rank >= RANK["english"] and rank != RANK["latin_form"] and (
+        # (not one ENGLISH_FIRST names: лайно́ is what "shit" asks for)
+        if eid not in put_first and rank >= RANK["english"] and rank != RANK["latin_form"] and (
                 offensive or (matched and all(RUDE & set(t) for _, t in matched))):
             place = RANK["prefix"] + 1
         # ja is я before the suffixes -ей, -ь and -ій, whose forms it spells

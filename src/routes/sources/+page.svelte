@@ -92,10 +92,13 @@
 
 			<dt>Вірші</dt>
 			<dd>
-				<a href={linkTo('/poems')}>Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Олександра Олеся й Богдана
-				Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
+				<a href={linkTo('/poems')}>Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Павла Грабовського, Олександра
+				Олеся й Богдана Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
 				Вікіджерела; на сторінці кожного вірша названо книжку й подано посилання на неї. Небокрай подав вірші
 				сучасним правописом, додав наголоси, англійський переклад і пояснення слів.
+				Вірш Павла Тичини <a href={linkTo('/poems/groves')}>«Гаї шумлять...»</a> досі захищений авторським правом. Його
+				взято без змін із порталу <a href="https://posestry.eu/chitalniy-zal/statya/gai-shumlyat">posestry.eu</a>, який поширює свої тексти на умовах ліцензії
+				<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/pl/" rel="license">CC BY-NC-ND 3.0 PL</a>.
 			</dd>
 
 			<dt>Сучасні тексти</dt>
@@ -321,10 +324,13 @@
 
 			<dt>Poems</dt>
 			<dd>
-				The <a href={linkTo('/poems')}>poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Oleksandr Oles and Bohdan
-				Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
+				The <a href={linkTo('/poems')}>poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Pavlo
+				Hrabovskyi, Oleksandr Oles and Bohdan Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
 				Ukrainian Wikisource; each poem’s page names its book and links to it. Nebokrai put the poems into today’s
 				spelling and added the stress marks, the English and the notes on the words.
+				<a href={linkTo('/poems/groves')} lang="uk">«Гаї шумлять...»</a> by Pavlo Tychyna is still in copyright. It is
+				from <a href="https://posestry.eu/chitalniy-zal/statya/gai-shumlyat">posestry.eu</a>, unchanged: that portal publishes its texts under the
+				<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/pl/" rel="license">CC BY-NC-ND 3.0 PL licence</a>.
 			</dd>
 
 			<dt>Modern texts</dt>

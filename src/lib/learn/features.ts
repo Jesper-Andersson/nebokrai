@@ -37,17 +37,29 @@ export type Way = Feature | Hub;
 export const isHub = (id: Way): id is Hub => id in HUBS;
 export const wayHref = (id: Way): string => (isHub(id) ? HUBS[id].href : FEATURES[id]);
 
+/** Letters that stand for an exercise better than a drawing would. */
+export const TEXT_MARKS = { letters: 'АБВ', digits: '123', stress: 'а\u0301' } as const;
+export type Mark = IconName | keyof typeof TEXT_MARKS;
+
 /**
- * The list, and the icon of each; the letters are drawn as АБВ. The first six
- * stand two to a row on a phone, so what needs its line said comes after them.
+ * The sign before a name on /learn (Mark.svelte): in the list, in the picks over
+ * it and in today's list, which had none until 2026-12-24 and were asked for
+ * them by the owner. An exercise has the same sign in all three, as one sign
+ * with several meanings is what confuses (nngroup.com/articles/icon-usability).
  */
-export const WAYS: readonly { id: Way; mark: IconName | null }[] = [
-	{ id: 'phrases', mark: 'speaker' }, { id: 'alphabet', mark: null },
-	{ id: 'cards', mark: 'cards' }, { id: 'dialogues', mark: 'message' },
-	{ id: 'practice', mark: 'table' }, { id: 'build', mark: 'pencil' },
-	{ id: 'check', mark: 'target' }, { id: 'vocabulary', mark: 'list' },
-	{ id: 'sound', mark: 'mic' }, { id: 'reading', mark: 'book' },
-	{ id: 'lookup', mark: 'search' }
+export const MARKS = {
+	phrases: 'speaker', alphabet: 'letters', cards: 'cards', dialogues: 'message', practice: 'table', build: 'pencil',
+	check: 'target', vocabulary: 'list', sound: 'mic', reading: 'book', lookup: 'search',
+	topics: 'tag', numbers: 'digits', listening: 'headphones', stress: 'stress', stories: 'book'
+} as const satisfies Partial<Record<Way, Mark>>;
+export type Marked = keyof typeof MARKS;
+
+/**
+ * The list. The first six stand two to a row on a phone, so what needs its
+ * line said comes after them.
+ */
+export const WAYS: readonly (Way & Marked)[] = [
+	'phrases', 'alphabet', 'cards', 'dialogues', 'practice', 'build', 'check', 'vocabulary', 'sound', 'reading', 'lookup'
 ];
 /** How many of them say no more than their name on a phone. */
 export const NAMED_ALONE = 6;

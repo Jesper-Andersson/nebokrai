@@ -14,7 +14,10 @@
 // Bing content without editorial review, and it would help nobody. The first 48
 // were a guess from beginners' lists. Six more came from what people type into
 // Google and DuckDuckGo (2026-12-23): two about names, two feasts, "I miss you"
-// and wormwood, which people ask for because of Chornobyl.
+// and wormwood, which people ask for because of Chornobyl. Another 22 came the
+// same way on 2026-12-24, from what Google offers after "… in ukrainian" and
+// "ukrainian word for …". Sunflower, sausage and the colours are asked for as
+// often, and have no page because one word answers them.
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 
@@ -23,15 +26,15 @@ export const ANSWERS_PATH = '/in-ukrainian';
 /** By group, in the order /in-ukrainian lists them. */
 export const GROUPS = {
 	sayings: [
-		'hello', 'good-morning', 'good-night', 'goodbye', 'how-are-you', 'yes', 'no', 'please', 'thank-you', 'sorry', 'welcome',
-		'my-name-is', 'what-is-your-name', 'congratulations', 'happy-birthday', 'merry-christmas', 'happy-new-year', 'happy-easter', 'cheers',
-		'i-love-you', 'i-miss-you'
+		'hello', 'good-morning', 'good-evening', 'good-night', 'goodbye', 'have-a-good-day', 'how-are-you', 'yes', 'no', 'please', 'thank-you', 'sorry', 'welcome',
+		'i-am', 'my-name-is', 'what-is-your-name', 'nice-to-meet-you', 'come-here', 'congratulations', 'happy-birthday', 'merry-christmas', 'happy-new-year', 'happy-easter', 'cheers',
+		'good-luck', 'bless-you', 'condolences', 'glory-to-ukraine', 'i-love-you', 'i-miss-you'
 	],
 	people: [
-		'you', 'friend', 'mother', 'father', 'grandmother', 'grandfather', 'husband', 'wife', 'man', 'woman', 'boy', 'girl', 'baby',
-		'darling'
+		'you', 'friend', 'family', 'mother', 'father', 'daughter', 'sister', 'brother', 'grandmother', 'grandfather', 'aunt', 'uncle', 'husband', 'wife', 'man', 'woman', 'boy', 'girl', 'baby',
+		'darling', 'pet-names'
 	],
-	things: ['home', 'dog', 'cat', 'love', 'peace', 'freedom', 'language', 'wormwood'],
+	things: ['home', 'dog', 'cat', 'love', 'peace', 'freedom', 'language', 'ukraine', 'food', 'pierogi', 'cabbage', 'money', 'time', 'wormwood'],
 	describing: ['good', 'beautiful', 'happy', 'delicious', 'cold', 'blue'],
 	doing: ['go', 'know', 'learn', 'ask', 'marry']
 } as const;
@@ -48,6 +51,12 @@ const ALSO: Partial<Record<AnswerId, readonly string[]>> = {
 	'thank-you': ['thanks'],
 	sorry: ['excuse me'],
 	welcome: ["you're welcome"],
+	'have-a-good-day': ['have a nice day'],
+	'nice-to-meet-you': ['pleased to meet you'],
+	'bless-you': ['god bless you'],
+	condolences: ['my condolences', 'rest in peace'],
+	'i-am': ["i'm"],
+	'come-here': ['come to me'],
 	'my-name-is': ['my name'],
 	'what-is-your-name': ["what's your name", 'your name'],
 	'merry-christmas': ['happy christmas'],
@@ -59,6 +68,10 @@ const ALSO: Partial<Record<AnswerId, readonly string[]>> = {
 	grandfather: ['grandpa'],
 	baby: ['child'],
 	darling: ['sweetheart', 'my love'],
+	'pet-names': ['terms of endearment', 'terms of affection', 'nicknames'],
+	aunt: ['auntie'],
+	pierogi: ['perogy', 'perogies', 'pierogies', 'pyrohy', 'dumplings', 'dumpling'],
+	cabbage: ['cabbage rolls', 'stuffed cabbage'],
 	home: ['house'],
 	beautiful: ['pretty'],
 	delicious: ['tasty'],
@@ -68,7 +81,8 @@ const ALSO: Partial<Record<AnswerId, readonly string[]>> = {
 
 const CAPITALS: Partial<Record<AnswerId, string>> = {
 	'i-love-you': 'I love you', 'i-miss-you': 'I miss you', 'merry-christmas': 'merry Christmas',
-	'happy-new-year': 'happy New Year', 'happy-easter': 'happy Easter'
+	'happy-new-year': 'happy New Year', 'happy-easter': 'happy Easter',
+	'i-am': 'I am', 'glory-to-ukraine': 'glory to Ukraine', ukraine: 'Ukraine'
 };
 
 /** good-morning is "good morning". */

@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import {
 	deletes, editsApart, fromRussianLetters, fromWrongLayout, heardKinds, heardLatin, looseLatin, nationalTranslit, plain, soundKey
 } from '../src/lib/search/normalize.ts';
-import { IRREGULAR_VERBS, search, singulars, verbBases } from '../src/lib/search/search.ts';
+import { IRREGULAR_VERBS, degreeBases, search, singulars, verbBases } from '../src/lib/search/search.ts';
 import { lookup } from '../src/lib/search/suggest.ts';
 import { FROM_TRANSLATIONS, FROM_UK_WIKTIONARY, isThin, wordCards, wordDetails, wordSummaries } from '../src/lib/search/word.ts';
 import { openLocal } from './local-db.ts';
@@ -57,6 +57,11 @@ test('English past and -ing forms', () => {
 	assert.ok(verbBases('making').includes('make'));
 	assert.ok(!verbBases('called').includes('cal'));
 	assert.deepEqual(verbBases('house'), []);
+	assert.ok(degreeBases('happier').includes('happy'));
+	assert.ok(degreeBases('safest').includes('safe'));
+	assert.ok(degreeBases('bigger').includes('big'));
+	assert.deepEqual(degreeBases('her'), []);
+	assert.deepEqual(singulars('policemen'), ['policeman']);
 });
 
 test('Latin letters as an English ear writes them', () => {

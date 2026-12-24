@@ -197,7 +197,7 @@
 	</header>
 
 	{#if !round}
-		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
+		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} columns />{/snippet}
 		<HearList {items} {listening} href={(item) => (offline ? undefined : wordPath(item.word))} action={offline ? undefined : bookmark} />
 
 		<div class="buttons">

@@ -108,7 +108,9 @@
 	let parts = $derived(split(gap));
 	/** The stretches before and after the gap, each cut where a verb's pattern has its verb, shown in bold. */
 	let head = $derived(cueParts(gap, 0, gap.start));
-	let tail = $derived(cueParts(gap, gap.start + gap.length, gap.uk.length));
+	/** The comma or full stop right after the gap: it stays on the gap's line, where a longer sentence began its second line with ", який". */
+	let mark = $derived(/^[^\s\p{L}\p{N}]*/u.exec(parts.after)![0]);
+	let tail = $derived(cueParts(gap, gap.start + gap.length + mark.length, gap.uk.length));
 	let meaning = $derived(meaningOfPoint(m.practice.meaning, point, settings.lang));
 	let right = $derived(plain(gap.answer));
 	/** A rule is met with a short tip over its first sentence (tips.ts), and its card stays shut. */
@@ -456,7 +458,7 @@
 
 		<div class="shown">
 			<p class="sentence" lang="uk">
-				{@render stretch(head)}{#if result}<b class="filled" data-outcome={result.outcome}
+				{@render stretch(head)}<span class="kept">{#if result}<b class="filled" data-outcome={result.outcome}
 						>{#if result.outcome === 'missed' && ending.ending}{@const word = cut(parts.word, ending.letters)}{word.stem}<span
 								class="end">{word.ending}</span
 							>{:else}{parts.word}{/if}</b
@@ -478,7 +480,7 @@
 						maxlength="60"
 						inputmode={keyboardOpen ? 'none' : undefined}
 						{@attach (!touch || keyboardOpen) && focus}
-					/>{/if}{@render stretch(tail)}
+					/>{/if}{mark}</span>{@render stretch(tail)}
 			</p>
 			<div class="english" lang="en" id="{uid}-english"><Translation text={gap.en} /></div>
 			<p class="cue" id="{uid}-cue" data-practice-show>
@@ -662,6 +664,10 @@
 		line-height: 1.5;
 		overflow-wrap: anywhere;
 		text-wrap: balance;
+	}
+
+	.kept {
+		white-space: nowrap;
 	}
 
 	/* The gap: a rule to write on, about as long as the word it stands for,

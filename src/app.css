@@ -963,6 +963,8 @@ select {
 .ui-btn {
 	display: inline-flex;
 	align-items: center;
+	/* As a button has by itself: a link of the same least height was 16px taller beside one */
+	box-sizing: border-box;
 	gap: 0.4rem;
 	padding: 0.45rem 0.9rem;
 	border: 1px solid var(--border-strong);

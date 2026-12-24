@@ -23,5 +23,5 @@ level: 1
 — Навіщо? — питає Іван. ~ — Тоді ніхто не принесе мені́ листа́.
 = “What for?” asks Ivan. “Then no one will bring me a letter.”
 
-— А що пише ваш друг? — питає Оля. / Іван ди́виться на лист. — Він питає: «Нова сусідка вже була?»
-= “And what does your friend write?” asks Olia. Ivan looks at the letter. “He asks: ‘Has the new neighbour been yet?’”
+— А що пише ваш друг? — питає Оля. / Іван ди́виться на лист. — Він питає: «Нова сусідка вже прихо́дила?»
+= “And what does your friend write?” asks Olia. Ivan looks at the letter. “He asks: ‘Has the new neighbour come yet?’”

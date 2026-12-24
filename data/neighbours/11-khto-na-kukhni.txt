@@ -15,7 +15,7 @@ level: 2
 = “What do you need a guitar for?” asked Olia. “I don’t know,” said Taras. “It was standing by the door.”
 
 Вони тихо підійшли до кухні. Знову шум! Тарас відчинив двері. — Хто тут? — голосно спитав він.
-= They crept to the kitchen door. The noise again! Taras opened the door. “Who’s there?” he asked loudly.
+= They went quietly to the kitchen. The noise again! Taras opened the door. “Who’s there?” he asked loudly.
 
 Вікно було відчинене. На столі сидів рудий кіт. Він їв рибу.
 = The window was open. The ginger cat was sitting on the table. He was eating fish.

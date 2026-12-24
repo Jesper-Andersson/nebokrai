@@ -12,7 +12,7 @@ level: 2
 = Olia bought the bicycle and rode it home.
 
 Біля будинку стояла пані Марія. Вона довго дивилася на велосипед.
-= Mrs Mariia was standing by the building. She looked at the bicycle for a long time.
+= Mrs Mariia was standing outside the building. She looked at the bicycle for a long time.
 
 — Колись у ме́не був такий са́мий, — сказала вона. ~ — Теж си́ній. — А де він тепер? — Я його́ продала. Це було дуже давно.
 = “I once had one just like it,” she said. “Blue too.” “And where is it now?” “I sold it. That was a very long time ago.”
@@ -21,10 +21,10 @@ level: 2
 = Mrs Mariia came closer. On the bicycle there was a small white letter M. “I wrote that,” she said quietly.
 
 Оля дала їй велосипед. — Сідайте! / Пані Марія сіла і поїхала. Спочатку повільно, а потім дуже швидко.
-= Olia handed her the bicycle. “Get on!” Mrs Mariia got on and rode off. Slowly at first, and then very fast.
+= Olia gave her the bicycle. “Get on!” Mrs Mariia got on and rode off. Slowly at first, and then very fast.
 
 Оля чека́ла біля будинку. Пройшла година. Потім ще одна.
-= Olia waited by the building. An hour passed. Then another one.
+= Olia waited outside the building. An hour passed. Then another one.
 
-Увечері пані Марія повернулася. — Дуже добрий велосипед, — сказала вона. ~ — Можете бра́ти його́ в неділю.
+Увечері пані Марія повернулася. — Дуже добрий велосипед, — сказала вона. ~ — Можете бра́ти його́ щонеді́лі.
 = In the evening Mrs Mariia came back. “A very good bicycle,” she said. “You can take it on Sundays.”

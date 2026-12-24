@@ -3,7 +3,7 @@ title_en: Two chairs
 level: 2
 ---
 Минув рік. Була весна. Біля будинку стояла велика машина. Молодий чоловік ніс лампу.
-= A year passed. It was spring. A big van was standing by the building. A young man was carrying a lamp.
+= A year passed. It was spring. A big van was standing outside the building. A young man was carrying a lamp.
 
 — Добрий день! Ви наш новий сусід? — спитала Оля. — Так. Мене́ звати Андрій. Я тут ще нікого не знаю.
 = “Hello! Are you our new neighbour?” asked Olia. “Yes. My name is Andrii. I don’t know anyone here yet.”

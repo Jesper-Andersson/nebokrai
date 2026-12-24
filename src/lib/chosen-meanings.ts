@@ -94,6 +94,7 @@ export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
 /** By the story's slug. */
 export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
+	'avtobus-nomer-shist': { так: YES },
 	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
 	'chuzhyi-pidzhak': { Богдан: 'name|Богда́н|a male given name, Bohdan' },
 	'chyi-tse-harbuz': { сіяти: 'verb|сі́яти|to sow', сісти: SAT_DOWN, зварити: TO_COOK },

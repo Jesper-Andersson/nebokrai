@@ -24,4 +24,4 @@ level: 1
 = “What about in the door?” Olia opens the door. The keys are there.
 
 — Дякую, Тарасе! А звідки ти знаєш? — Я твій сусід, — каже Тарас. ~ — Вони там щодня.
-= “Thank you, Taras! But how do you know?” “I’m your neighbour,” says Taras. “They’re there every day.”
+= “Thank you, Taras! But how did you know?” “I’m your neighbour,” says Taras. “They’re there every day.”

@@ -36,7 +36,7 @@ Rules for one more:
   at most; level 3 is twice as long, 220 to 265 words, with the future and with
   who, which, when, because and so that, in about six words a sentence. Here the
   level follows the grammar, not only the length.
-- Everyday words. Of the 1,414 words of levels 1 and 2, 75% are forms of the
+- Everyday words. Of the 1,413 words of levels 1 and 2, 75% are forms of the
   1,000 commonest words of the dictionary and 84% of the 2,000 commonest; at
   level 3 it is 73% and 81%. Most of the rest are names and the things a story is
   about (борщ, гарбуз).
@@ -52,5 +52,6 @@ Rules for one more:
   with it.
 
 The stories were written by AI and checked by two more AI reviewers, one for the
-language and one for the stress marks and the English; the rewritten twelve by one. No native speaker has
+language and one for the stress marks and the English; the rewritten twelve by
+three, two of them on the final wording. No native speaker has
 read them; About says so (`/about#how-made`).

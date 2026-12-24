@@ -9,7 +9,7 @@ level: 1
 = Here is the bus. Olia sits down by the window and reads a book.
 
 Книжка дуже цікава. Автобус їде довго. Дуже довго.
-= The book is very interesting. The bus drives for a long time. A very long time.
+= The book is very interesting. The bus goes on for a long time. A very long time.
 
 Оля ди́виться у вікно. Там ліс і озеро. А де ж місто?
 = Olia looks out of the window. There is a forest and a lake. But where is the city?
@@ -20,8 +20,8 @@ level: 1
 Оля вихо́дить і дзво́нить подрузі. — Ірино, вибач! Я не в кіно. Я біля о́зера.
 = Olia gets off and phones her friend. “Iryna, I’m sorry! I’m not at the cinema. I’m by a lake.”
 
-— Біля о́зера? — питає Іри́на. ~ — А книжка в те́бе цікава? — Дуже! А звідки ти знаєш?
-= “By a lake?” asks Iryna. “And is your book interesting?” “Very! How do you know?”
+— Біля о́зера? — питає Іри́на. ~ — У те́бе цікава книжка, так? — Дуже! А звідки ти знаєш?
+= “By a lake?” asks Iryna. “You have an interesting book, don’t you?” “Very! How did you know?”
 
 — Подивися ліворуч, — каже Іри́на. / Там стоїть Іри́на. У неї в руках телефон і книжка.
-= “Look to the left,” says Iryna. There stands Iryna, with a phone and a book in her hands.
+= “Look to the left,” says Iryna. And there she is, with a phone and a book in her hands.

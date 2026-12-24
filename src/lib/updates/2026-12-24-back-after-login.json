@@ -1,0 +1,9 @@
+{
+	"time": "13:30",
+	"kind": "fixes",
+	"body": {
+		"en": "Going back after you log in no longer shows a page that still says “Log in”.",
+		"uk": "Якщо після входу повернутися назад, сторінка більше не пропонує увійти ще раз."
+	},
+	"href": "/saved"
+}

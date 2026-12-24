@@ -12,6 +12,7 @@
      (/api/review/deck); a word's stress, meaning and recording come from
      /api/words/cards when it is asked. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup, Switch } from 'bits-ui';
@@ -316,7 +317,7 @@
 				<span style:width="{(round.asked / ROUND) * 100}%"></span>
 			</div>
 			{@render volume()}
-			<button type="button" class="ui-btn" onclick={stop}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={stop} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 	{:else}
 		<h1 class="ui-title">{m.pageTitle.alphabet}</h1>

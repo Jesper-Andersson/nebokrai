@@ -22,7 +22,7 @@ import { getStatsDb } from '#lib/server/stats-db.ts';
 import { recordServerError, serverErrorKey } from '#lib/server/stats.ts';
 import { getUserDb } from '#lib/server/user-db.ts';
 import { SESSION_COOKIE, SESSION_TOKEN, validateSession } from '#lib/server/users.ts';
-import { readSettings, type Lang } from '#lib/settings.ts';
+import { barColours, readSettings, type Lang } from '#lib/settings.ts';
 
 /** The built file with each language's interface text (scripts/text-files.ts); there is none in `npm run dev`. */
 const TEXT_FILES: Partial<Record<Lang, string>> = typeof __TEXT_FILES__ === 'undefined' ? {} : __TEXT_FILES__;
@@ -206,6 +206,8 @@ const answer: Handle = async ({ event, resolve }) => {
 			html
 				.replace('%app.lang%', settings.lang)
 				.replace('%app.texts%', TEXT_FILES[settings.lang] ? `<link rel="modulepreload" href="${TEXT_FILES[settings.lang]}" />` : '')
+				.replace('%app.bar.light%', barColours(settings.theme).light)
+				.replace('%app.bar.dark%', barColours(settings.theme).dark)
 				.replace('%app.theme%', settings.theme === 'system' ? '' : `data-theme="${settings.theme}"`)
 				.replace('%app.bg%', settings.background === 'plain' ? '' : `data-bg="${settings.background}"`)
 				.replace('%app.font%', settings.font === 'serif' ? '' : `data-font="${settings.font}"`)

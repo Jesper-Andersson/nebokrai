@@ -11,7 +11,7 @@ import type { Cost, Kind, LevelSpan, Order, Price } from '../resources.ts';
 import type { Level, TopicId } from '../practice/intros.ts';
 import { listOf, sameNote } from './helpers.ts';
 
-/** What a word's page has to show, for its title and description (see seo.ts). */
+/** What a word's page has to show, for its title and description (see word-seo.ts). */
 export interface WordFacts {
 	/** The headword carries a stress mark */
 	stress: boolean;
@@ -2780,7 +2780,7 @@ export const en = {
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
-	 * a description of about 150 characters (PageMeta.svelte, seo.ts). A search
+	 * a description of about 150 characters (PageMeta.svelte, word-seo.ts). A search
 	 * engine finds each language at its own address (address.ts).
 	 */
 	/** /your-name: a first name in Ukrainian, and the form for calling someone (src/lib/name/). */

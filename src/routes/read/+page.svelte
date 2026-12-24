@@ -11,7 +11,7 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { coverOf } from '#lib/covers.ts';
+	import { coverAtOnce, coverOf } from '#lib/covers.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import LinkRow from '#lib/LinkRow.svelte';
@@ -32,6 +32,8 @@
 	// The account may know of stories read on another device
 	onMount(() => void review.load());
 
+	/** Two rows on a laptop, and more than a phone shows. */
+	const FIRST = 8;
 	const LEVELS = [1, 2, 3, 4, 5];
 	let asked = $derived(Number(page.url.searchParams.get('level')));
 	let level = $derived(LEVELS.includes(asked) ? asked : null);
@@ -79,8 +81,8 @@
 		</nav>
 
 		<ul class="grid">
-			{#each shown as text (text.slug)}
-				{@const cover = coverOf(text.slug)}
+			{#each shown as text, i (text.slug)}
+				{@const cover = (i < FIRST ? coverAtOnce : coverOf)(text.slug)}
 				{@const share = known?.get(text.slug)}
 				<li>
 					<a href={linkTo(`/read/${text.slug}`)}>

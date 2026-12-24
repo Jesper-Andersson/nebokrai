@@ -19,7 +19,7 @@
 // differs, that бо does not open a sentence, is a note on the lesson's page.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 export const BECAUSE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
@@ -74,16 +74,5 @@ export const BECAUSE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Бабуся не чує телефона, [бо] {телевізор працює дуже голосно}.', 'хоча́', 'Grandma can’t hear the phone because the television is very loud.', 'бо / хоча́'],
 			['Він подякував нам, [тому́ що] {ми йому допомогли}.', 'хоча́', 'He thanked us because we had helped him.', 'тому́ що / хоча́']
 		])
-	]
-};
-
-export const BECAUSE_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'because-so': [
-		{ when: 'because-reason', clues: 'чому?', example: 'взяв парасольку, [бо] йшов дощ' },
-		{ when: 'because-result', clues: 'і що далі?', example: 'йшов дощ, [тому́] я взяв парасольку' }
-	],
-	'because-although': [
-		{ when: 'although-despite', clues: 'холодно, але …', example: 'без куртки, [хоча́] холодно' },
-		{ when: 'although-reason', clues: 'холодно, тому …', example: 'у куртці, [бо] холодно' }
 	]
 };

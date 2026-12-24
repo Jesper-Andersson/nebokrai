@@ -25,7 +25,7 @@
 // перейти and підійти до вікна.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 export const PREFIX_PICKS: Readonly<Record<string, readonly Pick[]>> = {
@@ -138,27 +138,5 @@ export const PREFIX_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Сестра [приї́хала] вчора вранці {й одразу лягла} спати.', 'приїжджа́ла', 'My sister arrived yesterday morning and went straight to bed.', 'приї́хати / приїжджа́ти'],
 			['Кіт [ви́йшов] на балкон {і одразу повернувся}.', 'вихо́див', 'The cat went out onto the balcony and came straight back.', 'ви́йти / вихо́дити']
 		])
-	]
-};
-
-export const PREFIX_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'prefix-arrive': [
-		{ when: 'prefix-come', clues: 'при-', example: '[прийшо́в] до нас' },
-		{ when: 'prefix-leave', clues: 'по- (пі-)', example: '[пішо́в] звідси' }
-	],
-	'prefix-inside': [
-		{ when: 'prefix-in', clues: 'за- + у, до', example: '[зайшо́в] у клас' },
-		{ when: 'prefix-out', clues: 'ви- + з', example: '[ви́йшов] з класу' }
-	],
-	'prefix-way': [
-		{ when: 'prefix-up-to', clues: 'під- + до', example: '[підійти́] до вікна' },
-		{ when: 'prefix-away', clues: 'від- + від', example: '[відійти́] від вікна' },
-		{ when: 'prefix-across', clues: 'пере- + через', example: '[перейти́] через міст' },
-		{ when: 'prefix-as-far-as', clues: 'до- + до', example: '[дійти́] до центру' },
-		{ when: 'prefix-round', clues: 'об- (обі-)', example: '[обійти́] озеро' }
-	],
-	'prefix-often': [
-		{ when: 'prefix-each-time', clues: 'щодня, часто', example: 'щодня [прихо́дить]' },
-		{ when: 'prefix-one-time', clues: 'раптом, щойно', example: 'щойно [прийшо́в]' }
 	]
 };

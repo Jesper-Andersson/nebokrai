@@ -35,7 +35,7 @@
 	} from '#lib/practice/intros.ts';
 	import { agreementTables } from '#lib/practice/agreement.ts';
 	import { agreementRule } from '#lib/practice/agreement-rules.ts';
-	import { choiceRules } from '#lib/practice/choice.ts';
+	import { choiceRules } from '#lib/practice/choice-rules.ts';
 	import { LESSONS, isChosen } from '#lib/practice/lessons.ts';
 	import { meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { endingsOf, type EndingRow } from '#lib/practice/rules.ts';

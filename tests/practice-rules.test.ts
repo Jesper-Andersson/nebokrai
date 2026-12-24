@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { POINTS } from '../src/lib/practice/points.ts';
 import { EXAMPLES, endingsOf, examplesFor, introduces } from '../src/lib/practice/rules.ts';
 import { plain } from '../src/lib/search/normalize.ts';
-import { choiceRules } from '../src/lib/practice/choice.ts';
+import { choiceRules } from '../src/lib/practice/choice-rules.ts';
 import { agreementRule } from '../src/lib/practice/agreement-rules.ts';
 import { endingRows } from '../src/lib/practice/endings.ts';
 import { openLocal } from './local-db.ts';

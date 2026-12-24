@@ -19,7 +19,7 @@
 //   his / her without a hint     so the English says "own" where it has to
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows, type Row } from './pick-rows.ts';
 
 type Whose = readonly [uk: string, other: string, en: string, owner: string];
@@ -106,20 +106,5 @@ export const OWN_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Вона тримає гроші {у} [свої́й] {сумці}.', 'свою́ / своє́ю', 'She keeps her money in her bag.', 'свій'],
 			['Подбай спершу {про} [своє́] {здоров’я}.', 'своє́му / свого́', 'Take care of your own health first.', 'свій']
 		])
-	]
-};
-
-export const OWN_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'own-whose': [
-		{ when: 'own-same', clues: 'Марія → Марія', example: 'Марія любить [свою́] роботу' },
-		{ when: 'own-other', clues: 'я → Марія', example: 'я знаю [її́] роботу' }
-	],
-	'own-subject': [
-		{ when: 'own-is-subject', clues: 'син живе', example: '[її́] син живе тут' },
-		{ when: 'own-not-subject', clues: 'вона любить', example: 'вона любить [свого́] сина' }
-	],
-	'own-form': [
-		{ when: 'own-form-verb', clues: 'люблю кого? що?', example: 'люблю [своє́] місто' },
-		{ when: 'own-form-prep', clues: 'без, про, у, зі', example: 'у [своє́му] місті' }
 	]
 };

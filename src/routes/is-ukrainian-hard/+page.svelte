@@ -44,7 +44,7 @@
 	</table>
 {/snippet}
 
-<TextPage title={m.pageTitle['is-ukrainian-hard']} metaTitle={m.meta.title.hard} description={m.meta.hard}>
+<TextPage title={m.pageTitle['is-ukrainian-hard']} metaTitle={m.meta.title.isHard} description={m.meta.isHard}>
 	{#if settings.lang === 'uk'}
 		<p class="lead">
 			Для тих, хто говорить англійською, українська важча за іспанську, але легша за японську. Перші фрази

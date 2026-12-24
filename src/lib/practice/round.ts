@@ -9,6 +9,7 @@ import {
 import { checkTyped, typable, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
 import { cardKey, type Point } from './points.ts';
+import type { Readings } from './readings.ts';
 import { WHERE_MARK, isWherePoint } from './where.ts';
 
 /** A number from 0 up to, not including, 1: Math.random, or a fixed sequence in a test. */
@@ -83,6 +84,8 @@ export interface Gap {
 	stem?: number;
 	/** For a verb's endings: forms that do not exist but the rule half known gives, читаиш and працюваєш. */
 	mistaken?: string[];
+	/** What the wrong answers are, by their spelling with stress: допомо́гу, `accusative singular` (readings.ts). */
+	readings?: Readings;
 }
 
 /**

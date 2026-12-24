@@ -505,6 +505,8 @@
 					</button>
 				{/if}
 			</div>
+			<!-- Its file comes when it is needed: the lessons' names are in it -->
+			{#await import('#lib/learn/NextToday.svelte') then { default: NextToday }}<NextToday />{:catch}{/await}
 		</section>
 	{/if}
 </div>

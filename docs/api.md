@@ -1063,7 +1063,7 @@ them into named [lists](#lists).
 | `GET /api/coverage` | no | How often each common word is used, for the coverage figure on /learn. |
 | `GET /api/placement` | no | A new placement test: words to say yes or no to, and grammar sentences. |
 | `POST /api/placement` | no | Score the placement test's words. |
-| `DELETE /api/account` | yes | Delete the account and everything kept for it. Corrections it sent stay, without its id or the name given. `{ "ok": true }`. |
+| `DELETE /api/account` | yes | Delete the account and everything kept for it. Corrections it sent stay, without its id or the name given. The id alone is remembered for 29 days, so that a restored backup does not bring the account back. `{ "ok": true }`. |
 
 "Signed in" means the request carries the `session` cookie. The browser sends
 it by itself to same-site requests; it is `HttpOnly`, so page scripts never

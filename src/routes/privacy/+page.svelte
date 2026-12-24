@@ -1,5 +1,5 @@
 <!-- What the site keeps about a visitor. It says what the code does: read it
-     again whenever users.ts (accounts and comments), review/progress.ts (what an account keeps of the practice), oauth.ts, reports.ts, suggestions.ts, missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text), shared-list.ts (a list shared by link) or the report endpoint
+     again whenever users.ts (accounts and comments), review/progress.ts (what an account keeps of the practice), oauth.ts, reports.ts, suggestions.ts, deleted.ts, the backups (keeper/), missing-words.ts, stats.ts, the browser extension (extension/), own-text.ts (a pasted text), shared-list.ts (a list shared by link) or the report endpoint
      changes what is kept, a page starts loading something from another
      site, or the recorder (record.ts) does anything with a recording but play it.
      Google Play links to #delete-account as the way to delete an account without
@@ -46,7 +46,7 @@
 			показуватимуться, доки ви знову не ввійдете в той самий обліковий запис. Так само в
 			браузері залишаються зміни до списку збережених слів, доки не потраплять до облікового запису.
 			Незакінчений тест на рівень залишається в цьому браузері до двох тижнів, щоб ви могли його
-			продовжити.
+			продовжити. Слова, у яких ви робите помилки у вправі на правопис, залишаються лише в цьому браузері.
 		</p>
 
 		<h2>Список за посиланням</h2>
@@ -72,7 +72,8 @@
 		<p>
 			Одразу буде видалено ваше ім’я, зв’язок із Google чи GitHub, збережені слова та списки,
 			повторення карток і весь інший поступ в обліковому записі. Cloudflare, де працює наша база
-			даних, зберігає її резервні копії до 30 днів; після цього даних не буде й там. Надіслані вами
+			даних, зберігає її резервні копії до 30 днів, і стільки ж зберігаються копії, які робимо ми самі
+			(див. «Резервні копії» нижче); після цього даних не буде й у цих копіях. Надіслані вами
 			виправлення залишаються, але без вашого імені й без зв’язку з обліковим записом; про ті, що вже
 			внесено до словника, сказано нижче, у розділі «Виправлення». Коментарі та
 			повідомлення про помилки не пов’язані з обліковим записом, тому вони залишаються. Якщо
@@ -103,6 +104,17 @@
 			текст, ім’я, якщо ви його вкажете, сторінку й час, але не вашу IP-адресу чи обліковий запис, тож
 			видалення облікового запису його не видаляє. Щоб прибрати свій коментар, напишіть на
 			<a href="mailto:{EMAIL}">{EMAIL}</a>.
+		</p>
+
+		<h2>Резервні копії</h2>
+		<p>
+			Щоб збій чи помилка не знищили ваших слів і поступу, ми щоночі робимо резервну копію облікових
+			записів, коментарів, повідомлень про помилки й виправлень. Копії зберігаються в Європейському
+			Союзі, у закритому сховищі Cloudflare, і кожну ми видаляємо щонайпізніше через 30 днів. Тож те,
+			що ви видалили на сайті або попросили видалити, може лишатися в них до 30 днів. Копією ми
+			скористаємося, лише якщо дані на сайті буде втрачено чи пошкоджено. Щоб видалений обліковий
+			запис після цього не з’явився знову, ми до 30 днів зберігаємо присвоєний йому випадковий номер,
+			але без вашого імені й без жодних інших даних.
 		</p>
 
 		<h2>Імпорт</h2>
@@ -175,7 +187,8 @@
 			Якщо у вашому браузері дає збій код самого сайту, ми рахуємо і це, щоб його виправити: вид
 			помилки, місце в нашому коді та розділ сайту, наприклад оповідання. Ми не отримуємо ні тексту
 			помилки, ні повної адреси сторінки, ні того, що ви вводили, ні жодних відомостей, які вказували б на
-			вас. Ці загальні числа зберігаються 400 днів.
+			вас. Ці загальні числа зберігаються 400 днів. Так само ми рахуємо збої на нашому сервері: лише
+			вид помилки й тип сторінки, наприклад сторінка слова, але не те, яке саме це слово.
 		</p>
 
 		<h2>Інші сайти</h2>
@@ -274,8 +287,8 @@
 		<p>
 			This deletes your name, the link to Google or GitHub, your saved words and lists, your
 			flashcard reviews and all other progress in the account at once. Cloudflare, which runs our
-			database, keeps recovery copies of it for up to 30 days; after that the data is gone from
-			those too. Corrections you sent stay, without your name or the link to your account; one
+			database, keeps recovery copies of it for up to 30 days, and so do we (see Backups below);
+			after that the data is gone from those too. Corrections you sent stay, without your name or the link to your account; one
 			already in the dictionary is explained under Corrections below. Comments and reports are not
 			tied to an account, so they stay. To have one removed,
 			or if you cannot log in, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.
@@ -305,6 +318,16 @@
 			text, the name you give (if any), the page and the time, not your IP address or your account,
 			so deleting your account does not remove it. To have a comment of yours taken down, write to
 			<a href="mailto:{EMAIL}">{EMAIL}</a>.
+		</p>
+
+		<h2>Backups</h2>
+		<p>
+			So that a fault or a mistake cannot wipe out your words and progress, we make a backup every
+			night of the accounts, comments, reports and corrections. The backups are kept in the European
+			Union, in private storage at Cloudflare, and each is deleted within 30 days. Something you
+			deleted on the site, or asked us to delete, can therefore remain in them for up to 30 days. We
+			use a backup only if the data on the site is lost or damaged. So that a deleted account does not
+			come back when we do, we keep its random number for up to 30 days, without your name or anything else.
 		</p>
 
 		<h2>Importing</h2>
@@ -372,7 +395,8 @@
 			When the site’s own script fails in your browser, we count that too, so that we can mend it:
 			the kind of error, the place in our code and the part of the site, such as stories. We do not
 			receive the error’s message, the full address of the page, anything you typed, or anything
-			that says who you are. These totals are kept for 400 days.
+			that says who you are. These totals are kept for 400 days. Failures on our server are counted
+			the same way: only the kind of error and the type of page, such as a word’s page, but not which word.
 		</p>
 
 		<h2>Other sites</h2>

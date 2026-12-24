@@ -92,6 +92,7 @@ Optional sign-in, the in-page text editor and the installable app are in
 | [`extension/`](extension) | The browser extension, with a [README](extension/README.md) of its own |
 | [`android/`](android) | What the Android app is built from; it is the site shown full screen, and not on Google Play yet |
 | [`scripts/`](scripts) | Development tools: screenshots, the browser check, icons, fonts, the in-page text editor |
+| [`keeper/`](keeper) | A Worker of its own: nightly backups, and an email when the site breaks ([how](docs/deploying.md#the-keeper)) |
 | [`tests/`](tests) | Search parity, accounts, the installable app and more (`npm test`) |
 | [`docs/`](docs) | [API](docs/api.md) · [sources and licences](docs/sources-and-licences.md) · [development](docs/development.md) · [deploying](docs/deploying.md) · [Android app](docs/android.md) |
 

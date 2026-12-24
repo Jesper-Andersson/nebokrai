@@ -27,7 +27,9 @@
 		"shots": "node scripts/shots.ts",
 		"smoke": "node scripts/smoke.ts",
 		"tell-bing": "node scripts/tell-bing.ts",
-		"deploy": "vite build && wrangler deploy"
+		"deploy": "vite build && wrangler deploy",
+		"deploy:keeper": "wrangler deploy --config keeper/wrangler.jsonc",
+		"restore-backup": "node scripts/restore-backup.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-cloudflare": "^9.1.0",

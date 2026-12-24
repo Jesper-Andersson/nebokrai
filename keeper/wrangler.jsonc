@@ -1,0 +1,39 @@
+// The keeper: a Worker of its own that backs up the two private databases and
+// sends an email when the site breaks. docs/deploying.md ("The keeper") has the
+// steps. It is apart from the site so that it still runs when the site does
+// not, and so that no code a visitor can reach is able to open a backup.
+//
+// Merging does not publish it: `npm run deploy:keeper` does, by hand.
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "nebokrai-keeper",
+	"main": "index.ts",
+	"compatibility_date": "2026-11-11",
+
+	// No address at all: only the clock below can start it
+	"workers_dev": false,
+	"preview_urls": false,
+	"triggers": { "crons": ["*/5 * * * *"] },
+
+	// The site, asked directly. Its public address answers other computers of
+	// Cloudflare's and GitHub's with a bot challenge.
+	"services": [{ "binding": "SITE", "service": "nebokrai" }],
+
+	// The same three as in the site's wrangler.jsonc: a restored database gets a
+	// new id, which must be changed in both files (tests/keeper.test.ts looks).
+	"d1_databases": [
+		{ "binding": "USERS", "database_name": "nebokrai-users", "database_id": "b281766b-da4c-487f-be78-45009a7189e2" },
+		{ "binding": "REPORTS", "database_name": "nebokrai-reports", "database_id": "ed15b7f2-ffa3-4a80-8bfa-913301caa107" },
+		{ "binding": "STATS", "database_name": "nebokrai-stats", "database_id": "785916e9-d2a8-474f-8d72-84a4154d10a7" }
+	],
+
+	// Private, as every R2 bucket is until someone gives it an address, and kept in the EU
+	"r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "nebokrai-backups", "jurisdiction": "eu" }],
+
+	// To the address in this Worker's own secret REPORT_EMAIL, so it is in no file
+	"send_email": [{ "name": "MAIL" }],
+
+	// A backup packs whole tables: more than the usual 30 seconds are allowed for the day there are many
+	"limits": { "cpu_ms": 120000 },
+	"observability": { "enabled": true }
+}

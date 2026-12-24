@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { finds } from '../src/lib/find.ts';
 import { messagesFor } from '../src/lib/i18n.ts';
-import { ALL_WAYS, FEATURES, HUBS, LEARN_PAGES, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Feature } from '../src/lib/learn/features.ts';
+import { ALL_WAYS, FEATURES, HUBS, LEARN_PAGES, MARKS, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Feature, type Way } from '../src/lib/learn/features.ts';
 
 const features = Object.keys(FEATURES) as Feature[];
 
@@ -16,7 +16,7 @@ test('every feature and hub has a page, and none is there twice', () => {
 });
 
 test('every feature is reached from the list: by itself, or from one hub', () => {
-	const listed = WAYS.map((way) => way.id);
+	const listed: readonly Way[] = WAYS;
 	assert.equal(new Set(listed).size, listed.length);
 	for (const id of features) assert.ok(listed.includes(wayTo(id)), id);
 	for (const hub of Object.keys(HUBS)) assert.ok(listed.some((id) => id === hub), hub);
@@ -25,7 +25,7 @@ test('every feature is reached from the list: by itself, or from one hub', () =>
 });
 
 test('a hub is never among those that a phone shows without their line', () => {
-	for (const { id } of WAYS.slice(0, NAMED_ALONE)) assert.ok(!isHub(id), id);
+	for (const id of WAYS.slice(0, NAMED_ALONE)) assert.ok(!isHub(id), id);
 	assert.equal(NAMED_ALONE % 2, 0, 'they stand two to a row');
 });
 
@@ -52,4 +52,11 @@ test('a page is found by what it is for, in either language', () => {
 test('the Learn tab covers every feature, the hubs and the placement test', () => {
 	for (const href of ALL_WAYS.map(wayHref)) assert.ok(LEARN_PAGES.includes(href), href);
 	assert.ok(LEARN_PAGES.includes('/placement'));
+});
+
+test('a sign stands for one way to practise only', () => {
+	const signs = WAYS.map((id) => MARKS[id]);
+	assert.equal(new Set(signs).size, signs.length);
+	// Practised by themselves, but named beside those of the list
+	for (const id of ['topics', 'numbers', 'listening', 'stress'] as const) assert.ok(!signs.some((sign) => sign === MARKS[id]), id);
 });

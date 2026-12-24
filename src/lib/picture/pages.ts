@@ -88,6 +88,8 @@ function singlePage(m: Messages, path: string): SharePicture | undefined {
 		'/resources': { title: t.resources },
 		'/support': { title: m.support.label },
 		'/about': { title: t.about },
+		'/is-ukrainian-hard': { title: t['is-ukrainian-hard'] },
+		'/russian-or-ukrainian': { title: t['russian-or-ukrainian'] },
 		'/teachers': { title: t.teachers },
 		'/extension': { title: t.extension },
 		'/sources': { title: t.sources },

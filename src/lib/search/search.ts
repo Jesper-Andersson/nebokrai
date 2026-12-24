@@ -122,6 +122,9 @@ function later(parts: string[][], sought: Set<string>): number {
 // "of Kyiv", "in Poland": a meaning that says where something is
 const PLACING = /\b(?:of|in|from|near|on)\s+[A-Z]/;
 
+// "comparative degree of вели́кий: bigger, larger" is "bigger": DERIVED in search.py
+const DERIVED = /^(?:comparative degree|superlative degree) of [^:]*:[\s;]*/;
+
 /**
  * The parts of a meaning a query can be exactly, lowercased, each with whether
  * it is the first of its list: exact_parts() in search.py, which says why.
@@ -130,6 +133,7 @@ function exactParts(gloss: string): [string, boolean][] {
 	const found: [string, boolean][] = [];
 	// "Croatia (a country in Europe (capital Zagreb))": brackets inside brackets
 	for (let bare = ''; bare !== gloss;) [bare, gloss] = [gloss, gloss.replace(/\([^()]*\)/g, '')];
+	gloss = gloss.replace(DERIVED, '');
 	for (const segment of gloss.split(';')) {
 		const items = segment.split(',').map((p) => p.trim());
 		const listed = !PLACING.test(segment) &&
@@ -410,7 +414,13 @@ export const IRREGULAR_VERBS: Record<string, string> = {
 	bitten: 'bite', blew: 'blow', blown: 'blow', dug: 'dig', forgave: 'forgive', froze: 'freeze',
 	frozen: 'freeze', hung: 'hang', laid: 'lay', lent: 'lend', meant: 'mean', sank: 'sink', shot: 'shoot',
 	shut: 'shut', slid: 'slide', smelt: 'smell', spun: 'spin', struck: 'strike', swore: 'swear', swept: 'sweep',
-	tore: 'tear', torn: 'tear', wept: 'weep'
+	tore: 'tear', torn: 'tear', wept: 'weep',
+	learnt: 'learn', burnt: 'burn', dreamt: 'dream', spelt: 'spell', spoilt: 'spoil', leapt: 'leap',
+	leant: 'lean', fled: 'flee', dealt: 'deal', knelt: 'kneel', bent: 'bend', bred: 'breed', clung: 'cling',
+	crept: 'creep', flung: 'fling', swung: 'swing', sprang: 'spring', shone: 'shine', spat: 'spit', shown: 'show',
+	rang: 'ring', rung: 'ring', sought: 'seek', shaken: 'shake', shrank: 'shrink', shrunk: 'shrink',
+	sworn: 'swear', woven: 'weave', misunderstood: 'misunderstand', overheard: 'overhear', overslept: 'oversleep',
+	withdrew: 'withdraw', lit: 'light'
 };
 
 /** The verbs an English past or -ing form may be: verb_bases() in search.py. */
@@ -431,6 +441,17 @@ export function verbBases(word: string): string[] {
 	if (stem.length >= 3 && stem.at(-1) === stem.at(-2) && !'aeiouyls'.includes(stem.at(-1)!)) {
 		found.push(stem.slice(0, -1)); // running -> run, stopped -> stop; not called -> cal
 	}
+	return found;
+}
+
+/** The adjectives an English comparative or superlative may be of: degree_bases() in search.py. */
+export function degreeBases(word: string): string[] {
+	const end = ['est', 'er'].find((e) => word.endsWith(e) && word.length >= e.length + 3);
+	if (!end) return [];
+	const stem = word.slice(0, -end.length);
+	const found = [stem, stem + 'e'];
+	if (stem.endsWith('i')) found.push(stem.slice(0, -1) + 'y');
+	if (stem.at(-1) === stem.at(-2)) found.push(stem.slice(0, -1));
 	return found;
 }
 
@@ -460,6 +481,7 @@ const NOT_PLURALS = new Set((
 export function singulars(word: string): string[] {
 	if (word.endsWith("'s")) return [word.slice(0, -2)];
 	if (Object.hasOwn(IRREGULAR_PLURALS, word)) return [IRREGULAR_PLURALS[word]];
+	if (word.endsWith('men') && word.length > 4) return [word.slice(0, -3) + 'man']; // policemen -> policeman
 	if (word.length < 4 || !word.endsWith('s') || NOT_PLURALS.has(word) || /(ss|us|is)$/.test(word)) return [];
 	const found = [word.slice(0, -1)];
 	if (word.endsWith('es')) found.push(word.slice(0, -2));
@@ -538,6 +560,7 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const stubs: SearchResult[] = []; // words only VESUM knows
 	const english = new Set<number>(); // entries whose meanings have every word of the query
 	let bases: string[] = []; // the verbs a past or -ing form may be
+	let byDegree = false; // `bases` are the adjectives a comparative may be of
 	let byBase = new Set<number>(); // the entries only they find
 	// entry id -> the word that led to it; kind 'head' until the entry's head line says what it is
 	const through = new Map<number, { word: string; kind: Through['kind'] | 'head' }>();
@@ -640,7 +663,13 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		const listedAs = readings(lower.replace(/^(?:an?|the) /, '')).find((w) => ENGLISH_FIRST.has(w));
 		if (listedAs) first = ENGLISH_FIRST.get(listedAs)!;
 		const listed = new Set(first.map((l) => l.word));
-		if (content.length === 1) bases = verbBases(content[0]);
+		if (content.length === 1) {
+			bases = verbBases(content[0]);
+			if (!bases.length) {
+				bases = degreeBases(content[0]);
+				byDegree = bases.length > 0;
+			}
+		}
 		if (Object.hasOwn(PRONOUNS, q) && keys.length) keys[0].push(PRONOUNS[q]);
 		// One query for every key: the words, their singulars and their verbs. It is
 		// asked together with the romanised word, which it does not depend on.
@@ -734,9 +763,11 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 			.some((s) => exactParts(s.gloss).some(([p]) => wanted.has(p) || asVerb.has(p))));
 		if (own) byBase = new Set();
 		else {
+			// "safer" is безпе́чний, and "speaker" is no "speak"
+			if (byDegree) byBase = new Set(entries.filter((e) => byBase.has(e.id) && ['adj', 'adv'].includes(e.pos)).map((e) => e.id));
 			for (const b of bases) {
 				wanted.add(b);
-				asVerb.add('to ' + b);
+				if (!byDegree) asVerb.add('to ' + b);
 			}
 			for (const id of byBase) english.add(id);
 		}
@@ -845,7 +876,8 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		// ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
 		const marked = matched.length > 0 && matched.every((s) => s.tags.some((t) => MARKED.has(t)));
 		// Found only through a vulgar or derogatory meaning: after every plain result
-		if (rank >= RANK.english && rank !== RANK.latin_form && (e.offensive ||
+		// (not one english.json names: лайно́ is what "shit" asks for)
+		if (!listed && rank >= RANK.english && rank !== RANK.latin_form && (e.offensive ||
 			(matched.length > 0 && matched.every((s) => s.tags.some((t) => RUDE.has(t)))))) {
 			place = RANK.prefix + 1;
 		}

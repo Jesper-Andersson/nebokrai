@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { SAYINGS } from '../src/lib/search/sayings.ts';
-import { alike, sentencesFor, withSentences } from '../src/lib/search/sentences.ts';
+import { alike, otherWays, sentencesFor, withSentences } from '../src/lib/search/sentences.ts';
 import { shownMeanings } from '../src/lib/search/meanings.ts';
 import { lookup } from '../src/lib/search/suggest.ts';
 import { openLocal } from './local-db.ts';
@@ -63,6 +63,36 @@ test('a whole sentence finds one like it', { skip }, async () => {
 	assert.deepEqual(await sentencesFor(db, 'to the of'), []);
 	const examples = await sentencesFor(db, 'I learned to live without her');
 	assert.ok(examples[0].tatoeba_id);
+});
+
+test('an everyday phrase is the answer, before words that only mention it', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const answer = async (query: string) => withSentences(db, await lookup(db, query));
+	for (const [query, uk] of [
+		['happy name day', 'З Днем ангела!'], ['black tea', 'чорний чай'], ['at school', 'у школі'], ['im busy', 'Я зайнятий. / Я зайнята.'],
+		['goldfish', 'золота рибка'], ['where are you', 'Де ви? / Де ти?'], ['do homework', 'робити домашнє завдання'], ['що це', 'Що це?']
+	]) {
+		const { taught, sentences } = await answer(query);
+		assert.equal(taught, true, query);
+		assert.equal(sentences![0].uk.replaceAll('\u0301', ''), uk);
+	}
+	// Until 2026-12-24 "I understand" was answered with «Я не розумію»
+	for (const query of ['I understand', 'я розумію', 'мені не подобається', "I don't know him"]) {
+		const no = / не |not|n’t|n't/.test(` ${query}`);
+		for (const { uk } of (await answer(query)).sentences ?? []) assert.equal(/(^| )не /i.test(uk), no, `${query}: ${uk}`);
+	}
+});
+
+test('a phrase written another way than the dictionary writes it', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const first = async (query: string) => (await withSentences(db, await lookup(db, query))).results[0]?.word;
+	assert.equal(await first('happy christmas'), 'з Різдвом');
+	assert.equal(await first('i am cold'), 'мені холодно');
+	assert.equal(await first('im cold'), 'мені холодно');
+	assert.equal(await first('я втомилась'), 'я втомилася');
+	assert.equal(await first('twenty one'), 'двадцять один');
+	assert.deepEqual(otherWays('в мене є'), ['у мене є']);
+	assert.ok(otherWays("I'm cold").includes('i am cold'));
 });
 
 test('a sign is answered with itself, and with no word one letter away', { skip }, async () => {

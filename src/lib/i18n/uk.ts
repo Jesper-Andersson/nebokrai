@@ -505,6 +505,8 @@ export const uk: Messages = {
 		orEnglish: 'Або:',
 		meantEnglish: 'Шукаєте англійське слово?',
 		sentences: 'Схожі речення:',
+		taught: 'Повсякденні вислови:',
+		alsoFound: 'Також у словнику:',
 		readText: 'Читати цілий текст із поясненням слів',
 		count: (n: number) => `Знайдено: ${counted(n, 'слово', 'слова', 'слів')}`,
 		reportMissing: 'Повідомте, що цього слова бракує'

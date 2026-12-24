@@ -16,7 +16,7 @@ import { GROUP_IDS, PHRASES, groupPath } from '../phrases.ts';
 import type { Db } from './db.ts';
 import { isCyrillic, plain } from './normalize.ts';
 import { SAYINGS } from './sayings.ts';
-import { englishWords, readings, verbBases } from './search.ts';
+import { englishWords, readings, search, verbBases, type SearchOptions } from './search.ts';
 import { corrected, type LookupResult } from './suggest.ts';
 
 export interface FoundSentence {
@@ -35,6 +35,8 @@ const SHOWN = 3;
 const NEAR = 0.62;
 /** And how much less near than the closest a sentence may be: "What is the name of your insurance company?" is far from "what is your name". */
 const BEHIND = 0.2;
+/** Beside a line that is just what was asked for, only others that are: "black tea" needs no green tea. */
+const BEHIND_EXACT = 0.06;
 const SMALL_WORD = 0.3;
 /** Longer than this it is a text and not a sentence to say; /read/your-text is for that. */
 const WORDS_MAX = 12;
@@ -51,17 +53,54 @@ const SMALL = new Set((
 	'це цей ця ці той та те ті і й та або чи але а не ні так у в на з із зі до від за про для по під ' +
 	'що як де хто коли чому який яка яке які є був була було були буде бути б би ж же').split(' '));
 
+// Asked for with one of these, a sentence without it says the opposite: "I
+// understand" was answered with «Я не розумі́ю» (2026-12-24)
+const NEGATIVE = new Set(['not', 'never', 'не', 'немає', 'ніколи']);
+const negative = (words: string[]) => words.some((w) => NEGATIVE.has(w));
+
+// Typed without the apostrophe; not "its", "were" and "ill", which are words
+const BARE: [RegExp, string][] = [
+	[/\b(do|does|did|is|are|was|have|has|had|could|would|should|ca|wo)nt\b/g, "$1n't"],
+	[/\bim\b/g, "i'm"], [/\bive\b/g, "i've"], [/\b(you|they)re\b/g, "$1're"], [/\b(what|where|who|how|that)s\b/g, "$1's"]
+];
+
 const SHORT: [RegExp, string][] = [
 	[/\bcan't\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bcannot\b/g, 'can not'], [/n't\b/g, ' not'],
 	[/\b(what|where|who|how|when|it|that|there|here|he|she)'s\b/g, '$1 is'],
 	[/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ll\b/g, ' will'], [/'ve\b/g, ' have']
 ];
 
+const straight = (text: string) =>
+	BARE.reduce((t, [bare, marked]) => t.replace(bare, marked), text.toLowerCase().replaceAll('’', "'"));
+const inFull = (text: string) => SHORT.reduce((t, [short, full]) => t.replace(short, full), straight(text));
+
+/**
+ * The same words written the other ways they are written: "I am cold" and "im
+ * cold" for "I'm cold", «я втомилась» for «я втомилася», «в мене є» for «у мене
+ * є», "sister in law" for "sister-in-law". The dictionary has each phrase in one
+ * of them only.
+ */
+export function otherWays(query: string): string[] {
+	const q = query.trim().toLowerCase();
+	let found: string[];
+	if (isCyrillic(q)) {
+		const long = q.replace(/(?<=\p{L})сь(?!\p{L})/gu, 'ся');
+		found = [long, ...[q, long].map((t) => t.replace(/^[ув](?= )/, (c) => (c === 'у' ? 'в' : 'у')))];
+	} else {
+		const full = inFull(q);
+		const short = full
+			.replace(/\bi am\b/g, "i'm").replace(/\b(you|we|they) are\b/g, "$1're")
+			.replace(/\b(it|that|what|where|who|how|he|she|there) is\b/g, "$1's")
+			.replace(/\bcan not\b/g, "can't").replace(/\b(do|does|did|is|are|was|have|has) not\b/g, "$1n't");
+		found = [straight(q), full, short, /^[a-z]+( [a-z]+){1,2}$/.test(q) ? q.replaceAll(' ', '-') : q];
+	}
+	return [...new Set(found)].filter((way) => way !== q);
+}
+
 /** The words of a sentence as they are compared: "Where’s the toilet?" is where, is, toilet. */
 function wordsOf(text: string, cyrillic: boolean): string[] {
 	if (cyrillic) return plain(text).match(/[\p{L}]+(?:['-][\p{L}]+)*/gu) ?? [];
-	const long = SHORT.reduce((t, [short, full]) => t.replace(short, full), text.toLowerCase().replaceAll('’', "'"));
-	return englishWords(long).filter((w) => !['a', 'an', 'the'].includes(w));
+	return englishWords(inFull(text)).filter((w, i) => !['a', 'an', 'the'].includes(w) && !(w === 'to' && !i));
 }
 
 /** How alike two sentences are, from 0 to 1: 1 when they have the same words. */
@@ -124,11 +163,12 @@ export function taughtAsAsked(query: string): boolean {
 export async function sentencesFor(db: Db, query: string): Promise<FoundSentence[]> {
 	const cyrillic = isCyrillic(query);
 	const asked = wordsOf(query, cyrillic);
-	if (asked.length < 2 || asked.length > WORDS_MAX) return [];
+	if (!asked.length || asked.length > WORDS_MAX || (asked.length < 2 && !taughtAsAsked(query))) return [];
 	const telling = asked.filter((w) => !SMALL.has(w));
 	const pool = [...TAUGHT, ...(telling.length ? await examples(db, telling, cyrillic) : [])];
 	const seen = new Set<string>();
 	const taught = TAUGHT.length;
+	const exact = taughtAsAsked(query);
 	const near = pool
 		.map((sentence, i) => {
 			const text = cyrillic ? sentence.uk : sentence.en;
@@ -138,10 +178,11 @@ export async function sentencesFor(db: Db, query: string): Promise<FoundSentence
 				alike(asked, wordsOf(part, cyrillic), cyrillic) - (j ? 0.05 : 0)));
 			return { sentence, score, i };
 		})
-		.filter(({ score }) => score >= NEAR)
+		.filter(({ sentence, score }) => score >= NEAR &&
+			negative(asked) === negative(wordsOf(cyrillic ? sentence.uk : sentence.en, cyrillic)))
 		.sort((a, b) => b.score - a.score || a.i - b.i);
 	return near
-		.filter(({ score }) => score >= near[0].score - BEHIND)
+		.filter(({ score }) => score >= near[0].score - (exact ? BEHIND_EXACT : BEHIND))
 		.filter(({ sentence }) => {
 			const key = wordsOf(sentence.uk, true).join(' ');
 			return !seen.has(key) && Boolean(seen.add(key));
@@ -150,17 +191,32 @@ export async function sentencesFor(db: Db, query: string): Promise<FoundSentence
 		.map(({ sentence }) => sentence);
 }
 
-/** The answer with sentences beside it, when a search of several words has no sure result. */
-export async function withSentences(db: Db, answer: LookupResult): Promise<LookupResult> {
-	const loose = (match: string) => match === 'prefix' || match === 'english_mention';
-	if (!answer.query.trim().includes(' ') || answer.corrected ||
-		!answer.results.every((r) => loose(r.match))) return answer;
+const loose = (match: string) => match === 'prefix' || match === 'english_mention';
+const unsure = (answer: LookupResult) => answer.results.every((r) => loose(r.match));
+
+/**
+ * The answer with sentences beside it, when a search has no sure result. A line
+ * that says just what was asked (`taught`) goes before the loose results.
+ */
+export async function withSentences(db: Db, answer: LookupResult, options: SearchOptions = {}): Promise<LookupResult> {
+	if (!unsure(answer)) return answer;
+	const { query } = answer;
+	const exact = taughtAsAsked(query);
+	if (!exact) {
+		if (!query.trim().includes(' ')) return answer;
+		for (const way of otherWays(query)) {
+			const results = (await search(db, way, options)).filter((r) => r.match === 'word' || r.match === 'english');
+			if (results.length) return { query, results, suggestions: [] };
+		}
+	}
+	if (answer.corrected && !exact) return answer;
 	// «Без вихідних» ("open every day") read as one word is безвихідний
 	// "hopeless": the sign itself is the answer, and guesses beside it mislead
-	const exact = taughtAsAsked(answer.query);
 	if (!exact && !answer.suggestions.every((g) => g.match === 'typo')) return answer;
-	const meant = isCyrillic(answer.query) ? null : await corrected(db, answer.query);
-	const sentences = await sentencesFor(db, meant?.query ?? answer.query);
+	const meant = exact || isCyrillic(query) ? null : await corrected(db, query);
+	const sentences = await sentencesFor(db, meant?.query ?? query);
 	if (!sentences.length) return answer;
-	return { ...answer, sentences, suggestions: exact ? [] : answer.suggestions };
+	if (!exact) return { ...answer, sentences };
+	const { corrected: _, ...rest } = answer;
+	return { ...rest, sentences, taught: true, suggestions: [] };
 }

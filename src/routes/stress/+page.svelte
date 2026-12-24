@@ -318,14 +318,12 @@
 
 	.start {
 		justify-content: center;
-		min-width: min(100%, 17rem);
-		padding: 0.7rem 1.5rem;
-		font-size: var(--text-lg);
+		min-height: 2.75rem;
 	}
 
 	@media (max-width: 30rem) {
 		.start {
-			flex-basis: 100%;
+			flex: 1 1 100%;
 		}
 	}
 

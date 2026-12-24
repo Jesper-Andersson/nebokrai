@@ -5,8 +5,8 @@
      were saved, and a round left no mark at all. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { linkTo } from '#lib/link.ts';
-	import Icon from '#lib/Icon.svelte';
+	import LinkRow from '#lib/LinkRow.svelte';
+	import LinkRows from '#lib/LinkRows.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -41,23 +41,17 @@
 		<h1 class="ui-title">{m.pageTitle.topics}</h1>
 		<p class="lead">{m.topics.lead}</p>
 	</header>
-	<ul>
-		{#each WORD_TOPIC_IDS as id (id)}
+	<LinkRows items={WORD_TOPIC_IDS}>
+		{#snippet row(id)}
 			{@const words = WORD_TOPICS[id]}
 			{@const kept = savedOf(id)}
-			<li>
-				<a href={linkTo(topicPath(id))}>
-					<span class="text">
-						<b>{m.topics.name[id]}</b>
-						{#if progress[id]}<Icon name="check" size={16} /><span class="ui-sr-only">, {m.dialogues.practised}</span>{/if}
-						<span class="note" lang="uk">{words.slice(0, FIRST).map(({ word }) => word).join(', ')}…</span>
-						{#if kept}<span class="note">{m.topics.kept(kept, words.length)}</span>{/if}
-					</span>
-					<Icon name="arrow-right" size={18} />
-				</a>
-			</li>
-		{/each}
-	</ul>
+			<LinkRow
+				href={topicPath(id)} name={m.topics.name[id]} done={progress[id] && m.dialogues.practised}
+				note="{words.slice(0, FIRST).map(({ word }) => word).join(', ')}…" noteLang="uk"
+				about={kept ? m.topics.kept(kept, words.length) : undefined}
+			/>
+		{/snippet}
+	</LinkRows>
 </div>
 
 {#if !review.offline}<FeatureList end="prose" />{/if}
@@ -71,48 +65,12 @@
 		padding-block: var(--page-top) 2rem;
 	}
 
-	p,
-	ul {
+	p {
 		margin: 0;
-	}
-
-	ul {
-		padding: 0;
-		list-style: none;
 	}
 
 	.lead {
 		margin-top: 0.3rem;
 		color: var(--on-page);
-	}
-
-	li {
-		border-bottom: 1px solid var(--border);
-	}
-
-	li a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		min-height: 3.75rem;
-		padding: 0.7rem 0;
-		color: var(--ink);
-		text-decoration: none;
-	}
-
-	/* On the page and not on a card: full ink over a background photo */
-	.note {
-		display: block;
-		color: var(--on-page);
-		font-size: var(--text-sm);
-	}
-
-	@media (hover: hover) {
-		li a:hover b {
-			color: var(--accent);
-			text-decoration: underline;
-			text-underline-offset: 0.2em;
-		}
 	}
 </style>

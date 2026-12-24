@@ -21,6 +21,7 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
+	import LinkColumns from '#lib/LinkColumns.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import SayRound from '#lib/SayRound.svelte';
@@ -249,18 +250,13 @@
 
 		<nav aria-labelledby="dialogue-all">
 			<h2 class="ui-label" id="dialogue-all">{m.dialogues.all}</h2>
-			<ol>
-				{#each DIALOGUE_IDS as other (other)}
-					<li>
-						<a href={linkTo(dialoguePath(other))} aria-current={other === id ? 'page' : undefined}>
-							{m.dialogues.name[other]}
-							{#if progress[other]}
-								<Icon name="check" size={16} /><span class="ui-sr-only">, {m.dialogues.practised}</span>
-							{/if}
-						</a>
-					</li>
-				{/each}
-			</ol>
+			<LinkColumns
+				card
+				links={DIALOGUE_IDS.map((other) => ({
+					href: dialoguePath(other), name: m.dialogues.name[other], current: other === id,
+					done: progress[other] && m.dialogues.practised
+				}))}
+			/>
 		</nav>
 	{:else if !over}
 		{@const asked = round.queue[0]}
@@ -450,28 +446,6 @@
 		display: grid;
 		gap: 0.4rem;
 		margin-top: 1rem;
-	}
-
-	nav ol {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.5rem;
-	}
-
-	nav a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		min-height: 2.25rem;
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-
-	nav a[aria-current] {
-		color: var(--ink);
-		font-weight: 700;
-		text-decoration: none;
 	}
 
 	.end {

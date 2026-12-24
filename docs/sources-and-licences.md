@@ -182,7 +182,7 @@ are not shown, so their illustrators are named only in the data (`/api/texts`). 
 aloud by the person the story names. The 11 Ukrainian stories there under a
 non-commercial licence are not used.
 
-Twelve easy stories about Olia and her neighbours (`data/neighbours/`) are
+Twenty-two stories about Olia and her neighbours (`data/neighbours/`) are
 Nebokrai's own, written and checked by AI and under CC BY-SA 4.0.
 
 ### Poems
@@ -292,7 +292,7 @@ nothing from VESUM is put in the form or stored with the suggestion.
 | FrequencyWords | CC BY-SA 4.0 | Credit; share-alike | Sources page |
 | Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, translator and reader (and the illustrator wherever a picture is shown); link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
 | Tales (ten texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English is Nebokrai's own |
-| Easy stories (twelve about Olia and her neighbours; `data/neighbours/`) | CC BY-SA 4.0 | Ours to license, under the dictionary's licence | On each story's page and the Sources page |
+| Own stories (twenty-two about Olia and her neighbours; `data/neighbours/`) | CC BY-SA 4.0 | Ours to license, under the dictionary's licence | On each story's page and the Sources page |
 | The symbols on the covers of the stories (49 from Game-icons.net, by Delapouite, Lorc, Skoll, Caro Asercion and Quoting) | CC BY 3.0 | Name the maker, link the licence, say what was changed | The end of each story's page (`src/lib/cover-makers.ts`), the comment in each file and the Sources page. Files: `src/lib/assets/covers/*.svg` |
 | The crocodile and the hippo on two covers (Fluent Emoji, Microsoft) | MIT | Keep the copyright line and the licence's name with the copy | The same places |
 | Modern texts (eight pieces from UA-GEC 2.1.3; `src/lib/modern-texts.ts`) | CC BY 4.0, by the corpus's paper and README. Its package on PyPI also carries a CC0 label; we follow the stricter one | Credit, link to the licence, say if changed | "About this text" on each page (UA-GEC, the text's number, the licence, what was changed) and the Sources page. The corpus does not name the authors |

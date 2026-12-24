@@ -29,5 +29,5 @@ level: 1
 Тепер Оля все розуміє. Кіт має не один дім. Він має три!
 = Now Olia understands everything. The cat doesn’t have just one home. He has three!
 
-— Добре, — каже Оля котові. — Вечеря буде в ме́не.
+— Добре, — каже Оля котові. ~ — Вечеря буде в ме́не.
 = “All right,” Olia says to the cat. “Dinner will be at my place.”

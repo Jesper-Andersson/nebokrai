@@ -8,13 +8,13 @@ level: 1
 Офіціант дуже молодий. Він приносить чай.
 = The waiter is very young. He brings tea.
 
-— Вибачте, це чай, — каже Оля. — А я хочу каву. — Ой! Одну хвилину!
+— Вибачте, це чай, — каже Оля. ~ — А я хочу каву. — Ой! Одну хвилину!
 = “Excuse me, this is tea,” says Olia. “I want coffee.” “Oh! One minute!”
 
 Він приносить каву. Оля п'є. Кава дуже солодка.
 = He brings a coffee. Olia drinks. The coffee is very sweet.
 
-— Вибачте, тут є цукор, — каже Оля. — Ой! Одну хвилину!
+— Вибачте, тут є цукор, — каже Оля. ~ — Ой! Одну хвилину!
 = “Excuse me, there is sugar in this,” says Olia. “Oh! One minute!”
 
 Він приносить ще одну каву. Цукру немає. Але кава холодна.
@@ -23,7 +23,7 @@ level: 1
 Офіціант ди́виться на Олю. — Вибачте. Це мій перший день.
 = The waiter looks at Olia. “I’m sorry. It’s my first day.”
 
-— Нічого, — каже Оля. — Сьогодні те́пло. Я люблю холодну каву.
+— Нічого, — каже Оля. ~ — Сьогодні те́пло. Я люблю холодну каву.
 = “Never mind,” says Olia. “It’s warm today. I like cold coffee.”
 
 Офіціант усміхається. Він приносить тістечко. — Це вам. Дякую!

@@ -86,7 +86,7 @@
 				її текст подають
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українські Вікіджерела</a>.
 				Небокрай подав їх сучасним правописом, місцями скоротив і переклав англійською.
-				Дванадцять легких оповідань про Олю та її сусідів Небокрай написав сам. Їхня ліцензія —
+				Двадцять два оповідання про Олю та її сусідів Небокрай написав сам. Їхня ліцензія —
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
 			</dd>
 
@@ -318,7 +318,7 @@
 				published in Kyiv in 1918, which is in the public domain, as
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
 				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English.
-				The twelve easy stories about Olia and her neighbours are Nebokrai’s own, under
+				The twenty-two stories about Olia and her neighbours are Nebokrai’s own, under
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>
 

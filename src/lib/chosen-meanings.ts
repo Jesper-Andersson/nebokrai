@@ -37,6 +37,8 @@ const INTERESTING = 'adj|ціка́во|it is interesting';
 const INDIFFERENT = 'adj|ба́йдуже|does not matter, is all the same, is a matter of indifference';
 
 const YES = 'intj|так|yes';
+const OF_COURSE = 'intj|звича́йно|of course, certainly';
+const TO_GO = 'verb|пої́хати|to go (by vehicle), to drive, to ride';
 const ALL_RIGHT = 'intj|до́бре|OK, all right';
 
 export const TOPIC_MEANINGS: Chosen = {
@@ -64,13 +66,13 @@ export const POEM_MEANINGS: Chosen = {
  * here because тане, став and поїхали opened on Таня, a pond and "Let's go!".
  */
 export const MODERN_MEANINGS: Chosen = {
-	звичайно: 'intj|звича́йно|of course, certainly',
+	звичайно: OF_COURSE,
 	захід: 'noun|за́хід|sunset',
 	капець: 'noun|капе́ць|the end, game over (bad, crazy or unmanageable situation)',
 	керівництво: 'noun|керівни́цтво|authorities, government',
 	лікарняний: 'noun|лікарня́ний|sick day',
 	любов: 'noun|любо́в|love (strong affection)',
-	поїхати: 'verb|пої́хати|to go (by vehicle), to drive, to ride',
+	поїхати: TO_GO,
 	прекрасно: 'adj|прекра́сно|great, wonderful',
 	проводити: TO_SPEND,
 	стати: 'verb|ста́ти|to become',
@@ -94,7 +96,10 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
 	'avtobus-nomer-shist': { добре: ALL_RIGHT },
 	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
+	'chuzhyi-pidzhak': { Богдан: 'name|Богда́н|a male given name, Bohdan' },
+	'chyi-tse-harbuz': { сіяти: 'verb|сі́яти|to sow', сісти: SAT_DOWN, зварити: TO_COOK },
 	'chyi-tse-kit': { добре: ALL_RIGHT },
+	'de-rudyi-kit': { так: YES },
 	'duzhe-vysokyi-cholovik': { сісти: SAT_DOWN },
 	'dva-stiltsi': { нести: 'verb|нести́|to carry (on foot)', так: YES },
 	'dytyna-visliuk': { мати: MOTHER },
@@ -106,10 +111,12 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'kurka-i-bahatonizhka': { копати: 'verb|ко́пати|to kick', копнути: 'verb|ко́пнути|to kick', рахунок: 'noun|раху́нок|score' },
 	'kurka-i-orel': { плата: 'noun|пла́та|pay, payment', якось: ONCE },
 	'kutsa-lysytsia': { лисичка: LITTLE_FOX, стати: TO_BECOME },
+	'lift-ne-pratsiuie': { жити: 'verb|жи́ти|to live', сходи: 'noun|схо́ди|stairs, staircase, stairway' },
 	'mahozve': {
 		стати: TO_BECOME, сісти: SAT_DOWN, страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
 	},
 	'malenka-nasinynka-istoriia-vanhari-maatai': { стати: TO_BECOME, захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
+	'mistse-nomer-simnadtsiat': { Львів: 'name|Львів|Lviv (a city, the administrative center of Lviv Oblast, in western Ukraine)', Леся: 'name|Ле́ся|a diminutive, Lesia, of the female given name Оле́ся (Olésya)', звичайно: OF_COURSE, число: 'noun|число́|The day of a month; a date.', стати: TO_BECOME },
 	'moia-persha-podorozh-do-velykoho-mista': { захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING },
 	'novyi-dim': { так: YES },
 	'nozibele-i-try-volosyny': { зварити: TO_COOK },
@@ -118,8 +125,11 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'pokarannia': { байдуже: INDIFFERENT },
 	'rukavychka': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE },
 	'solomianyi-bychok': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, вибігати: RUN_OUT, птиця: 'noun|пти́ця|poultry', світ: 'noun|світ|light' },
+	'stara-fotohrafiia': { молодий: 'adj|молоди́й|young' },
+	'taras-znaie-dorohu': { поїхати: TO_GO, світити: 'verb|світи́ти|to shine, to glow, to radiate or reflect light', гора: 'noun|гора́|mountain', гриб: 'noun|гриб|mushroom, toadstool', так: YES },
 	'telesyk': { стати: TO_BECOME, мати: MOTHER },
 	'vid-zaichyka': { зайчик: LITTLE_HARE },
+	'zapyska-na-dveriakh': { швидкий: 'adj|швидки́й|fast, quick' },
 	'zavziatyi-zaiets': { зайчик: LITTLE_HARE, стати: TO_BECOME },
 	'zimbehvire': { проводити: TO_SPEND, якось: ONCE }
 };

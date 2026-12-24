@@ -46,8 +46,8 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 | `search_keys` | normalised lookup key pointing at an entry | 1,831,356 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 471 words |
 | `texts` | story to read, with its licence and credits (`import_stories.py`) | 51 |
-| `text_pages` | page of a story: its English and its recording | 697 |
-| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 1,814 |
+| `text_pages` | page of a story: its English and its recording | 825 |
+| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 2,232 |
 
 Pages that only say "genitive singular of X" are skipped (26,760), because the
 same forms are already in X's own table.
@@ -706,8 +706,8 @@ are there because the Storybooks stories come from Africa and none is one a
 Ukrainian grew up with, and because a tale repeats its words: Рукавичка names
 the mouse six times.
 
-Twelve more are easy stories written for Nebokrai, `data/neighbours/`, for
-learners in their first months: its README has the rules they follow.
+Twenty-two more are stories written for Nebokrai, `data/neighbours/`, for
+learners in their first year: its README has the rules they follow.
 
 **Covers:** a new story needs `src/lib/assets/covers/<slug>.svg`, 480 by 360: one
 symbol from the story, 270 high, in the middle, on the colour of its level
@@ -741,7 +741,7 @@ original by more than stress, or a page has no recording.
 - **Totals (November 2026):** 7,266 words, 454 of them unknown to the
   dictionary (mostly names), in 915 sentences on 368 pages.
   The ten tales (December 2026) add 3,974 words in 581 sentences on 206 pages,
-  and the twelve easy stories of `data/neighbours/` 1,272 words in 318 sentences on 123 pages.
+  and the 22 stories of `data/neighbours/` 3,664 words in 736 sentences on 251 pages.
 
 `import_wiktionary.py` leaves these tables alone, but a rebuild gives the
 entries new forms and ranks: run `import_stories.py` again after one.

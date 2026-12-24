@@ -115,8 +115,8 @@
 			<li>Щоб змінити мову, натисніть Control і пробіл.</li>
 		</ol>
 		<p>
-			Розкладок кілька. Беріть звичайну українську, а не Legacy: у ній літери <b>і</b> та <b>и</b> поміняно місцями. У розкладці QWERTY літери стоять там, де
-			схожі латинські, але для <b>щ</b> та <b>ї</b> потрібна клавіша Option: Option і W, Option і I.
+			Розкладок кілька. Беріть звичайну українську, а не Legacy, де літери <b>і</b> та <b>и</b> поміняно місцями. У розкладці QWERTY літери стоять там, де
+			схожі латинські, але для <b>щ</b> та <b>ї</b> потрібна клавіша Option: Option + W, Option + I.
 		</p>
 		<p class="muted source"><a href={help.mac} rel="noopener">Інструкція Apple</a></p>
 
@@ -141,8 +141,8 @@
 		<table>
 			<thead><tr><td></td><th scope="col">ґ</th><th scope="col">Апостроф</th></tr></thead>
 			<tbody>
-				<tr><th scope="row">Windows</th><td>правий Alt і <b>г</b></td><td>ліворуч від 1</td></tr>
-				<tr><th scope="row">Mac</th><td>Option і <b>г</b></td><td>клавіша <kbd class="ui-kbd">\</kbd></td></tr>
+				<tr><th scope="row">Windows</th><td>правий Alt + <b>г</b></td><td>ліворуч від 1</td></tr>
+				<tr><th scope="row">Mac</th><td>Option + <b>г</b></td><td>клавіша <kbd class="ui-kbd">\</kbd></td></tr>
 				<tr><th scope="row">Chromebook</th><td>клавіша <kbd class="ui-kbd">\</kbd></td><td>ліворуч від 1</td></tr>
 			</tbody>
 		</table>
@@ -227,7 +227,7 @@
 		<p>
 			There are several layouts. Take the plain Ukrainian one, not Legacy, where <span lang="uk">і</span> and
 			<span lang="uk">и</span> have changed places. On the QWERTY one, letters are where similar Latin letters are,
-			but <span lang="uk">щ</span> and <span lang="uk">ї</span> need the Option key: Option and W, Option and I.
+			but <span lang="uk">щ</span> and <span lang="uk">ї</span> need the Option key: Option + W, Option + I.
 		</p>
 		<p class="muted source"><a href={help.mac} rel="noopener">Apple’s instructions</a></p>
 
@@ -252,8 +252,8 @@
 		<table>
 			<thead><tr><td></td><th scope="col" lang="uk">ґ</th><th scope="col">Apostrophe</th></tr></thead>
 			<tbody>
-				<tr><th scope="row">Windows</th><td>right Alt and <span lang="uk">г</span></td><td>left of 1</td></tr>
-				<tr><th scope="row">Mac</th><td>Option and <span lang="uk">г</span></td><td>the <kbd class="ui-kbd">\</kbd> key</td></tr>
+				<tr><th scope="row">Windows</th><td>right Alt + <span lang="uk">г</span></td><td>left of 1</td></tr>
+				<tr><th scope="row">Mac</th><td>Option + <span lang="uk">г</span></td><td>the <kbd class="ui-kbd">\</kbd> key</td></tr>
 				<tr><th scope="row">Chromebook</th><td>the <kbd class="ui-kbd">\</kbd> key</td><td>left of 1</td></tr>
 			</tbody>
 		</table>

@@ -78,7 +78,7 @@
 		</p>
 	{:else}
 		<p class="lead">
-			Nebokrai is free and has no adverts, and your students need no account. Here is what you can use
+			Nebokrai is free and has no ads, and your students need no account. Here is what you can use
 			in a lesson and at home.
 		</p>
 

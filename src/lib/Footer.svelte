@@ -43,7 +43,7 @@
 			links: [
 				{ href: '/phrases', label: m.learn.features.name.phrases },
 				{ href: '/alphabet', label: m.learn.features.name.alphabet },
-				{ href: '/grammar/points', label: m.learn.features.group.grammar },
+				{ href: '/grammar/points', label: m.footer.grammar },
 				{ href: '/read', label: m.learn.features.name.stories }
 			]
 		},

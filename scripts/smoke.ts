@@ -10,63 +10,28 @@
 // an answer that is not 200, on an error in the page's console and on a step
 // that does not get where it should.
 //
-// It runs the site as Cloudflare does (`wrangler dev`), with a copy of the
-// nebokrai.db in the repo root as its dictionary and empty databases beside it,
-// all in .output/smoke, so nobody's local accounts are touched. On GitHub the
-// dictionary is the small one (data/test_dictionary.py).
-import { execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+// How the site is run, and with which dictionary, is told in site.ts.
 import { localPath } from '../src/lib/address.ts';
 import { DIALOGUES } from '../src/lib/dialogues.ts';
 import { SPOKEN } from '../src/lib/spoken.ts';
 import { findBrowser, openBrowser } from './browser.ts';
+import { startSite, stop } from './site.ts';
 
 const PORT = 8799;
 const BASE = `http://localhost:${PORT}`;
-const STATE = '.output/smoke';
-const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
 
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text',
+	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text', '/vocabulary', '/sound-and-spelling', '/reading', '/look-up',
 	'/placement', '/review', '/review/offline', '/review/hard', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/is-ukrainian-hard', '/russian-or-ukrainian', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates',
 	'/moving-to-ukraine', '/moving-to-ukraine/taxi', '/dialogues/taxi',
 	'/phrases/offline', '/phrases/offline?at=/dialogues/cafe'
 ];
 
-const stop = (why: string): never => {
-	console.error(why);
-	process.exit(1);
-};
 const browser = findBrowser(process.argv[2]) ?? stop('No Chrome, Edge or Chromium found. Give the path to one: npm run smoke -- <path>');
-if (!existsSync('nebokrai.db')) stop('nebokrai.db is missing: python3 data/test_dictionary.py unpack nebokrai.db');
-if (!existsSync('.wrangler/deploy/config.json')) stop('The site is not built: npm run build');
-
-// ---- The site ----
-
-const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' };
-rmSync(STATE, { recursive: true, force: true });
-// Wrangler names the file of a local database itself, so it makes an empty one first and that is then replaced.
-execFileSync(process.execPath, [WRANGLER, 'd1', 'execute', 'DB', '--local', '--persist-to', STATE, '--command', 'SELECT 1'], { env });
-const folder = join(STATE, 'v3/d1/miniflare-D1DatabaseObject');
-const made = readdirSync(folder).filter((file) => /^[0-9a-f]{64}\.sqlite/.test(file));
-const target = made.find((file) => file.endsWith('.sqlite')) ?? stop(`Wrangler made no database in ${folder}`);
-for (const file of made) rmSync(join(folder, file));
-copyFileSync('nebokrai.db', join(folder, target));
-
-const site = spawn(process.execPath, [WRANGLER, 'dev', '--port', String(PORT), '--persist-to', STATE], { env });
-process.on('exit', () => site.kill());
-let log = '';
-site.stdout.on('data', (chunk) => (log += chunk));
-site.stderr.on('data', (chunk) => (log += chunk));
-for (let tries = 0; ; tries++) {
-	if (await fetch(BASE).then((answer) => answer.ok, () => false)) break;
-	if (tries === 60 || site.exitCode !== null) stop(`The site did not start:\n${log}`);
-	await new Promise((done) => setTimeout(done, 500));
-}
+const { site } = await startSite('.output/smoke', PORT);
 
 // ---- The visit ----
 

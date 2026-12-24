@@ -1,28 +1,66 @@
-// Every page there is to learn with, as the one list /learn and the pages
-// under it show (FeatureList.svelte; the owner's pick, 2026-12-22). Until then
-// a phone's visitor scrolled 3.5 screens of /learn to the first phrases and
-// the stories, and a page such as the dialogues led to no other.
+// Every page there is to learn with, and the eleven ways in to them that /learn
+// and the pages under it show (FeatureList.svelte).
 //
-// A new page for learners is added here, with its name in both languages
-// (i18n.ts, learn.features): that puts it in the list everywhere and under the
-// header's Learn tab at once. tests/learn-features.test.ts holds the two together.
+// The one list was the owner's pick of 2026-12-22, in five rows. It had grown to
+// 23 names that looked alike, and a day later the owner asked for a way to
+// "pinpoint exactly what you're looking for", with pages that belong together
+// behind one link: hence the four hubs, /vocabulary, /sound-and-spelling,
+// /reading and /look-up. No deeper: in a trial of 512 pages, two levels were
+// searched faster than three (Larson and Czerwinski, 1998). A filter over the
+// list finds the pages behind the hubs too.
+//
+// A new page for learners is added to FEATURES, with its name, a line about it
+// and the words it is looked for by in both languages (i18n, learn.features),
+// and then either to a hub or to WAYS. That puts it under the header's Learn
+// tab at once. tests/learn-features.test.ts holds all of it together.
+import type { IconName } from '../Icon.svelte';
 
-export const FEATURES = [
-	{ id: 'words', mark: 'cards', links: [{ id: 'cards', href: '/review' }, { id: 'common', href: '/common-words' }, { id: 'topics', href: '/topics' }, { id: 'numbers', href: '/numbers' }, { id: 'which', href: '/in-ukrainian' }, { id: 'alike', href: '/look-alikes' }, { id: 'home', href: '/from-home' }] },
-	{ id: 'speaking', mark: 'speaker', links: [{ id: 'phrases', href: '/phrases' }, { id: 'dialogues', href: '/dialogues' }, { id: 'moving', href: '/moving-to-ukraine' }, { id: 'name', href: '/your-name' }] },
-	{ id: 'letters', mark: null, links: [{ id: 'alphabet', href: '/alphabet' }, { id: 'stress', href: '/stress' }, { id: 'spelling', href: '/spelling' }, { id: 'listening', href: '/listening' }] },
-	{ id: 'grammar', mark: 'table', links: [{ id: 'practice', href: '/practice' }, { id: 'build', href: '/build' }, { id: 'check', href: '/check' }, { id: 'explained', href: '/grammar/points' }, { id: 'terms', href: '/grammar' }] },
-	{ id: 'reading', mark: 'book', links: [{ id: 'stories', href: '/read' }, { id: 'modern', href: '/modern-texts' }, { id: 'poems', href: '/poems' }, { id: 'own', href: '/read/your-text' }] }
-] as const;
+export const FEATURES = {
+	cards: '/review', common: '/common-words', topics: '/topics', numbers: '/numbers', which: '/in-ukrainian', alike: '/look-alikes', home: '/from-home',
+	phrases: '/phrases', dialogues: '/dialogues', moving: '/moving-to-ukraine', name: '/your-name',
+	alphabet: '/alphabet', stress: '/stress', spelling: '/spelling', listening: '/listening',
+	practice: '/practice', build: '/build', check: '/check', explained: '/grammar/points', cases: '/grammar/cases', terms: '/grammar',
+	stories: '/read', modern: '/modern-texts', poems: '/poems', own: '/read/your-text'
+} as const;
+export type Feature = keyof typeof FEATURES;
 
-export type FeatureGroup = (typeof FEATURES)[number]['id'];
-export type Feature = (typeof FEATURES)[number]['links'][number]['id'];
+/** The pages that lead on to several others. */
+export const HUBS = {
+	vocabulary: { href: '/vocabulary', inside: ['topics', 'numbers', 'alike'] },
+	sound: { href: '/sound-and-spelling', inside: ['listening', 'stress', 'spelling', 'home'] },
+	reading: { href: '/reading', inside: ['stories', 'modern', 'poems', 'own'] },
+	lookup: { href: '/look-up', inside: ['explained', 'cases', 'terms', 'common', 'which', 'name'] }
+} as const satisfies Record<string, { href: string; inside: readonly Feature[] }>;
+export type Hub = keyof typeof HUBS;
+
+export type Way = Feature | Hub;
+export const isHub = (id: Way): id is Hub => id in HUBS;
+export const wayHref = (id: Way): string => (isHub(id) ? HUBS[id].href : FEATURES[id]);
 
 /**
- * The pages under the header's Learn tab: the features, and the placement
+ * The list, and the icon of each; the letters are drawn as АБВ. The first six
+ * stand two to a row on a phone, so what needs its line said comes after them.
+ */
+export const WAYS: readonly { id: Way; mark: IconName | null }[] = [
+	{ id: 'phrases', mark: 'speaker' }, { id: 'alphabet', mark: null },
+	{ id: 'cards', mark: 'cards' }, { id: 'dialogues', mark: 'message' },
+	{ id: 'practice', mark: 'table' }, { id: 'build', mark: 'pencil' },
+	{ id: 'check', mark: 'target' }, { id: 'vocabulary', mark: 'list' },
+	{ id: 'sound', mark: 'mic' }, { id: 'reading', mark: 'book' },
+	{ id: 'lookup', mark: 'search' }
+];
+/** How many of them say no more than their name on a phone. */
+export const NAMED_ALONE = 6;
+
+/** The way in that leads to a page: itself, or its hub. Moving to Ukraine is five of the dialogues, and is found from them. */
+export const wayTo = (id: Feature): Way =>
+	id === 'moving' ? 'dialogues' : ((Object.keys(HUBS) as Hub[]).find((hub) => (HUBS[hub].inside as readonly Feature[]).includes(id)) ?? id);
+
+/** All that the filter looks through, the hubs first: "reading" asks for Reading before the poems in it. */
+export const ALL_WAYS: readonly Way[] = [...(Object.keys(HUBS) as Hub[]), ...(Object.keys(FEATURES) as Feature[])];
+
+/**
+ * The pages under the header's Learn tab: all of these, and the placement
  * test, which is taken once and offered where a learner starts, not in the list.
  */
-export const LEARN_PAGES: readonly string[] = [
-	...FEATURES.flatMap((group) => group.links.map((link) => link.href)),
-	'/placement'
-];
+export const LEARN_PAGES: readonly string[] = [...ALL_WAYS.map(wayHref), '/placement'];

@@ -169,7 +169,7 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 /** The pages for everyone, apart from the words. /saved and /report are left out on purpose. */
 export const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/read/your-text', '/resources', '/support', '/about', '/teachers', '/sources', '/privacy',
-	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/your-name',
+	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/typing', '/listening', '/build', '/your-name',
 	// The pages that lead on to several others (learn/features.ts)
 	...Object.values(HUBS).map((hub) => hub.href),
 	// For those who have not decided yet

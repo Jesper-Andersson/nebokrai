@@ -416,7 +416,7 @@ export const en = {
 			title: 'Ways to practise',
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'If you grew up hearing it', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name in Ukrainian',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', listening: 'Listen and fill in', practice: 'Grammar lessons', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explained', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', practice: 'Grammar lessons', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explained', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
 				vocabulary: 'Words and numbers', sound: 'Sound and spelling', reading: 'Reading', lookup: 'Look it up'
 			},
 			/** One line about each, short enough for one line of a phone. */
@@ -424,7 +424,7 @@ export const en = {
 				cards: 'Words come back just before you forget them', common: 'The 1,000 words used most', topics: 'Ten useful words for each everyday situation', numbers: 'Catch a number, a date or a price by ear',
 				which: 'Several words for “friend”: which one fits', alike: 'Words that mislead you if you know Russian or Polish', home: 'You understand Ukrainian, but reading or writing is hard',
 				phrases: 'Things to say from day one', dialogues: 'Listen, then say your own part', moving: 'Five situations from your first weeks there', name: 'How it is written, and how to say hello to you',
-				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', listening: 'Hear a sentence and pick the missing word',
+				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', typing: 'Add the keyboard, then find і, ї, є and ґ', listening: 'Hear a sentence and pick the missing word',
 				practice: 'Put words in their right form', build: 'Put words in order, then type them', check: 'A short mixed test for each stage',
 				explained: 'Each rule on a page of its own, with examples', cases: 'Endings in tables, and a page for each', terms: 'What “genitive” or “aspect” means',
 				stories: 'Short, and most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
@@ -435,7 +435,7 @@ export const en = {
 				cards: 'cards vocabulary words memorise memorize memory review anki deck', common: 'frequency frequent list vocabulary', topics: 'vocabulary food travel work home family weather clothes shopping', numbers: 'listening count counting days months clock hours prices money calendar',
 				which: 'how to say difference hello thanks love translate', alike: 'false friends surzhyk', home: 'heritage family dialect spelling',
 				phrases: 'speaking listening hello greetings thanks conversation', dialogues: 'speaking listening conversation café cafe shop doctor directions', moving: 'speaking listening taxi flat rent parcel office volunteer', name: 'names spelling vocative',
-				alphabet: 'letters cyrillic handwriting cursive read', stress: 'pronunciation accent speaking', spelling: 'listening dictation writing', listening: 'listening audio hear sentences gap',
+				alphabet: 'letters cyrillic handwriting cursive read', stress: 'pronunciation accent speaking', spelling: 'listening dictation writing', typing: 'type keyboard layout iphone android windows mac chromebook apostrophe letters', listening: 'listening audio hear sentences gap',
 				practice: 'exercises case cases verbs endings tenses prepositions practise practice drill', build: 'writing word order grammar', check: 'test exam quiz level listening',
 				explained: 'rules cases verbs endings tenses explanations', cases: 'tables chart declension endings nouns adjectives pronouns print nominative genitive dative accusative instrumental locative vocative', terms: 'glossary cases gender',
 				stories: 'books audio listening tales children', modern: 'articles essays blog', poems: 'poetry shevchenko', own: 'paste article news song lyrics'
@@ -2749,7 +2749,7 @@ export const en = {
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Level checks',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Level checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
 		'is-ukrainian-hard': 'Is Ukrainian hard to learn?', 'russian-or-ukrainian': 'Should you learn Russian or Ukrainian?',
 		list: 'Shared list',
@@ -2978,7 +2978,7 @@ export const en = {
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
-			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', listening: 'Ukrainian listening practice: fill in the missing word', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', typing: 'How to type in Ukrainian: keyboard for phone and computer', listening: 'Ukrainian listening practice: fill in the missing word', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
 			vocabulary: 'Ukrainian vocabulary practice', sound: 'Ukrainian listening, stress and spelling practice', reading: 'Read in Ukrainian: stories, texts and poems', lookup: 'Ukrainian grammar and words to look up',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
@@ -3063,6 +3063,7 @@ export const en = {
 		fromHome: 'You grew up hearing Ukrainian but find it hard to read or write? Where to begin, and which words are used across Ukraine for those from home: бараболя, цьоця, ровер, трак.',
 		build: 'Put whole Ukrainian sentences together from the words given, or type them. Every natural word order counts as right, and the usual one is shown.',
 		check: 'Short mixed Ukrainian tests from first words to reading: grammar, vocabulary, listening, a text and sentences to build. See what you can do and what to repeat.',
+		typing: 'How to add a Ukrainian keyboard on iPhone, Android, Windows, Mac and Chromebook, where to find і, ї, є, ґ and the apostrophe, and ten words to try it on.',
 		spelling: 'Hear a Ukrainian word and write it: the apostrophe, the soft sign, unstressed е and и, double letters. See which letter was wrong and why.',
 		listening: 'Hear a Ukrainian sentence, then pick the missing word from four that sound alike. Three levels by how common the words are, with the stress marks and the English after each answer.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
@@ -3127,6 +3128,13 @@ export const en = {
 		how: 'Every link here is one we have opened and looked through ourselves. Each is useful without paying, or is plainly marked as paid. Nothing here is made in Russia, and nobody pays to be listed: there are no adverts and no affiliate links.',
 		suggestLead: 'Know a good one we missed?',
 		suggest: 'Suggest a resource'
+	},
+	/** The ten words to type on /typing (TypeRound.svelte); the page's own text is in the page. */
+	typing: {
+		field: 'Type the word above',
+		wrong: 'That is another letter. Delete it and try again.',
+		right: 'Correct',
+		done: 'You typed all ten'
 	},
 	keyboard: {
 		toggle: 'Ukrainian keyboard',

@@ -930,7 +930,7 @@ One story. The fields of `/api/texts` (inside `text`), and:
 | `bare` | The share of words of two or more syllables left without a stress mark. |
 | `contents` | The pages in order. Page 1 is the title page, and its one sentence is the title. |
 | `en` | The English of the whole page; it is not split into sentences. |
-| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. `""` for a tale, which nobody reads. |
+| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. A tale has no reader: a computer voice reads it (`/audio/read/….mp3`), and its title page has `""`. |
 | `uk` | The sentence with stress marks (U+0301) added where the dictionary gives one stressed spelling only: `його` stays bare because it may be його́ or йо́го. Nothing else is changed. In a tale a sentence that begins a new line (a speaker, or the telling after one) has a `\n` before it, here and in `uk_source`. |
 | `uk_source` | The sentence as the story has it. |
 | `lemmas` | For each word of the sentence, in order (the words `tokens()` in `src/lib/sentence.ts` finds in `uk`), the entry `word`s it may be, most frequent first; `[]` for a word the dictionary does not know. |

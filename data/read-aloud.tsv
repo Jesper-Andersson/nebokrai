@@ -1,0 +1,335 @@
+# What the computer voice says where a text does not show it (data/read_aloud.py):
+# text or place <tab> as written, without stress marks and in small letters <tab> as said.
+#
+# The dictionary marks a tale's word only where it knows one stress for it, and
+# left about 650 of 2,330 words bare; the voice then guesses. Each is decided here by its
+# sentence. A longer row wins over a shorter one ("до мене" over "мене"), and a
+# row for one sentence (telesyk/8.2) or one text over one for all the `tales`.
+# The texts of /modern-texts have every mark; here are their figures and Latin letters.
+#
+# Decided by AI and checked against the dictionary and a second list of
+# stresses (data/README.md); no native speaker has listened.
+tales	курчаток	курча́ток
+tales	посадить	поса́дить
+tales	посаджу	посаджу́
+tales	посадила	посади́ла
+tales	поспіла	поспі́ла
+tales	покликала	покли́кала
+tales	поля	по́ля
+tales	волах	вола́х
+tales	плужок	плужо́к
+tales	більшенькі	бі́льшенькі
+tales	івась	іва́сь
+tales	івася	івася́
+tales	івасю	іва́сю
+tales	садовив	садови́в
+tales	добіг	добі́г
+tales	посадив	посади́в
+tales	скибку	ски́бку
+tales	хліба	хлі́ба
+tales	роззявивши	роззя́вивши
+tales	ротика	ро́тика
+tales	голові	голові́
+tales	ото	ото́
+tales	озера	о́зера
+tales	ну-ну	ну-ну́
+tales	сердега	серде́га
+tales	перед	пе́ред
+tales	дивиться	ди́виться
+tales	покотився	покоти́вся
+tales	сміху	смі́ху
+tales	куца	ку́ца
+tales	тікати	тіка́ти
+tales	от-от	от-о́т
+tales	дожене	дожене́
+tales	добігла	добі́гла
+tales	нори	нори́
+tales	заховалась	захова́лась
+tales	любі	лю́бі
+tales	думали-гадали	ду́мали-гада́ли
+tales	лисичко-сестричко	лиси́чко-сестри́чко
+tales	догнав	догна́в
+tales	шубки	шу́бки
+tales	шубку	шу́бку
+tales	порвав	порва́в
+tales	золоті	золоті́
+tales	золоту	золоту́
+tales	оченьки	о́ченьки
+tales	червоненькі	червоне́нькі
+tales	підківками	підкі́вками
+tales	хвостище	хвости́ще
+tales	думав-гадав	ду́мав-гада́в
+tales	вистромила	ви́стромила
+tales	ухопить	ухо́пить
+tales	поскликала	посклика́ла
+tales	повідривали	повідрива́ли
+tales	пообривали	пообрива́ли
+tales	зайці	зайці́
+tales	улізла	улі́зла
+tales	уліз	улі́з
+tales	улізеш	улі́зеш
+tales	скаче	ска́че
+tales	мишка-шкряботушка	ми́шка-шкряботу́шка
+tales	жабка-скрекотушка	жа́бка-скрекоту́шка
+tales	зайчик-побігайчик	за́йчик-побіга́йчик
+tales	зайчику-побігайчику	за́йчику-побіга́йчику
+tales	зайчика-побігайчика	за́йчика-побіга́йчика
+tales	лисичка-сестричка	лиси́чка-сестри́чка
+tales	вовчик	во́вчик
+tales	вовчика	во́вчика
+tales	вовчик-братик	во́вчик-бра́тик
+tales	вовчику-братику	во́вчику-бра́тику
+tales	кабан-іклан	каба́н-ікла́н
+tales	ведмідь-набрідь	ведмі́дь-набрі́дь
+tales	нікуди	ні́куди
+tales	вилазить	вила́зить
+tales	реве	реве́
+tales	якось	я́кось
+tales	краєчку	крає́чку
+tales	ось-ось	ось-о́сь
+tales	розірветься	розірве́ться
+tales	порозбігалися	порозбіга́лися
+tales	коцький	ко́цький
+tales	коцького	ко́цького
+tales	коцьким	ко́цьким
+tales	ходить	хо́дить
+tales	згодився	згоди́вся
+tales	хати	ха́ти
+tales	годить	го́дить
+tales	зловить	зло́вить
+tales	зготуймо	зготу́ймо
+tales	обід	обі́д
+tales	погодились	пого́дились
+tales	кому	кому́
+tales	чого	чого́
+tales	всього	всього́
+tales	цього	цього́
+tales	того	того́
+tales	меду	ме́ду
+tales	капустки	капу́стки
+tales	роздобули	роздобули́
+tales	радитись	ра́дитись
+tales	втечу	втечу́
+tales	неповороткий	неповоротки́й
+tales	недобачаю	недобача́ю
+tales	лисиччиної	лиси́ччиної
+tales	вибігає	вибіга́є
+tales	прошу	прошу́
+tales	хвалиться	хва́литься
+tales	подушить	поду́шить
+tales	риється	ри́ється
+tales	листі	ли́сті
+tales	вкусив	вкуси́в
+tales	схопиться	схо́питься
+tales	подерся	поде́рся
+tales	доліз	долі́з
+tales	схопляться	схо́пляться
+tales	посходились	посхо́дились
+tales	самого	само́го
+tales	сама	сама́
+tales	люба	лю́ба
+tales	кізочко	кі́зочко
+tales	дідусю	діду́сю
+tales	місточок	місто́чок
+tales	ухопила	ухопи́ла
+tales	ухопило	ухопи́ло
+tales	гребельку	гре́бельку
+tales	зайчикова	за́йчикова
+tales	зайчиковій	за́йчиковій
+tales	залізла	залі́зла
+tales	бока	бо́ка
+tales	боку	бо́ку
+tales	луплена	лу́плена
+tales	тупу-тупу	ту́пу-ту́пу
+tales	сколю	сколю́
+tales	затопчу	затопчу́
+tales	замету	замету́
+tales	плакати	пла́кати
+tales	хто-хто	хто-хто́
+tales	навтьоки	навтьо́ки
+tales	зажурився	зажури́вся
+tales	косу	косу́
+tales	утекла	утекла́
+tales	добра	добра́
+tales	наживають	нажива́ють
+tales	жили	жили́
+tales	зароблять	заро́блять
+tales	проїдять	проїдя́ть
+tales	осмоли	осмоли́
+tales	осмолив	осмоли́в
+tales	переночували	переночува́ли
+tales	приказує	прика́зує
+tales	пасись	паси́сь
+tales	травиці	трави́ці
+tales	попряду	попряду́
+tales	лісу	лі́су
+tales	наскочив	наско́чив
+tales	бичок-третячок	бичо́к-третячо́к
+tales	засмолений	засмо́лений
+tales	смоли	смоли́
+tales	обідраний	обі́драний
+tales	зараз	за́раз
+tales	зав'яз	зав'я́з
+tales	казна-куди	казна́-куди́
+tales	засмолити	засмоли́ти
+tales	обідрали	обідра́ли
+tales	укинув	уки́нув
+tales	голубчику	голу́бчику
+tales	ув'язла	ув'я́зла
+tales	назбиралось	назбира́лось
+tales	ведмедика	ведме́дика
+tales	ведмедику	ведме́дику
+tales	просить	про́сить
+tales	прижену	прижену́
+tales	виткнула	ви́ткнула
+tales	мордочку	мо́рдочку
+tales	понаводив	понаво́див
+tales	усякої	уся́кої
+tales	понаносив	понано́сив
+tales	накупили	накупи́ли
+tales	волами	вола́ми
+tales	дорогу	доро́гу
+tales	дорогою	доро́гою
+tales	забагатіли	забагаті́ли
+tales	розтав	розта́в
+tales	телесик	теле́сик
+tales	телесику	теле́сику
+tales	телесика	теле́сика
+tales	телесикової	теле́сикової
+tales	тату	та́ту
+tales	весельце	весе́льце
+tales	весельцем	весе́льцем
+tales	ловить	ло́вить
+tales	наловить	нало́вить
+tales	носить	но́сить
+tales	наварила	навари́ла
+tales	приплинь	припли́нь
+tales	човнику	чо́внику
+tales	поплив	попли́в
+tales	змія	змія́
+tales	підслухала	підслу́хала
+tales	ковалю	кова́лю
+tales	тоненький	тоне́нький
+tales	матері	ма́тері
+tales	скував	скува́в
+tales	зміючко	змію́чко
+tales	оленко	оле́нко
+tales	оленка	оле́нка
+tales	натопи	натопи́
+tales	натопила	натопи́ла
+tales	гостей	госте́й
+tales	заслінкою	заслі́нкою
+tales	височенного	височе́нного
+tales	гуси-гуси	гу́си-гу́си
+tales	батенька	ба́тенька
+tales	посадовило	посадови́ло
+tales	двору	двору́
+tales	пасеться	пасе́ться
+tales	робиться	ро́биться
+tales	напекла	напекла́
+tales	учувається	учува́ється
+tales	озивається	озива́ється
+tales	говорить	гово́рить
+tales	крильця	кри́льця
+tales	насипала	наси́пала
+tales	коржик	ко́ржик
+tales	коржика	ко́ржика
+tales	коржику	ко́ржику
+tales	старенька	старе́нька
+tales	позамітай	позаміта́й
+tales	позамітала	позаміта́ла
+tales	взяла	взяла́
+tales	влила	влила́
+tales	води	води́
+tales	замісила	заміси́ла
+tales	прохолов	прохоло́в
+tales	дожидає	дожида́є
+tales	розломимо	розло́мимо
+tales	половинці	полови́нці
+tales	котиться	ко́титься
+tales	ліском	ліско́м
+tales	пісеньку	пі́сеньку
+tales	пісеньки	пі́сеньки
+tales	заспіваю	заспіва́ю
+tales	заспівай	заспіва́й
+tales	баби	ба́би
+tales	послухаю	послу́хаю
+tales	роззявила	роззя́вила
+tales	відбіг	відбі́г
+tales	озвався	озва́вся
+tales	його	його́
+tales	мене	мене́
+tales	тебе	тебе́
+tales	себе	себе́
+tales	собі	собі́
+tales	мені	мені́
+tales	коли	коли́
+tales	до мене	до ме́не
+tales	до тебе	до те́бе
+tales	від мене	від ме́не
+tales	від тебе	від те́бе
+tales	у мене	у ме́не
+tales	у тебе	у те́бе
+tales	в мене	в ме́не
+tales	в тебе	в те́бе
+tales	на мене	на ме́не
+tales	на тебе	на те́бе
+tales	через мене	че́рез ме́не
+tales	через тебе	че́рез те́бе
+tales	коло себе	ко́ло се́бе
+tales	до того	до то́го
+tales	те саме	те са́ме
+tales	три копи	три ко́пи
+tales	нитки	нитки́
+tales	ма-у	ма́у
+tales	гу-гу-гу	гу, гу, гу
+tales	хро-хро-хро	хро, хро, хро
+tales	гав-гав-гав	гав, гав, гав
+tales	пристав	приста́в
+a-programmers-diary	день 1	день пе́рший
+a-programmers-diary	день 3	день тре́тій
+a-programmers-diary	день 4	день четве́ртий
+a-programmers-diary	день 6	день шо́стий
+a-programmers-diary	день 9	день дев'я́тий
+a-programmers-diary	день 14	день чотирна́дцятий
+a-programmers-diary	день 16	день шістна́дцятий
+a-programmers-diary	день 17	день сімна́дцятий
+a-programmers-diary	день 18	день вісімна́дцятий
+a-programmers-diary	день 21	день два́дцять пе́рший
+a-programmers-diary	день 23	день два́дцять тре́тій
+a-programmers-diary	день 24	день два́дцять четве́ртий
+a-programmers-diary	день 28	день два́дцять во́сьмий
+a-programmers-diary	день 29	день два́дцять дев'я́тий
+a-programmers-diary	день 30	день тридця́тий
+a-programmers-diary	facebook	фейсбу́к
+a-programmers-diary	dota 2	до́ту два
+a-programmers-diary	agile	а́джайл
+a-programmers-diary	ai	ей-а́й
+a-programmers-diary	php	пі-ейч-пі́
+a-programmers-diary	тз	те-зе́
+a-programmers-diary	за 19	за дев'ятна́дцять
+a-programmers-diary	йому 55	йому́ п'ятдеся́т п'ять
+frozen-thames	23 рази	два́дцять три рази́
+frozen-thames	xv–xix	п'ятна́дцятому, дев'ятна́дцятому
+frozen-thames	1608	ти́сяча шістсо́т во́сьмого
+frozen-thames	карл ii	карл дру́гий
+frozen-thames	1789	ти́сяча сімсо́т вісімдеся́т дев'я́того
+a-letter-about-chernihiv	400–600	чоти́риста, шістсо́т
+a-letter-about-chernihiv	800	вісімсо́т
+a-letter-about-chernihiv	200	дві́сті
+a-letter-about-chernihiv	300	три́ста
+life-in-a-house	50	п'ятдеся́т
+two-summits	2028	дві ти́сячі два́дцять ві́сім
+two-summits	24	два́дцять чоти́ри
+two-summits	1864	ти́сяча вісімсо́т шістдеся́т чоти́ри
+two-summits	2,7 км	два і сім деся́тих кіломе́тра
+two-summits	1898	ти́сяча вісімсо́т дев'яно́сто ві́сім
+two-summits	20	два́дцять
+two-summits	11	одина́дцять
+two-summits	p. s	постскри́птум
+life-in-a-house	жек	жек
+life-in-a-house	осбб	о-ес-бе-бе́
+tales	у кози	у кози́
+tales	ворушиться	вору́шиться
+tales	у бору	у бору́
+tales	дер-дер	дер, дер

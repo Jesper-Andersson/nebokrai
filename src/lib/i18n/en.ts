@@ -2867,7 +2867,7 @@ export const en = {
 	},
 	/** /modern-texts, prose of today for adults, and /modern-texts/<text>, one of them (modern-texts.ts, which has the texts and the notes on their words). */
 	modernTexts: {
-		lead: 'Eight short texts by Ukrainians of today, written for other adults and not for learners. Read them in Ukrainian, press any word, and turn on the English when you need it.',
+		lead: 'Eight short texts by Ukrainians of today, written for other adults and not for learners. Read them in Ukrainian or listen, press any word, and turn on the English when you need it.',
 		/** On the Stories page, after the link here, whose text is the page's name. */
 		invite: 'A letter, essays and a comic diary, for when the stories feel childish.',
 		/** What sort of text it is: "Letter · 214 words". */
@@ -2883,6 +2883,10 @@ export const en = {
 			'a-programmers-diary': 'A month at a company with no plan, no specification and one manager after another. Much of it is office and gamers’ slang.',
 			'two-summits': 'Friends set out for a mountain in the Carpathians, in the wrong shoes and too late in the morning.'
 		} as Record<TextId, string>,
+		/** On the player, and the names of the button at each paragraph. */
+		paragraphOf: (n: number, total: number) => `Paragraph ${n} of ${total}`,
+		playParagraph: (n: number) => `Play paragraph ${n}`,
+		stopParagraph: (n: number) => `Stop paragraph ${n}`,
 		notes: 'Words in this text',
 		notesLead: 'Everyday turns of phrase, slang, names, and words used here in a less common sense.',
 		next: 'Next text:',
@@ -2891,7 +2895,7 @@ export const en = {
 		from: 'Given by a native speaker to',
 		fromCorpus: '(text',
 		fromEnd: '), a collection of Ukrainian texts corrected by proofreaders. It does not name its authors. Licence:',
-		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.'
+		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English, the notes and the computer voice. What the author says is the author’s own opinion.'
 	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
@@ -2934,6 +2938,8 @@ export const en = {
 		added: (n: number, title: string) =>
 			n === 1 ? `1 word saved to the list “${title}”` : `${n} words saved to the list “${title}”`,
 		addFailed: 'The words couldn’t be saved. Try again in a moment.',
+		/** Under the player of a text no person has recorded, after the line above. */
+		voice: 'The voice is a computer’s.',
 		noSound: 'The recording couldn’t be played. Try again in a moment.',
 		/** In place of the button, when there is nothing new left to save. */
 		allSaved: 'Every word of this story is saved or in your flashcards.',
@@ -2963,7 +2969,7 @@ export const en = {
 		changes: 'Nebokrai added the stress marks and split the pages into sentences.',
 		/** The same line for a tale from the 1918 reader. */
 		changesTale:
-			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',
+			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks, the English and the computer voice.',
 		/** Who drew the symbol on the cover: "… from Game-icons.net (CC BY 3.0). Nebokrai changed its colours." */
 		cover: (maker: string) => `The symbol on the cover is by ${maker}, from`,
 		coverChanges: 'Nebokrai changed its colours.',

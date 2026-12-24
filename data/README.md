@@ -1062,6 +1062,31 @@ it again after a line or a phrase is added or reworded: only what is new is read
 Without a file the browser's own Ukrainian voice reads it, if there is one. The
 script's own comment says why this voice, and how to have a line read again.
 
+## The computer voice of the tales and modern texts
+
+    python3 data/read_aloud.py nebokrai.db --check
+    voice/bin/python data/read_aloud.py nebokrai.db
+
+Reads each page of the ten tales and each paragraph of `/modern-texts` into
+`static/audio/read/`, and writes `src/lib/read-aloud.ts`. Run it again after one
+of these texts is changed (`tests/read-aloud.test.ts` fails until then); only what
+is new is read. It needs a dictionary that holds the tales as the site has them,
+which the small one of the tests does not.
+
+The voice says the stress marks it is given and guesses the rest, and the
+dictionary leaves a quarter of a tale's longer words bare: those with two
+readings (`мене`, `руки`) and those it lacks. `data/read-aloud.tsv` settles each,
+and says how a figure is read out. The first line above stops at a word that is not
+settled. On 2026-12-24 every word was compared with the stress list of
+[ukrainian-word-stress](https://github.com/lang-uk/ukrainian-word-stress), an AI
+read the whole for words that fit their sentence wrongly, and the doubtful ones
+were looked up at goroh.pp.ua. That also put right six marks shown in the modern texts.
+
+Then speech recognition (faster-whisper's `small`) heard every file, about an hour:
+3.4% of the letters came out otherwise, spaces and stress left out of account and
+figures counted against it. The 19 least clear pages were read up to twice more
+and the better take kept. No Ukrainian speaker has listened to them.
+
 ## The sentences of "Listen and fill in"
 
     python3 data/listening_sentences.py nebokrai.db --freq data/raw/uk_full.txt --propose 20

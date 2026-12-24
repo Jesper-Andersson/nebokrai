@@ -15,10 +15,12 @@
        [Next story: Вогонь]
        About this story: the full credits.
 
-     The player holds under the header while the story scrolls. It plays the
-     human recordings page by page (one file per page, data/fetch_story_audio.py),
-     never the browser's voice; a story nobody reads (the tales of
-     data/folk-tales/) has none and shows no player. The English title and the English of each page show only with
+     The player (PlayerBar.svelte) holds under the header while the story
+     scrolls. It plays one file per page: a person's recording
+     (data/fetch_story_audio.py), or for the tales of data/folk-tales/, which
+     nobody has recorded, the computer voice's (data/read_aloud.py), and then the
+     line under it says so. Never the browser's voice; a story with no file
+     shows no player. The English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
      more and none of the entries it may be is on a flashcard (hasCard): before that,
      every word would be.
@@ -47,7 +49,9 @@
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import { useRadio } from '#lib/radio.svelte.ts';
+	import PartButton from '#lib/PartButton.svelte';
+	import { PartPlayer } from '#lib/part-player.svelte.ts';
+	import PlayerBar from '#lib/PlayerBar.svelte';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { isRead, withText } from '#lib/review/progress.ts';
 	import { placeOf } from '#lib/met.ts';
@@ -57,6 +61,7 @@
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
+	import Switch from '#lib/Switch.svelte';
 	import { hasCard, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import type { PageData } from '../routes/read/[slug]/$types';
@@ -67,15 +72,15 @@
 	const review = useReview();
 	const saved = useSaved();
 	const toaster = useToasts();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 
 	/** The underlines begin once the reader has this many word cards. */
 	const MARK_FROM = 20;
-	const SPEEDS = [1, 0.75];
 
 	// Page 1 is the title page, whose one sentence is the title above.
 	let pages = $derived(text.contents.filter((p) => p.page > 1));
+	/** By a person or by the computer voice (read-aloud.ts) */
+	let spoken = $derived(pages.some((page) => page.audio));
 	let title = $derived(text.title.replaceAll('́', ''));
 	let cover = $derived(coverOf(text.slug));
 	let symbol = $derived(coverMaker(text.slug));
@@ -179,20 +184,13 @@
 	}
 
 	// ---------------------------------------------------------------- the player
-	let audio: HTMLAudioElement | null = null;
-	let hasAudio = $state(false);
-	/** The page being played, or the one the player will start from. */
-	let current = $state(0);
-	let playing = $state(false);
-	let progress = $state(0);
-	let speed = $state(1);
-	let header = $state(0);
+	const player = new PartPlayer(() => pages.map((page) => page.audio), (index) => open(index));
 
 	/** The text of each page waits until the page has been heard. */
 	let listenFirst = $state(false);
 	/** The pages whose text shows, by their place, since that was turned on. */
 	let opened = $state.raw<ReadonlySet<number>>(new Set());
-	const isHidden = (index: number) => hasAudio && listenFirst && !opened.has(index);
+	const isHidden = (index: number) => player.ready && listenFirst && !opened.has(index);
 	const open = (index: number) => (opened = new Set([...opened, index]));
 
 	/** Asked for before it was heard. The button goes, so the text it showed takes the focus. */
@@ -203,89 +201,10 @@
 		text?.querySelector<HTMLElement>('.uk')?.focus({ preventScroll: true });
 	}
 
-	function load(index: number) {
-		if (!audio) return;
-		current = index;
-		audio.src = pages[index].audio;
-		audio.playbackRate = speed;
-	}
-
-	async function play(index = current) {
-		if (!audio) return;
-		if (index !== current || !audio.src) load(index);
-		// Stopped, not turned down as under a single word: a story lasts for minutes
-		if (radio.on) radio.stop();
-		try {
-			await audio.play();
-		} catch (error) {
-			playing = false;
-			// AbortError: another page was pressed, or a pause, before this one had begun
-			if ((error as Error).name === 'AbortError') return;
-			// With the address gone, the next press asks for the recording again
-			audio?.removeAttribute('src');
-			toaster.addToast({ data: { title: m.read.noSound } });
-		}
-	}
-
-	function toggle() {
-		if (playing) audio?.pause();
-		else void play();
-	}
-
-	function playPage(index: number) {
-		if (playing && index === current) audio?.pause();
-		else void play(index);
-	}
-
-	function nextSpeed() {
-		speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
-		if (audio) audio.playbackRate = speed;
-	}
-
 	onMount(() => {
 		live = true;
 		// The account may know the story as read on another device
 		void review.load();
-		const bar = document.querySelector('header');
-		const measure = () => (header = bar?.getBoundingClientRect().height ?? 0);
-		measure();
-		const watch = new ResizeObserver(measure);
-		if (bar) watch.observe(bar);
-
-		// The recordings may not be on the site yet: ask for the first page's
-		// before showing the player at all. A story nobody reads has '' for an
-		// address, which would ask for this page itself and be answered.
-		let gone = false;
-		if (pages.length && pages[0].audio) {
-			void fetch(pages[0].audio, { method: 'HEAD' })
-				.then((r) => {
-					if (gone || !r.ok) return;
-					audio = new Audio();
-					audio.preload = 'none';
-					audio.addEventListener('play', () => (playing = true));
-					audio.addEventListener('pause', () => (playing = false));
-					audio.addEventListener('timeupdate', () => {
-						const done = audio && audio.duration ? audio.currentTime / audio.duration : 0;
-						progress = (current + done) / pages.length;
-					});
-					audio.addEventListener('ended', () => {
-						open(current);
-						if (current + 1 < pages.length) void play(current + 1);
-						else {
-							// Its recording too, or Play would give the last page again as page 1
-							load(0);
-							progress = 0;
-						}
-					});
-					hasAudio = true;
-				})
-				.catch(() => {});
-		}
-		return () => {
-			gone = true;
-			watch.disconnect();
-			audio?.pause();
-		};
 	});
 
 	/** For each word of a sentence, in order: underline it? */
@@ -295,7 +214,7 @@
 	}
 </script>
 
-<PageMeta title="{m.meta.storyTitle(title, text.title_en, isReadAloud(text))} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level, isReadAloud(text))} />
+<PageMeta title="{m.meta.storyTitle(title, text.title_en, spoken)} · {m.meta.site}" description={m.meta.readStory(title, text.title_en, text.level, spoken)} />
 
 <article class="ui-page page">
 	<p class="back"><a href={linkTo('/read')}><Icon name="arrow-left" size={14} /> {m.read.back}</a></p>
@@ -327,51 +246,19 @@
 		<a href={text.licence_url} rel="license noopener">{licence}</a>
 	</p>
 
-	<div class="player no-print" class:bare={!hasAudio} style:top="{header}px">
-		{#if hasAudio}
-			<button type="button" class="round" onclick={toggle} aria-label={playing ? m.read.pause : m.read.play} title={playing ? m.read.pause : m.read.play}>
-				<Icon name={playing ? 'stop' : 'play'} size={18} filled />
-			</button>
-			<span class="where">
-				<b>{m.read.pageOf(current + 1, pages.length)}</b>
-				{#if readBy}<span class="muted by">{m.read.readBy(readBy)}</span>{/if}
-			</span>
-			<span class="track" aria-hidden="true"><span style:width="{progress * 100}%"></span></span>
-			<button type="button" class="speed" onclick={nextSpeed} title={m.read.speed} aria-label={m.read.speed}>{speed}×</button>
-			<span class="divider" aria-hidden="true"></span>
+	<PlayerBar {player} where={m.read.pageOf(player.current + 1, pages.length)} by={readBy && m.read.readBy(readBy)}>
+		{#if player.ready}
+			<!-- Turned on again, it hides every page again -->
+			<Switch bind:checked={listenFirst} label={m.read.listenFirst} onchange={() => (opened = new Set())} />
 		{/if}
-		<div class="switches">
-			{#if hasAudio}
-				<label class="switch">
-					<!-- Turned on again, it hides every page again -->
-					<input type="checkbox" bind:checked={listenFirst} onchange={() => (opened = new Set())} />
-					<span class="knob" aria-hidden="true"></span>
-					{m.read.listenFirst}
-				</label>
-			{/if}
-			<label class="switch">
-				<input type="checkbox" bind:checked={english} />
-				<span class="knob" aria-hidden="true"></span>
-				{m.read.english}
-			</label>
-		</div>
-	</div>
-	<p class="key no-print">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}</p>
+		<Switch bind:checked={english} label={m.read.english} />
+	</PlayerBar>
+	<p class="key no-print">{listenFirst ? m.read.keyListen : marking ? m.read.key : m.read.keyNew}{#if player.ready && !readBy}{' '}{m.read.voice}{/if}</p>
 
 	<div class="pages">
 		{#each pages as page, i (page.page)}
-			<section class="story-page" class:playing={hasAudio && playing && current === i}>
-				{#if hasAudio}
-					<button
-						type="button"
-						class="ui-icon-btn page-play"
-						onclick={() => playPage(i)}
-						aria-label={playing && current === i ? m.read.stopPage(i + 1) : m.read.playPage(i + 1)}
-						title={playing && current === i ? m.read.stopPage(i + 1) : m.read.playPage(i + 1)}
-					>
-						<Icon name={playing && current === i ? 'stop' : 'play'} size={14} filled />
-					</button>
-				{/if}
+			<section class="story-page" class:playing={player.isPlaying(i)}>
+				<PartButton {player} index={i} play={m.read.playPage(i + 1)} stop={m.read.stopPage(i + 1)} />
 				<div class="text" class:hidden={isHidden(i)}>
 					{#if isHidden(i)}
 						<button type="button" class="ui-btn show" aria-label={m.read.showPage(i + 1)} onclick={(event) => showText(event, i)}>
@@ -513,139 +400,8 @@
 		color: var(--muted);
 	}
 
-	.player {
-		position: sticky;
-		z-index: 10;
-		display: flex;
-		align-items: center;
-		gap: var(--gap-stack);
-		padding: var(--gap-inline) var(--gap-stack);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
-		background: var(--panel);
-		margin-bottom: var(--gap-inline);
-	}
-
-	/* No recordings on the site yet: the English switch alone, no bar */
-	.player.bare {
-		position: static;
-		padding: 0;
-		border: 0;
-		background: none;
-	}
-
-	.round {
-		display: inline-flex;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		width: 40px;
-		height: 40px;
-		border: 0;
-		border-radius: var(--radius-pill);
-		background: var(--accent);
-		color: var(--bg);
-		cursor: pointer;
-	}
-
-	.where {
-		display: flex;
-		flex-direction: column;
-		font-size: var(--text-sm);
-	}
-
 	.muted {
 		color: var(--muted);
-	}
-
-	.track {
-		flex: 1;
-		min-width: 3rem;
-		height: 4px;
-		border-radius: var(--radius-pill);
-		background: var(--surface-2);
-		overflow: hidden;
-	}
-
-	.track span {
-		display: block;
-		height: 100%;
-		background: var(--accent);
-	}
-
-	.speed {
-		border: 0;
-		background: none;
-		color: var(--muted);
-		font: inherit;
-		font-size: var(--text-sm);
-		cursor: pointer;
-	}
-
-	.divider {
-		width: 1px;
-		align-self: stretch;
-		background: var(--border);
-	}
-
-	/* Together, so that on a phone both go to a row of their own */
-	.switches {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--gap-inline) var(--gap-stack);
-		margin-left: auto;
-	}
-
-	.switch {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--gap-inline);
-		font-size: var(--text-sm);
-		color: var(--ink-2);
-		cursor: pointer;
-	}
-
-	.switch input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
-
-	.knob {
-		position: relative;
-		width: 30px;
-		height: 18px;
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius-pill);
-		background: var(--surface-2);
-		transition: background var(--duration);
-	}
-
-	.knob::after {
-		content: '';
-		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: var(--muted);
-		transition: left var(--duration);
-	}
-
-	.switch input:checked + .knob {
-		border-color: var(--accent);
-		background: var(--accent);
-	}
-
-	.switch input:checked + .knob::after {
-		left: 14px;
-		background: var(--bg);
-	}
-
-	.switch input:focus-visible + .knob {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
 
 	.key {
@@ -663,19 +419,13 @@
 		border-radius: var(--radius-sm);
 	}
 
-	.page-play {
-		flex: none;
-		width: 2rem;
-		color: var(--muted);
-	}
-
 	.text {
 		flex: 1;
 		min-width: 0;
 		padding-left: 0.5rem;
 	}
 
-	.story-page:not(:has(.page-play)) .text {
+	.story-page:not(:has(:global(.part-play))) .text {
 		padding-left: 2.5rem;
 	}
 
@@ -683,10 +433,6 @@
 		background: var(--accent-soft);
 		box-shadow: 0 0 0 0.35rem var(--accent-soft);
 		border-radius: var(--radius-sm);
-	}
-
-	.story-page.playing .page-play {
-		color: var(--accent);
 	}
 
 	/* Not heard yet: the text keeps its room, so nothing moves when it comes,
@@ -779,7 +525,7 @@
 			margin-left: 0;
 		}
 
-		.story-page:not(:has(.page-play)) .text {
+		.story-page:not(:has(:global(.part-play))) .text {
 			padding-left: 0;
 		}
 
@@ -792,24 +538,6 @@
 			font-size: var(--text-lg);
 		}
 
-		.player {
-			flex-wrap: wrap;
-			gap: var(--gap-inline);
-		}
-
-		/* One row of buttons, the track under it; who reads is in the credits */
-		.track {
-			flex-basis: 100%;
-			order: 9;
-		}
-
-		.by {
-			display: none;
-		}
-
-		.divider {
-			display: none;
-		}
 	}
 
 	/* On paper there is no button to hang the text beside, and the space kept

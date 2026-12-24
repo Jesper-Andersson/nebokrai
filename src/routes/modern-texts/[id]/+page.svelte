@@ -4,11 +4,15 @@
        Куди́ пої́хати на ти́ждень
        Letter · 214 words
        What it is about, in a sentence.
-       Press any word for its meaning.                          English ○
-       Ти мені́ писа́ла що́до ва́шої з Андрі́єм відпу́стки, …
+       [▶ Paragraph 2 of 7 ─ 1×  |  English ○]
+       Press any word for its meaning. The voice is a computer’s.
+       ▶ Ти мені́ писа́ла що́до ва́шої з Андрі́єм відпу́стки, …
          You wrote to me about your holiday with Andrii …
        Words in this text      завал   a pile-up of work …
        About this text: the corpus it is from, its licence, what was changed.
+
+     The sound is a computer voice's, a file for each paragraph
+     (data/read_aloud.py): nobody has recorded these texts.
 
      The English is off to begin with, as in a story and a poem, and stands
      under each paragraph once it is asked for. A word with a note shows the
@@ -19,12 +23,17 @@
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import PartButton from '#lib/PartButton.svelte';
+	import { PartPlayer } from '#lib/part-player.svelte.ts';
+	import PlayerBar from '#lib/PlayerBar.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
+	import Switch from '#lib/Switch.svelte';
 	import { MODERN_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { CORPUS_URL, LICENCE_URL, TEXTS, nextText, noteFor, textPath, wordCount } from '#lib/modern-texts.ts';
+	import { readAloud } from '#lib/read-aloud.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { data } = $props();
@@ -39,6 +48,8 @@
 		const found = noteFor(text, word);
 		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && MODERN_MEANINGS[found.entry] };
 	};
+
+	const player = new PartPlayer(() => readAloud(data.id));
 
 	// Stays on from one text to the next
 	let english = $state(false);
@@ -55,20 +66,19 @@
 		<p class="about">{m.modernTexts.about[data.id]}</p>
 	</header>
 
-	<div class="bar">
-		<p class="key">{m.read.keyNew}</p>
-		<label class="switch">
-			<input type="checkbox" bind:checked={english} />
-			<span class="knob" aria-hidden="true"></span>
-			{m.read.english}
-		</label>
-	</div>
+	<PlayerBar {player} where={m.modernTexts.paragraphOf(player.current + 1, text.paragraphs.length)}>
+		<Switch bind:checked={english} label={m.read.english} />
+	</PlayerBar>
+	<p class="key lead-in no-print">{m.read.keyNew}{#if player.ready}{' '}{m.read.voice}{/if}</p>
 
 	{#if english}<p class="en title-en" lang="en">{text.titleEn}</p>{/if}
 	{#each text.paragraphs as paragraph, i (i)}
-		<div class="paragraph">
-			<p class="uk"><Sentence text={paragraph.text} within={data.id} line="text/{data.id}/{i}" {note} /></p>
-			{#if english}<p class="en" lang="en">{paragraph.meaning}</p>{/if}
+		<div class="paragraph" class:playing={player.isPlaying(i)}>
+			<PartButton {player} index={i} play={m.modernTexts.playParagraph(i + 1)} stop={m.modernTexts.stopParagraph(i + 1)} />
+			<div class="text">
+				<p class="uk"><Sentence text={paragraph.text} within={data.id} line="text/{data.id}/{i}" {note} /></p>
+				{#if english}<p class="en" lang="en">{paragraph.meaning}</p>{/if}
+			</div>
 		</div>
 	{/each}
 
@@ -136,19 +146,8 @@
 	}
 
 	.about {
-		margin: var(--gap-stack) 0 0;
-		color: var(--on-page);
-	}
-
-	.bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-inline) var(--gap-stack);
 		margin: var(--gap-stack) 0;
-		padding-block: var(--gap-inline);
-		border-block: 1px solid var(--border);
+		color: var(--on-page);
 	}
 
 	.key {
@@ -157,58 +156,30 @@
 		color: var(--on-page);
 	}
 
-	.switch {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
+	.lead-in {
+		margin-bottom: var(--gap-stack);
+	}
+
+	/* The buttons hang in the margin, where there is one */
+	.paragraph {
+		display: flex;
 		gap: var(--gap-inline);
-		min-height: 1.75rem;
-		font-size: var(--text-sm);
-		color: var(--on-page);
-		cursor: pointer;
+		align-items: baseline;
 	}
 
-	.switch input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
+	.paragraph:has(:global(.part-play)) {
+		margin-left: -2.5rem;
 	}
 
-	.knob {
-		position: relative;
-		width: 30px;
-		height: 18px;
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius-pill);
-		background: var(--surface-2);
-		transition: background var(--duration);
+	.text {
+		flex: 1;
+		min-width: 0;
+		border-radius: var(--radius-sm);
 	}
 
-	.knob::after {
-		content: '';
-		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: var(--muted);
-		transition: left var(--duration);
-	}
-
-	.switch input:checked + .knob {
-		border-color: var(--accent);
-		background: var(--accent);
-	}
-
-	.switch input:checked + .knob::after {
-		left: 14px;
-		background: var(--bg);
-	}
-
-	.switch input:focus-visible + .knob {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+	.playing .text {
+		background: var(--accent-soft);
+		box-shadow: 0 0 0 0.35rem var(--accent-soft);
 	}
 
 	.paragraph + .paragraph,
@@ -290,8 +261,19 @@
 	}
 
 	@media (max-width: 760px) {
+		.paragraph:has(:global(.part-play)) {
+			margin-left: 0;
+		}
+
 		dl div {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	/* On paper there is no button to hang the text beside */
+	@media print {
+		.paragraph:has(:global(.part-play)) {
+			margin-left: 0;
 		}
 	}
 </style>

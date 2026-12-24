@@ -1038,6 +1038,8 @@ export const en = {
 			`${n === 1 ? '1 new word waits' : `${n} new words wait`} until ${limit} cards or fewer are due.`,
 		learnNow: 'Learn new words now',
 		noWords: 'Save some words, or tick a deck of common words, to begin.',
+		/** The same for one who has no card yet, over the button that starts the first ones. */
+		firstWords: 'Start with the most common words, or save words of your own from the dictionary.',
 		/** For one the placement test put past every deck, and the link under it. */
 		pastDecks: 'By your placement test you know all the common words we have cards for. Save words you meet while reading, and they become your cards.',
 		pastDecksText: 'Find new words in a text of your own',

@@ -160,6 +160,12 @@ test('a word is in the sitemap for an example sentence or for being common', { s
 	assert.ok(rows.some((row) => !earned.has(wordPath(row.word))), 'some words are left out');
 });
 
+test('the sitemap says when a page last changed, where that is known', { skip: !hasDb }, async () => {
+	const text = await sitemapPart(openLocal('nebokrai.db'), 'https://nebokrai.app', 1, { '/learn': '2026-12-24T13:15:00Z' });
+	assert.ok(text!.includes('<url><loc>https://nebokrai.app/learn</loc><lastmod>2026-12-24T13:15:00Z</lastmod></url>'));
+	assert.equal(text!.match(/<lastmod>/g)!.length, 1, 'no date is made up for the others');
+});
+
 test('robots.txt points at the sitemap and keeps crawlers off the API', () => {
 	const robots = readFileSync('static/robots.txt', 'utf8');
 	assert.match(robots, /^Sitemap: https:\/\/nebokrai\.app\/sitemap\.xml$/m);

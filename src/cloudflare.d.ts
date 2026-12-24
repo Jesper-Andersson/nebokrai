@@ -11,6 +11,8 @@
 // reads the block below as a change to a module it cannot find.
 declare module 'cloudflare:workers' {
 	export const env: {
+		/** The built site's own files (see src/lib/server/page-dates.ts) */
+		ASSETS?: { fetch(address: string): Promise<Response> };
 		/** The dictionary: nebokrai.db loaded into D1 */
 		DB?: Parameters<typeof import('#lib/search/db.ts').fromD1>[0];
 		/** vesum.db, kept in a database of its own for its licence. The site works without it. */

@@ -1,9 +1,10 @@
-// Which pages Bing is told of after a release (scripts/page-texts.ts, scripts/tell-bing.ts).
+// Which pages changed in a release, for the sitemap's dates and for Bing
+// (scripts/page-texts.ts, scripts/note-pages.ts, scripts/tell-bing.ts).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { changedPages, indexNowMessage, pageText } from '../scripts/page-texts.ts';
+import { changedPages, datedPages, indexNowMessage, pageText, readTexts } from '../scripts/page-texts.ts';
 
 const page = (main: string, { title = 'Learn', header = 'Menu' } = {}) =>
 	`<html><head><title>${title}</title><meta name="description" content="A path"></head><body><header>${header}</header><main class="a">${main}</main><script>1</script></body></html>`;
@@ -24,8 +25,22 @@ test('what changes by itself is not part of the page', () => {
 });
 
 test('new, changed and removed pages are told of, and no others', () => {
-	assert.deepEqual(changedPages({ '/': 'a', '/learn': 'b', '/old': 'c' }, { '/': 'a', '/learn': 'x', '/new': 'd' }), ['/learn', '/new', '/old']);
-	assert.deepEqual(changedPages({ '/': 'a' }, { '/': 'a' }), []);
+	const list = (hashes: Record<string, string>, changed: string) => datedPages({}, hashes, changed);
+	assert.deepEqual(changedPages(list({ '/': 'a', '/learn': 'b', '/old': 'c' }, '1'), list({ '/': 'a', '/learn': 'x', '/new': 'd' }, '2')), ['/learn', '/new', '/old']);
+	assert.deepEqual(changedPages(list({ '/': 'a' }, '1'), list({ '/': 'a' }, '2')), [], 'a date alone is no change');
+});
+
+test('a page keeps its date until it says something else', () => {
+	// The first list was written before there were dates
+	const first = readTexts('{ "/": "a", "/learn": "b", "/old": "c" }');
+	const second = datedPages(first, { '/': 'a', '/learn': 'x', '/new': 'd' }, '2026-12-25T10:00:00Z');
+	assert.deepEqual(second, {
+		'/': { text: 'a', changed: '2026-12-21' },
+		'/learn': { text: 'x', changed: '2026-12-25T10:00:00Z' },
+		'/new': { text: 'd', changed: '2026-12-25T10:00:00Z' }
+	});
+	const third = datedPages(readTexts(JSON.stringify(second)), { '/': 'z', '/learn': 'x' }, '2026-12-26T10:00:00Z');
+	assert.deepEqual(Object.values(third).map((page) => page.changed), ['2026-12-26T10:00:00Z', '2026-12-25T10:00:00Z']);
 });
 
 test('the message names the site, and the key that lies at its root', () => {

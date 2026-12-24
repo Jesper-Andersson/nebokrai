@@ -139,6 +139,8 @@ const SOURCES = {
 	'dobra-21-3': { title: 'Dobra Forma 21.3: Other first conjugation verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/21-3/' },
 	'dobra-1-1': { title: 'Dobra Forma 1.1: Gender of nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/1-1/' },
 	'dobra-2': { title: 'Dobra Forma 2.1: Regular plural nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/2-1/' },
+	'dobra-3-1': { title: 'Dobra Forma 3.1: Vocative case, feminine nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/3-1/' },
+	'dobra-3-2': { title: 'Dobra Forma 3.2: Vocative case, masculine nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/3-2/' },
 	'dobra-5-1': { title: 'Dobra Forma 5.1: Inanimate nouns as direct objects', url: 'https://opentext.ku.edu/dobraforma/chapter/5-1/' },
 	'dobra-8-1': { title: 'Dobra Forma 8.1: Accusative case of animate nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/8-1/' },
 	'dobra-13-3': { title: 'Dobra Forma 13.3: Personal pronouns after prepositions', url: 'https://opentext.ku.edu/dobraforma/chapter/13-3/' },
@@ -437,6 +439,44 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'In other cases',
 				'{мій}, {твій}, {наш}, {ваш} and {їхній} change like adjectives: {я бачу мо[ю] сестру}, {я бачу мо[го] брата}. {його} and {її} stay as they are: {я бачу його сестру}.'
+			)
+		]
+	},
+	{
+		id: 'calling-people',
+		level: 'A1',
+		levelNote: 'With a changed consonant ({друже}): B1.',
+		sources: [SOURCES['dobra-3-1'], SOURCES['dobra-3-2']],
+		title: 'Calling someone by name: Олено, Андрію, пане Іване',
+		searchTitle: 'Ukrainian vocative: names, мамо, пане Іване',
+		titleUk: 'Звертання: Олено, Андрію, пане Іване',
+		pattern: '-а → -о; -я → -ю, -є; a man’s name takes -е, -у, -ю',
+		example: '{Привіт, Олен[о]}!, {пан[е] Іван[е]}',
+		lead: 'When you greet someone, thank them or call them, their name changes: {Олена}, but {Привіт, Олен[о]}! This is the vocative case. Family words and polite titles change too: {мам[о]}, {тат[у]}, {пан[е] Іван[е]}. A comma sets the name off from the rest.',
+		notes: [
+			note(
+				'To them, or about them',
+				'Only the name of the person you speak to changes. {Олен[о], ти де?} is said to Olena. {Олен[а] вдома} is said about her, so her name stays as it is.'
+			),
+			note(
+				'Names in -а and -я',
+				'{-а} becomes {[-о]}: {Оксан[о]}, and a man’s name does the same, {Микол[о]}. {-я} becomes {[-ю]} after a consonant in short and fond names, {Ол[ю]}, {бабус[ю]}, and usually {[-є]} after a vowel, {Марі[є]}, {Зо[є]}. {Ілля} goes its own way: {Ілл[е]}.'
+			),
+			note(
+				'Men’s names',
+				'Most take {[-е]}: {Тарас[е]}, {Іван[е]}. {-й} and {-ь} become {[-ю]}: {Андрі[ю]}, {Васил[ю]}, and also {Ігор → Ігор[ю]}. Names in {-о} take {[-е]}, {Петро → Петр[е]}, but those in {-ко} take {[-у]}, {Марко → Марк[у]}. So do {тат[у]}, {син[у]} and {синок → синк[у]}. A doctor is {пан[е] лікар[ю]}.'
+			),
+			note(
+				'пане, пані',
+				'With a stranger, a teacher or a client, put {пан[е]} before a man’s first name or job and {пані} before a woman’s. {пані} never changes, but the word after it does: {пані Олен[о]}, {пан[е] доктор[е]}. English has no real match for this. Mr Ivan is only the nearest. A schoolteacher is often called by first name and patronymic, and both change: {Олен[о] Петрівн[о]}.'
+			),
+			note(
+				'Friends',
+				'In a few common words the consonant changes: {друг → дру[же]} (friend), {хлопець → хлоп[че]} (boy). Several people are called by the plain plural: {Друз[і]}!'
+			),
+			note(
+				'Names from other languages',
+				'Most men’s names that end in a consonant change like {Іван}: {Том → Том[е]}. After {-к}, {-г} or {-х} the ending is {[-у]}: {Джек → Джек[у]}. A woman’s name that ends in a consonant usually stays as it is: {Привіт, Кармен!} The page on your name in Ukrainian shows how to greet you.'
 			)
 		]
 	},
@@ -1389,7 +1429,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'nouns' | 'adjectives' | 'preposi
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verbs', points: [PRESENT_TENSE, 'verb-stems', 'past-tense', 'future-tense', 'commands', 'aspect', 'motion', 'motion-prefixes', 'participles', 'verbal-adverbs'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
-	{ id: 'nouns', points: ['noun-gender', 'plurals', 'objects', 'pronouns', 'ones-own', 'nobody-somebody'] },
+	{ id: 'nouns', points: ['noun-gender', 'calling-people', 'plurals', 'objects', 'pronouns', 'ones-own', 'nobody-somebody'] },
 	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
 	{
 		id: 'prepositions',

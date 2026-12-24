@@ -14,7 +14,7 @@ import { byKey, easeKey, easeOf } from './ease.ts';
 import { choiceCount, drawChoice, isChoicePoint, type ChoiceAsked } from './choice.ts';
 import { drawEndings, endingsCount, endingsGap, isEndingsPoint, type EndingsAsked, type EndingsDraw } from './endings.ts';
 import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
-import { drawAgreement, type AgreementAsked } from './agreement.ts';
+import { drawAgreement, posOf, type AgreementAsked } from './agreement.ts';
 import { agreementRule, isAgreementPoint } from './agreement-rules.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
@@ -309,13 +309,13 @@ export async function drawGaps(
 	const otherForms = agreeing.length
 		? await db.all<{ word: string; pos: string; form: string; plain: string; tags: string }>(
 				`SELECT DISTINCT e.word, e.pos, f.form, f.plain, f.tags FROM entries e JOIN forms f ON f.entry_id = e.id
-				 WHERE e.pos IN ('verb', 'adj', 'pron', 'det', 'noun') AND e.word IN (SELECT value FROM json_each(?))`,
+				 WHERE e.pos IN ('verb', 'adj', 'pron', 'det', 'noun', 'name') AND e.word IN (SELECT value FROM json_each(?))`,
 				[JSON.stringify([...new Set(agreeing.map((gap) => gap.word))])]
 			)
 		: [];
 	for (const gap of agreeing) {
 		const rule = agreementRule(gap.point)!;
-		const rows = otherForms.filter((form) => form.word === gap.word && form.pos === rule.pos);
+		const rows = otherForms.filter((form) => form.word === gap.word && posOf(rule).includes(form.pos));
 		const own = rows.map((form) => form.plain);
 		gap.forms = [...new Set([...gap.forms, ...own])];
 		gap.mistaken = gap.mistaken?.filter((form) => !own.includes(form));

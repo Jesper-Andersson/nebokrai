@@ -4,7 +4,8 @@
 // (commands.ts), an adjective from its noun (adjectives.ts,
 // comparisons.ts), and мій or його from the thing or the owner (possessives.ts).
 // Also a noun or a pronoun from the word that asks for its form: каву after п’ю
-// (objects.ts), книги after ці (plurals.ts), мене after бачить (pronouns.ts).
+// (objects.ts), книги after ці (plurals.ts), мене after бачить (pronouns.ts),
+// Олено after привіт (calling.ts).
 //
 //   Сестра ___ музику.       слухати   слухала
 //   Оля: «Я ___ цей фільм».  бачити    бачила
@@ -91,7 +92,7 @@ export function byWord(words: Readonly<Record<string, OwnForms>>): Pick<Agreemen
 	const stems = new Map(Object.entries(words).map(([headword, [, answer]]) => [plain(headword), plain(answer.split('|')[0])]));
 	return {
 		forms: (headword) => [words[headword][1].replace('|', ''), ...words[headword][2].split(' ')],
-		stem: (word) => stems.get(word) ?? '',
+		stem: (word) => stems.get(plain(word)) ?? '',
 		rowOf: (headword) => words[headword][0]
 	};
 }
@@ -103,6 +104,15 @@ export const eitherV = (form: string): string[] =>
 /** Which of the rule's rows a sentence asks for, by its place in `forms` or by its word. */
 export const rowAsked = (rule: AgreementRule, headword: string, at: number): number =>
 	rule.rowOf ? rule.rowOf(headword) : rule.rows.findIndex(({ form }) => form === at);
+
+/** A headword without its stress, as the dictionary's `word` has it: чита́ти is читати, and Оле́на keeps its capital. */
+export const wordOf = (headword: string): string => {
+	const word = plain(headword);
+	return headword.charAt(0) === word.charAt(0) ? word : headword.charAt(0) + word.slice(1);
+};
+
+/** What the dictionary calls a rule's words: мама is a noun there, and Олена a name. */
+export const posOf = (rule: AgreementRule): readonly string[] => (rule.pos === 'noun' ? ['noun', 'name'] : [rule.pos]);
 
 /** How many forms are offered to choose from. */
 const CHOICES = 4;
@@ -123,9 +133,9 @@ function shuffled<T>(items: readonly T[], random: Random): T[] {
 export function agreementGap(point: string, rule: AgreementRule, sentence: AgreementRule['sentences'][number], random: Random): Gap {
 	const [uk, en, headword] = sentence;
 	const { text, start, answer, cue, by } = readMarked(uk);
-	const word = plain(headword);
+	const word = wordOf(headword);
 	const forms = rule.forms(headword);
-	const own = [word, ...forms.map(plain)];
+	const own = [plain(headword), ...forms.map(plain)];
 	const at = forms.findIndex((form) => plain(form) === plain(answer));
 	const others = shuffled(forms.filter((_, i) => i !== at), random).slice(0, CHOICES - 1);
 	return {

@@ -22,7 +22,7 @@ import type { PointState } from './round.ts';
  * Which list a lesson is in: the cases after prepositions (with the numbers
  * and who-whom), the verbs' own endings (endings.ts, past.ts, future.ts, commands.ts), the adjectives (adjectives.ts,
  * comparisons.ts) with мій and its like (possessives.ts), nouns and pronouns by themselves (gender.ts,
- * plurals.ts, objects.ts, pronouns.ts), which of two verbs
+ * plurals.ts, objects.ts, pronouns.ts, calling.ts), which of two verbs
  * fits (choice.ts), what holds a longer sentence together (який, якби, participles; asked by choice.ts too),
  * the harder pronouns and numbers (свій, ніхто, двох: asked by it as well),
  * or the verbs' patterns (government.ts). /practice lists each under a heading of its own.
@@ -53,6 +53,8 @@ export const LESSONS: readonly Lesson[] = [
 	{ id: 'noun-gender', group: 'nouns', points: ['gender-who', 'gender-this', 'gender-hidden'] },
 	// In the nominative alone, so before the lessons on the cases of people
 	{ id: 'possessives', group: 'adjectives', points: ['poss-my', 'poss-our', 'poss-his', 'poss-their'] },
+	// Names are said from the first day, and before the commands, whose sentences call someone
+	{ id: 'calling-people', group: 'nouns', points: ['call-a', 'call-ia', 'call-man', 'call-title'] },
 	cases('who-whom', ['who-acc']),
 	{ id: 'plurals', group: 'nouns', points: ['plural-ending', 'plural-change', 'plural-own'] },
 	{ id: 'objects', group: 'nouns', points: ['object-thing', 'object-living'] },

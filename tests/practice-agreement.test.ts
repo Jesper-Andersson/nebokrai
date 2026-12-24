@@ -1,13 +1,13 @@
 // The rules where a word takes its ending from another, the past tense's,
 // the future's, the commands', the possessives', the adjectives' and the
-// comparisons' (src/lib/practice/agreement.ts and the files of its rules): the sentences, what
+// comparisons' and those of calling someone (src/lib/practice/agreement.ts and the files of its rules): the sentences, what
 // is offered and how a typed ending is marked. The forms are held to the
 // dictionary's where nebokrai.db is in the repo root.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
-import { agreementExamples, agreementGap, agreementTables, drawAgreement, readMarked, rowAsked, type AgreementAsked } from '../src/lib/practice/agreement.ts';
+import { agreementExamples, agreementGap, agreementTables, drawAgreement, posOf, readMarked, rowAsked, wordOf, type AgreementAsked } from '../src/lib/practice/agreement.ts';
 import { agreementRule, isAgreementPoint } from '../src/lib/practice/agreement-rules.ts';
 import { MAX_GAPS, drawGaps } from '../src/lib/practice/gaps.ts';
 import { seededRandom } from '../src/lib/practice/intros.ts';
@@ -57,7 +57,7 @@ test('every sentence marks one word that decides and one to fill in, which is a 
 			// A rule by the word asks for the first of its forms
 			if (rule.rowOf) assert.equal(gap.answer, rule.forms(headword)[0], uk);
 			rows.set(at, (rows.get(at) ?? 0) + 1);
-			assert.equal(gap.uk.slice(gap.start, gap.start + gap.length), plain(gap.answer), uk);
+			assert.equal(gap.uk.slice(gap.start, gap.start + gap.length).toLowerCase(), plain(gap.answer), uk);
 			assert.equal(new Set(gap.choices).size, 4, uk);
 			assert.ok(gap.choices.includes(gap.answer), uk);
 			// What stands in the ending's place is the ending the rule's card has for it
@@ -178,6 +178,33 @@ test('a comparison is asked from the plain adjective', () => {
 	assert.ok(isMistaken(friend, 'кращий'));
 });
 
+test('a name is called when spoken to, and stays as it is when spoken about', () => {
+	assert.deepEqual(LESSONS.find((lesson) => lesson.id === 'calling-people')?.points, ['call-a', 'call-ia', 'call-man', 'call-title']);
+	const hello = asked('call-a', 'Привіт, Олено');
+	// A name keeps its capital, in the question and in the dictionary's address
+	assert.deepEqual([hello.word, hello.answer], ['Олена', 'Оле́но']);
+	assert.equal(checkAnswer(hello, 'олено'), 'right');
+	assert.equal(checkAnswer(hello, 'Олена'), 'form');
+	assert.ok(isMistaken(hello, 'Олене'));
+	const reads = asked('call-a', 'Олена читає');
+	assert.equal(reads.answer, 'Оле́на');
+	assert.equal(checkAnswer(reads, 'Олено'), 'form');
+	assert.ok(isMistaken(asked('call-ia', 'Привіт, Маріє'), 'Маріо'));
+	assert.equal(asked('call-man', 'Петре').answer, 'Пе́тре');
+	const teacher = asked('call-title', 'Пане вчителю');
+	assert.equal(checkAnswer(teacher, 'учителю'), 'right');
+	assert.equal(asked('call-title', 'Пане Андрію').word, 'пан');
+});
+
+test("a name's wrong forms are looked up and named", { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	for (const seed of ['a', 'b', 'c', 'd']) {
+		for (const gap of await drawGaps(db, ['call-a', 'call-ia', 'call-man', 'call-title'], seededRandom(seed))) {
+			for (const wrong of gap.choices.filter((form) => form !== gap.answer)) assert.ok(gap.readings?.[wrong]?.length, `${gap.uk}: ${wrong}`);
+		}
+	}
+});
+
 test('a table is no wider than a phone has room for', () => {
 	const points = LESSONS.find((lesson) => lesson.id === 'future-tense')!.points;
 	const tables = agreementTables(points.map((id) => agreementRule(id)!));
@@ -192,7 +219,7 @@ test("a rule's tip shows the endings its card has", () => {
 		for (const { uk, word } of TIPS[id].examples) {
 			const [, stem, ending] = /(\S*)\[(.+)\]/.exec(uk)!;
 			// A rule by the word knows the stems of its own words alone, and a tip has others
-			if (!rule.rowOf || rule.stem(word)) assert.equal(stem, rule.stem(word), uk);
+			if (!rule.rowOf || rule.stem(word)) assert.equal(stem.toLowerCase(), rule.stem(word), uk);
 			assert.ok(rule.rows.some((row) => row.ending === ending), uk);
 		}
 	}
@@ -203,7 +230,8 @@ test("a rule's tip shows the endings its card has", () => {
 const BY_WORD: Readonly<Record<string, readonly string[]>> = {
 	'plural-ending': ['nominative', 'plural'], 'plural-change': ['nominative', 'plural'], 'plural-own': ['nominative', 'plural'],
 	'object-thing': ['accusative', 'singular'], 'object-living': ['accusative', 'singular'],
-	'pronoun-whom': ['accusative'], 'pronoun-to': ['dative'], 'pronoun-u': ['genitive'], 'pronoun-with': ['instrumental']
+	'pronoun-whom': ['accusative'], 'pronoun-to': ['dative'], 'pronoun-u': ['genitive'], 'pronoun-with': ['instrumental'],
+	'call-ia': ['vocative', 'singular'], 'call-man': ['vocative', 'singular'], 'call-title': ['vocative', 'singular']
 };
 
 test('the dictionary has every form the rules make, stress and all', { skip }, async () => {
@@ -213,6 +241,7 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 	const wantedOf = (id: string) =>
 		id.startsWith('stem-') ? persons.map((tags) => ['present', ...tags.slice(1)])
 		: id === 'gender-this' ? genders.map((tags) => ['nominative', ...tags])
+		: id === 'call-a' ? ['vocative', 'nominative', 'accusative', 'instrumental'].map((kase) => [kase, 'singular'])
 		: id.startsWith('future-') ? persons
 		: id.startsWith('command-') ? [['imperative', 'singular'], ['imperative', 'second-person', 'plural'], ['second-person', 'singular'], ['second-person', 'plural']]
 		:
@@ -223,8 +252,8 @@ test('the dictionary has every form the rules make, stress and all', { skip }, a
 	for (const { id, rule } of rules) {
 		for (const headword of new Set(rule.sentences.map(([, , each]) => each))) {
 			const rows = await db.all<{ form: string; tags: string }>(
-				'SELECT f.form, f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.pos = ? AND e.word = ?',
-				[rule.pos, plain(headword)]
+				'SELECT f.form, f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.pos IN (SELECT value FROM json_each(?)) AND e.word = ?',
+				[JSON.stringify(posOf(rule)), wordOf(headword)]
 			);
 			const forms = rule.forms(headword);
 			// A comparison is a word of its own there, and not every one is in it; його and її are nobody's forms

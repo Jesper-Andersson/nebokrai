@@ -1606,6 +1606,11 @@ compare: `comp-ish` (новіший), `comp-own` (більший, кращий) 
 (найкращий), where `word` is the plain adjective. They come in the same shape,
 from `possessives.ts` and `comparisons.ts` in `src/lib/practice/`.
 
+Four call someone (the vocative): `call-a` (Олено, мамо; also the plain form,
+where the person is spoken about), `call-ia` (Олю, Маріє), `call-man` (Тарасе,
+Марку, Андрію) and `call-title` (пане Іване, пані Олено). They come in the same
+shape, from `src/lib/practice/calling.ts`, and `word` keeps a name's capital.
+
 Fourteen more come in the same shape. Two are verbs with a stem of their own:
 `stem-pysaty` (пишу, можу) and `stem-zhyty` (живу, йду). Three are the gender
 of nouns: `gender-who` (він, вона, воно or вони for a thing), `gender-this`

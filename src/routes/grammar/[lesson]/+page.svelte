@@ -117,6 +117,11 @@
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
 		}
+		if (data.id === 'commands') links.push({ href: introPath('calling-people'), text: introTitle(introOf('calling-people')!, settings.lang) });
+		if (data.id === 'calling-people') {
+			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
+			links.push({ href: '/your-name', text: m.pageTitle['your-name'] });
+		}
 		if (data.id === 'motion-prefixes') links.push({ href: introPath('motion'), text: introTitle(introOf('motion')!, settings.lang) });
 		if (data.id === 'conditions') links.push({ href: introPath('past-tense'), text: introTitle(introOf('past-tense')!, settings.lang) });
 		if (data.id === 'participles') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });

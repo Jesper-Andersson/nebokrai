@@ -111,8 +111,8 @@ const BY_GENDER_ACCUSATIVE = ['masculine inanimate', 'masculine animate', 'femin
 /** The names of the wrong answers of a rule whose words agree with another (agreement.ts). `forms` are the word's rows in the dictionary. */
 export function agreementReadings(gap: Gap, rule: AgreementRule, forms: readonly TaggedForm[]): Readings {
 	if (rule.pos === 'verb') return verbReadings(gap, forms);
+	if (rule.pos === 'noun') return caseReadings(gap, forms);
 	if (rule.rowOf) {
-		if (rule.pos !== 'pron') return caseReadings(gap, forms);
 		const own = pronounRow(gap.word, forms);
 		const named = caseReadings(gap, own);
 		// його where у ньо́го is wanted is the right case without its н-: the case would explain nothing

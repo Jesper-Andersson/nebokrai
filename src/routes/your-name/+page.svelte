@@ -20,6 +20,7 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { casePath } from '#lib/grammar.ts';
+	import { introPath } from '#lib/practice/intros.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { latin } from '#lib/latin.ts';
 	import { linkTo } from '#lib/link.ts';
@@ -183,7 +184,7 @@
 		</section>
 	{/if}
 
-	<p class="small">{m.yourName.why} <a href={linkTo(casePath('vocative'))}>{m.yourName.vocative}</a></p>
+	<p class="small">{m.yourName.why} <a href={linkTo(casePath('vocative'))}>{m.yourName.vocative}</a> · <a href={linkTo(introPath('calling-people'))}>{m.yourName.practise}</a></p>
 
 	<details class="ui-card all">
 		<summary>{m.yourName.all(all.length)}</summary>

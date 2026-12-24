@@ -2575,6 +2575,7 @@ export const uk: Messages = {
 			'Translated by': 'переклад:',
 			'Read by': 'читає',
 			'From the book': 'із книги',
+			'First printed by': 'перше видання:',
 			'Compiled by': 'упорядкував',
 			'English by': 'англійський переклад:'
 		},

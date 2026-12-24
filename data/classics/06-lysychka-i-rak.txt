@@ -1,0 +1,42 @@
+title: Лисичка і рак
+title_en: The fox and the crayfish
+level: 3
+author: Іван Франко
+book: «Коли ще звірі говорили»
+source: Твори (Франко, 1956–1962)/7/Лисичка і Рак
+---
+Зустрілася лисичка з раком. Стала, ди́виться, як він помаленьку лізе, та й давай з нього сміятися.
+= A fox met a crayfish. She stopped, watched him crawl along little by little, and began to laugh at him.
+
+— Ну й швидкий же ти! — каже лисичка. ~ — А скажи мені́, ра́че-небора́че, чи правда, що тебе́ раз у Велику п'ятницю по дріжджі послали, а ти аж через рік, у Велику суботу, з ними прийшов, та й ті посеред ха́ти розлив?
+= “My, how fast you are!” said the fox. “And tell me, poor old crayfish, is it true that they once sent you for yeast on Good Friday, and you came back with it a whole year later, on Holy Saturday, and then spilt it in the middle of the room?”
+
+— Може, колись і була правда, — каже рак, — а тепер це дуже на брехню схоже.
+= “Maybe it was true once,” said the crayfish, “but now it sounds very much like a lie.”
+
+— Ого́! То ти тепер став швидший?
+= “Oho! So you have got faster now?”
+
+— Швидший чи не швидший, а сміятися з се́бе не дам. Коли́ хочеш знати, який я швидкий, то поби́ймося об закла́д, що я швидше за те́бе прибіжу до то́го куща.
+= “Faster or not, I won't be laughed at. If you want to know how fast I am, let's bet that I will reach that bush sooner than you.”
+
+— Що? Що? — дивується лисичка. ~ — Ти хочеш бігти зі мною наввипередки?
+= “What? What?” said the fox in surprise. “You want to run a race with me?”
+
+— Не тільки побіжу, а ще й пущу́ тебе́ на один стрибок упере́д, і однаково буду там перший, — каже рак.
+= “Not only will I run, I will even give you a start of one jump, and I will still be there first,” said the crayfish.
+
+Поби́лися вони об закла́д. Стала лисичка на один стрибок попереду рака, а рак учепився їй кле́шнями за хвіст.
+= They made the bet. The fox stood one jump ahead of the crayfish, and the crayfish took hold of her tail with his claws.
+
+Побігла лисичка щодуху, аж курява здіймається. Прибігла до куща та й кличе: — А де ти, ра́че?
+= The fox ran as fast as she could, and the dust rose behind her. She reached the bush and called, “Where are you, crayfish?”
+
+Нічого не чути.
+= Not a sound.
+
+— Ну, ра́че, де ти там? — ще раз кличе лисичка та й обернулася хвостом до куща.
+= “Well, crayfish, where are you?” the fox called once more, and she turned round, with her tail towards the bush.
+
+Тут рак відпустив її хвіст та й каже: — Та ось я! Давно вже на те́бе чека́ю, аж трохи далі забіг.
+= Then the crayfish let go of her tail and said, “Here I am! I have been waiting for you for ages. I even ran on a little further.”

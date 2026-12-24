@@ -20,6 +20,8 @@ const IT_IS_COLD = 'adj|хо́лодно|it is cold';
 // mushroom, a sunbeam on the wall, a pond, sowing
 const LITTLE_FOX = 'noun|лиси́чка|diminutive of лиси́ця (“fox”): little fox, foxie';
 const LITTLE_HARE = 'noun|за́йчик|endearing diminutive of за́єць';
+const CRAYFISH = 'noun|рак|crawfish, crayfish';
+const TOP = 'noun|верх|top, upper part';
 const TO_BECOME = 'verb|ста́ти|to become';
 const SAT_DOWN = 'verb|сі́сти|to sit down';
 const TO_COOK = 'verb|звари́ти|to boil, to cook (by boiling)';
@@ -96,12 +98,16 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
 	'avtobus-nomer-shist': { так: YES },
 	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
+	'bidnyi-vovk': { верх: TOP },
+	'choho-zh-vony-zradily': { тихо: 'adj|ти́хо|quiet' },
 	'chuzhyi-pidzhak': { Богдан: 'name|Богда́н|a male given name, Bohdan' },
 	'chyi-tse-harbuz': { сіяти: 'verb|сі́яти|to sow', сісти: SAT_DOWN, зварити: TO_COOK },
 	'de-rudyi-kit': { так: YES },
+	'desiat-robitnykiv': { чисто: 'adj|чи́сто|clean', зварити: TO_COOK },
 	'duzhe-vysokyi-cholovik': { сісти: SAT_DOWN },
 	'dva-stiltsi': { нести: 'verb|нести́|to carry (on foot)', так: YES },
 	'dytyna-visliuk': { мати: MOTHER },
+	'ivasyk-ta-tarasyk': { рак: CRAYFISH },
 	'kanikuly-z-babuseiu': { якось: ONCE },
 	'kava-bez-tsukru': { солодкий: 'adj|соло́дкий|sweet (having a pleasant taste)', так: YES },
 	'korzhyk': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вбити: BEAT_IN, зварити: TO_COOK },
@@ -111,6 +117,8 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'kurka-i-orel': { плата: 'noun|пла́та|pay, payment', якось: ONCE },
 	'kutsa-lysytsia': { лисичка: LITTLE_FOX, стати: TO_BECOME },
 	'lift-ne-pratsiuie': { жити: 'verb|жи́ти|to live', сходи: 'noun|схо́ди|stairs, staircase, stairway' },
+	'lysychka-i-rak': { лисичка: LITTLE_FOX, рак: CRAYFISH, заклад: 'noun|закла́д|wager, bet' },
+	'lysychka-i-zhuravel': { лисичка: LITTLE_FOX, зварити: TO_COOK, добре: ALL_RIGHT, сумно: 'adv|су́мно|sadly, mournfully' },
 	'mahozve': {
 		стати: TO_BECOME, сісти: SAT_DOWN, страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
 	},
@@ -122,12 +130,16 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'pan-kotskyi': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вибігати: RUN_OUT, зварити: TO_COOK, лист: 'noun|лист|leaves' },
 	'pisnia-sakimy': { стати: TO_BECOME, якось: ONCE },
 	'pokarannia': { байдуже: INDIFFERENT },
+	'pro-dvokh-tsapiv': { тісно: 'adj|ті́сно|tight, cramped' },
 	'rukavychka': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE },
 	'solomianyi-bychok': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, вибігати: RUN_OUT, птиця: 'noun|пти́ця|poultry', світ: 'noun|світ|light' },
 	'stara-fotohrafiia': { молодий: 'adj|молоди́й|young' },
 	'taras-znaie-dorohu': { поїхати: TO_GO, світити: 'verb|світи́ти|to shine, to glow, to radiate or reflect light', гора: 'noun|гора́|mountain', гриб: 'noun|гриб|mushroom, toadstool', так: YES },
 	'telesyk': { стати: TO_BECOME, мати: MOTHER },
+	'try-mishky-khytroshchiv': { лисичка: LITTLE_FOX },
+	'tsap-ta-baran': { верх: TOP },
 	'vid-zaichyka': { зайчик: LITTLE_HARE },
+	'vorona-i-hadiuka': { лисичка: LITTLE_FOX },
 	'zapyska-na-dveriakh': { швидкий: 'adj|швидки́й|fast, quick' },
 	'zavziatyi-zaiets': { зайчик: LITTLE_HARE, стати: TO_BECOME },
 	'zimbehvire': { проводити: TO_SPEND, якось: ONCE }

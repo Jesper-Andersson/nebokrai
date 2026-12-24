@@ -27,7 +27,7 @@ const SLUG = /^[a-z0-9-]{1,100}$/;
 export type Vocab = [lemmas: string[], count: number][];
 
 export interface Credit {
-	/** As the story's colophon has it: "Written by", "Illustrated by", "Translated by", "Read by"; a tale's are "From the book", "Compiled by", "English by". */
+	/** As the story's colophon has it: "Written by", "Illustrated by", "Translated by", "Read by"; a tale's are "From the book", "First printed by", "Compiled by", "English by". */
 	role: string;
 	name: string;
 }

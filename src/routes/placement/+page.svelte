@@ -273,7 +273,7 @@
 	});
 	let path = $derived(pathOf(learnerInput({
 		cards: review.cards, common: review.common, frequency: review.frequency, letters, start: review.start,
-		offered, placed: review.placedLessons,
+		offered, placed: review.placedLessons, placedAt: review.placedAt,
 		texts: data.stories ? textsRead(review.progress.reading) : null, now: Date.now()
 	})));
 	let working = $derived(workingStage(path));

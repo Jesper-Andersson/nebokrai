@@ -22,12 +22,12 @@
 // Nothing here imports from Svelte, so `npm test` runs it.
 import { SENTENCES, type BuildSentence } from '../build/sentences.ts';
 import { DIALOGUES, type DialogueId, type Line } from '../dialogues.ts';
-import { STAGE_NEEDS } from '../path.ts';
+import { STAGE_LESSONS, STAGE_NEEDS } from '../path.ts';
 import { LESSONS } from '../practice/lessons.ts';
 import type { Gap, Random } from '../practice/round.ts';
 import type { CommonDeckId } from '../review/decks.ts';
 import type { WordCard } from '../search/word.ts';
-import { CHECK_IDS, type CheckId } from './ids.ts';
+import type { CheckId } from './ids.ts';
 import { CHECK_TEXTS } from './texts.ts';
 
 export const PARTS = ['grammar', 'words', 'listening', 'reading', 'building'] as const;
@@ -54,37 +54,13 @@ export function shuffled<T>(items: readonly T[], random: Random): T[] {
 	return out;
 }
 
-/** The lessons a stage of the path asks for, by its numbers within a group. */
-function lessonsAsked(id: string): string[] {
-	const needs = STAGE_NEEDS[id as keyof typeof STAGE_NEEDS];
-	return needs.flatMap((need) => {
-		if (need.kind !== 'lessons') return [];
-		const group = LESSONS.filter((lesson) => lesson.group === need.group);
-		return (need.upTo === 'all' ? group : group.slice(0, need.upTo)).map((lesson) => lesson.id);
-	});
-}
+/** The lessons that are new at a stage of the path. */
+export const lessonsOf = (id: CheckId): readonly string[] => STAGE_LESSONS[id];
 
-/** The lessons that are new at a stage; the last stage adds none, so its check goes back over all of them. */
-export function lessonsOf(id: CheckId): string[] {
-	const at = CHECK_IDS.indexOf(id);
-	const before = new Set(CHECK_IDS.slice(0, at).flatMap(lessonsAsked));
-	const added = lessonsAsked(id).filter((lesson) => !before.has(lesson));
-	return added.length ? added : [...before];
-}
-
-/** The rules to ask, each once while there are others, and of as many lessons as can be. */
-export function pointsOf(id: CheckId, random: Random): string[] {
-	const byLesson = shuffled(lessonsOf(id), random).map((lesson) => shuffled(LESSONS.find((each) => each.id === lesson)!.points, random));
-	const out: string[] = [];
-	for (let turn = 0; out.length < COUNT.grammar; turn++) {
-		for (const points of byLesson) {
-			// Every rule asked: begin again, each with another sentence
-			const point = turn < points.length ? points[turn] : turn >= Math.max(...byLesson.map((each) => each.length)) ? points[turn % points.length] : null;
-			if (point && out.length < COUNT.grammar) out.push(point);
-		}
-	}
-	return out;
-}
+/** The rules to ask, each of another lesson: every stage has six or more (tests/check.test.ts). */
+export const pointsOf = (id: CheckId, random: Random): string[] =>
+	shuffled(lessonsOf(id), random).slice(0, COUNT.grammar)
+		.map((lesson) => shuffled(LESSONS.find((each) => each.id === lesson)!.points, random)[0]);
 
 /** The decks of common words a stage asks for. */
 export const decksOf = (id: CheckId): CommonDeckId[] =>

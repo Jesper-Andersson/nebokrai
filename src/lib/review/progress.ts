@@ -16,7 +16,7 @@ import { MAX_START } from '../placement.ts';
 import { GAPS, type Practised } from '../returns.ts';
 import { addDay, dayKey, dayOfKey, keyOfDay, parseDayList, type DayList } from './days.ts';
 
-export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'topics', 'numbers', 'stress', 'build', 'checks', 'practice'] as const;
+export const PROGRESS_KINDS = ['placement', 'alphabet', 'reading', 'phrases', 'dialogues', 'topics', 'numbers', 'stress', 'build', 'checks', 'practice', 'lately'] as const;
 export type ProgressKind = (typeof PROGRESS_KINDS)[number];
 
 // --- Placement ---
@@ -157,6 +157,8 @@ export interface ProgressRecords {
 	build?: SetsRecord;
 	checks?: ChecksRecord;
 	practice?: PracticeRecord;
+	/** The exercises that come up by turns in today's list (learn/turns.ts), each with the last day a round of it was finished. */
+	lately?: SetsRecord;
 }
 
 const whole = (x: unknown, min: number, max: number): x is number =>
@@ -282,6 +284,7 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	const build = parseSets(value.build, now);
 	const checks = parseChecks(value.checks, now);
 	const practice = parsePractice(value.practice, now);
+	const lately = parseSets(value.lately, now);
 	if (placement) records.placement = placement;
 	if (alphabet) records.alphabet = alphabet;
 	if (reading) records.reading = reading;
@@ -293,6 +296,7 @@ export function parseRecords(value: unknown, now = Date.now()): ProgressRecords 
 	if (build) records.build = build;
 	if (checks) records.checks = checks;
 	if (practice) records.practice = practice;
+	if (lately) records.lately = lately;
 	return records;
 }
 
@@ -391,6 +395,7 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	const build = a.build && b.build ? mergeSets(a.build, b.build) : a.build ?? b.build;
 	const checks = a.checks && b.checks ? mergeChecks(a.checks, b.checks) : a.checks ?? b.checks;
 	const practice = a.practice && b.practice ? mergePractice(a.practice, b.practice) : a.practice ?? b.practice;
+	const lately = a.lately && b.lately ? mergeSets(a.lately, b.lately) : a.lately ?? b.lately;
 	if (placement) out.placement = placement;
 	if (alphabet) out.alphabet = alphabet;
 	if (reading) out.reading = reading;
@@ -402,6 +407,7 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 	if (build) out.build = build;
 	if (checks) out.checks = checks;
 	if (practice) out.practice = practice;
+	if (lately) out.lately = lately;
 	return out;
 }
 

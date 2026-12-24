@@ -4,8 +4,9 @@
      all. That was said on the search page alone until 2026-12-22, and the one
      button here kept to one lesson. Every point is on
      /grammar/points and every lesson on /practice, one link each. The lesson
-     shown is the one last opened here or on /practice, or else the first not
-     yet known (openLesson in lessons.ts); a lesson not begun opens its page
+     shown is the path's next, as in today's list; for one who hid the path or
+     has done them all, the one last opened here or on /practice, or else the
+     first not yet known (openLesson in lessons.ts). A lesson not begun opens its page
      first (lessonHref in intros.ts). -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
@@ -22,11 +23,14 @@
 
 	let {
 		offered,
+		path,
 		now,
 		ready
 	}: {
 		/** Ids of the rules that have sentences: a rule without is never asked. */
 		offered: readonly string[];
+		/** The id of the path's next lesson. */
+		path: string | undefined;
 		now: number;
 		ready: boolean;
 	} = $props();
@@ -42,7 +46,7 @@
 	onMount(() => {
 		chosen = readOpenLesson();
 	});
-	let next = $derived(openLesson(lessons, chosen));
+	let next = $derived(openLesson(lessons, path ?? chosen));
 	let nextIntro = $derived(next ? introOf(next.id) : undefined);
 
 	let due = $derived(ready ? dueRules(offered, review.cards, now) : []);

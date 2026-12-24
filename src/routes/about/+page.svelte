@@ -99,6 +99,10 @@
 			слів у текстах для читання й наголоси у вправі «Послухайте й доповніть».
 		</p>
 		<p>
+			Сторінку «<a href={linkTo('/russian-or-ukrainian')}>Яку мову вчити: російську чи українську?</a>» теж написав
+			штучний інтелект, а перевірив її автор сайту, Jesper Andersson. Носій мови її ще не перевіряв.
+		</p>
+		<p>
 			Тому якесь речення може звучати неприродно, а якийсь наголос може бути хибним. Коли йдеться про
 			щось важливе, як-от візит до лікаря чи договір, порадьтеся з тим, хто добре знає українську.
 			Помітили помилку? <a href={linkTo('/report')}>Повідомте про неї</a>. Особливо цінні виправлення
@@ -211,6 +215,10 @@
 			These are the dialogues, the grammar explanations, the level checks and many of the sentences in
 			the exercises, and also the stress marks, English translations and word notes in the reading
 			texts, and the stress marks in “Listen and fill in”.
+		</p>
+		<p>
+			The page <a href={linkTo('/russian-or-ukrainian')}>Should you learn Russian or Ukrainian?</a> was also written
+			by AI, and the site’s maker, Jesper Andersson, has checked it. No native speaker has checked it yet.
 		</p>
 		<p>
 			So a sentence may sound unnatural, or a stress mark may be wrong. For anything important, such

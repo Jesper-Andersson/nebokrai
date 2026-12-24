@@ -6,9 +6,10 @@
      are not neutral, and never pretends to be a page for learning Russian:
      that would be a doorway page to Google, and a trick to the reader.
 
-     AI wrote it, and it says so at the top, not only on About: the page is about
-     politics and history, where the EU's AI Act (article 50) asks for a label
-     unless a person has reviewed the text and answers for it.
+     AI wrote it, and the owner has checked it (2026-12-24), so it has no label of
+     its own: the EU's AI Act (article 50) asks for one on such a text unless a
+     person has reviewed it and answers for it. About says who checked it. A new
+     claim here needs the owner's reading again, or the label back.
 
      Every claim of fact links to where it was read (2026-12-23). A figure or
      a finding here is changed only together with its source. -->
@@ -58,7 +59,6 @@
 		<p>
 			Ми робимо українсько-англійський словник, тож ми не нейтральні. Тому біля фактів є посилання на джерела.
 		</p>
-		<p class="muted">Цю сторінку написав і перевірив штучний інтелект. <a href={linkTo('/about#how-made')}>Як створено цей сайт</a></p>
 
 		<h2 id="now">Що відбувається тепер</h2>
 		<p>
@@ -197,7 +197,6 @@
 		<p>
 			We make a Ukrainian dictionary, so we are not neutral. That is why the facts below have links to their sources.
 		</p>
-		<p class="muted">This page was written and checked by AI. <a href={linkTo('/about#how-made')}>How this site is made</a></p>
 
 		<h2 id="now">What is happening now</h2>
 		<p>

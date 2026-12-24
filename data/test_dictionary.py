@@ -17,6 +17,7 @@ included, so search answers the same for the words it holds:
 - the answers in tests/search-cases.json, the entries its queries begin, and those
   with the words its misspelled English can be meant as;
 - every entry with a practice sentence, and all the practice sentences;
+- every entry with a sentence written for Nebokrai (data/own-examples.tsv);
 - every entry spelled like a Ukrainian word in tests/ or src/, or with such
   a form.
 
@@ -86,6 +87,7 @@ def cut(source):
         f"SELECT id FROM whole.entries WHERE freq_rank <= {COMMON}",
         "SELECT id FROM whole.entries WHERE freq_rank BETWEEN {} AND {}".format(*LAST_RANKS),
         "SELECT entry_id FROM whole.cloze",
+        "SELECT entry_id FROM whole.examples WHERE tatoeba_id = 0",
         "SELECT id FROM whole.entries WHERE word LIKE '% %'",
         "SELECT id FROM whole.entries WHERE known(word)",
         "SELECT entry_id FROM whole.forms WHERE plain IN (SELECT word FROM wanted)",

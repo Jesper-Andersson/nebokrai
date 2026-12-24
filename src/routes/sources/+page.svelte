@@ -68,6 +68,9 @@
 				На сторінці кожного речення в Tatoeba названо його автора. Речення дібрано за автоматичною оцінкою
 				того, наскільки природно вони звучать. Де всі речення до слова мали помилки, кілька з них
 				показано виправленими: такі позначено «відредаговано», і ця позначка показує оригінал із Tatoeba.
+				Для поширених слів, до яких у Tatoeba немає вдалого речення, приклади написано для Небокраю: під ними
+				стоїть «Джерело: Небокрай», а ліцензія в них та сама, що й у словника:
+				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
 			</dd>
 
 			<dt>Оповідання</dt>
@@ -291,7 +294,10 @@
 				<a href="https://creativecommons.org/licenses/by/2.0/fr/">Creative Commons Attribution 2.0 France</a>
 				licence. Each sentence's Tatoeba page names its author. Sentences are chosen by an automated rating
 				of how natural they sound. Where a word's only sentences had mistakes, a few are shown corrected:
-				those are marked "edited", and the mark shows Tatoeba's original.
+				those are marked "edited", and the mark shows Tatoeba's original. For common words that Tatoeba has no
+				fitting sentence for, the examples were written for Nebokrai: they are marked "Written by Nebokrai" and
+				have the dictionary's own licence,
+				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>
 
 			<dt>Stories</dt>

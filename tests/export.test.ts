@@ -102,6 +102,9 @@ test('JSON', () => {
 		uk: 'Калина цвіте.', en: 'The viburnum is in bloom.', tatoeba_id: 123, adapted: false, original: null,
 		url: 'https://tatoeba.org/sentences/show/123'
 	});
+	// A sentence written for Nebokrai has no page on Tatoeba
+	const own = { ...kalyna, example: { ...kalyna.example!, tatoeba_id: 0 } };
+	assert.equal(JSON.parse(json([own], now)).words[0].example.url, null);
 	assert.equal(data.words[0].saved_at, kalyna.saved_at);
 	assert.equal(data.words[1].example, null);
 	assert.equal(data.words[1].ipa, null);

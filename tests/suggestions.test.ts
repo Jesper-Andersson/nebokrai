@@ -60,6 +60,16 @@ test('a place is found by keys that survive a rebuild', () => {
 		findCurrent(voda, at({ target: 'example', tatoeba_id: 2301 })),
 		{ current: 'Вода холодна.', current_en: 'The water is cold.' }
 	);
+	// Nebokrai's own sentences have no number, so the text finds them
+	const own = [entry({ examples: [
+		{ uk: 'Дай води.', en: 'Give me some water.', tatoeba_id: 0, adapted: false, original: null },
+		{ uk: 'Вода тепла.', en: 'The water is warm.', tatoeba_id: 0, adapted: false, original: null }
+	] })];
+	assert.deepEqual(
+		findCurrent(own, at({ target: 'example', tatoeba_id: null, current: 'Вода тепла.' })),
+		{ current: 'Вода тепла.', current_en: 'The water is warm.' }
+	);
+	assert.equal(findCurrent(own, at({ target: 'example', tatoeba_id: 0, current: 'Вода холодна.' })), null);
 	// The tags come in any order
 	assert.deepEqual(
 		findCurrent(voda, at({ target: 'form', current: 'води́', form_tags: ['singular', 'genitive'] })),

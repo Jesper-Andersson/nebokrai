@@ -144,7 +144,7 @@ visitors its source.
 | `static/audio/spoken/` | A computer voice, Piper's `ukrainian_tts`, CC0. |
 | `data/folk-tales/` | Texts of «Баю-баю» (Kyiv, 1918), public domain, in today's spelling; the English is Nebokrai's own. |
 | `src/lib/modern-texts.ts` | The Ukrainian texts are from UA-GEC, CC BY 4.0, shortened and corrected in places. |
-| `data/own-meanings.tsv`, `data/abbreviations.tsv`, `data/nonstandard.tsv` | Written for Nebokrai, CC BY-SA 4.0 like the dictionary they become part of. |
+| `data/own-meanings.tsv`, `data/own-examples.tsv`, `data/abbreviations.tsv`, `data/nonstandard.tsv` | Written for Nebokrai, CC BY-SA 4.0 like the dictionary they become part of. |
 | The Tatoeba sentences in `data/sentence-fixes.tsv` and `data/tatoeba-corrections.tsv` | CC BY 2.0 FR, corrected. |
 | The cog in `src/lib/Icon.svelte` | From Lucide, ISC. |
 | `static/funds/`, `static/donate/`, `src/lib/assets/resources/`, `src/lib/assets/appeal/` | Each logo, icon or picture belongs to the organisation or site it stands for. No licence is given for them. |

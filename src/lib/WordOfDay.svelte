@@ -15,6 +15,7 @@
      show under the word as the settings ask, as on the word's page. -->
 <script lang="ts">
 	import { messagesFor } from '#lib/i18n.ts';
+	import { linkTo } from '#lib/link.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import type { WordOfDay } from '#lib/word-of-day.ts';
 	import Sentence from './Sentence.svelte';
@@ -43,9 +44,13 @@
 				<Sentence text={entry.example.uk} own={new Set(entry.own)} />
 				<Translation text={entry.example.en} />
 				<!-- Tatoeba's licence asks for the sentence's source to be named -->
-				<a class="credit" href="https://tatoeba.org/sentences/show/{entry.example.tatoeba_id}">
-					Tatoeba #{entry.example.tatoeba_id}{#if entry.example.adapted}, {m.word.adapted}{/if}
-				</a>
+				{#if entry.example.tatoeba_id}
+					<a class="credit" href="https://tatoeba.org/sentences/show/{entry.example.tatoeba_id}">
+						Tatoeba #{entry.example.tatoeba_id}{#if entry.example.adapted}, {m.word.adapted}{/if}
+					</a>
+				{:else}
+					<a class="credit" href={linkTo('/sources')}>{m.word.ownEntry}</a>
+				{/if}
 			</p>
 		</div>
 	</div>

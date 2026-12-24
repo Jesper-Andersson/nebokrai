@@ -184,7 +184,8 @@ export function json(cards: ExportCard[], now: Date): string {
 			tags: card.tags,
 			ipa: card.ipa,
 			glosses: card.glosses,
-			example: card.example && { ...card.example, url: tatoebaUrl(card.example.tatoeba_id) },
+			// Nebokrai's own sentence (tatoeba_id 0) has no page to link to
+			example: card.example && { ...card.example, url: card.example.tatoeba_id ? tatoebaUrl(card.example.tatoeba_id) : null },
 			url: wordUrl(card.word),
 			saved_at: card.saved_at
 		}))

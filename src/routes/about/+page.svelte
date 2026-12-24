@@ -95,7 +95,8 @@
 			Оповідання, вірші, сучасні тексти й більшість прикладів у словнику написали люди: їх названо на
 			сторінці <a href={linkTo('/sources')}>Джерела й ліцензії</a>. Власні тексти Небокраю написав і
 			перевірив штучний інтелект, а жоден носій мови їх ще не перевіряв. Це діалоги, пояснення з граматики,
-			перевірки за етапами й багато речень у вправах, а також наголоси, англійські переклади й пояснення
+			перевірки за етапами, багато речень у вправах і приклади у словнику з позначкою «Джерело: Небокрай»,
+			а також наголоси, англійські переклади й пояснення
 			слів у текстах для читання й наголоси у вправі «Послухайте й доповніть».
 		</p>
 		<p>
@@ -208,8 +209,8 @@
 			The stories, the poems, the modern texts and most of the dictionary’s example sentences were
 			written by people, who are named under <a href={linkTo('/sources')}>Sources and licences</a>.
 			Nebokrai’s own texts were written and checked by AI, and no native speaker has checked them yet.
-			These are the dialogues, the grammar explanations, the level checks and many of the sentences in
-			the exercises, and also the stress marks, English translations and word notes in the reading
+			These are the dialogues, the grammar explanations, the level checks, many of the sentences in
+			the exercises and the dictionary examples marked “Written by Nebokrai”, and also the stress marks, English translations and word notes in the reading
 			texts, and the stress marks in “Listen and fill in”.
 		</p>
 		<p>

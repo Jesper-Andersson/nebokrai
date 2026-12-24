@@ -131,6 +131,8 @@ async function phraseMeanings(db: Db, phrases: string[]): Promise<Map<string, { 
  * fills a gap (data/sentence-fixes.tsv: нашомі became нашому). Its credit then
  * says so, as CC BY 2.0 FR asks. `original` is Tatoeba's Ukrainian when the
  * correction changed it, else null; the word page shows it behind the mark.
+ * `tatoeba_id` is 0 for a sentence written for Nebokrai (data/own-examples.tsv),
+ * for a word Tatoeba has nothing fitting for: it has no page there to link to.
  */
 export type TatoebaSentence = { uk: string; en: string; tatoeba_id: number; adapted: boolean; original: string | null };
 

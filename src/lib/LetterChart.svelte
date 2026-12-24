@@ -50,6 +50,9 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
+	/** The letter on the two buttons. Known again in both styles, and not taken for a Latin one: д by hand looks like "Dg". */
+	const SAMPLE = written('ж');
+
 	/** The letter whose details are open, if any. */
 	let open = $state<string | null>(null);
 	let info = $derived(open === null ? undefined : letterInfo(open));
@@ -97,7 +100,8 @@
 	{#if !chosen.length}<p class="note" role="status">{m.alphabet.chooseOne}</p>{/if}
 </div>
 
-<!-- Printed or handwritten -->
+<!-- Printed or handwritten. Each button shows a letter in its own style: until
+     2026-12-24 they were two small grey words, easy to pass over. -->
 <div class="style">
 	<h2 id="letter-style">{m.alphabet.styleLabel}</h2>
 	<RadioGroup.Root
@@ -107,8 +111,12 @@
 		value={hand ? 'hand' : 'print'}
 		onValueChange={(value) => onhand(value === 'hand')}
 	>
-		<RadioGroup.Item class="ui-segment" value="print">{m.alphabet.style.print}</RadioGroup.Item>
-		<RadioGroup.Item class="ui-segment" value="hand">{m.alphabet.style.hand}</RadioGroup.Item>
+		<RadioGroup.Item class="ui-segment" value="print">
+			<span class="sample print" lang="uk" aria-hidden="true">{SAMPLE}</span>{m.alphabet.style.print}
+		</RadioGroup.Item>
+		<RadioGroup.Item class="ui-segment" value="hand">
+			<span class="sample hand" lang="uk" aria-hidden="true">{SAMPLE}</span>{m.alphabet.style.hand}
+		</RadioGroup.Item>
 	</RadioGroup.Root>
 </div>
 {#if hand}
@@ -274,6 +282,35 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.4rem 0.75rem;
+	}
+
+	/* Plainer than other segments, and the one chosen as blue as the chips above */
+	.style :global(.ui-segmented) {
+		border-color: var(--border-strong);
+		background: var(--surface);
+	}
+
+	.style :global(.ui-segment) {
+		gap: 0.6rem;
+		min-height: 2.75rem;
+		padding: 0.2rem 1rem;
+		color: var(--ink);
+		font-size: var(--text-md);
+	}
+
+	.style :global(.ui-segment[data-state='checked']) {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+
+	/* Of one height, so that the two styles stand level and neither button is the taller */
+	.sample {
+		font-size: 1.6rem;
+		line-height: 2.2rem;
+	}
+
+	.sample.hand {
+		font-size: 2.1rem;
 	}
 
 	.changes {

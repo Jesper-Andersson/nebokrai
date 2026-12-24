@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { checkLetter, checkWord, checkWritten, misreading, reading, wordPattern } from '../src/lib/alphabet/answers.ts';
 import {
 	DEFAULT_OPTIONS, MIN_WORDS, ROUND, type Options, type Prompt, type Random,
-	answerOf, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, openingOptions, parseOptions, parseProgress, poolFor,
+	answerOf, byChoice, choices, finished, grade, isRight, knownAmong, newRound, next, parseOptions, parseProgress, poolFor,
 	readable, stateOf, step, meets, type Progress
 } from '../src/lib/alphabet/drill.ts';
 import {
@@ -291,6 +291,8 @@ test('choices and progress from storage are read defensively', () => {
 		}),
 		{ groups: ['same', 'signs'], answer: 'type', direction: 'write', content: 'both', hand: true, sound: false, volume: 0.8, muted: true });
 	assert.deepEqual(parseOptions({ groups: [], answer: 'sing', sound: 'yes', volume: '1', muted: 1 }), DEFAULT_OPTIONS);
+	// A first visit opens with the printed letters
+	assert.equal(DEFAULT_OPTIONS.hand, false);
 	// Quiet until the learner turns it up; silent is a volume too, louder than full is not
 	assert.equal(DEFAULT_OPTIONS.volume, 0.3);
 	assert.equal(parseOptions({ volume: 0 }).volume, 0);
@@ -304,12 +306,6 @@ test('choices and progress from storage are read defensively', () => {
 		}),
 		{ ж: { box: 3, seen: 5, right: 4 }, ш: { box: 4, seen: 2, right: 2 } });
 	for (const bad of [null, 'x', 7]) assert.deepEqual(parseProgress(bad), {});
-});
-
-test('the page opens with the printed letters, whatever was looked at last', () => {
-	const kept = { ...DEFAULT_OPTIONS, groups: ['signs'], answer: 'type', hand: true };
-	assert.deepEqual(openingOptions(kept), { ...kept, hand: false });
-	assert.deepEqual(openingOptions(null), DEFAULT_OPTIONS);
 });
 
 test('every letter but the signs has a recording, and its file is there', () => {

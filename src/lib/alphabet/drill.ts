@@ -62,13 +62,6 @@ export function parseOptions(value: unknown): Options {
 	};
 }
 
-/**
- * The choices the page opens with: those kept in this browser, but always the
- * printed letters. Until 2026-12-24 the handwritten ones were kept too, and one
- * look at them made every later visit open in cursive.
- */
-export const openingOptions = (value: unknown): Options => ({ ...parseOptions(value), hand: false });
-
 // --- What is remembered of each letter ---
 
 /**

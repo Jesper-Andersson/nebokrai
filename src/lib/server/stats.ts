@@ -207,7 +207,7 @@ export function statsDay(now: number): string {
 // trying /wp-admin) is counted as OTHER, so the table cannot fill with junk.
 const SECTIONS = new Set([
 	'', 'about', 'alphabet', 'build', 'check', 'common-words', 'dialogues', 'from-home', 'grammar', 'import', 'in-ukrainian', 'is-ukrainian-hard', 'learn', 'list', 'listening', 'look-alikes', 'look-up', 'modern-texts', 'moving-to-ukraine', 'numbers', 'phrases', 'placement', 'poems', 'practice', 'privacy',
-	'read', 'reading', 'report', 'resources', 'review', 'russian-or-ukrainian', 'saved', 'sound-and-spelling', 'sources', 'spelling', 'stress', 'support', 'teachers', 'topics', 'vocabulary', 'words', 'your-name'
+	'read', 'reading', 'report', 'resources', 'review', 'russian-or-ukrainian', 'saved', 'sound-and-spelling', 'sources', 'spelling', 'stress', 'support', 'teachers', 'topics', 'typing', 'vocabulary', 'words', 'your-name'
 ]);
 
 /** Whether a part of an address can be read back: /word/%zz cannot, and would break the page that lists it. */
@@ -573,7 +573,7 @@ export interface Ranked {
 	visitors?: number;
 }
 
-const LEARN = new Set(['learn', 'list', 'dialogues', 'phrases', 'placement', 'poems', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words', 'stress', 'topics', 'in-ukrainian', 'look-alikes', 'modern-texts', 'moving-to-ukraine', 'numbers', 'from-home', 'spelling', 'listening', 'your-name', 'build', 'check', 'vocabulary', 'sound-and-spelling', 'reading', 'look-up', 'is-ukrainian-hard', 'russian-or-ukrainian']);
+const LEARN = new Set(['learn', 'list', 'dialogues', 'phrases', 'placement', 'poems', 'practice', 'read', 'review', 'grammar', 'alphabet', 'common-words', 'stress', 'topics', 'in-ukrainian', 'look-alikes', 'modern-texts', 'moving-to-ukraine', 'numbers', 'from-home', 'spelling', 'typing', 'listening', 'your-name', 'build', 'check', 'vocabulary', 'sound-and-spelling', 'reading', 'look-up', 'is-ukrainian-hard', 'russian-or-ukrainian']);
 
 /** Which part of the site a counted path is in: /word/voda and /words/a are words, / is search. */
 export function sectionOf(path: string): Section {

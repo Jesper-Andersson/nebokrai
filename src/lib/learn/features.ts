@@ -18,7 +18,7 @@ import type { IconName } from '../Icon.svelte';
 export const FEATURES = {
 	cards: '/review', common: '/common-words', topics: '/topics', numbers: '/numbers', which: '/in-ukrainian', alike: '/look-alikes', home: '/from-home',
 	phrases: '/phrases', dialogues: '/dialogues', moving: '/moving-to-ukraine', name: '/your-name',
-	alphabet: '/alphabet', stress: '/stress', spelling: '/spelling', listening: '/listening',
+	alphabet: '/alphabet', stress: '/stress', spelling: '/spelling', typing: '/typing', listening: '/listening',
 	practice: '/practice', build: '/build', check: '/check', explained: '/grammar/points', cases: '/grammar/cases', terms: '/grammar',
 	stories: '/read', modern: '/modern-texts', poems: '/poems', own: '/read/your-text'
 } as const;
@@ -27,7 +27,7 @@ export type Feature = keyof typeof FEATURES;
 /** The pages that lead on to several others. */
 export const HUBS = {
 	vocabulary: { href: '/vocabulary', inside: ['topics', 'numbers', 'alike'] },
-	sound: { href: '/sound-and-spelling', inside: ['listening', 'stress', 'spelling', 'home'] },
+	sound: { href: '/sound-and-spelling', inside: ['listening', 'stress', 'spelling', 'typing', 'home'] },
 	reading: { href: '/reading', inside: ['stories', 'modern', 'poems', 'own'] },
 	lookup: { href: '/look-up', inside: ['explained', 'cases', 'terms', 'common', 'which', 'name'] }
 } as const satisfies Record<string, { href: string; inside: readonly Feature[] }>;

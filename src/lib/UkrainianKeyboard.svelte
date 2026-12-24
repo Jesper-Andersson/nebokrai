@@ -45,6 +45,7 @@
 	let {
 		id,
 		input,
+		next,
 		oninsert,
 		onbackspace,
 		onstress
@@ -52,6 +53,8 @@
 		id: string;
 		/** The search box. Physical keys are only read while it has focus. */
 		input: HTMLInputElement | undefined;
+		/** The key to press next, marked: a letter, or 'backspace' (/typing). */
+		next?: string;
 		oninsert: (text: string) => void;
 		onbackspace: () => void;
 		onstress: () => void;
@@ -358,6 +361,7 @@
 				class="key {key.kind}"
 				class:held={held === key}
 				class:down={pressed[key.id]}
+				class:wanted={next !== undefined && next === (key.kind === 'letter' ? key.letter : key.kind)}
 				style:grid-row={r + 1}
 				style:grid-column="{key.col} / span {key.span}"
 				aria-label={label(key)}
@@ -466,6 +470,13 @@
 		font-size: 1.6rem;
 		line-height: 0.6;
 		vertical-align: -0.35em;
+	}
+
+	/* The key to press next, on /typing */
+	.key.wanted {
+		border-color: var(--accent);
+		box-shadow: inset 0 0 0 2px var(--accent);
+		color: var(--accent);
 	}
 
 	/* The second letter of a key (ґ on г), typed by holding the key */

@@ -110,7 +110,8 @@ test('the dictionary stresses each word as the poems do, or a note says why not'
 	}
 	const entries = new Set((await db.all<{ word: string }>('SELECT word FROM entries', [])).map(({ word }) => word));
 	// Words whose other stress the dictionary lacks. гадки́: Горох, and marked so in the book of 1892.
-	const RIGHT = new Set(['гадки́', 'злила́сь']);
+	// про́кляте, cursed: СУМ keeps the participle apart from прокля́тий, damned.
+	const RIGHT = new Set(['гадки́', 'злила́сь', 'про́кляте']);
 	const wrong: string[] = [];
 	for (const id of POEM_IDS) {
 		for (const word of linesOf(id).flatMap(({ text }) => wordsOf(text))) {

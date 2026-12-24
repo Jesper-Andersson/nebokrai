@@ -1,5 +1,5 @@
-// Poems for adults (/poems): eleven classic Ukrainian poems, from four lines to
-// 28, each line of ten of them with its English. The stories of /read are for children, and a
+// Poems for adults (/poems): twelve classic Ukrainian poems, from four lines to
+// 28, each line of eleven of them with its English. The stories of /read are for children, and a
 // learner who has outgrown them had only texts of their own to bring.
 //
 // Why poems: 160 learners of French aged 13 and 14 read either poems or factual
@@ -12,7 +12,7 @@
 // reader's own language
 // (https://cambridge.org/core/journals/studies-in-second-language-acquisition/article/how-do-different-forms-of-glossing-contribute-to-l2-vocabulary-learning-from-reading/38124150D59DF3039EE1FF5AE88FE922).
 //
-// Ten are in the public domain, by both rules:
+// Eleven are in the public domain, by both rules:
 // - Ukraine and the EU: its author died more than 70 years ago. For an author
 //   the Soviets punished and later cleared, Ukraine counts the 70 years from
 //   the day they were cleared, so Pluzhnyk, Zerov, Voronyi and others of the
@@ -31,7 +31,7 @@
 // notes explain single words and must not add up to a translation of a line.
 // The owner decided on this on 2026-12-24.
 //
-// What is changed in the ten: the spelling is today's (кровю → кров’ю, менї → мені), where
+// What is changed in the eleven: the spelling is today's (кровю → кров’ю, менї → мені), where
 // the sound of the line stays. An old form that holds the metre is kept and
 // explained in the notes (вечеря for вечеряє). A stress mark is the verse's;
 // where everyday speech has another, a note says so.
@@ -43,7 +43,7 @@
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 
 export const POEM_IDS = [
-	'day-and-night', 'i-stood-and-listened', 'at-your-window', 'joy-and-sorrow', 'hope', 'cranes', 'cherry-orchard', 'asters',
+	'day-and-night', 'i-stood-and-listened', 'at-your-window', 'joy-and-sorrow', 'hope', 'cranes', 'seamstress', 'cherry-orchard', 'asters',
 	'testament', 'groves', 'contra-spem-spero'
 ] as const;
 export type PoemId = (typeof POEM_IDS)[number];
@@ -54,6 +54,7 @@ export const AUTHORS = {
 	franko: { uk: 'Іван Франко', en: 'Ivan Franko', life: '1856–1916', died: 1916 },
 	oles: { uk: 'Олександр Олесь', en: 'Oleksandr Oles', life: '1878–1944', died: 1944 },
 	lepky: { uk: 'Богдан Лепкий', en: 'Bohdan Lepky', life: '1872–1941', died: 1941 },
+	hrabovskyi: { uk: 'Павло Грабовський', en: 'Pavlo Hrabovskyi', life: '1864–1902', died: 1902 },
 	tychyna: { uk: 'Павло Тичина', en: 'Pavlo Tychyna', life: '1891–1967', died: 1967 }
 } as const;
 export type AuthorId = keyof typeof AUTHORS;
@@ -332,6 +333,57 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		words: `
 			видіти брат товариш відлітати сірий шнурок журавель вирій чути чужина заки умерти море перелетіти крило стерти
 			мерехтіти око безконечний шлях гинути синій хмара слід
+		`.trim().split(/\s+/)
+	},
+	seamstress: {
+		author: 'hrabovskyi',
+		title: 'Шва́чка',
+		titleEn: 'The seamstress',
+		year: '1894',
+		source: { book: '«Пролїсок» (Львів, 1894)', printed: 1894, page: 'Пролїсок/Швачка' },
+		stanzas: verse(`
+			Ру́ченьки те́рпнуть, злипа́ються ві́ченьки… = My poor hands go numb, my eyes are closing…
+			Бо́же, чи до́вго тягти́? = God, must I drag on much longer?
+			З ра́ннього ра́нку до пі́зньої ні́ченьки = From early morning until late at night
+			Го́лкою де́нно верти́. = Keep turning the needle, day after day.
+
+			Кров висиса́є оте́ остоги́джене, = It sucks out my blood, that loathsome sewing,
+			Про́кляте ни́шком шиття́, = Cursed under my breath,
+			Що паненя́, вередли́ве, змані́жене, = Which a rich man’s child, fussy and pampered,
+			Ви́шверне геть на сміття́. = Will fling away onto the rubbish heap.
+
+			Де воно́ зна́тиме, що то за до́ленька — = How would that child know what kind of life it is,
+			Ві́дшук черство́го шматка́, = The search for a stale crust,
+			Як за робо́тою ві́льна нево́ленька = How at work this free bondage
+			Гру́ди ура́з дотика́. = All at once wounds the breast.
+		`),
+		notes: notes(`
+			рученьки|рука|hands; a tender form of руки|руки, пестливо
+			терпнуть||go numb|німіють, втрачають чутливість
+			злипаються||here, of eyes: are closing with tiredness|тут: заплющуються від утоми
+			віченьки|око|eyes; a tender form of вічі, an old word for очі|очі, пестливо
+			тягти|тягти|to pull; here, to drag on a hard life|тут: терпіти, ледве жити
+			ніченьки|ніч|night; a tender form of ніч|ніч, пестливо
+			денно||every day|щодня
+			остогиджене||that one is sick and tired of|яке набридло до відрази
+			прокляте|проклятий|cursed: someone has cursed it. The adjective прокля́тий, “damned”, has another stress|яке прокляли; прикметник «прокля́тий» має інший наголос
+			нишком|нишком|in secret, quietly; here: under one’s breath|потай, тихцем
+			паненя|паненя|the child of a master, of rich people|панська дитина
+			вередливе|вередливий|fussy, hard to please|примхливе
+			зманіжене||pampered, spoilt|розпещене
+			вишверне||will fling out; an expressive word|викине, пожбурить
+			геть||away, right out|тут: зовсім, далеко від себе
+			сміття|сміття|rubbish|непотріб, який викидають
+			доленька|доленька|fate, lot; a tender form of доля|доля, пестливо
+			відшук||a search|пошук
+			шматка|шматок|a piece; here, of bread|тут: шматка хліба
+			неволенька|неволя|bondage; a tender form of неволя. “Free bondage”: no one owns her, but she has no choice|неволя, пестливо. «Вільна неволенька»: жінка нікому не належить, але вибору в неї немає
+			ураз||suddenly, all at once; the same as враз|раптом, відразу; те саме, що враз
+			дотика||short for дотикає, “touches”; here: hurts|тут: дошкуляє, ранить; коротка форма від «дотикає»
+		`),
+		words: `
+			швачка рука око бог довго тягти ранній ранок пізній ніч голка вертіти кров висисати отой проклятий нишком шиття
+			паненя вередливий геть сміття знати доленька черствий шматок робота вільний неволя груди
 		`.trim().split(/\s+/)
 	},
 	'cherry-orchard': {

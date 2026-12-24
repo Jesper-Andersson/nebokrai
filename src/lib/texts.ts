@@ -1,7 +1,8 @@
 // Stories to read (/read): the texts, their pages and sentences, and how much
 // of a text a learner already knows. The rows are made by
 // data/import_stories.py from the CC BY stories of Global Storybooks and the
-// public-domain tales of data/folk-tales/; each keeps its own licence, link
+// public-domain tales of data/folk-tales/, and
+// from Nebokrai's own of data/neighbours/; each keeps its own licence, link
 // and credits. Runs on D1 and on a local SQLite
 // file alike (search/db.ts), so `npm test` checks it against the real rows.
 //
@@ -42,7 +43,7 @@ export interface TextSummary {
 	tokens: number;
 	unknown: number;
 	pages: number;
-	/** The story on Storybooks or Wikisource (siteOf), its licence, and who made it: to be shown with it. */
+	/** The story on Storybooks or Wikisource (siteOf), or here for Nebokrai's own (isOwn), its licence, and who made it: to be shown with it. */
 	url: string;
 	licence: string;
 	licence_url: string;
@@ -110,7 +111,10 @@ export function siteOf(url: string): string {
 	return new URL(url).hostname === 'uk.wikisource.org' ? 'Ukrainian Wikisource' : 'Storybooks Canada';
 }
 
-/** Whether a person reads the story aloud: the tales have no recording. */
+/** Whether Nebokrai wrote the story: one of the easy ones of data/neighbours/, which follow each other. */
+export const isOwn = (text: Pick<TextSummary, 'url'>): boolean => new URL(text.url).hostname === 'nebokrai.app';
+
+/** Whether a person reads the story aloud: the tales and Nebokrai's own have no recording. */
 export function isReadAloud(text: Pick<TextSummary, 'credits'>): boolean {
 	return text.credits.some((c) => c.role === 'Read by');
 }
@@ -198,7 +202,7 @@ export async function countTexts(db: Db): Promise<number> {
 	}
 }
 
-/** Every text, easiest first: by level (none last), then length, then title. */
+/** Every text, easiest first (easiestFirst). */
 export async function listTexts(db: Db): Promise<TextSummary[]> {
 	const [rows, lemmas] = await Promise.all([
 		db.all<TextRow>(`SELECT ${COLUMNS} FROM texts`),
@@ -211,19 +215,26 @@ export async function listTexts(db: Db): Promise<TextSummary[]> {
 		byText.set(text_id, list);
 	}
 	return rows
-		.map((row) => summary(row, vocabOf(byText.get(row.id) ?? [])))
-		.sort(easiestFirst);
+		.sort(easiestFirst)
+		.map((row) => summary(row, vocabOf(byText.get(row.id) ?? [])));
 }
 
-type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens'>;
+type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens' | 'url'> & { id: number };
 
-/** By level (none last), then length, then title. */
+/**
+ * Nebokrai's own stories are about the same people and go from level 1 on into
+ * level 2, so they stand together: the last of level 1, the first of level 2.
+ */
+const series = (text: Place): number => (isOwn(text) ? (text.level === 1 ? 1 : -1) : 0);
+
+/** By level (none last), then length, then title; Nebokrai's own in the order they were written to be read. */
 const easiestFirst = (a: Place, b: Place): number =>
-	(a.level ?? Infinity) - (b.level ?? Infinity) || a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk');
+	(a.level ?? Infinity) - (b.level ?? Infinity) || series(a) - series(b) ||
+	(isOwn(a) && isOwn(b) ? a.id - b.id : a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk'));
 
 /** The story after this one in the order of /read, to go on to at its end; null after the last. */
 export async function textAfter(db: Db, slug: string): Promise<{ slug: string; title: string } | null> {
-	const rows = (await db.all<Place>('SELECT slug, title, level, tokens FROM texts')).sort(easiestFirst);
+	const rows = (await db.all<Place>('SELECT id, slug, title, level, tokens, url FROM texts')).sort(easiestFirst);
 	const at = rows.findIndex((row) => row.slug === slug);
 	const next = at < 0 ? undefined : rows[at + 1];
 	return next ? { slug: next.slug, title: next.title } : null;

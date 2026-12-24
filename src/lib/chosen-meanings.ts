@@ -36,6 +36,9 @@ const BEAT_IN = meaningKey({ pos: 'verb', headword: 'вби́ти' },
 const INTERESTING = 'adj|ціка́во|it is interesting';
 const INDIFFERENT = 'adj|ба́йдуже|does not matter, is all the same, is a matter of indifference';
 
+const YES = 'intj|так|yes';
+const ALL_RIGHT = 'intj|до́бре|OK, all right';
+
 export const TOPIC_MEANINGS: Chosen = {
 	ніж: 'noun|ніж|knife',
 	холодно: IT_IS_COLD
@@ -77,7 +80,7 @@ export const MODERN_MEANINGS: Chosen = {
 };
 
 export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
-	yes: { так: 'intj|так|yes', добре: 'intj|до́бре|OK, all right' },
+	yes: { так: YES, добре: ALL_RIGHT },
 	mother: { мати: MOTHER },
 	darling: {
 		коханий: 'noun|коха́ний|beloved, love',
@@ -89,10 +92,14 @@ export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
 /** By the story's slug. */
 export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
+	'avtobus-nomer-shist': { добре: ALL_RIGHT },
 	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
+	'chyi-tse-kit': { добре: ALL_RIGHT },
 	'duzhe-vysokyi-cholovik': { сісти: SAT_DOWN },
+	'dva-stiltsi': { нести: 'verb|нести́|to carry (on foot)', так: YES },
 	'dytyna-visliuk': { мати: MOTHER },
 	'kanikuly-z-babuseiu': { якось: ONCE },
+	'kava-bez-tsukru': { солодкий: 'adj|соло́дкий|sweet (having a pleasant taste)', тепло: 'adj|те́пло|it is warm' },
 	'korzhyk': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вбити: BEAT_IN, зварити: TO_COOK },
 	'koza-dereza': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, коса: 'noun|коса́|scythe' },
 	'koza-sobaka-ta-korova': { байдуже: INDIFFERENT },
@@ -104,6 +111,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	},
 	'malenka-nasinynka-istoriia-vanhari-maatai': { стати: TO_BECOME, захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
 	'moia-persha-podorozh-do-velykoho-mista': { захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING },
+	'novyi-dim': { так: YES },
 	'nozibele-i-try-volosyny': { зварити: TO_COOK },
 	'pan-kotskyi': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вибігати: RUN_OUT, зварити: TO_COOK, лист: 'noun|лист|leaves' },
 	'pisnia-sakimy': { стати: TO_BECOME, якось: ONCE },

@@ -2989,6 +2989,8 @@ export const en = {
 		/** The same line for a tale from the 1918 reader. */
 		changesTale:
 			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',
+		/** In place of the source, for the stories of data/neighbours/. Followed by the licence, a link. */
+		own: 'One of twelve easy stories about Olia and her neighbours, to be read in order. Licence:',
 		/** Who drew the symbol on the cover: "… from Game-icons.net (CC BY 3.0). Nebokrai changed its colours." */
 		cover: (maker: string) => `The symbol on the cover is by ${maker}, from`,
 		coverChanges: 'Nebokrai changed its colours.',

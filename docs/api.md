@@ -899,7 +899,7 @@ at `/read`.
 | `level` | The story's level on Storybooks, 1 (easiest) to 5; a tale's is set by hand on the same scale. It follows length and sentences, not vocabulary: there is no frequency band, since the stories of every level needed the same one. How hard a story is for one reader is the share of its words they know, `knownShare(vocab, cards)` in `texts.ts`, summed in the browser. |
 | `tokens`, `unknown` | Words in the story, and how many of them the dictionary does not know (mostly names: Калай). |
 | `pages` | Pages, the title page included. |
-| `url`, `licence`, `licence_url`, `credits`, `origin` | Who made the story and under what licence: to be shown with it. `origin` is where Storybooks took it from, or `null`. Only CC BY and public-domain stories are included (`licence` is then `Public domain`). |
+| `url`, `licence`, `licence_url`, `credits`, `origin` | Who made the story and under what licence: to be shown with it. `origin` is where Storybooks took it from, or `null`. CC BY and public-domain stories are included (`licence` is then `Public domain`), and Nebokrai's own under CC BY-SA 4.0, whose `url` is their page on this site. |
 | `vocab` | The story's known words, counted by what they may be: `[lemmas, count]`, where `lemmas` are the `word`s of the entries a word is or is a form of (води: `["вода", "водити"]`). `knownShare(vocab, cards, now)` in `texts.ts` gives the share the visitor knows. |
 
 ## `GET /api/texts/<slug>`
@@ -957,7 +957,7 @@ The answers carry dictionary data, and each source keeps its own licence
 | Results with `vesum_only: true`, their `kind`, `use` past Nebokrai's own suggestions, and `through` on a result with `match: "form"` | VESUM and dict_uk, CC BY-NC-SA 4.0: no commercial use |
 | `through` on a result with `match: "head"` | Wiktionary, CC BY-SA 4.0: it is read from the entry's head line |
 | `freq_rank` | FrequencyWords, CC BY-SA 4.0 |
-| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
+| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, CC BY-SA 4.0 for Nebokrai's own, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
 
 A result with `match: "form"` and an empty `matched_forms` was found with
 VESUM's help, but everything in it apart from `through` is the Wiktionary entry.

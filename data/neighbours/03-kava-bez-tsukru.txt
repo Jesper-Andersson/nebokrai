@@ -1,0 +1,33 @@
+title: Кава без цукру
+title_en: Coffee without sugar
+level: 1
+---
+Оля сидить у кафе. Вона хоче каву без цукру.
+= Olia is sitting in a café. She wants a coffee without sugar.
+
+Офіціант дуже молодий. Він приносить чай.
+= The waiter is very young. He brings tea.
+
+— Вибачте, це чай, — каже Оля. — А я хочу каву. — Ой! Одну хвилину!
+= “Excuse me, this is tea,” says Olia. “I want coffee.” “Oh! One minute!”
+
+Він приносить каву. Оля п'є. Кава дуже солодка.
+= He brings a coffee. Olia drinks. The coffee is very sweet.
+
+— Вибачте, тут є цукор, — каже Оля. — Ой! Одну хвилину!
+= “Excuse me, there is sugar in this,” says Olia. “Oh! One minute!”
+
+Він приносить ще одну каву. Цукру немає. Але кава холодна.
+= He brings another coffee. There is no sugar. But the coffee is cold.
+
+Офіціант ди́виться на Олю. — Вибачте. Це мій перший день.
+= The waiter looks at Olia. “I’m sorry. It’s my first day.”
+
+— Нічого, — каже Оля. — Сьогодні те́пло. Я люблю холодну каву.
+= “Never mind,” says Olia. “It’s warm today. I like cold coffee.”
+
+Офіціант усміхається. Він приносить тістечко. — Це вам. Дякую!
+= The waiter smiles. He brings a cake. “This is for you. Thank you!”
+
+— А тістечко без цукру? — питає Оля. / І вони сміються.
+= “And is the cake without sugar?” asks Olia. And they laugh.

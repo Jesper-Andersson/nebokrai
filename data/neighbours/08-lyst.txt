@@ -1,0 +1,30 @@
+title: Лист для Івана
+title_en: A letter for Ivan
+level: 1
+---
+Оля бачить лист. Адре́са її, але ім'я не її. Це лист для Івана.
+= Olia sees a letter. The address is hers, but the name isn’t hers. It is a letter for Ivan.
+
+Оля питає пані Марію: — Хто такий Іван?
+= Olia asks Mrs Mariia, “Who is Ivan?”
+
+— Це наш колишній сусід. Тепер у його́ квартирі живеш ти. А він живе біля парку.
+= “He’s our former neighbour. Now you live in his flat. And he lives by the park.”
+
+Оля йде до парку. Ось його́ дім. Двері відчиняє старий чоловік.
+= Olia goes to the park. Here is his house. An old man opens the door.
+
+— Добрий день! Ви пан Іван? Це вам.
+= “Hello! Are you Ivan? This is for you.”
+
+Іван читає лист і усміхається. — Це від друга. Він живе далеко. Він не знає моєї нової адре́си.
+= Ivan reads the letter and smiles. “It’s from a friend. He lives far away. He doesn’t know my new address.”
+
+— Напишіть йому! — каже Оля.
+= “Write to him!” says Olia.
+
+— Я пишу, — каже Іван. — Але він завжди забуває адре́су. І це добре. — Чому́?
+= “I do,” says Ivan. “But he always forgets the address. And that’s good.” “Why?”
+
+— Бо тепер я знаю вас. Хочете ча́ю?
+= “Because now I know you. Would you like some tea?”

@@ -1,0 +1,30 @@
+title: Два торти
+title_en: Two cakes
+level: 2
+---
+У суботу в Тараса був день народження. Оля і пані Марія хотіли зробити йому сюрприз.
+= On Saturday it was Taras’s birthday. Olia and Mrs Mariia wanted to give him a surprise.
+
+Пані Марія ма́ла ключ від його́ квартири. О п'ятій годині Тараса не було вдома. Вони тихо відчинили двері.
+= Mrs Mariia had a key to his flat. At five o’clock Taras was not at home. They quietly opened the door.
+
+Пані Марія поставила на стіл торт. Оля вимкнула світло. Вони сіли й чека́ли.
+= Mrs Mariia put a cake on the table. Olia turned off the light. They sat down and waited.
+
+Пройшла година. Тараса не було. — Де він? — тихо спитала Оля. — Мабуть, на робо́ті, — сказала пані Марія. — У суботу?
+= An hour passed. Taras still wasn’t there. “Where is he?” Olia asked quietly. “Probably at work,” said Mrs Mariia. “On a Saturday?”
+
+Пройшла ще одна година. У кімнаті було темно. Пані Марія вже спала.
+= Another hour passed. It was dark in the room. Mrs Mariia was already asleep.
+
+Раптом хтось подзвонив Олі. Це був Тарас.
+= Suddenly someone phoned Olia. It was Taras.
+
+— Олю, де ти? — спитав він. — Я стою біля твоїх дверей. У ме́не є торт! Я хотів зробити тобі сюрприз. І пані Марії теж немає вдома!
+= “Olia, where are you?” he asked. “I’m standing at your door. I have a cake! I wanted to give you a surprise. And Mrs Mariia isn’t at home either!”
+
+Оля засміялася і ввімкнула світло. — Іди додому, Тарасе, — сказала вона. — У нас теж є торт.
+= Olia laughed and turned on the light. “Go home, Taras,” she said. “We have a cake too.”
+
+Того́ вечора вони їли два торти. А кіт їв рибу.
+= That evening they ate two cakes. And the cat ate fish.

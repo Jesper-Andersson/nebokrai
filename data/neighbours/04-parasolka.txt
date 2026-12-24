@@ -2,29 +2,32 @@ title: Парасолька
 title_en: The umbrella
 level: 1
 ---
-Сьогодні неділя. Оля йде в парк.
-= Today is Sunday. Olia is going to the park.
+Неділя. Небо синє. Оля йде в парк.
+= It is Sunday. The sky is blue. Olia is going to the park.
 
-— Візьміть парасольку, — каже пані Марія. ~ — Буде дощ.
-= “Take an umbrella,” says Mrs Mariia. “It’s going to rain.”
+— Візьміть парасольку, — каже пані Марія. ~ — Буде дощ. — Дощу́ не буде! — каже Оля.
+= “Take an umbrella,” says Mrs Mariia. “It’s going to rain.” “It won’t rain!” says Olia.
 
-Оля ди́виться на небо. Небо синє. — Дощу́ не буде, — каже вона.
-= Olia looks at the sky. The sky is blue. “It won’t rain,” she says.
+Вона гуляє в парку. Раптом починається сильний дощ.
+= She walks in the park. Suddenly heavy rain begins.
 
-Вона гуляє в парку. Раптом починається дощ. Сильний дощ!
-= She walks in the park. Suddenly it starts to rain. Heavy rain!
+Оля біжить додому. Вона вся мокра. А пані Марія стоїть біля вікна́ і п'є чай.
+= Olia runs home. She is wet all over. And Mrs Mariia is standing by the window, drinking tea.
 
-Оля біжить додому. Вона вся мокра.
-= Olia runs home. She is wet all over.
+Понеділок. Небо знову синє. — Візьміть парасольку, — каже пані Марія.
+= It is Monday. The sky is blue again. “Take an umbrella,” says Mrs Mariia.
 
-Знову неділя. Небо знову синє. Але тепер Оля бере парасольку.
-= It is Sunday again. The sky is blue again. But now Olia takes an umbrella.
+Тепер Оля бере парасольку. Вона велика й важка. Але дощу́ немає ці́лий день.
+= Now Olia takes an umbrella. It is big and heavy. But there is no rain all day.
 
-Вона гуляє весь день. Дощу́ немає. Парасолька велика й важка.
-= She walks all day. There is no rain. The umbrella is big and heavy.
+Увечері Оля питає: — Пані Маріє, а де ж дощ?
+= In the evening Olia asks, “Mrs Mariia, so where is the rain?”
 
-Увечері Оля бачить пані Марію. — Пані Маріє, а де ж дощ?
-= In the evening Olia sees Mrs Mariia. “Mrs Mariia, so where is the rain?”
+— Завтра, — каже пані Марія. ~ — Але завтра ви не візьмете парасольку. — Візьму! — каже Оля.
+= “Tomorrow,” says Mrs Mariia. “But tomorrow you won’t take the umbrella.” “I will!” says Olia.
 
-Пані Марія сміється. — Дощ там, де немає парасольки!
-= Mrs Mariia laughs. “The rain is where there is no umbrella!”
+Вівторок. Сильний дощ. Оля стоїть на вулиці. Вона вся мокра.
+= It is Tuesday. Heavy rain. Olia is standing in the street. She is wet all over.
+
+А де ж парасолька? Вона вдома. Вона відкри́та, і під нею спить кіт.
+= So where is the umbrella? It is at home. It is open, and the cat is sleeping under it.

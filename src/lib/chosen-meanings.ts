@@ -94,17 +94,15 @@ export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
 /** By the story's slug. */
 export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
-	'avtobus-nomer-shist': { добре: ALL_RIGHT },
 	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
 	'chuzhyi-pidzhak': { Богдан: 'name|Богда́н|a male given name, Bohdan' },
 	'chyi-tse-harbuz': { сіяти: 'verb|сі́яти|to sow', сісти: SAT_DOWN, зварити: TO_COOK },
-	'chyi-tse-kit': { добре: ALL_RIGHT },
 	'de-rudyi-kit': { так: YES },
 	'duzhe-vysokyi-cholovik': { сісти: SAT_DOWN },
 	'dva-stiltsi': { нести: 'verb|нести́|to carry (on foot)', так: YES },
 	'dytyna-visliuk': { мати: MOTHER },
 	'kanikuly-z-babuseiu': { якось: ONCE },
-	'kava-bez-tsukru': { солодкий: 'adj|соло́дкий|sweet (having a pleasant taste)', тепло: 'adj|те́пло|it is warm' },
+	'kava-bez-tsukru': { солодкий: 'adj|соло́дкий|sweet (having a pleasant taste)', так: YES },
 	'korzhyk': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вбити: BEAT_IN, зварити: TO_COOK },
 	'koza-dereza': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, коса: 'noun|коса́|scythe' },
 	'koza-sobaka-ta-korova': { байдуже: INDIFFERENT },

@@ -2,32 +2,29 @@ title: Чий це кіт?
 title_en: Whose cat is this?
 level: 1
 ---
-Вечір. Оля відчиняє двері. Біля дверей сидить кіт.
-= It is evening. Olia opens the door. A cat is sitting by the door.
-
-Кіт великий і рудий. Він ди́виться на Олю.
-= The cat is big and ginger. He looks at Olia.
+Вечір. Оля відчиняє двері. Там знову сидить рудий кіт.
+= It is evening. Olia opens the door. The ginger cat is sitting there again.
 
 — Ти чий? — питає Оля. / Кіт мовчить.
 = “Whose are you?” asks Olia. The cat says nothing.
 
-Оля дає йому рибу. Кіт їсть рибу, а потім спить на ліжку.
-= Olia gives him some fish. The cat eats the fish, and then sleeps on the bed.
+Кіт іде на кухню. На столі риба. Кіт ди́виться на Олю, а потім на рибу.
+= The cat goes to the kitchen. There is a fish on the table. The cat looks at Olia, and then at the fish.
 
-Зра́нку Оля йде до пані Марії. — Це ваш кіт?
-= In the morning Olia goes to Mrs Mariia. “Is this your cat?”
+Оля дає йому рибу. Кіт їсть, а потім спить на її ліжку.
+= Olia gives him the fish. The cat eats, and then sleeps on her bed.
 
-— Ні, не мій. Але я його́ знаю. Він щодня снідає в ме́не.
-= “No, he isn’t mine. But I know him. He has breakfast at my place every day.”
+Зра́нку Оля йде до пані Марії. — Чий це кіт? — Не знаю. Але він щодня снідає в ме́не.
+= In the morning Olia goes to Mrs Mariia. “Whose cat is this?” “I don’t know. But he has breakfast at my place every day.”
 
-Потім Оля йде до сусіда. Його́ звати Тарас. — Це ваш кіт?
-= Then Olia goes to another neighbour. His name is Taras. “Is this your cat?”
+Потім Оля йде до сусіда. Його́ звати Тарас. Він грає на гітарі. Дуже голосно!
+= Then Olia goes to another neighbour. His name is Taras. He is playing the guitar. Very loudly!
 
-— Ні, не мій. Але він щодня обідає в ме́не.
-= “No, he isn’t mine. But he has lunch at my place every day.”
+— Це ваш кіт? — питає Оля. — Ні, не мій. Але він щодня обідає в ме́не.
+= “Is this your cat?” asks Olia. “No, he isn’t mine. But he has lunch at my place every day.”
 
-Тепер Оля все розуміє. Кіт має не один дім. Він має три!
-= Now Olia understands everything. The cat doesn’t have just one home. He has three!
+Оля думає. Сніданок у пані Марії. Обі́д у Тараса. А вечеря?
+= Olia thinks. Breakfast at Mrs Mariia’s. Lunch at Taras’s. And dinner?
 
-— Добре, — каже Оля котові. ~ — Вечеря буде в ме́не.
-= “All right,” Olia says to the cat. “Dinner will be at my place.”
+Увечері кіт уже сидить біля її дверей. — Добрий вечір, — каже йому Оля. ~ — Рибу чи м'ясо?
+= In the evening the cat is already sitting by her door. “Good evening,” Olia says to him. “Fish or meat?”

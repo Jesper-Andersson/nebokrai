@@ -11,8 +11,8 @@ level: 2
 Пані Марія поставила на стіл торт. Оля вимкнула світло. Вони сіли й чека́ли.
 = Mrs Mariia put a cake on the table. Olia turned off the light. They sat down and waited.
 
-Пройшла година. Тараса не було. — Де він? — тихо спитала Оля. — Мабуть, на робо́ті, — сказала пані Марія. — У суботу?
-= An hour passed. Taras still wasn’t there. “Where is he?” Olia asked quietly. “Probably at work,” said Mrs Mariia. “On a Saturday?”
+Пройшла година. — Де він? — тихо спитала Оля. — Мабуть, на робо́ті, — сказала пані Марія. — У суботу? — спитала Оля.
+= An hour passed. “Where is he?” Olia asked quietly. “Probably at work,” said Mrs Mariia. “On a Saturday?” asked Olia.
 
 Пройшла ще одна година. У кімнаті було темно. Пані Марія вже спала.
 = Another hour passed. It was dark in the room. Mrs Mariia was already asleep.
@@ -20,11 +20,11 @@ level: 2
 Раптом хтось подзвонив Олі. Це був Тарас.
 = Suddenly someone phoned Olia. It was Taras.
 
-— Олю, де ти? — спитав він. ~ — Я стою біля твоїх дверей. У ме́не є торт! Я хотів зробити тобі сюрприз. І пані Марії теж немає вдома!
-= “Olia, where are you?” he asked. “I’m standing at your door. I have a cake! I wanted to give you a surprise. And Mrs Mariia isn’t at home either!”
+— Олю, де ти? — спитав він. ~ — Я вже дві години стою біля твоїх дверей! Я хотів зробити тобі сюрприз. У ме́не є торт, а вдома нікого немає!
+= “Olia, where are you?” he asked. “I’ve been standing outside your door for two hours! I wanted to give you a surprise. I have a cake, and nobody is at home!”
 
-Оля засміялася і ввімкнула світло. — Іди додому, Тарасе, — сказала вона. ~ — У нас теж є торт.
-= Olia laughed and turned on the light. “Go home, Taras,” she said. “We have a cake too.”
+— Іди додому, Тарасе, — тихо сказала Оля. ~ — Там теж є торт. І пані Марія.
+= “Go home, Taras,” Olia said quietly. “There’s a cake there too. And Mrs Mariia.”
 
-Того́ вечора вони їли два торти. А кіт їв рибу.
-= That evening they ate two cakes. And the cat ate fish.
+— У моїй квартирі? — здивувався Тарас. ~ — А що вона там ро́бить? — Спить, — сказала Оля.
+= “In my flat?” Taras said in surprise. “And what is she doing there?” “Sleeping,” said Olia.

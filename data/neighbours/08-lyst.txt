@@ -5,26 +5,23 @@ level: 1
 Оля бачить лист. Адре́са її, але ім'я не її. Це лист для Івана.
 = Olia sees a letter. The address is hers, but the name isn’t hers. It is a letter for Ivan.
 
-Оля питає пані Марію: — Хто такий Іван?
-= Olia asks Mrs Mariia, “Who is Ivan?”
+— Хто такий Іван? — питає Оля. — Наш колишній сусід, — каже пані Марія. ~ — Він живе біля парку. Там жовтий дім.
+= “Who is Ivan?” asks Olia. “Our former neighbour,” says Mrs Mariia. “He lives by the park. There’s a yellow house there.”
 
-— Це наш колишній сусід. Тепер у його́ квартирі живеш ти. А він живе біля парку.
-= “He’s our former neighbour. Now you live in his flat. And he lives by the park.”
+Ось парк, а ось жовтий дім. Двері відчиняє старий чоловік.
+= Here is the park, and here is the yellow house. An old man opens the door.
 
-Оля йде до парку. Ось його́ дім. Двері відчиняє старий чоловік.
-= Olia goes to the park. Here is his house. An old man opens the door.
+— Добрий день! Ви пан Іван? Це вам. — Дякую! Сідайте. Чай уже готовий.
+= “Hello! Are you Mr Ivan? This is for you.” “Thank you! Sit down. The tea is ready.”
 
-— Добрий день! Ви пан Іван? Це вам.
-= “Hello! Are you Ivan? This is for you.”
+На столі дві ча́шки. — Ви кого́сь чека́єте? — питає Оля. — Вас, — каже Іван.
+= There are two cups on the table. “Are you waiting for someone?” asks Olia. “For you,” says Ivan.
 
-Іван читає лист і усміхається. — Це від друга. Він живе далеко. Він не знає моєї нової адре́си.
-= Ivan reads the letter and smiles. “It’s from a friend. He lives far away. He doesn’t know my new address.”
+— Це лист від друга, — каже він. ~ — Мій друг завжди пише на стару́ адре́су. — Дайте йому нову́! — каже Оля.
+= “It’s a letter from a friend,” he says. “My friend always writes to the old address.” “Give him the new one!” says Olia.
 
-— Напишіть йому! — каже Оля.
-= “Write to him!” says Olia.
+— Навіщо? — питає Іван. ~ — Тоді ніхто не принесе мені́ листа́.
+= “What for?” asks Ivan. “Then no one will bring me a letter.”
 
-— Я пишу, — каже Іван. ~ — Але він завжди забуває адре́су. І це добре. — Чому́?
-= “I do,” says Ivan. “But he always forgets the address. And that’s good.” “Why?”
-
-— Бо тепер я знаю вас. Хочете ча́ю?
-= “Because now I know you. Would you like some tea?”
+— А що пише ваш друг? — питає Оля. / Іван ди́виться на лист. — Він питає: «Нова сусідка вже була?»
+= “And what does your friend write?” asks Olia. Ivan looks at the letter. “He asks: ‘Has the new neighbour been yet?’”

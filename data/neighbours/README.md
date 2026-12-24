@@ -24,13 +24,19 @@ Rules for one more:
 
 - One house and the same few people, so that names and words come back. Few
   studies test this for beginners; it is a sensible guess, not a finding.
-- Something a grown person does in a week, with a small turn at the end.
+- Something a grown person does in a week, with a turn at the end that is funny
+  or unexpected, not a kind thought. The twelve easy stories were rewritten for
+  this on 24 December 2026, after five AI readers, playing people of 11, 22, 38,
+  55 and 74, read the first version. They agreed on most of it: nobody in the
+  story laughs at the joke, nobody explains it, the last line is the joke, and an
+  old person has the upper hand as often as a young one. Whether real readers
+  agree is not known.
 - Level 1 is in the present tense, with sentences of about four words and
   nine at most; level 2 tells the story in the past tense, in about five and ten
   at most; level 3 is twice as long, 220 to 265 words, with the future and with
   who, which, when, because and so that, in about six words a sentence. Here the
   level follows the grammar, not only the length.
-- Everyday words. Of the 1,272 words of levels 1 and 2, 74% are forms of the
+- Everyday words. Of the 1,414 words of levels 1 and 2, 75% are forms of the
   1,000 commonest words of the dictionary and 84% of the 2,000 commonest; at
   level 3 it is 73% and 81%. Most of the rest are names and the things a story is
   about (борщ, гарбуз).
@@ -46,5 +52,5 @@ Rules for one more:
   with it.
 
 The stories were written by AI and checked by two more AI reviewers, one for the
-language and one for the stress marks and the English. No native speaker has
+language and one for the stress marks and the English; the rewritten twelve by one. No native speaker has
 read them; About says so (`/about#how-made`).

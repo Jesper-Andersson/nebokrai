@@ -427,7 +427,7 @@ export const en = {
 				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', listening: 'Hear a sentence and pick the missing word',
 				practice: 'Put words in their right form', build: 'Put words in order, then type them', check: 'A short mixed test for each stage',
 				explained: 'Each rule on a page of its own, with examples', cases: 'Endings in tables, and a page for each', terms: 'What “genitive” or “aspect” means',
-				stories: 'Short and illustrated, most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
+				stories: 'Short, and most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
 				vocabulary: 'By topic, dates and prices, look-alikes', sound: 'Listening, word stress, writing by ear', reading: 'Stories, poems or a text of your own', lookup: 'Grammar, common words, your name'
 			},
 			/** Other words each is looked for by; never shown. */
@@ -479,7 +479,9 @@ export const en = {
 			},
 			reads: { name: 'I can read Cyrillic', text: 'Start with your first phrases, then the 500 most common words.' },
 			knows: { name: 'I already know some Ukrainian', text: 'A short placement test finds where you should begin.' },
-			heard: { name: 'I grew up hearing it', text: 'You understand Ukrainian, but reading or writing it is hard.' }
+			heard: { name: 'I grew up hearing it', text: 'You understand Ukrainian, but reading or writing it is hard.' },
+			/** Before links to the two pages for those who have not decided (/is-ukrainian-hard, /russian-or-ukrainian) */
+			deciding: 'Not sure yet?'
 		},
 		/** The line that offers the levelled path, and the link that puts it away again. */
 		plan: {
@@ -2749,6 +2751,7 @@ export const en = {
 		'in-ukrainian': 'Which word to use',
 		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Level checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
+		'is-ukrainian-hard': 'Is Ukrainian hard to learn?', 'russian-or-ukrainian': 'Should you learn Russian or Ukrainian?',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian',
 		vocabulary: 'Words and numbers', 'sound-and-spelling': 'Sound and spelling', reading: 'Reading in Ukrainian', 'look-up': 'Look it up'
@@ -2883,7 +2886,7 @@ export const en = {
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
-		lead: 'Short illustrated stories, most of them read aloud. Press a word for its meaning.',
+		lead: 'Short stories and folk tales, most of them read aloud. Press a word for its meaning.',
 		/** The tabs over the list: all stories, or one level. */
 		levels: 'Levels',
 		all: 'All',
@@ -2935,7 +2938,6 @@ export const en = {
 		/** The credits, as the story's own colophon names each part. */
 		role: {
 			'Written by': 'written by',
-			'Illustrated by': 'illustrated by',
 			'Translated by': 'translated by',
 			'Read by': 'read by',
 			// The tales of data/folk-tales/
@@ -2951,7 +2953,10 @@ export const en = {
 		changes: 'Nebokrai added the stress marks and split the pages into sentences.',
 		/** The same line for a tale from the 1918 reader. */
 		changesTale:
-			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks, the English and the cover.',
+			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',
+		/** Who drew the symbol on the cover: "… from Game-icons.net (CC BY 3.0). Nebokrai changed its colours." */
+		cover: (maker: string) => `The symbol on the cover is by ${maker}, from`,
+		coverChanges: 'Nebokrai changed its colours.',
 		publicDomain: 'public domain'
 	},
 	meta: {
@@ -2968,6 +2973,7 @@ export const en = {
 		title: {
 			alphabet: 'Ukrainian alphabet with pronunciation and cursive',
 			teachers: 'Ukrainian lessons and homework, for teachers',
+			isHard: 'Is Ukrainian hard to learn, and how long does it take?', russianOr: 'Should you learn Russian or Ukrainian?',
 			resources: 'Resources for learning Ukrainian', grammar: 'Ukrainian grammar terms explained',
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
@@ -2986,14 +2992,16 @@ export const en = {
 		/** A search's own title, so ten searches are ten different lines in the history and among the tabs */
 		searchTitle: (query: string) => `${query}: search · Nebokrai`,
 		home: 'A free Ukrainian–English dictionary for learners. Search in Ukrainian, Latin letters or English and see the stress, full inflection tables, audio and examples.',
+		isHard: 'How long it takes to learn Ukrainian, in hours and beside Spanish, Russian and Japanese; what is easy, what is hard, and where an English speaker can begin.',
+		russianOr: 'Why choose Ukrainian: over 300 years of bans, what is happening to the language in the occupied territories now, and how it differs from Russian. With sources.',
 		teachers: 'Teach Ukrainian with Nebokrai: grammar by level, stories, homework links with the same sentences for everyone, and pages to print. Free, with no accounts.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
-		read: 'Short illustrated Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
+		read: 'Short Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
 		vocabulary: 'Ukrainian vocabulary for learners: words for everyday situations, numbers, dates, the time and prices, and look-alikes for those who know Russian or Polish.',
 		sound: 'Practise the sound of Ukrainian: listen to whole sentences, find the stressed vowel, spell the words you hear, and a page for those who grew up hearing Ukrainian at home.',
-		reading: 'Read in Ukrainian with a meaning for every word you press: illustrated stories with audio, modern texts for adults, classic poems, or a text you paste.',
+		reading: 'Read in Ukrainian with a meaning for every word you press: stories with audio, modern texts for adults, classic poems, or a text you paste.',
 		lookup: 'Ukrainian to look up: grammar explained rule by rule, the seven cases, grammar terms, the 1,000 most common words, which word to use, and your name.',
 		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
 		/** One poem's page: Заповіт, Тарас Шевченко: poem with English translation */
@@ -3007,7 +3015,7 @@ export const en = {
 			`${title} (${english}): ${words} words of everyday modern Ukrainian with stress marks, the English of each paragraph, and a meaning for every word.`,
 		/** One story's page: its title, English title and level. */
 		readStory: (title: string, english: string, level: number | null, aloud: boolean) =>
-			`${title} (${english}): an illustrated Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
+			`${title} (${english}): a Ukrainian story for learners${level ? ` at level ${level} of 5` : ''},${aloud ? ' read aloud,' : ''} with every word explained in English.`,
 		learn: 'Start learning Ukrainian: the alphabet with a drill on its 33 letters, the 1,000 most common words, grammar terms explained, and grammar practice.',
 		placement: 'Already know some Ukrainian? A 5–7 minute test of 80 words and up to 30 grammar questions says where your flashcards and grammar lessons should start.',
 		extension: 'A free browser extension for Chrome, Firefox and Edge: double-click a Ukrainian word on any page to see its meaning, stress and form, and save it to your lists.',

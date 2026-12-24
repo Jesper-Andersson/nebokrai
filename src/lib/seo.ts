@@ -172,6 +172,8 @@ export const PAGES = [
 	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/your-name',
 	// The pages that lead on to several others (learn/features.ts)
 	...Object.values(HUBS).map((hub) => hub.href),
+	// For those who have not decided yet
+	'/is-ukrainian-hard', '/russian-or-ukrainian',
 	// The checks of the path's stages, the list and a page each
 	'/check', ...CHECK_IDS.map(checkPath),
 	// The first phrases, a page for each group

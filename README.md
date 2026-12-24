@@ -138,7 +138,8 @@ visitors its source.
 | `src/lib/assets/logo-icon.svg`, `static/favicon.ico`, `static/apple-touch-icon.png`, `static/icons/`, `extension/public/icon/` | Hold outlines of Montserrat ExtraBold, OFL 1.1 (`src/lib/assets/licences/Montserrat-OFL.txt`). |
 | The bars' timings in `src/lib/RadioPlayer.svelte` | From SVG Loaders, MIT (`src/lib/assets/licences/SVG-Loaders-MIT.txt`). |
 | `src/lib/assets/backgrounds/` | Photos under the Unsplash and Pexels licences. |
-| `src/lib/assets/covers/*.webp`, `static/audio/texts/` | Pictures and recordings of the Global Storybooks stories, CC BY 3.0 or 4.0 as each story says. The `.svg` covers are Nebokrai's own. |
+| `src/lib/assets/covers/*.svg` | Symbols from Game-icons.net, CC BY 3.0, and two from Microsoft's Fluent Emoji, MIT (`src/lib/assets/licences/Fluent-Emoji-MIT.txt`), recoloured; each file names its maker. |
+| `static/audio/texts/` | Recordings of the Global Storybooks stories, CC BY 3.0 or 4.0 as each story says. |
 | `static/audio/letters/` | The letters read by Tabrus (Wikimedia Commons), CC BY-SA 4.0, cut down to the letter and cleaned of noise. |
 | `static/audio/spoken/` | A computer voice, Piper's `ukrainian_tts`, CC0. |
 | `data/folk-tales/` | Texts of «Баю-баю» (Kyiv, 1918), public domain, in today's spelling; the English is Nebokrai's own. |

@@ -1,0 +1,74 @@
+// Who drew the symbol on each story's cover, as its licence asks us to say: at
+// the end of the story, and together on the Sources page.
+
+const MAKERS: Record<string, string[]> = {
+	Delapouite: [
+		'babusyni-banany',
+		'chervona-kurochka',
+		'duzhe-vysokyi-cholovik',
+		'kanikuly-z-babuseiu',
+		'koza-sobaka-ta-korova',
+		'kurka-i-orel',
+		'moia-persha-podorozh-do-velykoho-mista',
+		'nozibele-i-try-volosyny',
+		'pisnia-sakimy',
+		'rakhuiemo-tvaryn',
+		'rishennia',
+		'rukavychka',
+		'shcho-skazala-sestra-vuzi',
+		'solomianyi-bychok',
+		'telesyk',
+		'tinhi-ta-korovy',
+		'tom-prodavets-bananiv',
+		'vid-zaichyka',
+		'yak-kalai-rozmovliaie-z-kvitamy',
+		'zavziatyi-zaiets',
+		'zimbehvire'
+	],
+	Lorc: [
+		'anansi-i-mudrist',
+		'chudova-zama',
+		'korzhyk',
+		'kurka-i-bahatonizhka',
+		'malenka-nasinynka-istoriia-vanhari-maatai',
+		'meni-podobaietsia-chytaty',
+		'pan-kotskyi',
+		'pomsta-voskoida',
+		'shcho-ty-robysh',
+		'vohon',
+		'voskovi-dity'
+	],
+	Skoll: [
+		'dytyna-visliuk',
+		'koza-dereza',
+		'pokarannia'
+	],
+	Microsoft: [
+		'chomu-u-hipopotamiv-nemaie-shersti',
+		'holodnyi-krokodyl'
+	],
+	Quoting: [
+		'mahozve'
+	],
+	'Caro Asercion': [
+		'kutsa-lysytsia'
+	]
+};
+
+const GAME_ICONS = {
+	site: 'Game-icons.net',
+	url: 'https://game-icons.net/',
+	licence: 'CC BY 3.0',
+	licenceUrl: 'https://creativecommons.org/licenses/by/3.0/'
+};
+const FLUENT = {
+	site: 'Fluent Emoji',
+	url: 'https://github.com/microsoft/fluentui-emoji',
+	licence: 'MIT',
+	licenceUrl: 'https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE'
+};
+
+export function coverMaker(slug: string) {
+	const maker = Object.keys(MAKERS).find((name) => MAKERS[name].includes(slug));
+	return maker ? { maker, ...(maker === 'Microsoft' ? FLUENT : GAME_ICONS) } : null;
+}

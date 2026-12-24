@@ -230,6 +230,12 @@
 				<!-- The test shows printed words, so it finds how well these learners read, not what they know (2026-12-22) -->
 				{@render choice('/from-home', m.learn.start.heard.name, m.learn.start.heard.text, 'speaker', () => follow(true))}
 			</ul>
+			<!-- Under the answers, for one who came to find out whether to begin at all -->
+			<p class="deciding">
+				{m.learn.start.deciding}
+				<a href={linkTo('/is-ukrainian-hard')}>{m.pageTitle['is-ukrainian-hard']}<Icon name="chevron-right" size={14} /></a>
+				<a href={linkTo('/russian-or-ukrainian')}>{m.pageTitle['russian-or-ukrainian']}<Icon name="chevron-right" size={14} /></a>
+			</p>
 			<FeatureList {known} />
 			<div class="kept"><KeptNote newcomer {warn} /></div>
 		</div>
@@ -396,6 +402,39 @@
 		color: var(--on-page);
 		font-size: var(--text-lg);
 		line-height: 1.5;
+	}
+
+	.deciding {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 1.1rem;
+		margin: 0;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	/* With the arrow of every other link that stands by itself: grey and
+	   underlined, such links did "not read as clickable" (the owner, 2026-12-23) */
+	.deciding a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-height: 1.5rem;
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.deciding a :global(svg) {
+		flex: none;
+		color: var(--accent);
+	}
+
+	@media (hover: hover) {
+		.deciding a:hover {
+			color: var(--accent);
+		}
 	}
 
 	.choices {

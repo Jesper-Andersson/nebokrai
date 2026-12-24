@@ -29,10 +29,16 @@ Things to know:
   an update signed with another key is refused. `bubblewrap build` asks for
   its password, or reads `BUBBLEWRAP_KEYSTORE_PASSWORD` and
   `BUBBLEWRAP_KEY_PASSWORD`.
-- **Google Play signs the published app with a key of its own.** Its
-  fingerprint (Play Console, "App signing") goes into `assetlinks.json` and
-  into `fingerprints` in `twa-manifest.json` beside the upload key's, and the
-  site is deployed again.
+- **Google Play signs the published app with keys of its own, three of them.**
+  Phones with Android 16 or older see one key; Android 17 and newer see a pair,
+  one classical and one post-quantum, and
+  [Google asks for all three](https://support.google.com/googleplay/android-developer/answer/9842756)
+  in `assetlinks.json`. They come from Play Console, "App signing", as
+  `deployment_cert.der`, `hybrid_classical_cert.der` and `hybrid_pqc_cert.der`;
+  `openssl x509 -inform der -in <file> -noout -fingerprint -sha256` prints a
+  fingerprint. Each goes into `assetlinks.json` and into `fingerprints` in
+  `twa-manifest.json` beside the upload key's, and the site is deployed again.
+  Asking Google for a new key there gives new fingerprints to add.
 - **Every upload to Play needs a higher `appVersionCode`.** `bubblewrap
   update` without `--skipVersionUpgrade` raises it.
 - **On Windows, `bubblewrap build` fails with "'gradlew.bat' is not

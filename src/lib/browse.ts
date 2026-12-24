@@ -278,8 +278,12 @@ export async function commonKin(db: Db, count: number): Promise<CommonKin> {
 		kin.set(b, [...(kin.get(b) ?? []), a]);
 	};
 	const forms = await db.all<{ form: string; word: string }>(
-		`SELECT DISTINCT f.plain AS form, e.word FROM forms f JOIN entries e ON e.id = f.entry_id
-		 WHERE f.plain IN (SELECT value FROM json_each(?))`, [list]);
+		// Through search_keys, as the live database has no index on forms.plain (practice/ease.ts)
+		`SELECT f.plain AS form, e.word
+		 FROM (SELECT DISTINCT key, entry_id FROM search_keys
+		       WHERE key IN (SELECT value FROM json_each(?)) AND kind IN ('word', 'form')) k
+		 CROSS JOIN forms f ON f.entry_id = k.entry_id AND f.plain = k.key JOIN entries e ON e.id = f.entry_id
+		 GROUP BY f.plain, e.word ORDER BY MIN(f.id)`, [list]);
 	for (const { form, word } of forms) link(form, word);
 	const senses = await db.all<{ word: string; gloss: string; tags: string }>(
 		`SELECT e.word, s.gloss, s.tags FROM senses s JOIN entries e ON e.id = s.entry_id

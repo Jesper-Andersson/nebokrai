@@ -29,7 +29,7 @@
 	import { latin } from '#lib/latin.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
-	import { answerTitle } from '#lib/seo.ts';
+	import { answerTitle } from '#lib/word-seo.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { play } from '#lib/speak.ts';
 

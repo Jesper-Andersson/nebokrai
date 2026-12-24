@@ -10,7 +10,7 @@
 import type { Db } from '../search/db.ts';
 import { plain } from '../search/normalize.ts';
 import { withAdapted, withColumn } from '../search/word.ts';
-import { byKey, easeKey, easeOf } from './ease.ts';
+import { byKey, easeKey, easeOf, type Ease } from './ease.ts';
 import { choiceCount, drawChoice, isChoicePoint, type ChoiceAsked } from './choice.ts';
 import { drawEndings, endingsCount, endingsGap, isEndingsPoint, type EndingsAsked, type EndingsDraw } from './endings.ts';
 import { CANDIDATES, endingStart, examplesOf, type Example } from './intros.ts';
@@ -217,18 +217,31 @@ function drawWhere(point: string, random: Random, taken: Set<string>): WhereDraw
  * reads ten rows of `cloze` and not the thousand a point may have. `only`
  * gives the numbers to draw from for a point, where not all will do.
  */
-export async function drawGaps(
+export const drawGaps = (
 	db: Db, points: readonly string[], random: Random, only?: ReadonlyMap<string, readonly number[]>
+): Promise<Gap[]> => drawAll(db, points.slice(0, MAX_GAPS), random, only);
+
+/**
+ * drawGaps without its limit, for the site's own use: a page draws a hundred
+ * at once. The database is in one place in Europe, and every question to it
+ * that waits for the one before costs the visitor another trip there, a tenth
+ * of a second from America. So whatever can be asked together is, in three
+ * steps however many sentences are drawn: what there is to draw from, the
+ * sentences, their nouns' forms.
+ */
+export async function drawAll(
+	db: Db, asked: readonly string[], random: Random, only?: ReadonlyMap<string, readonly number[]>
 ): Promise<Gap[]> {
-	const asked = points.slice(0, MAX_GAPS);
 	// The meta row is read only where a preposition is asked for: a round of numbers needs no sentences
 	const made = (point: string) =>
 		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point) || isChoicePoint(point)
 		|| isAgreementPoint(point);
-	const counts = asked.some((point) => !made(point)) ? await clozeCounts(db) : {};
 	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | LongDraw | RolesDraw | AbsenceDraw | EndingsDraw | Gap)[] = [];
 	const isLong = (named: string) => named.endsWith(LONG_MARK);
-	const longs = await longNumbers(db, asked.filter(isLong).map((named) => named.slice(0, -LONG_MARK.length)));
+	const [counts, longs] = await Promise.all([
+		asked.some((point) => !made(point)) ? clozeCounts(db) : ({} as Record<string, number>),
+		longNumbers(db, asked.filter(isLong).map((named) => named.slice(0, -LONG_MARK.length)))
+	]);
 	const absent = new Set<number>();
 	const taken = new Set<string>();
 	const counted = new Set<number>();
@@ -297,8 +310,8 @@ export async function drawGaps(
 	if (!drawn.length) return [];
 
 	const sentences = drawn.filter((draw) => Array.isArray(draw));
-	const rows = sentences.length
-		? await withAdapted('c', (column) => withCue((cue) => db.all<ClozeRow>(
+	const askRows = sentences.length
+		? withAdapted('c', (column) => withCue((cue) => db.all<ClozeRow>(
 				`SELECT c.point, c.n, c.entry_id, c.uk, c.en, c.start, c.length, c.form, c.number, c.tatoeba_id, ${column},
 				        ${cue}, e.word, e.headword
 				 FROM json_each(?) j
@@ -307,15 +320,14 @@ export async function drawGaps(
 				[JSON.stringify(sentences)]
 			)))
 		: [];
-	const found = new Map(rows.map((row) => [`${row.point} ${row.n}`, row]));
 
 	// A where item's sentence is named by its Tatoeba id (where.ts). The index
 	// on (point, n) narrows the search to the point's rows, so this reads up to
 	// a point's thousand or so, not the whole table; an index on tatoeba_id
 	// would make it one, at the next rebuild of the dictionary.
 	const wheres = drawn.filter((draw): draw is WhereDraw => 'where' in draw);
-	const whereRows = wheres.length
-		? await withAdapted('c', (column) => withCue((cue) => db.all<ClozeRow>(
+	const askWheres = wheres.length
+		? withAdapted('c', (column) => withCue((cue) => db.all<ClozeRow>(
 				`SELECT c.point, c.n, c.entry_id, c.uk, c.en, c.start, c.length, c.form, c.number, c.tatoeba_id, ${column},
 				        ${cue}, e.word, e.headword
 				 FROM json_each(?) j
@@ -325,8 +337,6 @@ export async function drawGaps(
 				[JSON.stringify(wheres.map((draw) => [draw.where, draw.id]))]
 			)))
 		: [];
-	const foundWhere = new Map(whereRows.map((row) => [`${row.point} ${row.tatoeba_id}`, row]));
-	rows.push(...whereRows);
 
 	// The nouns counted or missing, and those of a who item: a word can have two entries
 	// (стіл, собака), tried in the dictionary's order
@@ -337,8 +347,8 @@ export async function drawGaps(
 			)
 		)
 	];
-	const nouns = words.length
-		? await db.all<{ id: number; word: string; headword: string }>(
+	const askNouns = words.length
+		? db.all<{ id: number; word: string; headword: string }>(
 				`SELECT id, word, headword FROM entries
 				 WHERE pos = 'noun' AND word IN (SELECT value FROM json_each(?)) ORDER BY id`,
 				[JSON.stringify(words)]
@@ -346,37 +356,43 @@ export async function drawGaps(
 		: [];
 
 	const conjugated = [...new Set(drawn.flatMap((draw) => ('phrase' in draw ? [draw.phrase.verb] : [])))];
-	const verbEntries = conjugated.length
-		? await db.all<{ id: number; word: string; headword: string }>(
+	const askVerbs = conjugated.length
+		? db.all<{ id: number; word: string; headword: string }>(
 				`SELECT id, word, headword FROM entries
 				 WHERE pos = 'verb' AND word IN (SELECT value FROM json_each(?)) ORDER BY id`,
 				[JSON.stringify(conjugated)]
 			)
 		: [];
 
-	const forms = new Map<number, FormRow[]>();
-	const ids = [
-		...new Set([...rows.map((row) => row.entry_id), ...[...nouns, ...verbEntries].map((entry) => entry.id)])
-	];
-	for (const form of await db.all<FormRow>(
-		'SELECT entry_id, form, plain, tags FROM forms WHERE entry_id IN (SELECT value FROM json_each(?))',
-		[JSON.stringify(ids)]
-	)) {
-		const list = forms.get(form.entry_id) ?? [];
-		list.push(form);
-		forms.set(form.entry_id, list);
-	}
+	const [rows, whereRows, nouns, verbEntries] = await Promise.all([askRows, askWheres, askNouns, askVerbs]);
+	const found = new Map(rows.map((row) => [`${row.point} ${row.n}`, row]));
+	const foundWhere = new Map(whereRows.map((row) => [`${row.point} ${row.tatoeba_id}`, row]));
 
 	// The other forms of the words that agree (agreement.ts), so that a typed
 	// читаю is a form of читати and not a word of its own
 	const agreeing = drawn.filter((draw): draw is Gap => 'uk' in draw && isAgreementPoint(draw.point));
-	const otherForms = agreeing.length
-		? await db.all<{ word: string; pos: string; form: string; plain: string; tags: string }>(
+	const askOthers = agreeing.length
+		? db.all<{ word: string; pos: string; form: string; plain: string; tags: string }>(
 				`SELECT DISTINCT e.word, e.pos, f.form, f.plain, f.tags FROM entries e JOIN forms f ON f.entry_id = e.id
 				 WHERE e.pos IN ('verb', 'adj', 'pron', 'det', 'noun', 'name') AND e.word IN (SELECT value FROM json_each(?))`,
 				[JSON.stringify([...new Set(agreeing.map((gap) => gap.word))])]
 			)
 		: [];
+
+	const ids = [...new Set([...rows, ...whereRows].map((row) => row.entry_id).concat([...nouns, ...verbEntries].map((entry) => entry.id)))];
+	const askForms = ids.length
+		? db.all<FormRow>(
+				'SELECT entry_id, form, plain, tags FROM forms WHERE entry_id IN (SELECT value FROM json_each(?))',
+				[JSON.stringify(ids)]
+			)
+		: [];
+	const [ownForms, otherForms] = await Promise.all([askForms, askOthers]);
+	const forms = new Map<number, FormRow[]>();
+	for (const form of ownForms) {
+		const list = forms.get(form.entry_id) ?? [];
+		list.push(form);
+		forms.set(form.entry_id, list);
+	}
 	for (const gap of agreeing) {
 		const rule = agreementRule(gap.point)!;
 		const rows = otherForms.filter((form) => form.word === gap.word && posOf(rule).includes(form.pos));
@@ -585,13 +601,21 @@ const EASY_DRAWN = 2 * MAX_GAPS;
  * EASY_DRAWN, the easiest first. After "Мама в магазині" a beginner was asked
  * of malnutrition in Niger. They are about nouns in the singular whose ending
  * changes, as the tip says it does: not їм (вони), nor про фільм.
+ *
+ * `atOnce` is how many are drawn with one set of questions to the database. All
+ * of them, but for a homework (drawSet).
  */
-export async function drawRound(db: Db, points: readonly string[], random: Random): Promise<Gap[]> {
+export async function drawRound(db: Db, points: readonly string[], random: Random, atOnce = Infinity): Promise<Gap[]> {
 	const asked = points.slice(0, MAX_GAPS);
 	const bare = (point: string) => (point.endsWith(EASY_MARK) ? point.slice(0, -EASY_MARK.length) : point);
 	const easy = [...new Set(asked.filter((point) => point !== bare(point)).map(bare))].slice(0, MAX_EASY);
 	const wanted = (point: string) => point !== bare(point) && easy.includes(bare(point));
-	const pools = new Map(await Promise.all(easy.map(async (point): Promise<[string, Gap[]]> => [point, await easiest(db, point, random)])));
+	// The other rules' sentences are drawn meanwhile. The two took turns until
+	// 2026-12-24, and a beginner's round 1.5 seconds to begin from America.
+	const [pools, plainly] = await Promise.all([
+		easiest(db, easy, random, atOnce),
+		drawGaps(db, asked.filter((point) => !wanted(point)).map(bare), random)
+	]);
 
 	// Should an easy rule run out of sentences, the rest are drawn as any other's
 	const left = new Map([...pools].map(([point, pool]) => [point, pool.length]));
@@ -601,7 +625,8 @@ export async function drawRound(db: Db, points: readonly string[], random: Rando
 		left.set(bare(point), n - 1);
 		return pools.get(bare(point))!.shift()!;
 	});
-	const others = await drawGaps(db, asked.filter((_, i) => !picked[i]).map(bare), random);
+	const short = asked.filter((point, i) => wanted(point) && !picked[i]).map(bare);
+	const others = [...plainly, ...(await drawGaps(db, short, random))];
 	const out: Gap[] = [];
 	for (const [i, point] of asked.entries()) {
 		const name = bare(point).replace(WHERE_MARK, '').replace(LONG_MARK, '');
@@ -614,17 +639,18 @@ export async function drawRound(db: Db, points: readonly string[], random: Rando
 
 /**
  * The sentences of a homework's set: drawRound's, but the same for whoever
- * asks for the same points and the same set. Each rule is drawn by itself and
- * in turn, from numbers of its own: rules drawn side by side take theirs in
- * whatever order the database answers.
+ * asks for the same points and the same set. Each rule is drawn by itself, from
+ * numbers of its own: rules that share theirs take them in whatever order the
+ * database answers. Its easy sentences are drawn MAX_GAPS at a time, as they
+ * were when the first sets were given out: any other way gives a class other
+ * sentences halfway through its homework.
  */
 export async function drawSet(db: Db, points: readonly string[], set: string): Promise<Gap[]> {
 	const asked = points.slice(0, MAX_GAPS);
-	const drawn = new Map<string, Gap[]>();
-	for (const point of new Set(asked)) {
+	const drawn = new Map(await Promise.all([...new Set(asked)].map(async (point): Promise<[string, Gap[]]> => {
 		const times = asked.filter((each) => each === point);
-		drawn.set(point, await drawRound(db, times, seeded(`${set} ${point}`)));
-	}
+		return [point, await drawRound(db, times, seeded(`${set} ${point}`), MAX_GAPS)];
+	})));
 	return asked.map((point) => drawn.get(point)!.shift()).filter((gap): gap is Gap => gap !== undefined);
 }
 
@@ -646,20 +672,25 @@ async function placesOf(db: Db, point: string): Promise<ReadonlyMap<string, read
 }
 
 /**
- * A point's sentences of EASY_DRAWN drawn, the easiest first: those about
+ * For each point its sentences of EASY_DRAWN drawn, the easiest first: those about
  * nouns in the singular whose ending changes, each about another noun, then
- * whatever else was drawn, for a pattern that has few of them.
+ * whatever else was drawn, for a pattern that has few of them. `atOnce`: see drawRound.
  */
-async function easiest(db: Db, point: string, random: Random): Promise<Gap[]> {
-	const drawn = new Map<string, Gap>();
-	const only = await placesOf(db, point);
-	for (let n = 0; n < EASY_DRAWN; n += MAX_GAPS) {
-		for (const gap of await drawGaps(db, Array<string>(MAX_GAPS).fill(point), random, only)) {
-			if (!GRIM.test(gap.uk)) drawn.set(gap.uk, gap);
+async function easiest(db: Db, points: readonly string[], random: Random, atOnce: number): Promise<Map<string, Gap[]>> {
+	const only = new Map((await Promise.all(points.map((point) => placesOf(db, point)))).flatMap((places) => [...places]));
+	const names = points.flatMap((point) => Array<string>(EASY_DRAWN).fill(point));
+	const drawn = new Map(points.map((point) => [point, new Map<string, Gap>()]));
+	for (let at = 0; at < names.length; at += atOnce) {
+		for (const gap of await drawAll(db, names.slice(at, at + atOnce), random, only)) {
+			if (!GRIM.test(gap.uk)) drawn.get(gap.point)!.set(gap.uk, gap);
 		}
 	}
-	const ease = await easeOf(db, [...drawn.values()]);
-	const sorted = [...drawn.values()]
+	const ease = await easeOf(db, [...drawn.values()].flatMap((gaps) => [...gaps.values()]));
+	return new Map([...drawn].map(([point, gaps]) => [point, easiestFirst([...gaps.values()], ease)]));
+}
+
+function easiestFirst(gaps: readonly Gap[], ease: ReadonlyMap<string, Ease>): Gap[] {
+	const sorted = gaps
 		.map((gap) => ({ gap, key: easeKey(ease.get(gap.uk)!, gap.tatoeba_id === 0) }))
 		.sort((a, b) => byKey(a.key, b.key))
 		.map(({ gap }) => gap);
@@ -675,13 +706,13 @@ async function easiest(db: Db, point: string, random: Random): Promise<Gap[]> {
 /**
  * The examples of a lesson's page (/grammar/<lesson>): CANDIDATES sentences
  * drawn for each of its points, of which examplesOf keeps the easiest by
- * what the dictionary says of their words (ease.ts). Drawn MAX_GAPS at a
- * time, which a point's CANDIDATES fill. A round of practice draws
- * its own sentences and never comes here, so what it asks is unchanged.
+ * what the dictionary says of their words (ease.ts). All drawn together: a
+ * lesson of six rules made 19 trips to the database, one after another, and
+ * whoever opened it first in their part of the world waited two to four
+ * seconds (measured from America, 2026-12-24). It makes four now.
  */
 export async function drawExamples(db: Db, points: readonly string[], random: Random): Promise<Example[]> {
 	const asked = points.flatMap((point) => Array<string>(CANDIDATES).fill(point));
-	const drawn: Gap[] = [];
-	for (let at = 0; at < asked.length; at += MAX_GAPS) drawn.push(...(await drawGaps(db, asked.slice(at, at + MAX_GAPS), random)));
+	const drawn = await drawAll(db, asked, random);
 	return examplesOf(drawn, await easeOf(db, drawn));
 }

@@ -10,7 +10,7 @@
 	import LinkRow from '#lib/LinkRow.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
-	import { coverOf } from '#lib/covers.ts';
+	import { coverAtOnce } from '#lib/covers.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { FEATURES } from '#lib/learn/features.ts';
@@ -68,7 +68,7 @@
 			{@render head('stories', data.stories.length)}
 			<ul class="covers">
 				{#each stories as story (story.slug)}
-					{@const cover = coverOf(story.slug)}
+					{@const cover = coverAtOnce(story.slug)}
 					<li>
 						<a href={linkTo(`/read/${story.slug}`)}>
 							{#if cover}<img src={cover} alt="" width="400" height="300" />{:else}<span class="blank" aria-hidden="true"></span>{/if}

@@ -30,7 +30,7 @@
 // the meaning it gives.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 
 type Row = readonly [uk: string, other: string, word: string, partner: string, en: string];
 
@@ -115,20 +115,5 @@ export const ASPECT_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Діти {швидко} [намалю́ють] кота {й підуть гуляти}.', 'бу́дуть малюва́ти', 'намалюва́ти', 'малюва́ти', 'The children will quickly draw a cat and go out to play.'],
 			['Я [ви́вчу] цей вірш {за один вечір}.', 'бу́ду вчи́ти', 'ви́вчити', 'вчи́ти', 'I’ll learn this poem in one evening.']
 		])
-	]
-};
-
-export const ASPECT_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'aspect-habit': [
-		{ when: 'aspect-repeated', clues: 'щодня, часто, завжди', example: 'щодня [чита́в]' },
-		{ when: 'aspect-once', clues: 'раптом; … і пішов', example: '[прочита́в] і пішов' }
-	],
-	'aspect-process': [
-		{ when: 'aspect-lasting', clues: 'довго, цілий день, дві години, все ще', example: 'довго [чита́в]' },
-		{ when: 'aspect-done', clues: 'нарешті, за годину', example: 'нарешті [прочита́в]' }
-	],
-	'aspect-future': [
-		{ when: 'future-lasting', clues: 'щодня, довго, цілий день', example: '[бу́ду чита́ти] цілий день' },
-		{ when: 'future-done', clues: 'до кінця; … і піду', example: '[прочита́ю] до кінця' }
 	]
 };

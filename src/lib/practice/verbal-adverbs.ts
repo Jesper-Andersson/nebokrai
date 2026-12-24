@@ -23,7 +23,7 @@
 // could as well go on while reading.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 export const VERBAL_ADVERB_PICKS: Readonly<Record<string, readonly Pick[]>> = {
@@ -78,16 +78,5 @@ export const VERBAL_ADVERB_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['[Коли́ я слу́хав] цю пісню, {мені згадалося} дитинство.', 'слу́хаючи', 'When I was listening to this song, my childhood came back to me.', 'слу́хати'],
 			['[Коли́ вони́ перехо́дили] вулицю, {загорілося червоне світло}.', 'перехо́дячи', 'When they were crossing the street, the light turned red.', 'перехо́дити']
 		])
-	]
-};
-
-export const VERBAL_ADVERB_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'adverb-time': [
-		{ when: 'adverb-while', clues: '-чи', example: '[чита́ючи], сміялася' },
-		{ when: 'adverb-after', clues: '-вши', example: '[прочита́вши], заплакала' }
-	],
-	'adverb-who': [
-		{ when: 'adverb-same', clues: 'я … і я …', example: 'повертаючись, [я зустрі́в] його' },
-		{ when: 'adverb-other', clues: 'я …, а дощ …', example: '[коли́ я поверта́вся], почався дощ' }
 	]
 };

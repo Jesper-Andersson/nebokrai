@@ -18,6 +18,7 @@
 // in-memory SQLite database.
 import { MAX_LISTED, type Comment } from '../comments.ts';
 import { planListMerge } from '../lists.ts';
+import { checkedPlace } from '../met.ts';
 import { parseMeaning } from '../meaning.ts';
 import { MAX_REVIEW } from '../review/cards.ts';
 import type { DayCounts } from '../review/days.ts';
@@ -72,6 +73,15 @@ export const SCHEMA = [
 		user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 		word TEXT NOT NULL,
 		meaning TEXT NOT NULL,
+		PRIMARY KEY (user_id, word)
+	) WITHOUT ROWID`,
+	// The line of the site's own texts a word was saved from, as a reference
+	// (met.ts): poem/hope/4/мрії. Never the line itself, and never a text of the
+	// learner's own. A table of its own for the same reason as the meanings.
+	`CREATE TABLE IF NOT EXISTS saved_places (
+		user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		word TEXT NOT NULL,
+		place TEXT NOT NULL,
 		PRIMARY KEY (user_id, word)
 	) WITHOUT ROWID`,
 	// When a word was last exported to a file (the Saved page's Export menu).
@@ -264,7 +274,7 @@ export async function deleteUser(db: UserDb, userId: string): Promise<void> {
 	// Spelled out rather than left to ON DELETE CASCADE, so nothing is left
 	// behind even where foreign keys are not enforced.
 	const tables = [
-		'user_progress', 'review_settings', 'review_days', 'review_cards', 'list_words', 'lists', 'exported_words', 'saved_meanings', 'saved_words',
+		'user_progress', 'review_settings', 'review_days', 'review_cards', 'list_words', 'lists', 'exported_words', 'saved_meanings', 'saved_places', 'saved_words',
 		'sessions', 'identities'
 	];
 	for (const table of tables) {
@@ -275,11 +285,12 @@ export async function deleteUser(db: UserDb, userId: string): Promise<void> {
 
 /** Newest first. */
 export async function listSaved(db: UserDb, userId: string): Promise<SavedWord[]> {
-	const rows = await db.all<{ word: string; saved_at: number; meaning: string | null }>(
-		`SELECT s.word, s.saved_at, m.meaning FROM saved_words s
+	const rows = await db.all<{ word: string; saved_at: number; meaning: string | null; place: string | null }>(
+		`SELECT s.word, s.saved_at, m.meaning, p.place FROM saved_words s
 		 LEFT JOIN saved_meanings m ON m.user_id = s.user_id AND m.word = s.word
+		 LEFT JOIN saved_places p ON p.user_id = s.user_id AND p.word = s.word
 		 WHERE s.user_id = ? ORDER BY s.saved_at DESC, s.word`, [userId]);
-	return rows.map(({ word, saved_at, meaning }) => ({ word, saved_at, ...(meaning ? { meaning } : {}) }));
+	return rows.map(({ word, saved_at, meaning, place }) => ({ word, saved_at, ...(meaning ? { meaning } : {}), ...(place ? { place } : {}) }));
 }
 
 /** Save one word. False when the list is full (MAX_SAVED). Saving a word twice is fine. */
@@ -301,12 +312,22 @@ export async function setMeaning(db: UserDb, userId: string, word: string, meani
 		[userId, word, meaning, userId, word]);
 }
 
+/** Keep the line a saved word was met in, in place of any kept before. Does nothing for a word that is not saved. */
+export async function setPlace(db: UserDb, userId: string, word: string, place: string): Promise<void> {
+	await db.run(
+		`INSERT INTO saved_places (user_id, word, place)
+		 SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM saved_words WHERE user_id = ? AND word = ?)
+		 ON CONFLICT (user_id, word) DO UPDATE SET place = excluded.place`,
+		[userId, word, place, userId, word]);
+}
+
 /** Remove one word, and take it out of every list: a list holds saved words only. */
 export async function removeWord(db: UserDb, userId: string, word: string): Promise<void> {
 	// The lists first: if the second statement fails, the word is still saved
 	// and merely in no list, rather than listed without being saved.
 	await db.run('DELETE FROM list_words WHERE user_id = ? AND word = ?', [userId, word]);
 	await db.run('DELETE FROM saved_meanings WHERE user_id = ? AND word = ?', [userId, word]);
+	await db.run('DELETE FROM saved_places WHERE user_id = ? AND word = ?', [userId, word]);
 	await db.run('DELETE FROM saved_words WHERE user_id = ? AND word = ?', [userId, word]);
 }
 
@@ -317,24 +338,29 @@ export async function removeWords(db: UserDb, userId: string, words: string[]): 
 	const sent = JSON.stringify(words);
 	await db.run('DELETE FROM list_words WHERE user_id = ? AND word IN (SELECT value FROM json_each(?))', [userId, sent]);
 	await db.run('DELETE FROM saved_meanings WHERE user_id = ? AND word IN (SELECT value FROM json_each(?))', [userId, sent]);
+	await db.run('DELETE FROM saved_places WHERE user_id = ? AND word IN (SELECT value FROM json_each(?))', [userId, sent]);
 	await db.run('DELETE FROM saved_words WHERE user_id = ? AND word IN (SELECT value FROM json_each(?))', [userId, sent]);
 }
 
 /**
  * Add a browser's list to the account and return the whole list. A word already
- * in the account keeps its date and its meaning, so that no card changes under
+ * in the account keeps its date, its meaning and where it was met, so that no card changes under
  * the learner; words beyond MAX_SAVED are left out.
  */
 export async function mergeSaved(db: UserDb, userId: string, words: SavedWord[]): Promise<SavedWord[]> {
 	if (words.length) {
-		const meanings = words.filter((w) => w.meaning);
-		if (meanings.length) {
+		// Both tables by the same steps; the names are ours, never sent
+		const beside = (['meaning', 'place'] as const).flatMap((column) => {
+			const kept = words.filter((w) => w[column]);
+			return kept.length ? [{ column, table: `saved_${column}s`, kept }] : [];
+		});
+		for (const { column, table, kept } of beside) {
 			// Before the words, while those the account has can still be told from the new
 			await db.run(
-				`INSERT OR REPLACE INTO saved_meanings (user_id, word, meaning)
-				 SELECT ?, json_extract(value, '$.word'), json_extract(value, '$.meaning') FROM json_each(?)
+				`INSERT OR REPLACE INTO ${table} (user_id, word, ${column})
+				 SELECT ?, json_extract(value, '$.word'), json_extract(value, '$.${column}') FROM json_each(?)
 				 WHERE json_extract(value, '$.word') NOT IN (SELECT word FROM saved_words WHERE user_id = ?)`,
-				[userId, JSON.stringify(meanings), userId]);
+				[userId, JSON.stringify(kept), userId]);
 		}
 		// The list goes in as one JSON parameter: D1 binds at most 100.
 		await db.run(
@@ -343,10 +369,10 @@ export async function mergeSaved(db: UserDb, userId: string, words: SavedWord[])
 			 WHERE json_extract(value, '$.word') NOT IN (SELECT word FROM saved_words WHERE user_id = ?)
 			 LIMIT max(0, ? - (SELECT count(*) FROM saved_words WHERE user_id = ?))`,
 			[userId, JSON.stringify(words), userId, MAX_SAVED, userId]);
-		if (meanings.length) {
+		for (const { table } of beside) {
 			// Those of the words there was no room for
 			await db.run(
-				`DELETE FROM saved_meanings WHERE user_id = ?
+				`DELETE FROM ${table} WHERE user_id = ?
 				 AND word NOT IN (SELECT word FROM saved_words WHERE user_id = ?)`, [userId, userId]);
 		}
 	}
@@ -409,7 +435,10 @@ export function parseSavedWords(value: unknown, now = Date.now()): SavedWord[] {
 		seen.add(word);
 		const at = item.saved_at;
 		const meaning = parseMeaning(item.meaning);
-		words.push({ word, saved_at: Number.isInteger(at) && at > 0 && at <= now ? at : now, ...(meaning ? { meaning } : {}) });
+		const place = checkedPlace(item.place);
+		words.push({
+			word, saved_at: Number.isInteger(at) && at > 0 && at <= now ? at : now, ...(meaning ? { meaning } : {}), ...(place ? { place } : {})
+		});
 	}
 	return words;
 }

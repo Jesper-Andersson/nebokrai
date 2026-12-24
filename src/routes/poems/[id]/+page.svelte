@@ -139,7 +139,7 @@
 		{#each poem.stanzas as stanza, s (s)}
 			<div class="stanza">
 				{#each stanza as line, i (i)}
-					<p class="uk"><Sentence text={line.text} within={data.id} {note} /></p>
+					<p class="uk"><Sentence text={line.text} within={data.id} line="poem/{data.id}/{poem.stanzas.slice(0, s).flat().length + i}" {note} /></p>
 					{#if english}<p class="en" lang="en">{line.meaning}</p>{/if}
 				{/each}
 			</div>
@@ -194,7 +194,7 @@
 			{m.poems.publicDomain(author.died)}
 		</p>
 		<p>{m.poems.changes}</p>
-		<p>{m.poems.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 	</footer>
 </article>
 

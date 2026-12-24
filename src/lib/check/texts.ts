@@ -5,7 +5,7 @@
 //
 // Each keeps to the words and the grammar of its stage as far as a text can,
 // and none needs a word the questions turn on to be guessed. Written by an AI
-// and read by others; no native speaker has read them, and the page says so.
+// and read by others; no native speaker has read them, and About says so (#how-made).
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
 import type { SetId } from '../build/sentences.ts';

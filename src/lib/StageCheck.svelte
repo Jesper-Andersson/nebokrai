@@ -183,7 +183,7 @@
 			</button>
 			<p class="failed" role="status">{failed ? m.check.failed : ''}</p>
 		</section>
-		<p class="lead small">{m.check.free} {m.check.unchecked}</p>
+		<p class="lead small">{m.check.free}</p>
 	{:else if stage === 'round' && now}
 		<div class="bar">
 			<span class="ui-badge">{m.alphabet.count(at + 1, questions.length)}</span>

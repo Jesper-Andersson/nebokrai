@@ -104,7 +104,7 @@
 		<li><a href={linkTo(introPath('pronouns'))}>{m.cases.toPronouns}</a></li>
 		<li><a href={linkTo('/practice')}>{m.pageTitle.practice}</a></li>
 	</ul>
-	<p class="foot">{m.answers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	<p class="foot"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 </TextPage>
 
 <FeatureList end="prose" />

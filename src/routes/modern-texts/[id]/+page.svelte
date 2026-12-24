@@ -67,7 +67,7 @@
 	{#if english}<p class="en title-en" lang="en">{text.titleEn}</p>{/if}
 	{#each text.paragraphs as paragraph, i (i)}
 		<div class="paragraph">
-			<p class="uk"><Sentence text={paragraph.text} within={data.id} {note} /></p>
+			<p class="uk"><Sentence text={paragraph.text} within={data.id} line="text/{data.id}/{i}" {note} /></p>
 			{#if english}<p class="en" lang="en">{paragraph.meaning}</p>{/if}
 		</div>
 	{/each}
@@ -102,7 +102,7 @@
 			<a href={LICENCE_URL} rel="license noopener">CC BY 4.0</a>.
 		</p>
 		<p>{m.modernTexts.changes}</p>
-		<p>{m.modernTexts.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 	</footer>
 </article>
 

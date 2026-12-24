@@ -44,7 +44,7 @@ test('every page has a picture of its own, in both languages', () => {
 	for (const lang of LANGS) {
 		const m = messagesFor(lang);
 		const seen = new Map<string, string>();
-		for (const path of [...PAGES, '/common-words', '/common-words/10', '/words/п', '/words/other', '/list', '/saved', '/review', '/import', '/report']) {
+		for (const path of [...PAGES, '/common-words', '/common-words/10', '/words/п', '/words/other', '/list', '/saved', '/review', '/review/hard', '/import', '/report']) {
 			const picture = pagePicture(m, path);
 			assert.ok(picture?.title, `${lang} ${path}`);
 			const all = JSON.stringify(picture);

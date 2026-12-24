@@ -26,6 +26,7 @@
 	import Grammar from '#lib/Grammar.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import MetIn from '#lib/MetIn.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import Sentence from '#lib/Sentence.svelte';
 	import Stressed from '#lib/Stressed.svelte';
@@ -334,6 +335,7 @@
 				</p>
 			{/if}
 
+			{#if step === 'done' && info.met}<MetIn met={info.met} />{/if}
 			{#if step === 'done'}{@render foot?.(info)}<a class="more" href={linkTo(wordPath(info.word))}>{m.review.openWord}</a>{/if}
 		</div>
 	{/if}

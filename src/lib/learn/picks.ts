@@ -5,7 +5,7 @@
 // to pick is a judgement.
 //
 // What today's list names already is left out, or the page says it twice. A
-// page that keeps no record (the look-alikes, the spelling) cannot be known to
+// page that keeps no record (the look-alikes, the spelling, the listening) cannot be known to
 // be untried, and is not picked.
 //
 // Pure, so `npm test` runs it (tests/learn-picks.test.ts).

@@ -180,7 +180,7 @@
 		{:else if listening.made}
 			<p class="note">{m.numbers.made}</p>
 		{/if}
-		<p class="note">{m.numbers.unchecked} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 
 		{#if following}
 			<p><a class="ui-btn" href={linkTo(numberPath(following))}>{m.phrases.next(m.numbers.name[following])} <Icon name="arrow-right" size={16} /></a></p>

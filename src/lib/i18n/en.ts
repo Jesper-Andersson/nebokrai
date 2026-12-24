@@ -328,6 +328,8 @@ export const en = {
 		about: 'About',
 		/** Short in the footer, so that its links stay on one row beside the name */
 		sources: 'Sources',
+		/** To the part of About that says which texts AI wrote and that no native speaker has checked them */
+		howMade: 'How it’s made',
 		/** The page's whole name, for a link inside a sentence (/common-words) */
 		sourcesPage: 'Sources and licences',
 		/** The browser extension's page; shown once a store has it (extension.ts) */
@@ -414,7 +416,7 @@ export const en = {
 			title: 'Ways to practise',
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'If you grew up hearing it', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name in Ukrainian',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', practice: 'Grammar lessons', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explained', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', listening: 'Listen and fill in', practice: 'Grammar lessons', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explained', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
 				vocabulary: 'Words and numbers', sound: 'Sound and spelling', reading: 'Reading', lookup: 'Look it up'
 			},
 			/** One line about each, short enough for one line of a phone. */
@@ -422,18 +424,18 @@ export const en = {
 				cards: 'Words come back just before you forget them', common: 'The 1,000 words used most', topics: 'Ten useful words for each everyday situation', numbers: 'Catch a number, a date or a price by ear',
 				which: 'Several words for “friend”: which one fits', alike: 'Words that mislead you if you know Russian or Polish', home: 'You understand Ukrainian, but reading or writing is hard',
 				phrases: 'Things to say from day one', dialogues: 'Listen, then say your own part', moving: 'Five situations from your first weeks there', name: 'How it is written, and how to say hello to you',
-				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it',
+				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', listening: 'Hear a sentence and pick the missing word',
 				practice: 'Put words in their right form', build: 'Put words in order, then type them', check: 'A short mixed test for each stage',
 				explained: 'Each rule on a page of its own, with examples', cases: 'Endings in tables, and a page for each', terms: 'What “genitive” or “aspect” means',
 				stories: 'Short and illustrated, most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
-				vocabulary: 'By topic, dates and prices, look-alikes', sound: 'Word stress, and writing what you hear', reading: 'Stories, poems or a text of your own', lookup: 'Grammar, common words, your name'
+				vocabulary: 'By topic, dates and prices, look-alikes', sound: 'Listening, word stress, writing by ear', reading: 'Stories, poems or a text of your own', lookup: 'Grammar, common words, your name'
 			},
 			/** Other words each is looked for by; never shown. */
 			keys: {
 				cards: 'cards vocabulary words memorise memorize memory review anki deck', common: 'frequency frequent list vocabulary', topics: 'vocabulary food travel work home family weather clothes shopping', numbers: 'listening count counting days months clock hours prices money calendar',
 				which: 'how to say difference hello thanks love translate', alike: 'false friends surzhyk', home: 'heritage family dialect spelling',
 				phrases: 'speaking listening hello greetings thanks conversation', dialogues: 'speaking listening conversation café cafe shop doctor directions', moving: 'speaking listening taxi flat rent parcel office volunteer', name: 'names spelling vocative',
-				alphabet: 'letters cyrillic handwriting cursive read', stress: 'pronunciation accent speaking', spelling: 'listening dictation writing',
+				alphabet: 'letters cyrillic handwriting cursive read', stress: 'pronunciation accent speaking', spelling: 'listening dictation writing', listening: 'listening audio hear sentences gap',
 				practice: 'exercises case cases verbs endings tenses prepositions practise practice drill', build: 'writing word order grammar', check: 'test exam quiz level listening',
 				explained: 'rules cases verbs endings tenses explanations', cases: 'tables chart declension endings nouns adjectives pronouns print nominative genitive dative accusative instrumental locative vocative', terms: 'glossary cases gender',
 				stories: 'books audio listening tales children', modern: 'articles essays blog', poems: 'poetry shevchenko', own: 'paste article news song lyrics'
@@ -449,7 +451,7 @@ export const en = {
 			/** Under the heading of each page that leads on to several. */
 			lead: {
 				vocabulary: 'Words to learn a few at a time. What you save here comes back in your flashcards.',
-				sound: 'Hear where the stress falls, and write what you hear.',
+				sound: 'Listen to whole sentences, hear where the stress falls, and write what you hear.',
 				reading: 'Read something in Ukrainian, and press any word for its meaning.',
 				lookup: 'Pages to read when you want to check something.'
 			},
@@ -714,8 +716,16 @@ export const en = {
 		coverAgain: 'Cover again',
 		/** Said of a covered place, before the names of its row and column. */
 		coverShow: 'Show the form',
-		/** The switch above the tables: the table as it is, or covered to test oneself */
-		mode: 'Show the forms or test yourself',
+		/** Typing the forms of a table, one at a time (FormDrill.svelte): the switch's third choice, beside "Test yourself" */
+		type: 'Type them',
+		/** Gives a form up and shows it */
+		typeShow: 'Show me',
+		/** бу́ду чита́ти typed where the table has чита́тиму */
+		typeTwoWords: 'That is right too. Now type the future in one word.',
+		typeToTable: 'Back to the table',
+		typeFailed: 'This part couldn’t be loaded. Check your connection, then choose it again.',
+		/** The switch above the tables: the table as it is, covered to test oneself, or its forms typed */
+		mode: 'Show the forms, test yourself or type them',
 		/** On a blurred translation (Translation.svelte) */
 		reveal: 'Show the English',
 		/** Once, under the first translation a visitor ever shows, and the message after it is pressed */
@@ -1147,6 +1157,8 @@ export const en = {
 		undo: 'Undo',
 		undone: 'Answer undone',
 		openWord: 'Open in the dictionary',
+		/** Before the name of the story, poem or text a word was saved from, which is a link. */
+		metIn: 'You met it in',
 		/** Typing the answer to a word reviewed before (RecallCard.svelte). */
 		recall: {
 			heading: 'Answers',
@@ -1198,6 +1210,21 @@ export const en = {
 		/** Under a finished day's last round */
 		nextAfterRound: (when: string) => `That’s every card for now. The next one is due in ${when}.`,
 		backToDecks: 'Back to the decks',
+		/** An extra round of the words forgotten again and again (/review/hard) */
+		hard: {
+			/** On the flashcards' start screen and at a day's end, before the link */
+			offer: (n: number) => `Words you keep forgetting: ${n}`,
+			practise: 'Practise them',
+			note: 'An extra round: it does not change when these cards come back.',
+			got: 'Got it',
+			score: (n: number, total: number) =>
+				total === 1 ? (n ? 'You recalled the word first time.' : 'You recalled the word in the end.') : `You recalled ${n} of ${total} words first time.`,
+			tip: 'If a word will not stick, tie it to something of your own: a picture, a person, or a sentence about your life.',
+			later: 'Practising these words again tomorrow helps more than going over them again now.',
+			/** Another round, of the words after these */
+			more: (n: number) => (n === 1 ? 'Practise 1 more word' : `Practise ${n} more words`),
+			none: 'There are no words here at the moment. A word appears once you have forgotten it three times on your flashcards, and leaves when you know it well.'
+		},
 		span: {
 			min: (n: number) => `${n} min`,
 			h: (n: number) => `${n} h`,
@@ -1310,8 +1337,6 @@ export const en = {
 		other: { cafe: 'Barista', shop: 'Shop assistant', directions: 'Passer-by', meeting: 'Marta', doctor: 'Doctor', grandma: 'Grandma', taxi: 'Driver', flat: 'Landlady', repair: 'Landlady', parcel: 'Clerk', office: 'Clerk' } as Record<DialogueId, string>,
 		you: 'You',
 		lead: 'Listen to a conversation, then say your own part from memory.',
-		/** Who has checked the Ukrainian: to stay true, changed only when a person has read it. */
-		unchecked: 'Written and checked by AI, not yet by a native speaker.',
 		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
@@ -1521,8 +1546,7 @@ export const en = {
 		remind: 'Practise your numbers again',
 		made: 'Lines without a recording are read by a computer voice.',
 		voice: 'Lines without a recording are read by your browser’s Ukrainian voice, if it has one.',
-		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.',
-		unchecked: 'Written and checked by AI, not yet by a native speaker.'
+		noVoice: 'Your browser has no Ukrainian voice, so lines without a recording cannot be played here. In practice they are shown in writing.'
 	},
 	/** The stress practice (/stress). What it asks is in stress/round.ts and stress/nouns.ts. */
 	stress: {
@@ -1562,8 +1586,7 @@ export const en = {
 		alsoMeans: 'also means',
 		say: 'In Ukrainian that is',
 		more: 'More look-alike words',
-		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.',
-		unchecked: 'The meanings were checked in Wiktionary. The sentences were written and checked by AI, not yet by a native speaker.'
+		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.'
 	},
 	/** Words from home (/from-home, home/words.ts), and the line about one in a search and on a word's page. */
 	fromHome: {
@@ -1598,7 +1621,7 @@ export const en = {
 		},
 		instead: { region: 'Across Ukraine:', older: 'Today:', russian: 'In Ukrainian:', english: 'In Ukraine:' },
 		more: 'More words from home',
-		unchecked: 'The list was written and checked by AI, not yet by a native speaker. Your family may have used a word differently.'
+		families: 'Your family may have used a word differently.'
 	},
 	/** "Hear it, write it" (/spelling). The words are in spelling/words.ts. */
 	spelling: {
@@ -1632,14 +1655,32 @@ export const en = {
 		noSound: 'This word can’t be played right now.',
 		skip: 'Next word',
 		you: 'You wrote',
-		related: 'Compare:',
-		unchecked: 'The rules were written and checked by AI, not yet by a native speaker.'
+		related: 'Compare:'
+	},
+	/** "Listen and fill in" (/listening). The sentences are in listen/sentences.ts. */
+	listening: {
+		lead: 'Hear a whole sentence, then pick the word that is missing from it.',
+		level: (n: number) => `Level ${n}`,
+		/** How common a level's words are. */
+		words: (most: number) => `Words from the ${most.toLocaleString('en')} most common`,
+		start: 'Start',
+		kept: 'A round is ten sentences. This browser remembers which ones you heard, so others come first next time.',
+		voice: 'The voice is a computer’s. The sentences are from Tatoeba.',
+		listen: 'Listen first. Then the sentence appears.',
+		ask: 'Which word did you hear?',
+		play: 'Play the sentence',
+		again: 'Play again',
+		slower: 'Slower',
+		noSound: 'This sentence can’t be played right now.',
+		skip: 'Next sentence',
+		keys: 'Keys 1 to 4 choose an answer, R plays the sentence again, Enter goes on.',
+		/** At the end of a round: to the page's start */
+		back: 'All levels'
 	},
 	/** "Build a sentence" (/build). The sentences are in build/sentences.ts; its sets are named after the path's stages. */
 	build: {
 		lead: 'Put whole sentences together in Ukrainian. Begin with the words given, and on a later day type the same sentences yourself.',
 		order: 'Ukrainian word order is fairly free, so more than one order can be right. The usual one is shown each time.',
-		unchecked: 'The sentences were written and checked by AI, not yet by a native speaker.',
 		/** What each set practises. */
 		about: {
 			'first-words': 'Where things are and where people go',
@@ -1714,8 +1755,7 @@ export const en = {
 		offer: (stage: string) => `Take the check for “${stage}”`,
 		/** In the path's list of stages. */
 		take: 'Take the check',
-		taken: (right: number, total: number) => `Check: ${right} of ${total}`,
-		unchecked: 'The text and the questions were written and checked by AI, not yet by a native speaker.'
+		taken: (right: number, total: number) => `Check: ${right} of ${total}`
 	},
 	/** The alphabet trainer (/alphabet). The letters themselves are in alphabet/letters.ts. */
 	alphabet: {
@@ -2048,6 +2088,29 @@ export const en = {
 		} as Record<string, string>,
 		/** A typed answer that is no form of the noun: "Not a form of цукор." */
 		notAForm: 'Not a form of',
+		/** What a wrong answer is, after it (practice/given.ts): допомо́гу "is the accusative singular". */
+		given: {
+			is: (names: string[]) => `is ${names.join(', or ')}`,
+			/** With no number, a pronoun's: "the dative form". */
+			cases: (cases: string[], number?: 'singular' | 'plural') =>
+				`the ${[cases.slice(0, -1).join(', '), cases.at(-1)].filter(Boolean).join(' or ')} ${number ?? 'form'}`,
+			/** Before a verb's people: чита́є "goes with" він, вона. */
+			goesWith: 'goes with',
+			people: (people: string[]) => people.join(', '),
+			kinds: {
+				masculine: 'the masculine form',
+				feminine: 'the feminine form',
+				neuter: 'the neuter form',
+				plural: 'the plural form',
+				'masculine inanimate': 'the masculine form for things',
+				'masculine animate': 'the masculine form for people and animals',
+				infinitive: 'the infinitive',
+				imperative: 'a command',
+				past: 'the past tense',
+				present: 'the present tense',
+				future: 'the future tense'
+			} as Record<string, string>
+		},
 		/** A Latin answer near the word: spelled another way, or not finished. */
 		close: 'Almost. Check the spelling and try once more.',
 		/**
@@ -2663,7 +2726,6 @@ export const en = {
 		group: { sayings: 'Things to say', people: 'People', things: 'Things', describing: 'Describing words', doing: 'Doing words' },
 		notes: 'Good to know',
 		motion: 'Verbs of motion',
-		unchecked: 'Written and checked by AI, not yet by a native speaker.',
 		all: 'All these words',
 		/** Before links to these pages, on a word's own page */
 		compare: 'Which word to use:',
@@ -2679,12 +2741,13 @@ export const en = {
 		phrases: 'First phrases', dialogues: 'Everyday dialogues', topics: 'Words by topic', numbers: 'Numbers, dates, time and prices', stress: 'Word stress',
 		/** The index of the grammar points: what /updates names a link to it */
 		'grammar/points': 'Grammar explanations',
+		'review/hard': 'Words you keep forgetting',
 		'grammar/cases': 'The seven cases',
 		'read/your-text': 'Read your own text',
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', build: 'Build a sentence', check: 'Level checks',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Level checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
 		list: 'Shared list',
 		'your-name': 'Your name in Ukrainian',
@@ -2722,8 +2785,7 @@ export const en = {
 		alphabet: 'See the letters and their sounds',
 		why: 'Many names change their ending when you speak to the person: Оксана, but Привіт, Оксано!',
 		vocative: 'More about this form, the vocative',
-		all: (n: number) => `All ${n} names in our list`,
-		unchecked: 'The names were checked by AI in Ukrainian dictionaries and on the web, not yet by a native speaker.'
+		all: (n: number) => `All ${n} names in our list`
 	},
 	/** /read/your-text: a text the learner pastes (src/lib/own-text.ts). The rest of its words are those of `read`. */
 	ownText: {
@@ -2788,8 +2850,7 @@ export const en = {
 		from: 'From',
 		fromSite: ', as Ukrainian Wikisource has it.',
 		publicDomain: (died: number) => `The author died in ${died}, and the poem is in the public domain.`,
-		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.',
-		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
+		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.'
 	},
 	/** /modern-texts, prose of today for adults, and /modern-texts/<text>, one of them (modern-texts.ts, which has the texts and the notes on their words). */
 	modernTexts: {
@@ -2817,8 +2878,7 @@ export const en = {
 		from: 'Given by a native speaker to',
 		fromCorpus: '(text',
 		fromEnd: '), a collection of Ukrainian texts corrected by proofreaders. It does not name its authors. Licence:',
-		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.',
-		unchecked: 'The stress marks, the English and the notes were written with AI and have not yet been checked by a native speaker.'
+		changes: 'Where it was needed, Nebokrai corrected a few more mistakes, shortened the text and gave it a title and paragraphs. It added the stress marks, the English and the notes. What the author says is the author’s own opinion.'
 	},
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
@@ -2912,8 +2972,8 @@ export const en = {
 			practice: 'Ukrainian grammar practice', read: 'Stories in Ukrainian for learners, with audio',
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
-			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
-			vocabulary: 'Ukrainian vocabulary practice', sound: 'Ukrainian stress and spelling practice', reading: 'Read in Ukrainian: stories, texts and poems', lookup: 'Ukrainian grammar and words to look up',
+			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', listening: 'Ukrainian listening practice: fill in the missing word', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
+			vocabulary: 'Ukrainian vocabulary practice', sound: 'Ukrainian listening, stress and spelling practice', reading: 'Read in Ukrainian: stories, texts and poems', lookup: 'Ukrainian grammar and words to look up',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
@@ -2932,7 +2992,7 @@ export const en = {
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
 		vocabulary: 'Ukrainian vocabulary for learners: words for everyday situations, numbers, dates, the time and prices, and look-alikes for those who know Russian or Polish.',
-		sound: 'Practise the sound of Ukrainian: find the stressed vowel, spell the words you hear, and a page for those who grew up hearing Ukrainian at home.',
+		sound: 'Practise the sound of Ukrainian: listen to whole sentences, find the stressed vowel, spell the words you hear, and a page for those who grew up hearing Ukrainian at home.',
 		reading: 'Read in Ukrainian with a meaning for every word you press: illustrated stories with audio, modern texts for adults, classic poems, or a text you paste.',
 		lookup: 'Ukrainian to look up: grammar explained rule by rule, the seven cases, grammar terms, the 1,000 most common words, which word to use, and your name.',
 		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
@@ -2976,6 +3036,7 @@ export const en = {
 		saved: 'The words you saved, kept in this browser or in your account.',
 		import: 'Import an Anki deck with its progress, or a list of Ukrainian words from a text or CSV file. The file is read in your browser and not uploaded.',
 		review: 'Flashcards for your saved words and the most common Ukrainian words, scheduled so that each word comes back shortly before you would forget it.',
+		hard: 'An extra round of the flashcard words you keep forgetting. It does not change when the cards come back.',
 		alphabet: 'The Ukrainian alphabet: all 33 letters with their pronunciation and Latin spelling, printed and in cursive, and a drill that remembers the ones you miss.',
 		topics: 'Ukrainian vocabulary for everyday situations, ten words each: food, shopping, travel, home, family, work, weather and more. Hear, practise and keep them.',
 		numbers: 'Ukrainian numbers, days of the week, months, dates, the time and prices, with stress marks and Latin spelling. Hear them, then practise by ear.',
@@ -2995,6 +3056,7 @@ export const en = {
 		build: 'Put whole Ukrainian sentences together from the words given, or type them. Every natural word order counts as right, and the usual one is shown.',
 		check: 'Short mixed Ukrainian tests from first words to reading: grammar, vocabulary, listening, a text and sentences to build. See what you can do and what to repeat.',
 		spelling: 'Hear a Ukrainian word and write it: the apostrophe, the soft sign, unstressed е and и, double letters. See which letter was wrong and why.',
+		listening: 'Hear a Ukrainian sentence, then pick the missing word from four that sound alike. Three levels by how common the words are, with the stress marks and the English after each answer.',
 		stress: 'Practise Ukrainian word stress: see a word without its mark, press the stressed vowel and check. With nouns whose stress moves in the plural.',
 		practice: 'Practise Ukrainian grammar in real sentences: fill the gap after a preposition with the right case. Ten sentences a round, and each rule returns before you forget it.',
 		report: 'Tell us about a mistake in the dictionary or a problem with the site.',

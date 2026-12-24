@@ -25,11 +25,13 @@
 	import Tip from './Tip.svelte';
 	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
-	let { word, headword, meaning, others, size = 18, children }: {
+	let { word, headword, meaning, place, others, size = 18, children }: {
 		word: string;
 		headword: string;
 		/** What the word means where this button stands (meaningKey); without it the card shows the commonest meaning. */
 		meaning?: string;
+		/** The line of our own texts the word stands in here (met.ts): its flashcard shows it. */
+		place?: string;
 		/** The meanings that stand on the same page for the same spelling, each with a button of its own. */
 		others?: readonly string[];
 		size?: number;
@@ -83,13 +85,14 @@
 			// Undo gives a removed word its meaning back too
 			const had = savedWords.meaningOf(word);
 			const savedAt = savedWords.savedAt(word);
+			const from = savedWords.placeOf(word);
 			// Removing a word takes it out of its lists; Undo puts it back in them.
 			const lists = savedWords.listsOf(word).map((list) => list.id);
 			// A new word goes where the visitor said new words go. With lists but
 			// no such choice yet, it is saved first and the panel then asks: a
 			// click on the bookmark always saves, whatever happens to the panel.
 			const ask = !before && savedWords.lists.length > 0 && savedWords.defaultLists === null;
-			const answer = before ? savedWords.remove(word) : savedWords.save(word, savedWords.defaultLists ?? [], parseMeaning(meaning));
+			const answer = before ? savedWords.remove(word) : savedWords.save(word, savedWords.defaultLists ?? [], parseMeaning(meaning), undefined, place);
 			// A full list refuses the word: the button would else seem broken
 			if (savedWords.has(word) === before) {
 				toaster.addToast({ data: { title: m.topics.full, headword } });
@@ -105,7 +108,7 @@
 					title: before ? m.toast.removed : into.length ? m.toast.savedTo : m.toast.saved,
 					lists: into,
 					headword,
-					undo: () => void (before ? savedWords.save(word, lists, had, savedAt) : savedWords.remove(word))
+					undo: () => void (before ? savedWords.save(word, lists, had, savedAt, from) : savedWords.remove(word))
 				}
 			});
 			// The account refused and the change was undone: take back "Saved".

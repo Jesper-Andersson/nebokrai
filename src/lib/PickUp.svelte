@@ -3,7 +3,7 @@
 
        Next letters            7 of 33 letters started     Start →
        12 cards to review      Flashcards                  Review →
-       Lesson 2: Where to      Grammar                     Start →
+       Lesson: Where to        Grammar                     Start →
        Saved words             34 words                    Open →
 
      For someone who has been here before: what is left of today's list, the

@@ -12,7 +12,7 @@ import { nextStart } from '../src/lib/review/decks.ts';
 const DAY: Day = {
 	placementLeft: false, letters: { read: true, today: false }, words: { due: 0, fresh: 0, met: 0, answered: false },
 	grammar: { due: 0, today: false, lesson: null }, phrases: { due: [], today: false, next: null, begun: false },
-	dialogues: [], numbers: [], story: { level: null, today: false }
+	dialogues: [], numbers: [], replies: [], turn: null, story: { level: null, today: false }
 };
 const NEW: Day = {
 	...DAY, letters: { read: false, today: false }, words: { due: 0, fresh: 10, met: 0, answered: false },
@@ -50,6 +50,15 @@ test('with the words done the next step is a lesson, and one a day', () => {
 	assert.deepEqual(kinds(tasksOf({ ...done, grammar: { ...done.grammar, today: true } })), ['words ✓', 'grammar ✓']);
 });
 
+test('another exercise has its turn, unless something else than words and rules has come back', () => {
+	const turn = { turn: { id: 'listening' as const }, done: false };
+	const words = { ...DAY, words: { due: 5, fresh: 0, met: 0, answered: false }, turn };
+	assert.deepEqual(kinds(tasksOf(words)), ['words', 'turn']);
+	assert.deepEqual(kinds(tasksOf({ ...words, turn: { ...turn, done: true }, story: { level: 1, today: false } })), ['words', 'turn ✓', 'story']);
+	assert.deepEqual(kinds(tasksOf({ ...words, replies: ['taxi'] })), ['words', 'replies']);
+	assert.deepEqual(kinds(tasksOf({ ...words, phrases: { due: [], today: true, next: null, begun: true } })), ['words', 'phrases ✓']);
+});
+
 test('a learner with nothing left is led to reading, never to an empty list', () => {
 	assert.deepEqual(kinds(tasksOf(DAY)), ['story']);
 	assert.deepEqual(kinds(tasksOf({ ...DAY, story: { level: 3, today: true } })), ['story ✓']);
@@ -63,7 +72,11 @@ test('every task has a name, a button and an address in both languages, and a pi
 	const known = { met: 7, known: 2, total: 33, few: false, begun: true, lessons: [] };
 	const tasks: Task[] = [
 		...tasksOf({ ...NEW, placementLeft: true, dialogues: ['cafe' as never], numbers: ['days'], story: { level: 1, today: false } }),
-		{ kind: 'words', done: false, due: 150, fresh: 0 }, { kind: 'grammar', done: false, due: 2, lesson: null, href: '/practice?start' }
+		{ kind: 'words', done: false, due: 150, fresh: 0 }, { kind: 'grammar', done: false, due: 2, lesson: null, href: '/practice?start' },
+		{ kind: 'replies', done: false, due: ['taxi'] },
+		...(['listening', 'build', 'stress', 'reading'] as const).map((id): Task => ({ kind: 'turn', done: false, turn: { id } })),
+		{ kind: 'turn', done: false, turn: { id: 'dialogues', set: 'cafe' } }, { kind: 'turn', done: false, turn: { id: 'topics', set: 'cafe' } },
+		{ kind: 'turn', done: false, turn: { id: 'numbers', set: 'days' } }
 	];
 	for (const m of [messagesFor('en'), messagesFor('uk')]) for (const task of tasks) {
 		if (task.kind === 'dialogues') continue;

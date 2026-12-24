@@ -1399,7 +1399,7 @@ export const en = {
 		keys: 'Keys 1 to 3 choose an answer, R plays the reply, Enter goes on.',
 		back: 'Back to the questions',
 		returns: (days: number) =>
-			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. They will be marked on the Moving to Ukraine page.`,
+			`Practise these again ${days === 1 ? 'tomorrow' : `in ${days} days`}. A reminder will be on the Learn page.`,
 		all: 'All five situations'
 	},
 	/** Words by topic (/topics): the list of topics, and the ten words of one. The words are in word-topics.ts; a round's own words are those of the phrases. */
@@ -1584,6 +1584,20 @@ export const en = {
 		know: 'I know',
 		lang: { ru: 'Russian', pl: 'Polish' },
 		all: (n: number) => `All ${n} words`,
+		/** The parts of the list (PARTS in alike/words.ts). */
+		part: {
+			places: 'Time, places and nature', people: 'People and life', home: 'Home and food', doing: 'Verbs',
+			describing: 'Adjectives and adverbs', society: 'Ideas, work and society'
+		},
+		words: (n: number) => (n === 1 ? '1 word' : `${n} words`),
+		practisePart: 'Practise these words',
+		/** The box that finds a word of the list, with words of the language chosen. */
+		find: {
+			hint: { ru: 'Find: город, city…', pl: 'Find: sklep, shop…' },
+			label: 'Find a look-alike word',
+			found: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
+			none: 'Not in this list. Try another word.'
+		},
 		ask: 'What does the marked word mean?',
 		/** "In Russian, город means “city”. In Ukrainian that is мі́сто." */
 		inLang: { ru: 'In Russian,', pl: 'In Polish,' },
@@ -2623,7 +2637,7 @@ export const en = {
 		done: 'done',
 		now: 'now',
 		next: 'next',
-		/** One thing a stage asks for. `key` is the deck, or the lessons' group and how far. */
+		/** One thing a stage asks for. `key` is the deck, or the stories' level. The lessons are counted from the first stage on. */
 		step: (kind: string, key: string, need: number): string => {
 			if (kind === 'letters') return `All ${need} letters`;
 			if (kind === 'deck') {
@@ -2631,12 +2645,7 @@ export const en = {
 				if (key === 'common-1000') return `${need} of the next 500 words`;
 				return `${need.toLocaleString('en')} of the next 1,000 words`;
 			}
-			if (kind === 'lessons') {
-				const [group, upTo] = key.split(':');
-				if (group === 'government') return upTo === 'all' ? 'Every verb lesson' : 'The first verb lesson';
-				if (upTo === 'all') return 'Every lesson on cases';
-				return upTo === '1' ? 'Lesson 1' : `Lessons 1–${upTo}`;
-			}
+			if (kind === 'lessons') return `${need} grammar ${need === 1 ? 'lesson' : 'lessons'} in all`;
 			if (kind === 'texts') {
 				const what = need === 1 ? 'Read one story' : `Read ${need} stories`;
 				// From level 1 up is any story at all
@@ -2644,9 +2653,10 @@ export const en = {
 			}
 			return `Your words cover ${need}% of everyday Ukrainian`;
 		},
-		/** An open lesson step, as a link: "Lesson 4: For & About". */
-		lesson: (n: number, name: string) => `Lesson ${n}: ${name}`,
-		verbLesson: (n: number, name: string) => `Verb lesson ${n}: ${name}`,
+		/** An open lesson step, as a link: "Lesson: For & About". Without a number: each group on /practice counts its own from 1. */
+		lesson: (name: string) => `Lesson: ${name}`,
+		/** The stage's lessons, under its name. */
+		lessonsDone: (done: number, need: number) => `${done} of ${need} grammar ${need === 1 ? 'lesson' : 'lessons'} done`,
 		/** An open lesson whose rules held in one round: done after another good one on another day. */
 		again: (lesson: string, tomorrow: boolean) => `${lesson} · one more round${tomorrow ? ' tomorrow' : ''}`,
 		/** The path card's one button. */
@@ -2659,8 +2669,8 @@ export const en = {
 			if (kind === 'texts') return key === '1' ? 'read a story' : `read a level ${key} story`;
 			return 'review your words';
 		},
-		goLesson: (n: number, name: string) => `lesson ${n} · ${name}`,
-		goVerbLesson: (n: number, name: string) => `verb lesson ${n} · ${name}`,
+		/** With the word "lesson": some are called "If" or "Whose". */
+		goLesson: (name: string) => `lesson “${name}”`,
 		keepGoing: 'Keep reviewing',
 		/** At a stage whose words are had, with a lesson as the next step (path.ts grammarHolds). */
 		grammarHolds: 'You have the words for this stage. Grammar is the next step.',

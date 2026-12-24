@@ -169,7 +169,7 @@
 		leave('summary');
 		sendFinished('stress');
 		// The day counts as practised, and the answers go to the account with it
-		review.finishRound(Date.now());
+		review.finishRound(Date.now(), 'stress');
 	}
 
 	function leave(to: 'setup' | 'summary') {

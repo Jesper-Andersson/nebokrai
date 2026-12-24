@@ -1192,7 +1192,7 @@ export const uk: Messages = {
 		keys: 'Клавіші: 1–3 — вибрати відповідь, R — прослухати її, Enter — далі.',
 		back: 'Назад до запитань',
 		returns: (days) =>
-			`Повторіть ці відповіді ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Ми позначимо їх на сторінці «Переїзд до України».`,
+			`Повторіть ці відповіді ${days === 1 ? 'завтра' : `через ${counted(days, 'день', 'дні', 'днів')}`}. Нагадування буде на сторінці навчання.`,
 		all: 'Усі п’ять ситуацій'
 	},
 	topics: {
@@ -1361,6 +1361,18 @@ export const uk: Messages = {
 		know: 'Я знаю',
 		lang: { ru: 'російську', pl: 'польську' },
 		all: (n) => `Усі слова: ${n}`,
+		part: {
+			places: 'Час, місця та природа', people: 'Люди й життя', home: 'Дім і їжа', doing: 'Дієслова',
+			describing: 'Прикметники й прислівники', society: 'Думки, робота й суспільство'
+		},
+		words: (n) => counted(n, 'слово', 'слова', 'слів'),
+		practisePart: 'Вправа з цими словами',
+		find: {
+			hint: { ru: 'Знайти: город, city…', pl: 'Знайти: sklep, shop…' },
+			label: 'Знайти схоже слово',
+			found: (n) => `Знайдено ${counted(n, 'слово', 'слова', 'слів')}`,
+			none: 'Такого слова в списку немає. Спробуйте інше.'
+		},
 		ask: 'Що означає виділене слово?',
 		inLang: { ru: 'Російською', pl: 'Польською' },
 		means: 'означає',
@@ -2292,20 +2304,15 @@ export const uk: Messages = {
 				if (key === 'common-1000') return `${need} з наступних 500 слів`;
 				return `${need} з наступних 1000 слів`;
 			}
-			if (kind === 'lessons') {
-				const [group, upTo] = key.split(':');
-				if (group === 'government') return upTo === 'all' ? 'Усі уроки про дієслова' : 'Перший урок про дієслова';
-				if (upTo === 'all') return 'Усі уроки про відмінки';
-				return upTo === '1' ? 'Урок 1' : `Уроки 1–${upTo}`;
-			}
+			if (kind === 'lessons') return `${counted(need, 'урок', 'уроки', 'уроків')} граматики загалом`;
 			if (kind === 'texts') {
 				const what = need === 1 ? 'Прочитати одне оповідання' : `Прочитати ${counted(need, 'оповідання', 'оповідання', 'оповідань')}`;
 				return key === '1' ? what : `${what} рівня ${key} або вищого`;
 			}
 			return `Ваші слова охоплюють ${need}% повсякденної української`;
 		},
-		lesson: (n, name) => `Урок ${n}: ${name}`,
-		verbLesson: (n, name) => `Урок про дієслова ${n}: ${name}`,
+		lesson: (name) => `Урок: ${name}`,
+		lessonsDone: (done, need) => `пройдено ${done} з ${counted(need, 'уроку', 'уроків', 'уроків')} граматики`,
 		again: (lesson, tomorrow) => `${lesson} · ще один раунд${tomorrow ? ' завтра' : ''}`,
 		go: (what) => `Далі: ${what}`,
 		goWhat: (kind, key) => {
@@ -2316,8 +2323,7 @@ export const uk: Messages = {
 			if (kind === 'texts') return key === '1' ? 'прочитати оповідання' : `прочитати оповідання рівня ${key}`;
 			return 'повторювати слова';
 		},
-		goLesson: (n, name) => `урок ${n} · ${name}`,
-		goVerbLesson: (n, name) => `урок про дієслова ${n} · ${name}`,
+		goLesson: (name) => `урок «${name}»`,
 		keepGoing: 'Повторювати далі',
 		grammarHolds: 'Слів для цього етапу вам уже вистачає. Наступний крок: граматика.',
 		takeTest: 'Пройти тест на рівень',

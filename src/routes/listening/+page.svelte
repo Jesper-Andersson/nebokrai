@@ -147,7 +147,7 @@
 		if (!next.total) return void toSetup();
 		stage = 'summary';
 		sendFinished('listening');
-		review.finishRound(Date.now());
+		review.finishRound(Date.now(), 'listening');
 	}
 
 	/** Back to the page's start. The button pressed is gone, so the level's Start takes the focus. */

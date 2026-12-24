@@ -4,9 +4,10 @@
 import { readKept } from '../placement-kept.ts';
 import { ALPHABET_LETTERS } from '../alphabet/letters.ts';
 import { knownAmong, metAmong } from '../alphabet/drill.ts';
-import { dialogueReturns, type DialogueProgress } from '../dialogues.ts';
+import { dialogueReturns } from '../dialogues.ts';
 import { numberReturns, type NumberProgress } from '../numbers/sets.ts';
-import { learnerInput, pathOf, workingStage } from '../path.ts';
+import { movingIdOf, repliesReturns, type RouteProgress } from '../moving.ts';
+import { learnerInput, nextLesson, pathOf, workingStage } from '../path.ts';
 import { dueGroups, nextGroup, type Progress } from '../phrases.ts';
 import { dueRules } from '../practice/due.ts';
 import { POINTS, isPointKey } from '../practice/points.ts';
@@ -20,6 +21,7 @@ import type { SavedWords } from '../saved.svelte.ts';
 import { readChoice, readReached, readsLetters, type PathChoice } from './start.ts';
 import type { Known } from './today-text.ts';
 import { nextTask, tasksOf } from './today.ts';
+import { TURNS_FROM, turnOf } from './turns.ts';
 
 const LETTERS = ALPHABET_LETTERS.map(({ letter }) => letter);
 
@@ -147,7 +149,7 @@ export class LearnDay {
 		const review = this.#review;
 		return learnerInput({
 			cards: review.cards, common: review.common, frequency: review.frequency, letters: this.letters, start: review.start,
-			offered: this.#offered(), placed: review.placedLessons,
+			offered: this.#offered(), placed: review.placedLessons, placedAt: review.placedAt,
 			texts: this.#stories() ? textsRead(review.progress.reading) : null, now: this.now
 		});
 	});
@@ -155,6 +157,8 @@ export class LearnDay {
 	stage = $derived(workingStage(this.path));
 	/** Steps of the stage still open. One who hid the path is offered no new lesson or story from it. */
 	#open = $derived.by(() => (this.choice === 'off' ? [] : this.stage.criteria.filter((criterion) => !criterion.done)));
+	/** The path's next lesson, in today's list and on the grammar card below it. None for one who hid the path. */
+	lesson = $derived.by(() => (this.choice === 'off' ? null : nextLesson(this.stage.id, this.#input)));
 
 	// --- The list ---
 
@@ -164,8 +168,8 @@ export class LearnDay {
 		const today = dayNumber(this.now);
 		const isToday = (at: number) => at > 0 && dayNumber(at) === today;
 		const phrases: Progress = review.progress.phrases?.sets ?? {};
-		const dialogues: DialogueProgress = review.progress.dialogues?.sets ?? {};
-		const lesson = this.#open.find((c) => c.kind === 'lessons' && c.lesson && c.again !== 'tomorrow');
+		// With the replies of the moving route, kept beside them (moving.ts)
+		const dialogues: RouteProgress = review.progress.dialogues?.sets ?? {};
 		const story = this.#open.find((c) => c.kind === 'texts');
 		return tasksOf({
 			placementLeft: this.placementLeft,
@@ -177,7 +181,7 @@ export class LearnDay {
 			grammar: {
 				due: dueRules(this.#offered(), review.cards, this.now).length,
 				today: [...review.cards.values()].some((card) => isPointKey(card.word) && isToday(card.last_review)),
-				lesson: lesson?.lesson ? { id: lesson.lesson, href: lesson.href } : null
+				lesson: this.lesson
 			},
 			phrases: {
 				due: dueGroups(phrases, today), today: Object.values(phrases).some(({ day }) => day === today),
@@ -185,6 +189,10 @@ export class LearnDay {
 			},
 			dialogues: dialogueReturns.due(dialogues, today),
 			numbers: numberReturns.due((review.progress.numbers?.sets ?? {}) as NumberProgress, today),
+			replies: repliesReturns.due(dialogues, today).map(movingIdOf),
+			// Nor is one who hid the path offered an exercise they did not ask for
+			turn: this.choice !== 'off' && this.#pastLetters && this.wordCount >= TURNS_FROM
+				? turnOf(review.progress, today, !story && this.#stories()) : null,
 			story: {
 				level: story ? Number(story.key) : null,
 				today: textsRead(review.progress.reading).some(({ at }) => isToday(at))

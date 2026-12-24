@@ -1,8 +1,9 @@
 // The levelled path: six named stages from the letters to reading, each a few
 // things to have done, worked out from what the learner already has: the
 // letters (alphabet/drill.ts), the decks of common words (review/decks.ts),
-// the grammar lessons (practice/lessons.ts), the coverage figure
-// (coverage.ts) and the stories marked as read (review/progress.ts).
+// the grammar lessons (practice/lessons.ts), every one of them on a stage, the
+// coverage figure (coverage.ts) and the stories marked as read
+// (review/progress.ts).
 //
 // Nothing is ever locked: a stage is a summary and a next step, not a gate.
 // A placement test (placement.ts) moves where the learner starts, never what
@@ -19,7 +20,7 @@
 import { coverage, milestones, type CoverageTable } from './coverage.ts';
 import { readsLetters } from './learn/start.ts';
 import { lessonHref } from './practice/intros.ts';
-import { lessonRows, type LessonGroup } from './practice/lessons.ts';
+import { LESSONS, lessonRows, type LessonGroup } from './practice/lessons.ts';
 import { cardKey, type Point } from './practice/points.ts';
 import { stateOf as pointState, wantsAgain, type PointState } from './practice/round.ts';
 import { COMMON_DECKS, type CommonDeckId } from './review/decks.ts';
@@ -54,6 +55,8 @@ export interface PathLesson {
  */
 export interface TextRead {
 	level: number;
+	/** When it was marked as read (ms), where that is known. */
+	at?: number;
 }
 
 export interface PathInput {
@@ -69,6 +72,8 @@ export interface PathInput {
 	texts?: readonly TextRead[];
 	/** The share of everyday Ukrainian the known words cover, 0 to 1 (coverage.ts); missing drops it. */
 	coverage?: number;
+	/** The same learner by what they had begun before GRAMMAR_FROM, while there is any. */
+	earlier?: PathInput;
 }
 
 export type CriterionKind = 'letters' | 'deck' | 'lessons' | 'texts' | 'coverage';
@@ -76,7 +81,7 @@ export type CriterionKind = 'letters' | 'deck' | 'lessons' | 'texts' | 'coverage
 /** One thing a stage asks for, with how far along it is and where to go to do it. */
 export interface Criterion {
 	kind: CriterionKind;
-	/** For a deck, its id; for lessons, the group and how far ("preposition:4", "government:all"). */
+	/** For a deck, its id; for lessons, the stage's. */
 	key: string;
 	have: number;
 	need: number;
@@ -127,7 +132,8 @@ type Need =
 	| { kind: 'letters' }
 	| { kind: 'deck'; deck: CommonDeckId; share: number }
 	| { kind: 'deck-count'; deck: CommonDeckId; words: number }
-	| { kind: 'lessons'; group: LessonGroup; upTo: number | 'all' }
+	/** The lessons of the stage and of those before it (STAGE_LESSONS). */
+	| { kind: 'lessons' }
 	/** `count` texts read at `level` or a harder one: an easy story is no proof of reading a hard one. */
 	| { kind: 'texts'; level: number; count: number }
 	| { kind: 'coverage'; share: number };
@@ -136,20 +142,17 @@ export const STAGE_NEEDS: Readonly<Record<StageId, readonly Need[]>> = {
 	letters: [{ kind: 'letters' }],
 	'first-words': [
 		{ kind: 'deck-count', deck: 'common-500', words: 100 },
-		{ kind: 'lessons', group: 'preposition', upTo: 2 }
+		{ kind: 'lessons' }
 	],
 	everyday: [
 		{ kind: 'deck', deck: 'common-500', share: 0.6 },
-		// Up to with and from: where, where to, who-whom, немає (there is no), з and від
-		{ kind: 'lessons', group: 'preposition', upTo: 5 },
+		{ kind: 'lessons' },
 		{ kind: 'texts', level: 1, count: 1 }
 	],
 	'getting-around': [
 		{ kind: 'deck', deck: 'common-500', share: 0.85 },
 		{ kind: 'deck', deck: 'common-1000', share: 0.5 },
-		// Up to for and about, as before немає was put in at lesson 4
-		{ kind: 'lessons', group: 'preposition', upTo: 7 },
-		{ kind: 'lessons', group: 'government', upTo: 1 },
+		{ kind: 'lessons' },
 		// Three stories of any level, the easiest included
 		{ kind: 'texts', level: 1, count: 3 },
 		{ kind: 'coverage', share: 0.75 }
@@ -157,17 +160,70 @@ export const STAGE_NEEDS: Readonly<Record<StageId, readonly Need[]>> = {
 	conversations: [
 		{ kind: 'deck', deck: 'common-1000', share: 0.8 },
 		{ kind: 'deck', deck: 'common-2000', share: 0.4 },
-		{ kind: 'lessons', group: 'preposition', upTo: 'all' },
-		{ kind: 'lessons', group: 'government', upTo: 'all' },
+		{ kind: 'lessons' },
 		// Level 3 and above: longer stories, longer sentences (18 of the 29)
 		{ kind: 'texts', level: 3, count: 3 }
 	],
 	reading: [
 		{ kind: 'deck', deck: 'common-2000', share: 0.8 },
+		{ kind: 'lessons' },
 		{ kind: 'coverage', share: 0.85 },
 		// Level 4 and above (6 of the 29)
 		{ kind: 'texts', level: 4, count: 3 }
 	]
+};
+
+/**
+ * The lessons new at each stage, in the order they are met there: that of
+ * LESSONS, but for the first lesson of verbs' patterns, which comes early.
+ *
+ * Until 2026-12-24 the stages asked only for the cases after prepositions and
+ * the verbs' patterns, 20 lessons of 44. The present, the past and the future,
+ * the genders and the plurals were on no stage: a learner could reach the last
+ * one and never be told of them. Every lesson is on one stage now, and
+ * tests/path.test.ts fails for a new lesson that is on none.
+ *
+ * Where a stage ends is a judgement. The 2024 state standard has the genders,
+ * the plural and the plain accusative at A1, and longer sentences after them.
+ */
+export const STAGE_LESSONS: Readonly<Record<StageId, readonly string[]>> = {
+	letters: [],
+	'first-words': ['where', 'where-to', 'present-tense', 'verb-stems', 'past-tense', 'noun-gender'],
+	everyday: ['possessives', 'who-whom', 'plurals', 'objects', 'adjectives', 'pronouns', 'there-is-no', 'with-from'],
+	'getting-around': ['numbers', 'future-tense', 'commands', 'comparisons', 'aspect', 'motion', 'for-about', 'gov-na-acc'],
+	conversations: [
+		'before-after', 'around', 'above-below',
+		...LESSONS.filter(({ id, group }) => group === 'government' && id !== 'gov-na-acc').map(({ id }) => id),
+		'motion-prefixes'
+	],
+	reading: [
+		'relative', 'conditions', 'that-and-so-that', 'participles', 'verbal-adverbs', 'because-although', 'ones-own',
+		'nobody-somebody', 'numbers-in-cases'
+	]
+};
+
+/** The lessons of a stage and of those before it, the first met first. */
+const lessonsUpTo = (id: StageId): string[] =>
+	STAGE_IDS.slice(0, STAGE_IDS.indexOf(id) + 1).flatMap((stage) => STAGE_LESSONS[stage]);
+
+/**
+ * Whoever began before this may have reached a stage by the lessons it asked
+ * for then (EARLIER_LESSONS), and keeps it: the new ones are asked at the stage
+ * they are working towards. PathCard keeps the stages reached in the browser it
+ * is seen in, and another device or the search page would have sent them back.
+ * A little after the change went live, which costs nothing: no stage is reached
+ * in a few days but through the placement test.
+ */
+export const GRAMMAR_FROM = Date.UTC(2027, 0, 1);
+
+/** How many lessons of the two groups each stage asked for until then. */
+const EARLIER_LESSONS: Readonly<Record<StageId, Partial<Record<LessonGroup, number>>>> = {
+	letters: {},
+	'first-words': { preposition: 2 },
+	everyday: { preposition: 5 },
+	'getting-around': { preposition: 7, government: 1 },
+	conversations: { preposition: 99, government: 99 },
+	reading: {}
 };
 
 // `start`: straight to the first card. Without it the step led to a page with a second Start
@@ -192,7 +248,56 @@ function againOf(lesson: PathLesson): 'now' | 'tomorrow' | undefined {
 	return lesson.points.some(({ again }) => again === 'now') ? 'now' : 'tomorrow';
 }
 
-function criterion(need: Need, input: PathInput): Criterion | null {
+/** The lessons the placement test asks about. It says nothing of the others. */
+const TESTED: ReadonlySet<string> = new Set(
+	LESSONS.filter(({ group }) => group === 'preposition' || group === 'government').map(({ id }) => id));
+
+/**
+ * The lessons that do not hold a learner back, though they are not done: those
+ * the placement test does not ask about, at the stages where every lesson it
+ * does ask was passed. Without this a perfect test ended at the first words,
+ * waiting for the present tense. They are still offered, after the others
+ * (nextLesson).
+ */
+function waived(input: PathInput): Set<string> {
+	const row = new Map(input.lessons.map((lesson) => [lesson.id, lesson]));
+	const out = new Set<string>();
+	for (const id of STAGE_IDS) {
+		const asked = lessonsUpTo(id).filter((lesson) => TESTED.has(lesson) && row.has(lesson));
+		if (!asked.length) continue;
+		if (!asked.every((lesson) => row.get(lesson)!.placed)) break;
+		for (const lesson of STAGE_LESSONS[id]) if (!TESTED.has(lesson)) out.add(lesson);
+	}
+	return out;
+}
+
+/** The lessons named that have sentences in this database, in the order named. */
+const rowsOf = (ids: readonly string[], input: PathInput): PathLesson[] =>
+	ids.flatMap((id) => input.lessons.find((lesson) => lesson.id === id) ?? []);
+
+/** The lessons still open at a stage: its own first, then what an earlier one has come to ask since the learner passed it. */
+function openAt(id: StageId, input: PathInput): PathLesson[] {
+	const own = STAGE_LESSONS[id];
+	return rowsOf([...own, ...lessonsUpTo(id).filter((lesson) => !own.includes(lesson))], input).filter((lesson) => !lessonDone(lesson));
+}
+
+/**
+ * The lesson to offer today to a learner working towards `id`: the next of the
+ * stage, or with those done the next of the stages after it, so that the
+ * grammar goes on while the words are still being learnt. Until 2026-12-24 it
+ * stopped there: a stage's words take about a month, its two or three lessons a
+ * few days. Null when nothing is left that can be had today.
+ */
+export function nextLesson(id: StageId, input: PathInput): { id: string; href: string } | null {
+	const later = STAGE_IDS.slice(STAGE_IDS.indexOf(id) + 1).flatMap((stage) => STAGE_LESSONS[stage]);
+	const open = [...openAt(id, input), ...rowsOf(later, input).filter((lesson) => !lessonDone(lesson))]
+		.filter((lesson) => againOf(lesson) !== 'tomorrow');
+	const last = waived(input);
+	const next = open.find((lesson) => !last.has(lesson.id)) ?? open[0];
+	return next ? { id: next.id, href: lessonHref(next, input.lessons) } : null;
+}
+
+function criterion(need: Need, input: PathInput, stage: StageId): Criterion | null {
 	switch (need.kind) {
 		case 'letters': {
 			const { known, total } = input.letters;
@@ -212,18 +317,17 @@ function criterion(need: Need, input: PathInput): Criterion | null {
 			return { kind: 'deck', key: need.deck, have, need: wanted, done: have >= wanted, href: DECK_HREF(need.deck), learning: count?.learning ?? 0 };
 		}
 		case 'lessons': {
-			const ofGroup = input.lessons.filter((lesson) => lesson.group === need.group);
 			// A lesson with no sentences in this database is not shown, so not asked for either
-			const upTo = need.upTo;
-			const asked = upTo === 'all' ? ofGroup : ofGroup.filter((lesson) => lesson.n <= upTo);
+			const past = waived(input);
+			const asked = rowsOf(lessonsUpTo(stage), input).filter((lesson) => lessonDone(lesson) || !past.has(lesson.id));
 			if (!asked.length) return null;
 			const done = asked.filter(lessonDone);
-			const open = asked.filter((lesson) => !lessonDone(lesson));
+			const open = openAt(stage, input).filter((lesson) => !past.has(lesson.id));
 			// Not the one just practised, while another can be begun today
 			const first = open.find((lesson) => againOf(lesson) !== 'tomorrow') ?? open[0];
 			const again = first && againOf(first);
 			return {
-				kind: 'lessons', key: `${need.group}:${need.upTo}`, have: done.length, need: asked.length,
+				kind: 'lessons', key: stage, have: done.length, need: asked.length,
 				done: done.length === asked.length, href: first ? lessonHref(first, input.lessons) : '/practice',
 				...(first ? { lesson: first.id } : {}), ...(again ? { again } : {})
 			};
@@ -247,6 +351,17 @@ function criterion(need: Need, input: PathInput): Criterion | null {
 	}
 }
 
+/** The furthest stage reached before GRAMMAR_FROM by what the stages asked for until then, as an index; -1 for none. */
+function reachedEarlier(input: PathInput | undefined): number {
+	if (!input) return -1;
+	const met = STAGE_IDS.map((id) =>
+		STAGE_NEEDS[id].every((need) => need.kind === 'lessons' || (criterion(need, input, id)?.done ?? true))
+		&& Object.entries(EARLIER_LESSONS[id]).every(([group, count]) =>
+			input.lessons.filter((lesson) => lesson.group === group && lesson.n <= count).every(lessonDone)));
+	const missed = met.indexOf(false);
+	return (missed < 0 ? met.length : missed) - 1;
+}
+
 /**
  * The path as it stands. `reached` are the stages reached before, as the
  * caller keeps them. The stages build on each other: the current stage is the
@@ -257,11 +372,11 @@ function criterion(need: Need, input: PathInput): Criterion | null {
  */
 export function pathOf(input: PathInput, reached: readonly string[] = []): Path {
 	const built = STAGE_IDS.map((id, i) => {
-		const criteria = STAGE_NEEDS[id].map((need) => criterion(need, input)).filter((c): c is Criterion => c !== null);
+		const criteria = STAGE_NEEDS[id].map((need) => criterion(need, input, id)).filter((c): c is Criterion => c !== null);
 		return { id, n: i + 1, criteria, met: criteria.every((c) => c.done) };
 	});
 	// A stage reached before carries every stage up to it
-	const kept = Math.max(-1, ...built.map((stage, i) => (reached.includes(stage.id) ? i : -1)));
+	const kept = Math.max(reachedEarlier(input.earlier), ...built.map((stage, i) => (reached.includes(stage.id) ? i : -1)));
 	let furthest = -1;
 	for (const [i, stage] of built.entries()) {
 		if (!(stage.met || i <= kept)) break;
@@ -355,11 +470,28 @@ export interface LearnerState {
 	placed: ReadonlySet<string>;
 	/** The stories read, or null on a site that has none: they are then not asked for. */
 	texts: readonly TextRead[] | null;
+	/** When the placement test in force was taken (ms). */
+	placedAt?: number;
 	now: number;
 }
 
 /** The path's input from what /learn and /placement hold. */
 export function learnerInput(state: LearnerState): PathInput {
+	const input = inputOf(state);
+	const before = new Map([...state.cards].filter(([, card]) => card.added_at < GRAMMAR_FROM));
+	const test = (state.placedAt ?? Infinity) < GRAMMAR_FROM;
+	if (!before.size && !test) return input;
+	return {
+		...input,
+		// Without the coverage, which the stage's words nearly make by themselves
+		earlier: inputOf({
+			...state, cards: before, frequency: null, start: test ? state.start : 1, placed: test ? state.placed : new Set(),
+			texts: state.texts && state.texts.filter(({ at }) => (at ?? 0) < GRAMMAR_FROM)
+		})
+	};
+}
+
+function inputOf(state: LearnerState): PathInput {
 	const { cards, common, frequency, letters, start, offered, placed, texts, now } = state;
 	const card = (point: Point) => cards.get(cardKey(point.id));
 	return {

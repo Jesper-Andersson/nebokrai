@@ -6,7 +6,8 @@ import { test } from 'node:test';
 
 import { coverageTable, milestones } from '../src/lib/coverage.ts';
 import {
-	STAGE_IDS, STAGE_NEEDS, deckCounts, grammarHolds, learnerInput, lessonDone, pathCoverage, pathOf, reachedStages, workingStage, type PathInput
+	GRAMMAR_FROM, STAGE_IDS, STAGE_LESSONS, STAGE_NEEDS, deckCounts, grammarHolds, learnerInput, lessonDone, nextLesson, pathCoverage, pathOf,
+	reachedStages, workingStage, type PathInput, type StageId
 } from '../src/lib/path.ts';
 import { LESSONS, lessonRows } from '../src/lib/practice/lessons.ts';
 import { cardKey } from '../src/lib/practice/points.ts';
@@ -18,13 +19,10 @@ import { openLocal, wholeDictionary } from './local-db.ts';
 const NOW = Date.UTC(2026, 10, 17);
 const ALL_POINTS = [...new Set(LESSONS.flatMap((lesson) => lesson.points))];
 
-/** The lessons, with the first `done` of each group held and the rest new; `placed` placed out. */
-function lessons(done: { preposition?: number; government?: number } = {}, placed: string[] = []) {
-	const doneIds = new Set<string>();
-	for (const group of ['preposition', 'government'] as const) {
-		LESSONS.filter((lesson) => lesson.group === group).slice(0, done[group] ?? 0)
-			.forEach((lesson) => lesson.points.forEach((id) => doneIds.add(id)));
-	}
+/** The lessons, with those of the stages up to `done` held, but for `without`, and the rest new; `placed` placed out. */
+function lessons(done: StageId = 'letters', placed: string[] = [], without: string[] = []) {
+	const theirs = STAGE_IDS.slice(0, STAGE_IDS.indexOf(done) + 1).flatMap((id) => STAGE_LESSONS[id]).filter((id) => !without.includes(id));
+	const doneIds = new Set(LESSONS.filter(({ id }) => theirs.includes(id)).flatMap(({ points }) => points));
 	const held = (point: { id: string }): PointState => (doneIds.has(point.id) ? 'learning' : 'new');
 	return lessonRows(ALL_POINTS, held, new Set(placed));
 }
@@ -50,17 +48,18 @@ test('a learner placed past the words of a stage is told that grammar holds them
 	assert.equal(grammarHolds(at(NOBODY)), false, 'the letters come first');
 	assert.equal(grammarHolds(at({ ...NOBODY, letters: { known: 33, total: 33, skipped: false } })), false, 'the words do');
 	// The lessons done, a story is what is left
-	const story = at({ ...NOBODY, start: 1001, lessons: lessons({ preposition: 5 }), texts: [] });
+	const story = at({ ...NOBODY, start: 1001, lessons: lessons('everyday'), texts: [] });
 	assert.deepEqual([story.id, grammarHolds(story)], ['everyday', false]);
 });
 
-test("a lessons step not yet begun opens the lesson's page, and the first verbs' the present tense", () => {
-	const step = (input: PathInput, key: string) =>
-		pathOf(input).stages.flatMap((stage) => stage.criteria).find((criterion) => criterion.key === key);
-	assert.equal(step(NOBODY, 'preposition:2')?.href, '/grammar/where');
-	assert.equal(step({ ...NOBODY, lessons: lessons({ preposition: 1 }) }, 'preposition:2')?.href, '/grammar/where-to');
-	assert.equal(step(NOBODY, 'government:1')?.href, '/grammar/present-tense?next=gov-na-acc');
-	assert.equal(step({ ...NOBODY, lessons: lessons({ government: 1 }) }, 'government:all')?.href, '/grammar/gov-ins');
+test("a lessons step not yet begun opens the lesson's page", () => {
+	const step = (input: PathInput, stage: string) =>
+		pathOf(input).stages.flatMap((each) => each.criteria).find(({ kind, key }) => kind === 'lessons' && key === stage);
+	assert.equal(step(NOBODY, 'first-words')?.href, '/grammar/where');
+	assert.equal(step({ ...NOBODY, lessons: lessons('first-words', [], ['where-to']) }, 'first-words')?.href, '/grammar/where-to');
+	// The present tense had, a verbs' pattern opens its own page
+	const around = step({ ...NOBODY, lessons: lessons('getting-around', [], ['gov-na-acc']) }, 'getting-around');
+	assert.deepEqual([around?.href, around?.have, around?.need], ['/grammar/gov-na-acc', 21, 22]);
 });
 
 test('the letters are reached by knowing them, by skipping them, or by a placement of 500 words or more', () => {
@@ -73,24 +72,24 @@ test('the letters are reached by knowing them, by skipping them, or by a placeme
 
 test('stage boundaries: one word or one lesson short is the stage before', () => {
 	const letters = { known: 33, total: 33, skipped: false };
-	const first: PathInput = { ...NOBODY, letters, decks: { 'common-500': deck(100, 500) }, lessons: lessons({ preposition: 2 }) };
+	const first: PathInput = { ...NOBODY, letters, decks: { 'common-500': deck(100, 500) }, lessons: lessons('first-words') };
 	assert.equal(pathOf(first).current, 'first-words');
 	assert.equal(pathOf({ ...first, decks: { 'common-500': deck(99, 500) } }).current, 'letters');
-	assert.equal(pathOf({ ...first, lessons: lessons({ preposition: 1 }) }).current, 'letters');
+	assert.equal(pathOf({ ...first, lessons: lessons('first-words', [], ['past-tense']) }).current, 'letters');
 
-	// Everyday: 60% of common-500 (300 words) and lessons 1–5
-	const everyday: PathInput = { ...first, decks: { 'common-500': deck(300, 500) }, lessons: lessons({ preposition: 5 }) };
+	// Everyday: 60% of common-500 (300 words) and the lessons of two stages
+	const everyday: PathInput = { ...first, decks: { 'common-500': deck(300, 500) }, lessons: lessons('everyday') };
 	assert.equal(pathOf(everyday).current, 'everyday');
 	assert.equal(pathOf({ ...everyday, decks: { 'common-500': deck(299, 500) } }).current, 'first-words');
 
-	// Getting around: the first verb lesson as well, and the coverage when it is given
+	// Getting around: its lessons as well, and the coverage when it is given
 	const around: PathInput = {
 		...everyday, decks: { 'common-500': deck(425, 500), 'common-1000': deck(250, 500) },
-		lessons: lessons({ preposition: 7, government: 1 }), coverage: 0.75
+		lessons: lessons('getting-around'), coverage: 0.75
 	};
 	assert.equal(pathOf(around).current, 'getting-around');
 	assert.equal(pathOf({ ...around, coverage: 0.7499 }).current, 'everyday');
-	assert.equal(pathOf({ ...around, lessons: lessons({ preposition: 7 }) }).current, 'everyday');
+	assert.equal(pathOf({ ...around, lessons: lessons('getting-around', [], ['future-tense']) }).current, 'everyday');
 
 	// The next step names the stage after and its first criterion not done, with where to go
 	const next = pathOf(around).next;
@@ -106,7 +105,7 @@ test('an input left out drops its criteria, and every stage can still be reached
 	const everything: PathInput = {
 		letters: { known: 33, total: 33, skipped: false },
 		decks: { 'common-500': deck(500, 500), 'common-1000': deck(500, 500), 'common-2000': deck(1000, 1000) },
-		start: 1, lessons: lessons({ preposition: 99, government: 99 })
+		start: 1, lessons: lessons('reading')
 	};
 	const all = pathOf(everything);
 	assert.equal(all.current, 'reading');
@@ -120,7 +119,7 @@ test('an input left out drops its criteria, and every stage can still be reached
 	// A harder text counts where an easier one is asked for
 	assert.equal(pathOf({ ...everything, texts: Array(3).fill({ level: 4 }) }).current, 'reading');
 	// A lesson missing from the database (no sentences) is not asked for
-	assert.equal(pathOf({ ...everything, lessons: lessons({ preposition: 99 }).filter((l) => l.group !== 'government') })
+	assert.equal(pathOf({ ...everything, lessons: lessons('reading', [], STAGE_LESSONS.conversations.slice()).filter((l) => !STAGE_LESSONS.conversations.includes(l.id)) })
 		.current, 'reading');
 });
 
@@ -153,11 +152,11 @@ test('a placement past the end of the decks counts every deck as had, without ca
 	// The first verb lesson placed and not the rest: Getting around, and the next step is the verbs
 	const some = pathOf(PathInputPlaced(2001, [...prepositions, verbs[0]]));
 	assert.equal(some.current, 'getting-around');
-	assert.deepEqual([some.next?.stage, some.next?.criterion.key], ['conversations', 'government:all']);
-	// No verb lesson placed: the stages build on each other, so Getting around waits on the first
+	assert.deepEqual([some.next?.stage, some.next?.criterion.lesson], ['conversations', 'gov-ins']);
+	// No verb lesson placed: the stages build on each other, so Getting around waits, for its lessons in their order
 	const path = pathOf(PathInputPlaced(2001, prepositions));
 	assert.equal(path.current, 'everyday');
-	assert.deepEqual([path.next?.stage, path.next?.criterion.key], ['getting-around', 'government:1']);
+	assert.deepEqual([path.next?.stage, path.next?.criterion.lesson], ['getting-around', 'future-tense']);
 
 	// Half way through common-1000: the first deck is had, the second half had
 	const half = pathOf(PathInputPlaced(751, []));
@@ -169,7 +168,7 @@ test('a placement past the end of the decks counts every deck as had, without ca
 });
 
 function PathInputPlaced(start: number, placed: string[]): PathInput {
-	return { ...NOBODY, start, lessons: lessons({}, placed) };
+	return { ...NOBODY, start, lessons: lessons('letters', placed) };
 }
 
 test('a stage once reached stays reached, and the stages before it with it', () => {
@@ -245,11 +244,14 @@ test('the path goes on to other steps today, and comes back to the lesson tomorr
 		for (const id of ids) after.set(cardKey(id), gradePoint(id, cards.get(cardKey(id)), ['right'], now));
 		return after;
 	};
-	const [where, whereTo] = LESSONS.filter((lesson) => lesson.group === 'preposition');
+	const [where, whereTo] = LESSONS;
+	// The rest of the stage held already, on two days
+	const others = STAGE_LESSONS['first-words'].slice(2).flatMap((id) => LESSONS.find((lesson) => lesson.id === id)!.points);
+	const had = practise(practise(new Map(), others, day(-2)), others, day(-1));
 	// The first lesson practised: the second is next, and none is done
-	let cards = practise(new Map(), where.points, day(0));
+	let cards = practise(had, where.points, day(0));
 	let step = learner(cards, day(0)).next?.criterion;
-	assert.deepEqual([step?.lesson, step?.again, step?.have], [whereTo.id, undefined, 0]);
+	assert.deepEqual([step?.lesson, step?.again, step?.have], [whereTo.id, undefined, 4]);
 	// Both practised: nothing more to do in them today
 	cards = practise(cards, whereTo.points, day(0));
 	step = learner(cards, day(0)).next?.criterion;
@@ -259,6 +261,60 @@ test('the path goes on to other steps today, and comes back to the lesson tomorr
 	assert.deepEqual([step?.lesson, step?.again], [where.id, 'now']);
 	cards = practise(cards, where.points, day(1));
 	step = learner(cards, day(1)).next?.criterion;
-	assert.deepEqual([step?.lesson, step?.again, step?.have], [whereTo.id, 'now', 1]);
+	assert.deepEqual([step?.lesson, step?.again, step?.have], [whereTo.id, 'now', 5]);
 	assert.equal(learner(practise(cards, whereTo.points, day(1)), day(1)).current, 'first-words');
+});
+
+// --- Every lesson on the path (2026-12-24) ---
+
+test('every lesson is on one stage of the path, and no stage names one that is not there', () => {
+	const on = STAGE_IDS.flatMap((id) => STAGE_LESSONS[id]);
+	assert.deepEqual([...on].sort(), LESSONS.map(({ id }) => id).sort());
+});
+
+const cardsFor = (ids: readonly string[], added: number): Map<string, ReviewCard> => new Map(
+	LESSONS.filter(({ id }) => ids.includes(id)).flatMap(({ points }) => points).map((id) => [cardKey(id), {
+		...newCard(cardKey(id), added), state: REVIEW, stability: 30, difficulty: 5, reps: 5, last_review: added + DAY, due: added + 40 * DAY
+	}]));
+const firstOf = (group: string, count: number) => LESSONS.filter((lesson) => lesson.group === group).slice(0, count).map(({ id }) => id);
+
+test('who had reached a stage by the lessons asked for before keeps it, with no word of it in this browser', () => {
+	const added = GRAMMAR_FROM - 30 * DAY;
+	const words = Array.from({ length: 300 }, (_, i) => `слово${i}`);
+	const word = (each: string, at: number): [string, ReviewCard] =>
+		[each, { ...newCard(each, at), state: REVIEW, stability: 30, difficulty: 5, reps: 5, last_review: at + DAY, due: at + 40 * DAY }];
+	const at = (begun: number, now: number) => pathOf(learnerInput({
+		cards: new Map([...cardsFor(firstOf('preposition', 5), begun), ...words.map((each) => word(each, begun))]),
+		common: new Map([['common-500', [...words, ...Array.from({ length: 200 }, (_, i) => `ще${i}`)]]]), frequency: null,
+		letters: { known: 33, total: 33, skipped: false }, start: 1, offered: ALL_POINTS, placed: new Set<string>(),
+		texts: [{ level: 1, at: begun }], now
+	}));
+	const kept = at(added, GRAMMAR_FROM + DAY);
+	assert.equal(kept.current, 'everyday');
+	// What the stages ask for now comes at the one being worked towards: its own first, and what was done counts
+	const lessonsStep = workingStage(kept).criteria.find((c) => c.kind === 'lessons')!;
+	assert.deepEqual([lessonsStep.lesson, lessonsStep.have, lessonsStep.need], ['numbers', 5, 22]);
+	// One who begins after it is asked for all of them
+	const later = at(GRAMMAR_FROM, GRAMMAR_FROM + 31 * DAY);
+	assert.equal(later.current, 'letters');
+	assert.equal(workingStage(later).criteria.find((c) => c.kind === 'lessons')!.lesson, 'present-tense');
+});
+
+test('a placement test from before keeps its stage, and one that passed what it asks is not held by the rest', () => {
+	const asked = [...firstOf('preposition', 99), ...firstOf('government', 99)];
+	const placed = PathInputPlaced(2001, asked);
+	assert.equal(pathOf(placed).current, 'reading');
+	assert.deepEqual(nextLesson('reading', placed)?.id, 'relative', 'the others are offered all the same');
+	// Two lessons passed: the stage they are on is not held, the next one is
+	const two = pathOf(PathInputPlaced(1001, ['where', 'where-to']));
+	assert.equal(two.current, 'first-words');
+	assert.equal(two.next?.criterion.lesson, 'possessives');
+});
+
+test('the grammar goes on to the next stage when the lessons of this one are done, and stops at the last', () => {
+	assert.equal(nextLesson('first-words', { ...NOBODY, lessons: lessons('first-words', [], ['past-tense']) })?.id, 'past-tense');
+	assert.equal(nextLesson('first-words', { ...NOBODY, lessons: lessons('first-words') })?.id, 'possessives');
+	// Every stage reached without the new lessons: they are offered still
+	assert.equal(nextLesson('reading', { ...NOBODY, lessons: lessons('reading', [], ['plurals']) })?.id, 'plurals');
+	assert.equal(nextLesson('reading', { ...NOBODY, lessons: lessons('reading') }), null);
 });

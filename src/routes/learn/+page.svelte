@@ -289,7 +289,7 @@
 			{/if}
 			<div class="features-slot"><FeatureList {known} /></div>
 			<div class="vocab-slot"><VocabularyCard {now} {ready} today={day.cards} fresh={day.fresh} onlearnnew={() => day.startWords()} /></div>
-			<div class="grammar-slot"><GrammarPoints {offered} {now} {ready} /></div>
+			<div class="grammar-slot"><GrammarPoints {offered} path={day.lesson?.id} {now} {ready} /></div>
 		</div>
 	{/if}
 </div>

@@ -41,8 +41,8 @@ export interface Page {
 	close(): Promise<void>;
 }
 
-/** Start the browser with an empty profile and open one page in it. */
-export async function openBrowser(browser: string): Promise<Page> {
+/** Start the browser with an empty profile, and wait for the address of its debugging port. */
+async function launch(browser: string) {
 	const profile = mkdtempSync(join(tmpdir(), 'nebokrai-browser-'));
 	const chrome = spawn(browser, [
 		'--headless=new',
@@ -57,16 +57,37 @@ export async function openBrowser(browser: string): Promise<Page> {
 	// Whatever goes wrong later, no browser without a window is left running.
 	process.on('exit', () => chrome.kill());
 
-	// The browser prints the address of its debugging port when it is ready.
-	const endpoint = await new Promise<string>((resolve, reject) => {
-		let printed = '';
-		chrome.stderr.on('data', (chunk: Buffer) => {
-			printed += chunk;
-			const found = /DevTools listening on (ws:\/\/\S+)/.exec(printed);
-			if (found) resolve(found[1]);
+	// The browser prints the address when it is ready.
+	let printed = '';
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		const endpoint = await new Promise<string>((resolve, reject) => {
+			chrome.stderr.on('data', (chunk: Buffer) => {
+				printed += chunk;
+				const found = /DevTools listening on (ws:\/\/\S+)/.exec(printed);
+				if (found) resolve(found[1]);
+			});
+			chrome.on('error', reject);
+			chrome.on('exit', () => reject(new Error(`The browser stopped before it was ready:\n${printed}`)));
+			timer = setTimeout(() => reject(new Error(`The browser did not start within 20 seconds:\n${printed}`)), 20_000);
 		});
-		chrome.on('exit', () => reject(new Error(`The browser stopped before it was ready:\n${printed}`)));
-		setTimeout(() => reject(new Error('The browser did not start within 20 seconds')), 20_000).unref();
+		return { chrome, profile, endpoint };
+	} catch (error) {
+		// Not asked to close, as it may not be listening
+		chrome.kill('SIGKILL');
+		throw error;
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+/** Start the browser and open one page in it. */
+export async function openBrowser(browser: string): Promise<Page> {
+	// Once more if it does not start: on GitHub's runner Chrome said nothing for
+	// 20 seconds (23 December 2026), which held up a release and says nothing of the site.
+	const { chrome, profile, endpoint } = await launch(browser).catch((error: Error) => {
+		console.warn(`${error.message}\nStarting it once more.`);
+		return launch(browser);
 	});
 
 	const socket = new WebSocket(endpoint);

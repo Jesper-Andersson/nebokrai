@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { groupMatched } from '#lib/forms.ts';
+	import { lengthStep, longestPart } from '#lib/headword.ts';
 	import { messagesFor, tagLabel } from '#lib/i18n.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
 	import { shownMeanings } from '#lib/search/meanings.ts';
@@ -104,6 +105,9 @@
 	// dated, archaic or obsolete; only a search result says
 	let old = $derived('old' in entry ? entry.old : undefined);
 
+	// How long the word is decides, on a phone, how large it is set and where the buttons go (styles, below)
+	let letters = $derived(longestPart(entry.headword));
+
 	const say = () => speak(entry.word);
 </script>
 
@@ -122,7 +126,10 @@
 	{/if}
 {/snippet}
 
-<article class:ui-card={framed} class:plain={vesumOnly} class:old class:distorted>
+<article
+	class={['up-to-' + lengthStep(letters), framed && 'ui-card', vesumOnly && 'plain', old && 'old', distorted && 'distorted']}
+	style:--letters={letters}
+>
 	<div class="word">
 		<Headword text={entry.headword} href={wordPath(entry.word)} />
 		<Tip label={m.card.play}>
@@ -174,17 +181,13 @@
 	</div>
 
 	{#if !vesumOnly}
-		<!-- One group on a phone, where the two go under a long word together;
-		     on a wide screen it is no box at all and each has its place in the grid -->
-		<div class="side">
-			<div class="freq"><FrequencyMeter rank={entry.freq_rank} /></div>
+		<div class="freq"><FrequencyMeter rank={entry.freq_rank} /></div>
 
-			<div class="actions">
-				<SaveButton word={entry.word} headword={entry.headword} meaning={meaningKey(entry, meant)} size={20} />
-				<a class="ui-icon-btn" href={linkTo(wordPath(entry.word))} aria-label={m.card.details} title={m.card.details}>
-					<Icon name="chevron-right" size={20} />
-				</a>
-			</div>
+		<div class="actions">
+			<SaveButton word={entry.word} headword={entry.headword} meaning={meaningKey(entry, meant)} size={20} />
+			<a class="ui-icon-btn" href={linkTo(wordPath(entry.word))} aria-label={m.card.details} title={m.card.details}>
+				<Icon name="chevron-right" size={20} />
+			</a>
 		</div>
 	{/if}
 
@@ -217,6 +220,10 @@
 	}
 
 	article {
+		/* As wide as .ui-icon-btn is (app.css) */
+		--button: 2.25rem;
+		--arrow: var(--button);
+
 		display: grid;
 		/* 18rem: кавалерійський with its play button fits on one line */
 		grid-template-columns: minmax(0, 18rem) minmax(0, 1fr) auto;
@@ -228,6 +235,12 @@
 		gap: 0 1rem;
 		padding: 0.45rem 0.4rem 0.5rem 1rem;
 		transition: border-color var(--duration);
+	}
+
+	@media (pointer: coarse) {
+		article {
+			--button: 2.75rem;
+		}
 	}
 
 	@media (hover: hover) {
@@ -358,10 +371,6 @@
 	   right edge as the arrow above it. As wide as the longest rank (#16,580):
 	   every card's last column is then the same width, and the ranks of a list
 	   of results line up like a column of figures. */
-	.side {
-		display: contents;
-	}
-
 	.freq {
 		grid-area: freq;
 		display: flex;
@@ -376,6 +385,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
+		/* Room for three buttons, though a word that is not saved has two (no
+		   list button): saving one then moves nothing, and saved and unsaved
+		   results are laid out alike */
+		min-width: calc(2 * var(--button) + var(--arrow));
 	}
 
 	/* Which form of the word the search found: a remark along the card's lower
@@ -411,64 +424,92 @@
 		color: var(--muted);
 	}
 
-	/* Phones: the word, how common it is and the buttons share one line, the
-	   grammar has the line under it, and the meanings go under that across
-	   the full width. The grammar stood beside the word until 2026-11-14 and
-	   was cut short there: with a phone's text set larger, трáвма left room
-	   for "noun · fe" only. On a line of its own it wraps if it must. The rank
-	   (#233) is left to the word's page; the bars say enough here. The form
-	   found keeps to one line.
+	/* Phones: the word and its buttons share one line, the grammar has the line
+	   under it with how common the word is at its end, and the meanings go under
+	   that across the full width. The grammar stood beside the word until
+	   2026-11-14 and was cut short there: with a phone's text set larger, трáвма
+	   left room for "noun · fe" only. On a line of its own it wraps if it must.
+	   The rank (#233) is left to the word's page; the bars say enough here. The
+	   form found keeps to one line.
+
+	   Every result has this one shape, whether its word is short or long, saved
+	   or not. The buttons went under the word wherever the two did not fit side
+	   by side, which left an empty line beside them: фотографія had it and фото
+	   did not, and saving a word could bring it about (user, 2026-12-24). So
+	   the bars left the word's line, the arrow is narrower (the word itself is
+	   the same link), and a word that is still too long is set smaller, down to
+	   the size a headword has in a list.
 
 	   In em (600px at the usual 16px), which a media query measures in the
 	   browser's own text size: with that set to 24px, the three columns stayed
 	   on an 820px tablet and the bookmark and the rank were printed over the
 	   meanings (2026-12). Such a reader now gets this layout up to 900px. */
 	@media (max-width: 37.5em) {
-		/* The word, then its meter and buttons on the same line where they fit
-		   and on the next where they do not. In a grid the word had the room the
-		   buttons left it, and однаково, eight letters, was broken as "однаков"
-		   and "о" (a visitor's phone, 2026-12-21). A word is broken only when it
-		   is longer than the card is wide. */
 		article {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0 0.5rem;
+			--arrow: 1.75rem;
+
+			container: card / inline-size;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-areas: none;
+			gap: 0;
 			padding: 0.4rem 0.3rem 0.55rem 0.8rem;
 		}
 
-		/* A line is filled by what its things would like to be, so the group
-		   goes under before the word is asked to give way */
 		.word {
-			order: 1;
-			flex: 1 1 auto;
-			max-width: 100%;
+			container-type: inline-size;
+			grid-row: 1;
+			grid-column: var(--word-columns, 1);
+			padding-right: var(--word-end, 0);
 		}
 
-		.side {
-			order: 2;
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-			margin-left: auto;
+		/* With no buttons and no bars it has the whole width */
+		.plain .word {
+			grid-column: 1 / -1;
+			padding-right: 0;
 		}
 
-		.meta,
+		/* The line, less the play button, over the letters of the word, each
+		   0.72 of the font size: more than on the word's own page (0.66,
+		   measured in Headword.svelte), for the short words of wide letters
+		   that a 320px phone broke (швидкий, Кришана). Of the 14,238 headwords
+		   of the small dictionary, none breaks on a 390px phone. */
+		.word :global(.headword) {
+			font-size: clamp(var(--headword-sm), calc((100cqi - 2.9rem) / (var(--letters) * 0.72)), var(--headword-md));
+		}
+
+		.actions {
+			grid-row: var(--buttons-row, 1);
+			align-self: start;
+			grid-column: 2;
+		}
+
+		.actions > a {
+			width: var(--arrow);
+		}
+
 		.glosses,
 		.found {
-			order: 4;
-			flex: 0 0 100%;
+			grid-column: 1 / -1;
 			min-width: 0;
 		}
 
+		/* Its right end is kept for the bars, which lie over the same cell */
 		.meta {
+			grid-row: 2;
+			grid-column: var(--meta-columns, 1 / -1);
 			margin-bottom: 0.2rem;
+			padding-right: var(--meta-end, 1.75rem);
 			font-size: var(--text-xs);
 			line-height: 1.3;
 		}
 
 		.freq {
+			grid-row: var(--bars-row, 2);
+			grid-column: 1 / -1;
+			align-self: var(--bars-align, start);
+			justify-self: var(--bars-side, end);
 			min-width: 0;
-			padding-right: 0;
+			padding: 0.1rem 0.35rem 0 0;
 		}
 
 		.freq :global(.freq > span:not(.tier)) {
@@ -476,6 +517,7 @@
 		}
 
 		.glosses {
+			grid-row: var(--glosses-row, 3);
 			padding: 0 0.5rem 0 0;
 			border-left: 0;
 			font-size: 1rem;
@@ -484,6 +526,7 @@
 
 		.found {
 			display: block;
+			grid-row: var(--found-row, 4);
 			margin-top: 0.15rem;
 			padding-top: 0;
 			overflow: hidden;
@@ -496,6 +539,103 @@
 		   доконаний вид…) means nothing cut short, so it may wrap */
 		.found.wrap {
 			white-space: normal;
+		}
+	}
+
+	/* A word too long for that even at its smallest has the line to itself,
+	   bars at its end, and its buttons stand at the end of the grammar's line,
+	   so there is no empty line here either. How wide a card has to be for the
+	   word and the buttons side by side: 0.68 of 1.2rem a letter, 2.9rem for
+	   the play button and 7.25rem for the others (tests/headword.test.ts). On a
+	   390px phone that is 15 letters and more, 1 word in 100; on a 320px one it
+	   is 9 and more. In rem, so a larger text counts as a smaller phone.
+	   28.2rem is 22 letters, конкурентоспроможність. */
+	@container card (max-width: 16.7rem) {
+		.up-to-8 > * {
+			--word-columns: 1 / -1;
+			--buttons-row: 2;
+			--meta-columns: 1;
+			--bars-row: 1;
+			--bars-align: center;
+			--word-end: 1.75rem;
+			--meta-end: 0;
+		}
+	}
+
+	@container card (max-width: 19.2rem) {
+		.up-to-11 > * {
+			--word-columns: 1 / -1;
+			--buttons-row: 2;
+			--meta-columns: 1;
+			--bars-row: 1;
+			--bars-align: center;
+			--word-end: 1.75rem;
+			--meta-end: 0;
+		}
+	}
+
+	@container card (max-width: 21.6rem) {
+		.up-to-14 > * {
+			--word-columns: 1 / -1;
+			--buttons-row: 2;
+			--meta-columns: 1;
+			--bars-row: 1;
+			--bars-align: center;
+			--word-end: 1.75rem;
+			--meta-end: 0;
+		}
+	}
+
+	@container card (max-width: 22.4rem) {
+		.up-to-15 > * {
+			--word-columns: 1 / -1;
+			--buttons-row: 2;
+			--meta-columns: 1;
+			--bars-row: 1;
+			--bars-align: center;
+			--word-end: 1.75rem;
+			--meta-end: 0;
+		}
+	}
+
+	@container card (max-width: 24.9rem) {
+		.up-to-18 > * {
+			--word-columns: 1 / -1;
+			--buttons-row: 2;
+			--meta-columns: 1;
+			--bars-row: 1;
+			--bars-align: center;
+			--word-end: 1.75rem;
+			--meta-end: 0;
+		}
+	}
+
+	@container card (max-width: 28.2rem) {
+		.up-to-more > * {
+			--word-columns: 1 / -1;
+			--buttons-row: 2;
+			--meta-columns: 1;
+			--bars-row: 1;
+			--bars-align: center;
+			--word-end: 1.75rem;
+			--meta-end: 0;
+		}
+	}
+
+	/* Text set at one and a half its size or more: the grammar needs its line for itself, and
+	   the bars and the buttons share the next one, for every word alike */
+	@container card (max-width: 15rem) {
+		article[class] > * {
+			--word-columns: 1 / -1;
+			--meta-columns: 1 / -1;
+			--word-end: 0;
+			--meta-end: 0;
+			--buttons-row: 3;
+			--bars-row: 3;
+			--bars-side: start;
+			--bars-align: center;
+			--glosses-row: 4;
+			--found-row: 5;
 		}
 	}
 </style>

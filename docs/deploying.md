@@ -26,6 +26,20 @@ npx wrangler tail     # live logs
 npx wrangler rollback # back to the previous version
 ```
 
+After a release, the same job tells Bing which pages for learners were added,
+changed or taken away, through [IndexNow](https://www.indexnow.org)
+(`scripts/tell-bing.ts`). Bing passes the addresses on to the other search
+engines that take part, Yandex and Seznam among them; Google does not. The
+job's log lists what was sent. `static/indexnow.txt` holds the key, which is
+public: it only shows that the message comes from whoever runs the site. Word
+pages are not told of, because they change with the dictionary and not with a
+release. A failure here is a warning, and the pages are told of with the next
+release. To see what would be sent, after a build:
+
+```sh
+npm run tell-bing -- before.json after.json   # sends nothing without --send
+```
+
 Before the first deploy, and after every rebuild of the dictionary, the data
 has to be loaded into D1: see "Publishing to D1" in `data/README.md`.
 

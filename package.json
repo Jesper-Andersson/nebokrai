@@ -26,6 +26,7 @@
 		"app-icons": "node scripts/app-icons.ts",
 		"shots": "node scripts/shots.ts",
 		"smoke": "node scripts/smoke.ts",
+		"tell-bing": "node scripts/tell-bing.ts",
 		"deploy": "vite build && wrangler deploy"
 	},
 	"devDependencies": {

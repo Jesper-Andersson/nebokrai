@@ -75,7 +75,7 @@
 
 	let input = $derived(learnerInput({
 		cards: review.cards, common: review.common, frequency: review.frequency, letters, start: review.start,
-		offered, placed: review.placedLessons, texts, now
+		offered, placed: review.placedLessons, placedAt: review.placedAt, texts, now
 	}));
 	let path = $derived(pathOf(input, kept));
 	let working = $derived(workingStage(path));
@@ -97,6 +97,8 @@
 	let step = $derived(path.next?.criterion ?? null);
 	/** The words of the stage's next deck, counted: "0 of 2 steps done" was all that two weeks and 140 words showed (2026-12-22). */
 	let words = $derived(working.criteria.find((c) => c.kind === 'deck' && !c.done));
+	/** And its lessons, those of the stages before it counted in. */
+	let lessons = $derived(working.criteria.find((c) => c.kind === 'lessons' && !c.done));
 	/** The next step is a lesson's second round, which has to wait for tomorrow. */
 	let waits = $derived(step?.again === 'tomorrow');
 	/** The checks taken, and the one to offer: of the stage reached last, until it has been taken. */
@@ -126,6 +128,7 @@
 			<p class="stage">{m.path.stage[working.id]}</p>
 			<p class="muted">{ready ? barLabel : '–'}</p>
 			{#if ready && words}<p class="muted">{m.path.words(words.have, words.need, words.learning ?? 0)}</p>{/if}
+			{#if ready && lessons}<p class="muted">{m.path.lessonsDone(lessons.have, lessons.need)}</p>{/if}
 			<!-- Nothing else is left of the stage today: when it goes on, and the button reviews meanwhile -->
 			{#if ready && waits && step}<p class="holds">{openText(m, step, input.lessons)}</p>{/if}
 			{#if ready && !allReached && grammarHolds(working)}<p class="holds">{m.path.grammarHolds}</p>{/if}

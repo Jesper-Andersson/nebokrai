@@ -51,7 +51,7 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	/** The letter on the two buttons. Known again in both styles, and not taken for a Latin one: д by hand looks like "Dg". */
-	const SAMPLE = written('ж');
+	const SAMPLE = { print: 'Жж', hand: written('ж') };
 
 	/** The letter whose details are open, if any. */
 	let open = $state<string | null>(null);
@@ -112,10 +112,10 @@
 		onValueChange={(value) => onhand(value === 'hand')}
 	>
 		<RadioGroup.Item class="ui-segment" value="print">
-			<span class="sample print" lang="uk" aria-hidden="true">{SAMPLE}</span>{m.alphabet.style.print}
+			<span class="sample print" lang="uk" aria-hidden="true">{SAMPLE.print}</span>{m.alphabet.style.print}
 		</RadioGroup.Item>
 		<RadioGroup.Item class="ui-segment" value="hand">
-			<span class="sample hand" lang="uk" aria-hidden="true">{SAMPLE}</span>{m.alphabet.style.hand}
+			<span class="sample hand" lang="uk" aria-hidden="true">{SAMPLE.hand}</span>{m.alphabet.style.hand}
 		</RadioGroup.Item>
 	</RadioGroup.Root>
 </div>
@@ -291,9 +291,10 @@
 	}
 
 	.style :global(.ui-segment) {
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 2.75rem;
-		padding: 0.2rem 1rem;
+		/* Side by side on a phone in Ukrainian too, whose words are the longer */
+		padding: 0.2rem 0.75rem;
 		color: var(--ink);
 		font-size: var(--text-md);
 	}

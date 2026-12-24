@@ -13,6 +13,7 @@
      account when signed in, as the first phrases' progress is. It is not a flashcard: the word's card asks for its meaning,
      and a miss of the stress must not send that back to the start. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { Switch } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
@@ -232,7 +233,7 @@
 	{:else if stage === 'round' && question}
 		<div class="bar">
 			<span class="ui-badge">{m.alphabet.count(finished + 1, total)}</span>
-			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
 			<StressQuestion {question} {given} onanswer={answer} onnext={goOn} onplay={(url) => void player.play(url)} />

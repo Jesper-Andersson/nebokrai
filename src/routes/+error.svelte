@@ -14,7 +14,7 @@
 	import { linkTo, pagePath } from '#lib/link.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { standIn } from '#lib/offline.ts';
+	import { OFFLINE_PHRASES, standIn } from '#lib/offline.ts';
 	import { reached } from '#lib/reached.ts';
 	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import TextPage from '#lib/TextPage.svelte';
@@ -30,6 +30,8 @@
 	let offline = $derived(!missing && !online);
 	/** The flashcards are kept in this browser, and open without a connection. */
 	let flashcards = $state(false);
+	/** So are the phrases, which the installed app keeps from its first opening. */
+	let phrases = $state(false);
 	/** Asked again, and there is still no connection: said, or the button would seem to do nothing. */
 	let stillOffline = $state(false);
 	let trying = $state(false);
@@ -41,6 +43,7 @@
 		const kept = !missing && !navigator.onLine && navigator.serviceWorker?.controller ? standIn(pagePath()) : null;
 		if (kept) void caches.match(kept.page, { ignoreVary: true }).then((found) => found && location.reload()).catch(() => {});
 		void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
+		void caches.match(OFFLINE_PHRASES, { ignoreVary: true }).then((kept) => (phrases = !!kept)).catch(() => {});
 	});
 
 	/**
@@ -97,6 +100,9 @@
 		{#if offline && flashcards}
 			<!-- A full page load: only then does the service worker answer with the kept page -->
 			<a class="ui-btn" href={linkTo('/review')} data-sveltekit-reload>{m.error.toFlashcards}</a>
+		{/if}
+		{#if offline && phrases}
+			<a class="ui-btn" href={linkTo(OFFLINE_PHRASES)} data-sveltekit-reload>{m.offlinePhrases.title}</a>
 		{/if}
 		<a class="ui-btn" class:ui-btn-primary={missing && !word} href={linkTo('/')}>{m.error.toDictionary}</a>
 		<a class="ui-btn" href={linkTo('/learn')}>{m.error.toLearn}</a>

@@ -46,6 +46,12 @@ Things to know:
   environment. Remove it for that command.
 - **Android 7 is the oldest version the app runs on** (`minSdkVersion` 24,
   which the library that opens Chrome requires).
+- **Back closes what is open before it leaves a page**: `src/lib/back.ts` does
+  it, for every panel and menu by itself. A new kind of round puts
+  `{@attach pressedByBack}` on its Stop button.
+- **The strip with the clock follows the theme chosen on the site**, through
+  the two `theme-color` lines the page carries (`BAR` in `src/lib/settings.ts`).
+  `themeColorDark` in `twa-manifest.json` is only for the moment the app starts.
 - **The microphone needs nothing in the app.** Recording oneself on a word's
   page asks through Chrome, whose own permission it is; `RECORD_AUDIO` does not
   go into the app's manifest. For Play's data safety form: the recording stays

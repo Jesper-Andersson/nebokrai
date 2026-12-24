@@ -9,6 +9,18 @@ export type Theme = 'system' | 'light' | 'sepia' | 'dark';
 /** On-screen keyboard layout: standard ЙЦУКЕН, or phonetic (xkb "homophonic"). */
 export type KeyboardLayout = 'standard' | 'phonetic';
 
+/**
+ * The page's colour in each theme (--bg in app.css), for the phone's own bar
+ * over the page: the strip with the clock, which in the Android app is all
+ * there is above the header. It followed the phone's theme alone, so whoever
+ * chose Dark on a light phone had a white strip over a black page (2026-12-24).
+ */
+export const BAR = { light: '#f7f6f2', sepia: '#e3d5b8', dark: '#131211' } as const;
+
+/** The bar's colour on a light phone and on a dark one. A theme that was chosen is the same on both. */
+export const barColours = (theme: Theme): { light: string; dark: string } =>
+	theme === 'system' ? { light: BAR.light, dark: BAR.dark } : { light: BAR[theme], dark: BAR[theme] };
+
 /** What is behind the page: the theme's plain colour, or one of the photos in src/lib/assets/backgrounds. */
 export type Background = 'plain' | 'field' | 'hills';
 export const BACKGROUNDS: Background[] = ['plain', 'field', 'hills'];
@@ -124,6 +136,7 @@ export function catchUp(settings: Settings): void {
 	const { lang: _, ...kept } = settingsIn(document.cookie, settings.lang);
 	Object.assign(settings, kept);
 	mark('data-theme', kept.theme, 'system');
+	paintBar(kept.theme);
 	mark('data-bg', kept.background, 'plain');
 	mark('data-font', kept.font, 'serif');
 }
@@ -134,10 +147,18 @@ function mark(attribute: string, value: string, usual: string): void {
 	else document.documentElement.setAttribute(attribute, value);
 }
 
+/** The two lines in app.html, which the server wrote for the theme of that moment. */
+function paintBar(theme: Theme): void {
+	for (const [phone, colour] of Object.entries(barColours(theme))) {
+		document.querySelector(`meta[name="theme-color"][media*="${phone}"]`)?.setAttribute('content', colour);
+	}
+}
+
 /** Browser only: remember a setting and apply it to the page at once. */
 export function applySetting<K extends keyof Settings>(name: K, value: Settings[K]): void {
 	if (name === 'theme') {
 		mark('data-theme', value as Theme, 'system');
+		paintBar(value as Theme);
 		if (value === 'system') {
 			document.cookie = 'theme=; path=/; max-age=0; samesite=lax';
 		} else {

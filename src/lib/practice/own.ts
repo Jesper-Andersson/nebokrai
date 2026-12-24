@@ -37,7 +37,7 @@ export const OWN_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['{Діти} поскладали [свої́] іграшки в коробку й пішли спати.', 'ї́хні', 'The children put their toys in the box and went to bed.', 'ї́хній'],
 			['{Сестра} показала мені [свою́] нову сукню, яку пошила сама.', 'її́', 'My sister showed me her new dress, which she had made herself.', 'її́'],
 			['{Художник} продає [свої́] картини на площі біля театру.', 'його́', 'The artist sells his own paintings in the square by the theatre.', 'його́'],
-			['{Марія} дуже любить [свою́] роботу, хоча заробляє небагато.', 'її́', 'Maria loves her job, although she doesn’t earn much.', 'її́'],
+			['{Марія} дуже любить [свою́] роботу, хоча заробляє небагато.', 'її́', 'Mariia loves her job, although she doesn’t earn much.', 'її́'],
 			['{Дідусь} часто розповідає онукам про [своє́] дитинство в селі.', 'його́', 'Grandpa often tells his grandchildren about his childhood in the village.', 'його́'],
 			['{Сусіди} продали [свій] будинок і переїхали до моря.', 'ї́хній', 'The neighbours sold their house and moved to the seaside.', 'ї́хній'],
 			['{Андрій} записав [свій] номер телефону й дав мені папірець.', 'його́', 'Andrii wrote down his own phone number and gave me the piece of paper.', 'його́']
@@ -89,7 +89,7 @@ export const OWN_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Вона зустріла [свого́] {брата} на вокзалі.', 'свій / свою́', 'She met her brother at the station.', 'свій'],
 			['Я віддала старі книжки [свої́й] {сестрі}.', 'своє́ю / свою́', 'I gave my old books to my sister.', 'свій'],
 			['Він подарував квіти [своє́му] {вчителеві} музики.', 'свого́ / свої́м', 'He gave flowers to his music teacher.', 'свій'],
-			['Ви вже спакували [свої́] {речі} до подорожі?', 'свою́ / своє́', 'Have you packed your things for the trip yet?', 'свій'],
+			['Ви вже спакували [свої́] {речі} в дорогу?', 'свою́ / своє́', 'Have you packed your things for the trip yet?', 'свій'],
 			['Вони запросили на свято всіх [свої́х] {сусідів}.', 'свої́ / свої́м', 'They invited all their neighbours to the party.', 'свій'],
 			['Напишіть, будь ласка, [своє́] {ім’я} великими літерами.', 'свій / свою́', 'Please write your name in capital letters.', 'свій'],
 			['Учителька пишається [свої́ми] {учнями}.', 'свої́х / свої́', 'The teacher is proud of her pupils.', 'свій']

@@ -360,14 +360,14 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Це кінь, [він] молодий.', 'This is a horse, it is young.', 'кінь'),
 			example('Це моя постіль, [вона] чиста.', 'This is my bedding, it is clean.', 'постіль')
 		],
-		rule: 'Learn these with the noun. In {-ь}: {[він]} or {[вона]}. In {-ння}, and {ім’я}: {[воно]}. Only plural: {[вони]}.'
+		rule: 'Learn the gender with the noun. In {-ь}: {[він]} or {[вона]}. In {-ння}, and {ім’я}: {[воно]}. Only plural: {[вони]}.'
 	},
 	'plural-ending': {
 		examples: [
 			example('Це мої кімнат[и].', 'These are my rooms.', 'кімната'),
 			example('Тут є кафе й готел[і].', 'There are cafés and hotels here.', 'готель')
 		],
-		rule: 'Most take {[-и]}; after {ч}, {ш}, {-ь} or {-я} {[-і]}; {-й} and {-ія} {[-ї]}. Neuter: {-о} takes {[-а]}, {-е} {[-я]}, {-ння} stays.'
+		rule: 'Most take {[-и]}; after {ж}, {ч}, {ш}, {щ}, {-ь} or {-я} {[-і]}; {-й} and {-ія} {[-ї]}. Neuter: {-о} takes {[-а]}, {-е} {[-я]}, {-ння} stays.'
 	},
 	'plural-change': {
 		examples: [
@@ -577,12 +577,12 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Автобус через годин[у].', 'The bus comes in an hour.', 'година'),
 			example('Я йду через площ[у].', 'I am walking across the square.', 'площа')
 		],
-		rule: 'After {через} (across, in so much time), {-а} becomes {[-у]} and {-я} (not {-ння}) becomes {[-ю]}. Most other words for things do not change.'
+		rule: 'After {через} (across; in an hour), {-а} becomes {[-у]} and {-я} (not {-ння}) becomes {[-ю]}. Most other words for things do not change.'
 	},
 	'bilia-gen': {
 		examples: [
 			example('Кафе біля парк[у].', 'The café is by the park.', 'парк'),
-			example('Аптека біля школ[и].', 'The chemist’s is by the school.', 'школа')
+			example('Аптека біля школ[и].', 'The pharmacy is by the school.', 'школа')
 		],
 		rule: 'After {біля} (by, near), {-а} becomes {[-и]} ({[-і]} after {ж}, {ч}, {ш}, {щ}), {-я} (not {-ння}) {[-і/-ї]}. Others mostly take {[-а/-я]} or {[-у/-ю]}.'
 	},
@@ -1060,7 +1060,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Це торт, [спечений] мамою.', 'This is a cake baked by Mum.', 'спекти'),
 			example('Ось дівчина, [яка співала] вчора.', 'Here’s the girl who sang yesterday.', 'співати')
 		],
-		rule: 'It was done to it: {книжка, [написана] лікарем}. They did it: {лікар, [який написав] книжку}.'
+		rule: 'What something was done to: {книжка, [написана] лікарем}. Who did it: {лікар, [який написав] книжку}.'
 	},
 	'participle-no': {
 		examples: [
@@ -1081,7 +1081,7 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 			example('Прийшовши, [вона лягла] спати.', 'When she got home, she went to bed.', 'лягти'),
 			example('Дощило, [коли ми гуляли] містом.', 'It was raining when we were walking around town.', 'гуляти')
 		],
-		rule: 'One person does both: {повертаючись, [я зустрів] друга}. Another subject follows: {[коли я повертався], почався дощ}.'
+		rule: 'One person does both: {повертаючись, [я зустрів] друга}. Two different subjects: {[коли я повертався], почався дощ}.'
 	},
 	'because-so': {
 		examples: [

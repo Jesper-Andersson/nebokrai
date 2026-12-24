@@ -102,7 +102,7 @@ export const NUMBER_CASE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Він чекав {десять} [хвили́н], а потім пішов.', 'хвили́ни / хвили́нами', 'He waited ten minutes and then left.', 'хвили́на'],
 			['Ми замовили {дві} [пі́ци] й салат.', 'піц / пі́цами', 'We ordered two pizzas and a salad.', 'пі́ца'],
 			['У нашому місті є {сім} [музе́їв].', 'музе́ї / музе́ями', 'There are seven museums in our city.', 'музе́й'],
-			['Вона вивчила {три} [мо́ви] ще в школі.', 'мов / мо́вами', 'She learned three languages while still at school.', 'мо́ва']
+			['Вона вивчила {три} [мо́ви] ще в школі.', 'мов / мо́вами', 'She learnt three languages while still at school.', 'мо́ва']
 		])
 	]
 };

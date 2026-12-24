@@ -410,7 +410,7 @@
 		<p>
 			The site runs on Cloudflare, which every request passes through. We do not store your IP
 			address: it is used only for a few minutes, to limit how many reports can be sent in a row, and
-			for the day's visit count.
+			for the day’s visit count.
 		</p>
 		<p>
 			To tell people from bots, Cloudflare runs a short check in your browser when you open a page.
@@ -430,7 +430,7 @@
 			of it, so that a pair such as <span lang="uk">будь ласка</span> is read as one. It does not send the page, its
 			address or anything else you read; these requests carry no cookie, and we neither count nor
 			store them. When you press the bookmark to save a word, that request is made with your
-			sign-in on this site, just as when you save a word here. The extension’s settings are kept by
+			login on this site, just as when you save a word here. The extension’s settings are kept by
 			your browser.
 		</p>
 		<p>

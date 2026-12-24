@@ -55,7 +55,7 @@ export const MOTION_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Я [йду] додому {пішки}.', 'ї́ду', 'I’m going home on foot.'],
 			['Діти [йдуть] до школи {пішки}.', 'ї́дуть', 'The children are going to school on foot.'],
 			['Бабуся [йде] повільно, {з паличкою}.', 'ї́де', 'Grandma is walking slowly, with a stick.'],
-			['Аптека поруч, тому я [йду] {пішки}.', 'ї́ду', 'The chemist’s is nearby, so I’m going on foot.'],
+			['Аптека поруч, тому я [йду] {пішки}.', 'ї́ду', 'The pharmacy is nearby, so I’m going on foot.'],
 			['Вони [йдуть] {пішки}, тримаючись за руки.', 'ї́дуть', 'They’re walking along, holding hands.'],
 			['Ми [йдемо́] {пішки}, бо машина зламалася.', 'ї́демо', 'We’re going on foot because the car has broken down.'],
 			['Ви [йдете́] на вокзал {пішки}?', 'ї́дете', 'Are you going to the station on foot?'],

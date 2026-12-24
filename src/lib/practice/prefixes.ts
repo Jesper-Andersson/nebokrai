@@ -61,7 +61,7 @@ export const PREFIX_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Учителька [зайшла́] {в клас}, і всі одразу замовкли.', 'ви́йшла', 'The teacher came into the classroom, and everyone fell silent at once.', 'зайти́ / ви́йти'],
 			['Не можна [захо́дити] {в чужу кімнату} без стуку.', 'вихо́дити', 'You mustn’t go into someone else’s room without knocking.', 'захо́дити / вихо́дити'],
 			['Машина [заї́хала] {в гараж}, і ворота повільно зачинилися.', 'ви́їхала', 'The car drove into the garage, and the garage door slowly closed.', 'заї́хати / ви́їхати'],
-			['Дорогою додому я [зайшла́] {в аптеку} по ліки.', 'ви́йшла', 'On my way home I stopped in at the chemist’s for some medicine.', 'зайти́ / ви́йти'],
+			['Дорогою додому я [зайшла́] {в аптеку} по ліки.', 'ви́йшла', 'On my way home I stopped in at the pharmacy for some medicine.', 'зайти́ / ви́йти'],
 			['[Зайді́ть] {до мене в кабінет}, будь ласка, я все поясню.', 'ви́йдіть', 'Come into my office, please, I’ll explain everything.', 'зайти́ / ви́йти'],
 			['Кіт тихо [зайшо́в] {у спальню} й ліг мені на ноги.', 'ви́йшов', 'The cat came quietly into the bedroom and lay down on my feet.', 'зайти́ / ви́йти'],
 			['Він [зайшо́в] {у ліфт} і натиснув кнопку п’ятого поверху.', 'ви́йшов', 'He got into the lift and pressed the button for the fifth floor.', 'зайти́ / ви́йти'],

@@ -75,7 +75,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	'khvority-na-acc': [
 		['Моя колега вже другий тиждень {хворіє} на [ангіну].', 'My colleague has been ill with tonsillitis for over a week.', 'ангіна'],
 		['Щозими хтось із наших дітей {хворіє} на [застуду].', 'Every winter one of our children comes down with a cold.', 'застуда'],
-		['Дідусь двічі {хворів} на [пневмонію], але щоразу одужував.', 'Grandad was ill with pneumonia twice, but he got well each time.', 'пневмонія'],
+		['Дідусь двічі {хворів} на [пневмонію], але щоразу одужував.', 'Grandpa was ill with pneumonia twice, but he got well each time.', 'пневмонія'],
 		['Мій дядько {захворів} на [малярію], коли працював у Кенії.', 'My uncle fell ill with malaria when he was working in Kenya.', 'малярія']
 	],
 	'pratsiuvaty-ins': [
@@ -103,7 +103,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Він сам збудував цей дім і дуже {пишається} своєю [роботою].', 'He built this house himself and is very proud of his work.', 'робота']
 	],
 	'korystuvatysia-ins': [
-		['Моя бабуся навчилася {користуватися} [телефоном] лише минулого року.', 'My grandmother learned to use a phone only last year.', 'телефон'],
+		['Моя бабуся навчилася {користуватися} [телефоном] лише минулого року.', 'My grandmother learnt to use a phone only last year.', 'телефон'],
 		['Під час іспиту не можна {користуватися} ні книжкою, ні [словником].', 'During the exam you may use neither a book nor a dictionary.', 'словник'],
 		['Якщо в будинку пожежа, у жодному разі не {користуйтеся} [ліфтом].', 'If there is a fire in the building, on no account use the lift.', 'ліфт'],
 		['Ми заблукали в горах, бо ніхто не вмів {користуватися} [картою].', 'We got lost in the mountains because nobody knew how to use a map.', 'карта']
@@ -127,7 +127,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Покупець двічі писав скаргу й {вимагав} від магазину [відповіді].', 'The customer wrote a complaint twice and demanded an answer from the shop.', 'відповідь']
 	],
 	'potrebuvaty-gen': [
-		['Після операції дідусь ще довго {потребував} нашої [допомоги].', 'After the operation Grandad needed our help for a long time.', 'допомога'],
+		['Після операції дідусь ще довго {потребував} нашої [допомоги].', 'After the operation Grandpa needed our help for a long time.', 'допомога'],
 		['Маленькі діти {потребують} від батьків не грошей, а [уваги].', 'Small children need attention from their parents, not money.', 'увага'],
 		['Ти багато працюєш і, мабуть, {потребуєш} [відпочинку] більше за всіх.', 'You work a lot and probably need rest more than anyone.', 'відпочинок'],
 		['Коли він утратив роботу, він {потребував} [підтримки] друзів.', 'When he lost his job, he needed his friends’ support.', 'підтримка']
@@ -153,7 +153,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	'podobatysia-dat': [
 		['Діти сміялися весь фільм, а [мамі] він зовсім не {сподобався}.', 'The children laughed all through the film, but Mum didn’t like it at all.', 'мама'],
 		['Моїй [сестрі] дуже {подобається} квартира, яку ми дивилися вчора.', 'My sister really likes the flat we looked at yesterday.', 'сестра'],
-		['[Дідусеві] не {подобається}, коли хтось сидить у його кріслі.', 'Grandad doesn’t like it when someone sits in his armchair.', 'дідусь'],
+		['[Дідусеві] не {подобається}, коли хтось сидить у його кріслі.', 'Grandpa doesn’t like it when someone sits in his armchair.', 'дідусь'],
 		['Думаю, що твоєму [братові] {сподобається} подарунок, який ми купили.', 'I think your brother will like the present we bought.', 'брат']
 	],
 	'diakuvaty-dat': [
@@ -181,7 +181,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Я ще не {відповіла} [братові], бо не знаю, що сказати.', 'I haven’t answered my brother yet, because I don’t know what to say.', 'брат']
 	],
 	'dopomahaty-dat': [
-		['Щосуботи хлопці {допомагають} [дідусеві] працювати в саду за будинком.', 'Every Saturday the boys help Grandad work in the garden behind the house.', 'дідусь'],
+		['Щосуботи хлопці {допомагають} [дідусеві] працювати в саду за будинком.', 'Every Saturday the boys help Grandpa work in the garden behind the house.', 'дідусь'],
 		['Будь ласка, {допоможи} [сестрі] з уроками, поки я готую.', 'Please help your sister with her homework while I’m cooking.', 'сестра'],
 		['Незнайомий чоловік зупинився й {допоміг} [жінці] донести важку сумку.', 'A man she didn’t know stopped and helped the woman carry her heavy bag.', 'жінка'],
 		['Ми всі разом {допомогли} [сусідові] полагодити дах після бурі.', 'All of us together helped our neighbour mend the roof after the storm.', 'сусід']
@@ -220,7 +220,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Щонеділі мій тато із сусідом {грають} у парку в [шахи].', 'Every Sunday my dad and our neighbour play chess in the park.', 'шахи'],
 		['Коли йде дощ, ми сидимо вдома й {граємо} в [карти].', 'When it rains, we stay at home and play cards.', 'карта'],
 		['Діти {грали} у [футбол] у дворі, доки не стемніло.', 'The children played football in the yard until it got dark.', 'футбол'],
-		['Моя подруга навчилася {грати} в [теніс], коли їй було сорок.', 'My friend learned to play tennis when she was forty.', 'теніс']
+		['Моя подруга навчилася {грати} в [теніс], коли їй було сорок.', 'My friend learnt to play tennis when she was forty.', 'теніс']
 	],
 	'hraty-na-loc': [
 		['Мій сусід щовечора {грає} на [скрипці], і це чудово.', 'My neighbour plays the violin every evening, and it’s wonderful.', 'скрипка'],
@@ -236,14 +236,14 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	],
 	'napoliahaty-na-loc': [
 		['Адвокат {наполягав} на [зустрічі] з директором уже цього тижня.', 'The lawyer insisted on a meeting with the director this very week.', 'зустріч'],
-		['Лікарка {наполягає} на [операції], хоча дідусь почувається краще.', 'The doctor insists on an operation, although Grandad is feeling better.', 'операція'],
+		['Лікарка {наполягає} на [операції], хоча дідусь почувається краще.', 'The doctor insists on an operation, although Grandpa is feeling better.', 'операція'],
 		['Батьки не довіряють школі й {наполягають} на [перевірці] їдальні.', 'The parents don’t trust the school and insist on an inspection of the canteen.', 'перевірка'],
 		['Якщо ти впевнений, що маєш рацію, {наполягай} на своїй [думці].', 'If you’re sure you’re right, stand by your opinion.', 'думка']
 	],
 	'skhozhyi-na-acc': [
 		['Усі кажуть, що моя дочка дуже {схожа} на [бабусю].', 'Everyone says that my daughter looks very much like her grandmother.', 'бабуся'],
 		['Хлопчик, який стоїть біля дверей, {схожий} на твого [брата].', 'The boy standing by the door looks like your brother.', 'брат'],
-		['На цій старій фотографії тато зовсім не {схожий} на [дідуся].', 'In this old photograph Dad doesn’t look like Grandad at all.', 'дідусь'],
+		['На цій старій фотографії тато зовсім не {схожий} на [дідуся].', 'In this old photograph Dad doesn’t look like Grandpa at all.', 'дідусь'],
 		['Вона {схожа} на [маму], але характер у неї татів.', 'She looks like her mum, but she has her father’s character.', 'мама']
 	],
 	'serdytysia-na-acc': [
@@ -254,7 +254,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	],
 	'skarzhytysia-na-acc': [
 		['Мешканці будинку вже втретє {скаржаться} міській владі на [дорогу].', 'The residents of the building are complaining to the city authorities about the road for the third time.', 'дорога'],
-		['Дідусь рідко {скаржиться} на [здоров’я], хоча йому майже дев’яносто.', 'Grandad rarely complains about his health, although he is almost ninety.', 'здоров’я'],
+		['Дідусь рідко {скаржиться} на [здоров’я], хоча йому майже дев’яносто.', 'Grandpa rarely complains about his health, although he is almost ninety.', 'здоров’я'],
 		['Туристи {скаржилися} на [погоду], але все одно гуляли містом.', 'The tourists complained about the weather but walked around the city all the same.', 'погода'],
 		['Щоліта в офісі хтось обов’язково {скаржиться} на [спеку].', 'Every summer someone in the office is sure to complain about the heat.', 'спека']
 	],

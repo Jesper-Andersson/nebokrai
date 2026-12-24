@@ -49,7 +49,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 	hello: {
 		lead: both(
 			'Say приві́т to a friend and до́брий де́нь to anyone else. If you are not sure, до́брий де́нь is always polite.',
-			'Другові кажуть «приві́т», усім іншим — «до́брий де́нь». Якщо вагаєтеся, «до́брий де́нь» — завжди ввічливо.'),
+			'Другові кажуть «приві́т», усім іншим — «до́брий де́нь». Якщо вагаєтеся, кажіть «до́брий де́нь»: це завжди ввічливо.'),
 		words: [
 			word('до́брий де́нь', 'polite, to a stranger, in a shop, to someone older', 'ввічливо: незнайомцям, у магазині, старшим',
 				'Добрий день! Можна каву, будь ласка?', 'Hello! Can I have a coffee, please?'),
@@ -263,7 +263,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 	'what-is-your-name': {
 		lead: both(
 			'What is your name? is як вас зва́ти? to an adult you don’t know, and як тебе́ зва́ти? to a child, or among young people.',
-			'Незнайомих дорослих питають «як вас зва́ти?», а дітей і серед молоді — «як тебе́ зва́ти?».'),
+			'Незнайомого дорослого питають «як вас зва́ти?», а дитину чи ровесника, якщо ви обоє молоді, — «як тебе́ зва́ти?».'),
 		words: [
 			word('як вас зва́ти', 'polite, or to several people', 'ввічливо або до кількох людей',
 				'Добрий день! Як вас звати?', 'Hello! What is your name?'),
@@ -287,7 +287,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 			'Congratulations! is віта́ю! It is the same word as the greeting, literally “I greet” or “I congratulate”.',
 			'Вітають словом «віта́ю!». Це те саме слово, що й у вітанні при зустрічі.'),
 		words: [
-			word('віта́ю', 'from you', 'коли вітаєте від себе',
+			word('віта́ю', 'when one person says it', 'коли вітає одна людина',
 				'Вітаю з перемогою!', 'Congratulations on the victory!', 928861)
 		],
 		notes: [
@@ -331,7 +331,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 				'«Христос народився!» — «Славімо Його!»', '“Christ is born!” “Let us praise Him!”')
 		],
 		notes: [both(
-			'Since 2023 the public holiday in Ukraine is 25 December, and the Orthodox Church of Ukraine and the Greek Catholic Church keep it then. Many people still celebrate on 7 January.',
+			'Since 2023 the public holiday in Ukraine has been 25 December, and the Orthodox Church of Ukraine and the Greek Catholic Church keep Christmas then too. Many people still celebrate on 7 January.',
 			'З 2023 року державне свято Різдва припадає на 25 грудня, і тоді ж святкують Православна церква України та греко-католики. Чимало людей і далі святкує 7 січня.')],
 		see: ['congratulations', 'happy-birthday', '/phrases/family']
 	},
@@ -468,7 +468,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 				'It is short for бажа́ю га́рного дня, “I wish you a good day”, so the words are in the genitive case. In the same way: га́рного ве́чора, га́рних вихідни́х (“have a good weekend”).',
 				'Це скорочене «бажа́ю га́рного дня», тому тут родовий відмінок. Так само: «га́рного ве́чора», «га́рних вихідни́х».'),
 			both(
-				'To wish it back, say і вам! to someone you call ви, or і тобі́! to a friend. Don’t part with до́брого дня: people use that one as a greeting.',
+				'To wish it back, say і вам! to someone you call ви, or і тобі́! to a friend. Don’t say до́брого дня when you part: it is a greeting.',
 				'У відповідь кажуть «і вам!» або «і тобі́!». «До́брого дня» на прощання не кажуть: так вітаються.')
 		],
 		see: ['goodbye', 'good-evening', 'good-luck', '/phrases/out-and-about']
@@ -491,7 +491,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 				'У відповідь кажуть «мені́ теж» або «навза́єм».'),
 			both(
 				'When you already know each other, “nice to see you” is ра́дий тебе́ ба́чити from a man and ра́да тебе́ ба́чити from a woman. Politely, or to several people, use вас for тебе́.',
-				'Знайомим кажуть «ра́дий тебе́ ба́чити» або «ра́да тебе́ ба́чити», а ввічливо чи кільком людям — «вас».')
+				'Знайомим кажуть «ра́дий тебе́ ба́чити» або «ра́да тебе́ ба́чити», а ввічливо чи кільком людям — «вас» замість «тебе».')
 		],
 		see: ['my-name-is', 'what-is-your-name', 'hello', '/phrases/meeting']
 	},
@@ -520,7 +520,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 	'bless-you': {
 		lead: both(
 			'When someone sneezes, say будь здоро́вий! to a man or будь здоро́ва! to a woman you know well, and бу́дьте здоро́ві! to anyone else.',
-			'Коли хтось чхнув, тим, з ким ви на «ти», кажуть «будь здоро́вий!» або «будь здоро́ва!», а іншим — «бу́дьте здоро́ві!».'),
+			'Коли хтось чхнув, кажуть «бу́дьте здоро́ві!», а якщо ви на «ти» — «будь здоро́вий!» або «будь здоро́ва!».'),
 		words: [
 			word('бу́дьте здоро́ві', 'after a sneeze: polite, or to several people', 'коли хтось чхнув: ввічливо або кільком людям',
 				'«Апчхи!» — «Будьте здорові!»', '“Achoo!” “Bless you!”'),
@@ -873,7 +873,7 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 				'Доброго ранку, сонечко!', 'Good morning, sunshine!')
 		],
 		notes: [both(
-			'Watch the stress: лю́бий is “dear”, любий with the stress on the end, люби́й, is “any”.',
+			'Watch the stress: лю́бий is “dear”, and люби́й, with the stress on the end, is “any”.',
 			'Зважайте на наголос: «лю́бий» — дорогий, а «люби́й» — будь-який.')],
 		see: ['i-love-you', 'love', 'husband', 'wife']
 	},

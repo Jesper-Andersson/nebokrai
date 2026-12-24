@@ -415,8 +415,8 @@ export const en = {
 		features: {
 			title: 'Ways to practise',
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'If you grew up hearing it', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name in Ukrainian',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', practice: 'Grammar lessons', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explained', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Ukrainian from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name in Ukrainian',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', practice: 'Grammar practice', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explanations', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
 				vocabulary: 'Words and numbers', sound: 'Sound and spelling', reading: 'Reading', lookup: 'Look it up'
 			},
 			/** One line about each, short enough for one line of a phone. */
@@ -920,7 +920,7 @@ export const en = {
 			intransitive: { name: 'Intransitive', text: 'The verb takes no direct object: the action stays with the one who does it.' },
 			impersonal: { name: 'Impersonal', text: 'Used with no one named as doing the action. The verb forms in -но and -то work this way: they say that something was done, not by whom.' },
 			participle: { name: 'Participle', text: 'A form of a verb that works as an adjective.' },
-			'adverbial-participle': { name: 'Adverbial participle', text: 'A form of a verb for a second action by the same person: “while doing” (present) or “having done” (past). It never changes its form.' },
+			'adverbial-participle': { name: 'Verbal adverb', text: 'A form of a verb for a second action by the same person: “while doing” (present) or “having done” (past). It never changes its form.' },
 			comparative: { name: 'Comparative', text: 'The “more” form of an adjective or adverb.' },
 			superlative: { name: 'Superlative', text: 'The “most” form. It adds най- to the comparative.' },
 			relational: { name: 'Relational adjective', text: 'An adjective that says what something has to do with, most often made from a noun: “of” or “relating to” it. It has no “more” or “most” forms.' },
@@ -948,8 +948,8 @@ export const en = {
 		} as Record<HeadFormKey, string>,
 		/** A verb form outside the tables */
 		otherForms: {
-			infinitive: 'infinitive', presentAdverbial: 'present adverbial participle',
-			pastAdverbial: 'past adverbial participle', impersonalPast: 'impersonal past',
+			infinitive: 'infinitive', presentAdverbial: 'present verbal adverb',
+			pastAdverbial: 'past verbal adverb', impersonalPast: 'impersonal past',
 			presentActive: 'present active participle', pastActive: 'past active participle',
 			presentPassive: 'present passive participle', pastPassive: 'past passive participle'
 		} as Record<OtherFormKey, string>,
@@ -1145,7 +1145,7 @@ export const en = {
 			thisMonth: 'This month',
 			bestMonth: 'Best month',
 			average: 'Daily average',
-			learned: 'Days learned',
+			learned: 'Days learnt',
 			days: (n: number) => (n === 1 ? '1 day' : `${n} days`),
 			cards: (n: number) => (n === 1 ? '1 card' : `${n} cards`),
 			reviewed: (n: number, when: string) => (n === 1 ? `1 review on ${when}` : `${n} reviews on ${when}`),
@@ -1433,7 +1433,7 @@ export const en = {
 		voice: 'Words without a recording are read by your browser’s Ukrainian voice, if it has one.',
 		noVoice: 'Your browser has no Ukrainian voice, so words without a recording cannot be played here.',
 		dialogue: (name: string) => `Dialogue: ${name}`,
-		full: 'Your saved words are full. Remove some to add these.'
+		full: 'Your saved words are full. Remove some to make room.'
 	},
 	/** Numbers, days, months, dates, the time and prices (/numbers): the list of pages, one page, and its round. The words are in numbers/sets.ts; a round's other words are those of the phrases and the alphabet. */
 	numbers: {
@@ -1750,7 +1750,7 @@ export const en = {
 		best: (right: number, total: number) => `Your best result so far: ${right} of ${total}.`,
 		/** A result, short: beside a stage in the list, and over its parts. */
 		score: (right: number, total: number) => `${right} of ${total}`,
-		failed: 'The questions could not be fetched. Check your connection and try again.',
+		failed: 'The questions couldn’t be loaded. Check your connection and try again.',
 		play: 'Play',
 		noSound: 'This line can’t be played right now, so it won’t count.',
 		skip: 'Next question',
@@ -1798,7 +1798,7 @@ export const en = {
 		style: { print: 'Printed', hand: 'Cursive' },
 		/** Over the letters that change, each printed and then handwritten. */
 		handNote: 'In notes, cards and signs you will meet cursive, the handwritten letters. These eight change the most:',
-		handTip: 'Copy each letter with a pen as you go. In a study, adults who wrote new letters by hand learned them faster.',
+		handTip: 'Copy each letter with a pen as you go. In a study, adults who wrote new letters by hand learnt them faster.',
 		/** Of a letter that is taken for a Latin one with another sound: В is v, not B. */
 		looksLike: (latin: string) => `Looks like the Latin ${latin}`,
 		/** Then the speaker's name and the licence, as links, and `commons`. */
@@ -2827,7 +2827,7 @@ export const en = {
 		private: 'Your text stays in this browser. To look its words up, the page sends us a list of them in alphabetical order, and a word you press with the ones beside it. We keep neither.',
 		privacy: 'More about privacy',
 		empty: 'There are no Ukrainian words here. Paste a text written in Cyrillic letters.',
-		failed: 'The words could not be looked up. Your text is still here: try again in a minute.',
+		failed: 'The words couldn’t be looked up. Your text is still here: try again in a minute.',
 		cut: 'The text was too long, so this is its beginning, up to 10,000 characters. Paste the rest separately.',
 		missing: (n: number) => (n === 1 ? '1 word is not in the dictionary' : `${n} different words are not in the dictionary`),
 		/** After the line on the underlines, once the visitor has flashcards. */
@@ -3049,7 +3049,7 @@ export const en = {
 		poemOnlyTitle: (title: string, author: string) => `${title}, ${author}: poem in Ukrainian`,
 		poemOnly: (title: string, author: string) =>
 			`${title} by ${author}: the whole poem in Ukrainian, with a meaning for every word you press and notes on the hard ones.`,
-		modernTexts: 'Eight short texts by Ukrainians of today, for adults who learn the language: a letter, essays and a comic diary, with stress marks, English and the hard words explained.',
+		modernTexts: 'Eight short texts by Ukrainians of today, for adults learning the language: a letter, essays and a comic diary, with stress marks, English and the hard words explained.',
 		/** One modern text's page: Чому я живу в квартирі (Why I live in a flat): Ukrainian text with English translation */
 		modernTextTitle: (title: string, english: string) => `${title} (${english}): Ukrainian text with English translation`,
 		modernText: (title: string, english: string, words: number) =>

@@ -60,6 +60,10 @@ dictionaries, `data/sentence-fix-checks.tsv`). CC BY allows
 adaptations: each one is marked "edited", still links to Tatoeba, and shows
 Tatoeba's original text. The API returns `examples[].adapted` and
 `examples[].original`.
+For common words that Tatoeba has no fitting sentence for, the sentences are
+Nebokrai's own (`data/own-examples.tsv`), written and checked by AI and under
+CC BY-SA 4.0 with the dictionary: `tatoeba_id` is 0, and the page says
+"Written by Nebokrai" in place of the link.
 
 **Word frequency** is calculated from
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave

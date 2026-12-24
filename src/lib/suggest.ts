@@ -35,7 +35,7 @@ export interface SuggestPlace {
 	headword: string;
 	/** `meaning` and `quote`: the meaning's number, from 1. */
 	sense_n?: number | null;
-	/** `example`: Tatoeba's id of the sentence. */
+	/** `example`: Tatoeba's id of the sentence; 0 or null for Nebokrai's own, found by `current`. */
 	tatoeba_id?: number | null;
 	/** `form`: the tags of the form (genitive, plural). */
 	form_tags?: string[] | null;
@@ -86,7 +86,10 @@ export function findCurrent(entries: readonly WordEntry[], place: SuggestPlace):
 				break;
 			}
 			case 'example': {
-				const sentence = entry.examples.find((x) => x.tatoeba_id === place.tatoeba_id);
+				// Nebokrai's own sentences have no number of Tatoeba's, so they are found by their text
+				const sentence = place.tatoeba_id
+					? entry.examples.find((x) => x.tatoeba_id === place.tatoeba_id)
+					: entry.examples.find((x) => !x.tatoeba_id && same(x.uk, said));
 				if (sentence) return { current: sentence.uk, current_en: sentence.en };
 				break;
 			}

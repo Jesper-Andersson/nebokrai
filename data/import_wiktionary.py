@@ -1719,6 +1719,59 @@ def add_tatoeba(db, index, pairs, per_entry=3, ratings=None, fixes=None):
                 corrected_examples=sum(1 for v in candidates.values() for row in v if row[4]))
 
 
+CHOSEN_EXAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chosen-examples.tsv")
+OWN_EXAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "own-examples.tsv")
+
+
+def picked_examples(chosen=CHOSEN_EXAMPLES, own=OWN_EXAMPLES):
+    """The sentences named by hand for one entry each: (word, pos, meaning, Tatoeba id, None) from
+    chosen-examples.tsv, then (word, pos, meaning, 0, (Ukrainian, English)) from own-examples.tsv."""
+    rows = []
+    for path, width in ((chosen, 4), (own, 5)):
+        with open(path, encoding="utf-8") as f:
+            for n, line in enumerate(f, 1):
+                line = line.rstrip("\n")
+                if not line.strip() or line.startswith("#"):
+                    continue
+                cols = line.split("\t")
+                if len(cols) != width or not all(cols):
+                    raise ValueError(f"{path}:{n}: want {width} columns, tab-separated")
+                rows.append((*cols[:3], int(cols[3]), None) if width == 4 else (*cols[:3], 0, (cols[3], cols[4])))
+    return rows
+
+
+def add_picked(db, pairs, rows=None, per_entry=3):
+    """Add the sentences of picked_examples after those add_tatoeba found, up to `per_entry` to an entry.
+
+    They fill a gap and displace nothing: зуб had no sentence at all, since it has two entries that
+    mean "tooth" and the matching shows a sentence only where one can be meant. An own sentence has
+    tatoeba_id 0. Of two entries with the meaning named the commoner takes it. Returns the counts and
+    the words whose row names no entry, or a sentence that is gone from Tatoeba.
+    """
+    ensure_examples_original(db)
+    added, unmatched = collections.Counter(), []
+    for word, pos, meaning, sid, own in picked_examples() if rows is None else rows:
+        found = None
+        for test in ("s.gloss = ?", "substr(s.gloss, 1, length(?)) = ?"):
+            found = found or db.execute(
+                "SELECT e.id FROM entries e JOIN senses s ON s.entry_id = e.id WHERE e.word = ? AND e.pos = ? "
+                f"AND {test} ORDER BY e.freq_rank IS NULL, e.freq_rank, e.id LIMIT 1",
+                (word, pos) + (meaning,) * test.count("?")).fetchone()
+        sentence = (*own, False, None) if own else pairs.get(sid)
+        if not found or not sentence:
+            unmatched.append(word)
+            continue
+        text, english, adapted, original = sentence
+        have = {uk for (uk,) in db.execute("SELECT uk FROM examples WHERE entry_id = ?", found)}
+        if text in have or len(have) >= per_entry:
+            continue
+        db.execute("INSERT INTO examples(entry_id, uk, en, tatoeba_id, adapted, original) VALUES (?,?,?,?,?,?)",
+                   (found[0], text, english, sid, int(adapted), original))
+        added["own_examples" if own else "chosen_examples"] += 1
+    return dict(chosen_examples=added["chosen_examples"], own_examples=added["own_examples"],
+                picked_unmatched=unmatched)
+
+
 # --- Sentences with a gap, for grammar practice -----------------------------
 #
 # A grammar point here is a preposition with the case it asks for: без takes
@@ -3015,6 +3068,7 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
             ratings = load_ratings()
             stats["rated_sentences"] = len(ratings)
             stats.update(add_tatoeba(db, index, pairs, ratings=ratings, fixes=load_fixes()))
+            stats.update(add_picked(db, pairs))
             stats.update(add_cloze(db, index, pairs, ratings=ratings))
             stats.update(add_government(db, index, pairs, ratings=ratings))
             stats["cloze_points"].update(stats["government_points"])

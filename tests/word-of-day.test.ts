@@ -36,7 +36,7 @@ test('the entry for a day', { skip }, async () => {
 	assert.ok(['noun', 'verb', 'adj', 'adv'].includes(entry.pos));
 	assert.ok(entry.freq_rank !== null && entry.freq_rank >= rankForDay(day));
 	assert.ok(entry.senses.length >= 1 && entry.senses.length <= 3);
-	assert.ok(entry.example.uk && entry.example.en && entry.example.tatoeba_id);
+	assert.ok(entry.example.uk && entry.example.en);
 	// The word in its sentence stands out and opens no card (керівництвом, of
 	// керівництво). Which sentence comes first changes with the data, so the test
 	// asks only that the marked words are in it.

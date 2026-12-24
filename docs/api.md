@@ -451,7 +451,7 @@ common first.
 | `senses[].tags` | Labels for one meaning: `transitive`, `poetic`, `colloquial`, `uncountable`, … Such a meaning also carries `form-of` or `alt-of`. |
 | `senses[].examples` | Usage quotes from Wiktionary: `{ "text", "english" }`. Usually empty. |
 | `forms` | One item per cell of the declension or conjugation table. Empty when the word does not inflect or has no table. |
-| `examples` Chosen by a rating of how natural each sentence sounds. | Up to three Tatoeba sentences. Link `https://tatoeba.org/sentences/show/<tatoeba_id>` for credit. `adapted` is `true` when Nebokrai corrected the sentence (`data/tatoeba-corrections.tsv`); say so beside the credit. |
+| `examples` Chosen by a rating of how natural each sentence sounds. | Up to three sentences, nearly all from Tatoeba. Link `https://tatoeba.org/sentences/show/<tatoeba_id>` for credit; `tatoeba_id` `0` marks one written for Nebokrai (CC BY-SA 4.0), which has no page there. `adapted` is `true` when Nebokrai corrected the sentence (`data/tatoeba-corrections.tsv`); say so beside the credit. |
 | `examples[].original` | `null` for a sentence as Tatoeba has it. Where a correction changed the Ukrainian (a hand-written one, or a checked one that fills a gap no other sentence could), `original` is Tatoeba's text (`…в нашомі місті…` for `…в нашому місті…`). Mark such a sentence as edited when you show it. |
 | `head_forms[].has_entry` | `true` when the form is spelled like another dictionary word. Here only, not in search results. See "Words that lead to other words". |
 | `relations` | The other words the entry names: synonyms, antonyms, derived words and words of the same root. Empty for about 35% of entries. |
@@ -1301,9 +1301,10 @@ The same words, in the same order and chosen by the same rules as
 its spelling in Latin letters with the stress marked (`roman`; each `null` if
 the entry has none). `audio_url` is a recording on Wikimedia Commons, or
 `null`; the review page plays it and no export uses it. `example` is the
-entry's first Tatoeba sentence, or `null`; credit it with a link to
+entry's first example sentence, or `null`; credit it with a link to
 `https://tatoeba.org/sentences/show/<tatoeba_id>`, and say "adapted" beside it
-when `adapted` is `true`. Nothing in the answer comes from VESUM.
+when `adapted` is `true`. `tatoeba_id` is `0` for a sentence written for
+Nebokrai, which has no page there. Nothing in the answer comes from VESUM.
 
 With `"recall": true` in the body, as the review page sends it, each card also
 has a `recall` field: what typing the word needs (`src/lib/review/recall.ts`).

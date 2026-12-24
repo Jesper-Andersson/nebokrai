@@ -441,6 +441,17 @@ over the ratings and the checked fixes below. A corrected sentence has
 word page shows behind the mark. `add_examples.py` and `add_cloze.py` apply
 them to a built database without new entry ids.
 
+Two files name sentences by hand for one entry each, for common words the
+matching leaves without any (in December 2026, 451 of the 5,000 commonest).
+`chosen-examples.tsv` holds Tatoeba ids: зуб has two entries that mean "tooth",
+so none of Tatoeba's 104 sentences could be matched to either.
+`own-examples.tsv` holds sentences written for Nebokrai, where Tatoeba has none
+that fits; they get `tatoeba_id` 0. Each row names its entry by word, part of
+speech and the start of a meaning. `add_picked` adds them after the matched ones,
+up to three to an entry, so they only fill gaps; the build prints the words whose
+row fits nothing (`picked_unmatched`). `tests/picked-examples.test.ts` checks both
+files. Names, swear words and Russian words were left without on purpose.
+
 `excluded-sentences.tsv` lists sentences the site never shows, by Tatoeba id.
 No native speaker reads the sentences first, so a person decides each one: praise
 of a regime (Путін у новорічну ніч подякував росіянам...), slurs and sweeping

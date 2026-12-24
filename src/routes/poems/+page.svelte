@@ -7,7 +7,7 @@
 	import Stressed from '#lib/Stressed.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
-	import { AUTHORS, POEMS, POEM_IDS, lineCount, poemPath } from '#lib/poems.ts';
+	import { AUTHORS, POEMS, POEM_IDS, isLicensed, lineCount, poemPath } from '#lib/poems.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
@@ -28,7 +28,7 @@
 				<a href={linkTo(poemPath(id))}>
 					<span class="text">
 						<b lang="uk"><Stressed text={poem.title} /></b>
-						<span class="note">{AUTHORS[poem.author][settings.lang]}, {poem.year} · {m.poems.lines(lineCount(poem))}</span>
+						<span class="note">{AUTHORS[poem.author][settings.lang]}, {poem.year} · {m.poems.lines(lineCount(poem))}{#if isLicensed(poem)}, {m.poems.onlyUkrainian}{/if}</span>
 						<span class="note">{m.poems.about[id]}</span>
 					</span>
 					<Icon name="arrow-right" size={18} />

@@ -99,7 +99,7 @@ Optional sign-in, the in-page text editor and the installable app are in
 ## Data and licences
 
 The whole dictionary is not in this repository; the scripts in `data/` build it from these sources. The
-texts to read come from the last three.
+texts to read come from the last four.
 
 | Source | Gives | Licence |
 |---|---|---|
@@ -109,7 +109,8 @@ texts to read come from the last three.
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | how common a word is | CC BY-SA 4.0 |
 | [VESUM](https://github.com/brown-uk/dict_uk) | inflected forms | CC BY-NC-SA 4.0 |
 | [Global Storybooks](https://globalstorybooks.net) | 29 children's stories with pictures and recordings | CC BY 3.0 or 4.0, per story |
-| [Ukrainian Wikisource](https://uk.wikisource.org) | ten tales and ten poems from old books | public domain |
+| [Ukrainian Wikisource](https://uk.wikisource.org) | ten tales and eleven poems from old books | public domain |
+| [Posestry](https://posestry.eu) | one poem, by Pavlo Tychyna, unchanged | CC BY-NC-ND 3.0 PL |
 | [UA-GEC](https://github.com/grammarly/ua-gec) | eight modern texts | CC BY 4.0 |
 
 VESUM's licence is non-commercial, so it is kept in a database of its own and a site that serves it must be

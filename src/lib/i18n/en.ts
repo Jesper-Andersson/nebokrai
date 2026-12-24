@@ -566,6 +566,10 @@ export const en = {
 		placeholder: 'Search a word…',
 		/** Under the word of the day, for a returning visitor (PickUp.svelte) */
 		pickUp: 'Pick up where you left off',
+		/** Under the next thing to do: the way to the rest of today's list, on /learn */
+		allToday: 'All of today',
+		moreToday: (n: number) => (n === 1 ? '1 more thing to do' : `${n} more things to do`),
+		allTodayGo: 'See all',
 		savedCount: (n: number) => (n === 1 ? '1 word' : `${n.toLocaleString('en-GB')} words`),
 		savedGo: 'Open',
 		/** For a newcomer in place of "Pick up where you left off": that there is more here than a dictionary, and /learn's ways in (PickUp.svelte) */

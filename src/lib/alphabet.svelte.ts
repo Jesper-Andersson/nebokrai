@@ -12,7 +12,7 @@
 //
 // Made by the page that uses it, not shared through context. (Never a module
 // variable: on the server one module serves every visitor.)
-import { DEFAULT_OPTIONS, parseOptions, type Options, type Progress } from './alphabet/drill.ts';
+import { DEFAULT_OPTIONS, openingOptions, parseOptions, type Options, type Progress } from './alphabet/drill.ts';
 import type { Review } from './review.svelte.ts';
 import { withHand, withLetters, withSkipped, withoutLetters } from './review/progress.ts';
 
@@ -20,7 +20,7 @@ const OPTIONS_KEY = 'alphabet-options';
 
 function readOptions(): Options {
 	try {
-		return parseOptions(JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? 'null'));
+		return openingOptions(JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? 'null'));
 	} catch {
 		return DEFAULT_OPTIONS; // storage blocked, or not JSON
 	}
@@ -67,9 +67,9 @@ export class Alphabet {
 		if (this.ready) return;
 		this.#review.peek();
 		this.options = readOptions();
-		// Another tab changed the choices.
+		// Another tab changed the choices. Printed or handwritten stays as it is in this one.
 		addEventListener('storage', (event) => {
-			if (event.key === OPTIONS_KEY) this.options = readOptions();
+			if (event.key === OPTIONS_KEY) this.options = { ...readOptions(), hand: this.options.hand };
 		});
 		this.ready = true;
 	}

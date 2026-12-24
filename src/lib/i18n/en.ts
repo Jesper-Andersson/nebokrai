@@ -2832,9 +2832,9 @@ export const en = {
 	},
 	/** /poems, the poems for adults, and /poems/<poem>, one of them (poems.ts, which has the verses and the notes on their words). */
 	poems: {
-		lead: 'Eleven classic poems for adults, the shortest first. Read them in Ukrainian and press any word. All but one also have an English translation to turn on when you need it.',
+		lead: 'Twelve classic poems for adults, the shortest first. Read them in Ukrainian and press any word. All but one also have an English translation to turn on when you need it.',
 		/** On the Stories page, before the link here, whose text is the page's name. */
-		invite: 'Eleven classics for adults, with every word explained.',
+		invite: 'Twelve classics for adults, with every word explained.',
 		lines: (n: number) => (n === 1 ? '1 line' : `${n} lines`),
 		/** What a poem is about: on the list, and under its title. */
 		about: {
@@ -2844,6 +2844,7 @@ export const en = {
 			'joy-and-sorrow': 'Two feelings that hold each other and fight at the same time. It gave its name to the first book Oles published.',
 			hope: 'Someone far from Ukraine longs to see it once more. Lesya Ukrainka wrote it as a child, after her aunt was arrested and exiled.',
 			cranes: 'Cranes fly south, and in their cry is the fear of dying far from home. Set to music, it became one of the best-known Ukrainian songs of farewell.',
+			seamstress: 'A woman sews from morning till night, and a rich family’s spoilt child will throw her work away. From Hrabovskyi’s first book, printed in Lviv while he was in exile in Siberia.',
 			'cherry-orchard': 'A warm evening in a village: supper, a nightingale, children asleep. Shevchenko wrote it in a prison cell in St Petersburg.',
 			asters: 'Autumn flowers dream of sun and spring. Written in 1905, a year of revolution in the Russian Empire.',
 			groves: 'A walk on a bright day, when every sound around becomes music and joy comes for no reason. One of Tychyna’s early poems.',

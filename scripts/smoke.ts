@@ -23,7 +23,7 @@ const BASE = `http://localhost:${PORT}`;
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/poems/groves', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text', '/vocabulary', '/sound-and-spelling', '/reading', '/look-up',
+	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/poems/seamstress', '/poems/groves', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text', '/vocabulary', '/sound-and-spelling', '/reading', '/look-up',
 	'/placement', '/review', '/review/offline', '/review/hard', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/is-ukrainian-hard', '/russian-or-ukrainian', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates',
 	'/moving-to-ukraine', '/moving-to-ukraine/taxi', '/dialogues/taxi',

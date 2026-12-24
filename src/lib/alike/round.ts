@@ -14,7 +14,8 @@
 // choice of the other two meanings are guesses.
 //
 // Whatever is random is an argument. No Svelte, so `npm test` runs this file.
-import { LOOK_ALIKES, type Known, type LookAlike } from './words.ts';
+import { unmarked } from './notes.ts';
+import { LOOK_ALIKES, type Known, type LookAlike, type Part } from './words.ts';
 
 export const ROUND = 10;
 
@@ -37,9 +38,15 @@ function shuffled<T>(list: readonly T[], random: () => number): T[] {
 /** The words for a learner who knows this language. */
 export const alikesFor = (known: Known): LookAlike[] => LOOK_ALIKES.filter((each) => each[known]);
 
-/** Ten words, those not `asked` before on this visit first. */
-export function planRound(known: Known, asked: ReadonlySet<string>, random: () => number): Round {
-	const all = shuffled(alikesFor(known), random);
+/** What a word of the list is found by (find.ts): itself, the other language's word, also typed without Polish letters, and what each means. */
+export function textsOf(each: LookAlike, known: Known): string[] {
+	const { word, means, say } = each[known]!;
+	return [each.word, each.means, word, unmarked(word), means, say];
+}
+
+/** Ten words, of the whole list or of one `part`, those not `asked` before on this visit first. */
+export function planRound(known: Known, asked: ReadonlySet<string>, random: () => number, part?: Part): Round {
+	const all = shuffled(alikesFor(known).filter((each) => !part || each.part === part), random);
 	const queue = shuffled(
 		[...all.filter((each) => !asked.has(each.word)), ...all.filter((each) => asked.has(each.word))].slice(0, ROUND), random);
 	return { queue, total: queue.length, missed: [] };
@@ -59,9 +66,11 @@ export function answered(round: Round, right: boolean): Round {
 export function choices(asked: LookAlike, known: Known, random: () => number): string[] {
 	const verb = (means: string) => means.startsWith('to ');
 	const own = [asked.means, asked[known]!.means];
+	// "to consider, to think" is no wrong answer beside "to think, to suppose"
+	const said = new Set(own.flatMap((means) => means.split(', ')));
 	// A verb among nouns would be told by its "to"
 	const others = [...new Set(LOOK_ALIKES.map((each) => each.means))]
-		.filter((means) => !own.includes(means) && verb(means) === verb(asked.means));
+		.filter((means) => !means.split(', ').some((one) => said.has(one)) && verb(means) === verb(asked.means));
 	return shuffled([...own, ...shuffled(others, random).slice(0, 2)], random);
 }
 

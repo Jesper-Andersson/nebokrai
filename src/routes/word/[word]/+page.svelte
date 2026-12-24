@@ -42,14 +42,15 @@
 	import { commonsPage } from '#lib/commons.ts';
 	import { formTables } from '#lib/forms.ts';
 	import {
-		RELATED_HEAD_FORMS, RELATED_ROW_TERMS, headFormLabel, headFormPlace, otherFormLabel, remarkTags, termOf, type TermId
+		RELATED_HEAD_FORMS, RELATED_ROW_TERMS, casePath, headFormLabel, headFormPlace, otherFormLabel, remarkTags, termOf,
+		type CaseId, type TermId
 	} from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { UNCHECKED } from '#lib/labels.ts';
 	import { answerPath, termOf as englishOf } from '#lib/in-ukrainian/list.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { lastSearch } from '#lib/last-search.ts';
-	import { askOf, governmentOf } from '#lib/practice/government.ts';
+	import { CASE_NAMES, askOf, governmentOf } from '#lib/practice/government.ts';
 	import { PRESENT_TENSE, introPath, prepositionCases } from '#lib/practice/intros.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
@@ -81,19 +82,24 @@
 	});
 
 	// Which case a verb asks of its noun (practice/government.ts), under the
-	// grammar line: takes · кому? · за що?, each leading to the page that
-	// explains it, which leads on to its practice. A preposition's line names
-	// its cases the same way: у takes · locative · accusative.
+	// grammar line: takes · кому? (dative) · за що? (accusative). The question
+	// is how Ukrainian schools name a case, the word in brackets how an English
+	// speaker looks it up. Each leads to the page that explains it: the lesson
+	// where the verb is practised, else the page of the case. A preposition's
+	// line names its cases alone: у takes · locative · accusative.
+	const caseName = (id: CaseId) => m.grammar.terms[id].name.toLocaleLowerCase(settings.lang);
 	const takesOf = (entry: WordEntry) => {
 		if (entry.pos === 'verb' || entry.pos === 'adj') {
-			return governmentOf(entry.word).map((pattern) => ({
+			return governmentOf(entry.word, entry.senses[0]?.gloss).map((pattern) => ({
 				ask: askOf(pattern),
-				href: pattern.lesson ? introPath(pattern.lesson) : undefined
+				// "знахідний" is enough in brackets, without "відмінок" after each
+				name: caseName(CASE_NAMES[pattern.case]).replace(' відмінок', ''),
+				href: pattern.lesson ? introPath(pattern.lesson) : casePath(CASE_NAMES[pattern.case])
 			}));
 		}
 		if (entry.pos === 'prep') {
 			return prepositionCases(entry.word).map((each) => ({
-				ask: m.grammar.terms[each.case].name.toLocaleLowerCase(settings.lang),
+				ask: caseName(each.case),
 				href: introPath(each.lesson),
 				lang: settings.lang
 			}));

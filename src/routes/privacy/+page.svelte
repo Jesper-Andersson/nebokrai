@@ -248,7 +248,7 @@
 			Google or GitHub, we store that service’s id for you, your name, your saved words and
 			which of their meanings you are learning, which line of our own stories, poems and texts you saved a word from, the names you give your lists, which words you have exported, your flashcard reviews, your placement
 			test result, how well you know each letter of the alphabet, which stories you have marked as
-			read, which first phrases, dialogues, topics, numbers and sets of sentences you have practised and when, your best result in each level check, your last answer to
+			read, which first phrases, dialogues, topics, numbers and sets of sentences you have practised and when, your best result in each stage check, your last answer to
 			each question of the stress practice, and the days you practised on, so that they follow
 			you to every device. We do not ask for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
@@ -388,7 +388,7 @@
 		</p>
 		<p>
 			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
-			of grammar, stress, spelling and sentence practice finished, level checks finished, flashcard sessions finished, and how often each word page
+			of grammar, stress, spelling and sentence practice finished, stage checks finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
 		</p>
 		<p>

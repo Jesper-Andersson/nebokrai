@@ -105,7 +105,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			= I miss snow and ice here, so today it’s this.
 			Як відо́мо, за́раз Те́мза вже не замерза́є, тому́ що температу́ра у Ло́ндоні ду́же рі́дко опуска́ється ни́жче нуля́. Так, і́нколи (дві́чі-три́чі на рік) бува́є сніг, яки́й ма́йже одра́зу та́не.
 			= As we know, the Thames no longer freezes these days, because the temperature in London very rarely drops below zero. Yes, sometimes (two or three times a year) there is snow, which melts almost at once.
-			А от від часі́в Середньові́ччя і до на́ших днів Те́мза замерза́ла 23 рази́. Причи́н дві. Пе́рша — мали́й льодовико́вий пері́од (похолода́ння у XV–XIX столі́ттях), а дру́га — сама́ Те́мза: рі́чка була́ ши́ршою, спокійні́шою та мілкі́шою.
+			А от від часі́в Середньові́ччя і до на́ших днів Те́мза замерза́ла 23 ра́зи. Причи́н дві. Пе́рша — мали́й льодовико́вий пері́од (похолода́ння у XV–XIX столі́ттях), а дру́га — сама́ Те́мза: рі́чка була́ ши́ршою, спокійні́шою та мілкі́шою.
 			= But from the Middle Ages to our own day the Thames has frozen 23 times. There are two reasons. The first is the Little Ice Age (a cold spell in the 15th to 19th centuries), and the second is the Thames itself: the river was wider, calmer and shallower.
 			І от хло́пці не розгуби́лися і приду́мали влашто́вувати я́рмарки пря́мо на льоду́. Не про́сто для розва́г, а для бана́льного вижива́ння тих, для ко́го Те́мза була́ єди́ним заробі́тком: рі́зних торгаші́в та переві́зників това́рів (ну, і люде́й).
 			= And so the lads kept their heads and came up with the idea of holding fairs right on the ice. Not just for fun, but for the plain survival of those for whom the Thames was their only income: all sorts of traders and carriers of goods (well, and of people).

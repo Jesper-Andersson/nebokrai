@@ -10,7 +10,7 @@
 
 /**
  * Enter held down on a button presses it over and over, and in a round the next
- * button takes the focus each time: half a second in a level check answered
+ * button takes the focus each time: half a second in a stage check answered
  * four questions that nobody had read (2026-12-24). Only the first press counts.
  */
 export function pressOnce(event: KeyboardEvent): void {

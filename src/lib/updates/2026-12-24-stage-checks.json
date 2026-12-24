@@ -1,0 +1,9 @@
+{
+	"time": "18:17",
+	"kind": "fixes",
+	"body": {
+		"en": "“Level checks” are now called “Stage checks”, as each one belongs to a stage of your path.",
+		"uk": "В англійській версії сайту перевірки за етапами тепер називаються «Stage checks», бо кожна належить до етапу вашого шляху."
+	},
+	"href": "/check"
+}

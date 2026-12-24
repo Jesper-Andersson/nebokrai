@@ -32,7 +32,7 @@
 //
 // Nothing here imports from Svelte, so `npm test` can run it.
 
-import { GOVERNMENT_LESSONS, askOf, meaningOf, patternOf, type GovernmentCase } from './government.ts';
+import { CASE_NAMES, GOVERNMENT_LESSONS, askOf, meaningOf, patternOf } from './government.ts';
 
 export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'instrumental' | 'locative';
 
@@ -85,10 +85,6 @@ const joining = (id: string, cue: string, words: string, example: string): Point
 	({ ...choice(id, cue, words, example), words: true });
 const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'absence', cue, case: kase, source: 'frames', example });
-
-const CASE_NAMES: Record<GovernmentCase, PointCase> = {
-	gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative'
-};
 
 /** The practised patterns of government.ts as points, in the order of their lessons. */
 const government = (): Point[] =>

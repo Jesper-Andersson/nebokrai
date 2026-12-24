@@ -16,8 +16,9 @@
      as a span, to stand on the headword's own line (the footer, a saved word).
 
      `takes` is a second line in the same style, on a verb's page: which case
-     it asks of its noun (practice/government.ts), each leading to practice
-     where it is practised: takes · кому? · за що?
+     it asks of its noun (practice/government.ts), each leading to its
+     lesson where it is practised, else to the page of the case, which is named
+     beside the question: takes · кому? (dative) · за що? (accusative)
 
      The italics are the text font slanted by the browser, on purpose. A true
      Cyrillic italic changes the letters (т becomes m, и becomes u), which a
@@ -47,8 +48,8 @@
 		headForms?: { form: string; tags: string[]; has_entry?: boolean }[];
 		brief?: boolean;
 		inline?: boolean;
-		/** The questions a verb's noun answers, each with its practice page where it has one. */
-		takes?: { ask: string; href?: string; lang?: string }[];
+		/** The questions a verb's noun answers, each with the name of its case and the page that explains it. */
+		takes?: { ask: string; name?: string; href?: string; lang?: string }[];
 	} = $props();
 
 	const settings = useSettings();
@@ -112,8 +113,10 @@
 			<span class="row">
 				<span class="part">{m.word.takes}</span>
 				{#each takes as item (item.ask)}
-					<span class="part" lang={item.lang ?? 'uk'}
-						>{#if item.href}<a href={linkTo(item.href)}>{item.ask}</a>{:else}{item.ask}{/if}</span
+					<span class="part"
+						><span lang={item.lang ?? 'uk'}
+							>{#if item.href}<a href={linkTo(item.href)}>{item.ask}</a>{:else}{item.ask}{/if}</span
+						>{#if item.name}{' '}({item.name}){/if}</span
 					>
 				{/each}
 			</span>

@@ -18,7 +18,21 @@
 // is shown on the word page and not practised: the preposition would give the
 // answer away. Patterns that are only sometimes right were left out (дзвонити
 // кому?, вчитися чого?), as were verbs whose noun is usually a second object
-// (давати, казати, пояснювати: дати мамі книгу).
+// (давати, казати, пояснювати: дати мамі книгу), unless English has a plain
+// object there and so hides the case (allow, advise, forgive: дозволяю синові).
+//
+// Most of [page] was added on 2026-12-24, when the page of запобігати,
+// нехтувати or керувати said nothing of a case. Each verb was looked up in
+// Rada_Trees (transcripts of the Verkhovna Rada with their grammar marked,
+// CC BY 4.0, huggingface.co/datasets/uacorpus/Rada_Trees), a quarter of its
+// files: запобігати or запобігти has a noun in the dative 194 times and in the
+// genitive 22. Everyday verbs that parliament hardly says (скучати, злитися)
+// rest on Wiktionary's notes and Tatoeba's sentences. A few are barely shown by
+// any of the three and rest on what is commonly taught: соромитися,
+// остерігатися, слухатися, милуватися, опиратися + чому?, шкодувати, страждати
+// на. No sentence of a source is copied here.
+// Those without a preposition could be practised too, once the dictionary has
+// sentences for them (add_government).
 //
 // Nothing here imports from Svelte or reads the database, so `npm test` runs
 // it.
@@ -134,6 +148,219 @@ export const GOVERNMENT_LIST = `
 залежати | від | gen | both | depend on {} | - | залежить від погоди
 відрізнятися відрізнитися | від | gen | both | differ from {} | - | відрізняється від брата
 готовий | до | gen | what | be ready for {} | - | готовий до роботи
+керувати | - | ins | both | manage {} | - | керую командою
+володіти | - | ins | what | own {} | - | володію мовою
+ризикувати ризикнути | - | ins | what | risk {} | - | ризикую життям
+насолоджуватися насолодитися | - | ins | what | enjoy {} | - | насолоджуюся тишею
+захоплюватися захопитися | - | ins | both | be keen on {} | - | захоплююся музикою
+нехтувати знехтувати | - | ins | both | neglect {} | - | нехтую порадою
+торгувати | - | ins | what | trade in {} | - | торгую овочами
+пахнути | - | ins | what | smell of {} | - | пахне кавою
+командувати | - | ins | both | command {} | - | командую загоном
+опікуватися | - | ins | both | look after {} | - | опікуюся дітьми
+жертвувати пожертвувати | - | ins | both | sacrifice {} | - | жертвую часом
+жертвувати пожертвувати | - | acc | what | donate {} | - | жертвую гроші
+зловживати | - | ins | what | abuse {} | - | зловживає владою
+обмежуватися | - | ins | what | limit oneself to {} | - | обмежуюся порадою
+супроводжуватися | - | ins | what | be accompanied by {} | - | супроводжується болем
+славитися | - | ins | what | be famous for {} | - | славиться вином
+хвалитися | - | ins | both | boast of {} | - | хвалюся успіхом
+похвалитися | - | ins | both | boast of {} | - | похвалився успіхом
+милуватися | - | ins | both | admire {} | - | милуюся морем
+харчуватися | - | ins | what | live on {} | - | харчуюся овочами
+гордитися | - | ins | both | be proud of {} | - | горджуся сином
+вважатися | - | ins | both | be considered {} | - | вважається героєм
+виявлятися виявитися | - | ins | both | turn out to be {} | - | виявився другом
+ставати стати | - | ins | both | become {} | - | стаю лікарем
+залишатися залишитися | - | ins | both | remain {} | - | залишаюся другом
+дихати | - | ins | what | breathe {} | - | дихаю повітрям
+перейматися перейнятися | - | ins | both | be concerned about {} | - | переймаюся проблемою
+дорожити | - | ins | both | value {} | - | дорожу дружбою
+маніпулювати | - | ins | both | manipulate {} | - | маніпулює людьми
+зацікавитися | - | ins | both | become interested in {} | - | зацікавився історією
+тішитися | - | ins | both | delight in {} | - | тішуся перемогою
+обмінюватися | - | ins | what | exchange {} | - | обмінюємося листами
+обмінятися | - | ins | what | exchange {} | - | обмінялися листами
+ділитися | - | ins | what | share {} | - | ділюся новиною
+поділитися | - | ins | what | share {} | - | поділився новиною
+ділитися | на | acc | what | be divided into {} | - | ділиться на частини
+поділитися | на | acc | what | be divided into {} | - | поділився на частини
+махати махнути | - | ins | what | wave {} | - | махаю рукою
+оволодівати оволодіти | - | ins | what | master {} | - | оволодіваю мовою
+завідувати | - | ins | what | be in charge of {} | - | завідую кафедрою
+розпоряджатися розпорядитися | - | ins | what | manage {} | - | розпоряджаюся грошима
+прикидатися прикинутися | - | ins | both | pretend to be {} | - | прикидаюся хворим
+закінчуватися закінчитися | - | ins | what | end in {} | - | закінчується перемогою
+бажати побажати | - | gen | what | wish {} | - | бажаю успіху
+прагнути | - | gen | what | strive for {} | - | прагну миру
+стосуватися | - | gen | both | concern {} | - | стосується роботи
+торкатися торкнутися | - | gen | both | touch {} | - | торкаюся руки
+позбуватися позбутися | - | gen | both | get rid of {} | - | позбуваюся боргу
+зазнавати зазнати | - | gen | what | suffer {} | - | зазнаю поразки
+набувати набути | - | gen | what | acquire {} | - | набуваю досвіду
+завдавати завдати | - | gen | what | cause {} | - | завдаю шкоди
+соромитися | - | gen | both | be ashamed of {} | - | соромлюся помилки
+остерігатися | - | gen | both | beware of {} | - | остерігаюся собаки
+домагатися домогтися | - | gen | what | seek {} | - | домагаюся правди
+добиватися добитися | - | gen | what | strive for {} | - | добиваюся успіху
+досягнути | - | gen | what | reach {} | - | досягнув мети
+бракувати | - | gen | both | be short of {} | - | бракує часу
+вистачати вистачити | - | gen | both | have enough {} | - | вистачає часу
+дочекатися | - | gen | both | wait until {} comes | - | дочекався весни
+триматися | - | gen | what | keep to {} | - | тримаюся правила
+слухатися | - | gen | both | obey {} | - | слухаюся мами
+очікувати | - | gen | both | expect {} | - | очікую відповіді
+запобігати запобігти | - | dat | what | prevent {} | - | запобігаю пожежі
+шкодити | - | dat | both | harm {} | - | шкодить здоров'ю
+зашкодити | - | dat | both | harm {} | - | зашкодив здоров'ю
+загрожувати | - | dat | both | threaten {} | - | загрожує місту
+погрожувати | - | dat | who | threaten {} | - | погрожує сусідові
+належати | - | dat | both | belong to {} | - | належить братові
+сприяти | - | dat | what | promote {} | - | сприяє розвитку
+протистояти | - | dat | both | withstand {} | - | протистою ворогові
+протидіяти | - | dat | what | counteract {} | - | протидію злочинності
+служити | - | dat | both | serve {} | - | служу народові
+радити | - | dat | who | advise {} | - | раджу другові
+порадити | - | dat | who | advise {} | - | порадив другові
+співчувати | - | dat | who | sympathise with {} | - | співчуваю сусідові
+дозволяти дозволити | - | dat | who | allow {} | - | дозволяю синові
+забороняти заборонити | - | dat | who | forbid {} | - | забороняю синові
+наказувати наказати | - | dat | who | order {} | - | наказую солдатові
+набридати набриднути | - | dat | who | annoy {} | - | набридає мамі
+пасувати | - | dat | who | suit {} | - | пасує мамі
+пасувати | до | gen | what | go with {} | - | пасує до сукні
+личити | - | dat | who | suit {} | - | личить мамі
+лестити | - | dat | who | flatter {} | - | лестить учителеві
+мститися помститися | - | dat | who | take revenge on {} | - | мщуся ворогові
+поступатися поступитися | - | dat | both | give way to {} | - | поступаюся сестрі
+аплодувати | - | dat | both | applaud {} | - | аплодую артистові
+передувати | - | dat | what | precede {} | - | передує зустрічі
+перешкоджати перешкодити | - | dat | both | hinder {} | - | перешкоджає роботі
+суперечити | - | dat | both | contradict {} | - | суперечить закону
+дивуватися здивуватися | - | dat | both | be surprised at {} | - | дивуюся новині
+піддаватися піддатися | - | dat | what | give in to {} | - | піддаюся спокусі
+підкорятися підкоритися | - | dat | both | submit to {} | - | підкоряюся наказу
+підлягати | - | dat | what | be subject to {} | - | підлягає оплаті
+молитися помолитися | - | dat | who | pray to {} | - | молюся Богові
+усміхатися усміхнутися | - | dat | who | smile at {} | - | усміхаюся мамі
+посміхатися посміхнутися | - | dat | who | smile at {} | - | посміхаюся мамі
+пробачати пробачити | - | dat | who | forgive {} | - | пробачаю другові
+прощати простити | - | dat | who | forgive {} | - | прощаю другові
+вибачати вибачити | - | dat | who | forgive {} | - | вибачаю другові
+віддячити | - | dat | who | repay {} | - | віддячив лікареві
+відмовляти відмовити | - | dat | who | refuse {} | - | відмовляю сусідові
+нагадувати нагадати | - | dat | who | remind {} | - | нагадую братові
+нагадувати | - | acc | both | resemble {} | - | нагадує казку
+опиратися | - | dat | both | resist {} | - | опираюся тиску
+брехати збрехати | - | dat | who | lie to {} | - | брешу братові
+слухати | - | acc | both | listen to {} | - | слухаю музику
+послухати | - | acc | both | listen to {} | - | послухав музику
+шукати | - | acc | both | look for {} | - | шукаю роботу
+дивитися подивитися | - | acc | what | watch {} | - | дивлюся фільм
+страждати | від | gen | what | suffer from {} | - | страждаю від болю
+страждати | на | acc | what | suffer from {} | - | страждає на безсоння
+відмовлятися відмовитися | від | gen | both | give up {} | - | відмовляюся від цукру
+ховатися сховатися | від | gen | both | hide from {} | - | ховаюся від дощу
+тікати | від | gen | both | run away from {} | - | тікаю від собаки
+втікати втекти | від | gen | both | run away from {} | - | втікаю від собаки
+утримуватися утриматися | від | gen | what | refrain from {} | - | утримуюся від коментарів
+постраждати | від | gen | what | suffer from {} | - | постраждав від повені
+доторкатися доторкнутися | до | gen | both | touch {} | - | доторкаюся до стіни
+належати | до | gen | both | be one of {} | - | належить до групи
+приєднуватися приєднатися | до | gen | both | join {} | - | приєднуюся до групи
+наближатися наблизитися | до | gen | both | come near {} | - | наближаюся до міста
+підходити підійти | до | gen | both | come up to {} | - | підходжу до вікна
+вітати привітати | з | ins | what | congratulate on {} | - | вітаю зі святом
+боротися | з | ins | both | fight {} | - | борюся з хворобою
+воювати | з | ins | who | be at war with {} | - | воюю з ворогом
+одружуватися одружитися | з | ins | who | marry {} | - | одружуюся з подругою
+розлучатися розлучитися | з | ins | both | part from {} | - | розлучаюся з другом
+домовлятися домовитися | з | ins | who | come to an agreement with {} | - | домовляюся з сусідом
+спілкуватися | з | ins | who | talk with {} | - | спілкуюся з друзями
+дружити | з | ins | who | be friends with {} | - | дружу з сусідом
+співпрацювати | з | ins | both | work together with {} | - | співпрацюю з колегою
+змагатися | з | ins | who | compete with {} | - | змагаюся з другом
+миритися | з | ins | both | make peace with {} | - | мирюся з братом
+помиритися | з | ins | both | make peace with {} | - | помирився з братом
+справлятися справитися | з | ins | both | cope with {} | - | справляюся з роботою
+впоратися | з | ins | both | cope with {} | - | впорався з роботою
+стикатися зіткнутися | з | ins | both | run into {} | - | стикаюся з проблемою
+сперечатися посперечатися | з | ins | who | argue with {} | - | сперечаюся з братом
+попрощатися | з | ins | who | say goodbye to {} | - | попрощався з другом
+говорити | з | ins | who | speak to {} | - | говорю з братом
+поговорити | з | ins | who | have a talk with {} | - | поговорю з братом
+вітатися привітатися | з | ins | who | say hello to {} | - | вітаюся з сусідом
+битися | з | ins | who | fight with {} | - | б'юся з братом
+зв'язатися | з | ins | who | get in touch with {} | - | зв'язався з лікарем
+знущатися | з | gen | both | bully {} | - | знущається з брата
+сміятися | з | gen | both | laugh at {} | - | сміюся з жарту
+складатися | з | gen | both | consist of {} | - | складається з частин
+жартувати пожартувати | з | gen | both | make fun of {} | - | жартую з брата
+слідкувати | за | ins | both | keep an eye on {} | - | слідкую за новинами
+доглядати | - | acc | both | look after {} | - | доглядаю бабусю
+доглядати | за | ins | both | look after {} | - | доглядаю за бабусею
+скучати | за | ins | both | miss {} | - | скучаю за домом
+спостерігати | - | acc | what | observe {} | - | спостерігаю зміни
+спостерігати | за | ins | both | watch {} | - | спостерігаю за птахами
+гнатися | за | ins | both | chase {} | - | женуся за автобусом
+нудьгувати | за | ins | both | miss {} | - | нудьгую за домом
+триматися | за | acc | both | hold on to {} | - | тримаюся за руку
+боротися | за | acc | both | fight for {} | - | борюся за свободу
+братися | за | acc | what | get down to {} | - | беруся за роботу
+братися | до | gen | what | get down to {} | - | беруся до роботи
+взятися | за | acc | what | get down to {} | - | взявся за роботу
+взятися | до | gen | what | get down to {} | - | взявся до роботи
+заступатися заступитися | за | acc | both | stand up for {} | - | заступаюся за брата
+відповідати | за | acc | both | be responsible for {} | - | відповідаю за безпеку
+відповідати | - | dat | what | correspond to {} | - | відповідає вимогам
+переживати | - | acc | what | go through {} | - | переживаю кризу
+очікувати | на | acc | both | wait for {} | - | очікую на відповідь
+впливати вплинути | на | acc | both | affect {} | - | впливає на здоров'я
+заслуговувати | на | acc | what | deserve {} | - | заслуговую на повагу
+реагувати відреагувати | на | acc | both | react to {} | - | реагую на шум
+нападати напасти | на | acc | both | attack {} | - | нападає на місто
+полювати | на | acc | both | hunt {} | - | полюю на качок
+перетворюватися перетворитися | на | acc | both | turn into {} | - | перетворюється на лід
+погоджуватися погодитися | на | acc | what | agree to {} | - | погоджуюся на зустріч
+зважати | на | acc | both | take {} into account | - | зважаю на погоду
+тиснути | на | acc | both | put pressure on {} | - | тисну на кнопку
+спиратися | на | acc | both | lean on {} | - | спираюся на стіну
+опиратися | на | acc | both | lean on {} | - | опираюся на стіну
+претендувати | на | acc | what | lay claim to {} | - | претендую на посаду
+натякати | на | acc | both | hint at {} | - | натякаю на проблему
+злитися розізлитися | на | acc | who | be angry with {} | - | злюся на брата
+запізнюватися запізнитися | на | acc | what | be late for {} | - | запізнююся на урок
+натрапляти натрапити | на | acc | both | come across {} | - | натрапив на помилку
+кричати | на | acc | who | shout at {} | - | кричу на собаку
+надіятися | на | acc | both | hope for {} | - | надіюся на допомогу
+працювати | над | ins | what | work on {} | - | працюю над текстом
+замислюватися замислитися | над | ins | what | think over {} | - | замислююся над питанням
+задуматися | над | ins | what | think over {} | - | задумався над питанням
+знущатися | над | ins | both | bully {} | - | знущається над братом
+вибачатися вибачитися | перед | ins | who | apologise to {} | - | вибачився перед сестрою
+вибачатися вибачитися | за | acc | what | apologise for {} | - | вибачився за спізнення
+домовлятися домовитися | про | acc | what | arrange {} | - | домовляюся про зустріч
+шкодувати пошкодувати | про | acc | what | regret {} | - | шкодую про помилку
+шкодувати | за | ins | both | regret {} | - | шкодую за минулим
+дбати подбати | про | acc | both | take care of {} | - | дбаю про здоров'я
+турбуватися | про | acc | both | care about {} | - | турбуюся про маму
+забувати забути | - | acc | both | forget {} | - | забув ключі
+забувати забути | про | acc | both | forget about {} | - | забуваю про час
+дізнаватися дізнатися | про | acc | both | find out about {} | - | дізнаюся про новину
+попереджати попередити | про | acc | what | warn about {} | - | попереджаю про небезпеку
+йтися | про | acc | both | be about {} | - | йдеться про гроші
+розповідати розповісти | про | acc | both | tell about {} | - | розповідаю про сестру
+згадувати згадати | - | acc | both | recall {} | - | згадую літо
+згадувати згадати | про | acc | both | mention {} | - | згадую про зустріч
+говорити | про | acc | both | speak about {} | - | говорю про роботу
+закохуватися закохатися | у | acc | both | fall in love with {} | - | закохуюся в місто
+стріляти | у | acc | both | shoot at {} | - | стріляю в мішень
+сумніватися | у | loc | both | doubt {} | - | сумніваюся в успіху
+переконуватися переконатися | у | loc | what | make sure of {} | - | переконуюся в цьому
+розбиратися розібратися | у | loc | what | know about {} | - | розбираюся в музиці
+розбиратися розібратися | з | ins | both | deal with {} | - | розбираюся з проблемою
+зізнаватися зізнатися | у | loc | what | confess {} | - | зізнаюся в помилці
+полягати | у | loc | what | lie in {} | - | полягає в цьому
 `;
 
 // The nouns of the made-up sentences, with the English each is said with. A
@@ -204,6 +431,39 @@ export const NOUN_SETS = `
   порядок: order
 `;
 
+/**
+ * Other verbs with the same spelling, by how their first meaning begins: ті́кати
+ * is what a clock does, and займа́тися can be to catch fire. A stress mark tells
+ * some pairs apart and not others, a meaning all of them. A test goes through
+ * every spelling with two entries.
+ */
+export const OTHER_WORDS: Readonly<Record<string, readonly string[]>> = {
+	чекати: ['to check'],
+	займатися: ['to catch fire'],
+	зайнятися: ['to catch fire'],
+	повірити: ['to confide'],
+	схожий: ['germinable'],
+	погодитися: ['to be reconciled'],
+	пахнути: ['to blow'],
+	прикидатися: ['to appear'],
+	прикинутися: ['to appear'],
+	позбуватися: ['to come true'],
+	набувати: ['to shoe'],
+	набути: ['to shoe'],
+	бракувати: ['to consider defective'],
+	належати: ['to make (a body part) numb'],
+	наказати: ['to say a lot'],
+	передувати: ['to blow'],
+	тікати: ['to tick'],
+	втікати: ['to flow in'],
+	утримуватися: ['to sustain oneself'],
+	впливати: ['to swim in'],
+	нападати: ['to fall (in some quantity)'],
+	напасти: ['to graze'],
+	злитися: ['to flow together'],
+	полягати: ['to bend flat', 'to lie down']
+};
+
 /** The questions of each case: who (a person) and what (a thing), as Ukrainian schools teach them. */
 const QUESTIONS: Record<GovernmentCase, readonly [who: string, what: string]> = {
 	gen: ['кого', 'чого'],
@@ -212,6 +472,11 @@ const QUESTIONS: Record<GovernmentCase, readonly [who: string, what: string]> = 
 	ins: ['ким', 'чим'],
 	loc: ['кому', 'чому']
 };
+
+/** The full name of each case, as the grammar terms and the case pages have it (grammar.ts). */
+export const CASE_NAMES = {
+	gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative'
+} as const satisfies Record<GovernmentCase, string>;
 
 /** The prepositions after which the noun could be in either of two cases, so practice can ask which. */
 const TWO_CASES = new Set(['на', 'у', 'з', 'за', 'під']);
@@ -229,8 +494,11 @@ function parse(): Pattern[] {
 		const [lemmas, prep, kase, asks, en, nouns, example, flags = ''] = line.split('|').map((part) => part.trim());
 		const words = lemmas.split(' ');
 		const p = prep === '-' ? '' : prep;
+		// відповідати + чому? (correspond to) beside відповідати + кому? (answer),
+		// whose id was there first and keeps a learner's progress
+		const id = [nationalTranslit(words[0]), ...(p ? [nationalTranslit(p)] : []), kase].join('-');
 		out.push({
-			id: [nationalTranslit(words[0]), ...(p ? [nationalTranslit(p)] : []), kase].join('-'),
+			id: out.some((pattern) => pattern.id === id) ? `${id}-${asks}` : id,
 			lemmas: words,
 			prep: p,
 			case: kase as GovernmentCase,
@@ -291,9 +559,11 @@ export const isGovernmentPoint = (id: string): boolean => BY_ID.has(id);
 
 /**
  * The patterns a word takes part in, by its dictionary form, either aspect:
- * подякувати finds дякувати + кому? and дякувати за + що?
+ * подякувати finds дякувати + кому? and дякувати за + що? With an entry's
+ * first meaning, another verb of the same spelling finds none.
  */
-export function governmentOf(word: string): Pattern[] {
+export function governmentOf(word: string, gloss = ''): Pattern[] {
+	if (OTHER_WORDS[word]?.some((start) => gloss.startsWith(start))) return [];
 	return GOVERNMENT.filter((pattern) => pattern.lemmas.includes(word));
 }
 

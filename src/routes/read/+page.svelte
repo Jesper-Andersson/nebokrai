@@ -14,6 +14,7 @@
 	import { coverOf } from '#lib/covers.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
+	import LinkRow from '#lib/LinkRow.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { percent } from '#lib/coverage.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -56,9 +57,13 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.read.title}</h1>
 	<p class="lead">{m.read.lead}</p>
-	<p class="own"><a href={linkTo('/modern-texts')}>{m.pageTitle['modern-texts']}</a> {m.modernTexts.invite}</p>
-	<p class="own"><a href={linkTo('/poems')}>{m.pageTitle.poems}</a> {m.poems.invite}</p>
-	<p class="own"><a href={linkTo('/read/your-text')}>{m.ownText.title}</a> {m.ownText.invite}</p>
+	<!-- Over the stories, where a reader who has finished them, or finds them
+	     childish, still sees the way to the rest -->
+	<ul class="ui-card others">
+		<li><LinkRow href="/modern-texts" name={m.pageTitle['modern-texts']} about={m.modernTexts.invite} /></li>
+		<li><LinkRow href="/poems" name={m.pageTitle.poems} about={m.poems.invite} /></li>
+		<li><LinkRow href="/read/your-text" name={m.ownText.title} about={m.ownText.invite} /></li>
+	</ul>
 
 	{#if data.texts.length}
 		<nav class="ui-segmented levels" aria-label={m.read.levels}>
@@ -120,18 +125,32 @@
 		color: var(--on-page);
 	}
 
-	/* The way to /read/your-text: over the stories, where a reader who has
-	   finished them, or finds them childish, still sees it */
-	.own {
+	.others {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		margin: 0 0 var(--gap-block);
-		color: var(--on-page);
+		padding: 0;
+		overflow: hidden;
+		list-style: none;
 	}
 
-	.own a {
-		margin-right: var(--gap-tight);
-		font-weight: 600;
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	.others li {
+		display: grid;
+	}
+
+	.others li + li {
+		border-left: 1px solid var(--border);
+	}
+
+	@media (max-width: 760px) {
+		.others {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.others li + li {
+			border-top: 1px solid var(--border);
+			border-left: 0;
+		}
 	}
 
 	.levels {

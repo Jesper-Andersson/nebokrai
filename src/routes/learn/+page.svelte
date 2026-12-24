@@ -50,6 +50,7 @@
 	import PathCard from '#lib/learn/PathCard.svelte';
 	import TodayCard from '#lib/learn/TodayCard.svelte';
 	import VocabularyCard from '#lib/learn/VocabularyCard.svelte';
+	import { picksOf } from '#lib/learn/picks.ts';
 	import { FOLLOW_KEY, isNewcomer, showsPath, showsToday } from '#lib/learn/start.ts';
 	import { LearnDay } from '#lib/learn/today.svelte.ts';
 	import { atStart } from '#lib/path.ts';
@@ -173,7 +174,12 @@
 		due: ready ? day.due : 0,
 		letters: ready ? day.known : 0,
 		allLetters: ALPHABET.length,
-		stories: data.stories
+		stories: data.stories,
+		// For the dashboard only: a newcomer is asked one question, and at the
+		// letters today's list stands alone
+		picks: ready && started && !calm ? picksOf(review.progress, day.tasks, {
+			topics: Object.keys(m.topics.name), dialogues: Object.keys(m.dialogues.name), numbers: Object.keys(m.numbers.name)
+		}, data.stories > 0) : []
 	});
 
 	/** The first phrases not practised yet, and once all have been, `then`. */
@@ -227,8 +233,8 @@
 			<!-- Under the answers, for one who came to find out whether to begin at all -->
 			<p class="deciding">
 				{m.learn.start.deciding}
-				<a href={linkTo('/is-ukrainian-hard')}>{m.pageTitle['is-ukrainian-hard']}</a>
-				<a href={linkTo('/russian-or-ukrainian')}>{m.pageTitle['russian-or-ukrainian']}</a>
+				<a href={linkTo('/is-ukrainian-hard')}>{m.pageTitle['is-ukrainian-hard']}<Icon name="chevron-right" size={14} /></a>
+				<a href={linkTo('/russian-or-ukrainian')}>{m.pageTitle['russian-or-ukrainian']}<Icon name="chevron-right" size={14} /></a>
 			</p>
 			<FeatureList {known} />
 			<div class="kept"><KeptNote newcomer {warn} /></div>
@@ -401,16 +407,34 @@
 	.deciding {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.3rem 1.1rem;
 		margin: 0;
 		color: var(--on-page);
 		font-size: var(--text-sm);
 	}
 
+	/* With the arrow of every other link that stands by itself: grey and
+	   underlined, such links did "not read as clickable" (the owner, 2026-12-23) */
 	.deciding a {
-		color: inherit;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-height: 1.5rem;
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.deciding a :global(svg) {
+		flex: none;
+		color: var(--accent);
+	}
+
+	@media (hover: hover) {
+		.deciding a:hover {
+			color: var(--accent);
+		}
 	}
 
 	.choices {

@@ -1,0 +1,13 @@
+{
+	"time": "23:09",
+	"kind": "changed",
+	"title": {
+		"en": "Find a grammar lesson faster",
+		"uk": "Урок граматики тепер легше знайти"
+	},
+	"body": {
+		"en": "Grammar practice shows your next lesson first, finds a lesson by a word, and keeps the rest in eight groups that open.",
+		"uk": "У вправах із граматики спершу видно наступний урок, потрібний можна знайти за словом, а решту зібрано у вісім груп, які розгортаються."
+	},
+	"href": "/practice"
+}

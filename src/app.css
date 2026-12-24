@@ -831,6 +831,12 @@ select {
 	}
 }
 
+/* A heading of two lines has them about as long as each other, not its last
+   word alone under the rest */
+:where(h2, h3) {
+	text-wrap: balance;
+}
+
 /* A page's h1 */
 .ui-title {
 	margin: 0;

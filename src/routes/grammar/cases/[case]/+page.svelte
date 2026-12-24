@@ -296,9 +296,13 @@
 
 	.kind,
 	.means {
-		width: 40%;
 		color: var(--muted);
 		font-size: var(--text-sm);
+	}
+
+	/* The last column of both tables begins at the same place */
+	td:last-child {
+		width: 40%;
 	}
 
 	.go {
@@ -356,7 +360,7 @@
 			width: 4.75rem;
 		}
 
-		.kind {
+		td:last-child {
 			width: 30%;
 		}
 
@@ -385,7 +389,7 @@
 			border-bottom: 0;
 		}
 
-		:is(th, .kind, .means) {
+		:is(th, td:last-child) {
 			width: auto;
 		}
 	}

@@ -268,6 +268,11 @@
 		border: 0;
 	}
 
+	/* A browser gives it 2px at the sides, which put it out of line with the other labels */
+	legend {
+		padding: 0;
+	}
+
 	legend,
 	.field > span {
 		margin-bottom: 0.4rem;

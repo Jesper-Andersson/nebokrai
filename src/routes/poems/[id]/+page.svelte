@@ -374,6 +374,11 @@
 		margin-top: var(--gap-section);
 	}
 
+	/* Off the first row's rule, which looked like a line under it */
+	.notes > h2 + .key {
+		margin-bottom: var(--gap-inline);
+	}
+
 	h2 {
 		margin: 0 0 var(--gap-inline);
 		font-family: var(--font-heading);

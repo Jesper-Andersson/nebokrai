@@ -86,7 +86,7 @@
 		const after = sets.practised(progress, set, dayNumber(now));
 		if (after !== progress) review.changeProgress('build', withSets(review.progress.build, after, now), false);
 		sendFinished('build');
-		review.finishRound(now);
+		review.finishRound(now, 'build');
 	}
 
 	function leave(to: 'setup' | 'summary') {

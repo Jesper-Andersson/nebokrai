@@ -2,15 +2,19 @@
 // same place to go on /learn, on the search page and at the end of a round.
 import { dialoguePath } from '../dialogues.ts';
 import type { Messages } from '../i18n.ts';
+import { repliesPath } from '../moving.ts';
 import { numberPath } from '../numbers/sets.ts';
 import type { PathLesson } from '../path.ts';
 import { groupPath } from '../phrases.ts';
 import { lessonName } from '../practice/intros.ts';
 import { ROUND } from '../review/cards.ts';
+import { topicPath } from '../word-topics.ts';
 import { FEW, type Task } from './today.ts';
 
 /** A round of letters, a lesson or a group of phrases: each takes about this long. */
 const MINUTES = 3;
+
+const TURN_HREF = { listening: '/listening', build: '/build', stress: '/stress', reading: '/reading' } as const;
 
 export interface TaskText {
 	name: string;
@@ -72,7 +76,7 @@ export function taskText(m: Messages, task: Task, { met, known, total, few, begu
 			const lesson = lessons.find(({ id }) => id === task.lesson);
 			const name = lesson ? lessonName(lesson.id, m.meta.lang) : '';
 			return {
-				name: lesson ? (lesson.group === 'government' ? m.path.verbLesson(lesson.n, name) : m.path.lesson(lesson.n, name)) : m.learn.grammar,
+				name: lesson ? m.path.lesson(name) : m.learn.grammar,
 				about: m.learn.grammar, minutes: MINUTES, href: task.href, go: t.go
 			};
 		}
@@ -94,6 +98,21 @@ export function taskText(m: Messages, task: Task, { met, known, total, few, begu
 				name: m.numbers.remind, about: task.due.map((id) => m.numbers.name[id]).join(' · '), minutes: 0,
 				href: numberPath(task.due[0]), go: t.go
 			};
+		case 'replies':
+			return {
+				name: m.moving.repliesOf(m.dialogues.name[task.due[0]]), about: m.pageTitle['moving-to-ukraine'], minutes: 0,
+				href: repliesPath(task.due[0]), go: t.go
+			};
+		case 'turn': {
+			const { turn } = task;
+			const { name, about } = m.learn.features;
+			switch (turn.id) {
+				case 'dialogues': return { name: name.dialogues, about: m.dialogues.name[turn.set], minutes: 0, href: dialoguePath(turn.set), go: t.go };
+				case 'topics': return { name: name.topics, about: m.topics.name[turn.set], minutes: 0, href: topicPath(turn.set), go: t.go };
+				case 'numbers': return { name: name.numbers, about: m.numbers.name[turn.set], minutes: 0, href: numberPath(turn.set), go: t.go };
+				default: return { name: name[turn.id], about: about[turn.id], minutes: 0, href: TURN_HREF[turn.id], go: turn.id === 'reading' ? m.home.savedGo : t.go };
+			}
+		}
 		case 'story':
 			return {
 				name: m.path.step('texts', String(task.level || 1), 1), about: task.level ? '' : t.storyOr, minutes: 0,

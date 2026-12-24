@@ -14,11 +14,15 @@ export interface AlikeNote extends Foreign {
 }
 
 /** krzesło as it is typed without Polish keys: krzeslo */
-const unmarked = (word: string) =>
+export const unmarked = (word: string) =>
 	word.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '');
 
-/** Also how уро́к and про́сто are typed in Latin letters, by many more visitors than mean the Polish words. */
-const LATIN_TOO = new Set(['urok', 'prosto']);
+/**
+ * Also how уро́к, про́сто or за́раз is typed in Latin letters, by many more
+ * visitors than mean the Polish word. Typed as Poles write it, miło still
+ * gets its note.
+ */
+const LATIN_TOO = new Set(['urok', 'prosto', 'zaraz', 'istota', 'milo', 'portfel', 'lis', 'zakon', 'meta', 'rada', 'obraz']);
 
 /** For the page of a Ukrainian word: what those who know Russian or Polish may take it for. */
 export function alikesOf(word: string): AlikeNote[] {

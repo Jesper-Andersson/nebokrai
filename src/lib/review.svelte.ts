@@ -38,11 +38,11 @@ import { SYNC_MAX, mergeCards, parseCards, type Related } from './review/cards.t
 import { isPointKey } from './practice/points.ts';
 import { ALL_COMMON_DECKS, COMMON_DECKS, DEFAULT_SETTINGS, FURTHER_DECKS, furtherShown, parseSettings, type ReviewSettings } from './review/decks.ts';
 import { DAYS_MAX, addDay, addDays, dayKey, parseDayList, parseDays, type DayCounts, type DayList } from './review/days.ts';
-import { DAY, type ReviewCard } from './review/fsrs.ts';
+import { DAY, dayNumber, type ReviewCard } from './review/fsrs.ts';
 import { askJson } from './ask.ts';
 import { dropKept, keepDeck, keptDeck, type KeptDeck } from './review/kept.ts';
 import {
-	mergeRecords, oldLetters, oldPractice, parseRecords, placedOf, startOf, withDay, withPastDays, type ProgressKind, type ProgressRecords
+	mergeRecords, oldLetters, oldPractice, parseRecords, placedOf, placementInForce, startOf, withDay, withPastDays, withSets, type ProgressKind, type ProgressRecords
 } from './review/progress.ts';
 import { isSent, parseRoom, rejoin } from './review/waiting.ts';
 
@@ -140,6 +140,9 @@ export class Review {
 	start = $derived(startOf(this.progress.placement));
 	/** The grammar lessons the placement test placed out (lessons.ts lessonRows). */
 	placedLessons = $derived(placedOf(this.progress.placement));
+
+	/** When that test was taken, while it says something. */
+	placedAt = $derived(placementInForce(this.progress.placement)?.at);
 
 	#ownDays = $state.raw<DayCounts>({});
 	#otherDays = $state.raw<DayCounts>({});
@@ -513,9 +516,17 @@ export class Review {
 	 * story: the day counts as practised. A second one that day adds nothing.
 	 * Sends the account what the round changed as well, so a page that keeps a
 	 * record of it does that first, with `send` false.
+	 *
+	 * `exercise` for one that today's list offers by turns and that has no day
+	 * of its own in a record: the list says that it is done.
 	 */
-	finishRound(ms: number): void {
+	finishRound(ms: number, exercise?: 'listening' | 'build' | 'stress'): void {
 		this.peek();
+		if (exercise) {
+			// Always once, so that of two devices' copies the later day wins (progress.ts mergeSets)
+			const mark = { [exercise]: { times: 1, day: dayNumber(ms) } };
+			this.changeProgress('lately', withSets(this.progress.lately, mark, ms), false);
+		}
 		this.changeProgress('practice', withDay(this.progress.practice, ms));
 	}
 

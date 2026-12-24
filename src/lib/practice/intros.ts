@@ -1422,14 +1422,14 @@ export const begun = (lesson: LinkedLesson): boolean =>
 
 /**
  * Where a lesson's button leads. A lesson not yet begun opens its page first;
- * a verb's lesson, while none of them is begun, opens the present tense,
- * which then leads on to it (?next=). Once begun, the round starts at once:
+ * a verb's lesson, while none of them nor the present tense is begun, opens the
+ * present tense, which then leads on to it (?next=). Once begun, the round starts at once:
  * an explanation helps a learner meeting the rule and slows one who knows it.
  */
 export function lessonHref(lesson: LinkedLesson, lessons: readonly LinkedLesson[]): string {
 	if (begun(lesson)) return `/practice?lesson=${lesson.id}`;
 	const firstVerbs = lesson.group === 'government'
-		&& !lessons.some((other) => other.group === 'government' && begun(other));
+		&& !lessons.some((other) => (other.group === 'government' || other.id === PRESENT_TENSE) && begun(other));
 	return firstVerbs ? `${introPath(PRESENT_TENSE)}?next=${lesson.id}` : introPath(lesson.id);
 }
 

@@ -1,6 +1,6 @@
 // What there is to do today, as one short list in one order: the letters, the
-// flashcards, the grammar, the phrases, then a story. /learn shows it
-// (TodayCard.svelte), the search page names what is left of it (PickUp.svelte)
+// flashcards, the grammar, the phrases or another exercise, then a story.
+// /learn shows it (TodayCard.svelte), the search page names what is left of it (PickUp.svelte)
 // and a round of flashcards ends with the next of it, so that the three never
 // say different things (LearnDay in today.svelte.ts reads the stores).
 //
@@ -17,8 +17,10 @@
 //
 // Pure: no Svelte, no storage, so `npm test` runs it (tests/learn-today.test.ts).
 import type { DialogueId } from '../dialogues.ts';
+import type { MovingId } from '../moving.ts';
 import type { NumberSetId } from '../numbers/sets.ts';
 import type { GroupId } from '../phrases.ts';
+import type { Turn } from './turns.ts';
 
 /** New words in a sitting while the letters are being learnt; /review?start=5 keeps to it. */
 export const FEW = 5;
@@ -35,6 +37,10 @@ export type Task =
 	| { kind: 'phrases'; done: boolean; due: readonly GroupId[]; next: GroupId | null }
 	| { kind: 'dialogues'; done: false; due: readonly DialogueId[] }
 	| { kind: 'numbers'; done: false; due: readonly NumberSetId[] }
+	/** The replies of a situation (moving.ts) to practise again. */
+	| { kind: 'replies'; done: false; due: readonly MovingId[] }
+	/** One exercise of another kind, by turns (turns.ts). */
+	| { kind: 'turn'; done: boolean; turn: Turn }
 	/** A story of this level or above; 0 when there is nothing else at all to do. */
 	| { kind: 'story'; done: boolean; level: number };
 
@@ -51,6 +57,10 @@ export interface Day {
 	dialogues: readonly DialogueId[];
 	/** The sets of numbers, dates, times and prices to practise again. */
 	numbers: readonly NumberSetId[];
+	/** The replies to practise again. */
+	replies: readonly MovingId[];
+	/** The exercise whose turn it is, and whether it was done; null for one who is not offered any. */
+	turn: { turn: Turn; done: boolean } | null;
 	/** The level the path asks a story of, or null, and whether one was read today. */
 	story: { level: number | null; today: boolean };
 }
@@ -78,6 +88,11 @@ export function tasksOf(day: Day): Task[] {
 	else if (phrases.next && (phrases.begun || !letters.read)) tasks.push({ kind: 'phrases', done: false, due: [], next: phrases.next });
 	if (day.dialogues.length) tasks.push({ kind: 'dialogues', done: false, due: day.dialogues });
 	if (day.numbers.length) tasks.push({ kind: 'numbers', done: false, due: day.numbers });
+	if (day.replies.length) tasks.push({ kind: 'replies', done: false, due: day.replies });
+
+	// Something else than words and rules, once: whatever has come back is that already
+	const other = tasks.some(({ kind }) => kind === 'phrases' || kind === 'dialogues' || kind === 'numbers' || kind === 'replies');
+	if (day.turn && !other) tasks.push({ kind: 'turn', ...day.turn });
 
 	if (story.level !== null) tasks.push({ kind: 'story', done: story.today, level: story.level });
 	else if (!tasks.length) tasks.push({ kind: 'story', done: story.today, level: 0 });

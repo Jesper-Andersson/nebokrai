@@ -184,14 +184,25 @@ non-commercial licence are not used.
 
 ### Poems
 
-**The poems** (`/poems`, in `src/lib/poems.ts`) are ten classics by Shevchenko,
-Lesya Ukrainka, Franko, Oles and Lepky, all dead for more than 70 years, from
-books printed between 1876 and 1922 whose scans are on
+**The poems** (`/poems`, in `src/lib/poems.ts`) are eleven classics by
+Shevchenko, Lesya Ukrainka, Franko, Hrabovskyi, Oles and Lepky, all dead for
+more than 70 years, from books printed between 1876 and 1922 whose scans are on
 [Ukrainian Wikisource](https://uk.wikisource.org/); each poem's page names its
 book and links to it. Nebokrai put them into today's spelling and added the
-stress marks, the English and the notes. The rules for adding one are at the
-top of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
+stress marks, the English and the notes. The rules for adding one are at the top
+of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
 protected in Ukraine for 70 years from the day they were cleared.
+
+**«Гаї шумлять...» by Pavlo Tychyna** (`/poems/groves`) is an exception. Tychyna
+died in 1967, so the poem is in copyright until 2038. It is copied unchanged from
+[posestry.eu](https://posestry.eu/chitalniy-zal/statya/gai-shumlyat), a portal of
+Poland's Book Institute, which states that its texts are under
+[CC BY-NC-ND 3.0 PL](https://creativecommons.org/licenses/by-nc-nd/3.0/pl/) and
+asks for the credit «Матеріал походить із порталу posestry.eu». The licence
+covers neither changes nor commercial use, so the poem has no stress marks and
+no English, and anyone who copies this repository must keep to it too: it is not
+under the code's licence. The portal does not say how it came by the rights. If
+a rights holder objects, the poem is taken down.
 
 ### Modern texts
 

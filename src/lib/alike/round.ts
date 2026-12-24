@@ -62,21 +62,22 @@ export function answered(round: Round, right: boolean): Round {
 	};
 }
 
-/** Four meanings in a random order: the right one, the other language's, and two of other words. */
+/** Whether two answers say the same in part: "to consider, to think" and "to think, to suppose", "match" and "match (for a flame)". */
+export function overlap(one: string, other: string): boolean {
+	const senses = (means: string) => means.replace(/ \(.*?\)/g, '').split(', ');
+	return senses(one).some((sense) => senses(other).includes(sense));
+}
+
+/** Four meanings in a random order: the right one, the other language's, and two of other words. No two of the four overlap. */
 export function choices(asked: LookAlike, known: Known, random: () => number): string[] {
 	const verb = (means: string) => means.startsWith('to ');
-	const own = [asked.means, asked[known]!.means];
-	// "to consider, to think" is no wrong answer beside "to think, to suppose"
-	const said = new Set(own.flatMap((means) => means.split(', ')));
-	// A verb among nouns would be told by its "to"
-	const others = [...new Set(LOOK_ALIKES.map((each) => each.means))]
-		.filter((means) => !means.split(', ').some((one) => said.has(one)) && verb(means) === verb(asked.means));
-	const [first, ...rest] = shuffled(others, random);
-	// Nor do the two others share a meaning: "to think, to suppose" beside "to consider, to think"
-	// shows that neither is the answer
-	const taken = new Set(first.split(', '));
-	const second = rest.find((means) => !means.split(', ').some((one) => taken.has(one)))!;
-	return shuffled([...own, first, second], random);
+	const offered = [asked.means, asked[known]!.means];
+	for (const { means } of shuffled(LOOK_ALIKES, random)) {
+		if (offered.length === 4) break;
+		// A verb among nouns would be told by its "to"
+		if (verb(means) === verb(asked.means) && !offered.some((other) => overlap(means, other))) offered.push(means);
+	}
+	return shuffled(offered, random);
 }
 
 /** A sentence in three: before the word asked, the word, and after it. */

@@ -32,6 +32,10 @@
 		'chevron-right': '<path d="m9 6 6 6-6 6"/>',
 		// A speech bubble: words as they are spoken (/common-words)
 		message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+		// A label with its hole: words sorted by what they are about (/topics)
+		tag: '<path d="M3.9 12.4 12 4.3a2 2 0 0 1 1.4-.6h5.3a1.6 1.6 0 0 1 1.6 1.6v5.3a2 2 0 0 1-.6 1.4l-8.1 8.1a1.6 1.6 0 0 1-2.2 0l-5.5-5.5a1.6 1.6 0 0 1 0-2.2z"/><path d="M16 8h.01"/>',
+		// Headphones: listen, then answer (/listening)
+		headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/>',
 		// A table of four cells: the grammar words set out (/grammar)
 		table: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/>',
 		check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',

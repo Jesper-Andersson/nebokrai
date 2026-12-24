@@ -146,7 +146,6 @@
 		position: relative;
 		background: var(--frame);
 		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
 		color: var(--muted);
 		font-size: var(--text-sm);
 	}

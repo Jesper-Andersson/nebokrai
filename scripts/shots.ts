@@ -51,6 +51,7 @@ const PAGES = [
 	'/moving-to-ukraine/taxi',
 	'/poems',
 	'/poems/hope',
+	'/poems/groves',
 	'/modern-texts',
 	'/modern-texts/a-programmers-diary',
 	'/in-ukrainian',

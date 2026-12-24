@@ -21,7 +21,8 @@ import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type Number
 import { POINTS, type PointCase } from './points.ts';
 import { agreementReadings, caseReadings, verbReadings } from './readings.ts';
 import { seeded } from './homework.ts';
-import type { Gap, Random } from './round.ts';
+import { LONG, longOf, type LongSentence } from './long.ts';
+import { LONG_MARK, type Gap, type Random } from './round.ts';
 import { ROLES_POINT, drawRoles, isRolesPoint, rolesCount, rolesGap, type RolesDraw } from './roles.ts';
 import { EASY_MARK } from './tips.ts';
 import { WHERE, WHERE_MARK, isWherePoint, partnerOf } from './where.ts';
@@ -145,6 +146,51 @@ interface WhereDraw {
 	id: number;
 }
 
+/** A longer sentence written for a pattern (long.ts), its noun still to be looked up. */
+interface LongDraw {
+	long: LongSentence;
+	point: string;
+}
+
+/**
+ * The numbers of the longer sentences each point has in `cloze`: those of
+ * LONG words or more, counted by the spaces between them. Reads the rows of
+ * the points named, as a where item does.
+ */
+async function longNumbers(db: Db, points: readonly string[]): Promise<Map<string, number[]>> {
+	const out = new Map<string, number[]>();
+	if (!points.length) return out;
+	const rows = await db.all<{ point: string; n: number }>(
+		// A dash between spaces is no word
+		`SELECT point, n FROM (
+		   SELECT c.point, c.n, replace(replace(replace(c.uk, ' — ', ' '), ' – ', ' '), ' - ', ' ') AS said
+		   FROM json_each(?) j CROSS JOIN cloze c ON c.point = j.value
+		 ) WHERE length(said) - length(replace(said, ' ', '')) >= ? ORDER BY point, n`,
+		[JSON.stringify([...new Set(points)]), LONG - 1]
+	);
+	for (const { point, n } of rows) out.set(point, [...(out.get(point) ?? []), n]);
+	return out;
+}
+
+/** The longer sentence as a row of `cloze` would have it, or null where the dictionary lacks the noun in that case. */
+function longRow({ long, point }: LongDraw, entry: { id: number; word: string; headword: string }, forms: FormRow[]): ClozeRow | null {
+	const wanted = CASE_OF[point.slice(point.lastIndexOf('-') + 1)];
+	const own = plain(long.form);
+	for (const number of ['singular', 'plural'] as const) {
+		const form = forms.find((each) => {
+			const tags: string[] = JSON.parse(each.tags);
+			return each.plain === own && tags.includes(wanted) && tags.includes(number);
+		});
+		if (!form) continue;
+		return {
+			point, n: -1, entry_id: entry.id, uk: long.uk, en: long.en, start: long.start, length: long.form.length,
+			form: form.form, number, tatoeba_id: 0, adapted: 0, cue_start: long.cue_start, cue_length: long.cue_length,
+			word: entry.word, headword: entry.headword
+		};
+	}
+	return null;
+}
+
 /** One of a point's where sentences not yet taken this round, or none when all are. */
 function drawWhere(point: string, random: Random, taken: Set<string>): WhereDraw | null {
 	const ids = WHERE[point];
@@ -163,6 +209,10 @@ function drawWhere(point: string, random: Random, taken: Set<string>): WhereDraw
  * sentence is one of those picked by hand in where.ts, and comes back with
  * `kind: 'where'`. A point with no such sentences is drawn as if unmarked.
  *
+ * A point named with `:long` (`diakuvaty-dat:long`) is asked in one of its
+ * longer sentences: those of the table and those written for it (long.ts).
+ * With none left this round, it is drawn as if unmarked.
+ *
  * A sentence is found by its number within the point, drawn here, so a round
  * reads ten rows of `cloze` and not the thousand a point may have. `only`
  * gives the numbers to draw from for a point, where not all will do.
@@ -176,7 +226,9 @@ export async function drawGaps(
 		isNumberPoint(point) || isRolesPoint(point) || isAbsencePoint(point) || isEndingsPoint(point) || isChoicePoint(point)
 		|| isAgreementPoint(point);
 	const counts = asked.some((point) => !made(point)) ? await clozeCounts(db) : {};
-	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | RolesDraw | AbsenceDraw | EndingsDraw | Gap)[] = [];
+	const drawn: ([point: string, n: number] | NumberDraw | WhereDraw | LongDraw | RolesDraw | AbsenceDraw | EndingsDraw | Gap)[] = [];
+	const isLong = (named: string) => named.endsWith(LONG_MARK);
+	const longs = await longNumbers(db, asked.filter(isLong).map((named) => named.slice(0, -LONG_MARK.length)));
 	const absent = new Set<number>();
 	const taken = new Set<string>();
 	const counted = new Set<number>();
@@ -191,7 +243,19 @@ export async function drawGaps(
 			if (draw) drawn.push(draw);
 			continue;
 		}
-		const point = where ?? named;
+		const point = where ?? (isLong(named) ? named.slice(0, -LONG_MARK.length) : named);
+		if (isLong(named)) {
+			const written = longOf(point);
+			const free = [...(longs.get(point) ?? []), ...written].filter(
+				(each) => !taken.has(`${point} ${typeof each === 'number' ? each : each.uk}`)
+			);
+			if (free.length) {
+				const each = free[Math.floor(random() * free.length)];
+				taken.add(`${point} ${typeof each === 'number' ? each : each.uk}`);
+				drawn.push(typeof each === 'number' ? [point, each] : { long: each, point });
+				continue;
+			}
+		}
 		if (isRolesPoint(point)) {
 			drawn.push(drawRoles(random, beings));
 			continue;
@@ -269,7 +333,7 @@ export async function drawGaps(
 	const words = [
 		...new Set(
 			drawn.flatMap((draw) =>
-				'noun' in draw ? [draw.noun.word] : 'verb' in draw ? [draw.doer.word, draw.done.word] : []
+				'noun' in draw ? [draw.noun.word] : 'long' in draw ? [plain(draw.long.word)] : 'verb' in draw ? [draw.doer.word, draw.done.word] : []
 			)
 		)
 	];
@@ -341,6 +405,16 @@ export async function drawGaps(
 				// Answered де? or куди?, so there is no wrong form to name
 				const { readings: _, ...gap } = gapOf(row, own, random);
 				gaps.push({ ...gap, kind: 'where', ...(partner ? { partner } : {}) });
+			}
+			continue;
+		}
+		if ('long' in draw) {
+			for (const noun of nouns.filter((entry) => entry.word === plain(draw.long.word))) {
+				const own = forms.get(noun.id) ?? [];
+				const row = longRow(draw, noun, own);
+				if (!row) continue;
+				gaps.push(gapOf(row, own, random));
+				break;
 			}
 			continue;
 		}
@@ -530,7 +604,7 @@ export async function drawRound(db: Db, points: readonly string[], random: Rando
 	const others = await drawGaps(db, asked.filter((_, i) => !picked[i]).map(bare), random);
 	const out: Gap[] = [];
 	for (const [i, point] of asked.entries()) {
-		const name = bare(point).replace(WHERE_MARK, '');
+		const name = bare(point).replace(WHERE_MARK, '').replace(LONG_MARK, '');
 		const at = others.findIndex((gap) => gap.point === name);
 		const gap = picked[i] ?? (at < 0 ? undefined : others.splice(at, 1)[0]);
 		if (gap) out.push(gap);

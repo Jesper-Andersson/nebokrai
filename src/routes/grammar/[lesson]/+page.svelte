@@ -174,7 +174,7 @@
 	     listed, its level (linked to where the level comes from) and a later
 	     part's own level -->
 	<p class="meta">
-		<a href={linkTo(POINTS_PATH)}>{m.intro.points}</a> · {topic ? m.intro.topics[topic] : ''} ·
+		<span><a href={linkTo(POINTS_PATH)}>{m.intro.points}</a>{#if topic}{' · '}{m.intro.topics[topic]}{/if}</span>
 		<a
 			class="level-link"
 			href={LEVEL_SOURCE.url}
@@ -212,7 +212,7 @@
 			</table>
 		{:else if isChosen(group)}
 			<!-- A choice of verb: what is meant, the words that say so, and the verb -->
-			<table class="stack">
+			<table class="stack clues">
 				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
 				<tbody>
 					{#each choices as rule (rule.when)}
@@ -302,9 +302,7 @@
 					<li>
 						<span class="sentence">{@render rich(sentence(example))}</span>
 						<span class="en" lang="en">
-							{example.en}
-							{#if example.tatoeba_id}
-								<a class="credit" href="https://tatoeba.org/sentences/show/{example.tatoeba_id}">Tatoeba #{example.tatoeba_id}{#if example.adapted}, {m.word.adapted}{/if}</a>
+							{example.en}{#if example.tatoeba_id}&ensp;<a class="credit" href="https://tatoeba.org/sentences/show/{example.tatoeba_id}">Tatoeba #{example.tatoeba_id}{#if example.adapted}, {m.word.adapted}{/if}</a>
 							{/if}
 						</span>
 					</li>
@@ -402,6 +400,10 @@
 	.neighbours .next {
 		grid-column: 2;
 		text-align: right;
+	}
+
+	.neighbours span {
+		text-wrap: balance;
 	}
 
 	.neighbours small {
@@ -636,7 +638,6 @@
 	/* Each Tatoeba sentence names its source, as its licence asks: quietly */
 	.en .credit {
 		display: inline-block;
-		margin-left: 0.4rem;
 		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
@@ -736,7 +737,18 @@
 			white-space: normal;
 		}
 
+		/* The cases under each other at the row's end. Straight after the rule each
+		   began where that rule happened to stop: біля, за, серед */
 		.stack .case {
+			margin-left: auto;
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
+
+		/* The words that say so, on a line of their own in every row: some fitted
+		   beside what is meant and some did not */
+		.clues td:nth-child(2) {
+			flex-basis: 100%;
 			color: var(--muted);
 			font-size: var(--text-sm);
 		}

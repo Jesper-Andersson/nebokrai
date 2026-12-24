@@ -220,6 +220,15 @@
 		margin: 0;
 	}
 
+	/* A part's name stands clear of its first row, and further from the part before it */
+	section > .ui-label {
+		margin-bottom: 0.3rem;
+	}
+
+	section + section {
+		margin-top: 0.75rem;
+	}
+
 	.note {
 		color: var(--on-page);
 		font-size: var(--text-sm);

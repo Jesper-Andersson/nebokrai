@@ -315,14 +315,19 @@
 	}
 
 	tbody th a {
+		display: block;
+		padding-right: 1rem;
 		color: var(--ink);
 		text-decoration: none;
 	}
 
-	/* What says that it opens something, now that it is neither blue nor underlined */
+	/* What says that it opens something, now that it is neither blue nor underlined.
+	   It takes no width, and its room is the link's padding: where a name filled
+	   its line, the arrow stood alone on the next (five of 44 on a laptop) */
 	.go {
 		display: inline-flex;
-		margin-left: 0.15rem;
+		width: 0;
+		margin-inline: 0.15rem -0.15rem;
 		color: var(--accent);
 		vertical-align: -0.1em;
 	}
@@ -379,7 +384,8 @@
 		}
 
 		thead th.lv {
-			width: 4.1rem;
+			/* «Рівень» in one piece: at 4.1rem its last letter stood on a line of its own */
+			width: 4.5rem;
 		}
 
 		.example {

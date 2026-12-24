@@ -155,6 +155,24 @@
 		display: inline-flex;
 	}
 
+	/* On a phone the two stand under each other: the names in one column, the choices in the next */
+	@media (max-width: 600px) {
+		.controls {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: center;
+			gap: 0.6rem 0.5rem;
+		}
+
+		.control {
+			display: contents;
+		}
+
+		.control :global(.ui-segmented) {
+			justify-self: start;
+		}
+	}
+
 	/* A group's heading: small and ruled, so the list reads as one page and not as six */
 	h2.group {
 		margin: 1.25rem 0 0.75rem;

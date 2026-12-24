@@ -177,6 +177,10 @@
 		margin: 0;
 	}
 
+	section > .ui-label {
+		margin-bottom: 0.3rem;
+	}
+
 	.note {
 		color: var(--on-page);
 		font-size: var(--text-sm);

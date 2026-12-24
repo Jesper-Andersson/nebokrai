@@ -311,15 +311,17 @@
 		font-size: var(--text-sm);
 	}
 
+	/* As tall as the button beside it, which its larger text made 6px taller */
 	select {
 		width: 100%;
-		min-height: 2.75rem;
+		min-height: 3rem;
 	}
 
 	.start {
 		flex: 1 1 14rem;
 		justify-content: center;
-		padding: 0.7rem 1.5rem;
+		min-height: 3rem;
+		padding: 0 1.5rem;
 		font-size: var(--text-lg);
 	}
 

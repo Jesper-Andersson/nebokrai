@@ -28,6 +28,12 @@
 		text-decoration: none;
 	}
 
+	/* Side by side on /read, a name with one line under it stood lower than its
+	   neighbours with two: the words begin at the top, the arrow is in the middle */
+	a > span {
+		align-self: start;
+	}
+
 	a :global(svg) {
 		flex: none;
 		color: var(--accent);

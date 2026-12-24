@@ -282,8 +282,10 @@
 		}
 
 		.set .ways .ui-btn {
-			flex: 1;
+			/* Each as wide as its words ask: in two equal halves the longer label broke into two lines */
+			flex: 1 1 auto;
 			justify-content: center;
+			padding-inline: 0.75rem;
 		}
 	}
 </style>

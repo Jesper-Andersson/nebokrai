@@ -209,7 +209,7 @@
 			Most of the stories, the poems, the modern texts and most of the dictionary’s example sentences were
 			written by people, who are named under <a href={linkTo('/sources')}>Sources and licences</a>.
 			Nebokrai’s own texts were written and checked by AI, and no native speaker has checked them yet.
-			Among them are the dialogues, the twenty-two stories about Olia and her neighbours, the grammar explanations, the level checks, many of the sentences in
+			Among them are the dialogues, the twenty-two stories about Olia and her neighbours, the grammar explanations, the stage checks, many of the sentences in
 			the exercises and the dictionary examples marked “Written by Nebokrai”, and also the stress marks, English translations and word notes in the reading
 			texts, and the stress marks in “Listen and fill in”.
 		</p>
@@ -222,7 +222,7 @@
 
 		<h2>About me</h2>
 		<p>
-			Nebokrai is made by me, Jesper Andersson, as a non-commercial project. I have been learning Ukrainian since 2022 and created this site because I felt Ukrainian deserves a user-friendly site to look up words and declension!
+			Nebokrai is made by me, Jesper Andersson, as a non-commercial project. I have been learning Ukrainian since 2022 and created this site because I felt Ukrainian deserved a user-friendly site to look up words and their declensions!
 		</p>
 		<GitHubCard profile={data.github} />
 

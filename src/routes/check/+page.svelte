@@ -1,4 +1,4 @@
-<!-- /check, "Level checks": the check of each stage of the path, with the best
+<!-- /check, "Stage checks": the check of each stage of the path, with the best
      result of those taken. Any can be taken at any time. -->
 <script lang="ts">
 	import { onMount } from 'svelte';

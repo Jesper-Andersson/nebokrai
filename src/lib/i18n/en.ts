@@ -416,7 +416,7 @@ export const en = {
 			title: 'Ways to practise',
 			name: {
 				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Ukrainian from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name in Ukrainian',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', practice: 'Grammar practice', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explanations', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', practice: 'Grammar practice', build: 'Build a sentence', check: 'Stage checks', explained: 'Grammar explanations', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
 				vocabulary: 'Words and numbers', sound: 'Sound and spelling', reading: 'Reading', lookup: 'Look it up'
 			},
 			/** One line about each, short enough for one line of a phone. */
@@ -2777,7 +2777,7 @@ export const en = {
 		poems: 'Poems',
 		'modern-texts': 'Modern texts',
 		'in-ukrainian': 'Which word to use',
-		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Level checks',
+		'look-alikes': 'Look-alike words', 'from-home': 'Ukrainian from home', spelling: 'Hear it, write it', typing: 'Typing in Ukrainian', listening: 'Listen and fill in', build: 'Build a sentence', check: 'Stage checks',
 		'moving-to-ukraine': 'Moving to Ukraine',
 		'is-ukrainian-hard': 'Is Ukrainian hard to learn?', 'russian-or-ukrainian': 'Should you learn Russian or Ukrainian?',
 		list: 'Shared list',

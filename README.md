@@ -42,7 +42,7 @@
   topic, numbers and the time, and the 1,000 most common words, with flashcards that bring a word back just
   before you would forget it.
 - **Grammar in plain English.** Short lessons, from the seven cases to verbs of motion, practised in real
-  sentences, with level checks along the way.
+  sentences, with stage checks along the way.
 - **Something to read.** Children's stories read aloud, classic poems and modern texts, or a text of your own.
   Press a word to see what it means.
 - **Keep your words.** Save words into lists, in the browser or with a Google or GitHub account; import an Anki

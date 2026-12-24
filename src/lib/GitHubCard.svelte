@@ -7,7 +7,8 @@
 	let { profile }: { profile: GitHubProfile } = $props();
 </script>
 
-<a class="card" href={profile.url} rel="noopener">
+<!-- data-by-itself: not text of ours, so Bing is not told when it changes (scripts/page-texts.ts) -->
+<a class="card" href={profile.url} rel="noopener" data-by-itself>
 	<img src={profile.avatarUrl} alt="" width="48" height="48" loading="lazy" />
 	<span class="text">
 		<span class="name">

@@ -34,7 +34,8 @@
 	});
 </script>
 
-<section class="ui-page" aria-labelledby="word-of-day">
+<!-- data-by-itself: another word each day is no news to tell Bing (scripts/page-texts.ts) -->
+<section class="ui-page" aria-labelledby="word-of-day" data-by-itself>
 	<div class="ui-card">
 		<h2 id="word-of-day" class="ui-label">{m.home.wordOfDay}</h2>
 		<WordCard entry={card} framed={false} hideMeanings pron={entry} />

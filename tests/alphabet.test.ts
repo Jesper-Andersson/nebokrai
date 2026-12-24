@@ -291,6 +291,8 @@ test('choices and progress from storage are read defensively', () => {
 		}),
 		{ groups: ['same', 'signs'], answer: 'type', direction: 'write', content: 'both', hand: true, sound: false, volume: 0.8, muted: true });
 	assert.deepEqual(parseOptions({ groups: [], answer: 'sing', sound: 'yes', volume: '1', muted: 1 }), DEFAULT_OPTIONS);
+	// A first visit opens with the printed letters
+	assert.equal(DEFAULT_OPTIONS.hand, false);
 	// Quiet until the learner turns it up; silent is a volume too, louder than full is not
 	assert.equal(DEFAULT_OPTIONS.volume, 0.3);
 	assert.equal(parseOptions({ volume: 0 }).volume, 0);

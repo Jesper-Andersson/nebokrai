@@ -7,8 +7,9 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
+import { commonKin } from '../src/lib/browse.ts';
 import { SHORT, byKey, easeKey, easeOf, textEase, wordsOf, type Ease } from '../src/lib/practice/ease.ts';
-import { drawExamples } from '../src/lib/practice/gaps.ts';
+import { drawExamples, drawRound } from '../src/lib/practice/gaps.ts';
 import { MOST_EXAMPLES, examplesOf, seededRandom, type Example } from '../src/lib/practice/intros.ts';
 import { isAgreementPoint } from '../src/lib/practice/agreement-rules.ts';
 import { LESSONS, isChosen } from '../src/lib/practice/lessons.ts';
@@ -118,4 +119,22 @@ test('every lesson page shows each of its rules, short and present first, the sa
 		await drawExamples(db, where.points, seededRandom(where.id)),
 		await drawExamples(db, where.points, seededRandom(where.id))
 	);
+});
+
+test('no lesson, round or list of look-alikes reads every form in the dictionary', { skip: !existsSync('nebokrai.db') }, async () => {
+	const db = openLocal('nebokrai.db');
+	const whole: string[] = [];
+	const watched = {
+		...db,
+		all: async <Row>(sql: string, params: unknown[] = []): Promise<Row[]> => {
+			const plan = await db.all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, params);
+			// A big table read through, by its name or its letter in the query
+			whole.push(...plan.map((step) => step.detail).filter((step) => /^SCAN (forms|f|entries|e|search_keys|cloze|c)\b/.test(step)));
+			return db.all<Row>(sql, params);
+		}
+	};
+	await drawExamples(watched, ['pered-ins', 'cherez-acc'], seededRandom('plan'));
+	await drawRound(watched, ['bez-gen:easy', 'do-gen'], seededRandom('plan'));
+	await commonKin(watched, 500);
+	assert.deepEqual(whole, []);
 });

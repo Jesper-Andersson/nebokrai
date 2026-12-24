@@ -4,7 +4,7 @@
 // The other tests run the site's code without a page, so a page that failed to
 // draw, or a script its own Content-Security-Policy refused, passed all of them.
 // This opens each kind of page, asks for the picture its link shows in a chat, and does the four things most visits are made of:
-// search, read a word's page, save the word, tap a word in a story. Then it holds
+// search, read a word's page, save the word, tap a word in a story. It goes back as a phone does. Then it holds
 // back a script, as happens in the seconds of a release, and last it stops the
 // site and opens a dialogue without it. It fails on
 // an answer that is not 200, on an error in the page's console and on a step
@@ -187,6 +187,35 @@ await open('/read');
 await press('main a[href^="/read/"]:not([href="/read/your-text"])', 'a story');
 await press('main .ui-gloss-word', 'a word in the story');
 await until(`document.querySelector('.ui-gloss .ui-gloss-meaning')`, 'the card has no meaning');
+
+// Android's Back (src/lib/back.ts). A browser without a window has no such button,
+// so the newest CloseWatcher is asked to close, which is what the button does.
+at = 'Back on a phone, with the settings open and in a round';
+await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `{
+	const watchers = [];
+	window.CloseWatcher = class extends CloseWatcher {
+		constructor() { super(); watchers.push(this); }
+		destroy() { watchers.splice(watchers.indexOf(this), 1); super.destroy(); }
+	};
+	window.goBack = () => watchers.length ? watchers.pop().requestClose() : history.back();
+}` });
+await open('/learn');
+await press('header nav a[href="/resources"]', 'the link to Resources');
+await until(`location.pathname === '/resources'`, 'Resources did not open');
+await press('header [aria-label="Settings"]', 'the settings button');
+await until(`document.querySelector('.ui-settings')`, 'the settings did not open');
+await evaluate('goBack()');
+await until(`!document.querySelector('.ui-settings') && location.pathname === '/resources'`, 'Back did not shut the settings and stay');
+await evaluate('goBack()');
+await until(`location.pathname === '/learn'`, 'the next Back did not leave the page');
+await open('/numbers/time');
+await press('main .ui-btn-primary', 'the button that starts the practice');
+await until(`document.querySelector('.ui-round-bar')`, 'the round did not start');
+await evaluate('goBack()');
+await until(`!document.querySelector('.ui-round-bar') && location.pathname === '/numbers/time'`, 'Back did not end the round and stay');
+await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
 // Right after a release Cloudflare can have a page and not yet its script
 // (src/app.html). The page has to come back by itself.

@@ -22,7 +22,7 @@
 //   будь-хто, хто-небудь       anybody: a third kind of word, for later
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows, type Row } from './pick-rows.ts';
 
 /** The verb with не and without it, one of which fits. */
@@ -110,20 +110,5 @@ export const NOBODY_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Ця стара пісня [ні на що] {не схожа}.', 'на ніщо́ / на нічо́го', 'This old song isn’t like anything else.', 'ніщо́'],
 			['У нашій групі [ні в ко́го] {немає} словника.', 'в ніко́го / в ніхто́', 'Nobody in our group has a dictionary.', 'ніхто́']
 		])
-	]
-};
-
-export const NOBODY_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'nobody-word': [
-		{ when: 'nobody-with-ne', clues: 'не, немає', example: '[ніхто́] не відповів' },
-		{ when: 'nobody-without-ne', clues: 'стукає, забув', example: '[хтось] стукає' }
-	],
-	'nobody-verb': [
-		{ when: 'nobody-needs-ne', clues: 'ніхто, нічого, ніколи', example: 'ніхто [не зна́є]' },
-		{ when: 'somebody-no-ne', clues: 'хтось, щось, колись', example: 'хтось [зна́є]' }
-	],
-	'nobody-form': [
-		{ when: 'nobody-case', clues: 'бачу кого? кажу кому?', example: '[ніко́го] не бачу' },
-		{ when: 'nobody-split', clues: 'з, про, до, у', example: '[ні з ким] не говорю' }
 	]
 };

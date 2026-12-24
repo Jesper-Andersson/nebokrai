@@ -7,10 +7,12 @@
      the parts that are written here would count as passed for less. A line
      that cannot be played is left out and not counted. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import BuildQuestion from '#lib/BuildQuestion.svelte';
 	import CheckQuestion from '#lib/CheckQuestion.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { listGloss } from '#lib/browse.ts';
@@ -202,7 +204,7 @@
 		<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(at + 1, questions.length)}</span>
 			<span class="part">{m.check.part[now.part]}</span>
-			<button type="button" class="ui-btn" onclick={stop}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={stop} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key now}
 			{#if now.part === 'building'}
@@ -227,7 +229,7 @@
 			{#if holds}
 				<h3 class="ui-label">{m.check.canNow}</h3>
 				<ul class="list">
-					{#each m.check.can[id] as line (line)}<li>{line}</li>{/each}
+					{#each m.check.can[id] as line (line)}<li><Mixed text={line} /></li>{/each}
 				</ul>
 			{/if}
 			{#if toRepeat.length}

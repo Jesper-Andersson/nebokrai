@@ -102,8 +102,8 @@ test('a verb form outside the tables gets its name', () => {
 		return formName(en, 'en', label.key && en.grammar.otherForms[label.key], label.extra);
 	};
 	assert.equal(name(['imperfective', 'infinitive']), 'infinitive');
-	assert.equal(name(['adverbial', 'past']), 'past adverbial participle');
-	assert.equal(name(['adverbial', 'present']), 'present adverbial participle');
+	assert.equal(name(['adverbial', 'past']), 'past verbal adverb');
+	assert.equal(name(['adverbial', 'present']), 'present verbal adverb');
 	assert.equal(name(['passive', 'past']), 'past passive participle');
 	assert.equal(name(['active', 'past', 'participle']), 'past active participle');
 	// прочи́тано is "passive, past" too, and is not a participle

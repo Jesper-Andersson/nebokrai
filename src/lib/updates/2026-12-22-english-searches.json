@@ -3,10 +3,10 @@
 	"kind": "changed",
 	"title": {
 		"en": "Search in English, even misspelled or in sentences",
-		"uk": "Шукайте англійською, навіть з помилками чи реченнями"
+		"uk": "Шукайте англійською, навіть із помилками чи цілими реченнями"
 	},
 	"body": {
 		"en": "“Chair” now gives стілець first, “tomorow” finds “tomorrow”, “where is the toilet” gives a sentence to say, and a result shows the meaning you searched for.",
-		"uk": "За «chair» першим іде «стілець», «tomorow» знаходить «tomorrow», на «where is the toilet» є готове речення, а картка показує саме те значення, яке ви шукали."
+		"uk": "За «chair» першим іде «стілець», «tomorow» знаходить «tomorrow», на «where is the toilet» є готове речення, а в результатах видно саме те значення, яке ви шукали."
 	}
 }

@@ -23,7 +23,7 @@
 //   розповів, як / що
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 type Bare = readonly [uk: string, en: string];
@@ -139,25 +139,5 @@ export const CONDITION_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Дідусь розповідає ці історії, {щоб онуки} [зна́ли] минуле своєї родини.', 'зна́ти / зна́ють', 'Grandpa tells these stories so that his grandchildren know their family’s past.', 'зна́ти'],
 			['Директорка попросила, {щоб усі} [прийшли́] на збори в понеділок.', 'прийти́ / при́йдуть', 'The director asked everyone to come to the meeting on Monday.', 'прийти́']
 		])
-	]
-};
-
-export const CONDITION_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'if-word': [
-		{ when: 'if-real', clues: 'буде, поїдемо, візьми', example: '[якщо́] буде дощ' },
-		{ when: 'if-unreal', clues: 'мав, поїхали б', example: '[якби́] я мав час' }
-	],
-	'if-verb': [
-		{ when: 'would-main', clues: 'якби …', example: 'я [б прийшо́в]' },
-		{ when: 'past-after-yakby', clues: 'якби', example: 'якби я [знав]' },
-		{ when: 'will-main', clues: 'якщо …', example: 'я [прийду́]' }
-	],
-	'shchob-word': [
-		{ when: 'shcho-fact', clues: 'знаю, чули, рада', example: 'знаю, [що] він прийшов' },
-		{ when: 'shchob-wish', clues: 'хочу, прошу, треба', example: 'хочу, [щоб] він прийшов' }
-	],
-	'shchob-verb': [
-		{ when: 'shchob-same', clues: 'щоб', example: 'прийшов, щоб [допомогти́]' },
-		{ when: 'shchob-other', clues: 'щоб ти, щоб діти', example: 'щоб ти [допомі́г]' }
 	]
 };

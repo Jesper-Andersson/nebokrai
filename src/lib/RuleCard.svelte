@@ -30,7 +30,7 @@
 	import { askJson } from '#lib/ask.ts';
 	import { HINTS } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { choiceRules } from '#lib/practice/choice.ts';
+	import { choiceRules } from '#lib/practice/choice-rules.ts';
 	import { endingRows } from '#lib/practice/endings.ts';
 	import { introPath, lessonOfPoint, markedParts } from '#lib/practice/intros.ts';
 	import { meaningOfPoint, ruleOf, type Point } from '#lib/practice/points.ts';

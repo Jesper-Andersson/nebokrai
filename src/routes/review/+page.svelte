@@ -29,6 +29,7 @@
      alone (review/sound.ts). The sound is switched off under the decks or by
      the loudspeaker over the card; "Can't listen now" does it for the round. -->
 <script lang="ts">
+	import { ANKI_DECKS } from '#lib/anki-decks.ts';
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { LearnDay } from '#lib/learn/today.svelte.ts';
@@ -1137,6 +1138,13 @@
 						<span>{m.review.newFromNote}</span>
 					</p>
 					<a class="ui-btn import" href={linkTo('/import?to=review')}>{m.review.imports.deck}</a>
+					<!-- Last, and not a button: in five of six experiments students learned more
+					     from cards they had made than from ready-made ones (Pan and others,
+					     Journal of Applied Research in Memory and Cognition), so the words
+					     a learner saves come first. Not without a connection, where it does not open -->
+					{#if !review.offline}
+						<p class="placement-note">{m.review.anki.use} <a href={ANKI_DECKS.commonWords}>{m.review.anki.deck}</a></p>
+					{/if}
 				</section>
 			</div>
 
@@ -1574,7 +1582,8 @@
 {/snippet}
 
 <style>
-	/* Under "New words from": the placement test's start, and the test */
+	/* Under "New words from": the placement test's start, and the test. The
+	   Anki deck at the foot of the card is said in the same small line */
 	.placement-note {
 		margin: 0;
 		color: var(--muted);

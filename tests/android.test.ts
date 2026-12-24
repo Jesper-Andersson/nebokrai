@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { BAR } from '../src/lib/settings.ts';
+
 const twa = JSON.parse(readFileSync('android/twa-manifest.json', 'utf8'));
 const links = JSON.parse(readFileSync('static/.well-known/assetlinks.json', 'utf8'));
 const web = JSON.parse(readFileSync('static/manifest.webmanifest', 'utf8'));
@@ -20,6 +22,9 @@ test('the app is this site, opened where the installed site opens', () => {
 	assert.equal(twa.launcherName, web.short_name);
 	assert.equal(twa.themeColor.toLowerCase(), web.theme_color);
 	assert.equal(twa.backgroundColor.toLowerCase(), web.background_color);
+	// While the app starts on a phone in the dark, before the page can say its own
+	assert.equal(twa.themeColorDark.toLowerCase(), BAR.dark);
+	assert.equal(twa.navigationColorDark.toLowerCase(), BAR.dark);
 	// The site sends no notifications, so the app does not ask to
 	assert.equal(twa.enableNotifications, false);
 });

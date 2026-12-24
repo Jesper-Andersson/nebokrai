@@ -12,6 +12,7 @@
      (/api/review/deck); a word's stress, meaning and recording come from
      /api/words/cards when it is asked. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup, Switch } from 'bits-ui';
@@ -31,6 +32,7 @@
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
 	import { countLetters, letterInfo, lettersOf, pair, written } from '#lib/alphabet/letters.ts';
+	import { ANKI_DECKS } from '#lib/anki-decks.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -316,7 +318,7 @@
 				<span style:width="{(round.asked / ROUND) * 100}%"></span>
 			</div>
 			{@render volume()}
-			<button type="button" class="ui-btn" onclick={stop}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={stop} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 	{:else}
 		<h1 class="ui-title">{m.pageTitle.alphabet}</h1>
@@ -430,6 +432,11 @@
 			onplay={play}
 		/>
 
+		<p class="muted kept no-print">
+			{m.alphabet.anki.use}
+			<a href={ANKI_DECKS.alphabet}>{m.alphabet.anki.letters}</a>
+			{m.alphabet.anki.and} <a href={ANKI_DECKS.handwriting}>{m.alphabet.anki.handwriting}</a>.
+		</p>
 		<p class="muted kept">
 			{m.alphabet.recordings}
 			<a href={RECORDINGS_CREDIT.category}>{RECORDINGS_CREDIT.author}</a>,

@@ -255,7 +255,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'йти or іти',
-				'It is one verb with two spellings. {я йду} is usual after a vowel and {він іде} after a consonant.'
+				'It is one verb with two spellings: usually {йти} after a vowel, {я йду}, and {іти} after a consonant, {він іде}.'
 			),
 			note(
 				'A short form of ми',
@@ -699,7 +699,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Перед, після й через',
 		pattern: 'після + genitive; перед + instrumental; через + accusative',
 		example: '{після робот[и]}',
-		lead: 'після (after) takes the genitive: {після робот[и]}. перед (before, in front of) takes the instrumental: {перед дом[ом]}. через takes the accusative and means across, or in so much time: {через міст}, {через годин[у]}.',
+		lead: 'після (after) takes the genitive: {після робот[и]}. перед (before, in front of) takes the instrumental: {перед дом[ом]}. через takes the accusative and means across, or after a length of time: {через міст} (across the bridge), {через годин[у]} (in an hour).',
 		notes: []
 	},
 	{
@@ -1033,7 +1033,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Речення зі словом «який»: жінка, яка…, дім, у якому…',
 		pattern: 'gender from the noun before, case from its own part',
 		example: '{жінка, [яку] я бачу}',
-		lead: 'To say more about a person or thing, use {[який]}: who, which or that. It changes like an adjective, and two things decide its form. Its gender and number come from the noun before it. Its case comes from what it does in its own part of the sentence: {жінка, [яка] живе тут} (she lives here), but {жінка, [яку] я бачу} (I see her).',
+		lead: 'To say more about a person or thing, use {[який]}: who, which or that. It changes like an adjective, and two things decide its form. Its gender and number come from the noun before it. Its case comes from what it does in its own part of the sentence: {жінка, [яка] живе тут} (the woman who lives here), but {жінка, [яку] я бачу} (the woman I see).',
 		notes: [
 			note(
 				'Find the case',
@@ -1100,7 +1100,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: '«Що» і «щоб»: факт і бажання',
 		pattern: 'що + a fact; щоб + -ти, or past',
 		example: '{хочу, [щоб] ти прийшов}',
-		lead: 'Use {[що]} to tell a fact: {Я знаю, [що] він прийшов} (I know that he came). Use {[щоб]} for what someone wants, asks or aims at: {Я хочу, [щоб] він прийшов} (I want him to come). English says I want him to come, with no that at all, so this one takes practice.',
+		lead: 'Use {[що]} to tell a fact: {Я знаю, [що] він прийшов} (I know that he came). Use {[щоб]} for what someone wants, asks or aims at: {Я хочу, [щоб] він прийшов} (I want him to come). English has no that here, so this one takes practice.',
 		notes: [
 			note(
 				'Which verb follows щоб',
@@ -1128,7 +1128,7 @@ export const INTROS: readonly Intro[] = [
 		notesFirst: 1,
 		title: 'Written, opened, sold: написаний and написано',
 		searchTitle: 'Ukrainian participles: написаний, and -но, -то forms',
-		titleUk: 'Дієприкметники: написаний і написано',
+		titleUk: 'Дієприкметники та форми на -но, -то',
 		pattern: '-ний, -тий, like an adjective; -но, -то, with no subject',
 		example: '{книжка напис[ана]}, {книжку напис[ано]}',
 		lead: 'A word such as {написа[ний]} (written), {відчине[ний]} (open) or {розби[тий]} (broken) is made from a verb and changes like an adjective: {лист напис[аний]}, {книжка напис[ана]}, {у листі, напис[аному] вчора}. News and notices use another form, in {-но} or {-то}, which never changes: {Книжку напис[ано]} (the book has been written).',
@@ -1169,7 +1169,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Дієприслівники: читаючи, прочитавши',
 		pattern: 'imperfective + -чи; perfective + -вши',
 		example: '{чита[ючи]}, {прочита[вши]}',
-		lead: 'When one person does two things, the smaller one can be a verbal adverb, a form that never changes. For something going on at the same time, take the imperfective: {Чита[ючи] лист, вона сміялася} (while reading the letter, she laughed). For something done first, take the perfective: {Прочита[вши] лист, вона заплакала} (having read the letter, she started to cry).',
+		lead: 'When one person does two things, the less important one can be a verbal adverb, a form that never changes. For something going on at the same time, take the imperfective: {Чита[ючи] лист, вона сміялася} (while reading the letter, she laughed). For something done first, take the perfective: {Прочита[вши] лист, вона заплакала} (having read the letter, she started to cry).',
 		notes: [
 			note(
 				'How it is made',
@@ -1268,7 +1268,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Свій чи його: чиє це?',
 		pattern: 'свій = the subject’s own; його, її = someone else’s',
 		example: '{вона любить [свою] роботу}',
-		lead: 'When a thing belongs to the one who does the action, Ukrainian says {[свій]}, whoever that is: {Марія любить [свою] роботу} (Maria loves her job). {Марія любить [її] роботу} is about some other woman’s work. English says her for both.',
+		lead: 'When a thing belongs to the one who does the action, Ukrainian says {[свій]}, whoever that is: {Марія любить [свою] роботу} (Mariia loves her job). {Марія любить [її] роботу} is about some other woman’s work. English says her for both.',
 		notes: [
 			note(
 				'For every person',
@@ -1343,7 +1343,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'Longer forms',
-				'For the same numbers you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Seven and eight change inside: {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
+				'From five up you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Six, seven and eight change inside: {ш[е]сти}, {шістьма}; {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
 			)
 		]
 	}

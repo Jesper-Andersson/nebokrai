@@ -11,6 +11,7 @@
      whose sentences are the same for everyone, and it ends with each answer
      given and a text of them to send to the teacher. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -244,7 +245,7 @@
 		<span class="ui-badge"
 			>{at < planned ? m.practice.count(at + 1, planned) : m.practice.onceMore(at - planned + 1, gaps.length - planned)}</span
 		>
-		<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
+		<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 	</div>
 	{#if point}
 		{#key at}

@@ -21,7 +21,7 @@
 // offered as wrong.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 export const NUMBER_CASE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
@@ -102,23 +102,7 @@ export const NUMBER_CASE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Він чекав {десять} [хвили́н], а потім пішов.', 'хвили́ни / хвили́нами', 'He waited ten minutes and then left.', 'хвили́на'],
 			['Ми замовили {дві} [пі́ци] й салат.', 'піц / пі́цами', 'We ordered two pizzas and a salad.', 'пі́ца'],
 			['У нашому місті є {сім} [музе́їв].', 'музе́ї / музе́ями', 'There are seven museums in our city.', 'музе́й'],
-			['Вона вивчила {три} [мо́ви] ще в школі.', 'мов / мо́вами', 'She learned three languages while still at school.', 'мо́ва']
+			['Вона вивчила {три} [мо́ви] ще в школі.', 'мов / мо́вами', 'She learnt three languages while still at school.', 'мо́ва']
 		])
-	]
-};
-
-export const NUMBER_CASE_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'number-two': [
-		{ when: 'number-two-gen', clues: 'біля, після, без, у', example: 'біля [двох] парків' },
-		{ when: 'number-two-dat', clues: 'допомогла кому?', example: 'допомогла [двом] учням' },
-		{ when: 'number-two-ins', clues: 'з, між', example: 'з [двома́] дітьми' }
-	],
-	'number-five': [
-		{ when: 'number-five-y', clues: 'до, після, у, кому?', example: 'після [п’яти́] уроків' },
-		{ when: 'number-five-ma', clues: 'з, між, перед', example: 'з [п’ятьма́] валізами' }
-	],
-	'number-noun': [
-		{ when: 'number-noun-case', clues: 'з п’ятьма, у трьох', example: 'з п’ятьма [студе́нтами]' },
-		{ when: 'number-noun-plain', clues: 'три, п’ять', example: 'п’ять [книжо́к]' }
 	]
 };

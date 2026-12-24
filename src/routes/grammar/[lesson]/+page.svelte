@@ -117,6 +117,11 @@
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
 		}
+		if (data.id === 'commands') links.push({ href: introPath('calling-people'), text: introTitle(introOf('calling-people')!, settings.lang) });
+		if (data.id === 'calling-people') {
+			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
+			links.push({ href: '/your-name', text: m.pageTitle['your-name'] });
+		}
 		if (data.id === 'motion-prefixes') links.push({ href: introPath('motion'), text: introTitle(introOf('motion')!, settings.lang) });
 		if (data.id === 'conditions') links.push({ href: introPath('past-tense'), text: introTitle(introOf('past-tense')!, settings.lang) });
 		if (data.id === 'participles') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
@@ -220,24 +225,28 @@
 				</tbody>
 			</table>
 		{:else if agreement.length}
-			{#each agreement as table (table.columns[0].word + table.who.join())}
-				<table>
-					<caption class="ui-sr-only">{m.practice.rule.endings}</caption>
-					<thead>
-						<tr><td></td>{#each table.columns as column (column.word)}<th scope="col" lang="uk">{column.word}</th>{/each}</tr>
-					</thead>
+			<!-- One table with a part to each set of rows, so that the columns line up all the way down -->
+			{@const across = Math.max(...agreement.map((table) => table.columns.length))}
+			<table class={["parts", { wide: across > 2 }]}>
+				<caption class="ui-sr-only">{m.practice.rule.endings}</caption>
+				{#each agreement as table (table.columns[0].word + table.who.join())}
+					{@const span = (i: number) => (i === table.columns.length - 1 ? across - i : 1)}
 					<tbody>
+						<tr class="over">
+							{#if table.plainAs}<th scope="col" lang="uk">{table.plainAs}</th>{:else}<td></td>{/if}
+							{#each table.columns as column, c (column.word)}<th scope="col" lang="uk" colspan={span(c)}>{column.word}</th>{/each}
+						</tr>
 						{#each table.who as who, i (who)}
 							<tr>
 								<th scope="row" lang="uk">{who}</th>
-								{#each table.columns as column (column.word)}
-									<td class="uk" lang="uk">{column.cells[i].stem}<b class="e">{column.cells[i].ending}</b></td>
+								{#each table.columns as column, c (column.word)}
+									<td class="uk" lang="uk" colspan={span(c)}>{column.cells[i].stem}<b class="e">{column.cells[i].ending}</b></td>
 								{/each}
 							</tr>
 						{/each}
 					</tbody>
-				</table>
-			{/each}
+				{/each}
+			</table>
 		{:else}
 			<!-- One row a rule, with its own short example (user's pick, 2026-11-18) -->
 			<table class={['stack rules', { patterns: group === 'government' }]}>
@@ -565,6 +574,25 @@
 	tbody th {
 		font-weight: 400;
 		white-space: nowrap;
+	}
+
+	/* What heads a part of the table, and room above it where a part ends */
+	.parts .over > * {
+		width: auto;
+		color: var(--muted);
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.parts tbody + tbody .over > * {
+		padding-top: 1.1rem;
+	}
+
+	/* «я, ти (чоловік)» beside three verbs ran 34px off a phone in one line */
+	@media (max-width: 40rem) {
+		.wide tbody th {
+			white-space: normal;
+		}
 	}
 
 	/* A lesson's tables of endings, one under the other, keep their columns in line */

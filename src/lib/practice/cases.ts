@@ -39,7 +39,7 @@ export interface CasePage {
 	endings: readonly string[];
 	/** What is easy to mix up. */
 	notes: readonly Note[];
-	/** The lesson the page's button starts; the vocative has none. */
+	/** The lesson the page's button starts. */
 	practise?: string;
 	/** Public pages that state the rules; each was opened and read on 2026-12-22. */
 	sources: readonly Source[];
@@ -377,6 +377,7 @@ export const CASE_PAGES: readonly CasePage[] = [
 	},
 	{
 		id: 'vocative',
+		practise: 'calling-people',
 		sources: [dobra('3.2', 'Vocative case, masculine nouns'), dobra('3.1', 'Vocative case, feminine nouns')],
 		lead: 'The vocative is the form for calling someone or speaking to them: {Мам[о]!}, Mum! Ukrainians use it every day, with names, family words and titles.',
 		uses: [

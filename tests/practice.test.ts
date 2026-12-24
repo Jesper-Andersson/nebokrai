@@ -59,7 +59,7 @@ test('every point is named once, by a preposition, a number or a verb, and a cas
 		assert.equal(pointOf(point.id), point);
 		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj|poss|comp|stem|gender|plural|object|pronoun)-[a-z]+(-yty)?$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj|poss|comp|stem|gender|plural|object|pronoun|call)-[a-z]+(-yty)?$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc
@@ -185,7 +185,7 @@ test("a round of a lesson is that lesson's points, dealt evenly and apart", () =
 });
 
 test('every point has a short example phrase in Ukrainian letters', () => {
-	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[а-щьюяєіїґʼ', ]+$/u, point.id);
+	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[А-ЩЄІЇҐа-щьюяєіїґʼ', ]+$/u, point.id);
 	assert.equal(new Set(POINTS.map((point) => point.example)).size, POINTS.length);
 });
 

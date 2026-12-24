@@ -189,7 +189,7 @@ export const STAGE_NEEDS: Readonly<Record<StageId, readonly Need[]>> = {
 export const STAGE_LESSONS: Readonly<Record<StageId, readonly string[]>> = {
 	letters: [],
 	'first-words': ['where', 'where-to', 'present-tense', 'verb-stems', 'past-tense', 'noun-gender'],
-	everyday: ['possessives', 'who-whom', 'plurals', 'objects', 'adjectives', 'pronouns', 'there-is-no', 'with-from'],
+	everyday: ['possessives', 'calling-people', 'who-whom', 'plurals', 'objects', 'adjectives', 'pronouns', 'there-is-no', 'with-from'],
 	'getting-around': ['numbers', 'future-tense', 'commands', 'comparisons', 'aspect', 'motion', 'for-about', 'gov-na-acc'],
 	conversations: [
 		'before-after', 'around', 'above-below',

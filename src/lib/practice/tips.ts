@@ -432,6 +432,34 @@ export const TIPS: Readonly<Record<string, Tip>> = {
 		],
 		rule: 'Go by the thing, not by the owner: {м[ій]} (masculine), {м[оя]} (feminine), {м[оє]} (neuter), {м[ої]} (more than one). {твій} (your) is the same.'
 	},
+	'call-a': {
+		examples: [
+			example('Привіт, Світлан[о]!', 'Hi, Svitlana!', 'Світлана'),
+			example('Де моя сестр[а]?', 'Where is my sister?', 'сестра')
+		],
+		rule: 'When you speak to someone, {-а} becomes {[-о]}. When you speak about them, it stays {[-а]}.'
+	},
+	'call-ia': {
+		examples: [
+			example('Привіт, Катрус[ю]!', 'Hi, Katrusia!', 'Катруся'),
+			example('Дякую, Анастасі[є]!', 'Thank you, Anastasiia!', 'Анастасія')
+		],
+		rule: 'In short, fond names {-я} becomes {[-ю]} after a consonant. After a vowel, as in names in {-ія}, it becomes {[-є]}.'
+	},
+	'call-man': {
+		examples: [
+			example('Привіт, Роман[е]!', 'Hi, Roman!', 'Роман'),
+			example('Дякую, Матві[ю]!', 'Thank you, Matvii!', 'Матвій')
+		],
+		rule: 'Most take {[-е]}. {-й} and {-ь} become {[-ю]}. {-ко} and {-ок} become {[-ку]}, and Dad and son take {[-у]} too.'
+	},
+	'call-title': {
+		examples: [
+			example('Дякую, пане Роман[е]!', 'Thank you, Mr Roman!', 'Роман'),
+			example('Добрий день, пані Світлан[о]!', 'Hello, Ms Svitlana!', 'Світлана')
+		],
+		rule: '{пан} becomes {пане}, and {пані} stays. The name or job after it changes as usual: {[-е]}, {[-ю]}, {[-о]} or {[-є]}.'
+	},
 	'poss-our': {
 		examples: [
 			example('Це на[ша] машина.', 'This is our car.', 'наш'),

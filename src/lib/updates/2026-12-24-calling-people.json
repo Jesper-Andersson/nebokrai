@@ -1,0 +1,13 @@
+{
+	"time": "01:23",
+	"kind": "new",
+	"title": {
+		"en": "Practise calling people by name",
+		"uk": "Навчіться звертатися до людей на ім’я"
+	},
+	"body": {
+		"en": "Олена, but Привіт, Олено! A new grammar lesson covers names, family words, and the polite пане and пані.",
+		"uk": "Олена, але «Привіт, Олено!». У новому уроці граматики — імена, назви родичів та ввічливі «пане» й «пані»."
+	},
+	"href": "/practice"
+}

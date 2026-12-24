@@ -36,7 +36,8 @@ export interface Answer {
 	/** What trips a learner up, a paragraph each. */
 	notes: readonly Both[];
 	/** Pages on the site that go on from here. */
-	see: readonly (AnswerId | '/phrases' | '/phrases/thanks' | '/phrases/meeting' | '/phrases/family' | '/your-name' | '/dialogues' | '/grammar/motion')[];
+	see: readonly (AnswerId | '/phrases' | '/phrases/thanks' | '/phrases/meeting' | '/phrases/family' | '/phrases/out-and-about' | '/your-name' |
+		'/dialogues' | '/grammar/motion' | '/topics/cooking' | '/topics/family' | '/numbers/time' | '/numbers/prices')[];
 }
 
 const both = (en: string, uk: string): Both => ({ en, uk });
@@ -430,6 +431,205 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 			'Після «за» — орудний відмінок: «суму́ю за ма́мою», «суму́ю за до́мом». Не «сумую по тобі».')],
 		see: ['i-love-you', 'darling', '/phrases/family']
 	},
+	'good-evening': {
+		lead: both(
+			'Good evening is до́брий ве́чір. Say it from about six o’clock, to anyone: a friend, a neighbour or a whole room.',
+			'Десь із шостої вечора вітаються словами «до́брий ве́чір» — і з другом, і з незнайомцями.'),
+		words: [
+			word('до́брий ве́чір', 'the usual greeting, to anyone', 'звичне вітання, для будь-кого',
+				'Добрий вечір, як твої справи?', 'Good evening, how are you?', 425626),
+			word('до́брого ве́чора', 'means the same; some teachers advise against it', 'означає те саме; дехто з мовознавців радить його уникати',
+				'Доброго вечора, пані!', 'Good evening, madam!', 7105478),
+			word('га́рного ве́чора', '“have a good evening”: when you part', 'побажання на прощання',
+				'Дякую, гарного вечора!', 'Thank you, have a good evening!')
+		],
+		notes: [
+			both(
+				'In the morning it is the other way round: teachers recommend до́брого ра́нку. These are set phrases, so learn each as it is.',
+				'Уранці навпаки: радять казати «до́брого ра́нку». Це усталені вислови, тож їх просто запам’ятовують.'),
+			both(
+				'At bedtime the wish is на добра́ніч, “good night”.',
+				'Перед сном бажають «на добра́ніч».')
+		],
+		see: ['hello', 'good-morning', 'good-night', 'have-a-good-day']
+	},
+	'have-a-good-day': {
+		lead: both(
+			'Have a good day is га́рного дня! It suits anyone, and you say it when you part.',
+			'На прощання бажають «га́рного дня!». Це підходить для будь-кого.'),
+		words: [
+			word('га́рного дня', 'to anyone, spoken or at the end of a message', 'будь-кому, усно чи наприкінці повідомлення',
+				'Дякую за каву, гарного дня!', 'Thanks for the coffee, have a good day!'),
+			word('на все до́бре', 'all the best; a warm goodbye', 'тепле прощання',
+				'На все добре, до зустрічі!', 'All the best, see you!')
+		],
+		notes: [
+			both(
+				'It is short for бажа́ю га́рного дня, “I wish you a good day”, so the words are in the genitive case. In the same way: га́рного ве́чора, га́рних вихідни́х (“have a good weekend”).',
+				'Це скорочене «бажа́ю га́рного дня», тому тут родовий відмінок. Так само: «га́рного ве́чора», «га́рних вихідни́х».'),
+			both(
+				'To wish it back, say і вам! to someone you call ви, or і тобі́! to a friend. Don’t part with до́брого дня: people use that one as a greeting.',
+				'У відповідь кажуть «і вам!» або «і тобі́!». «До́брого дня» на прощання не кажуть: так вітаються.')
+		],
+		see: ['goodbye', 'good-evening', 'good-luck', '/phrases/out-and-about']
+	},
+	'nice-to-meet-you': {
+		lead: both(
+			'Nice to meet you is приє́мно познайо́митися, or simply ду́же приє́мно. Both suit anyone.',
+			'Знайомлячись, кажуть «приє́мно познайо́митися» або просто «ду́же приє́мно».'),
+		words: [
+			word('приє́мно познайо́митися', 'the full phrase, to anyone', 'повна фраза, для будь-кого',
+				'Мене звати Марко. Приємно познайомитися!', 'My name is Marko. Nice to meet you!'),
+			word('ду́же приє́мно', 'shorter: “very pleasant”', 'коротше',
+				'«Я Олена». — «Дуже приємно!»', '“I’m Olena.” “Pleased to meet you!”'),
+			word('ра́дий знайо́мству', 'glad to meet you, said by a man; a woman says ра́да знайо́мству', 'каже чоловік; жінка — «ра́да знайо́мству»',
+				'Дуже радий знайомству.', 'I am very glad to meet you.', 1639745)
+		],
+		notes: [
+			both(
+				'To answer, say мені́ теж, “me too”, or навза́єм, “likewise”.',
+				'У відповідь кажуть «мені́ теж» або «навза́єм».'),
+			both(
+				'When you already know each other, “nice to see you” is ра́дий тебе́ ба́чити from a man and ра́да тебе́ ба́чити from a woman. Politely, or to several people, use вас for тебе́.',
+				'Знайомим кажуть «ра́дий тебе́ ба́чити» або «ра́да тебе́ ба́чити», а ввічливо чи кільком людям — «вас».')
+		],
+		see: ['my-name-is', 'what-is-your-name', 'hello', '/phrases/meeting']
+	},
+	'good-luck': {
+		lead: both(
+			'Good luck! is уда́чі! or хай щасти́ть! You can say either to anyone.',
+			'Бажають «уда́чі!» або «хай щасти́ть!». Обидва побажання підходять для будь-кого.'),
+		words: [
+			word('уда́чі', 'before an exam, a trip, a match', 'перед іспитом, дорогою, грою',
+				'Удачі на іспиті!', 'Good luck on the exam!', 409432),
+			word('хай щасти́ть', '“may you be lucky”; also when you part', 'також на прощання',
+				'Їдеш завтра? Хай щастить!', 'Are you leaving tomorrow? Good luck!'),
+			word('у́спіхів', '“success”: with work or studies', 'у роботі чи навчанні',
+				'Успіхів на новій роботі!', 'Good luck in your new job!')
+		],
+		notes: [
+			both(
+				'To say who the wish is for, add тобі́ to a friend or вам to be polite: хай тобі́ щасти́ть!, уда́чі вам!',
+				'Можна додати, кому бажаєте: «хай тобі́ щасти́ть!», «уда́чі вам!».'),
+			both(
+				'Before an exam you may also hear ні пу́ху ні пера́, “neither down nor feather”, much like “break a leg”. The answer is до бі́са!, “to the devil!”',
+				'Перед іспитом жартома бажають «ні пу́ху ні пера́», а відповідають «до бі́са!».')
+		],
+		see: ['have-a-good-day', 'congratulations', 'goodbye', '/phrases/out-and-about']
+	},
+	'bless-you': {
+		lead: both(
+			'When someone sneezes, say будь здоро́вий! to a man or будь здоро́ва! to a woman you know well, and бу́дьте здоро́ві! to anyone else.',
+			'Коли хтось чхнув, тим, з ким ви на «ти», кажуть «будь здоро́вий!» або «будь здоро́ва!», а іншим — «бу́дьте здоро́ві!».'),
+		words: [
+			word('бу́дьте здоро́ві', 'after a sneeze: polite, or to several people', 'коли хтось чхнув: ввічливо або кільком людям',
+				'«Апчхи!» — «Будьте здорові!»', '“Achoo!” “Bless you!”'),
+			word('будь здоро́вий', 'to a man or a boy you know well; to a woman, будь здоро́ва', 'до чоловіка чи хлопця, з яким ви на «ти»; до жінки — «будь здоро́ва»',
+				'Будь здоровий, Іване! Ти застудився?', 'Bless you, Ivan! Have you caught a cold?'),
+			word('хай Бог благослови́ть', '“may God bless”: a religious wish', 'релігійне побажання',
+				'Хай Бог благословить вашу родину!', 'God bless your family!')
+		],
+		notes: [
+			both(
+				'Word for word, будь здоро́вий is “be healthy”. The answer is дя́кую.',
+				'У відповідь на «будь здоро́вий» кажуть «дя́кую».'),
+			both(
+				'“God bless you” to a person is хай тебе́ Бог благослови́ть, or хай вас Бог благослови́ть to be polite. “God bless Ukraine” is Бо́же, благослови́ Украї́ну!',
+				'До людини звертаються «хай тебе́ Бог благослови́ть», ввічливо — «хай вас Бог благослови́ть». А про країну кажуть «Бо́же, благослови́ Украї́ну!».')
+		],
+		see: ['thank-you', 'cheers', 'good-luck']
+	},
+	condolences: {
+		lead: both(
+			'To someone who is grieving, say співчува́ю, “I feel for you”. For “rest in peace”, people say ві́чна па́м’ять, “eternal memory”.',
+			'Людині в горі кажуть «співчува́ю», а про померлого — «ві́чна па́м’ять».'),
+		words: [
+			word('співчува́ю', 'what to say in person', 'що казати особисто',
+				'Щиро співчуваю вам.', 'I am so sorry for your loss.'),
+			word('співчуття́', 'condolences, sympathy: in a card or a message', 'у листівці чи повідомленні',
+				'Прийміть моє щире співчуття.', 'Please accept my sincere condolences.'),
+			word('ві́чна па́м’ять', '“eternal memory”: said of the person who has died', 'про людину, яка померла',
+				'Він був доброю людиною. Вічна пам’ять!', 'He was a good man. May his memory be eternal!')
+		],
+		notes: [
+			both(
+				'Ві́чна па́м’ять comes from the church service for the dead, and is used where English has “rest in peace”. Believers also say Ца́рство небе́сне, “the Kingdom of Heaven”.',
+				'«Ві́чна па́м’ять» — слова із заупокійної служби. Віряни кажуть також «Ца́рство небе́сне».'),
+			both(
+				'Співчуття́ is one of the words that look the same in the singular and the plural, so you will also read мої́ співчуття́.',
+				'Трапляється й множина — «мої́ співчуття́».')
+		],
+		see: ['sorry', 'peace', '/phrases/thanks']
+	},
+	'glory-to-ukraine': {
+		titled: 1,
+		lead: both(
+			'Glory to Ukraine! is Сла́ва Украї́ні! The answer is Геро́ям сла́ва!, “Glory to the heroes!”',
+			'На вітання «Сла́ва Украї́ні!» відповідають «Геро́ям сла́ва!».'),
+		words: [
+			word('сла́ва Украї́ні', 'the greeting', 'вітання',
+				'«Слава Україні!» — «Героям слава!»', '“Glory to Ukraine!” “Glory to the heroes!”'),
+			word('геро́ям сла́ва', 'the answer to it', 'відповідь на нього',
+				'Усі відповіли: «Героям слава!»', 'Everyone answered, “Glory to the heroes!”')
+		],
+		notes: [
+			both(
+				'Both use the dative case, “to whom?”: Украї́на becomes Украї́ні, and геро́ї, “heroes”, becomes геро́ям.',
+				'В обох висловах — давальний відмінок: «Украї́ні», «геро́ям».'),
+			both(
+				'The greeting goes back to about 1900 and spread in the fight for independence. In the 1930s and 1940s it was the greeting of Ukrainian nationalists, and the Soviet Union banned it. Since 2018 it has been the official greeting of Ukraine’s armed forces, and people of all views say it today.',
+				'Вітання з’явилося близько 1900 року й поширилося за часів боротьби за незалежність. У 1930–1940-х роках його вживали українські націоналісти, а в СРСР воно було заборонене. З 2018 року це офіційне вітання Збройних сил України, і сьогодні ним вітаються люди різних поглядів.')
+		],
+		see: ['ukraine', 'freedom', 'hello']
+	},
+	'i-am': {
+		titled: 1,
+		lead: both(
+			'Ukrainian normally leaves out “am”: я is both “I” and “I am”. Я Оле́на means “I am Olena”.',
+			'У теперішньому часі дієслово «бу́ти» зазвичай пропускають: «я Оле́на», «я з Кана́ди».'),
+		words: [
+			word('я', 'I; also “I am”, before a name, a job or a place', 'перед іменем, професією, місцем',
+				'Я студентка, я з Канади.', 'I am a student, I’m from Canada.'),
+			word('бу́ти', 'to be: used after “want to”, and for the past and the future', 'потрібне після «хочу», у минулому й майбутньому часі',
+				'Я хочу бути лікарем.', 'I want to be a doctor.'),
+			word('є', 'there is; with у ме́не, “I have”. Also “am” or “is”, usually left out', 'про наявність: «у ме́не є»',
+				'У мене є питання.', 'I have a question.')
+		],
+		notes: [
+			both(
+				'“I was” is я був from a man and я була́ from a woman. “I will be” is я бу́ду.',
+				'У минулому часі чоловік каже «я був», жінка — «я була́», а в майбутньому обоє — «я бу́ду».'),
+			both(
+				'Describing words follow the speaker: “I am hungry” is я голо́дний from a man and я голо́дна from a woman. “I’m tired” is a past tense: я втоми́вся, я втоми́лася. “I’m cold” starts with “to me”: мені́ хо́лодно.',
+				'Прикметники узгоджуються з тим, хто говорить: «я голо́дний», «я голо́дна». Про втому кажуть «я втоми́вся», «я втоми́лася», а про холод — «мені́ хо́лодно».'),
+			both(
+				'“I am reading” is one word for the verb too: я чита́ю.',
+				'Англійське «I am reading» — це просто «я чита́ю».')
+		],
+		see: ['my-name-is', 'you', 'cold', '/phrases/meeting']
+	},
+	'come-here': {
+		lead: both(
+			'Come here is іди́ сюди́ to a friend or a child, and іді́ть сюди́ to several people. To a stranger, say підійді́ть, будь ла́ска.',
+			'Другові чи дитині кажуть «іди́ сюди́», кільком людям — «іді́ть сюди́», а незнайомцеві — «підійді́ть, будь ла́ска».'),
+		words: [
+			word('іди́ сюди́', 'to one person you know well', 'до однієї близької людини',
+				'Іди сюди! Так, саме ти.', 'Come here! I mean you.', 472775),
+			word('ходи́ сюди́', 'the same, warm; heard more in the west', 'те саме, тепліше; частіше на заході України',
+				'Ходи сюди, я тобі щось покажу.', 'Come here, I’ll show you something.'),
+			word('підійді́ть', '“come up to me”: politely, or to several people', 'ввічливо або до кількох людей',
+				'Підійдіть, будь ласка, до каси.', 'Please come to the till.')
+		],
+		notes: [
+			both(
+				'Іди́ сюди́ on its own can sound sharp, as in English. Add будь ла́ска, or the person’s name.',
+				'Без жодного іншого слова «іди́ сюди́» може звучати різко. Додайте «будь ла́ска» або ім’я.'),
+			both(
+				'To invite someone to visit, say прихо́дь у субо́ту, “come on Saturday”, or приїжджа́й if they have to travel. “Come to me” is іди́ до ме́не, and “let’s go!” is ході́мо!',
+				'У гості кличуть словами «прихо́дь» або, якщо треба їхати, «приїжджа́й»: «прихо́дь у субо́ту». А щоб піти разом, кажуть «ході́мо!».')
+		],
+		see: ['go', 'please', 'you', '/grammar/motion']
+	},
 
 	// --- People ---
 	you: {
@@ -677,6 +877,172 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 			'Зважайте на наголос: «лю́бий» — дорогий, а «люби́й» — будь-який.')],
 		see: ['i-love-you', 'love', 'husband', 'wife']
 	},
+	'pet-names': {
+		lead: both(
+			'The best-known pet name is со́нечко, “little sun”: it suits a child, a partner, a man or a woman. Many others are small animals.',
+			'Найвідоміше ласкаве звертання — «со́нечко»: і до дитини, і до коханої людини. Чимало інших — назви звірят.'),
+		words: [
+			word('со́нечко', '“little sun”, to a child or a partner', 'до дитини або коханої людини',
+				'Сонечко, ти вже прокинулося?', 'Sunshine, are you awake?'),
+			word('ко́тик', '“kitty”; when you call someone, ко́тику', 'у звертанні — «ко́тику»',
+				'Котику, ходи снідати!', 'Come and have breakfast, darling!'),
+			word('за́йчик', '“little hare”; when you call someone, за́йчику', 'у звертанні — «за́йчику»',
+				'На добраніч, зайчику.', 'Good night, sweetie.'),
+			word('ри́бка', '“little fish”, mostly to a woman or a girl; when you call her, ри́бко', 'переважно до жінки чи дівчинки; у звертанні — «ри́бко»',
+				'Рибко моя, я вже вдома.', 'I’m home, my darling.'),
+			word('се́рденько', '“little heart”; tender and a little old-fashioned', 'ніжно й трохи по-старосвітському',
+				'Не плач, серденько.', 'Don’t cry, sweetheart.')
+		],
+		notes: [
+			both(
+				'Add мій, моя́ or моє́ for “my”, by the gender of the word: мій ко́тику, моя́ ри́бко, моє́ со́нечко.',
+				'«Мій», «моя́» чи «моє́» залежить від роду слова: «мій ко́тику», «моя́ ри́бко», «моє́ со́нечко».'),
+			both(
+				'Honey the food is мед, and nobody is called that. For “honey” to a partner, say коха́ний to a man or коха́на to a woman.',
+				'Англійське «honey» у звертанні — не «мед», а «коха́ний» або «коха́на».'),
+			both(
+				'First names have pet forms too, and families use them a lot: Оле́на is Оле́нка, and a little Іва́н is Іва́сик.',
+				'Удома часто звертаються пестливим іменем: Оле́на — Оле́нка, малий Іва́н — Іва́сик.')
+		],
+		see: ['darling', 'i-love-you', 'baby', '/your-name']
+	},
+	family: {
+		lead: both(
+			'Family is роди́на or сім’я́, and often either will do. Сім’я́ is more the parents and children, роди́на all the relatives too.',
+			'Кажуть «роди́на» або «сім’я́», і часто підходить будь-яке. «Сім’я́» — радше батьки й діти, «роди́на» — ще й усі родичі.'),
+		words: [
+			word('роди́на', 'family, close or wide', 'і найближчі, і всі родичі',
+				'Як ваша родина?', 'How is your family?'),
+			word('сім’я́', 'parents and children, a household', 'батьки й діти, ті, хто живе разом',
+				'Моя сім’я чимала.', 'My family is large.', 9779691)
+		],
+		notes: [
+			both(
+				'If you know Russian: Ukrainian роди́на is not the homeland. That is батьківщи́на.',
+				'На відміну від російської, українська «роди́на» — це не «батьківщи́на».'),
+			both(
+				'Mind the stress: сім’я́ is a family, and сі́м’я, with the stress at the start, is seed.',
+				'Зважайте на наголос: «сім’я́» — це рідні люди, а «сі́м’я» — насіння.'),
+			both(
+				'“My parents” is мої́ батьки́. The word for “relatives” is ро́дичі.',
+				'Мати й батько разом — «батьки́», а всі, з ким є спорідненість, — «ро́дичі».')
+		],
+		see: ['mother', 'father', 'sister', 'brother', '/topics/family']
+	},
+	daughter: {
+		lead: both(
+			'Daughter is дочка́ or до́нька. Both are right everywhere, and до́нька sounds a little warmer.',
+			'Кажуть «дочка́» або «до́нька». Обидва слова доречні всюди, а «до́нька» звучить трохи тепліше.'),
+		words: [
+			word('дочка́', 'daughter; also on forms and documents', 'також в анкетах і документах',
+				'А Юлія - чия дочка?', 'Whose daughter is Julia?', 618633),
+			word('до́нька', 'daughter; a little warmer', 'трохи тепліше',
+				'У мене є дві доньки.', 'I have two daughters.', 496364),
+			word('до́ня', 'tender, at home; when you call her, до́ню', 'лагідно, удома; у звертанні — «до́ню»',
+				'Доню, вечеря готова!', 'Dinner’s ready, sweetheart!')
+		],
+		notes: [
+			both(
+				'Son is син. To call him, say си́ну, or си́нку to a small boy.',
+				'Хлопчик у родині — «син». Звертаються до нього «си́ну» або, до малого, «си́нку».'),
+			both(
+				'A granddaughter is ону́ка, and a daughter-in-law неві́стка.',
+				'Дочка сина чи дочки — «ону́ка», а дружина сина — «неві́стка».')
+		],
+		see: ['family', 'mother', 'girl', '/phrases/family']
+	},
+	sister: {
+		titled: 1,
+		lead: both(
+			'Sister is сестра́. A cousin who is a woman is двою́рідна сестра́, so сестра́ may turn up where English says “cousin”.',
+			'Рідна — «сестра́», а дочка тітки чи дядька — «двою́рідна сестра́».'),
+		words: [
+			word('сестра́', 'sister; also “nurse”, short for медсестра́', 'також коротке від «медсестра́»',
+				'Йди допоможи сестрі.', 'Go and help your sister.', 7094615),
+			word('сестри́чка', 'little sister; tender', 'лагідно',
+				'У тебе така мила сестричка!', 'Your little sister is so sweet!'),
+			word('двою́рідна сестра́', 'a cousin: the daughter of an aunt or uncle', 'дочка тітки чи дядька',
+				'Моя двоюрідна сестра щороку їздить у Карпати.', 'My cousin goes to the Carpathians every year.', 572295)
+		],
+		notes: [
+			both(
+				'An older sister is ста́рша сестра́, a younger one моло́дша сестра́.',
+				'За віком розрізняють «ста́ршу сестру́» й «моло́дшу сестру́».'),
+			both(
+				'The stress moves in the plural: се́стри, “sisters”. With a number it is дві сестри́, “two sisters”, and п’ять сесте́р, “five sisters”. To call her, say се́стро!',
+				'У множині наголос переходить на перший склад: «се́стри». Але з числівниками — «дві сестри́», «п’ять сесте́р». Звертаються «се́стро!».')
+		],
+		see: ['brother', 'family', 'aunt', '/topics/family']
+	},
+	brother: {
+		titled: 1,
+		lead: both(
+			'Brother is брат. A cousin who is a man is двою́рідний брат, and брат alone is also “mate”, between men.',
+			'Рідний — «брат», а син тітки чи дядька — «двою́рідний брат». «Бра́те» кажуть і друзям.'),
+		words: [
+			word('брат', 'brother; a close friend', 'рідний; також близький друг',
+				'Мій брат заплатив за торт.', 'My brother paid for the cake.', 6084522),
+			word('бра́тик', 'little brother; tender', 'лагідно, про меншого',
+				'У тебе буде братик. Ти рада?', 'You’re going to have a baby brother. Are you pleased?', 6578237),
+			word('двою́рідний брат', 'a cousin: the son of an aunt or uncle', 'син тітки чи дядька',
+				'Він не мій двоюрідний брат.', 'He isn’t my cousin.', 6550802)
+		],
+		notes: [
+			both(
+				'When you speak to him, the ending changes: бра́те!, or бра́тику! to a little one.',
+				'У звертанні слово змінюється: «бра́те!», до малого — «бра́тику!».'),
+			both(
+				'Ukrainian has no everyday word for “siblings”. Ask у те́бе є брати́ чи се́стри?, “do you have brothers or sisters?”',
+				'Англійське «siblings» перекладають двома словами: «брати́ й се́стри».')
+		],
+		see: ['sister', 'family', 'uncle', 'friend']
+	},
+	aunt: {
+		titled: 1,
+		lead: both(
+			'Aunt is ті́тка. When you speak to her, say ті́тко, with or without her name: ті́тко Марі́є.',
+			'Сестра матері чи батька — «ті́тка». Звертаються до неї «ті́тко».'),
+		words: [
+			word('ті́тка', 'aunt, on either side of the family', 'сестра матері або батька',
+				'У моєї тітки троє дітей.', 'My aunt has three children.', 494589),
+			word('тьо́тя', 'auntie; what many children say', 'розмовне; так часто кажуть діти',
+				'Тьотя Оксана привезла подарунки.', 'Auntie Oksana has brought presents.'),
+			word('те́та', 'aunt, in the west of Ukraine and in many families abroad', 'на заході України й у діаспорі',
+				'Ми їдемо до Львова, до тети.', 'We are going to see our aunt in Lviv.')
+		],
+		notes: [
+			both(
+				'Ті́тка can also be any older woman, but calling a stranger that is rude. Say па́ні.',
+				'Незнайому жінку «ті́ткою» не називають: це неввічливо. Кажуть «па́ні».'),
+			both(
+				'Some people avoid тьо́тя because it is close to Russian, though old Ukrainian dictionaries have it too. For your own aunt, ті́тка is always right.',
+				'Дехто уникає слова «тьо́тя», бо воно схоже на російське, хоч воно є і в давніх українських словниках. Про рідну «ті́тка» підходить завжди.')
+		],
+		see: ['uncle', 'grandmother', 'family', 'sister']
+	},
+	uncle: {
+		titled: 1,
+		lead: both(
+			'Uncle is дя́дько. In the west of Ukraine you will also hear ву́йко for a mother’s brother and стри́йко for a father’s.',
+			'Брат матері чи батька — «дя́дько». На заході України брата матері звуть «ву́йко», а брата батька — «стри́йко».'),
+		words: [
+			word('дя́дько', 'uncle, on either side of the family', 'брат матері або батька',
+				'Мій дядько живе біля школи.', 'My uncle lives near the school.', 6807978),
+			word('ву́йко', 'a mother’s brother, in the west; also any older man', 'брат матері, на заході України; також старший чоловік',
+				'Вуйко Петро живе в Карпатах.', 'Uncle Petro lives in the Carpathians.'),
+			word('стри́йко', 'a father’s brother, in the west', 'брат батька, на заході України',
+				'Стрийко навчив мене кататися на лижах.', 'My uncle taught me to ski.')
+		],
+		notes: [
+			both(
+				'When you speak to him, the ending changes: дя́дьку!, ву́йку!, стри́йку! Small children say дя́дя.',
+				'У звертанні слово змінюється: «дя́дьку!», «ву́йку!», «стри́йку!». Малі діти кажуть «дя́дя».'),
+			both(
+				'Families who left western Ukraine long ago, in Canada for example, may still say ву́йко and стри́йко.',
+				'У родинах, що давно виїхали із заходу України, наприклад до Канади, і досі можна почути «ву́йко» і «стри́йко».')
+		],
+		see: ['aunt', 'grandfather', 'family', 'brother']
+	},
 
 	// --- Things ---
 	home: {
@@ -815,6 +1181,149 @@ export const ANSWERS: Readonly<Record<AnswerId, Answer>> = {
 				'Місто й рослина мають однакову назву, але місто, ймовірно, назвали від давнього особового імені.')
 		],
 		see: ['language', 'delicious']
+	},
+	ukraine: {
+		titled: 1,
+		lead: both(
+			'Ukraine is Украї́на, said oo-kra-YEE-na, with the stress on ї. “In Ukraine” is в Украї́ні.',
+			'Назва країни — «Украї́на», з наголосом на «ї». Де? — «в Украї́ні».'),
+		words: [
+			word('Украї́на', 'the country', 'країна',
+				'24 серпня Україна святкує свою незалежність.', 'On August 24, Ukraine celebrates its independence.', 13418372),
+			word('украї́нець', 'a Ukrainian man', 'чоловік',
+				'Він за національністю українець.', 'He’s ethnically Ukrainian.', 469149),
+			word('украї́нка', 'a Ukrainian woman', 'жінка',
+				'Моя бабуся — українка.', 'My grandmother is Ukrainian.'),
+			word('украї́нський', 'Ukrainian: food, music, a song', 'прикметник',
+				'Мені подобаються українські пісні.', 'I like Ukrainian songs.')
+		],
+		notes: [
+			both(
+				'Say в Украї́ні, “in Ukraine”, not на Украї́ні. Both are old, but to many people today на makes the country sound like a region of another one.',
+				'Сьогодні кажуть «в Украї́ні», а не «на Украї́ні»: «на» багатьом нагадує про часи, коли країну вважали чиєюсь околицею.'),
+			both(
+				'Of these words only the country has a capital letter: украї́нець and украї́нська мо́ва are written small. “From Ukraine” is з Украї́ни.',
+				'Із цих слів з великої літери пишуть лише назву країни: «украї́нець», «украї́нська мо́ва» — з малої. Звідки? — «з Украї́ни».')
+		],
+		see: ['language', 'glory-to-ukraine', 'welcome', '/phrases/meeting']
+	},
+	food: {
+		titled: 1,
+		lead: both(
+			'Food in general is ї́жа. One dish is стра́ва, and the food you buy in a shop is проду́кти.',
+			'Усе, що їдять, — «ї́жа», окремо приготоване, як-от борщ, — «стра́ва», а куплене в магазині — «проду́кти».'),
+		words: [
+			word('ї́жа', 'food in general; no plural', 'загалом; без множини',
+				'Дякую за їжу.', 'Thanks for the food.', 6367935),
+			word('стра́ва', 'a dish', 'борщ, вареники, салат: кожне з них',
+				'Ця страва приголомшлива.', 'This dish is terrific.', 5983025),
+			word('проду́кти', 'groceries', 'те, що купують у магазині',
+				'Треба купити продукти на вечерю.', 'We need to buy food for dinner.')
+		],
+		notes: [
+			both(
+				'“Ukrainian food” is украї́нська ку́хня, “Ukrainian kitchen”, or украї́нські стра́ви, “Ukrainian dishes”.',
+				'Про національну їжу кажуть «украї́нська ку́хня» або «украї́нські стра́ви».'),
+			both(
+				'The best-known dish is spelled борщ, with no т at the end: the English “borscht” took its t from Yiddish.',
+				'Англійське «borscht» має зайве «t»: воно прийшло через їдиш. Українською — «борщ».')
+		],
+		see: ['delicious', 'pierogi', 'cabbage', '/topics/cooking']
+	},
+	pierogi: {
+		titled: 1,
+		lead: both(
+			'Pierogi are варе́ники. Pierogi is the Polish word; in Canada and western Ukraine you may also hear пироги́, pyrohy.',
+			'Польські «pierogi» українською — «варе́ники». На заході України й у Канаді кажуть також «пироги́».'),
+		words: [
+			word('варе́ники', 'filled with potato, cheese, cabbage or cherries', 'з картоплею, сиром, капустою чи вишнями',
+				'Ми робимо вареники на кухні.', 'We are making dumplings in the kitchen!', 7837910),
+			word('пельме́ні', 'small ones; the meat goes in raw and cooks as they boil', 'маленькі, з м’ясним фаршем',
+				'Пельмені зазвичай їдять зі сметаною.', 'Pelmeni are usually eaten with sour cream.'),
+			word('галу́шки', 'pieces of boiled dough with no filling', 'шматочки вареного тіста без начинки',
+				'На обід були галушки зі шкварками.', 'There were halushky with crackling for lunch.'),
+			word('пирі́г', 'a pie; in the west the plural, пироги́, can mean varenyky', 'печений; на заході України «пироги́» — це й вареники',
+				'Цей пиріг дуже смачний.', 'This pie is delicious.', 1627828)
+		],
+		notes: [
+			both(
+				'One of them is варе́ник. The word comes from вари́ти, “to boil”.',
+				'Назва походить від слова «вари́ти».'),
+			both(
+				'Ask what they are filled with, using з and the instrumental: варе́ники з карто́плею, “with potato”, варе́ники з ви́шнями, “with cherries”.',
+				'Начинку називають після «з» в орудному відмінку: «варе́ники з карто́плею», «варе́ники з ви́шнями».')
+		],
+		see: ['food', 'cabbage', 'delicious', '/topics/cooking']
+	},
+	cabbage: {
+		lead: both(
+			'Cabbage is капу́ста. Cabbage rolls are голубці́, a word of their own with no “cabbage” in it.',
+			'Овоч — «капу́ста», а начинка, загорнута в капустяне листя, — «голубці́».'),
+		words: [
+			word('капу́ста', 'cabbage; no plural', 'овоч; без множини',
+				'Йому подобаються овочі, особливо капуста.', 'He likes vegetables, especially cabbage.', 5707042),
+			word('голубці́', 'cabbage rolls, filled with rice and often meat', 'капустяне листя з рисом, часто й з м’ясом',
+				'Бабуся готує голубці на Різдво.', 'Grandma makes cabbage rolls for Christmas.'),
+			word('ква́шена капу́ста', 'sauerkraut', 'кисла, із бочки чи банки',
+				'Я люблю вареники з квашеною капустою.', 'I love varenyky with sauerkraut.')
+		],
+		notes: [
+			both(
+				'For one cabbage, say голо́вка капу́сти, “a head of cabbage”.',
+				'Одна штука — «голо́вка капу́сти».'),
+			both(
+				'One cabbage roll is голубе́ць. The word is close to го́луб, “pigeon”, and голубе́ць can also be a tender “little pigeon”.',
+				'Одна штука — «голубе́ць». Це слово споріднене зі словом «го́луб».')
+		],
+		see: ['food', 'pierogi', 'delicious', '/topics/cooking']
+	},
+	money: {
+		lead: both(
+			'Money is гро́ші. The word is always plural, so “the money is here” is гро́ші тут, and “it” is вони́, “they”.',
+			'«Гро́ші» — слово без однини: «гро́ші є», «де вони́?».'),
+		words: [
+			word('гро́ші', 'money of any kind', 'будь-які',
+				'У Тома є зайві гроші.', 'Tom has money to spare.', 5727088),
+			word('готі́вка', 'cash', 'паперові гроші й монети, не картка',
+				'Ні, я хочу заплатити готівкою.', 'No. I want to pay in cash.', 514765),
+			word('валю́та', 'currency; often foreign money', 'часто про іноземні гроші',
+				'Де можна обміняти валюту?', 'Where can I change money?')
+		],
+		notes: [
+			both(
+				'“No money” and “a lot of money” take the genitive, гро́шей: нема́є гро́шей, бага́то гро́шей.',
+				'Після «нема́є» і «бага́то» — родовий відмінок: «гро́шей».'),
+			both(
+				'Ukraine’s money is the hryvnia, гри́вня. Don’t mix it up with гри́вна, which was money and a weight of silver in medieval Kyiv.',
+				'Українські гроші — «гри́вня». Не плутайте з «гри́вною», грошовою й ваговою одиницею Київської Русі.')
+		],
+		see: ['time', 'please', '/numbers/prices']
+	},
+	time: {
+		titled: 1,
+		lead: both(
+			'Time is час. “Three times” uses another word, раз, and “what time is it?” a third, годи́на: котра́ годи́на?',
+			'Те, що минає, — «час», повторення — «раз», а на годиннику — «годи́на»: «котра́ годи́на?».'),
+		words: [
+			word('час', 'time that passes, that you have or need', 'те, що минає, чого бракує',
+				'Я маю час лише на каву.', 'I only have time for coffee.', 4809052),
+			word('раз', 'one time: once, again, next time', 'повторення',
+				'Повторіть ще раз, будь ласка.', 'Say that again, please.', 710786),
+			word('годи́на', 'an hour; the time on the clock', '60 хвилин; також час на годиннику',
+				'Котра година зараз у Бостоні?', 'What’s the time in Boston now?', 4887994)
+		],
+		notes: [
+			both(
+				'“At what time?” is о котрі́й годи́ні? and “at three” is о тре́тій, with “hour” left out.',
+				'Питають «о котрі́й годи́ні?», а відповідають коротко: «о тре́тій».'),
+			both(
+				'“Three times” is три ра́зи, but from five up it is разі́в: п’ять разі́в.',
+				'Кажуть «три ра́зи», але «п’ять разі́в».'),
+			both(
+				'“On time” is one word, вча́сно.',
+				'Прийти, коли домовлялися, — «вча́сно».')
+		],
+		see: ['money', 'good-morning', 'good-evening', '/numbers/time']
 	},
 
 	// --- Describing words ---

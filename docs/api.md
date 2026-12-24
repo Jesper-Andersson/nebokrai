@@ -1505,7 +1505,8 @@ Response `200`:
   of the commonest spellings (places 1–500, 501–1,000, 1,001–2,000,
   2,001–3,000 and 3,001–5,000, as `/common-words` counts them) and 20 made-up
   words that look Ukrainian. Which is which is not said; the learner answers
-  each "I know it" or "Not sure".
+  each "I know it" or "Not sure". Curse words and slurs are left out, as in
+  the flashcard decks (`withoutCoarse` in `src/lib/browse.ts`).
 - `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings and the choice of verb: the ten about
   cases after prepositions and немає (`where` … `above-below`), then the ten of verbs'
   patterns (`gov-na-acc` … `gov-za-ins`). A preposition lesson has two

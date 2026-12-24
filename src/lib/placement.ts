@@ -96,9 +96,15 @@ export const bandOf = (place: number): number => BANDS.findIndex((band) => place
  * The words of part 1, shuffled. `common` are the commonest spellings in
  * order (place 1 first), at least TEST_WORDS of them; `pseudo` the made-up
  * words that may be asked, already checked against every dictionary at hand.
+ * `asked` says which of the common ones may be asked: the others are passed
+ * over after the bands are cut, not before, so every word keeps its place and
+ * is scored in the band it was drawn from.
  */
-export function drawWords(common: readonly string[], pseudo: readonly string[], random: Random): string[] {
-	const real = BANDS.flatMap((band) => sample(common.slice(band.from - 1, band.to), WORDS_PER_BAND, random));
+export function drawWords(
+	common: readonly string[], pseudo: readonly string[], random: Random, asked: (word: string) => boolean = () => true
+): string[] {
+	const real = BANDS.flatMap((band) =>
+		sample(common.slice(band.from - 1, band.to).filter(asked), WORDS_PER_BAND, random));
 	const madeUp = sample(pseudo.filter((word) => !real.includes(word)), PSEUDO_COUNT, random);
 	return shuffled([...real, ...madeUp], random);
 }

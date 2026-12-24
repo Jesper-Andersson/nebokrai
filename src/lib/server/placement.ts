@@ -2,7 +2,7 @@
 // the grammar sentences. The rules are in ../placement.ts; this file only
 // reads the databases. No SvelteKit imports, so tests/placement.test.ts runs
 // it on the local files.
-import { commonRange } from '../browse.ts';
+import { commonRange, withoutCoarse } from '../browse.ts';
 import { drawAll, pointCounts } from '../practice/gaps.ts';
 import type { Gap, Random } from '../practice/round.ts';
 import {
@@ -51,11 +51,16 @@ export async function drawTest(db: Db, vesum: Db | undefined, random: Random): P
 		pointCounts(db)
 	]);
 	if (pseudo.length < PSEUDO_COUNT) return null;
-	const words = drawWords(common, pseudo, random);
-
 	const asks = grammarAsks(Object.keys(counts).filter((point) => counts[point] > 0), random);
-	// More than one /api/practice call holds, and no two sentences alike
-	const gaps = await drawAll(db, asks.flatMap((ask) => ask.points), random);
+	const [polite, gaps] = await Promise.all([
+		// The common words come from film subtitles, curses and slurs among them
+		// (34 of the 5,000), and one test in three asked a learner about at least
+		// one. The flashcard decks leave the same words out.
+		withoutCoarse(db, common).then((kept) => new Set(kept)),
+		// More than one /api/practice call holds, and no two sentences alike
+		drawAll(db, asks.flatMap((ask) => ask.points), random)
+	]);
+	const words = drawWords(common, pseudo, random, (word) => polite.has(word));
 	// Gaps come back in the order asked, one for each rule that had a sentence
 	let at = 0;
 	const grammar = asks.map(({ lesson, points }) => {

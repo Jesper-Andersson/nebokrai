@@ -178,8 +178,11 @@
 		min-height: 3.6rem;
 	}
 
-	/* The last of eleven has the row to itself */
-	.ways li:last-child:nth-child(odd) {
+	/* The last of eleven keeps to its column, with an empty place beside it:
+	   across the whole row its arrow stood far from its name and out of line
+	   with the others, which "looks awkward" (the owner, 2026-12-24). Only a
+	   page the filter finds alone has the row, as there is nothing to line up with. */
+	.ways li:only-child {
 		grid-column: 1 / -1;
 	}
 

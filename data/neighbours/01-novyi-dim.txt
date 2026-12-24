@@ -1,0 +1,33 @@
+title: Новий дім
+title_en: A new home
+level: 1
+---
+Це Оля. Оля живе у великому місті.
+= This is Olia. Olia lives in a big city.
+
+У неї нова квартира. Квартира маленька, але гарна.
+= She has a new flat. The flat is small but nice.
+
+Тут є стіл, ліжко і велике вікно. А стільця немає.
+= There is a table, a bed and a big window. But there is no chair.
+
+Оля стоїть біля вікна́ і п'є чай.
+= Olia is standing by the window, drinking tea.
+
+Хтось стукає у двері. Це сусідка. Її звати пані Марія.
+= Someone knocks at the door. It is a neighbour. Her name is Mrs Mariia.
+
+— Добрий день! Ви наша нова сусідка? — питає пані Марія. — Так. Мене́ звати Оля. Хочете ча́ю?
+= “Hello! Are you our new neighbour?” asks Mrs Mariia. “Yes. My name is Olia. Would you like some tea?”
+
+— Дякую, хочу. А де можна сісти? / Оля сміється. — Ой! У ме́не немає стільця!
+= “Thank you, I would. And where can I sit?” Olia laughs. “Oh! I don’t have a chair!”
+
+Пані Марія йде додому. За хвилину вона знову тут. Вона несе два стільці.
+= Mrs Mariia goes home. A minute later she is here again. She is carrying two chairs.
+
+— Один для вас, а один для ме́не, — каже вона.
+= “One for you, and one for me,” she says.
+
+Тепер вони сидять біля вікна́ і п'ють чай.
+= Now they are sitting by the window, drinking tea.

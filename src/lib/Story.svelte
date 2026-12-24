@@ -18,7 +18,7 @@
      The player holds under the header while the story scrolls. It plays the
      human recordings page by page (one file per page, data/fetch_story_audio.py),
      never the browser's voice; a story nobody reads (the tales of
-     data/folk-tales/) has none and shows no player. The English title and the English of each page show only with
+     data/folk-tales/ and Nebokrai's own of data/neighbours/) has none and shows no player. The English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
      more and none of the entries it may be is on a flashcard (hasCard): before that,
      every word would be.
@@ -57,7 +57,7 @@
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { hasCard, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
+	import { hasCard, isOwn, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import type { PageData } from '../routes/read/[slug]/$types';
 
@@ -86,6 +86,7 @@
 	const credit = (c: { role: string; name: string }) => `${m.read.role[c.role] ?? c.role.toLowerCase()} ${c.name}`;
 	const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 	let licence = $derived(text.licence === 'Public domain' ? m.read.publicDomain : text.licence);
+	let own = $derived(isOwn(text));
 	let credits = $derived(capital(shownCredits.map(credit).join(', ')));
 
 	let english = $state(false);
@@ -323,7 +324,7 @@
 		</div>
 	</header>
 	<p class="credit">
-		{credits} · <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
+		{credits}{#if !own}{' '}· <a href={text.url} rel="noopener">{siteOf(text.url)}</a>{/if},
 		<a href={text.licence_url} rel="license noopener">{licence}</a>
 	</p>
 
@@ -441,8 +442,12 @@
 			</p>
 		{/if}
 		<p>
-			{m.read.from}: <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
-			<a href={text.licence_url} rel="license noopener">{licence}</a>. {isReadAloud(text) ? m.read.changes : m.read.changesTale}
+			{#if own}
+				{m.read.own} <a href={text.licence_url} rel="license noopener">{licence}</a>.
+			{:else}
+				{m.read.from}: <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
+				<a href={text.licence_url} rel="license noopener">{licence}</a>. {isReadAloud(text) ? m.read.changes : m.read.changesTale}
+			{/if}
 		</p>
 		{#if symbol}
 			<p>

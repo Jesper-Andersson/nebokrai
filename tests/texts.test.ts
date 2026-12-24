@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, LEARNING, REVIEW, type CardState, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { tokens } from '../src/lib/sentence.ts';
-import { hasCard, isReadAloud, knownShare, learningShare, listTexts, siteOf, textAfter, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
+import { hasCard, isOwn, isReadAloud, knownShare, learningShare, listTexts, siteOf, textAfter, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
 import { openLocal } from './local-db.ts';
 
 const NOW = Date.UTC(2026, 10, 17);
@@ -50,13 +50,16 @@ test('a story credits the site it is from', () => {
 
 // Wikisource's own copies mix Latin i and e into Ukrainian words, which the
 // dictionary then does not find, so a tale is checked letter by letter.
-test('every page of a tale has clean Ukrainian and its English', () => {
-	const folder = new URL('../data/folk-tales/', import.meta.url);
+for (const [name, count, keys] of [
+	['folk-tales', 10, ['title', 'title_en', 'level', 'source']],
+	['neighbours', 12, ['title', 'title_en', 'level']]
+] as const) test(`every page of data/${name} has clean Ukrainian and its English`, () => {
+	const folder = new URL(`../data/${name}/`, import.meta.url);
 	const files = readdirSync(folder).filter((f) => f.endsWith('.txt'));
-	assert.ok(files.length >= 10);
+	assert.ok(files.length >= count);
 	for (const file of files) {
 		const [head, body] = readFileSync(new URL(file, folder), 'utf8').split('\n---\n');
-		for (const key of ['title', 'title_en', 'level', 'source']) assert.match(head, new RegExp(`^${key}: \\S`, 'm'), `${file}: ${key}`);
+		for (const key of keys) assert.match(head, new RegExp(`^${key}: \\S`, 'm'), `${file}: ${key}`);
 		for (const page of body.trim().split('\n\n')) {
 			const lines = page.split('\n');
 			assert.equal(lines.length, 2, `${file}: ${lines[0]}`);
@@ -77,15 +80,15 @@ function hasTexts() {
 }
 const skip = hasTexts() ? false : 'nebokrai.db is missing, or has no texts (run data/import_stories.py)';
 
-test('only CC BY and public-domain stories, each with its credits and link', { skip }, async () => {
+test('only CC BY, public-domain and own stories, each with its credits and link', { skip }, async () => {
 	const texts = await listTexts(openLocal(path));
 	assert.ok(texts.length >= 20, `${texts.length} texts`);
 	for (const t of texts) {
-		assert.match(t.licence, /^(CC BY \d\.\d|Public domain)$/, t.slug);
-		assert.match(t.licence_url, /^https:\/\/creativecommons\.org\/(licenses\/by\/\d\.\d|publicdomain\/mark\/1\.0)\/$/, t.slug);
+		assert.match(t.licence, isOwn(t) ? /^CC BY-SA 4\.0$/ : /^(CC BY \d\.\d|Public domain)$/, t.slug);
+		assert.match(t.licence_url, /^https:\/\/creativecommons\.org\/(licenses\/by(-sa)?\/\d\.\d|publicdomain\/mark\/1\.0)\/$/, t.slug);
 		assert.ok(t.credits.length > 0 && t.credits.every((c) => c.role && c.name), t.slug);
-		// A Storybooks story names who reads it; a tale has no recording
-		assert.equal(isReadAloud(t), t.licence !== 'Public domain', t.slug);
+		// A Storybooks story names who reads it; a tale or one of Nebokrai's own has no recording
+		assert.equal(isReadAloud(t), t.licence !== 'Public domain' && !isOwn(t), t.slug);
 		assert.match(t.url, /^https:\/\//);
 		assert.ok(t.vocab.length > 0, t.slug);
 	}
@@ -97,11 +100,24 @@ test('texts come easiest first, and every known word is in the vocabulary', { sk
 	for (let i = 1; i < texts.length; i++) {
 		const [a, b] = [texts[i - 1], texts[i]];
 		assert.ok((a.level ?? Infinity) < (b.level ?? Infinity) ||
-			(a.level === b.level && a.tokens <= b.tokens), `${a.slug} before ${b.slug}`);
+			(a.level === b.level && (a.tokens <= b.tokens || isOwn(a) || isOwn(b))), `${a.slug} before ${b.slug}`);
 	}
 	for (const t of texts) {
 		assert.equal(t.vocab.reduce((n, [, count]) => n + count, 0), t.tokens - t.unknown, t.slug);
 	}
+});
+
+test('the stories about the neighbours stand together, in the order they were written', { skip }, async () => {
+	const texts = await listTexts(openLocal(path));
+	const own = texts.filter(isOwn);
+	assert.equal(own.length, 12);
+	assert.deepEqual(texts.slice(texts.indexOf(own[0])).slice(0, 12), own);
+	assert.equal(own[0].slug, 'novyi-dim');
+	assert.equal(own[11].slug, 'dva-stiltsi');
+	// For a first month: every word has a meaning to press for, but for the letter on the bicycle
+	for (const t of own) assert.ok(t.unknown === 0 || t.slug === 'synii-velosyped', `${t.slug}: ${t.unknown} unknown`);
+	// The site's own address of each is where the site has it
+	for (const t of own) assert.equal(t.url, `https://nebokrai.app/read/${t.slug}`);
 });
 
 test('each story leads to the next in the order of the list, and the last to none', { skip }, async () => {

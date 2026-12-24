@@ -86,6 +86,8 @@
 				її текст подають
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українські Вікіджерела</a>.
 				Небокрай подав їх сучасним правописом, місцями скоротив і переклав англійською.
+				Дванадцять легких оповідань про Олю та її сусідів Небокрай написав сам. Їхня ліцензія —
+				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
 			</dd>
 
 			<dt>Вірші</dt>
@@ -307,12 +309,14 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
 				licence are left out. Each story's page names its writer, translator and reader and links
-				its source and licence. Nebokrai added the stress marks and split the pages into sentences. The other ten
+				its source and licence. Nebokrai added the stress marks and split the pages into sentences. Ten more
 				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
 				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
 				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English.
+				The twelve easy stories about Olia and her neighbours are Nebokrai’s own, under
+				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>
 
 			<dt>Poems</dt>

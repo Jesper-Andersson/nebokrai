@@ -1,0 +1,33 @@
+title: Чий це кіт?
+title_en: Whose cat is this?
+level: 1
+---
+Вечір. Оля відчиняє двері. Біля дверей сидить кіт.
+= It is evening. Olia opens the door. A cat is sitting by the door.
+
+Кіт великий і рудий. Він ди́виться на Олю.
+= The cat is big and ginger. He looks at Olia.
+
+— Ти чий? — питає Оля. / Кіт мовчить.
+= “Whose are you?” asks Olia. The cat says nothing.
+
+Оля дає йому рибу. Кіт їсть рибу, а потім спить на ліжку.
+= Olia gives him some fish. The cat eats the fish, and then sleeps on the bed.
+
+Зра́нку Оля йде до пані Марії. — Це ваш кіт?
+= In the morning Olia goes to Mrs Mariia. “Is this your cat?”
+
+— Ні, не мій. Але я його́ знаю. Він щодня снідає в ме́не.
+= “No, he isn’t mine. But I know him. He has breakfast at my place every day.”
+
+Потім Оля йде до сусіда. Його́ звати Тарас. — Це ваш кіт?
+= Then Olia goes to another neighbour. His name is Taras. “Is this your cat?”
+
+— Ні, не мій. Але він щодня обідає в ме́не.
+= “No, he isn’t mine. But he has lunch at my place every day.”
+
+Тепер Оля все розуміє. Кіт має не один дім. Він має три!
+= Now Olia understands everything. The cat doesn’t have just one home. He has three!
+
+— Добре, — каже Оля котові. — Вечеря буде в ме́не.
+= “All right,” Olia says to the cat. “Dinner will be at my place.”

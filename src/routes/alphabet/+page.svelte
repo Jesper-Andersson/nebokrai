@@ -31,6 +31,7 @@
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
 	import { countLetters, letterInfo, lettersOf, pair, written } from '#lib/alphabet/letters.ts';
+	import { ANKI_DECKS } from '#lib/anki-decks.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -430,6 +431,11 @@
 			onplay={play}
 		/>
 
+		<p class="muted kept no-print">
+			{m.alphabet.anki.use}
+			<a href={ANKI_DECKS.alphabet}>{m.alphabet.anki.letters}</a>
+			{m.alphabet.anki.and} <a href={ANKI_DECKS.handwriting}>{m.alphabet.anki.handwriting}</a>.
+		</p>
 		<p class="muted kept">
 			{m.alphabet.recordings}
 			<a href={RECORDINGS_CREDIT.category}>{RECORDINGS_CREDIT.author}</a>,

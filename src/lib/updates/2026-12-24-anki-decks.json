@@ -1,0 +1,13 @@
+{
+	"time": "13:18",
+	"kind": "new",
+	"title": {
+		"en": "Learn with our decks in Anki",
+		"uk": "Учіться в Anki з нашими колодами"
+	},
+	"body": {
+		"en": "Three free decks: the alphabet with sound, handwriting, and the 1,000 most common words. The links are on the alphabet and flashcard pages.",
+		"uk": "Три безкоштовні колоди: абетка зі звуком, рукописні літери й 1000 найуживаніших слів. Посилання є на сторінках абетки й карток."
+	},
+	"href": "/alphabet"
+}

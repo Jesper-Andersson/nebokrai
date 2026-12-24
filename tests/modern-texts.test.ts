@@ -74,8 +74,10 @@ test('the dictionary stresses each word as the texts do', { skip: !existsSync('n
 		const plain = form.replaceAll(STRESS, '');
 		stressed.set(plain, (stressed.get(plain) ?? new Set()).add(form));
 	}
-	// The surname, which the dictionary takes for a form of the town Бенде́ри
-	const RIGHT = new Set(['бе́ндер']);
+	// The surname, which the dictionary takes for a form of the town Бенде́ри; bets,
+	// where the small dictionary has only ponds (ставки́); and "was pressing", where it
+	// has only "pressed" (нати́скав). Both looked up at goroh.pp.ua
+	const RIGHT = new Set(['бе́ндер', 'ста́вки', 'натиска́в']);
 	const wrong: string[] = [];
 	for (const id of TEXT_IDS) {
 		for (const word of allWords(id)) {

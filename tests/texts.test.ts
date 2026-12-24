@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, LEARNING, REVIEW, type CardState, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { tokens } from '../src/lib/sentence.ts';
+import { readAloud } from '../src/lib/read-aloud.ts';
 import { hasCard, isReadAloud, knownShare, learningShare, listTexts, siteOf, textAfter, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
 import { openLocal } from './local-db.ts';
 
@@ -84,7 +85,7 @@ test('only CC BY and public-domain stories, each with its credits and link', { s
 		assert.match(t.licence, /^(CC BY \d\.\d|Public domain)$/, t.slug);
 		assert.match(t.licence_url, /^https:\/\/creativecommons\.org\/(licenses\/by\/\d\.\d|publicdomain\/mark\/1\.0)\/$/, t.slug);
 		assert.ok(t.credits.length > 0 && t.credits.every((c) => c.role && c.name), t.slug);
-		// A Storybooks story names who reads it; a tale has no recording
+		// A Storybooks story names who reads it; a tale has a computer voice
 		assert.equal(isReadAloud(t), t.licence !== 'Public domain', t.slug);
 		assert.match(t.url, /^https:\/\//);
 		assert.ok(t.vocab.length > 0, t.slug);
@@ -122,7 +123,9 @@ test('every text has its pages, recordings and a lemma list for every word', { s
 		assert.equal(text.contents[0].page, 1, slug);
 		let words = 0;
 		for (const page of text.contents) {
-			assert.equal(page.audio, isReadAloud(text) ? `/audio/texts/${slug}/${String(page.page).padStart(2, '0')}.mp3` : '');
+			// A person's recording, or the computer voice's of a tale, whose title page has none
+			const voice = readAloud(slug)[page.page - 2] ?? '';
+			assert.equal(page.audio, isReadAloud(text) ? `/audio/texts/${slug}/${String(page.page).padStart(2, '0')}.mp3` : voice);
 			assert.ok(page.sentences.length > 0, `${slug} page ${page.page}`);
 			for (const s of page.sentences) {
 				assert.equal(s.uk.normalize('NFC').replaceAll('́', ''), s.uk_source.normalize('NFC'));

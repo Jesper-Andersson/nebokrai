@@ -1,0 +1,13 @@
+{
+	"time": "01:30",
+	"kind": "new",
+	"title": {
+		"en": "Listen to the folk tales and modern texts",
+		"uk": "Слухайте казки й сучасні тексти"
+	},
+	"body": {
+		"en": "A computer voice now reads the ten folk tales and the eight modern texts, a page or paragraph at a time or straight through.",
+		"uk": "Комп’ютерний голос тепер читає десять казок і вісім сучасних текстів: по сторінці чи абзацу або все поспіль."
+	},
+	"href": "/modern-texts"
+}

@@ -1,5 +1,5 @@
-// Poems for adults (/poems): ten classic Ukrainian poems, from four lines to
-// 28, each line with its English. The stories of /read are for children, and a
+// Poems for adults (/poems): eleven classic Ukrainian poems, from four lines to
+// 28, each line of ten of them with its English. The stories of /read are for children, and a
 // learner who has outgrown them had only texts of their own to bring.
 //
 // Why poems: 160 learners of French aged 13 and 14 read either poems or factual
@@ -12,17 +12,26 @@
 // reader's own language
 // (https://cambridge.org/core/journals/studies-in-second-language-acquisition/article/how-do-different-forms-of-glossing-contribute-to-l2-vocabulary-learning-from-reading/38124150D59DF3039EE1FF5AE88FE922).
 //
-// Only a poem that is in the public domain goes in here, by both rules:
+// Ten are in the public domain, by both rules:
 // - Ukraine and the EU: its author died more than 70 years ago. For an author
 //   the Soviets punished and later cleared, Ukraine counts the 70 years from
 //   the day they were cleared, so Pluzhnyk, Zerov, Voronyi and others of the
 //   Executed Renaissance are not free yet, though they died in the 1930s.
 // - The USA: the text was printed before 1931.
-// The text is that of a dated book whose scan is on Ukrainian Wikisource
+// Their text is that of a dated book whose scan is on Ukrainian Wikisource
 // (`source`), never a page without one. The English is the site's own: a
 // translation has an author too.
 //
-// What is changed: the spelling is today's (кровю → кров’ю, менї → мені), where
+// One is still in copyright and is here under an open licence that its source
+// gives (`Portal`): Tychyna died in 1967, so Ukraine protects him until 2038.
+// The licence, CC BY-NC-ND, lets a site that earns nothing show the poem whole
+// and unchanged, with credit. A translation counts as a change, and we take a
+// stress mark for one too, so such a poem has neither, and its text stays as
+// its source has it, letter for letter: never correct it, not even a dash. The
+// notes explain single words and must not add up to a translation of a line.
+// The owner decided on this on 2026-12-24.
+//
+// What is changed in the ten: the spelling is today's (кровю → кров’ю, менї → мені), where
 // the sound of the line stays. An old form that holds the metre is kept and
 // explained in the notes (вечеря for вечеряє). A stress mark is the verse's;
 // where everyday speech has another, a note says so.
@@ -35,7 +44,7 @@
 
 export const POEM_IDS = [
 	'day-and-night', 'i-stood-and-listened', 'at-your-window', 'joy-and-sorrow', 'hope', 'cranes', 'cherry-orchard', 'asters',
-	'testament', 'contra-spem-spero'
+	'testament', 'groves', 'contra-spem-spero'
 ] as const;
 export type PoemId = (typeof POEM_IDS)[number];
 
@@ -44,13 +53,33 @@ export const AUTHORS = {
 	ukrainka: { uk: 'Леся Українка', en: 'Lesya Ukrainka', life: '1871–1913', died: 1913 },
 	franko: { uk: 'Іван Франко', en: 'Ivan Franko', life: '1856–1916', died: 1916 },
 	oles: { uk: 'Олександр Олесь', en: 'Oleksandr Oles', life: '1878–1944', died: 1944 },
-	lepky: { uk: 'Богдан Лепкий', en: 'Bohdan Lepky', life: '1872–1941', died: 1941 }
+	lepky: { uk: 'Богдан Лепкий', en: 'Bohdan Lepky', life: '1872–1941', died: 1941 },
+	tychyna: { uk: 'Павло Тичина', en: 'Pavlo Tychyna', life: '1891–1967', died: 1967 }
 } as const;
 export type AuthorId = keyof typeof AUTHORS;
 
 export interface PoemLine {
 	text: string;
-	meaning: string;
+	/** Left out where the licence allows no translation. */
+	meaning?: string;
+}
+
+/** The book a text is from, its year of printing, and its page on Ukrainian Wikisource. */
+export interface Book {
+	book: string;
+	printed: number;
+	page: string;
+}
+
+/** A site that publishes a poem still in copyright under an open licence. */
+export interface Portal {
+	portal: string;
+	url: string;
+	/** The words the portal asks to be credited with, as it wrote them. */
+	credit: string;
+	licence: { name: string; url: string };
+	/** The museum that looks after what the author left. It wrote to the owner on 2026-12-24 and would like a link. */
+	museum: string;
 }
 
 export interface PoemNote {
@@ -64,13 +93,13 @@ export interface PoemNote {
 
 export interface Poem {
 	author: AuthorId;
-	/** With stress marks. A poem without a title of its own goes by its first line. */
+	/** With stress marks, but for a poem from a `Portal`. A poem without a title of its own goes by its first line. */
 	title: string;
-	titleEn: string;
+	/** Left out with the rest of the English. */
+	titleEn?: string;
 	/** When it was written, as its book or the author's biographers have it. */
 	year: string;
-	/** The book the text is from, its year of printing, and its page on Ukrainian Wikisource. */
-	source: { book: string; printed: number; page: string };
+	source: Book | Portal;
 	stanzas: readonly (readonly PoemLine[])[];
 	notes: readonly PoemNote[];
 	/**
@@ -91,16 +120,16 @@ export interface Poem {
  * met them. They can still be saved one at a time, by pressing them.
  */
 export const LITTLE_WORDS: ReadonlySet<string> = new Set((
-	'і й а та але чи то що як так ж щоб не ні в у на з за про до по від над без для де там тут ще іще все весь може могти ' +
+	'і й а та але чи то що як так ж щоб не ні в у на з за про до по від над під без для де там тут ще іще все весь може могти ' +
 	'я ти ми ви він вона воно вони хто мій твій свій наш їх себе це цей той'
 ).split(' '));
 
-/** Each line " = " its English; an empty line parts two stanzas. */
+/** Each line " = " its English, where it has one; an empty line parts two stanzas. */
 const verse = (text: string): PoemLine[][] =>
 	text.trim().split(/\n\s*\n/).map((stanza) =>
 		stanza.trim().split('\n').map((line) => {
 			const [uk, meaning] = line.trim().split(' = ');
-			return { text: uk, meaning };
+			return meaning ? { text: uk, meaning } : { text: uk };
 		}));
 
 /** word | the dictionary's entry, or nothing | English | Ukrainian */
@@ -468,6 +497,78 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			воля окропити сім'я великий вольний новий забути тихий слово
 		`.trim().split(/\s+/)
 	},
+	groves: {
+		author: 'tychyna',
+		title: 'Гаї шумлять...',
+		year: '1914',
+		source: {
+			portal: 'Посестри',
+			url: 'https://posestry.eu/chitalniy-zal/statya/gai-shumlyat',
+			credit: 'Матеріал походить із порталу posestry.eu',
+			licence: { name: 'CC BY-NC-ND 3.0 PL', url: 'https://creativecommons.org/licenses/by-nc-nd/3.0/pl/' },
+			museum: 'https://kyivcity.gov.ua/kultura_sport__dozvillia/muzei/memorialnyi_muzei_pavla_tychyny/'
+		},
+		stanzas: verse(`
+			Гаї шумлять —
+			Я слухаю.
+			Хмарки біжать —
+			Милуюся.
+			Милуюся-дивуюся,
+			Чого душі моїй
+			так весело.
+
+			Гей, дзвін гуде —
+			Іздалеку.
+			Думки пряде —
+			Над нивами.
+			Над нивами — приливами.
+			Купаючи мене,
+			мов ластівку.
+
+			Я йду, іду —
+			Зворушений.
+			Когось все жду —
+			Співаючи.
+			Співаючи — кохаючи
+			Під тихий шепіт трав
+			голублячий.
+
+			Щось мріє гай —
+			Над річкою.
+			Ген неба край —
+			Як золото.
+			Мов золото — поколото,
+			Горить-тремтить ріка,
+			як музика.
+		`),
+		notes: notes(`
+			милуюся-дивуюся||two verbs joined into one, as in folk songs: милуватися, to enjoy looking at something, and дивуватися, to wonder|два дієслова, поєднані в одне, як у народних піснях: милуватися й дивуватися
+			чого||here: why|тут: чому
+			гуде|гудіти|of a bell: makes a long, deep sound|тут: протяжно дзвонить
+			іздалеку|здалеку|from far away; the same as здалеку|здалеку
+			гей|гей|a call, as in songs: hey!, oh!|вигук, як у піснях
+			пряде|прясти|spins, as wool is spun into thread; here a figure of speech|тут: снує, ніби тягне нитку
+			нивами|нива|нива: a field of grain|нива: поле, засіяне збіжжям
+			приливами|прилив|in waves, now stronger, now weaker; прилив is a rare word for приплив, a surge or a tide|хвилями, то сильніше, то слабше; прилив — рідкісне слово, звичайне — приплив
+			ластівку|ластівка|a swallow, the bird|невеликий птах із роздвоєним хвостом
+			зворушений|зворушити|moved, touched by a feeling|схвильований, розчулений
+			все||here: all the time|тут: весь час
+			жду|ждати|the same as чекаю, which is more common|чекаю
+			голублячий||tender, caressing; a rare word, from голубити, to caress|ніжний, пестливий; рідкісне слово, від «голубити»
+			щось||here: somehow, for some reason|тут: чомусь, якось
+			мріє|мріти|can be read two ways: from мріти, to be seen dimly, far off, or from мріяти, to dream|можна зрозуміти двояко: від «мріти», ледь видніти вдалині, або від «мріяти»
+			ген|ген|far away, over there|далеко, он там
+			край|край|here: the edge. The word is also in небокрай, horizon, which gave this site its name|тут: межа. Це слово є і в назві цього сайту: небокрай
+			як|як|here: like|тут: мов, наче
+			поколото||split into pieces|розколото на шматки
+			горить-тремтить||two verbs joined into one: горіти, to burn, and тремтіти, to tremble|два дієслова, поєднані в одне: горіти й тремтіти
+		`),
+		words: `
+			гай шуміти слухати хмарка бігти милуватися дивуватися душа весело гей дзвін гудіти здалеку думка прясти
+			нива прилив купати мов ластівка йти зворушити хтось ждати співати кохати тихий шепіт трава мріти річка
+			ген небо край золото горіти тремтіти ріка музика
+		`.trim().split(/\s+/)
+	},
 	'contra-spem-spero': {
 		author: 'ukrainka',
 		title: 'Contra spem spero!',
@@ -549,9 +650,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 
 export const poemPath = (id: PoemId): string => `/poems/${id}`;
 export const isPoem = (id: string): id is PoemId => (POEM_IDS as readonly string[]).includes(id);
+/** A poem still in copyright, shown under its source's licence: unchanged, and without English. */
+export const isLicensed = (poem: Poem): boolean => 'portal' in poem.source;
 export const lineCount = (poem: Poem): number => poem.stanzas.flat().length;
 export const nextPoem = (id: PoemId): PoemId | null => POEM_IDS[POEM_IDS.indexOf(id) + 1] ?? null;
-export const sourceUrl = (poem: Poem): string => `https://uk.wikisource.org/wiki/${encodeURIComponent(poem.source.page).replaceAll('%2F', '/').replaceAll('%3A', ':')}`;
+export const sourceUrl = ({ page }: Book): string => `https://uk.wikisource.org/wiki/${encodeURIComponent(page).replaceAll('%2F', '/').replaceAll('%3A', ':')}`;
 
 const key = (word: string): string => word.normalize('NFC').replaceAll('\u0301', '').replaceAll("'", '’').toLowerCase();
 

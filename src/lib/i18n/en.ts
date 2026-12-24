@@ -427,7 +427,7 @@ export const en = {
 				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', listening: 'Hear a sentence and pick the missing word',
 				practice: 'Put words in their right form', build: 'Put words in order, then type them', check: 'A short mixed test for each stage',
 				explained: 'Each rule on a page of its own, with examples', cases: 'Endings in tables, and a page for each', terms: 'What “genitive” or “aspect” means',
-				stories: 'Short, and most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
+				stories: 'Short, and most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, nearly all with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
 				vocabulary: 'By topic, dates and prices, look-alikes', sound: 'Listening, word stress, writing by ear', reading: 'Stories, poems or a text of your own', lookup: 'Grammar, common words, your name'
 			},
 			/** Other words each is looked for by; never shown. */
@@ -2832,9 +2832,9 @@ export const en = {
 	},
 	/** /poems, the poems for adults, and /poems/<poem>, one of them (poems.ts, which has the verses and the notes on their words). */
 	poems: {
-		lead: 'Ten classic poems for adults, the shortest first. Read them in Ukrainian, press any word, and turn on the English when you need it.',
+		lead: 'Eleven classic poems for adults, the shortest first. Read them in Ukrainian and press any word. All but one also have an English translation to turn on when you need it.',
 		/** On the Stories page, before the link here, whose text is the page's name. */
-		invite: 'Ten classics for adults, with every word explained.',
+		invite: 'Eleven classics for adults, with every word explained.',
 		lines: (n: number) => (n === 1 ? '1 line' : `${n} lines`),
 		/** What a poem is about: on the list, and under its title. */
 		about: {
@@ -2846,9 +2846,13 @@ export const en = {
 			cranes: 'Cranes fly south, and in their cry is the fear of dying far from home. Set to music, it became one of the best-known Ukrainian songs of farewell.',
 			'cherry-orchard': 'A warm evening in a village: supper, a nightingale, children asleep. Shevchenko wrote it in a prison cell in St Petersburg.',
 			asters: 'Autumn flowers dream of sun and spring. Written in 1905, a year of revolution in the Russian Empire.',
+			groves: 'A walk on a bright day, when every sound around becomes music and joy comes for no reason. One of Tychyna’s early poems.',
 			testament: 'The poet says where to bury him, and what those who live on must do. Perhaps the best-known poem in Ukrainian.',
 			'contra-spem-spero': 'The title is Latin: “Against hope, I hope”. Lesya Ukrainka, seriously ill since childhood, wrote it at nineteen.'
 		} as Record<PoemId, string>,
+		/** On a poem whose licence allows no translation: on the list, and in place of the English switch. */
+		onlyUkrainian: 'in Ukrainian only',
+		noEnglish: 'This poem has no English here, because its licence does not allow a translation.',
 		notes: 'Words in this poem',
 		notesLead: 'Old and poetic words, and short forms that keep the rhythm.',
 		/** The button that saves the poem's words, and the line under it. */
@@ -2863,6 +2867,13 @@ export const en = {
 		from: 'From',
 		fromSite: ', as Ukrainian Wikisource has it.',
 		publicDomain: (died: number) => `The author died in ${died}, and the poem is in the public domain.`,
+		/** For a poem still in copyright. Followed by the portal, a link, and `portalLicence` with the licence, a link. */
+		portal: 'From the literary portal',
+		portalLicence: ', under the licence',
+		/** After the portal's own words of credit. */
+		unchanged: (died: number) =>
+			`The author died in ${died}, and the poem is still in copyright. The licence allows it to be shown only as it is, so it has no stress marks and no English. The notes on the words are Nebokrai’s.`,
+		museum: 'About the poet: the Pavlo Tychyna museum in Kyiv',
 		changes: 'Nebokrai put it into today’s spelling and added the stress marks, the English and the notes. The English follows each line closely and does not rhyme.'
 	},
 	/** /modern-texts, prose of today for adults, and /modern-texts/<text>, one of them (modern-texts.ts, which has the texts and the notes on their words). */
@@ -3013,11 +3024,15 @@ export const en = {
 		sound: 'Practise the sound of Ukrainian: listen to whole sentences, find the stressed vowel, spell the words you hear, and a page for those who grew up hearing Ukrainian at home.',
 		reading: 'Read in Ukrainian with a meaning for every word you press: stories with audio, modern texts for adults, classic poems, or a text you paste.',
 		lookup: 'Ukrainian to look up: grammar explained rule by rule, the seven cases, grammar terms, the 1,000 most common words, which word to use, and your name.',
-		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
+		poems: 'Classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks and English for nearly all, and a meaning for every word.',
 		/** One poem's page: Заповіт, Тарас Шевченко: poem with English translation */
 		poemTitle: (title: string, author: string) => `${title}, ${author}: poem with English translation`,
 		poem: (title: string, author: string, english: string) =>
 			`${title} (${english}) by ${author}: the Ukrainian text with stress marks, an English line for each line, and a meaning for every word.`,
+		/** A poem without English: Гаї шумлять..., Павло Тичина */
+		poemOnlyTitle: (title: string, author: string) => `${title}, ${author}: poem in Ukrainian`,
+		poemOnly: (title: string, author: string) =>
+			`${title} by ${author}: the whole poem in Ukrainian, with a meaning for every word you press and notes on the hard ones.`,
 		modernTexts: 'Eight short texts by Ukrainians of today, for adults who learn the language: a letter, essays and a comic diary, with stress marks, English and the hard words explained.',
 		/** One modern text's page: Чому я живу в квартирі (Why I live in a flat): Ukrainian text with English translation */
 		modernTextTitle: (title: string, english: string) => `${title} (${english}): Ukrainian text with English translation`,

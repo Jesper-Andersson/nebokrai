@@ -16,6 +16,10 @@
      English allows, and does not rhyme. The words that the dictionary lacks, or
      gives in another sense than the poem's, are explained under the poem.
 
+     A poem still in copyright (`isLicensed`) has no English and no stress marks,
+     because its licence allows no changes: a line says so in place of the
+     switch, and the foot of the page names the licence.
+
      Nobody reads the poems aloud, and the page says so by having no button: a
      browser's voice puts its own stress on a word, which breaks a verse. -->
 <script lang="ts">
@@ -28,7 +32,7 @@
 	import { POEM_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
-	import { AUTHORS, POEMS, lineCount, nextPoem, noteFor, poemPath, sourceUrl, wordsToList, type PoemNote } from '#lib/poems.ts';
+	import { AUTHORS, POEMS, isLicensed, lineCount, nextPoem, noteFor, poemPath, sourceUrl, wordsToList, type PoemNote } from '#lib/poems.ts';
 	import { MAX_LISTS, MAX_SAVED } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -114,7 +118,11 @@
 	}
 </script>
 
-<PageMeta title="{m.meta.poemTitle(title, author[settings.lang])} · {m.meta.site}" description={m.meta.poem(title, author[settings.lang], poem.titleEn)} />
+{#if poem.titleEn}
+	<PageMeta title="{m.meta.poemTitle(title, author[settings.lang])} · {m.meta.site}" description={m.meta.poem(title, author[settings.lang], poem.titleEn)} />
+{:else}
+	<PageMeta title="{m.meta.poemOnlyTitle(title, author[settings.lang])} · {m.meta.site}" description={m.meta.poemOnly(title, author[settings.lang])} />
+{/if}
 
 <article class="ui-page page">
 	<p class="back"><a href={linkTo('/poems')}><Icon name="arrow-left" size={14} /> {m.pageTitle.poems}</a></p>
@@ -127,20 +135,24 @@
 
 	<div class="bar">
 		<p class="key">{m.read.keyNew}</p>
-		<label class="switch">
-			<input type="checkbox" bind:checked={english} />
-			<span class="knob" aria-hidden="true"></span>
-			{m.read.english}
-		</label>
+		{#if isLicensed(poem)}
+			<p class="key">{m.poems.noEnglish}</p>
+		{:else}
+			<label class="switch">
+				<input type="checkbox" bind:checked={english} />
+				<span class="knob" aria-hidden="true"></span>
+				{m.read.english}
+			</label>
+		{/if}
 	</div>
 
 	<div class="poem">
-		{#if english}<p class="en title-en" lang="en">{poem.titleEn}</p>{/if}
+		{#if english && poem.titleEn}<p class="en title-en" lang="en">{poem.titleEn}</p>{/if}
 		{#each poem.stanzas as stanza, s (s)}
 			<div class="stanza">
 				{#each stanza as line, i (i)}
 					<p class="uk"><Sentence text={line.text} within={data.id} line="poem/{data.id}/{poem.stanzas.slice(0, s).flat().length + i}" {note} /></p>
-					{#if english}<p class="en" lang="en">{line.meaning}</p>{/if}
+					{#if english && line.meaning}<p class="en" lang="en">{line.meaning}</p>{/if}
 				{/each}
 			</div>
 		{/each}
@@ -189,11 +201,21 @@
 
 	<footer class="colophon">
 		<h2>{m.poems.colophon}</h2>
-		<p>
-			{m.poems.from} <a href={sourceUrl(poem)} rel="noopener" lang="uk">{poem.source.book}</a>{m.poems.fromSite}
-			{m.poems.publicDomain(author.died)}
-		</p>
-		<p>{m.poems.changes}</p>
+		{#if 'portal' in poem.source}
+			<p>
+				{m.poems.portal} <a href={poem.source.url} rel="noopener" lang="uk">«{poem.source.portal}»</a>{m.poems.portalLicence}
+				<a href={poem.source.licence.url} rel="license noopener">{poem.source.licence.name}</a>.
+				<span lang="uk">«{poem.source.credit}».</span>
+			</p>
+			<p>{m.poems.unchanged(author.died)}</p>
+			<p><a href={poem.source.museum} rel="noopener">{m.poems.museum}</a></p>
+		{:else}
+			<p>
+				{m.poems.from} <a href={sourceUrl(poem.source)} rel="noopener" lang="uk">{poem.source.book}</a>{m.poems.fromSite}
+				{m.poems.publicDomain(author.died)}
+			</p>
+			<p>{m.poems.changes}</p>
+		{/if}
 		<p><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
 	</footer>
 </article>

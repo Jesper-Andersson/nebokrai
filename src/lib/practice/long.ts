@@ -76,7 +76,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Моя колега вже другий тиждень {хворіє} на [ангіну].', 'My colleague has been ill with tonsillitis for over a week.', 'ангіна'],
 		['Щозими хтось із наших дітей {хворіє} на [застуду].', 'Every winter one of our children comes down with a cold.', 'застуда'],
 		['Дідусь двічі {хворів} на [пневмонію], але щоразу одужував.', 'Grandad was ill with pneumonia twice, but he got well each time.', 'пневмонія'],
-		['Мій дядько {захворів} на [малярію], коли працював в Африці.', 'My uncle fell ill with malaria when he was working in Africa.', 'малярія']
+		['Мій дядько {захворів} на [малярію], коли працював у Кенії.', 'My uncle fell ill with malaria when he was working in Kenya.', 'малярія']
 	],
 	'pratsiuvaty-ins': [
 		['Після університету вона три роки {працювала} [вчителькою] в селі.', 'After university she worked as a teacher in a village for three years.', 'вчителька'],
@@ -117,7 +117,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	'boiatysia-gen': [
 		['Моя молодша сестра досі {боїться} [темряви] й спить зі світлом.', 'My younger sister is still afraid of the dark and sleeps with the light on.', 'темрява'],
 		['Він {боїться} [висоти], тому живе на першому поверсі.', 'He is afraid of heights, so he lives on the ground floor.', 'висота'],
-		['Наш собака нікого не кусає, але дуже {боїться} [грози].', 'Our dog doesn’t bite anyone but is very afraid of thunder.', 'гроза'],
+		['Наш собака нікого не кусає, але дуже {боявся} вчорашньої [грози].', 'Our dog doesn’t bite anyone, but he was very afraid of yesterday’s thunderstorm.', 'гроза'],
 		['Багато людей на старості {бояться} не хвороби, а [самотності].', 'In old age many people are afraid not of illness but of loneliness.', 'самотність']
 	],
 	'vymahaty-gen': [
@@ -147,7 +147,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	'dosiahaty-gen': [
 		['Вона багато років тренувалася й нарешті {досягла} своєї [мети].', 'She trained for many years and finally reached her goal.', 'мета'],
 		['Альпіністи {досягли} [вершини] лише пізно ввечері третього дня.', 'The climbers reached the summit only late in the evening of the third day.', 'вершина'],
-		['Без щоденної праці важко {досягти} [успіху] в музиці.', 'Without daily work it is hard to achieve success in music.', 'успіх'],
+		['Без щоденної праці важко {досягти} справжнього [успіху] в музиці.', 'Without daily work it is hard to achieve real success in music.', 'успіх'],
 		['Сторони вели переговори всю ніч, але так і не {досягли} [згоди].', 'The two sides negotiated all night but never reached an agreement.', 'згода']
 	],
 	'podobatysia-dat': [
@@ -175,7 +175,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Коли я жив за кордоном, я часто {писав} [другові].', 'When I lived abroad, I often wrote to my friend.', 'друг']
 	],
 	'vidpovidaty-dat': [
-		['Хлопчик почервонів і тихо {відповів} [учительці], що забув зошит.', 'The boy blushed and quietly answered the teacher that he had forgotten his exercise book.', 'учителька'],
+		['Хлопчик почервонів і тихо {відповів} [учительці], що забув зошит.', 'The boy blushed and quietly told the teacher that he had forgotten his exercise book.', 'учителька'],
 		['Чому ти не {відповідаєш} [мамі], коли вона тебе кличе?', 'Why don’t you answer your mum when she calls you?', 'мама'],
 		['Вона подумала хвилину й спокійно {відповіла} [журналістові] на всі запитання.', 'She thought for a minute and calmly answered all the journalist’s questions.', 'журналіст'],
 		['Я ще не {відповіла} [братові], бо не знаю, що сказати.', 'I haven’t answered my brother yet, because I don’t know what to say.', 'брат']
@@ -206,7 +206,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	],
 	'holosuvaty-za-acc': [
 		['На минулих виборах майже все село {голосувало} за цю [партію].', 'At the last election almost the whole village voted for this party.', 'партія'],
-		['Депутати сперечалися до ночі, але все-таки {проголосували} за [програму].', 'The MPs argued late into the night but voted for the programme after all.', 'програма'],
+		['Депутати сперечалися до пізньої ночі, але все-таки {проголосували} за [програму].', 'The MPs argued late into the night but voted for the programme after all.', 'програма'],
 		['Мій тато ще не вирішив, чи {голосувати} за цю [людину].', 'My dad hasn’t decided yet whether to vote for this person.', 'людина'],
 		['Якщо більшість {проголосує} за [пропозицію], парк відкриють уже навесні.', 'If the majority votes for the proposal, the park will open as early as spring.', 'пропозиція']
 	],
@@ -238,7 +238,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Адвокат {наполягав} на [зустрічі] з директором уже цього тижня.', 'The lawyer insisted on a meeting with the director this very week.', 'зустріч'],
 		['Лікарка {наполягає} на [операції], хоча дідусь почувається краще.', 'The doctor insists on an operation, although Grandad is feeling better.', 'операція'],
 		['Батьки не довіряють школі й {наполягають} на [перевірці] їдальні.', 'The parents don’t trust the school and insist on an inspection of the canteen.', 'перевірка'],
-		['Якщо ти впевнений, що правий, {наполягай} на своїй [думці].', 'If you’re sure you’re right, stand by your opinion.', 'думка']
+		['Якщо ти впевнений, що маєш рацію, {наполягай} на своїй [думці].', 'If you’re sure you’re right, stand by your opinion.', 'думка']
 	],
 	'skhozhyi-na-acc': [
 		['Усі кажуть, що моя дочка дуже {схожа} на [бабусю].', 'Everyone says that my daughter looks very much like her grandmother.', 'бабуся'],
@@ -260,7 +260,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	],
 	'obrazhatysia-na-acc': [
 		['Мій брат {образився} на [сестру], бо вона забула про його день народження.', 'My brother was upset with my sister because she had forgotten his birthday.', 'сестра'],
-		['Не варто {ображатися} на [вчителя], він хотів тобі допомогти.', 'There’s no point in being offended by the teacher; he wanted to help you.', 'вчитель'],
+		['Не варто {ображатися} на [вчителя]: він хотів тобі допомогти.', 'There’s no point in being offended by the teacher; he wanted to help you.', 'вчитель'],
 		['Вона так сильно {образилася} на [подругу], що перестала їй дзвонити.', 'She was so hurt by her friend that she stopped calling her.', 'подруга'],
 		['Чому ти досі {ображаєшся} на [тата], якщо він уже вибачився?', 'Why are you still upset with Dad if he has already apologised?', 'тато']
 	],
@@ -303,7 +303,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	'znaiomytysia-z-ins': [
 		['На дні народження колеги я {познайомився} зі своєю майбутньою [дружиною].', 'At a colleague’s birthday party I met my future wife.', 'дружина'],
 		['Ходи сюди, я хочу, щоб ти {познайомилася} з моїм [братом].', 'Come here, I want you to meet my brother.', 'брат'],
-		['Ми переїхали сюди влітку й відразу {познайомилися} із [сусідкою].', 'We moved here in the summer and got to know the neighbour straight away.', 'сусідка'],
+		['Ми переїхали сюди влітку й відразу {познайомилися} із [сусідкою].', 'We moved here in the summer and met our neighbour straight away.', 'сусідка'],
 		['Першого дня діти довго {знайомилися} з новою [вчителькою].', 'On the first day the children took a long time getting to know the new teacher.', 'вчителька']
 	],
 	'doviriaty-dat': [
@@ -314,7 +314,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 	],
 	'vdiachnyi-dat': [
 		['Я дуже {вдячний} [учителеві], який навчив мене любити книжки.', 'I am very grateful to the teacher who taught me to love books.', 'учитель'],
-		['Вона й досі {вдячна} [сусідці] за допомогу під час хвороби.', 'She is still grateful to the neighbour for her help when she was ill.', 'сусідка'],
+		['Вона й досі {вдячна} [сусідці], яка доглядала її під час хвороби.', 'She is still grateful to the neighbour who looked after her when she was ill.', 'сусідка'],
 		['Ми {вдячні} [бабусі], бо вона зберегла всі ці листи.', 'We are grateful to Grandma, because she kept all these letters.', 'бабуся'],
 		['Хворий був щиро {вдячний} [лікареві], але не знав, як це сказати.', 'The patient was truly grateful to the doctor but didn’t know how to say it.', 'лікар']
 	],
@@ -331,7 +331,7 @@ const ROWS: Readonly<Record<string, readonly LongRow[]>> = {
 		['Він забув ключі й мусив {телефонувати} [сусідові] посеред ночі.', 'He forgot his keys and had to phone the neighbour in the middle of the night.', 'сусід']
 	],
 	'radity-dat': [
-		['Після довгої темної зими всі {радіють} навіть холодному [сонцю].', 'After a long dark winter everyone is glad of even a cold sun.', 'сонце'],
+		['Після довгої темної зими всі {радіють} [весні] й теплу.', 'After a long dark winter everyone is happy about spring and the warm weather.', 'весна'],
 		['Діти вибігли на подвір’я й голосно {раділи} першому [снігові].', 'The children ran out into the yard and shouted with joy at the first snow.', 'сніг'],
 		['Уся родина {зраділа} [новині] про те, що Олена приїде.', 'The whole family was happy about the news that Olena was coming.', 'новина'],
 		['Бабуся {радіє} кожній [зустрічі] з онуками, хоч і втомлюється.', 'Grandma is happy about every meeting with her grandchildren, though she gets tired.', 'зустріч']

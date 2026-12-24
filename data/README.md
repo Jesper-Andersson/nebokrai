@@ -770,7 +770,8 @@ are under each story's licence; Global Storybooks is to be asked first.
    meaning counts as rarer (`LATER_SENSE`, `LATER_ITEM`): `very` gives ду́же
    before же, "the same, very". A one-word query that is no meaning of its
    own but a past or `-ing` form is its verb (`went`, `walked`: йти;
-   `IRREGULAR_VERBS`, `verb_bases`), and `I` is я
+   `IRREGULAR_VERBS`, `verb_bases`), a comparative or superlative its
+   adjective (`happier`: щасливий; `degree_bases`), and `I` is я
 4. Inflected form in Latin letters (`knyhy`) and Latin letters loosely spelled
    (`kalina`), as one step, with a form counting as `FORM_COST` and a loose
    spelling as `LOOSE_COST` times rarer: `dyakuyu` gives дя́кую before

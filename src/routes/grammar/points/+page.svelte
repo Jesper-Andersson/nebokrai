@@ -226,7 +226,27 @@
 		font-size: var(--text-sm);
 	}
 
+	/* On a phone the word can stand at the right edge, and its list went out over
+	   it: there the list begins where the row of words does */
+	@media (max-width: 600px) {
+		.words {
+			position: relative;
+		}
+
+		.word-choice {
+			position: static;
+		}
+
+		.menu {
+			top: auto;
+			box-sizing: border-box;
+			max-width: 100%;
+			margin-top: 0.3rem;
+		}
+	}
+
 	.menu a {
+		min-height: 24px;
 		color: var(--accent);
 	}
 

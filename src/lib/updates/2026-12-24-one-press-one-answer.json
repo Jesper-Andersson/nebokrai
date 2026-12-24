@@ -1,0 +1,9 @@
+{
+	"time": "01:39",
+	"kind": "fixes",
+	"body": {
+		"en": "Holding down a key no longer answers several flashcards or questions in a row.",
+		"uk": "Якщо утримувати клавішу, відповідь тепер зараховується лише для однієї картки чи одного запитання, а не для кількох поспіль."
+	},
+	"href": "/review"
+}

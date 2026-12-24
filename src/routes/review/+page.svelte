@@ -91,6 +91,7 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
+	import { pressOnce } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { useToasts } from '#lib/toasts.ts';
 
@@ -866,6 +867,7 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		if (!started) return;
+		pressOnce(event);
 		// A key is being chosen: this press is the choice, whatever it used to do.
 		if (changing) {
 			event.preventDefault();
@@ -897,9 +899,10 @@
 			event.preventDefault();
 			return undo();
 		}
-		// Between two rounds the key that shows the answer goes on to the next
-		// one, but not while it is still held down from the last card
-		if (roundOver && action === 'show' && !event.repeat) {
+		// A key held down is one press: it graded card after card as "Good"
+		if (event.repeat) return event.preventDefault();
+		// Between two rounds the key that shows the answer goes on to the next one
+		if (roundOver && action === 'show') {
 			event.preventDefault();
 			return start();
 		}
@@ -908,7 +911,7 @@
 		if (action === 'replay') {
 			if (info.audio_url) play(info.audio_url);
 		} else if (meeting) {
-			if (action === 'show' && !event.repeat) gotIt();
+			if (action === 'show') gotIt();
 		} else if (action === 'show') {
 			// Typed, the answer it suggests; a card still to type is not shown before it is
 			if (flipped) give(suggestion === 'again' ? AGAIN : GOOD);

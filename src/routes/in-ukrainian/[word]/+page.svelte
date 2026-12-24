@@ -47,7 +47,9 @@
 	const PAGES = $derived({
 		'/phrases': m.pageTitle.phrases, '/phrases/thanks': m.phrases.group.thanks, '/phrases/family': m.phrases.group.family,
 		'/phrases/meeting': m.phrases.group.meeting, '/your-name': m.pageTitle['your-name'],
-		'/dialogues': m.pageTitle.dialogues, '/grammar/motion': m.answers.motion
+		'/dialogues': m.pageTitle.dialogues, '/grammar/motion': m.answers.motion,
+		'/phrases/out-and-about': m.phrases.group['out-and-about'], '/topics/cooking': m.topics.name.cooking, '/topics/family': m.topics.name.family,
+		'/numbers/time': m.numbers.name.time, '/numbers/prices': m.numbers.name.prices
 	});
 </script>
 

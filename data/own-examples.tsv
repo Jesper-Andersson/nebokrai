@@ -1,0 +1,13 @@
+# Example sentences written for Nebokrai, for common words that Tatoeba has no sentence for that may be shown.
+# Under CC BY-SA 4.0 with the rest of nebokrai.db. Each is short, uses common words around the one it shows, and
+# has it in the company it usually keeps: вугільна шахта, важко зітхати.
+# Columns, tab-separated: word, pos, the start of a meaning that only that entry has, Ukrainian, English.
+шахта	noun	mine	Мій дід усе життя працював у шахті.	My grandfather worked in a mine all his life.
+шахта	noun	mine	На сході України багато вугільних шахт.	There are many coal mines in the east of Ukraine.
+шахта	noun	mine	Цю шахту закрили десять років тому.	This mine was closed ten years ago.
+зітхати	verb	to sigh	Чому ти так важко зітхаєш?	Why are you sighing so heavily?
+зітхати	verb	to sigh	Вона зітхає, але нічого не каже.	She sighs but says nothing.
+зітхати	verb	to sigh	Бабуся часто зітхала, коли згадувала молодість.	Grandma often sighed when she remembered her youth.
+женитися	verb	to get married	Мій брат жениться в суботу.	My brother is getting married on Saturday.
+женитися	verb	to get married	Він ще не хоче женитися.	He doesn't want to get married yet.
+женитися	verb	to get married	Тарас женився, коли йому було тридцять.	Taras got married when he was thirty.

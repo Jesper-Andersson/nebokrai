@@ -1,0 +1,17 @@
+# Tatoeba sentences chosen by hand for an entry that the matching left without any. add_tatoeba shows a
+# sentence only where one entry can be meant, so a word with two entries of one meaning had none: зуб is a
+# tooth and the tooth of a comb, and not one of 104 sentences was shown for either.
+# Columns, tab-separated: word, pos, the start of a meaning that only that entry has, Tatoeba's number.
+його	pron	his	500739
+його	pron	his	468782
+його	pron	his	468591
+його	pron	genitive of він	489859
+його	pron	genitive of він	490569
+його	pron	genitive of він	495998
+звук	noun	sound	517121
+звук	noun	sound	615721
+звук	noun	sound	504986
+звук	noun	sound (auditory	7121808
+зуб	noun	tooth	337534
+зуб	noun	tooth	481341
+зуб	noun	tooth	503612

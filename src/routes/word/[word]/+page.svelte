@@ -466,7 +466,7 @@
 						<section>
 							<h2 class="ui-label">{m.word.examples}</h2>
 							<ul class="sentences">
-								{#each entry.examples as ex (ex.tatoeba_id)}
+								{#each entry.examples as ex (ex.uk)}
 									<li>
 										<SuggestEdit
 											place={at && { ...at, target: 'example', tatoeba_id: ex.tatoeba_id }}
@@ -479,9 +479,14 @@
 											<Translation text={ex.en} />
 										</SuggestEdit>
 										<span class="credit-line">
-											<a class="credit" href="https://tatoeba.org/sentences/show/{ex.tatoeba_id}">
-												Tatoeba #{ex.tatoeba_id}{#if ex.adapted && !ex.original}, {m.word.adapted}{/if}
-											</a>
+											<!-- 0: written for Nebokrai (data/own-examples.tsv), for a word Tatoeba has nothing for -->
+											{#if ex.tatoeba_id}
+												<a class="credit" href="https://tatoeba.org/sentences/show/{ex.tatoeba_id}">
+													Tatoeba #{ex.tatoeba_id}{#if ex.adapted && !ex.original}, {m.word.adapted}{/if}
+												</a>
+											{:else}
+												<a class="credit" href={linkTo('/sources')}>{m.word.ownEntry}</a>
+											{/if}
 											{#if ex.original}<EditedNote original={ex.original} fixed={ex.uk} />{/if}
 										</span>
 									</li>

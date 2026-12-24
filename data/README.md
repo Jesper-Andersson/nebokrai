@@ -1051,6 +1051,25 @@ it again after a line or a phrase is added or reworded: only what is new is read
 Without a file the browser's own Ukrainian voice reads it, if there is one. The
 script's own comment says why this voice, and how to have a line read again.
 
+## The sentences of "Listen and fill in"
+
+    python3 data/listening_sentences.py nebokrai.db --freq data/raw/uk_full.txt --propose 20
+    python3 data/listening_sentences.py nebokrai.db --freq data/raw/uk_full.txt
+    voice/bin/python data/spoken_lines.py --listening
+
+Picks the sentences of `/listening` from the rated Tatoeba examples, with the word
+to leave out and three others like it. It needs the whole dictionary, not the
+small one of the tests. Nothing unread is shown: the first line prints more
+sentences that would do; once read, each gets a line in
+`data/listening-sentences.tsv` with its missing word and `ok`, `spare` (good, not
+needed yet) or why not. The second writes `src/lib/listen/sentences.ts` from
+those marked `ok`. The third has the computer voice read them into
+`static/audio/listening/` and deletes the files no sentence has.
+
+The voice was checked with speech recognition (faster-whisper's `small`,
+2026-12-23): a sentence whose missing word was still misheard after two more
+readings was left out, and its line says so.
+
 ## Recordings of the letters
 
     python3 data/letter_recordings.py [--ffmpeg path/to/ffmpeg]

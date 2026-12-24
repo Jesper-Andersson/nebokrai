@@ -11,7 +11,7 @@ import { posLabel, type Messages, type WordFacts } from './i18n.ts';
 import { headwordLatin } from './latin.ts';
 import { DIALOGUE_IDS, dialoguePath } from './dialogues.ts';
 import { CHECK_IDS, checkPath } from './check/ids.ts';
-import { CASES, casePath } from './grammar.ts';
+import { CASES, CASES_PATH, casePath } from './grammar.ts';
 import { TEXT_IDS, textPath } from './modern-texts.ts';
 import { MOVING_IDS, MOVING_PATH, repliesPath } from './moving.ts';
 import { POEM_IDS, poemPath } from './poems.ts';
@@ -168,7 +168,7 @@ export function vesumDescription(m: Messages, word: VesumWord): string {
 /** The pages for everyone, apart from the words. /saved and /report are left out on purpose. */
 export const PAGES = [
 	'/', '/learn', '/alphabet', '/grammar', '/practice', '/read', '/read/your-text', '/resources', '/support', '/about', '/teachers', '/sources', '/privacy',
-	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/build', '/your-name',
+	'/words', '/updates', '/placement', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/your-name',
 	// The checks of the path's stages, the list and a page each
 	'/check', ...CHECK_IDS.map(checkPath),
 	// The first phrases, a page for each group
@@ -189,8 +189,8 @@ export const PAGES = [
 	'/numbers', ...NUMBER_SET_IDS.map(numberPath),
 	// The grammar points, a page each (practice/intros.ts)
 	POINTS_PATH, ...INTROS.map((intro) => introPath(intro.id)),
-	// The seven cases, a page each (practice/cases.ts)
-	...CASES.map(casePath),
+	// The seven cases, their tables and a page each (practice/cases.ts)
+	CASES_PATH, ...CASES.map(casePath),
 	// The browser extension's page, once a store has it
 	...(EXTENSION_LIVE ? ['/extension'] : [])
 ];

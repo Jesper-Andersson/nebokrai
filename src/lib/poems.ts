@@ -29,7 +29,7 @@
 //
 // The notes also give every word the dictionary lacks, or would explain wrongly
 // (полину is "I will fly" here, not wormwood). Written and checked by AI; no
-// native speaker has read them, and the pages say so (`m.poems.unchecked`).
+// native speaker has read them, and About says so (#how-made).
 //
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 

@@ -1045,7 +1045,7 @@ them into named [lists](#lists).
 | Endpoint | Signed in? | |
 |---|---|---|
 | `GET /api/saved` | yes | The account's saved words, exported marks and lists: `{ "words": [...], "exported": {...}, "lists": [...] }`. |
-| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"], "meaning": "noun\|ніж\|knife", "saved_at": 1794400000000 }` also puts it in those lists, says which of its [meanings](#saved-meanings) it stands for, and gives the day it was first saved (Undo sends it). |
+| `PUT /api/saved/<word>` | yes | Save one word. `{ "ok": true }`, also when it was already saved. An optional body `{ "lists": ["<id>"], "meaning": "noun\|ніж\|knife", "place": "poem/hope/4/мрії", "saved_at": 1794400000000 }` also puts it in those lists, says which of its [meanings](#saved-meanings) it stands for and [where it was met](#saved-places), and gives the day it was first saved (Undo sends it). |
 | `DELETE /api/saved/<word>` | yes | Remove one word, and take it out of every list. `{ "ok": true }`, also when it was not saved. |
 | `POST /api/saved/remove` | yes | Remove the words in `{ "words": ["книга"] }`, at most 5,000, and take them out of every list. `{ "ok": true }`; words that were not saved are skipped. |
 | `POST /api/saved/merge` | yes | Add a browser's saved words and lists to the account. |
@@ -1091,7 +1091,7 @@ Body: `{ "words": [{ "word": "книга", "saved_at": 1794400000000 }], "export
 
 Response `200`: `{ "words": [...], "exported": {...}, "lists": [...] }`, all of
 the account's saved words, marks and lists afterwards. A word already in the
-account keeps its date and its meaning. Items that are malformed or not dictionary words are
+account keeps its date, its meaning and its place. Items that are malformed or not dictionary words are
 skipped, and so are words beyond the limit of 5,000.
 
 A sent list joins the account by these rules, in the order sent:
@@ -1116,6 +1116,16 @@ characters. Without one the word shows its most common entry. `PUT
 /api/saved/<word>` with a `meaning` sets it, also for a word that is saved
 already; one that is no meaning of the word in the dictionary is ignored
 without an error. It goes when the word is removed.
+
+### Saved places
+
+A word saved from a story, poem or modern text of the site may have a `place`:
+the line it stood in, as `<kind>/<text>/<line>/<the word as the text has it>`,
+where the kind is `story`, `poem` or `text`: `story/ripka/3.1/ріпку` is page 3,
+sentence 1. `src/lib/met.ts` writes and reads it. The line itself is never
+stored, and a word from a text the reader pasted has no place. A place whose
+text does not have the word is ignored without an error. It goes when the word
+is removed.
 
 ### Lists
 
@@ -1318,6 +1328,13 @@ the word in no form the dictionary lists. `plain` is the word as the sentence
 has it, `also` its other spellings of the same form (брату beside братові), and
 `readings` what that spelling can be, grouped by stress; a vocative reading is
 left out where there is another. The exports never ask for it.
+
+Such a card may also have `more`: the word's other sentences, each as
+`{ "example": {…}, "gap": {…} }`. The review page takes them in turn once a
+word has held for a week (`src/lib/review/turns.ts`). With
+`"places": { "мрія": "poem/hope/4/мрії" }` in the body, a card has `met`, the line at that
+[place](#saved-places): `{ "place", "uk", "start", "length", "en", "title", "path" }`,
+where `en` is there for a poem only; or `null` when the text no longer has the word.
 
 ### Flashcard review
 
@@ -1666,7 +1683,8 @@ Response `200`:
       "choices": ["допомо́зі", "допомо́гу", "допомо́ги", "допомо́га"],
       "forms": ["допомога", "допомоги", "допомог", "допомозі", "допомогам", "допомогу", "допомогою", "допомогами", "допомогах", "допомого"],
       "tatoeba_id": 5866649,
-      "adapted": false
+      "adapted": false,
+      "readings": { "допомо́га": ["nominative singular"], "допомо́гу": ["accusative singular"], … }
     }
   ]
 }
@@ -1686,6 +1704,11 @@ Response `200`:
   `choices`.
 - `forms` is every spelling of the noun, without stress and in lower case: a
   typed answer found there and not right is the right word in the wrong form.
+- `readings` says what the wrong answers are, so that the page can name the one
+  given: each form that is not right here, with stress, and what it can be
+  (`{ "допомо́гу": ["accusative singular"], "допомо́зі": ["dative singular", "locative singular"] }`;
+  `src/lib/practice/readings.ts`). The vocative is given only for a form that
+  is nothing else. A personal pronoun's have the case alone (`dative`).
 - `number` is `singular` or `plural`.
 - `adapted` is `true` when Nebokrai corrected the Tatoeba sentence
   (`data/tatoeba-corrections.tsv`); the credit then says "adapted". A sentence

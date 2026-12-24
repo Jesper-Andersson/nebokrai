@@ -50,6 +50,8 @@
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { isRead, withText } from '#lib/review/progress.ts';
+	import { placeOf } from '#lib/met.ts';
+	import { tokens } from '#lib/sentence.ts';
 	import { MAX_SAVED } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
@@ -106,6 +108,21 @@
 	});
 	let adding = $state(false);
 
+	/** The first sentence of the story that each word stands in, for its flashcard (met.ts). */
+	function placesIn(words: readonly string[]): Record<string, string> {
+		const wanted = new Set(words);
+		const out: Record<string, string> = {};
+		for (const page of pages) {
+			for (const { n, uk, lemmas } of page.sentences) {
+				const spelt = tokens(uk).filter((token) => token.word);
+				for (const [i, [word]] of lemmas.entries()) {
+					if (word && spelt[i] && wanted.has(word)) out[word] ??= placeOf(`story/${text.slug}/${page.page}.${n}`, spelt[i].text);
+				}
+			}
+		}
+		return out;
+	}
+
 	let read = $derived(isRead(review.progress.reading, text.slug));
 
 	/** Say that the story is read, or take that back. One without a level counts as the easiest. */
@@ -138,7 +155,7 @@
 		const before = new Set(saved.lists.map((each) => each.id));
 		adding = true;
 		taken = true;
-		const added = await saved.importWords(words, name, STORY_MEANINGS[text.slug]);
+		const added = await saved.importWords(words, name, STORY_MEANINGS[text.slug], placesIn(words));
 		adding = false;
 		if (added === null) {
 			taken = false;
@@ -368,6 +385,7 @@
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
 								within={text.slug}
+								line="story/{text.slug}/{page.page}.{sentence.n}"
 							/>{/each}
 					</p>
 					{#if english}<p class="en" lang="en">{page.en}</p>{/if}

@@ -1,0 +1,13 @@
+{
+	"time": "23:23",
+	"kind": "changed",
+	"title": {
+		"en": "See your flashcards in new sentences",
+		"uk": "Картки з новими реченнями"
+	},
+	"body": {
+		"en": "Once you have known a word for about a week, its flashcard takes turns between its example sentences, so that you recall the word and not the sentence.",
+		"uk": "Коли ви пам’ятаєте слово вже близько тижня, речення на його картці чергуються, щоб ви згадували саме слово, а не речення."
+	},
+	"href": "/review"
+}

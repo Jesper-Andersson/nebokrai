@@ -25,6 +25,7 @@ import { SEND_WAIT_MS } from './ask.ts';
 import {
 	cleanListName, fitListName, nameTaken, newListId, parseLists, pruneLists, renamed, withList, withWords, withoutList, withoutWords
 } from './lists.ts';
+import { checkedPlace } from './met.ts';
 import { parseMeaning } from './meaning.ts';
 import { dropChange, keepChange, markChange, mayOutlive, settles, waitingFor, type Change } from './unsent.ts';
 import { MAX_LISTS, MAX_SAVED, type ExportedMarks, type SavedWord, type WordList } from './saved.ts';
@@ -186,6 +187,19 @@ export class SavedWords {
 		return Object.fromEntries(words.flatMap((word) => {
 			const meaning = this.meaningOf(word);
 			return meaning ? [[word, meaning] as const] : [];
+		}));
+	}
+
+	/** The line of our own texts the word was saved from (met.ts); undefined when it was saved elsewhere. */
+	placeOf(word: string): string | undefined {
+		return checkedPlace(this.#words.get(word)?.place);
+	}
+
+	/** Where these words were met, as the server is asked with them. */
+	placesOf(words: readonly string[]): Record<string, string> {
+		return Object.fromEntries(words.flatMap((word) => {
+			const place = this.placeOf(word);
+			return place ? [[word, place] as const] : [];
 		}));
 	}
 
@@ -456,17 +470,19 @@ export class SavedWords {
 	/**
 	 * Save the word with the meaning it was seen with (meaning.ts), and put it
 	 * in these lists: what Undo gives back to a word that was removed, with the
-	 * day it was saved (`savedAt`), which has its place in the list. False if
-	 * the account refused it and it was undone.
+	 * day it was saved (`savedAt`), which has its place in the list. `place` is
+	 * the line of our own texts it stands in (met.ts). False if the account
+	 * refused it and it was undone.
 	 */
-	async save(word: string, listIds: string[] = [], meaning?: string, savedAt?: number): Promise<boolean> {
+	async save(word: string, listIds: string[] = [], meaning?: string, savedAt?: number, place?: string): Promise<boolean> {
 		if (this.has(word) || this.items.length >= MAX_SAVED) return true;
-		const item: SavedWord = { word, saved_at: savedAt ?? Date.now(), ...(meaning ? { meaning } : {}) };
+		const item: SavedWord = { word, saved_at: savedAt ?? Date.now(), ...(meaning ? { meaning } : {}), ...(place ? { place } : {}) };
 		this.#set([item, ...this.items].sort((a, b) => b.saved_at - a.saved_at));
 		const ids = listIds.filter((id) => this.lists.some((l) => l.id === id));
 		if (ids.length) this.#setLists(ids.reduce((lists, id) => withWords(lists, id, [word]), this.lists));
 		const body = {
-			...(ids.length ? { lists: ids } : {}), ...(meaning ? { meaning } : {}), ...(savedAt === undefined ? {} : { saved_at: savedAt })
+			...(ids.length ? { lists: ids } : {}), ...(meaning ? { meaning } : {}), ...(place ? { place } : {}),
+			...(savedAt === undefined ? {} : { saved_at: savedAt })
 		};
 		if (await this.#sendWord(word, item, 'PUT', Object.keys(body).length ? body : undefined)) return true;
 		// Undo only this word: other words may have changed in the meantime.
@@ -487,9 +503,9 @@ export class SavedWords {
 		const item = { ...before, meaning };
 		const put = (to: SavedWord) => this.#set(this.items.map((i) => (i.word === word ? to : i)));
 		put(item);
-		// The lists go along: this change takes the place of one to the same word still waiting (unsent.ts)
+		// The lists and the place go along: this change takes the place of one to the same word still waiting (unsent.ts)
 		const lists = this.listsOf(word).map((l) => l.id);
-		if (await this.#sendWord(word, item, 'PUT', { meaning, ...(lists.length ? { lists } : {}) })) return true;
+		if (await this.#sendWord(word, item, 'PUT', { meaning, ...(lists.length ? { lists } : {}), ...(before.place ? { place: before.place } : {}) })) return true;
 		if (this.meaningOf(word) === meaning) put(before);
 		return false;
 	}
@@ -651,15 +667,17 @@ export class SavedWords {
 	 * step. Signed in, it is one POST /api/saved/merge, which skips words
 	 * beyond the limit and folds the list into one of the same name. `meanings`
 	 * says which meaning a word is saved with, where that is not its commonest
-	 * (chosen-meanings.ts); a word that was saved before keeps its own. Returns
+	 * (chosen-meanings.ts), and `places` the line it stands in (met.ts); a word
+	 * that was saved before keeps its own. Returns
 	 * how many words were newly saved, or null if the account refused.
 	 */
-	async importWords(words: string[], listName: string, meanings: Readonly<Record<string, string>> = {}): Promise<number | null> {
+	async importWords(words: string[], listName: string, meanings: Readonly<Record<string, string>> = {}, places: Readonly<Record<string, string>> = {}): Promise<number | null> {
 		const now = Date.now();
 		const fresh = words.filter((w) => !this.has(w)).slice(0, Math.max(0, MAX_SAVED - this.items.length));
 		// A moment apart, so the Saved page, newest first, shows them in the file's order
 		const items = fresh.map((word, i): SavedWord => ({
-			word, saved_at: now - i, ...(Object.hasOwn(meanings, word) ? { meaning: meanings[word] } : {})
+			word, saved_at: now - i, ...(Object.hasOwn(meanings, word) ? { meaning: meanings[word] } : {}),
+			...(Object.hasOwn(places, word) ? { place: places[word] } : {})
 		}));
 		const saved = new Set([...this.items.map((i) => i.word), ...fresh]);
 		const name = cleanListName(fitListName(listName));

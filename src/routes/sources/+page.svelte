@@ -56,7 +56,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>); сайт
 				відтворює копії, обрізані до самої літери й очищені від шуму, за тією ж ліцензією.
-				Діалоги, відповіді з розділу про переїзд до України, а також перші фрази й числа, запису яких немає, читає комп’ютерний голос: модель
+				Діалоги, речення вправи «Послухайте й доповніть», відповіді з розділу про переїзд до України, а також перші фрази й числа, запису яких немає, читає комп’ютерний голос: модель
 				<a href="https://huggingface.co/rhasspy/piper-voices" lang="en">ukrainian_tts для Piper</a>, навчена на записах,
 				переданих у суспільне надбання (<a href="https://creativecommons.org/publicdomain/zero/1.0/" lang="en">CC0</a>).
 			</dd>
@@ -279,7 +279,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); the site plays
 				copies cut down to the letter and cleaned of noise, under the same licence.
-				The dialogues, the replies to understand on the move to Ukraine, and the first phrases and numbers that have no
+				The dialogues, the sentences of “Listen and fill in”, the replies to understand on the move to Ukraine, and the first phrases and numbers that have no
 				recording, are read by a computer voice:
 				<a href="https://huggingface.co/rhasspy/piper-voices">ukrainian_tts for Piper</a>, trained on recordings
 				given to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).

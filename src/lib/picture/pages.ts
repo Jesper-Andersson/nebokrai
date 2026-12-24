@@ -70,6 +70,7 @@ function singlePage(m: Messages, path: string): SharePicture | undefined {
 		'/stress': { kicker: t.stress, title: 'за́мок, замо́к' },
 		'/look-alikes': { title: t['look-alikes'] },
 		'/spelling': { title: t.spelling },
+		'/listening': { title: t.listening },
 		'/build': { title: t.build },
 		'/check': { title: t.check },
 		'/from-home': { kicker: t['from-home'], title: 'барабо́ля, цьо́ця, ро́вер' },
@@ -93,6 +94,7 @@ function singlePage(m: Messages, path: string): SharePicture | undefined {
 		'/privacy': { title: t.privacy },
 		'/updates': { title: t.updates },
 		'/review': { title: t.review },
+		'/review/hard': { title: t['review/hard'] },
 		'/saved': { title: t.saved },
 		'/list': { title: t.list },
 		'/import': { title: t.import },
@@ -110,6 +112,7 @@ export function pagePicture(m: Messages, path: string): SharePicture | null {
 	if (rest.length) return null;
 
 	if (section === 'grammar' && id === 'cases') {
+		if (more === undefined) return { kicker: m.pageTitle['grammar/points'], title: m.cases.title, sub: 'брат, бра́та, бра́тові, бра́том' };
 		const kase = CASES.find((each) => each === more);
 		return kase ? { kicker: m.pageTitle['grammar/points'], title: m.intro.caseTitle(m.grammar.terms[kase].name), sub: HINTS[kase] } : null;
 	}

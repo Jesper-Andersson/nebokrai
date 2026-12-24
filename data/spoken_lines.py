@@ -4,6 +4,7 @@
 Usage:
     python3 -m venv voice && voice/bin/pip install piper-tts==1.9.2
     voice/bin/python data/spoken_lines.py nebokrai.db [--again TEXT ...]
+    voice/bin/python data/spoken_lines.py --listening [--again TEXT ...]
 
 A browser reads Ukrainian aloud only where the computer has a Ukrainian voice,
 and many have none: there, no line of a dialogue could be heard. This script
@@ -16,6 +17,12 @@ and many have none: there, no line of a dialogue could be heard. This script
 3. writes src/lib/spoken.ts, which says which file reads which text, and
    src/lib/numbers/spoken.ts for the numbers: they are three times as many, and
    only the pages at /numbers load their list.
+
+With --listening it reads the sentences of "Listen and fill in" instead
+(src/lib/listen/sentences.ts, made by listening_sentences.py, which also names
+the files and shares them between the two voices) into static/audio/listening/, and
+touches nothing else. They have a directory of their own because no page keeps
+them for use without a connection, as the lines of the dialogues are kept.
 
 A file is named after its voice and text, so a line that is reworded gets a new
 file and its old one is deleted. The voice says a line a little differently each
@@ -45,6 +52,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "voice"
 OUT = ROOT / "static" / "audio" / "spoken"
 MODULE = ROOT / "src" / "lib" / "spoken.ts"
+LISTENING = ROOT / "static" / "audio" / "listening"
 NUMBERS_MODULE = ROOT / "src" / "lib" / "numbers" / "spoken.ts"
 MODEL = "uk_UA-ukrainian_tts-medium.onnx"
 SOURCE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/"
@@ -117,19 +125,12 @@ def rows(texts: dict[str, str]) -> str:
                       for text, voice in texts.items())
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("db", type=Path)
-    parser.add_argument("--again", nargs="*", default=[], metavar="TEXT", help="read these afresh")
-    args = parser.parse_args()
-    if not args.db.is_file():
-        raise SystemExit(f"no dictionary at {args.db}")
-
+def read_aloud(jobs: list[tuple[str, str]], into: Path, again: list[str]) -> int:
+    """Has each text read by its voice into a file of `into`, and deletes the files of no text. Returns their size."""
     from piper import PiperVoice, SynthesisConfig
 
-    texts, numbers = wanted(args.db)
     RAW.mkdir(parents=True, exist_ok=True)
-    OUT.mkdir(parents=True, exist_ok=True)
+    into.mkdir(parents=True, exist_ok=True)
     for name in (MODEL, MODEL + ".json"):
         if not (RAW / name).exists():
             part = RAW / (name + ".part")
@@ -138,13 +139,11 @@ def main() -> None:
     piper = PiperVoice.load(RAW / MODEL)
     speakers = json.loads((RAW / (MODEL + ".json")).read_text())["speaker_id_map"]
 
-    # The two lists may hold one text in two voices
-    jobs = [*texts.items(), *numbers.items()]
     kept = {name_of(text, voice) for text, voice in jobs}
     wav = RAW / "line.wav"
     for text, voice in jobs:
-        mp3 = OUT / name_of(text, voice)
-        if mp3.exists() and text not in args.again:
+        mp3 = into / name_of(text, voice)
+        if mp3.exists() and text not in again:
             continue
         with wave.open(str(wav), "wb") as out:
             piper.synthesize_wav(spoken_text(text), out, syn_config=SynthesisConfig(
@@ -153,9 +152,37 @@ def main() -> None:
                         "-ac", "1", "-b:a", "48k", "-map_metadata", "-1", mp3], check=True)
         print(voice, text)
     wav.unlink(missing_ok=True)
-    for old in OUT.glob("*.mp3"):
+    for old in into.glob("*.mp3"):
         if old.name not in kept:
             old.unlink()
+    return sum((into / name).stat().st_size for name in kept)
+
+
+def listening_jobs() -> list[tuple[str, str]]:
+    """The sentences of "Listen and fill in", each with the voice its file is named after."""
+    sentences = json.loads(subprocess.run(
+        ["node", "--input-type=module", "-e",
+         "import { LISTENING_SENTENCES } from './src/lib/listen/sentences.ts'; console.log(JSON.stringify(LISTENING_SENTENCES))"],
+        cwd=ROOT, check=True, capture_output=True, text=True).stdout)
+    return [(one["uk"], next(voice for voice in (LEARNER, OTHER) if name_of(one["uk"], voice) == one["sound"])) for one in sentences]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("db", type=Path, nargs="?", help="not needed with --listening")
+    parser.add_argument("--listening", action="store_true", help='read the sentences of "Listen and fill in", and nothing else')
+    parser.add_argument("--again", nargs="*", default=[], metavar="TEXT", help="read these afresh")
+    args = parser.parse_args()
+    if args.listening:
+        jobs = listening_jobs()
+        print(f"{len(jobs)} sentences, {read_aloud(jobs, LISTENING, args.again) // 1024} kB")
+        return
+    if not args.db or not args.db.is_file():
+        raise SystemExit(f"no dictionary at {args.db}")
+
+    texts, numbers = wanted(args.db)
+    # The two lists may hold one text in two voices
+    size = read_aloud([*texts.items(), *numbers.items()], OUT, args.again)
 
     MODULE.write_text(f"""// What a computer voice reads, by the text as it is shown, stress marks and
 // all: the lines of the dialogues, the replies on the way to Ukraine (moving.ts),
@@ -176,7 +203,7 @@ export const NUMBERS_SPOKEN: Readonly<Record<string, string>> = {{
 {rows(numbers)}
 }};
 """, encoding="utf-8")
-    print(f"{len(texts)} lines and {len(numbers)} numbers, {sum((OUT / name).stat().st_size for name in kept) // 1024} kB")
+    print(f"{len(texts)} lines and {len(numbers)} numbers, {size // 1024} kB")
 
 
 if __name__ == "__main__":

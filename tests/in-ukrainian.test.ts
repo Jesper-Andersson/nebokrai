@@ -36,6 +36,9 @@ test('what is typed finds its page', () => {
 	assert.equal(answerFor('Thank you!'), 'thank-you');
 	assert.equal(answerFor('grandma'), 'grandmother');
 	assert.equal(answerFor('I love you'), 'i-love-you');
+	assert.equal(answerFor('What’s your name?'), 'what-is-your-name');
+	assert.equal(answerFor("you're welcome"), 'welcome');
+	assert.equal(answerFor('happy Christmas'), 'merry-christmas');
 	assert.equal(answerFor('friends of mine'), undefined);
 	assert.equal(answerFor('друг'), undefined);
 	assert.equal(answerFor(''), undefined);
@@ -44,7 +47,8 @@ test('what is typed finds its page', () => {
 });
 
 /** Everyday words the dictionary has no entry for, or stresses in two ways at once (про́шу́). */
-const OWN = new Set(['як ти', 'ви́бач', 'проба́чте', 'за здоро́в’я', 'про́шу']);
+const OWN = new Set(['як ти', 'ви́бач', 'проба́чте', 'за здоро́в’я', 'про́шу',
+	'моє́ ім’я́', 'як вас зва́ти', 'як тебе́ зва́ти', 'як ва́ше ім’я́', 'щасли́вого Ново́го ро́ку', 'я скуча́ю за тобо́ю', 'я ску́чив за тобо́ю', 'чорно́биль']);
 
 const skip = existsSync('nebokrai.db') ? false : 'nebokrai.db is missing';
 
@@ -58,7 +62,7 @@ test('the words and sentences are the dictionary’s', { skip }, async () => {
 			const rows = await db.all<{ headword: string }>(
 				"SELECT e.headword FROM search_keys k JOIN entries e ON e.id = k.entry_id WHERE k.key = ? AND k.kind = 'word'",
 				[bare(text).replaceAll('’', "'").toLowerCase()]);
-			const known = rows.map((row) => row.headword.replaceAll('’', "'").replace(/\s*[!?]$/, ''));
+			const known = rows.map((row) => row.headword.replaceAll('’', "'").replace(/\s*(?:[!?]|\.{3})$/, ''));
 			if (!OWN.has(text) && !(part && !rows.length) && !known.includes(text.replaceAll('’', "'"))) wrong.push(`${id}: ${text} (${known.join(', ') || 'no entry'})`);
 			if (!example.tatoeba) continue;
 			const [from] = await db.all<{ uk: string }>(

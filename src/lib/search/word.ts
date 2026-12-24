@@ -8,7 +8,8 @@ import { basesOf, pointsTo, type Base } from './pointer.ts';
 import { wordSlug } from './slug.ts';
 import { tokens } from '../sentence.ts';
 import { chosenEntry, glossFirst, meaningKey, type EntryMeaning } from '../meaning.ts';
-import { ownForms, recallOf, type FormRow, type Recall } from '../review/recall.ts';
+import type { Met } from '../met.ts';
+import { ownForms, recallOf, type FormRow, type Recall, type RecallGap } from '../review/recall.ts';
 
 export interface Sense {
 	n: number;
@@ -310,6 +311,10 @@ export interface WordCard extends WordSummary {
 	example: TatoebaSentence | null;
 	/** Asked for by the review page alone: what typing the word needs (review/recall.ts). */
 	recall?: Recall;
+	/** With `recall`: the word's other sentences, each with its own gap, for the turns after the first (review/turns.ts). Absent when there are none. */
+	more?: { example: TatoebaSentence; gap: RecallGap }[];
+	/** With `recall`, for a word saved from a text of the site: the line it was met in (met.ts). Null when the text no longer has it. */
+	met?: Met | null;
 }
 
 /**
@@ -341,24 +346,26 @@ export async function wordCards(db: Db, words: string[], options: { recall?: boo
 			forms.set(entry_id, list);
 		}
 	}
+	// Every sentence the words have, for the review page to take in turn
+	const all = new Map<number, TatoebaSentence[]>();
+	if (best.size && options.recall) {
+		const rows = await withExampleColumns((columns) => db.all<TatoebaSentence & { entry_id: number }>(
+			`SELECT entry_id, uk, en, tatoeba_id, ${columns} FROM examples
+			 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY id`, [ids]));
+		for (const { entry_id, ...example } of rows) {
+			const list = all.get(entry_id) ?? [];
+			list.push({ ...example, adapted: Boolean(example.adapted) });
+			all.set(entry_id, list);
+		}
+	}
 	// A pronoun's sentences were found by the table of every pronoun, so its
 	// first may not have it: Ми з вами однієї крові stands under ти.
 	const pronouns = options.recall ? [...best.values()].filter((e) => e.pos === 'pron' && examples.has(e.id)) : [];
-	if (pronouns.length) {
-		const rows = await withExampleColumns((columns) => db.all<TatoebaSentence & { entry_id: number }>(
-			`SELECT entry_id, uk, en, tatoeba_id, ${columns} FROM examples
-			 WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY id`,
-			[JSON.stringify(pronouns.map((e) => e.id))]));
-		for (const { id, word } of pronouns) {
-			const own = new Set([plain(word), ...ownForms(word, forms.get(id) ?? []).map((form) => form.plain)]);
-			const has = rows.find((row) => row.entry_id === id && tokens(row.uk).some((t) => t.word && own.has(plain(t.text))));
-			if (!has) {
-				examples.delete(id);
-				continue;
-			}
-			const { entry_id: _, ...example } = has;
-			examples.set(id, { ...example, adapted: Boolean(example.adapted) });
-		}
+	for (const { id, word } of pronouns) {
+		const own = new Set([plain(word), ...ownForms(word, forms.get(id) ?? []).map((form) => form.plain)]);
+		const has = all.get(id)?.find((row) => tokens(row.uk).some((t) => t.word && own.has(plain(t.text))));
+		if (has) examples.set(id, has);
+		else examples.delete(id);
 	}
 	return words.flatMap((w) => {
 		const found = best.get(w);
@@ -370,7 +377,17 @@ export async function wordCards(db: Db, words: string[], options: { recall?: boo
 			example
 		};
 		if (options.recall && found.entries) card.entries = found.entries;
-		if (options.recall) card.recall = recallOf(found.word, found.headword, example?.uk ?? null, forms.get(found.id) ?? []);
+		if (options.recall) {
+			const table = forms.get(found.id) ?? [];
+			card.recall = recallOf(found.word, found.headword, example?.uk ?? null, table);
+			// Only those that have the word in a form we know: the first is shown without one, but there is no need to turn to such
+			const more = (all.get(found.id) ?? []).flatMap((other) => {
+				if (!example || other.uk === example.uk) return [];
+				const { gap } = recallOf(found.word, found.headword, other.uk, table);
+				return gap ? [{ example: other, gap }] : [];
+			});
+			if (more.length) card.more = more;
+		}
 		return [card];
 	});
 }

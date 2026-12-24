@@ -86,3 +86,13 @@ test('a card kept with another meaning is asked for again', async () => {
 	assert.deepEqual((await keptCards()).get('ніж')?.glosses, ['knife']);
 	await keepCards(['ніж'], async () => assert.fail('kept already'), T0 + 2, meaningOf);
 });
+
+test('a card kept without the line its word was met in is asked for again, once', async () => {
+	const card = { word: 'мрія', headword: 'мрі́я', pos: 'noun', glosses: ['dream'] } as WordCard;
+	const place = 'poem/hope/4/мрії';
+	await keepCards(['мрія'], async () => [card], T0);
+	await keepCards(['мрія'], async () => [{ ...card, met: null }], T0 + 1, undefined, () => place);
+	assert.equal((await keptCards()).get('мрія')?.met, null);
+	// The text has it no longer: null says so, and it is not asked for at every visit
+	await keepCards(['мрія'], async () => assert.fail('kept already'), T0 + 2, undefined, () => place);
+});

@@ -64,6 +64,7 @@
 	import { HINTS } from '#lib/grammar.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { endingRows } from '#lib/practice/endings.ts';
+	import { givenIs, type GivenIs } from '#lib/practice/given.ts';
 	import { isNumber, meaningOfPoint, ruleOf, type Point } from '#lib/practice/points.ts';
 	import {
 		asInGap, checkAnswer, climb, cueParts, cut, endingOf, hintStep, isMistaken, noteKey, split, struckEnding, type Gap, type Outcome,
@@ -158,6 +159,16 @@
 	/** The first step's line: the try with its ending struck out (цук~~ор~~), when it was a form of the noun. */
 	let struck = $derived(last?.found === 'form' ? struckEnding(last.given, ending) : null);
 
+	/** What the wrong answer is, once the sentence is missed: допомо́гу is the accusative singular. */
+	let missed = $derived(result?.outcome === 'missed' ? givenIs(m, gap.readings, result.given) : null);
+	/**
+	 * Every such line that could come, for its room to be kept: one can take two
+	 * lines on a phone and another one. Chosen, there are three; typed, any form.
+	 */
+	let couldBe = $derived(
+		(choice ? gap.choices : [...new Set(Object.keys(gap.readings ?? {}).map(plain))]).flatMap((form) => givenIs(m, gap.readings, form) ?? [])
+	);
+
 	function choose(option: string) {
 		if (result) return;
 		onanswer(plain(option) === right ? (step || peeked ? 'helped' : 'right') : 'missed', option);
@@ -242,6 +253,21 @@
 	/** Typing with the on-screen keyboard: once answered, the keyboard is out of
 	 *  use, and the verdict and the rule take its room instead of the sentence's. */
 	let inDock = $derived(!choice && keyboard.open);
+	/**
+	 * What a wrong try is, where it was a form of the word (as `missed`), while there is another to
+	 * make. Not over the on-screen keyboard: on a phone 740px high its two lines
+	 * in Ukrainian pushed "Hint" behind the bar.
+	 */
+	let tried = $derived(last?.found === 'form' && !inDock ? givenIs(m, gap.readings, last.given) : null);
+	/**
+	 * How much taller than the keyboard the verdict and the rule are in its
+	 * room: with a note, a name for the wrong form and a rule of three lines,
+	 * 21px in Ukrainian on a phone, and the sentence jumped up by them. It is
+	 * taken from the room under the sentence, which is empty by then.
+	 */
+	let keysHeight = $state(0);
+	let panelHeight = $state(0);
+	let taller = $derived(result && inDock && keysHeight ? Math.max(0, panelHeight - keysHeight) : 0);
 
 	// A miss is explained at once: under a new rule's tip the verdict and the
 	// rule stood behind the bar at the foot, and a phone showed only a red and a
@@ -372,6 +398,12 @@
 	</p>
 {/snippet}
 
+<!-- допомо́гу is the accusative singular. -->
+{#snippet named({ form, says, who }: GivenIs)}<p class="named"><b lang="uk">{form}</b> {says}{#if who}{' '}<span lang="uk">{who}</span>{/if}.</p>{/snippet}
+
+<!-- The room of the longest such line, unseen -->
+{#snippet namedRoom()}{#if couldBe.length}<div class="room">{#each couldBe as each (each.form)}{@render named(each)}{/each}</div>{/if}{/snippet}
+
 <!-- The first step: what to change, цук~~ор~~ → цукр_, under what was wrong
      with the try. `shown` false keeps its room unseen. -->
 {#snippet ladder(shown: boolean)}
@@ -383,6 +415,8 @@
 			{:else if last?.found === 'wrong'}{m.practice.notAForm} <b lang="uk">{gap.word}</b>.
 			{:else if last}{mistaken ?? m.practice.nudge}{/if}
 		</p>
+		{#if !shown}{#if !inDock}{@render namedRoom()}{/if}
+		{:else if step === 1 && tried}{@render named(tried)}{/if}
 		<p class="line" lang="uk">
 			{#if struck?.struck}
 				<span>{struck.kept}<s class="struck">{struck.struck}</s></span>
@@ -454,7 +488,7 @@
 		</div>
 
 		<!-- What answering tells, on a grey ground once the answer had to be given -->
-		<div class="after" class:shown-answer={result?.outcome === 'missed' && !inDock} bind:this={told}>
+		<div class="after" class:shown-answer={result?.outcome === 'missed' && !inDock} style:margin-bottom={taller ? `-${taller}px` : undefined} bind:this={told}>
 			<!-- One place for the first step's line while typing and then the
 			     verdict, kept unseen until either is there. Typing with the
 			     on-screen keyboard, the verdict comes in the keyboard's place. -->
@@ -464,6 +498,7 @@
 				{#if result && !inDock}
 					<div class="told" id="{uid}-told">
 						{@render verdict(result)}
+						{#if missed}{@render named(missed)}{/if}
 						<!-- Once missed, what is said of the answer's ending -->
 						{#if result.outcome === 'missed' && note}<p class="note">{note}</p>{/if}
 					</div>
@@ -480,6 +515,7 @@
 								<Icon name="arrow-right" size={16} />
 								<Headword text={gap.headword} size="sm" />
 							</p>
+							{@render namedRoom()}
 							{#if note}<p class="note">{note}</p>{/if}
 						</div>
 					{/if}
@@ -538,14 +574,15 @@
 			</form>
 			<!-- The keyboard, and once answered the verdict and the rule in its room -->
 			<div class="board">
-				<div {...keyboard.content} class="keys-board" class:spent={result} inert={result !== null}>
+				<div {...keyboard.content} class="keys-board" class:spent={result} inert={result !== null} bind:offsetHeight={keysHeight}>
 					{#if keyboard.open}
 						<UkrainianKeyboard id="practice-keyboard" input={field} oninsert={insert} onbackspace={backspace} onstress={() => {}} />
 					{/if}
 				</div>
 				{#if inDock && result}
-					<div class="outcome panel" data-outcome={result.outcome} id="{uid}-told">
+					<div class="outcome panel" data-outcome={result.outcome} id="{uid}-told" bind:offsetHeight={panelHeight}>
 						{@render verdict(result)}
+						{#if missed}{@render named(missed)}{/if}
 						{#if result.outcome === 'missed' && note}<p class="note">{note}</p>{/if}
 						{@render rule()}
 					</div>
@@ -781,6 +818,28 @@
 		line-height: 1.4;
 	}
 
+	.named {
+		max-width: 22rem;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	.named b {
+		color: var(--ink);
+	}
+
+	/* All in one cell, so it is as tall as the tallest */
+	.room {
+		display: grid;
+		justify-items: center;
+	}
+
+	.room > :global(*) {
+		grid-area: 1 / 1;
+	}
+
 	.verdict {
 		display: inline-flex;
 		align-items: center;
@@ -980,12 +1039,21 @@
 		grid-area: 1 / 1;
 	}
 
+	/* Its own height, for the panel's to be held against (`taller`) */
+	.keys-board {
+		align-self: start;
+	}
+
 	.panel {
 		align-content: center;
 		padding: 0.5rem 1rem;
 		border-radius: var(--radius-md);
 		background: var(--surface-2);
 		text-align: center;
+	}
+
+	.panel .named {
+		max-width: none;
 	}
 
 	.under {

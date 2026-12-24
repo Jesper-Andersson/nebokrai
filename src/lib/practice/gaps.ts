@@ -19,6 +19,7 @@ import { agreementRule, isAgreementPoint } from './agreement-rules.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
 import { POINTS, type PointCase } from './points.ts';
+import { agreementReadings, caseReadings, verbReadings } from './readings.ts';
 import { seeded } from './homework.ts';
 import type { Gap, Random } from './round.ts';
 import { ROLES_POINT, drawRoles, isRolesPoint, rolesCount, rolesGap, type RolesDraw } from './roles.ts';
@@ -306,17 +307,19 @@ export async function drawGaps(
 	// читаю is a form of читати and not a word of its own
 	const agreeing = drawn.filter((draw): draw is Gap => 'uk' in draw && isAgreementPoint(draw.point));
 	const otherForms = agreeing.length
-		? await db.all<{ word: string; pos: string; plain: string }>(
-				`SELECT DISTINCT e.word, e.pos, f.plain FROM entries e JOIN forms f ON f.entry_id = e.id
+		? await db.all<{ word: string; pos: string; form: string; plain: string; tags: string }>(
+				`SELECT DISTINCT e.word, e.pos, f.form, f.plain, f.tags FROM entries e JOIN forms f ON f.entry_id = e.id
 				 WHERE e.pos IN ('verb', 'adj', 'pron', 'det', 'noun') AND e.word IN (SELECT value FROM json_each(?))`,
 				[JSON.stringify([...new Set(agreeing.map((gap) => gap.word))])]
 			)
 		: [];
 	for (const gap of agreeing) {
-		const { pos } = agreementRule(gap.point)!;
-		const own = otherForms.filter((form) => form.word === gap.word && form.pos === pos).map((form) => form.plain);
+		const rule = agreementRule(gap.point)!;
+		const rows = otherForms.filter((form) => form.word === gap.word && form.pos === rule.pos);
+		const own = rows.map((form) => form.plain);
 		gap.forms = [...new Set([...gap.forms, ...own])];
 		gap.mistaken = gap.mistaken?.filter((form) => !own.includes(form));
+		gap.readings = agreementReadings(gap, rule, rows);
 	}
 
 	const gaps: Gap[] = [];
@@ -335,7 +338,9 @@ export async function drawGaps(
 			if (row) {
 				const own = forms.get(row.entry_id) ?? [];
 				const partner = partnerForm(own, partnerOf(row.point), row.number);
-				gaps.push({ ...gapOf(row, own, random), kind: 'where', ...(partner ? { partner } : {}) });
+				// Answered де? or куди?, so there is no wrong form to name
+				const { readings: _, ...gap } = gapOf(row, own, random);
+				gaps.push({ ...gap, kind: 'where', ...(partner ? { partner } : {}) });
 			}
 			continue;
 		}
@@ -351,17 +356,20 @@ export async function drawGaps(
 		if ('phrase' in draw) {
 			const gap = verbEntries
 				.filter((entry) => entry.word === draw.phrase.verb)
-				.map((entry) => endingsGap(draw, entry, forms.get(entry.id) ?? [], random))
+				.map((entry) => {
+					const own = forms.get(entry.id) ?? [];
+					const made = endingsGap(draw, entry, own, random);
+					return made && { ...made, readings: verbReadings(made, own) };
+				})
 				.find((made) => made !== null);
 			if (gap) gaps.push(gap);
 			continue;
 		}
 		for (const noun of nouns.filter((entry) => entry.word === draw.noun.word)) {
-			const gap = 'absent' in draw
-				? absenceGap(draw, noun, forms.get(noun.id) ?? [], random)
-				: numberGap(draw, noun, forms.get(noun.id) ?? [], random);
+			const own = forms.get(noun.id) ?? [];
+			const gap = 'absent' in draw ? absenceGap(draw, noun, own, random) : numberGap(draw, noun, own, random);
 			if (gap) {
-				gaps.push(gap);
+				gaps.push({ ...gap, readings: caseReadings(gap, own) });
 				break;
 			}
 		}
@@ -419,7 +427,7 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 	const far = byRank(wrong.filter((s) => !s.near));
 	const offered = [...near, ...far].slice(0, CHOICES - 1).map((s) => s.form);
 
-	return {
+	const gap: Gap = {
 		point: row.point,
 		uk: row.uk,
 		en: row.en,
@@ -436,6 +444,7 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 		adapted: Boolean(row.adapted),
 		...(row.cue_start !== null && row.cue_length !== null ? { cue_start: row.cue_start, cue_length: row.cue_length } : {})
 	};
+	return { ...gap, readings: caseReadings(gap, forms) };
 }
 
 /** "Sat down", "hung up": на стіну and на стіні are both said after these, the first where to, the second where. */

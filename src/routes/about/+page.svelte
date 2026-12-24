@@ -96,7 +96,7 @@
 			сторінці <a href={linkTo('/sources')}>Джерела й ліцензії</a>. Власні тексти Небокраю написав і
 			перевірив штучний інтелект, а жоден носій мови їх ще не перевіряв. Це діалоги, пояснення з граматики,
 			перевірки за етапами й багато речень у вправах, а також наголоси, англійські переклади й пояснення
-			слів у текстах для читання.
+			слів у текстах для читання й наголоси у вправі «Послухайте й доповніть».
 		</p>
 		<p>
 			Тому якесь речення може звучати неприродно, а якийсь наголос може бути хибним. Коли йдеться про
@@ -210,7 +210,7 @@
 			Nebokrai’s own texts were written and checked by AI, and no native speaker has checked them yet.
 			These are the dialogues, the grammar explanations, the level checks and many of the sentences in
 			the exercises, and also the stress marks, English translations and word notes in the reading
-			texts.
+			texts, and the stress marks in “Listen and fill in”.
 		</p>
 		<p>
 			So a sentence may sound unnatural, or a stress mark may be wrong. For anything important, such

@@ -5,6 +5,7 @@ import { signedIn } from '#lib/server/account.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { parseLists } from '#lib/lists.ts';
 import { glossAt } from '#lib/meaning.ts';
+import { linesMet } from '#lib/server/met.ts';
 import { readJson } from '#lib/server/request.ts';
 import {
 	listExported, markExported, mergeLists, mergeSaved, parseExportedMarks, parseSavedWords
@@ -26,10 +27,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const { db } = await getDatabases();
 	const meanings = new Map(sent.flatMap(({ word, meaning }) => (meaning ? [[word, meaning] as const] : [])));
 	const known = new Map((await wordSummaries(db, sent.map((w) => w.word), meanings)).map((s) => [s.word, s]));
-	const words = await mergeSaved(who.users, who.user.id, sent.flatMap(({ word, saved_at, meaning }) => {
+	// And only places that are there
+	const met = await linesMet(db, sent.flatMap(({ place }) => place ?? []));
+	const words = await mergeSaved(who.users, who.user.id, sent.flatMap(({ word, saved_at, meaning, place }) => {
 		const summary = known.get(word);
 		if (!summary) return [];
-		return [meaning && glossAt(meaning, summary, summary.glosses) >= 0 ? { word, saved_at, meaning } : { word, saved_at }];
+		return [{
+			word, saved_at,
+			...(meaning && glossAt(meaning, summary, summary.glosses) >= 0 ? { meaning } : {}),
+			...(place && met.has(place) ? { place } : {})
+		}];
 	}));
 	// After the words: a list holds, and a mark is kept for, only words in the account.
 	const lists = await mergeLists(who.users, who.user.id, parseLists(sentLists));

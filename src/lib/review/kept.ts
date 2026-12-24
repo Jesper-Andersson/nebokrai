@@ -92,15 +92,19 @@ export async function keptCards(): Promise<Map<string, WordCard>> {
  * among them. Only the words not kept yet are fetched, or all of them once a
  * week. `ask` fetches cards, and may answer with fewer than it was asked.
  * `meaningOf` says which meaning a word is saved with: a card kept with
- * another is asked for anew.
+ * another is asked for anew. `placeOf` says the same of the line it was met in.
  */
 export async function keepCards(
 	words: readonly string[], ask: (words: string[]) => Promise<WordCard[]>, now = Date.now(),
-	meaningOf: (word: string) => string | undefined = () => undefined
+	meaningOf: (word: string) => string | undefined = () => undefined,
+	placeOf: (word: string) => string | undefined = () => undefined
 ): Promise<void> {
 	const kept = await readKept<KeptCards>('cards');
 	const stale = !kept || !Array.isArray(kept.cards) || !(now - kept.at < FRESH_FOR);
 	const shows = (card: WordCard) => {
+		// Kept before it was known where the word was met, or for another place
+		const place = placeOf(card.word);
+		if (place && card.met !== null && card.met?.place !== place) return false;
 		const meaning = meaningOf(card.word);
 		return !meaning || glossAt(meaning, card, card.glosses) === 0;
 	};

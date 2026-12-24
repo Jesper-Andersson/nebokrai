@@ -27,7 +27,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { cardKey, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import {
-		askWhere, byChoosing, comesBack, gradePoint, planRound, planWeak, replacement, split, type Answer, type Gap,
+		askLong, askWhere, byChoosing, comesBack, gradePoint, planRound, planWeak, replacement, split, type Answer, type Gap,
 		type Outcome
 	} from '#lib/practice/round.ts';
 	import { lineOf, seeded, type Homework } from '#lib/practice/homework.ts';
@@ -100,10 +100,11 @@
 		const mine = ++asked;
 		try {
 			// Some sentences of у, на and під rules already met are asked as де? or куди?
-			// and those of a rule met now with a tip are easy ones
+			// those of a rule met now with a tip are easy ones, and half of those of a rule known are longer.
+			// A homework is the same for a whole class, whatever each has practised, so it has none of these
 			const names = homework
 				? askEasy(plan, () => false)
-				: askEasy(askWhere(plan, review.cards, Math.random), (point) => review.cards.has(cardKey(point)));
+				: askEasy(askLong(askWhere(plan, review.cards, Math.random), review.cards, Date.now(), Math.random), (point) => review.cards.has(cardKey(point)));
 			const set = homework ? `&set=${homework.set}` : '';
 			const { gaps: found } = await askJson<{ gaps: Gap[] }>(`/api/practice?points=${names.join(',')}${set}`);
 			if (mine !== asked) return;

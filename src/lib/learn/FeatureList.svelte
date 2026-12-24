@@ -71,7 +71,9 @@
 	</li>
 {/snippet}
 
-<nav class={['features', end && 'ui-page end', end, { bare: !known }]} aria-labelledby="all-features">
+<!-- data-on-every-page: a new name in this list is no news of the 500 pages it ends (scripts/page-texts.ts).
+     On Learn, which has the long list, it is what the page is about. -->
+<nav class={['features', end && 'ui-page end', end, { bare: !known }]} aria-labelledby="all-features" data-on-every-page={known ? undefined : ''}>
 	<div class="head">
 		<h2 id="all-features">{t.title}</h2>
 		{#if known}

@@ -34,7 +34,7 @@
 //   a place alone, where on foot or by transport is asked.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 
 type Row = readonly [uk: string, others: string, en: string];
 
@@ -165,28 +165,5 @@ export const MOTION_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Вона {раз на тиждень} [хо́дить] {пішки} до сусіднього села.', 'іде́ ї́де ї́здить', 'She walks to the next village once a week.'],
 			['Ти {часто} [хо́диш] {пішки} в центр?', 'йдеш ї́деш ї́здиш', 'Do you often walk into the centre?']
 		])
-	]
-};
-
-export const MOTION_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'motion-way': [
-		{ when: 'motion-foot', clues: 'пішки, сходами, босоніж', example: '[йду] пішки' },
-		{ when: 'motion-ride', clues: 'автобусом, на машині', example: '[ї́ду] автобусом' }
-	],
-	'motion-foot': [
-		{ when: 'motion-trip', clues: 'завтра, дивись, зачекай', example: 'завтра [йду]' },
-		{ when: 'motion-often', clues: 'часто, рідко, ніколи', example: 'часто [ходжу́]' },
-		{ when: 'motion-general', clues: 'вміти, туди-сюди', example: 'вмію [ходи́ти]' }
-	],
-	'motion-ride': [
-		{ when: 'motion-trip', clues: 'завтра, дивись, цього літа', example: 'завтра [ї́ду]' },
-		{ when: 'motion-often', clues: 'часто, рідко, ніколи', example: 'часто [ї́жджу]' },
-		{ when: 'motion-general', clues: 'вміти, цілий день містом', example: 'вмію [ї́здити]' }
-	],
-	'motion-four': [
-		{ when: 'motion-foot-trip', clues: 'завтра + пішки', example: 'завтра [йду] пішки' },
-		{ when: 'motion-foot-often', clues: 'часто + пішки', example: 'часто [ходжу́] пішки' },
-		{ when: 'motion-ride-trip', clues: 'завтра + поїздом', example: 'завтра [ї́ду] поїздом' },
-		{ when: 'motion-ride-often', clues: 'часто + поїздом', example: 'часто [ї́жджу] поїздом' }
 	]
 };

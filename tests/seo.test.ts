@@ -1,4 +1,4 @@
-// What search engines are told (src/lib/seo.ts): titles, descriptions, the sitemap.
+// What search engines are told (src/lib/seo.ts, src/lib/word-seo.ts): titles, descriptions, the sitemap.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { wordPath, wordSlug } from '../src/lib/search/slug.ts';
 import { formAtSlug, wordDetails, wordDetailsBySlug, wordsSpelledLike } from '../src/lib/search/word.ts';
-import { SITEMAP_COMMON, SITEMAP_PART, answerTitle, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
+import { SITEMAP_COMMON, SITEMAP_PART, sitemapIndex, sitemapPart } from '../src/lib/seo.ts';
+import { answerTitle, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/word-seo.ts';
 import type { WordEntry } from '../src/lib/search/word.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
 

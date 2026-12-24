@@ -10,6 +10,7 @@
      Which sentences were heard is kept in this browser alone, so that others
      come first next time. A finished round counts its day as practised. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
@@ -195,7 +196,7 @@
 		{@const now = round}
 		<div class="ui-round-bar" {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(now.total - now.queue.length + 1, now.total)}</span>
-			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
 			<ListeningQuestion

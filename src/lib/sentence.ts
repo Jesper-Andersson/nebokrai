@@ -63,3 +63,13 @@ export function held(parts: readonly Token[]): Held[] {
 	}
 	return out;
 }
+
+/**
+ * The word that a key moves to from word `at` of `count`, or undefined when the
+ * key is not one of these or there is no word further on. Up and Down are left
+ * alone: they scroll the page.
+ */
+export function wordTo(key: string, at: number, count: number): number | undefined {
+	const to = new Map([['ArrowLeft', at - 1], ['ArrowRight', at + 1], ['Home', 0], ['End', count - 1]]).get(key);
+	return to === undefined || to === at || to < 0 || to >= count ? undefined : to;
+}

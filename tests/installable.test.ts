@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { KEPT_PAGES } from '../src/lib/offline.ts';
+import { BAR, barColours } from '../src/lib/settings.ts';
 
 interface Icon {
 	src: string;
@@ -28,11 +29,23 @@ test('the page names the manifest, and the manifest opens the site as an app', (
 	assert.equal(manifest.scope, '/');
 	assert.ok(manifest.start_url.startsWith(manifest.scope), 'the app opens inside its own scope');
 	// The splash screen and the app's bar take the page's colour (--bg in src/app.css, light)
-	const light = /<meta name="theme-color" content="(#[0-9a-f]{6})" media="\(prefers-color-scheme: light\)"/.exec(
-		readFileSync('src/app.html', 'utf8')
-	)?.[1];
-	assert.equal(manifest.theme_color, light);
-	assert.equal(manifest.background_color, light);
+	assert.equal(manifest.theme_color, BAR.light);
+	assert.equal(manifest.background_color, BAR.light);
+});
+
+test('the phone’s bar has the colour of the page in every theme', () => {
+	const css = readFileSync('src/app.css', 'utf8');
+	const page = (theme: string) => new RegExp(`:root\\[data-theme='${theme}'\\] \\{\\s+--bg: (#[0-9a-f]{6});`).exec(css)?.[1];
+	assert.equal(BAR.dark, page('dark'));
+	assert.equal(BAR.sepia, page('sepia'));
+	assert.equal(BAR.light, /:root \{[^}]*?--bg: (#[0-9a-f]{6});/.exec(css)?.[1]);
+	// Until a theme is chosen the phone's own decides; a chosen one is the same on every phone
+	assert.deepEqual(barColours('system'), { light: BAR.light, dark: BAR.dark });
+	assert.deepEqual(barColours('dark'), { light: BAR.dark, dark: BAR.dark });
+	const html = readFileSync('src/app.html', 'utf8');
+	for (const phone of ['light', 'dark']) {
+		assert.ok(html.includes(`<meta name="theme-color" content="%app.bar.${phone}%" media="(prefers-color-scheme: ${phone})" />`));
+	}
 });
 
 test('every icon is a PNG of the size the manifest says', () => {

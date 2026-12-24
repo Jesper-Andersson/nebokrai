@@ -14,6 +14,7 @@
      practised is kept in the learner's progress, and a finished round counts
      its day as practised. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import BuildQuestion from '#lib/BuildQuestion.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -133,7 +134,7 @@
 	{:else if stage === 'round' && queue[0]}
 		<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(total - queue.length + 1, total)}</span>
-			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
 			<BuildQuestion sentence={queue[0]} {typed} onanswer={answer} onnext={goOn} />

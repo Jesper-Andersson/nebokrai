@@ -22,6 +22,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { tick } from 'svelte';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 	import { TYPING_WORDS, nextStep } from './words.ts';
 
@@ -55,9 +56,12 @@
 		field?.focus({ preventScroll: true });
 	}
 
-	function restart() {
+	/** The button pressed is gone, so the field takes the focus. */
+	async function restart() {
 		at = 0;
 		typed = '';
+		await tick();
+		field?.focus({ preventScroll: true });
 	}
 </script>
 
@@ -89,7 +93,15 @@
 			/>
 			<button type="submit" class="ui-btn ui-btn-primary" disabled={step.kind !== 'right'}>{m.alphabet.next}</button>
 		</form>
-		<p class="told" role="status">{step.kind === 'delete' ? m.typing.wrong : step.kind === 'right' ? m.typing.right : ''}</p>
+		<!-- The focus stays in the field from one word to the next, so a screen
+		     reader would not say that the word above has changed -->
+		<p class="told" role="status">
+			{#if step.kind === 'delete'}{m.typing.wrong}{:else if step.kind === 'right'}{m.typing.right}{:else if at && !typed}
+				<span class="ui-sr-only">
+					{m.alphabet.count(at + 1, TYPING_WORDS.length)}: <span lang="uk">{letters.join('')}</span>, <span lang="en">{word.means}</span>
+				</span>
+			{/if}
+		</p>
 		<button type="button" class="ui-btn" aria-expanded={keyboard} aria-controls="{uid}-keyboard" title={m.keyboard.toggle} onclick={toggle}>
 			<Icon name="keyboard" size={20} />
 			{m.practice.keyboard}

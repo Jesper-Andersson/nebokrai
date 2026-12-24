@@ -6,6 +6,7 @@
 	import { localPath } from '#lib/address.ts';
 	import { keepChosen, linkTo, pageLang, pagePath } from '#lib/link.ts';
 	import '../app.css';
+	import { backShutsPanels } from '#lib/back.ts';
 	import { onMount, untrack, type Component } from 'svelte';
 	import Appeal from '#lib/Appeal.svelte';
 	import { afterNavigate } from '$app/navigation';
@@ -91,6 +92,7 @@
 	onMount(() => radio.load());
 
 	provideToasts();
+	onMount(backShutsPanels);
 	provideRevealHint();
 
 	// Count each page shown (src/lib/hit.ts): the first one, and each one

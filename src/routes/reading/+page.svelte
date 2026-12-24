@@ -232,4 +232,12 @@
 			gap: 1.5rem;
 		}
 	}
+
+	/* Large text on a phone: beside its heading, "All 51" ran off the screen */
+	@media (max-width: 21rem) {
+		.head {
+			flex-wrap: wrap;
+			gap: 0 1rem;
+		}
+	}
 </style>

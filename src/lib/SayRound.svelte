@@ -9,6 +9,7 @@
      the line on show. The rules are in dialogues.ts and phrases.ts; the page
      (Dialogue.svelte, PhraseGroup.svelte) keeps the round. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { tick, type Snippet } from 'svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { bringIntoView, practising } from '#lib/round-layout.ts';
@@ -80,7 +81,7 @@
 
 <div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(round.total - round.queue.length + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 </div>
 
 {#key round}

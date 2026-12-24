@@ -1,0 +1,9 @@
+{
+	"time": "13:24",
+	"kind": "fixes",
+	"body": {
+		"en": "With a keyboard, Tab now stops once at each sentence or paragraph of a text, and the left and right arrows move from word to word.",
+		"uk": "Якщо користуватися клавіатурою, Tab тепер зупиняється на кожному реченні чи абзаці тексту лише раз, а стрілки ліворуч і праворуч ведуть від слова до слова."
+	},
+	"href": "/reading"
+}

@@ -47,7 +47,7 @@
 	</div>
 	<p class="small">
 		{#if uk}
-			Безплатно, без реклами й відстеження.{#if !data.browser}{' '}Розширення працює в браузерах на
+			Безкоштовно, без реклами й відстеження.{#if !data.browser}{' '}Розширення працює в браузерах на
 				комп’ютері: Chrome, Firefox та Edge.{/if}
 		{:else}
 			Free, with no ads and no tracking.{#if !data.browser}{' '}The extension is for browsers on a
@@ -109,7 +109,7 @@
 
 		<h2>Save as you read</h2>
 		<p>
-			Logged in here, a bookmark on the card saves the word to your lists, ready for
+			If you are logged in here, the bookmark on the card saves the word to your lists, ready for
 			<a href={linkTo('/review')}>flashcards</a> or an Anki export.
 		</p>
 

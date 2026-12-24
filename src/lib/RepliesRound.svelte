@@ -12,6 +12,7 @@
      Keys 1 to 3 answer, R plays the reply, Enter goes on. The rules are in
      moving.ts; the page (Replies.svelte) keeps the round and plays each reply once. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { tick, type Snippet } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import Sentence from '#lib/Sentence.svelte';
@@ -101,7 +102,7 @@
 
 <div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(round.total - round.queue.length + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 </div>
 
 {#key round}

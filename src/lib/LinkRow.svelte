@@ -5,6 +5,7 @@
 <script lang="ts">
 	import Icon from '#lib/Icon.svelte';
 	import { linkTo } from '#lib/link.ts';
+	import Mixed from '#lib/Mixed.svelte';
 
 	let { href, name, about }: { href: string; name: string; about: string } = $props();
 </script>
@@ -12,7 +13,7 @@
 <a href={linkTo(href)}>
 	<span>
 		<b>{name}</b>
-		<span class="about">{about}</span>
+		<span class="about"><Mixed text={about} /></span>
 	</span>
 	<Icon name="chevron-right" size={18} />
 </a>
@@ -32,6 +33,9 @@
 	   neighbours with two: the words begin at the top, the arrow is in the middle */
 	a > span {
 		align-self: start;
+		/* Large text on a phone: a long word breaks, or the arrow was cut off */
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
 	a :global(svg) {

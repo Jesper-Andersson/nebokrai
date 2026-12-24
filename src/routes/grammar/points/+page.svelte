@@ -396,4 +396,39 @@
 			display: none;
 		}
 	}
+
+	/* Large text on a phone: the example had 39px, a letter or two a line. It goes
+	   under the lesson and its level, and the headings above the columns go */
+	@media (max-width: 21rem) {
+		.wrap {
+			position: relative;
+		}
+
+		thead {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+
+		tbody tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			border-top: 1px solid var(--border);
+		}
+
+		tbody :is(th, td) {
+			border-top: 0;
+		}
+
+		tbody th {
+			flex: 1;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.example {
+			flex-basis: 100%;
+			padding: 0 0.75rem 0.55rem;
+		}
+	}
 </style>

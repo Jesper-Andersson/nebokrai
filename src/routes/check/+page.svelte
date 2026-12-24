@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { CHECK_IDS, checkPath, passed } from '#lib/check/ids.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -30,7 +31,7 @@
 			<li class="ui-card">
 				<div>
 					<h2><a href={linkTo(checkPath(id))}>{m.path.stage[id]}</a></h2>
-					<p class="muted">{m.check.can[id][0]}</p>
+					<p class="muted"><Mixed text={m.check.can[id][0]} /></p>
 				</div>
 				{#if best}
 					<p class={['best', { passed: passed(best.right, best.total) }]}>

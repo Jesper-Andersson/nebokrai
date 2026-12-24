@@ -17,6 +17,7 @@
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { casePath } from '#lib/grammar.ts';
@@ -184,7 +185,7 @@
 		</section>
 	{/if}
 
-	<p class="small">{m.yourName.why} <a href={linkTo(casePath('vocative'))}>{m.yourName.vocative}</a> · <a href={linkTo(introPath('calling-people'))}>{m.yourName.practise}</a></p>
+	<p class="small"><Mixed text={m.yourName.why} /> <a href={linkTo(casePath('vocative'))}>{m.yourName.vocative}</a> · <a href={linkTo(introPath('calling-people'))}>{m.yourName.practise}</a></p>
 
 	<details class="ui-card all">
 		<summary>{m.yourName.all(all.length)}</summary>

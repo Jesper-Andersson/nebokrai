@@ -78,8 +78,8 @@ source: Баю-баю/Коржик
 — Е, — каже баба, — то й добре, що так сталося! А то в мене мало зубів зосталось, то й тих би не було!
 = “Well,” said the old woman, “then it's a good thing it happened! I have few teeth left, and I would have lost those too!”
 
-— Еге! — озвався до баби дід. — А в мене один, то що ж би це було, якби я й останнього зуба зламав? Піди краще, старенька, викопай та звари картопельки!
+— Еге! — озвався до баби дід. ~ — А в мене один, то що ж би це було, якби я й останнього зуба зламав? Піди краще, старенька, викопай та звари картопельки!
 = “Yes indeed!” said the old man. “And I have just one. What would I have done if I had broken my last tooth? You'd better go, old woman, and dig up some potatoes and boil them!”
 
-— Отак і краще! — гукнув коржик. — А я ще по світі погуляю. Нехай лиш мене хто мудрий зловить! / Та й покотився, покотився, співаючи тієї: — Я в коморі метений, я на яйцях спечений!
+— Отак і краще! — гукнув коржик. ~ — А я ще по світі погуляю. Нехай лиш мене хто мудрий зловить! / Та й покотився, покотився, співаючи тієї: — Я в коморі метений, я на яйцях спечений!
 = “That's better!” shouted the bun. “And I'll go and see more of the world. Let someone clever try to catch me!” And it rolled, and rolled, singing its song, “I was swept up in the storeroom, I was baked with eggs!”

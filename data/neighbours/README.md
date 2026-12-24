@@ -1,6 +1,7 @@
 # Olia and her neighbours
 
-Twelve easy stories written for Nebokrai, in the order they are to be read.
+Twenty-two stories written for Nebokrai, in the order they are to be read:
+eight at level 1, four at level 2 and ten at level 3.
 They are under CC BY-SA 4.0, like the dictionary. `import_stories.py` reads
 them; the format is that of `data/folk-tales/`, without `source`.
 
@@ -10,6 +11,15 @@ Ukrainian under an open licence was found: the other Storybooks stories are
 non-commercial, and what is free by age is a century old and written for
 children who already spoke the language.
 
+The ten of level 3 (2,392 words) are a step from there. What stood at that level
+were children's tales, mostly with sentences of eight words and more; these have
+the same people and grown-up everyday life. A word has to be met often to stay:
+in a study of 15 Japanese students reading a graded reader, eight times gave an
+even chance of knowing its form again three months later, and its meaning took
+many more
+(https://www.wgtn.ac.nz/__data/assets/pdf_file/0008/1626146/Waring-Takaki-2003.pdf).
+No story does that alone, which speaks for more stories with the same words.
+
 Rules for one more:
 
 - One house and the same few people, so that names and words come back. Few
@@ -17,14 +27,21 @@ Rules for one more:
 - Something a grown person does in a week, with a small turn at the end.
 - Level 1 is in the present tense, with sentences of about four words and
   nine at most; level 2 tells the story in the past tense, in about five and ten
-  at most. Here the level follows the grammar, not only the length.
-- Everyday words. Of the 1,272 words, 74% are forms of the 1,000 commonest words
-  of the dictionary and 84% of the 2,000 commonest; most of the rest are names
-  and the things a story is about (борщ, парасолька).
+  at most; level 3 is twice as long, 220 to 265 words, with the future and with
+  who, which, when, because and so that, in about six words a sentence. Here the
+  level follows the grammar, not only the length.
+- Everyday words. Of the 1,272 words of levels 1 and 2, 74% are forms of the
+  1,000 commonest words of the dictionary and 84% of the 2,000 commonest; at
+  level 3 it is 73% and 81%. Most of the rest are names and the things a story is
+  about (борщ, гарбуз).
+- A dash after "said Olia" begins a new line, and so a new speaker. Where the same
+  person speaks on, write ` ~ ` before it: `— сказала Оля. ~ — Він любить рибу.`
 - Every word has an entry, so that a press on it gives a meaning, and every word
   of two syllables or more has its stress. Mark by hand those the script leaves
   bare. A word with several entries gets the fitting one in `STORY_MEANINGS`
-  (`src/lib/chosen-meanings.ts`).
+  (`src/lib/chosen-meanings.ts`). Where the commoner of two words spelled alike is
+  the wrong one, name the right one in the head, `means: сходи, разом`: it is what
+  "Add the new words" saves.
 - Nobody real, and nothing about the war: a story should not surprise a reader
   with it.
 

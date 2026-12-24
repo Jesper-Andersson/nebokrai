@@ -11,7 +11,7 @@ level: 2
 За хвилину Тарас був біля дверей. У руках він тримав гітару.
 = A minute later Taras was at the door. He was holding a guitar in his hands.
 
-— Навіщо тобі гітара? — спитала Оля. — Не знаю, — сказав Тарас. — Вона стояла біля дверей.
+— Навіщо тобі гітара? — спитала Оля. — Не знаю, — сказав Тарас. ~ — Вона стояла біля дверей.
 = “What do you need a guitar for?” asked Olia. “I don’t know,” said Taras. “It was standing by the door.”
 
 Вони тихо підійшли до кухні. Знову шум! Тарас відчинив двері. — Хто тут? — голосно спитав він.
@@ -29,5 +29,5 @@ level: 2
 Раптом вони почули: хтось стукає у двері. Це була пані Марія.
 = Suddenly they heard someone knocking at the door. It was Mrs Mariia.
 
-— Третя година ночі, — сказала вона. — А чай іще є?
+— Третя година ночі, — сказала вона. ~ — А чай іще є?
 = “It’s three in the morning,” she said. “Is there any tea left?”

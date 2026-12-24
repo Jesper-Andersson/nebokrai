@@ -5,7 +5,7 @@ level: 1
 Сьогодні Оля ва́рить борщ. Вона ро́бить це вперше.
 = Today Olia is making borshch. She is doing it for the first time.
 
-Вона дзво́нить мамі. — Мамо, що треба? — Буряк, картопля, капуста, м'ясо, — каже мама. — І трохи солі.
+Вона дзво́нить мамі. — Мамо, що треба? — Буряк, картопля, капуста, м'ясо, — каже мама. ~ — І трохи солі.
 = She phones her mum. “Mum, what do I need?” “Beetroot, potatoes, cabbage, meat,” says her mum. “And a little salt.”
 
 Оля ва́рить борщ дві години. Потім вона додає трохи солі.

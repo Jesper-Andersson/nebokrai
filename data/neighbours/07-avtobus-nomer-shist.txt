@@ -14,7 +14,7 @@ level: 1
 Потім Оля ди́виться у вікно. Де вона? Вона не знає цієї вулиці.
 = Then Olia looks out of the window. Where is she? She doesn’t know this street.
 
-— Вибачте, це автобус номер шість? — питає вона. — Ні, — каже одна жінка. — Це номер дев'ять.
+— Вибачте, це автобус номер шість? — питає вона. — Ні, — каже одна жінка. ~ — Це номер дев'ять.
 = “Excuse me, is this bus number six?” she asks. “No,” says a woman. “It’s number nine.”
 
 Оля вихо́дить. Тут немає магазинів і машин. Тут ліс і озеро. Дуже гарно!
@@ -23,5 +23,5 @@ level: 1
 Оля дзво́нить подрузі. — Я біля о́зера. Приїжджай до ме́не! — Добре! А який автобус?
 = Olia phones her friend. “I’m by a lake. Come and join me!” “All right! Which bus?”
 
-— Номер дев'ять, — каже Оля. — І візьми книжку.
+— Номер дев'ять, — каже Оля. ~ — І візьми книжку.
 = “Number nine,” says Olia. “And bring a book.”

@@ -609,6 +609,10 @@ export const en = {
 		meantEnglish: 'Looking for an English word?',
 		/** Over sentences near a whole sentence that was searched for */
 		sentences: 'Sentences close to this:',
+		/** Over an everyday phrase that is just what was searched for: happy name day, black tea */
+		taught: 'Everyday phrases:',
+		/** Between such a phrase and the words whose meaning only mentions it, or that begin like it */
+		alsoFound: 'Also in the dictionary:',
 		/** After a Ukrainian sentence that found nothing: leads to /read/your-text */
 		readText: 'Read a whole text with its words explained',
 		/** Said to a screen reader when a search's cards arrive */

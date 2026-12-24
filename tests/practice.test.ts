@@ -711,14 +711,28 @@ test('every being is in the dictionary with an accusative that is not its dictio
 	assert.equal(quiet.queries, 2);
 });
 
+/** Every sentence of a point, each drawn once: a random draw leaves some out, now one and now another. */
+async function allGaps(db: ReturnType<typeof openLocal>, point: string, random: () => number, where = '1'): Promise<Gap[]> {
+	const places = (await db.all<{ n: number }>(`SELECT n FROM cloze WHERE point = ? AND ${where} ORDER BY n`, [point])).map(({ n }) => n);
+	const gaps: Gap[] = [];
+	for (let at = 0; at < places.length; at += MAX_GAPS) {
+		const some = places.slice(at, at + MAX_GAPS);
+		gaps.push(...(await drawGaps(db, Array(some.length).fill(point), random, new Map([[point, some]]))));
+	}
+	assert.equal(gaps.length, places.length, point);
+	return gaps;
+}
+
 test('no form that would be right in good Ukrainian is offered as wrong', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const cases: Record<string, string> = { gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative' };
 	const forms = new Map<string, { id: number; form: string; tags: string }[]>();
+	const random = seeded();
 	for (const point of ['cherez-acc', 'za-acc', 'na-acc', 'na-loc', 'po-loc', 'do-gen', 'z-ins']) {
 		const wanted = cases[point.slice(-3)];
+		// Five times over, as a noun can have more wrong forms than the three offered
 		for (let round = 0; round < 5; round++) {
-			for (const gap of await drawGaps(db, Array(20).fill(point), Math.random)) {
+			for (const gap of await allGaps(db, point, random)) {
 				if (!forms.has(gap.word)) {
 					forms.set(gap.word, await db.all<{ id: number; form: string; tags: string }>(
 						"SELECT e.id, f.form, f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.word = ? AND e.pos IN ('noun', 'name')",
@@ -742,11 +756,10 @@ test('no form that would be right in good Ukrainian is offered as wrong', { skip
 
 test('дахові is taken for на даху, and "Що це за торт?" is not asked', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
-	const gaps = [];
-	for (let round = 0; round < 30; round++) gaps.push(...(await drawGaps(db, Array(20).fill('na-loc'), Math.random)));
-	const roof = gaps.find((gap) => gap.word === 'дах' && gap.number === 'singular');
-	assert.ok(roof, 'no sentence with на даху was drawn');
-	assert.equal(checkAnswer(roof, 'дахові'), 'right');
+	// All of them: among 600 drawn at random from the point's 589, one time in 160 there was none
+	const roofs = (await allGaps(db, 'na-loc', seeded(), "uk LIKE '%даху%'")).filter((gap) => gap.word === 'дах' && gap.number === 'singular');
+	assert.ok(roofs.length, 'no sentence has на даху');
+	for (const roof of roofs) assert.equal(checkAnswer(roof, 'дахові'), 'right', roof.uk);
 	const [{ n }] = await db.all<{ n: number }>("SELECT COUNT(*) AS n FROM cloze WHERE point = 'za-acc' AND uk LIKE '%о це за %'");
 	assert.equal(n, 0);
 });

@@ -85,7 +85,7 @@
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
 				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
-				selected = first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
+				selected = answer.taught ? 'sentences' : first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
 				if (pressed === q && selected) {
 					await tick();
 					input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -217,6 +217,25 @@
 {/snippet}
 
 <!-- The word typed is Russian or Polish, and looks like a Ukrainian one (alike/notes.ts): opens the word to say -->
+{#snippet sentences(answer: LookupResult)}
+	<!-- A sentence has no page of its own: any of them opens the search page with them all -->
+	<Command.Group>
+		<Command.GroupHeading class="ui-quick-heading">{answer.taught ? m.home.taught : m.home.sentences}</Command.GroupHeading>
+		<Command.GroupItems>
+			{#each answer.sentences ?? [] as sentence, i (sentence.uk)}
+				<Command.Item
+					class="ui-quick-item"
+					value={i ? `sentences-${i}` : 'sentences'}
+					onSelect={() => all(answer.query)}
+				>
+					<span lang="uk">{sentence.uk}</span>
+					<span class="ui-quick-gloss" lang="en">{sentence.en}</span>
+				</Command.Item>
+			{/each}
+		</Command.GroupItems>
+	</Command.Group>
+{/snippet}
+
 {#snippet alike(note: AlikeNote)}
 	<Command.Item class="ui-quick-item" value="alike" onSelect={() => go({ word: plainWord(note.say) })}>
 		<Headword text={note.say} size="sm" />
@@ -283,7 +302,7 @@
 									rows.length + found.suggestions.length > 0 && m.home.count(rows.length + found.suggestions.length),
 									found.alike && alikeSaid(m, found.alike),
 									found.home && homeSaid(m, found.home),
-									found.sentences && m.home.sentences,
+									found.sentences && (found.taught ? m.home.taught : m.home.sentences),
 									...(found.sentences ?? []).map((s) => s.en)
 								].filter(Boolean).join(' ')
 							: m.home.noMatches(found.query)}{/if}
@@ -304,6 +323,7 @@
 						<!-- Out of the page, not only hidden, while another search is on its way
 						     or has failed: Enter in the box opened a row of the search before -->
 						{#if found && !slow && !failed}
+							{#if found.taught}{@render sentences(found)}{/if}
 							{#if found.corrected?.results.length}
 								<!-- Misspelled English: what the word meant finds, under a line that says so -->
 								<Command.Group>
@@ -324,24 +344,7 @@
 							{/if}
 							{#if found.alike && (!rows.length || found.corrected?.results.length)}{@render alike(found.alike)}{/if}
 							{#if found.home && (!rows.length || found.corrected?.results.length)}{@render fromHome(found.home)}{/if}
-							{#if found.sentences}
-								<!-- A sentence has no page of its own: any of them opens the search page with them all -->
-								<Command.Group>
-									<Command.GroupHeading class="ui-quick-heading">{m.home.sentences}</Command.GroupHeading>
-									<Command.GroupItems>
-										{#each found.sentences as sentence, i (sentence.uk)}
-											<Command.Item
-												class="ui-quick-item"
-												value={i ? `sentences-${i}` : 'sentences'}
-												onSelect={() => all(found!.query)}
-											>
-												<span lang="uk">{sentence.uk}</span>
-												<span class="ui-quick-gloss" lang="en">{sentence.en}</span>
-											</Command.Item>
-										{/each}
-									</Command.GroupItems>
-								</Command.Group>
-							{/if}
+							{#if found.sentences && !found.taught}{@render sentences(found)}{/if}
 							{#if found.suggestions.length}
 								<Command.Group>
 									<Command.GroupHeading class="ui-quick-heading">

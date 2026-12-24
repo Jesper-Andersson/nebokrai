@@ -20,7 +20,8 @@ test('a day has a key, and the key leads back to the day', () => {
 	assert.equal(dayKey(new Date(2026, 10, 12, 12, 0).getTime()), '2026-11-12');
 	assert.equal(dayKey(new Date(2026, 10, 13, 3, 30).getTime()), '2026-11-12');
 	assert.equal(dayKey(new Date(2026, 10, 13, 4, 0).getTime()), '2026-11-13');
-	assert.equal(dayOfKey(dayKey(Date.now())), dayNumber(Date.now()));
+	const now = Date.now();
+	assert.equal(dayOfKey(dayKey(now)), dayNumber(now));
 });
 
 test('parseDays drops what is not a day and a count', () => {

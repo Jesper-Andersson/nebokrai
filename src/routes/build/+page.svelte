@@ -28,6 +28,7 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
+	import { bringIntoView, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
@@ -67,9 +68,12 @@
 		missed = [];
 		shown += 1;
 		stage = 'round';
-		// While a round runs, a phone's header slims down (Header.svelte)
-		document.documentElement.dataset.practising = '';
+		toTop();
 	}
+
+	let bar: HTMLElement | undefined = $state();
+	/** The sets are a long list on a phone: from the lower ones, a round began with its sentence above the screen. */
+	const toTop = () => void tick().then(() => bringIntoView(bar));
 
 	function answer(right: boolean) {
 		again = !right;
@@ -80,7 +84,7 @@
 		const [sentence, ...rest] = queue;
 		queue = again ? [...rest, sentence] : rest;
 		shown += 1;
-		if (queue.length) return;
+		if (queue.length) return toTop();
 		leave('summary');
 		const now = Date.now();
 		const after = sets.practised(progress, set, dayNumber(now));
@@ -91,7 +95,6 @@
 
 	function leave(to: 'setup' | 'summary') {
 		stage = to;
-		delete document.documentElement.dataset.practising;
 	}
 
 	let heading: HTMLElement | undefined = $state();
@@ -128,7 +131,7 @@
 		</ul>
 		<p class="kept">{m.build.order}</p>
 	{:else if stage === 'round' && queue[0]}
-		<div class="bar">
+		<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(total - queue.length + 1, total)}</span>
 			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
 		</div>
@@ -245,14 +248,6 @@
 
 	.ways .ui-btn {
 		min-height: 2.75rem;
-	}
-
-	/* How far the round has come, and the way out of it */
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
 	}
 
 	.end {

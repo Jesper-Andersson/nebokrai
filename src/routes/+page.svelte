@@ -195,7 +195,7 @@
 			cards ? m.home.count(cards) : !answer.sentences && !answer.alike && !answer.home && m.home.noMatches(answer.query),
 			answer.alike && alikeSaid(m, answer.alike),
 			answer.home && homeSaid(m, answer.home),
-			...(answer.sentences ? [m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
+			...(answer.sentences ? [answer.taught ? m.home.taught : m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
 		].filter(Boolean).join(' ');
 	};
 
@@ -424,13 +424,18 @@
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
+		<!-- "at school" is «у шко́лі», before the words whose meaning only mentions a school -->
+		{#if found.sentences && found.taught}
+			<li><FoundSentences sentences={found.sentences} taught /></li>
+			{#if found.results.length}<li class="divider">{m.home.alsoFound}</li>{/if}
+		{/if}
 		{#each found.results as entry, i (key(entry))}
 			<li><WordCard {entry} /></li>
 			<!-- After the first card: whoever means the Ukrainian word has it at the top still -->
 			{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
 			{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
 		{/each}
-		{#if found.sentences}
+		{#if found.sentences && !found.taught}
 			<li><FoundSentences sentences={found.sentences} /></li>
 		{/if}
 		{#if found.suggestions.length}

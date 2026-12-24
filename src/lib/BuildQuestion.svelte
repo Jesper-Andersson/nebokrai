@@ -163,13 +163,13 @@
 			</form>
 			<p class="small" id="{uid}-count">{m.build.count(wordsOf(sentence).length)}</p>
 		{:else}
-			<ol class="answer" aria-label={m.build.answer} lang="uk" bind:this={answer}>
+			<ol class="answer" aria-label={m.build.answer} bind:this={answer}>
 				{#each picked as i, at (i)}
-					<li><button type="button" class="ui-btn tile" aria-label="{tiles[i]}, {m.build.takeBack}" onclick={() => takeBack(at)}><span><Stressed text={tiles[i]} /></span></button></li>
+					<li><button type="button" class="ui-btn tile" onclick={() => takeBack(at)}><span><span lang="uk"><Stressed text={tiles[i]} /></span><span class="ui-sr-only">, {m.build.takeBack}</span></span></button></li>
 				{/each}
 			</ol>
 			<p class="ui-sr-only" role="status" lang="uk">{given.join(' ')}</p>
-			<div class="bank" role="group" aria-label={m.build.words} lang="uk" bind:this={bank}>
+			<div class="bank" role="group" aria-label={m.build.words} bind:this={bank}>
 				<!-- A span round each word: the button spaces its parts, and a stressed vowel is one -->
 				{#each tiles as tile, i (i)}
 					<!-- aria-disabled and not disabled: a button that is disabled loses the focus -->
@@ -179,7 +179,7 @@
 						aria-disabled={picked.includes(i)}
 						onclick={() => press(i)}
 						{@attach i === 0 && !touch && focus}
-					><span><Stressed text={tile} /></span></button>
+					><span lang="uk"><Stressed text={tile} /></span></button>
 				{/each}
 			</div>
 		{/if}

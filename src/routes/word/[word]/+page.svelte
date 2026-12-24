@@ -223,7 +223,7 @@
 				<span class="trail">
 					{#each trail as step, i (step.path)}
 						{#if i}<span class="step"><Icon name="chevron-right" size={14} /></span>{/if}
-						<a href={linkTo(step.path)}>{step.name}</a>
+						<a href={linkTo(step.path)}><Mixed text={step.name} /></a>
 					{/each}
 				</span>
 				{#if data.common}<a href={linkTo(data.common)}>{m.word.common}</a>{/if}

@@ -1,0 +1,9 @@
+{
+	"time": "13:25",
+	"kind": "fixes",
+	"body": {
+		"en": "On a phone with large text, pages in Ukrainian and the tables about keyboards no longer run off the screen.",
+		"uk": "Якщо на телефоні ввімкнено великий шрифт, сторінки українською й таблиці про клавіатури більше не виходять за край екрана."
+	},
+	"href": "/typing"
+}

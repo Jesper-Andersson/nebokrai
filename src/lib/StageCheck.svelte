@@ -11,6 +11,7 @@
 	import BuildQuestion from '#lib/BuildQuestion.svelte';
 	import CheckQuestion from '#lib/CheckQuestion.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { listGloss } from '#lib/browse.ts';
@@ -227,7 +228,7 @@
 			{#if holds}
 				<h3 class="ui-label">{m.check.canNow}</h3>
 				<ul class="list">
-					{#each m.check.can[id] as line (line)}<li>{line}</li>{/each}
+					{#each m.check.can[id] as line (line)}<li><Mixed text={line} /></li>{/each}
 				</ul>
 			{/if}
 			{#if toRepeat.length}

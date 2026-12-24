@@ -209,4 +209,12 @@
 		margin-top: 1.75rem;
 		font-size: var(--text-sm);
 	}
+
+	/* Large text on a phone: in Ukrainian the table was 7px wider than the screen */
+	@media (max-width: 21rem) {
+		th,
+		td {
+			padding-inline: 0;
+		}
+	}
 </style>

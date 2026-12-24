@@ -299,8 +299,11 @@
 		.name {
 			display: flex;
 			flex: 1 0 100%;
+			/* With large text the button goes under the name: in Ukrainian it
+			   stood 8px past the screen's edge, and every page scrolled sideways */
+			flex-wrap: wrap;
 			align-items: center;
-			gap: 1rem;
+			gap: 0.5rem 1rem;
 		}
 
 		.entry {

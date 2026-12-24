@@ -261,7 +261,7 @@
 
 		<h2 id="without">What if you have no keyboard yet?</h2>
 		<ul>
-			<li>The <a href={linkTo('/')}>search</a> has a keyboard on the screen, the same as here. Its P→п key puts the letters where similar Latin ones are.</li>
+			<li>The <a href={linkTo('/')}>search</a> has a keyboard on the screen, the same as here. Its P→<span lang="uk">п</span> key puts the letters where similar Latin ones are.</li>
 			<li>You can search in Latin letters too: <a href={linkTo('/?q=dyakuyu')}>dyakuyu</a> finds <span lang="uk">дякую</span>.</li>
 		</ul>
 
@@ -319,5 +319,43 @@
 		padding: 0.5rem 0.5rem 0.5rem 0;
 		border-bottom: 1px solid var(--border);
 		text-align: left;
+	}
+
+	/* Large text on a phone: the three columns ran 160px off the screen. Each
+	   device has a line of its own, with its two keys under it. */
+	@media (max-width: 21rem) {
+		tr {
+			display: flex;
+			flex-wrap: wrap;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid var(--border);
+		}
+
+		th,
+		td {
+			flex: 1 0 0;
+			box-sizing: border-box;
+			min-width: 0;
+			padding-block: 0;
+			border: 0;
+		}
+
+		/* The longest heading, Apostrophe, whole */
+		table {
+			font-size: var(--text-sm);
+		}
+
+		:is(th, td):last-child {
+			flex-grow: 1.2;
+			padding-right: 0;
+		}
+
+		tbody th {
+			flex-basis: 100%;
+		}
+
+		thead td {
+			display: none;
+		}
 	}
 </style>

@@ -335,6 +335,8 @@
 	// A key released while the window was in the background never sends keyup.
 	const release = () => (pressed = {});
 
+	const isNext = (key: Key) => next !== undefined && next === (key.kind === 'letter' ? key.letter : key.kind);
+
 	const label = (key: Key) =>
 		key.kind === 'shift'
 			? m.keyboard.shift
@@ -353,18 +355,20 @@
 
 <svelte:window {onkeydown} {onkeyup} onblur={release} />
 
-<div class="keyboard" {id} role="group" aria-label={m.keyboard.label} lang="uk">
+<div class="keyboard" {id} role="group" aria-label={m.keyboard.label}>
 	{#each rows as keys, r (r)}
 		{#each keys as key (`${r}-${key.id}`)}
 			<button
 				type="button"
+				lang={key.kind === 'letter' ? 'uk' : undefined}
 				class="key {key.kind}"
 				class:held={held === key}
 				class:down={pressed[key.id]}
-				class:wanted={next !== undefined && next === (key.kind === 'letter' ? key.letter : key.kind)}
+				class:wanted={isNext(key)}
 				style:grid-row={r + 1}
 				style:grid-column="{key.col} / span {key.span}"
 				aria-label={label(key)}
+				aria-current={isNext(key) ? 'true' : undefined}
 				title={label(key)}
 				aria-pressed={key.kind === 'shift' ? shift : key.kind === 'physical' ? physical : key.kind === 'layout' ? settings.layout === 'phonetic' : undefined}
 				onpointerdown={(event) => down(event, key)}

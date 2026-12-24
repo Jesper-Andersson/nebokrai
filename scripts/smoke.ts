@@ -38,7 +38,13 @@ const { site } = await startSite('.output/smoke', PORT);
 const page = await openBrowser(browser);
 const problems: { at: string; what: string }[] = [];
 let at = '';
-const problem = (what: string) => problems.push({ at, what });
+// What a step brings about itself and the console rightly tells of. Asked as each
+// message comes and not at the end of the step: the browser asks for the site's
+// icon when it likes, and a release was held up when it was refused just after.
+let expected: RegExp | null = null;
+const problem = (what: string) => {
+	if (!expected?.test(what)) problems.push({ at, what });
+};
 
 // Pictures of other sites (Wikimedia, GitHub) may not load; that says nothing about this one
 const ours = (url: string | undefined) => !url || url.startsWith(BASE);
@@ -187,7 +193,8 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 		else void page.send('Fetch.continueRequest', { requestId });
 	});
 	await page.send('Fetch.enable', { patterns: [{ urlPattern: `*${file}` }] });
-	const before = problems.length;
+	// The missing file itself
+	expected = /404|dynamically imported module/;
 	await evaluate('sessionStorage.clear()');
 	let loads = 0;
 	page.on('Page.loadEventFired', () => void loads++);
@@ -197,9 +204,7 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 	await until('window.pageRuns && document.readyState === "complete"', 'the script did not start');
 	await until(`document.querySelector('main h1')?.textContent.trim() !== 'Something went wrong' && document.querySelector('main h1')?.textContent.trim() !== 'Щось пішло не так'`, 'the error page is shown');
 	await page.send('Fetch.disable');
-	// The missing file itself is told of in the console, as it should be
-	const seen = problems.splice(before).filter(({ what }) => !/404|dynamically imported module/.test(what));
-	problems.push(...seen);
+	expected = null;
 }
 
 // Last, as the site is stopped for it: cutting the browser's connection leaves the service worker its own
@@ -209,7 +214,8 @@ await page.send('Network.setBypassServiceWorker', { bypass: false });
 await open('/dialogues/cafe');
 const isKept = `Promise.all([caches.open('flashcards-page').then((cache) => cache.match('/uk/phrases/offline')), caches.open('spoken').then((cache) => cache.keys())]).then(([page, sounds]) => !!page && sounds.length >= 10)`;
 if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) {
-	const before = problems.length;
+	// That nothing answers, until the browser is closed
+	expected = /net::ERR_|Failed to load resource/;
 	const stopped = new Promise((done) => site.on('exit', done));
 	site.kill();
 	await stopped;
@@ -218,8 +224,6 @@ if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) 
 	await until(`fetch('/audio/spoken/' + ${JSON.stringify(SPOKEN[DIALOGUES.cafe[0].text].split('/').pop())}, { headers: { range: 'bytes=0-99' } }).then((answer) => answer.status === 206)`, 'the kept sound did not play');
 	await page.send('Page.navigate', { url: `${BASE}/topics/cafe` });
 	await until(`location.search === '?at=/topics/cafe' && document.querySelectorAll('main li .headword').length === 10`, 'the kept topic did not open');
-	// That nothing answers is told of in the console, as it should be
-	problems.push(...problems.splice(before).filter(({ what }) => !/net::ERR_|Failed to load resource/.test(what)));
 }
 
 await page.close();

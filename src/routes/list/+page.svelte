@@ -243,7 +243,7 @@
 		{#if unknown}<p class="notice">{m.sharedList.unknown(unknown)}</p>{/if}
 		{#if items.length}
 			<HearList {items} {listening} href={(item) => wordPath(item.word)}>
-				{#snippet action(item)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
+				{#snippet action(item)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} columns />{/snippet}
 			</HearList>
 
 			<div class="buttons">

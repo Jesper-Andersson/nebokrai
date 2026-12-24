@@ -625,7 +625,8 @@ export const BREAKDOWN_KINDS = ['referrer', 'country', 'device', 'search'] as co
 export type BreakdownKind = (typeof BREAKDOWN_KINDS)[number];
 // Also in `breakdowns`: 'finished' (key: a FINISHED name), 'language' (key: a
 // LANGUAGES code), 'no-meaning' (key: a /word/ path) and 'error' (key: errorKey()),
-// read on their own below.
+// read on their own below, and 'server-error' (key: serverErrorKey()), which the
+// keeper reads (keeper/index.ts).
 
 /** The date `n` days after `day` ("2026-11-14"), by the calendar, not by hours. */
 export function addDays(day: string, n: number): string {
@@ -801,6 +802,23 @@ export function errorKey(name: unknown, section: unknown, place: unknown): strin
 	const top = typeof section === 'string' && /^\/[a-z-]{0,20}$/.test(section) ? section.slice(1) : null;
 	const known = top !== null && (SECTIONS.has(top) || top === 'word');
 	return `${name} ${known ? section : OTHER} ${place}`;
+}
+
+/**
+ * The key an error in the site's own server code is counted under,
+ * `D1_ERROR /word/[slug]`: its kind and the route, never the message or the
+ * address, which can hold a word or a search. The email about errors shows it.
+ */
+export function serverErrorKey(error: unknown, route: string | null): string {
+	const { name, message } = error instanceof Error ? error : { name: '', message: '' };
+	// D1 says what failed at the start of the message: "D1_ERROR: no such table"
+	const kind = /^D1_[A-Z_]{1,30}(?=:)/.exec(message)?.[0] ?? (/^[A-Za-z]{1,40}$/.test(name) ? name : 'Error');
+	return `${kind} ${route ?? '(no page)'}`;
+}
+
+/** An error on the server counted: one more in the day's 'server-error' breakdown. */
+export async function recordServerError(db: StatsDb, key: string, now: number): Promise<void> {
+	await db.run(...countKey(statsDay(now), 'server-error', key));
 }
 
 /** An error in a browser counted: one more in the day's 'error' breakdown. No visitor is counted with it. */

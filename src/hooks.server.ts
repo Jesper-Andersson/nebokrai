@@ -11,13 +11,15 @@
 //
 // And it slows crawlers: a client that asks the pages and endpoints that read
 // the dictionary too often gets 429 (src/lib/server/crawler.ts).
-import { env } from 'cloudflare:workers';
+import { env, waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { barePath, isPagePath, langOf, leavesUkrainian, localPath, requestLang } from '#lib/address.ts';
 import { isCounted, limitKey, tooMany } from '#lib/server/crawler.ts';
 import { clearSessionCookie, setSessionCookie } from '#lib/server/oauth.ts';
 import { mayWrite } from '#lib/server/request.ts';
+import { getStatsDb } from '#lib/server/stats-db.ts';
+import { recordServerError, serverErrorKey } from '#lib/server/stats.ts';
 import { getUserDb } from '#lib/server/user-db.ts';
 import { SESSION_COOKIE, SESSION_TOKEN, validateSession } from '#lib/server/users.ts';
 import { readSettings, type Lang } from '#lib/settings.ts';
@@ -101,12 +103,26 @@ async function overLimit(event: Parameters<Handle>[0]['event']): Promise<boolean
 	}
 }
 
+/**
+ * Count an error, for the keeper to write an email about (keeper/). After the
+ * answer has gone out, and in silence when it fails: the log has the error itself.
+ */
+function countError(error: unknown, route: string | null): void {
+	if (dev) return;
+	waitUntil((async () => {
+		const db = await getStatsDb();
+		if (db) await recordServerError(db, serverErrorKey(error, route), Date.now());
+	})().catch(() => {}));
+}
+
 // Something broke that no code here expected (the dictionary database cannot be
 // reached, say). An API client gets the body docs/api.md promises,
 // { "error": "internal" }, beside SvelteKit's own status and message.
 export const handleError: HandleServerError = ({ kind, error, event }) => {
 	if (kind !== 'unknown') return;
 	console.error(error);
+	// Not what the keeper itself runs into: it tells of that already
+	if (event.request.headers.get('user-agent') !== 'Nebokrai keeper') countError(error, event.route.id);
 	if (event.url.pathname.startsWith('/api/')) return { error: 'internal' };
 };
 
@@ -178,6 +194,7 @@ const answer: Handle = async ({ event, resolve }) => {
 			// they are signed in again once the database is back.
 			event.locals.unsure = true;
 			console.error('Session lookup failed:', err);
+			countError(err, 'who is logged in');
 		} finally {
 			// The lookup answered in time: no timer is left behind for every signed-in request.
 			clearTimeout(timer);

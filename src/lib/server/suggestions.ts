@@ -13,6 +13,7 @@
 // No SvelteKit imports here, so tests/suggestions.test.ts can run it on an
 // in-memory database. suggestion-db.ts opens the real one.
 import type { SuggestTarget } from '#lib/suggest.ts';
+import { DELETED_SCHEMA } from './deleted.ts';
 
 export interface SuggestionDb {
 	all<T>(sql: string, params?: unknown[]): Promise<T[]>;
@@ -49,7 +50,8 @@ export const SUGGESTIONS_SCHEMA = [
 		review_note TEXT,
 		closed_at TEXT
 	)`,
-	'CREATE INDEX IF NOT EXISTS suggestions_status ON suggestions (status, id)'
+	'CREATE INDEX IF NOT EXISTS suggestions_status ON suggestions (status, id)',
+	DELETED_SCHEMA
 ];
 
 export interface NewSuggestion {

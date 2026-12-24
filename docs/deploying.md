@@ -2,7 +2,7 @@
 
 For whoever runs nebokrai.app. Back to the [README](../README.md).
 
-The site runs on Cloudflare Workers, with four D1 databases and a binding
+The site runs on Cloudflare Workers, with five D1 databases and a binding
 that sends email. `wrangler.jsonc` describes all of it.
 
 | Binding | Database | Holds |
@@ -10,7 +10,8 @@ that sends email. `wrangler.jsonc` describes all of it.
 | `DB` | `nebokrai-dict-<date>` | the dictionary (`nebokrai.db`) |
 | `VESUM` | `nebokrai-vesum-<date>` | VESUM forms (`vesum.db`), apart for its licence |
 | `USERS` | `nebokrai-users` | accounts, sessions, saved words |
-| `REPORTS` | `nebokrai-reports` | "Report a problem" reports |
+| `REPORTS` | `nebokrai-reports` | "Report a problem" reports, suggested corrections, ids of accounts deleted lately |
+| `STATS` | `nebokrai-stats` | visit, search and error counts |
 
 **Merging into `main` deploys.** Once CI's checks pass on `main`, its
 `deploy` job builds the site, publishes it with `wrangler deploy` and checks
@@ -76,7 +77,82 @@ Things to know:
   with `--local` instead of `--remote` (see `data/README.md`), then
   `npm run build && npx wrangler dev`. Wrangler finds the built Worker
   through `.wrangler/deploy/config.json`, which the build writes.
-- **Back up the two private databases**, which cannot be rebuilt:
+- **The two private databases are backed up every night** by the keeper, below.
+  To make a copy by hand as well:
   `npx wrangler d1 export nebokrai-users --remote --output=users.sql`, and the
   same for `nebokrai-reports`. The database does not answer while an export
-  runs, so pick a quiet hour, and keep the files off this machine.
+  runs, so pick a quiet hour. /privacy promises that copies are deleted within
+  30 days, and that holds for these too.
+
+## The keeper
+
+`keeper/` is a second Worker, `nebokrai-keeper`. It has no address, only a
+clock, and does two things. It is published by hand: a merge does not touch it.
+
+**It looks at the site every five minutes** and sends an email to
+`REPORT_EMAIL` when something is wrong twice in a row: a page or a database does not answer,
+the night's backup is missing, or a backup holds less than half the accounts of an
+earlier one. It writes again when that works, and once a day while it does not.
+It also writes when the server has met five or more unexpected errors within an
+hour, at most once a day. The site counts those in `nebokrai-stats` by kind and
+route (`recordServerError` in `src/lib/server/stats.ts`). Never more than six
+mails in 24 hours, and none names a visitor, a word or an address. On the 1st of a month
+it says that it is still watching: if that mail does not come, the keeper has
+stopped. It cannot tell of an outage of Cloudflare itself, since it runs there.
+
+**It backs up `nebokrai-users` and `nebokrai-reports`** after 01:00 UTC into
+the private R2 bucket `nebokrai-backups`, as
+`backups/<day>/users.sql.gz` and `reports.sql.gz`, without the login sessions.
+A backup is deleted after 28 days. Cloudflare's own
+[Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
+can also take a database back to any minute of the last 30 days, and is the
+quicker way after a mistake. The backups are for when the database itself is
+gone or that fails. They are on the same Cloudflare account, so they do not
+help if the account is lost.
+
+### Starting it
+
+Once, from a checkout of `main`, after `npx wrangler login`:
+
+```sh
+npx wrangler r2 bucket create nebokrai-backups --jurisdiction eu
+npx wrangler r2 bucket lifecycle add nebokrai-backups old-backups backups/ --expire-days 28 --jurisdiction eu
+npm run deploy:keeper
+npx wrangler secret put REPORT_EMAIL --config keeper/wrangler.jsonc
+```
+
+The lifecycle rule deletes old backups even if the keeper has stopped. The
+address in the secret must be verified under Email Routing, as for the reports;
+it can be the same one. Within five minutes a mail says that the keeper has
+started, and the first backups are in the bucket.
+
+After a change in `keeper/`, `npm run deploy:keeper` again. To stop it:
+`npx wrangler delete --config keeper/wrangler.jsonc`, which leaves the bucket.
+
+### Putting a backup back
+
+If the database is there and only its content is wrong, try Time Travel first:
+`npx wrangler d1 time-travel restore nebokrai-users --timestamp=<time>`. It also
+brings back accounts deleted since that time: take out the ids listed in
+`deleted_accounts` in `nebokrai-reports` afterwards.
+
+From a backup, into a new database, so that nothing is overwritten:
+
+```sh
+npx wrangler r2 object get nebokrai-backups/backups/<day>/users.sql.gz --remote --jurisdiction eu --file users.sql.gz
+# The newest reports there are, for the list of accounts deleted since: an export, or the newest backup
+npx wrangler d1 export nebokrai-reports --remote --output=reports.sql
+npm run restore-backup -- users.sql.gz reports.sql users-restored.sql
+npx wrangler d1 create nebokrai-users-<date> --location eeur
+npx wrangler d1 execute nebokrai-users-<date> --remote --file users-restored.sql
+```
+
+`restore-backup` checks the backup, takes out the accounts deleted after it was
+made and says how many rows each table has. Then put the new database's name
+and id under `USERS` in `wrangler.jsonc` and in `keeper/wrangler.jsonc`, merge,
+and run `npm run deploy:keeper`. Everyone has to log in again. Delete the
+downloaded files.
+
+The reports are put back by unpacking `reports.sql.gz` and loading it the same
+way. Afterwards clear again the email address of every report closed since the
+backup, and any comment or correction someone asked to have removed.

@@ -323,7 +323,7 @@
 
 	/* What says that it opens something, now that it is neither blue nor underlined.
 	   It takes no width, and its room is the link's padding: where a name filled
-	   its line, the arrow stood alone on the next (five of 44 on a laptop) */
+	   its line, the arrow stood alone on the next (eight of 45 on a laptop) */
 	.go {
 		display: inline-flex;
 		width: 0;

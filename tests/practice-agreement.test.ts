@@ -156,6 +156,17 @@ test("the lesson's page has a table for each set of rows, and two sentences of e
 	assert.equal(new Set(examples.map((each) => each.uk)).size, examples.length);
 });
 
+test('lists of words under one heading are one table', () => {
+	const tablesOf = (id: string) => agreementTables(LESSONS.find((lesson) => lesson.id === id)!.points.map((point) => agreementRule(point)!));
+	const [calling, ...more] = tablesOf('calling-people');
+	assert.equal(more.length, 0);
+	assert.equal(calling.plainAs, 'Це …');
+	assert.deepEqual(calling.columns.map(({ word, cells }) => [word, cells.length]), [['Привіт, …!', calling.who.length]]);
+	assert.equal(new Set(calling.who).size, calling.who.length);
+	assert.equal(tablesOf('plurals').length, 1);
+	assert.equal(tablesOf('objects').length, 2);
+});
+
 test('his and her go by the owner, my and their by the thing', () => {
 	const sister = asked('poss-his', 'Це Тарас');
 	assert.equal(sister.answer, 'його́');

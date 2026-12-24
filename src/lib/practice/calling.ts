@@ -106,17 +106,27 @@ const ENDINGS = ['е', 'є', 'о', 'ьо', 'йо', 'у', 'ю'];
 
 const stemInA = (word: string) => plain(word).slice(0, -1);
 
-/** What heads a table of the forms that call, and stands beside the one that does in the first. */
+/** What stands over the forms that call, and over the plain ones beside them. */
 const CALLED = 'Привіт, …!';
+const PLAIN = 'Це …';
 
 export const CALLING: Readonly<Record<string, AgreementRule>> = {
 	'call-a': {
 		pos: 'noun',
 		rows: [
 			{ who: CALLED, ending: 'о', form: 0 },
-			{ who: 'Це …', ending: 'а', form: 1 }
+			{ who: PLAIN, ending: 'а', form: 1 }
 		],
 		shown: 'мама',
+		onPage: {
+			rows: [
+				{ who: 'мама', stem: 'мам', ending: 'о', form: 0 },
+				{ who: 'Олена', stem: 'Олен', ending: 'о', form: 0 },
+				{ who: 'Микола', stem: 'Микол', ending: 'о', form: 0 }
+			],
+			shown: CALLED
+		},
+		plainAs: PLAIN,
 		forms: (headword) => IN_A[headword].split(' '),
 		stem: stemInA,
 		mistaken: mistaken(stemInA, ['е', 'є', 'ю']),
@@ -151,6 +161,7 @@ export const CALLING: Readonly<Record<string, AgreementRule>> = {
 			{ who: 'Марія', stem: 'Марі', ending: 'є', form: 0 }
 		],
 		shown: CALLED,
+		plainAs: PLAIN,
 		mistaken: mistaken(inIa.stem, ENDINGS),
 		sentences: [
 			['{Привіт}, [Олю]!', 'Hi, Olia!', 'О́ля'],
@@ -184,6 +195,7 @@ export const CALLING: Readonly<Record<string, AgreementRule>> = {
 			{ who: 'Андрій', stem: 'Андрі', ending: 'ю', form: 0 }
 		],
 		shown: CALLED,
+		plainAs: PLAIN,
 		mistaken: mistaken(men.stem, ENDINGS),
 		sentences: [
 			['{Привіт}, [Тарасе]!', 'Hi, Taras!', 'Тара́с'],
@@ -219,7 +231,8 @@ export const CALLING: Readonly<Record<string, AgreementRule>> = {
 			{ who: 'пані Олена', stem: 'пані Олен', ending: 'о', form: 0 },
 			{ who: 'пані Марія', stem: 'пані Марі', ending: 'є', form: 0 }
 		],
-		shown: 'Дякую, …!',
+		shown: CALLED,
+		plainAs: PLAIN,
 		mistaken: mistaken(polite.stem, ENDINGS),
 		sentences: [
 			['{Пане} [Іване], сідайте, будь ласка.', 'Mr Ivan, please sit down.', 'Іва́н'],

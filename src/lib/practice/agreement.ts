@@ -52,6 +52,13 @@ export interface AgreementRule {
 	rowOf?: (headword: string) => number;
 	/** The word its card shows in every row: читати. Where each row has a word of its own, what heads their forms: ці, кого? */
 	shown: string;
+	/**
+	 * What the lesson's page shows in place of the rows, where they are two
+	 * forms of one word and the other rules' are a word each: мама beside Оля.
+	 */
+	onPage?: { rows: AgreementRule['rows']; shown: string };
+	/** What heads the first column on the lesson's page, where that is not who does it: Це … over Оля. */
+	plainAs?: string;
 	/** The word's forms with stress, by its headword: чита́ти gives чита́в, чита́ла, чита́ло, чита́ли. */
 	forms: (headword: string) => readonly string[];
 	/** The part that stays, without stress: чита. */
@@ -197,15 +204,28 @@ const longest = (words: readonly string[]) => Math.max(...words.map((word) => wo
 const letters = (who: readonly string[], columns: readonly { word: string; cells: { stem: string; ending: string }[] }[]) =>
 	longest(who) + columns.reduce((sum, { word, cells }) => sum + longest([word, ...cells.map(({ stem, ending }) => stem + ending)]), 0);
 
-/** A lesson's tables: the rules whose rows are for the same people share one, a column to a rule, as far as a phone has room. */
-export function agreementTables(rules: readonly AgreementRule[]): { who: readonly string[]; columns: { word: string; cells: { stem: string; ending: string }[] }[] }[] {
+/**
+ * A lesson's tables: the rules whose rows are for the same people share one, a
+ * column to a rule, as far as a phone has room. Lists of words under the
+ * same heading go on in one table: until 2026-12-24 each had its own, and the
+ * page said Привіт, …! three times, each at another place across.
+ */
+export function agreementTables(rules: readonly AgreementRule[]): { plainAs?: string; who: readonly string[]; columns: { word: string; cells: { stem: string; ending: string }[] }[] }[] {
 	const out: ReturnType<typeof agreementTables> = [];
-	for (const rule of rules) {
+	for (const each of rules) {
+		const rule = each.onPage ? { ...each, ...each.onPage } : each;
 		const who = rule.rows.map((row) => row.who);
 		const column = { word: rule.shown, cells: agreementRows(rule).map(({ stem, ending }) => ({ stem, ending })) };
 		const table = out.find((each) => each.who.join() === who.join() && letters(who, [...each.columns, column]) <= ACROSS);
 		if (table) table.columns.push(column);
-		else out.push({ who, columns: [column] });
+		else {
+			const last = out.at(-1);
+			// Only where a row is a word of its own: він читав and я читала stay two tables
+			if ((rule.rowOf || rule.onPage) && last?.columns.length === 1 && last.columns[0].word === column.word && last.plainAs === rule.plainAs && !who.some((one) => last.who.includes(one))) {
+				last.who = [...last.who, ...who];
+				last.columns[0].cells.push(...column.cells);
+			} else out.push({ plainAs: rule.plainAs, who, columns: [column] });
+		}
 	}
 	return out;
 }

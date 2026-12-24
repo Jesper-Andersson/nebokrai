@@ -1580,6 +1580,20 @@ export const en = {
 		know: 'I know',
 		lang: { ru: 'Russian', pl: 'Polish' },
 		all: (n: number) => `All ${n} words`,
+		/** The parts of the list (PARTS in alike/words.ts). */
+		part: {
+			places: 'Time, places and nature', people: 'People and life', home: 'Home and food', doing: 'Verbs',
+			describing: 'Adjectives and adverbs', society: 'Ideas, work and society'
+		},
+		words: (n: number) => (n === 1 ? '1 word' : `${n} words`),
+		practisePart: 'Practise these words',
+		/** The box that finds a word of the list, with words of the language chosen. */
+		find: {
+			hint: { ru: 'Find: город, city…', pl: 'Find: sklep, shop…' },
+			label: 'Find a look-alike word',
+			found: (n: number) => (n === 1 ? '1 word found' : `${n} words found`),
+			none: 'Not in this list. Try another word.'
+		},
 		ask: 'What does the marked word mean?',
 		/** "In Russian, город means “city”. In Ukrainian that is мі́сто." */
 		inLang: { ru: 'In Russian,', pl: 'In Polish,' },

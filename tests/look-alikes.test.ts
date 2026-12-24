@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { alikeTyped, alikesOf, withAlike } from '../src/lib/alike/notes.ts';
-import { ROUND, alikesFor, answered, choices, parts, planRound } from '../src/lib/alike/round.ts';
-import { KNOWN, LOOK_ALIKES, RUSSIAN_SPELLINGS } from '../src/lib/alike/words.ts';
+import { ROUND, alikesFor, answered, choices, parts, planRound, textsOf } from '../src/lib/alike/round.ts';
+import { KNOWN, LOOK_ALIKES, PARTS, RUSSIAN_SPELLINGS } from '../src/lib/alike/words.ts';
+import { finds } from '../src/lib/find.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import type { LookupResult } from '../src/lib/search/suggest.ts';
 
@@ -22,6 +23,8 @@ test('every row is whole, and no word is listed twice', () => {
 		for (const { word, means, say } of foreign) {
 			assert.ok(word && means && say, each.word);
 			assert.notEqual(means, each.means, each.word);
+			// "In Russian, плитка means tile. In Ukrainian that is плитка" would help nobody
+			assert.notEqual(plain(word), plain(say), each.word);
 		}
 	}
 });
@@ -66,6 +69,24 @@ test('a round is ten different words, those not asked yet first', () => {
 	}
 });
 
+test('a round of one part of the list has only its words, and every part has some', () => {
+	for (const known of KNOWN) {
+		for (const part of PARTS) {
+			const { queue } = planRound(known, new Set(), random, part);
+			assert.ok(queue.length >= 4 && queue.every((each) => each.part === part), `${known} ${part}`);
+		}
+	}
+});
+
+test('a word of the list is found by either language, by its meaning, and without Polish letters', () => {
+	const found = (query: string, known: 'ru' | 'pl') =>
+		alikesFor(known).filter((each) => finds(query, textsOf(each, known))).map((each) => plain(each.word));
+	assert.deepEqual(found('другой', 'ru'), ['другий']);
+	assert.deepEqual(found('krzeslo', 'pl'), ['крісло']);
+	assert.deepEqual(found('kitchen', 'pl'), []);
+	for (const query of ['łóżko', 'lozko', 'ложка', 'ліжко', 'spoon', 'bed']) assert.deepEqual(found(query, 'pl'), ['ложка'], query);
+});
+
 test('a missed word comes back at the end, and is counted once', () => {
 	const start = planRound('ru', new Set(), random);
 	const asked = start.queue[0];
@@ -81,6 +102,7 @@ test('four meanings, with the right one and the other language’s', () => {
 		for (const each of alikesFor(known)) {
 			const offered = choices(each, known, Math.random);
 			assert.equal(new Set(offered).size, 4, each.word);
+			assert.equal(new Set(offered.flatMap((means) => means.split(', '))).size, offered.join(', ').split(', ').length, `${each.word}: ${offered}`);
 			assert.ok(offered.includes(each.means) && offered.includes(each[known]!.means), each.word);
 		}
 	}
@@ -98,8 +120,9 @@ test('a search for a Russian or Polish word says what to say in Ukrainian', () =
 	assert.equal(said('sklep'), 'pl shop магази́н');
 	assert.equal(said('krzesło'), 'pl chair стіле́ць');
 	assert.equal(said('krzeslo'), 'pl chair стіле́ць');
+	assert.equal(said('miło'), 'pl nicely, pleasantly приє́мно');
 	// Ukrainian words, typed in either alphabet
-	for (const query of ['місто', 'рік', 'urok', 'prosto', 'horod', 'shop', '']) assert.equal(alikeTyped(query), null, query);
+	for (const query of ['місто', 'рік', 'urok', 'prosto', 'zaraz', 'zakon', 'horod', 'shop', '']) assert.equal(alikeTyped(query), null, query);
 });
 
 test('the note is left out where the first card says the word is not standard Ukrainian', () => {

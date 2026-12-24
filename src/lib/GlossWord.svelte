@@ -44,7 +44,8 @@
 		quiet = false,
 		within,
 		line,
-		note
+		note,
+		tabindex
 	}: {
 		/** The word as the sentence has it: склянку */
 		text: string;
@@ -72,6 +73,8 @@
 		 * and `meaning` the one of its meanings to save it with (meaning.ts).
 		 */
 		note?: { text: string; entry?: string; meaning?: string };
+		/** -1 for a word that the arrow keys reach, and not Tab (Sentence.svelte). */
+		tabindex?: number;
 	} = $props();
 
 	const settings = useSettings();
@@ -153,7 +156,7 @@
 </script>
 
 <Popover.Root bind:open {onOpenChange}
-	><Popover.Trigger class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
+	><Popover.Trigger {tabindex} class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
 		>{text}</Popover.Trigger
 	><Popover.Portal>
 		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8} aria-label={text} aria-describedby={saidId} bind:ref={card}>

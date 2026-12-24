@@ -123,4 +123,11 @@
 			padding: 0 1rem 0.7rem;
 		}
 	}
+
+	/* Large text on a phone: a word such as "celebration" is wider than half the card */
+	@media (max-width: 21rem) {
+		.further {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 </style>

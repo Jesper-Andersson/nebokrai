@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { held, tokens } from '../src/lib/sentence.ts';
+import { held, tokens, wordTo } from '../src/lib/sentence.ts';
 
 const words = (text: string) => tokens(text).filter((t) => t.word).map((t) => t.text);
 
@@ -40,4 +40,16 @@ test('a word keeps the marks that touch it, and the text stays the same', () => 
 	// What is held cannot break, so it is kept short
 	assert.equal(held(tokens('Ура' + '!'.repeat(60)))[0].close.length, 4);
 	assert.equal(held(tokens('а'.repeat(60) + '.'))[0].close, '');
+});
+
+test('the arrow keys go from word to word and stop at the ends', () => {
+	assert.equal(wordTo('ArrowRight', 0, 3), 1);
+	assert.equal(wordTo('ArrowLeft', 2, 3), 1);
+	assert.equal(wordTo('ArrowLeft', 0, 3), undefined);
+	assert.equal(wordTo('ArrowRight', 2, 3), undefined);
+	assert.equal(wordTo('Home', 2, 3), 0);
+	assert.equal(wordTo('End', 0, 3), 2);
+	// At the end already, End is the page's own again; and up and down scroll it always
+	assert.equal(wordTo('End', 2, 3), undefined);
+	for (const key of ['ArrowUp', 'ArrowDown', 'Tab', 'Enter', ' ', 'constructor']) assert.equal(wordTo(key, 1, 3), undefined, key);
 });

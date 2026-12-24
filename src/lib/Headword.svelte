@@ -4,6 +4,7 @@
      in a list, a toast or the footer, `md` in a search result, `lg` on the
      word's own page. With `href` it is a link to that page. -->
 <script lang="ts">
+	import { longestPart } from '#lib/headword.ts';
 	import { linkTo } from '#lib/link.ts';
 	import Stressed from './Stressed.svelte';
 
@@ -14,11 +15,8 @@
 		tag = 'span'
 	}: { text: string; size?: 'sm' | 'md' | 'lg'; href?: string; tag?: 'span' | 'h1' | 'b' } = $props();
 
-	// The letters of its longest part, for the `lg` size (below). A phrase can
-	// turn the line at a space and a compound at its hyphen, so it is the part
-	// between them that has to fit; the stress mark takes no room.
-	let letters = $derived(Math.max(1, ...text.replaceAll('́', '').split(/[\s-]+/).map((part) => part.length)));
-	let fit = $derived(size === 'lg' ? letters : undefined);
+	// The letters of its longest part, for the `lg` size (below)
+	let fit = $derived(size === 'lg' ? longestPart(text) : undefined);
 </script>
 
 {#if href}

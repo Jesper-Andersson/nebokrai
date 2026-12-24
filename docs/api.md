@@ -859,8 +859,8 @@ it again. Body: `{ "hidden": true }` or `{ "hidden": false }`. Response `200`:
 
 ## `GET /api/texts`
 
-Every story to read, easiest first: by `level` (none last), then length
-(`tokens`), then title. Made by `listTexts()` in `src/lib/texts.ts` from the `texts` and
+Every story to read: those people wrote first, by `level` (none last), then length
+(`tokens`), then title; then Nebokrai's own, in the order to read them. Made by `listTexts()` in `src/lib/texts.ts` from the `texts` and
 `text_sentences` tables (`data/import_stories.py`). For the coming list page
 at `/read`.
 

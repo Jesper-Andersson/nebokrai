@@ -202,7 +202,7 @@ export async function countTexts(db: Db): Promise<number> {
 	}
 }
 
-/** Every text, easiest first (easiestFirst). */
+/** Every text, those people wrote before Nebokrai's own, and each of the two easiest first (easiestFirst). */
 export async function listTexts(db: Db): Promise<TextSummary[]> {
 	const [rows, lemmas] = await Promise.all([
 		db.all<TextRow>(`SELECT ${COLUMNS} FROM texts`),
@@ -222,27 +222,27 @@ export async function listTexts(db: Db): Promise<TextSummary[]> {
 type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens' | 'url'> & { id: number };
 
 /**
- * Nebokrai's own stories are about the same people and go from level 1 on into
- * level 2, so they stand together: the last of level 1, the first of level 2.
- * Those of level 3 are the first there.
+ * What people wrote comes first, then Nebokrai's own: the owner wants those to
+ * fill in, not to lead (2026-12-24). Until then they stood first at level 3 and
+ * ran on from the fifth story of level 1. The others go by level (none last),
+ * then length, then title; the own ones in the order they were written to be
+ * read, which goes up through the levels.
  */
-const series = (text: Place): number => (isOwn(text) ? (text.level === 1 ? 1 : -1) : 0);
-
-/** By level (none last), then length, then title; Nebokrai's own in the order they were written to be read. */
 const easiestFirst = (a: Place, b: Place): number =>
-	(a.level ?? Infinity) - (b.level ?? Infinity) || series(a) - series(b) ||
-	(isOwn(a) && isOwn(b) ? a.id - b.id : a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk'));
+	Number(isOwn(a)) - Number(isOwn(b)) ||
+	(isOwn(a) ? a.id - b.id
+		: (a.level ?? Infinity) - (b.level ?? Infinity) || a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk'));
 
 /**
  * The story to go on to at the end of this one: the next in the order of /read,
- * null after the last. Nebokrai's own tell one story over three levels, so each
- * leads to the next of them, past the rest of level 2 to what happens next in the house.
+ * among those people wrote or among Nebokrai's own, whichever this is. Null after
+ * the last of either: the hardest tale does not lead to the easiest story.
  */
 export async function textAfter(db: Db, slug: string): Promise<{ slug: string; title: string } | null> {
 	const rows = (await db.all<Place>('SELECT id, slug, title, level, tokens, url FROM texts')).sort(easiestFirst);
 	const at = rows.findIndex((row) => row.slug === slug);
-	const next = at < 0 ? undefined : (isOwn(rows[at]) && rows.slice(at + 1).find(isOwn)) || rows[at + 1];
-	return next ? { slug: next.slug, title: next.title } : null;
+	const next = at < 0 ? undefined : rows[at + 1];
+	return next && isOwn(next) === isOwn(rows[at]) ? { slug: next.slug, title: next.title } : null;
 }
 
 /** One text with its pages and sentences, or null when no text has this slug. */

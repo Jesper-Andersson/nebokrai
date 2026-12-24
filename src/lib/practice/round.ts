@@ -8,7 +8,7 @@ import {
 } from '../review/fsrs.ts';
 import { checkTyped, typable, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
-import { cardKey, type Point } from './points.ts';
+import { cardKey, pointOf, type Point } from './points.ts';
 import type { Readings } from './readings.ts';
 import { WHERE_MARK, isWherePoint } from './where.ts';
 
@@ -230,6 +230,32 @@ const WHERE_EVERY = 3;
 export function askWhere(plan: readonly string[], cards: ReadonlyMap<string, ReviewCard>, random: Random): string[] {
 	return plan.map((id) =>
 		isWherePoint(id) && cards.has(cardKey(id)) && random() < 1 / WHERE_EVERY ? id + WHERE_MARK : id
+	);
+}
+
+/** Put after a point's id in what /api/practice is asked for: one of its longer sentences (gaps.ts). */
+export const LONG_MARK = ':long';
+
+/** About one sentence in this many of a rule already known is a longer one. */
+const LONG_EVERY = 2;
+
+/**
+ * A round's points as /api/practice is asked for them: about half the
+ * sentences of a rule that is known (`stateOf`) named `diakuvaty-dat:long`,
+ * to be asked in eight words or more. Until 2026-12-24 a rule held for months
+ * was still asked as on its first day: Я дякую мамі. A known rule is typed by
+ * then (`byChoosing`), so the two do not get harder on the same day; one that
+ * has slipped is shaky and not known, and is asked in short sentences again.
+ * Only rules with sentences in the dictionary's table have longer ones. When
+ * they begin, and that they are half, are guesses.
+ */
+export function askLong(
+	points: readonly string[], cards: ReadonlyMap<string, ReviewCard>, now: number, random: Random
+): string[] {
+	return points.map((id) =>
+		pointOf(id)?.source === 'cloze' && stateOf(cards.get(cardKey(id)), now) === 'known' && random() < 1 / LONG_EVERY
+			? id + LONG_MARK
+			: id
 	);
 }
 

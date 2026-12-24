@@ -1663,6 +1663,12 @@ The page asks this of a rule the learner has not met, where it has a tip
 (`src/lib/practice/tips.ts`). At most 6 points of a request are drawn so; the
 rest are drawn as usual.
 
+A point named with `:long` (`diakuvaty-dat:long`) gets a sentence of eight
+words or more: one from the dictionary's table, or one written for the verb's
+pattern (`src/lib/practice/long.ts`, `tatoeba_id` `0`). The page asks this of
+about half the sentences of a rule the learner knows. A point with no longer
+sentence, or none left in this request, is drawn as usual.
+
 With `&set=<letters and digits, 4 to 12>` the sentences and the order of their
 choices are the same for every request that names the same points and the same
 set, until the dictionary's sentences change: homework

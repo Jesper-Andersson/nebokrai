@@ -52,7 +52,7 @@ test('a story credits the site it is from', () => {
 // dictionary then does not find, so a tale is checked letter by letter.
 for (const [name, count, keys] of [
 	['folk-tales', 10, ['title', 'title_en', 'level', 'source']],
-	['neighbours', 12, ['title', 'title_en', 'level']]
+	['neighbours', 22, ['title', 'title_en', 'level']]
 ] as const) test(`every page of data/${name} has clean Ukrainian and its English`, () => {
 	const folder = new URL(`../data/${name}/`, import.meta.url);
 	const files = readdirSync(folder).filter((f) => f.endsWith('.txt'));
@@ -110,21 +110,26 @@ test('texts come easiest first, and every known word is in the vocabulary', { sk
 test('the stories about the neighbours stand together, in the order they were written', { skip }, async () => {
 	const texts = await listTexts(openLocal(path));
 	const own = texts.filter(isOwn);
-	assert.equal(own.length, 12);
-	assert.deepEqual(texts.slice(texts.indexOf(own[0])).slice(0, 12), own);
+	assert.equal(own.length, 22);
+	// Levels 1 and 2 without a break; the ten of level 3 open that level
+	assert.deepEqual(texts.slice(texts.indexOf(own[0])).slice(0, 12), own.slice(0, 12));
+	assert.deepEqual(texts.filter((t) => t.level === 3).slice(0, 10), own.slice(12));
 	assert.equal(own[0].slug, 'novyi-dim');
 	assert.equal(own[11].slug, 'dva-stiltsi');
-	// For a first month: every word has a meaning to press for, but for the letter on the bicycle
-	for (const t of own) assert.ok(t.unknown === 0 || t.slug === 'synii-velosyped', `${t.slug}: ${t.unknown} unknown`);
+	assert.equal(own[21].slug, 'shist-salativ');
+	// Every word has a meaning to press for, but for the letter on the bicycle
+	for (const t of own) assert.ok(t.unknown === 0 || ['synii-velosyped', 'stara-fotohrafiia'].includes(t.slug), `${t.slug}: ${t.unknown} unknown`);
 	// The site's own address of each is where the site has it
 	for (const t of own) assert.equal(t.url, `https://nebokrai.app/read/${t.slug}`);
 });
 
-test('each story leads to the next in the order of the list, and the last to none', { skip }, async () => {
+test('each story leads to the next in the order of the list, one of Nebokrai’s own to the next of them, and the last to none', { skip }, async () => {
 	const db = openLocal(path);
 	const texts = await listTexts(db);
-	for (const [i, { slug }] of texts.entries()) {
-		assert.equal((await textAfter(db, slug))?.slug, texts[i + 1]?.slug, slug);
+	const own = texts.filter(isOwn);
+	for (const [i, text] of texts.entries()) {
+		const next = own[own.indexOf(text) + 1];
+		assert.equal((await textAfter(db, text.slug))?.slug, (isOwn(text) && next ? next : texts[i + 1])?.slug, text.slug);
 	}
 	assert.equal(await textAfter(db, 'no-such-story'), null);
 });

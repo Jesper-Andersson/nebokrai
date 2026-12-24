@@ -160,6 +160,17 @@ await until(`location.pathname === '/word/kava' && document.documentElement.lang
 await open('/word/kava');
 if ((await evaluate('location.pathname')) !== '/word/kava') problem('English was not remembered');
 
+// The link switches a deck on as it is pressed; its address alone led a beginner to a page of settings
+at = 'First words, by the address alone';
+await open('/review?start');
+await until(`document.querySelector('main .answers .ui-btn-primary')`, 'no first card came up');
+at = 'Flashcards, for one who has none';
+await evaluate('sessionStorage.clear(); localStorage.clear()');
+await open('/review');
+await press('main .begin .ui-btn-primary', 'the button that starts the first words');
+await until(`document.querySelector('main .answers .ui-btn-primary')`, 'the first words did not start');
+await evaluate('sessionStorage.clear(); localStorage.clear()');
+
 at = 'Search for кава, open the word and save it';
 await open('/');
 await press('.searchbox input', 'the search box');

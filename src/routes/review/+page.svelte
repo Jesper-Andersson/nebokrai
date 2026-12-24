@@ -249,8 +249,10 @@
 		quiet();
 	}
 
+	/** The account's cards and choices are here too, or there is no account. */
+	let loaded = $state(false);
 	onMount(() => {
-		void review.load();
+		void review.load().finally(() => (loaded = true));
 		// All of them, switched on or not: the list of decks says how far each has got.
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
 		const tick = setInterval(() => (now = Date.now()), 20_000);
@@ -476,6 +478,15 @@
 			// storage blocked or full: the round is not kept
 		}
 	});
+	// Every link to ?start switches on a deck as it is pressed. Opened in a new
+	// tab, or pressed before the scripts have come (6 to 16 seconds on a slow
+	// phone), it did not, and "First words" led a beginner to a page of settings
+	// with nothing to start (2026-12-24). Only for one who has no card yet, and
+	// after the account has answered: it may hold cards this browser does not.
+	$effect(() => {
+		if (!begin || asStart || only || review.offline || !ready || !loaded || !commonHere || day.wordCount) return;
+		untrack(() => day.startWords());
+	});
 	$effect(() => {
 		if (!begin || !ready || !(left || (today.held && !asStart)) || started) return;
 		begin = false;
@@ -660,6 +671,13 @@
 	function learnNew() {
 		newAnyway = true;
 		start();
+	}
+
+	/** Nothing is ticked that has a word in it, and no card is begun: the first cards, with their deck switched on. */
+	async function firstWords() {
+		await review.load();
+		day.startWords();
+		if (left && !started) learnNew();
 	}
 
 	function stop() {
@@ -1135,11 +1153,18 @@
 					<!-- No deck has a word in it: three noughts over a Start that cannot be
 					     pressed say nothing, so the way to begin is said in their place.
 					     The decks to tick are the next thing down the page. -->
-					<section class="ui-card today begin" class:alone={!only}>
+					<section class="ui-card today begin">
 						<Icon name="cards" size={28} />
-						<p>{review.start >= PAST_DECKS ? m.review.pastDecks : m.review.noWords}</p>
 						{#if review.start >= PAST_DECKS}
+							<p>{m.review.pastDecks}</p>
 							<p><a href={linkTo('/read/your-text')}>{m.review.pastDecksText}</a></p>
+						{:else if only || review.offline}
+							<p>{m.review.noWords}</p>
+						{:else}
+							<p>{m.review.firstWords}</p>
+							<button type="button" class="ui-btn ui-btn-primary" disabled={!commonHere} onclick={firstWords}>
+								{m.learn.vocab.learnNew(day.fresh || review.settings.new_per_day)}
+							</button>
 						{/if}
 						{#if only}
 							<p class="muted">{m.review.onlyList(deckName(only))} <a href={linkTo('/review')}>{m.review.allDecks}</a></p>
@@ -1682,8 +1707,8 @@
 			padding-block: 0.7rem;
 		}
 
-		/* A newcomer's card in place of Today: on one line too, the icon
-		   before the words, as low as Today would be */
+		/* A newcomer's card in place of Today: the icon before the words, and
+		   the button under them, as beside it they had five short lines */
 		.setup .begin {
 			display: flex;
 			flex-wrap: wrap;
@@ -1694,8 +1719,13 @@
 		}
 
 		.setup .begin p:not(.muted) {
-			flex: 1;
+			flex: 1 0 calc(100% - 3rem);
 			font-size: var(--text-sm);
+		}
+
+		/* In line with the words: the icon's 28px and the gap */
+		.setup .begin .ui-btn {
+			margin-left: calc(28px + 0.75rem);
 		}
 
 		.setup .begin .muted {
@@ -1774,14 +1804,13 @@
 		color: var(--muted);
 	}
 
-	/* On a phone it stood between the title and the decks it points to, and
-	   the first deck was 400px down a 360×800 screen; without it the deck is
-	   226px down, and "New words from" over the ticks says what to do. It
-	   stays when one list is being looked at, as it then holds the way back
-	   to all the decks. */
+	/* On a phone it was left out until 2026-12-24, to bring the decks further up:
+	   it only said to tick one. "New words from" over the ticks was thought to
+	   say that, but a beginner who came by "Flashcards" found a goal, decks and
+	   a pace, and no button that starts anything. It has one now, so it stays. */
 	@media (max-width: 600px) {
-		.begin.alone {
-			display: none;
+		.begin {
+			padding-block: 1.25rem;
 		}
 	}
 

@@ -267,7 +267,8 @@
 		:global(:root:not([data-bg])) article {
 			width: 100%;
 			margin: 0.25rem 0 1.5rem;
-			padding: 0.75rem 1rem 1rem;
+			/* The sides of .ui-page, so that the text is in line with "Ways to practise" under it */
+			padding: 0.75rem 0.75rem 1rem;
 			border: 0;
 			border-radius: 0;
 			background: none;

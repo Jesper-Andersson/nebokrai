@@ -133,6 +133,15 @@
 		list-style: none;
 	}
 
+	/* A part of its own, not the end of the note above it */
+	section {
+		margin-top: 0.75rem;
+	}
+
+	section > .ui-label {
+		margin-bottom: 0.3rem;
+	}
+
 	.lead {
 		margin-top: 0.3rem;
 		color: var(--on-page);

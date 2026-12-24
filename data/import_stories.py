@@ -27,7 +27,7 @@ public domain, with an English of Nebokrai's own; its README says where they are
 from and what was changed. They have no recording: `audio` and `audio_url` are
 empty, and the reader page then shows no player.
 
-data/neighbours/ has twelve easy stories written for Nebokrai, about one house; its
+data/neighbours/ has 22 stories written for Nebokrai, about one house; its
 README says for whom and by which rules. They are in the same format and have no
 recording either.
 
@@ -262,6 +262,9 @@ SENTENCE_END = re.compile(r'([.!?…]+[»"”)]*)\s+(?=[«"“„(–—-]?\s*[�
 # (the reader page shows it): a speaker's first, after the colon that announces
 # them (питає: — А хто?) as well, and the one after " / " in data/folk-tales/,
 # where the telling goes on. A dash alone does not say which of the two it is.
+# Nor does it say whether the same person speaks on after "said Olia": " ~ " before
+# such a dash keeps it on the line, as a printed book has it. Without it, one
+# speaker of two sentences looked like two people (seen 2026-12-24).
 SPEAKER = re.compile(r":\s+(?=— [А-ЯІЇЄҐ])")
 
 
@@ -270,8 +273,8 @@ def sentences(text, tale=False):
         return [s.strip() for s in SENTENCE_END.sub("\\1\n", text).split("\n") if s.strip()]
     out = []
     for part in text.split(" / "):
-        lines = sentences(SPEAKER.sub(":\n", part))
-        out += [("\n" if (out if i == 0 else s.startswith("— ")) else "") + s for i, s in enumerate(lines)]
+        lines = sentences(SPEAKER.sub(":\n", part).replace(" ~ — ", "\n~— "))
+        out += [("\n" if (out if i == 0 else s.startswith("— ")) else "") + s.removeprefix("~") for i, s in enumerate(lines)]
     return out
 
 
@@ -403,6 +406,7 @@ def read_files(folder):
             "cover_url": None,
             "pages": pages,
             "speakers": True,
+            "means": set(meta["means"].split(", ")) if "means" in meta else set(),
         }
 
 
@@ -441,7 +445,9 @@ def add(db, words, story, licence, taken):
             bare += bare_here
             lemmas = []
             for m in TOKEN.finditer(source):
-                found = words.lemmas(m.group(0))
+                # The first is the one "Add the new words" saves: сходами in a
+                # story about a lift is сходи, stairs, and not схід, east
+                found = sorted(words.lemmas(m.group(0)), key=lambda w: w not in story.get("means", ()))
                 lemmas.append(found)
                 tokens += 1
                 if not found:

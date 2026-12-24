@@ -262,8 +262,9 @@
 	}
 
 	h2 {
-		/* A long name breaks beside its number; with text set large the way back goes under them */
-		flex: 0 1 auto;
+		/* A long name breaks between its number and the way back, which stays in line
+		   with the other sections'; with text set large the way back goes under them */
+		flex: 1 1 8rem;
 		max-width: calc(100% - 2.6rem);
 		margin: 0;
 		font-family: var(--font-heading);

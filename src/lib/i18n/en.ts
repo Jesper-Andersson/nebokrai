@@ -427,7 +427,7 @@ export const en = {
 				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', typing: 'Add the keyboard, then find і, ї, є and ґ', listening: 'Hear a sentence and pick the missing word',
 				practice: 'Put words in their right form', build: 'Put words in order, then type them', check: 'A short mixed test for each stage',
 				explained: 'Each rule on a page of its own, with examples', cases: 'Endings in tables, and a page for each', terms: 'What “genitive” or “aspect” means',
-				stories: 'Short, and most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, nearly all with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
+				stories: 'Short, and many of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, nearly all with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
 				vocabulary: 'By topic, dates and prices, look-alikes', sound: 'Listening, word stress, writing by ear', reading: 'Stories, poems or a text of your own', lookup: 'Grammar, common words, your name'
 			},
 			/** Other words each is looked for by; never shown. */
@@ -1038,6 +1038,8 @@ export const en = {
 			`${n === 1 ? '1 new word waits' : `${n} new words wait`} until ${limit} cards or fewer are due.`,
 		learnNow: 'Learn new words now',
 		noWords: 'Save some words, or tick a deck of common words, to begin.',
+		/** The same for one who has no card yet, over the button that starts the first ones. */
+		firstWords: 'Start with the most common words, or save words of your own from the dictionary.',
 		/** For one the placement test put past every deck, and the link under it. */
 		pastDecks: 'By your placement test you know all the common words we have cards for. Save words you meet while reading, and they become your cards.',
 		pastDecksText: 'Find new words in a text of your own',
@@ -2925,7 +2927,7 @@ export const en = {
 	/** /read, the stories, and /read/<story>, one of them (src/lib/texts.ts). */
 	read: {
 		title: 'Stories',
-		lead: 'Short stories and folk tales, most of them read aloud. Press a word for its meaning.',
+		lead: 'Short stories and folk tales, many of them read aloud. Press a word for its meaning.',
 		/** The tabs over the list: all stories, or one level. */
 		levels: 'Levels',
 		all: 'All',
@@ -2994,7 +2996,7 @@ export const en = {
 		changesTale:
 			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',
 		/** In place of the source, for the stories of data/neighbours/. Followed by the licence, a link. */
-		own: 'One of twelve easy stories about Olia and her neighbours, to be read in order. Licence:',
+		own: 'One of twenty-two stories about Olia and her neighbours, to be read in order. Licence:',
 		/** Who drew the symbol on the cover: "… from Game-icons.net (CC BY 3.0). Nebokrai changed its colours." */
 		cover: (maker: string) => `The symbol on the cover is by ${maker}, from`,
 		coverChanges: 'Nebokrai changed its colours.',
@@ -3037,7 +3039,7 @@ export const en = {
 		russianOr: 'Why choose Ukrainian: over 300 years of bans, what is happening to the language in the occupied territories now, and how it differs from Russian. With sources.',
 		teachers: 'Teach Ukrainian with Nebokrai: grammar by level, stories, homework links with the same sentences for everyone, and pages to print. Free, with no accounts.',
 		about: 'What Nebokrai is, what you can do with it, where its words come from and who makes it.',
-		read: 'Short Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
+		read: 'Short Ukrainian stories and folk tales for learners, many of them read aloud, with every word explained in English and the share of words you already know.',
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
 		vocabulary: 'Ukrainian vocabulary for learners: words for everyday situations, numbers, dates, the time and prices, and look-alikes for those who know Russian or Polish.',

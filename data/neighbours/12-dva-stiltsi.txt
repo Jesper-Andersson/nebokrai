@@ -17,7 +17,7 @@ level: 2
 Удома вона взяла́ два стільці. Колись їх принесла пані Марія.
 = At home she took two chairs. Mrs Mariia had once brought them.
 
-Оля підійшла до дверей Андрія. Він відчинив. — Це вам, — сказала вона. — Один для вас, а один для ме́не.
+Оля підійшла до дверей Андрія. Він відчинив. — Це вам, — сказала вона. ~ — Один для вас, а один для ме́не.
 = Olia went up to Andrii’s door. He opened it. “These are for you,” she said. “One for you, and one for me.”
 
 — Дякую! А звідки ви знали, що в ме́не немає стільців? / Оля засміялася. — У ме́не їх теж не було.
@@ -26,5 +26,5 @@ level: 2
 Потім пані Марія принесла чай, а Тарас — гітару. Останнім прийшов рудий кіт.
 = Then Mrs Mariia brought tea, and Taras brought his guitar. The ginger cat came last.
 
-— Чий це кіт? — спитав Андрій. / Усі засміялися. — Тепер і ваш, — сказала Оля. — Він лю́бить рибу.
+— Чий це кіт? — спитав Андрій. / Усі засміялися. — Тепер і ваш, — сказала Оля. ~ — Він лю́бить рибу.
 = “Whose cat is this?” asked Andrii. Everyone laughed. “Now he’s yours too,” said Olia. “He likes fish.”

@@ -29,8 +29,11 @@
 		text-decoration: none;
 	}
 
-	/* Large text on a phone: a long word breaks, or the arrow was cut off */
+	/* Side by side on /read, a name with one line under it stood lower than its
+	   neighbours with two: the words begin at the top, the arrow is in the middle */
 	a > span {
+		align-self: start;
+		/* Large text on a phone: a long word breaks, or the arrow was cut off */
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}

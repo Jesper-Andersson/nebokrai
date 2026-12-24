@@ -1,9 +1,29 @@
-// What a page says, and which pages say something else than they did: the part
-// of tell-bing.ts that needs neither the site nor the network.
+// What a page says, which pages say something else than they did, and since
+// when: the part of note-pages.ts and tell-bing.ts that needs neither the site
+// nor the network.
 import { createHash } from 'node:crypto';
 
-/** A page's path and a short hash of what it says. */
-export type PageTexts = Record<string, string>;
+/** A page's path, a short hash of what it says and when a release last changed that. */
+export type PageTexts = Record<string, { text: string; changed: string }>;
+
+/**
+ * The first lists held the hash alone. Every page in them was new or had been
+ * rewritten between 21 and 24 December 2026, so none is dated too late by this.
+ */
+export const BEFORE_DATES = '2026-12-21';
+
+/** The list a release left, whichever way it was written. */
+export function readTexts(json: string): PageTexts {
+	const list = JSON.parse(json) as Record<string, string | PageTexts[string]>;
+	return Object.fromEntries(Object.entries(list).map(([path, page]) =>
+		[path, typeof page === 'string' ? { text: page, changed: BEFORE_DATES } : page]));
+}
+
+/** What the pages say now, each with the date it had if it says the same as before, and `now` if not. */
+export function datedPages(before: PageTexts, hashes: Record<string, string>, now: string): PageTexts {
+	return Object.fromEntries(Object.entries(hashes).map(([path, text]) =>
+		[path, before[path]?.text === text ? before[path] : { text, changed: now }]));
+}
 
 /**
  * What a reader and a search result see of a page: its title, its description
@@ -35,7 +55,7 @@ export const textHash = (text: string): string => createHash('sha256').update(te
 /** The paths that are new, say something else or are gone. IndexNow wants to hear of all three. */
 export function changedPages(before: PageTexts, after: PageTexts): string[] {
 	const paths = new Set([...Object.keys(after), ...Object.keys(before)]);
-	return [...paths].filter((path) => before[path] !== after[path]);
+	return [...paths].filter((path) => before[path]?.text !== after[path]?.text);
 }
 
 /** The message IndexNow takes: https://www.indexnow.org/documentation */

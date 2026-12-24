@@ -433,6 +433,12 @@
 		font-size: var(--text-xs);
 	}
 
+	/* Until then the answer stands in the middle of its button, down by half the
+	   line kept under it: it stood 9px too high, as if a line were missing */
+	.question:has(+ .gloss.spent) {
+		transform: translateY(calc(var(--text-xs) * 0.6));
+	}
+
 	/* Answered: the right answer stays in full, the wrong one pressed is struck out */
 	.option:disabled {
 		opacity: 1;

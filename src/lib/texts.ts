@@ -224,6 +224,7 @@ type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens' | 'url'> & 
 /**
  * Nebokrai's own stories are about the same people and go from level 1 on into
  * level 2, so they stand together: the last of level 1, the first of level 2.
+ * Those of level 3 are the first there.
  */
 const series = (text: Place): number => (isOwn(text) ? (text.level === 1 ? 1 : -1) : 0);
 
@@ -232,11 +233,15 @@ const easiestFirst = (a: Place, b: Place): number =>
 	(a.level ?? Infinity) - (b.level ?? Infinity) || series(a) - series(b) ||
 	(isOwn(a) && isOwn(b) ? a.id - b.id : a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk'));
 
-/** The story after this one in the order of /read, to go on to at its end; null after the last. */
+/**
+ * The story to go on to at the end of this one: the next in the order of /read,
+ * null after the last. Nebokrai's own tell one story over three levels, so each
+ * leads to the next of them, past the rest of level 2 to what happens next in the house.
+ */
 export async function textAfter(db: Db, slug: string): Promise<{ slug: string; title: string } | null> {
 	const rows = (await db.all<Place>('SELECT id, slug, title, level, tokens, url FROM texts')).sort(easiestFirst);
 	const at = rows.findIndex((row) => row.slug === slug);
-	const next = at < 0 ? undefined : rows[at + 1];
+	const next = at < 0 ? undefined : (isOwn(rows[at]) && rows.slice(at + 1).find(isOwn)) || rows[at + 1];
 	return next ? { slug: next.slug, title: next.title } : null;
 }
 

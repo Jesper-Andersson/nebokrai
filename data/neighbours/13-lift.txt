@@ -1,0 +1,40 @@
+title: Ліфт не працює
+title_en: The lift is out of order
+level: 3
+means: сходи, разом
+---
+У понеділок зра́нку ліфт не працював. На дверях висі́ло оголошення: «Ремонт. Один тиждень».
+= On Monday morning the lift was not working. A notice hung on the door: “Under repair. One week.”
+
+Оля жила́ на п'ятому поверсі. Вона поспішала на робо́ту, тому́ побігла вниз сходами.
+= Olia lived on the fifth floor. She was in a hurry to get to work, so she ran down the stairs.
+
+На третьому поверсі вона побачила жінку з маленьким сином. Однією рукою жінка тримала сина, а другою — важку сумку. — Я вам допоможу, — сказала Оля і взяла́ сумку.
+= On the third floor she saw a woman with her little son. With one hand the woman was holding her son, and with the other a heavy bag. “I’ll help you,” said Olia, and took the bag.
+
+— Дякую! Мене́ звати Наталя. Ми живемо на восьмому поверсі вже два ро́ки. / «Два ро́ки! — подумала Оля. ~ — А я її ніко́ли не бачила».
+= “Thank you! My name is Natalia. We’ve been living on the eighth floor for two years.” “Two years!” thought Olia. “And I’ve never seen her.”
+
+У вівторок Оля поверталася додому з Андрієм. На сходах сидів старий чоловік. Біля нього стояли два пакети з магазину. — Вам погано? — спитав Андрій. — Ні, я просто відпочиваю, — відповів чоловік. ~ — Мені́ ще далеко: я живу на сьомому поверсі.
+= On Tuesday Olia was coming home with Andrii. An old man was sitting on the stairs. Two shopping bags stood beside him. “Are you unwell?” asked Andrii. “No, I’m just having a rest,” answered the man. “I still have a long way to go: I live on the seventh floor.”
+
+Андрій узяв пакети, і вони пішли разом. Чоловіка зва́ли пан Степан. Він ішов повільно і всю доро́гу розповідав смішні історії.
+= Andrii took the bags, and they went up together. The man’s name was Mr Stepan. He walked slowly and told funny stories all the way.
+
+У середу пані Марія поставила на третьому поверсі маленький стіл і два стільці. — Це для тих, хто втомився, — пояснила вона.
+= On Wednesday Mrs Mariia put a small table and two chairs on the third floor. “They’re for anyone who gets tired,” she explained.
+
+У четвер на столі був чай, а в п'ятницю — пиріг від Наталі. Увечері на сходах сиділо десять сусідів. Тарас грав на гітарі, а пан Степан розповідав історії.
+= On Thursday there was tea on the table, and on Friday a pie from Natalia. In the evening ten neighbours were sitting on the stairs. Taras played the guitar, and Mr Stepan told stories.
+
+Минув тиждень, і ліфт знову працював. Тепер він був чистий і дуже швидкий.
+= A week passed, and the lift was working again. Now it was clean and very fast.
+
+Оля зайшла в ліфт і за хвилину була внизу. По дорозі вона нікого не побачила. У ліфті було тихо.
+= Olia got into the lift, and a minute later she was downstairs. She saw no one on the way. It was quiet in the lift.
+
+Наступного дня Оля вийшла з квартири, подивилася на ліфт і пішла сходами.
+= The next day Olia came out of her flat, looked at the lift and took the stairs.
+
+На третьому поверсі сидів пан Степан. — А ви знаєте, що ліфт уже працює? — спитала Оля. — Знаю, — відповів він. ~ — Але в ліфті немає ча́ю.
+= Mr Stepan was sitting on the third floor. “Do you know that the lift is working now?” asked Olia. “I do,” he answered. “But there’s no tea in the lift.”

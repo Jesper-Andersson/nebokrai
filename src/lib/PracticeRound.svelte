@@ -17,6 +17,7 @@
 	import Headword from '#lib/Headword.svelte';
 	import HomeworkResult from '#lib/HomeworkResult.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import NextToday from '#lib/learn/NextToday.svelte';
 	import PracticeGap from '#lib/PracticeGap.svelte';
 	import PracticeMeaning from '#lib/PracticeMeaning.svelte';
 	import PracticeVerb from '#lib/PracticeVerb.svelte';
@@ -339,6 +340,7 @@
 			<button type="button" class="ui-btn" onclick={onstop}>{m.practice.back}</button>
 			<button type="button" class="ui-btn ui-btn-primary" onclick={start}>{homework ? m.practice.homework.redo : m.practice.again}</button>
 		</div>
+		{#if !homework}<NextToday />{/if}
 	</section>
 {/if}
 

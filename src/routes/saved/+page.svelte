@@ -948,7 +948,8 @@
 	}
 
 	.glosses .ui-badge {
-		margin-left: 0.3rem;
+		/* On its right: on its left it set a list's name in from the text when it began a line */
+		margin-right: 0.3rem;
 		vertical-align: 0.1em;
 	}
 

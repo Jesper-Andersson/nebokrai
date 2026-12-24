@@ -23,5 +23,5 @@ level: 1
 — А в дверях? / Оля відчиняє двері. Ключі там.
 = “And in the door?” Olia opens the door. The keys are there.
 
-— Дякую, Тарасе! А звідки ти знаєш? — Я твій сусід, — каже Тарас. — Вони там щодня.
+— Дякую, Тарасе! А звідки ти знаєш? — Я твій сусід, — каже Тарас. ~ — Вони там щодня.
 = “Thank you, Taras! And how do you know?” “I’m your neighbour,” says Taras. “They’re there every day.”

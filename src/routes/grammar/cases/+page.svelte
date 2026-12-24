@@ -26,7 +26,7 @@
 
 {#snippet table(each: CaseTable)}
 	<div class="wrap">
-		<table class="forms">
+		<table class={['forms', { even: each !== ADJECTIVE_TABLE, nouns: each.columns.length === 3 }]}>
 			<caption>{m.cases.table[each.id]}</caption>
 			<thead>
 				<tr>
@@ -201,6 +201,23 @@
 		font-size: var(--text-md);
 	}
 
+	/* Two tables, one under the other, with their columns in line: each as wide
+	   as its own words needed, "Feminine" of the plural stood 49px to the left of
+	   the singular's. The first noun has two forms in a cell, so more room. */
+	.even {
+		table-layout: fixed;
+	}
+
+	.even thead th:first-child {
+		width: 24%;
+		box-sizing: border-box;
+	}
+
+	.nouns thead th:nth-child(2) {
+		width: 32%;
+		box-sizing: border-box;
+	}
+
 	/* A form is not cut in two at the end of a line, a pair of them may be */
 	.form {
 		white-space: nowrap;
@@ -233,6 +250,14 @@
 		/* The adjective's four forms beside the case's name, on a phone of 390px */
 		.forms :is(th, td) {
 			padding-inline: 0.2rem;
+		}
+
+		.even thead th:first-child {
+			width: 27%;
+		}
+
+		.nouns thead th:nth-child(2) {
+			width: 33%;
 		}
 
 		.forms th {

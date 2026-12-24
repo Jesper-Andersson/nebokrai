@@ -20,6 +20,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { finds, isAsked } from '#lib/find.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import Mixed from '#lib/Mixed.svelte';
 	import { ALL_WAYS, FEATURES, MARKS, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Mark as Sign, type Way } from '#lib/learn/features.ts';
 	import Mark from '#lib/learn/Mark.svelte';
 	import type { Pick } from '#lib/learn/picks.ts';
@@ -64,7 +65,7 @@
 		<span class="text">
 			<a href={linkTo(wayHref(id))} aria-current={here ? 'page' : undefined}>{t.name[id]}</a>
 			{#if notes[id]}<span class="note">{notes[id]}</span>{/if}
-			{#if known}<span class="about">{t.about[id]}</span>{/if}
+			{#if known}<span class="about"><Mixed text={t.about[id]} /></span>{/if}
 		</span>
 		{#if !here}<span class="go"><Icon name="chevron-right" size={16} /></span>{/if}
 	</li>

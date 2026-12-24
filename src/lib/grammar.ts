@@ -299,7 +299,7 @@ export function shownTags(tags: string[]): string[] {
 	return shown.length ? shown : tags;
 }
 
-/** What to call a form that fits no table cell: "adverbial, past" is the past adverbial participle. */
+/** What to call a form that fits no table cell: "adverbial, past" is the past verbal adverb. */
 export function otherFormLabel(tags: string[]): FormLabel<OtherFormKey> {
 	const shown = shownTags(tags);
 	for (const [need, key, term] of OTHER_FORMS) {

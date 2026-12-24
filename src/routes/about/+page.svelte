@@ -49,7 +49,7 @@
 			<li>
 				<b>Адресний рядок браузера.</b> Після відвідин сайту браузер може шукати в Небокраї просто з
 				адресного рядка. У Firefox клацніть правою кнопкою на адресному рядку й виберіть «Додати
-				"Nebokrai"». У Chrome та Edge увімкніть Nebokrai в налаштуваннях пошукових систем, серед
+				"Nebokrai"». У Chrome та Edge увімкніть Nebokrai в налаштуваннях пошукових систем, у розділі
 				пошуку на сайтах.
 			</li>
 			<li>
@@ -92,9 +92,9 @@
 
 		<h2 id="how-made">Як створено цей сайт</h2>
 		<p>
-			Майже всі оповідання, вірші, сучасні тексти й більшість прикладів у словнику написали люди: їх названо на
+			Більшість оповідань, вірші, сучасні тексти й більшість прикладів у словнику написали люди: їх названо на
 			сторінці <a href={linkTo('/sources')}>Джерела й ліцензії</a>. Власні тексти Небокраю написав і
-			перевірив штучний інтелект, а жоден носій мови їх ще не перевіряв. Це діалоги, двадцять два оповідання про Олю та її сусідів, пояснення з граматики,
+			перевірив штучний інтелект, а жоден носій мови їх ще не перевіряв. Серед них — діалоги, двадцять два оповідання про Олю та її сусідів, пояснення з граматики,
 			перевірки за етапами, багато речень у вправах і приклади у словнику з позначкою «Джерело: Небокрай»,
 			а також наголоси, англійські переклади й пояснення
 			слів у текстах для читання й наголоси у вправі «Послухайте й доповніть».
@@ -151,7 +151,7 @@
 		<p>
 			Search in Ukrainian, Latin letters or English, by any form of a word. See its stress, forms
 			and examples, and hear it. Then practise with <a href={linkTo('/review')}>flashcards</a>,
-			<a href={linkTo('/practice')}>grammar rounds</a>, <a href={linkTo('/read')}>stories</a> and
+			<a href={linkTo('/practice')}>grammar practice</a>, <a href={linkTo('/read')}>stories</a> and
 			<a href={linkTo('/dialogues')}>dialogues</a>.
 		</p>
 
@@ -209,7 +209,7 @@
 			Most of the stories, the poems, the modern texts and most of the dictionary’s example sentences were
 			written by people, who are named under <a href={linkTo('/sources')}>Sources and licences</a>.
 			Nebokrai’s own texts were written and checked by AI, and no native speaker has checked them yet.
-			These are the dialogues, the twenty-two stories about Olia and her neighbours, the grammar explanations, the level checks, many of the sentences in
+			Among them are the dialogues, the twenty-two stories about Olia and her neighbours, the grammar explanations, the level checks, many of the sentences in
 			the exercises and the dictionary examples marked “Written by Nebokrai”, and also the stress marks, English translations and word notes in the reading
 			texts, and the stress marks in “Listen and fill in”.
 		</p>

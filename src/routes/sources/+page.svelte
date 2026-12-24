@@ -272,7 +272,7 @@
 				no entry there yet are shown with the meanings Wiktionary gives them in the translation tables
 				of English words (<span lang="uk">шериф</span> under “sheriff”); their pages say so and link to
 				a search that lists those English pages.
-				About 700 more, which neither has, take their meanings from the English in the translation
+				About 700 more, which are in neither place, take their meanings from the English in the translation
 				tables of <a href="https://uk.wiktionary.org/">Ukrainian Wiktionary</a>
 				(<span lang="uk">мурал</span>, “mural”), under the same licence; their pages say so and link
 				to the Ukrainian Wiktionary page, whose history lists its authors. Nothing else is taken from
@@ -287,7 +287,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); the site plays
 				copies cut down to the letter and cleaned of noise, under the same licence.
-				The dialogues, the sentences of “Listen and fill in”, the replies to understand on the move to Ukraine, and the first phrases and numbers that have no
+				The dialogues, the sentences of “Listen and fill in”, the replies in “Moving to Ukraine”, and the first phrases and numbers that have no
 				recording, are read by a computer voice:
 				<a href="https://huggingface.co/rhasspy/piper-voices">ukrainian_tts for Piper</a>, trained on recordings
 				given to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).
@@ -297,11 +297,11 @@
 			<dd>
 				<a href="https://tatoeba.org/">Tatoeba</a>, available under the
 				<a href="https://creativecommons.org/licenses/by/2.0/fr/">Creative Commons Attribution 2.0 France</a>
-				licence. Each sentence's Tatoeba page names its author. Sentences are chosen by an automated rating
+				licence. Each sentence’s Tatoeba page names its author. Sentences are chosen by an automated rating
 				of how natural they sound. Where a word's only sentences had mistakes, a few are shown corrected:
-				those are marked "edited", and the mark shows Tatoeba's original. For common words that Tatoeba has no
-				fitting sentence for, the examples were written for Nebokrai: they are marked "Written by Nebokrai" and
-				have the dictionary's own licence,
+				those are marked “edited”, and the mark shows Tatoeba’s original. For common words that Tatoeba has no
+				fitting sentence for, the examples were written for Nebokrai: they are marked “Written by Nebokrai” and
+				have the dictionary’s own licence,
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>
 
@@ -311,13 +311,13 @@
 				<a href="https://storybookscanada.ca/">Storybooks Canada</a> (Global Storybooks) that are under
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
-				licence are left out. Each story's page names its writer, translator and reader and links
+				licence are left out. Each story’s page names its writer, translator and reader and links
 				its source and licence. Nebokrai added the stress marks and split the pages into sentences. Ten more
 				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
 				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
-				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English.
+				has it. Nebokrai put them into today’s spelling, shortened them in places, and translated them into English.
 				The twenty-two stories about Olia and her neighbours are Nebokrai’s own, under
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>

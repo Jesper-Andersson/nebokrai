@@ -50,7 +50,7 @@ export const MISSING: readonly Missing[] = [
 		велосипед: 'bicycle', ключ: 'key', час: 'time', словник: 'dictionary', парасолька: 'umbrella', собака: 'dog'
 	}),
 	...missing('here', {
-		вода: 'water', магазин: 'shop', аптека: 'chemist’s', лікар: 'doctor', банк: 'bank', туалет: 'toilet',
+		вода: 'water', магазин: 'shop', аптека: 'pharmacy', лікар: 'doctor', банк: 'bank', туалет: 'toilet',
 		вокзал: 'station', школа: 'school', стіл: 'table', світло: 'light'
 	}),
 	...missing('home', {

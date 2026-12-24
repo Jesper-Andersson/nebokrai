@@ -8,8 +8,8 @@
 
      AI wrote it, and the owner has checked it (2026-12-24), so it has no label of
      its own: the EU's AI Act (article 50) asks for one on such a text unless a
-     person has reviewed it and answers for it. About says who checked it. A new
-     claim here needs the owner's reading again, or the label back.
+     person has reviewed it and answers for it. A new claim here needs the
+     owner's reading again, or the label back.
 
      Every claim of fact links to where it was read (2026-12-23). A figure or
      a finding here is changed only together with its source. -->

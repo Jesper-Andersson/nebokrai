@@ -11,7 +11,7 @@ import type { Cost, Kind, LevelSpan, Order, Price } from '../resources.ts';
 import type { Level, TopicId } from '../practice/intros.ts';
 import { listOf, sameNote } from './helpers.ts';
 
-/** What a word's page has to show, for its title and description (see seo.ts). */
+/** What a word's page has to show, for its title and description (see word-seo.ts). */
 export interface WordFacts {
 	/** The headword carries a stress mark */
 	stress: boolean;
@@ -978,6 +978,8 @@ export const en = {
 		openDue: (n: number) => `Flashcards: ${n} to review`,
 		/** Links to the Import page. */
 		imports: { deck: 'Import a deck', list: 'Import into a list' },
+		/** Under the decks: the common words as a deck on AnkiWeb. The link stands after `use`. */
+		anki: { use: 'Do you use Anki?', deck: 'Get the 1,000 most common words as an Anki deck' },
 		/** The weekly goal: set on /review, shown on /learn (GoalCard) and in the header. */
 		goal: {
 			label: 'Weekly goal',
@@ -1806,6 +1808,8 @@ export const en = {
 		commons: 'on Wikimedia Commons',
 		/** The licence asks that changes be said. */
 		recordingsCut: 'Each recording has been cut down to the letter and cleaned of noise.',
+		/** The site's own decks on AnkiWeb, for someone who practises there: the links stand between `use` and the full stop. */
+		anki: { use: 'If you use Anki, we have decks for it too:', letters: 'the alphabet with sound', and: 'and', handwriting: 'handwriting' },
 		mute: 'Mute recordings',
 		forget: 'Start over',
 		forgetConfirm: 'Forget what you have practised? Every letter becomes new again.',
@@ -2780,7 +2784,7 @@ export const en = {
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
-	 * a description of about 150 characters (PageMeta.svelte, seo.ts). A search
+	 * a description of about 150 characters (PageMeta.svelte, word-seo.ts). A search
 	 * engine finds each language at its own address (address.ts).
 	 */
 	/** /your-name: a first name in Ukrainian, and the form for calling someone (src/lib/name/). */

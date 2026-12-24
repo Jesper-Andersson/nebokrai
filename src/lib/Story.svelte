@@ -40,7 +40,7 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import { coverMaker } from '#lib/cover-makers.ts';
-	import { coverOf } from '#lib/covers.ts';
+	import { coverAtOnce } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
 	import { STORY_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -77,7 +77,7 @@
 	// Page 1 is the title page, whose one sentence is the title above.
 	let pages = $derived(text.contents.filter((p) => p.page > 1));
 	let title = $derived(text.title.replaceAll('́', ''));
-	let cover = $derived(coverOf(text.slug));
+	let cover = $derived(coverAtOnce(text.slug));
 	let symbol = $derived(coverMaker(text.slug));
 	// The book's illustrator is not named: none of the book's pictures is shown here
 	let shownCredits = $derived(text.credits.filter((c) => c.role !== 'Illustrated by'));

@@ -58,7 +58,7 @@
 	import { phrasesOf, type Relation, type Sense, type WordEntry } from '#lib/search/word.ts';
 	import { FROM_TRANSLATIONS, FROM_UK_WIKTIONARY, isThin } from '#lib/search/word.ts';
 	import type { VesumWord } from '#lib/search/vesum-word.ts';
-	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/seo.ts';
+	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/word-seo.ts';
 	import { canAddWord } from '#lib/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { play as playWord } from '#lib/speak.ts';

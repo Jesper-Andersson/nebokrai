@@ -60,6 +60,17 @@
 				}, true);
 			}
 		</script>
+		<!-- Whether something was begun or saved in this browser, before anything is
+		     drawn: the search page then keeps room for what to go on with, over the
+		     word of the day, which would else jump down (src/lib/PickUp.svelte). -->
+		<script nonce="%sveltekit.nonce%">
+			try {
+				// Two characters are an empty list
+				if (['review', 'review-days', 'review-progress', 'saved'].some((key) => localStorage.getItem(key)?.length > 2)) document.documentElement.dataset.begun = '';
+			} catch {
+				// Storage blocked: nothing is kept here
+			}
+		</script>
 		<!-- The interface text in the page's language (scripts/text-files.ts) -->
 		%app.texts%
 		%sveltekit.head%

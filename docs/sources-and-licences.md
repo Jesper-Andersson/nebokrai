@@ -193,6 +193,17 @@ stress marks, the English and the notes. The rules for adding one are at the
 top of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
 protected in Ukraine for 70 years from the day they were cleared.
 
+**«Гаї шумлять...» by Pavlo Tychyna** (`/poems/groves`) is an exception. Tychyna
+died in 1967, so the poem is in copyright until 2038. It is copied unchanged from
+[posestry.eu](https://posestry.eu/chitalniy-zal/statya/gai-shumlyat), a portal of
+Poland's Book Institute, which states that its texts are under
+[CC BY-NC-ND 3.0 PL](https://creativecommons.org/licenses/by-nc-nd/3.0/pl/) and
+asks for the credit «Матеріал походить із порталу posestry.eu». The licence
+covers neither changes nor commercial use, so the poem has no stress marks and
+no English, and anyone who copies this repository must keep to it too: it is not
+under the code's licence. The portal does not say how it came by the rights. If
+a rights holder objects, the poem is taken down.
+
 ### Modern texts
 
 **The modern texts** (`/modern-texts`, in `src/lib/modern-texts.ts`) are eight

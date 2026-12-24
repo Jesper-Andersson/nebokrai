@@ -1,11 +1,12 @@
 // The poems (src/lib/poems.ts): how they are written, whose they are, and their
 // stresses, which are held to the dictionary (needs nebokrai.db).
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
-import { AUTHORS, POEMS, POEM_IDS, isPoem, lineCount, LITTLE_WORDS, nextPoem, noteFor, poemPath, sourceUrl, wordsToList } from '../src/lib/poems.ts';
+import { AUTHORS, POEMS, POEM_IDS, isLicensed, isPoem, lineCount, LITTLE_WORDS, nextPoem, noteFor, poemPath, sourceUrl, wordsToList } from '../src/lib/poems.ts';
 import { MAX_LIST_NAME } from '../src/lib/saved.ts';
 import { lemmasOf } from '../src/lib/search/match.ts';
 import { openLocal } from './local-db.ts';
@@ -18,11 +19,15 @@ const oneSpelling = (word: string) => (word === 'іти' ? 'йти' : word);
 const leftOut = (word: string) => LITTLE_WORDS.has(word);
 const bare = (word: string) => word.replaceAll(STRESS, '').toLowerCase();
 
+/** Those the site may add to: a licensed poem is shown as its source has it. */
+const FREE = POEM_IDS.filter((id) => !isLicensed(POEMS[id]));
+
 test('every line has its English, and the list goes from short to long', () => {
 	for (const id of POEM_IDS) {
 		for (const { text, meaning } of linesOf(id)) {
-			assert.ok(text && meaning, `${id}: ${text}`);
 			assert.doesNotMatch(text, /[a-z=|]/i, text);
+			if (!FREE.includes(id)) continue;
+			assert.ok(text && meaning, `${id}: ${text}`);
 			assert.doesNotMatch(meaning, /[а-яіїєґ=|]/i, meaning);
 		}
 	}
@@ -31,7 +36,7 @@ test('every line has its English, and the list goes from short to long', () => {
 });
 
 test('a word has one stress where there is a choice, and none where there is not', () => {
-	for (const id of POEM_IDS) {
+	for (const id of FREE) {
 		for (const word of linesOf(id).flatMap(({ text }) => wordsOf(text)).flatMap((w) => w.split('-'))) {
 			const vowels = word.match(/[аеєиіїоуюя]/gi)?.length ?? 0;
 			assert.equal(word.split(STRESS).length - 1, vowels > 1 ? 1 : 0, `${id}: ${word}`);
@@ -40,15 +45,33 @@ test('a word has one stress where there is a choice, and none where there is not
 	}
 });
 
-test('every poem is in the public domain, in Ukraine and in the USA', () => {
-	for (const id of POEM_IDS) {
+test('a poem in copyright names its licence and is shown unchanged', () => {
+	const licensed = POEM_IDS.filter((id) => !FREE.includes(id));
+	assert.deepEqual(licensed, ['groves']);
+	for (const id of licensed) {
+		const poem = POEMS[id];
+		assert.ok('portal' in poem.source && poem.source.credit);
+		assert.ok(URL.canParse(poem.source.url) && URL.canParse(poem.source.museum));
+		assert.match(poem.source.licence.url, /^https:\/\/creativecommons\.org\/licenses\//);
+		// No translation and no stress marks: the licence allows no changes
+		assert.equal(poem.titleEn, undefined);
+		// Not a letter or a dash of it, as posestry.eu had it on 2026-12-24
+		const whole = [poem.title, ...poem.stanzas.map((stanza) => stanza.map(({ text }) => text).join('\n'))].join('\n\n');
+		assert.equal(createHash('sha256').update(whole).digest('hex').slice(0, 16), '0487cc2e0c646875');
+		for (const { text, meaning } of linesOf(id)) assert.ok(!meaning && !text.includes(STRESS), text);
+	}
+});
+
+test('every other poem is in the public domain, in Ukraine and in the USA', () => {
+	for (const id of FREE) {
 		const { author, year, source } = POEMS[id];
+		assert.ok('book' in source);
 		assert.ok(AUTHORS[author].died <= 1955, `${author} died less than 70 years ago`);
 		assert.ok(source.printed < 1931, `${id}: printed in ${source.printed}`);
 		assert.match(year, /^\d{4}(–\d{4})?$/, id);
 		assert.ok(Number(year.slice(-4)) <= Math.min(source.printed, AUTHORS[author].died), id);
 		assert.ok(source.book.includes(String(source.printed)), id);
-		assert.ok(URL.canParse(sourceUrl(POEMS[id])), id);
+		assert.ok(URL.canParse(sourceUrl(source)), id);
 	}
 });
 

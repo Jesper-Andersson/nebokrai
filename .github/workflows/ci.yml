@@ -113,6 +113,10 @@ jobs:
     environment:
       name: production
       url: https://nebokrai.app
+    permissions:
+      contents: read
+      # To read the list the release before this one left ("Tell Bing" below)
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -193,3 +197,39 @@ jobs:
               exit 1
             fi
           done
+
+      # Bing is told which pages for learners this release added, changed or
+      # took away (scripts/tell-bing.ts). What the pages said is kept as an
+      # artifact, and the next release is compared with it; a runner cannot ask
+      # the live site, which Cloudflare guards. The new list is kept only once
+      # Bing has taken the message, so what failed is told with the next
+      # release. The site is already out here, so nothing below can stop it.
+      - name: Tell Bing what changed
+        id: bing
+        if: steps.newest.outputs.go
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Only a list made on main: a pull request could keep one by the same name
+          id=$(gh api "repos/$REPO/actions/artifacts?name=page-texts&per_page=100" --jq '
+            [.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main"
+              and .workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | max_by(.created_at) | .id // empty')
+          if [ -n "$id" ]; then
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/before.zip"
+            unzip -o -q "$RUNNER_TEMP/before.zip" page-texts.json -d "$RUNNER_TEMP/before"
+          fi
+          python3 data/test_dictionary.py unpack nebokrai.db
+          npm run tell-bing -- "$RUNNER_TEMP/before/page-texts.json" "$RUNNER_TEMP/page-texts.json" --send
+
+      - name: Keep what the pages said
+        if: steps.bing.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: page-texts
+          path: ${{ runner.temp }}/page-texts.json
+          retention-days: 90

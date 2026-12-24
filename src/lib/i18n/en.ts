@@ -319,6 +319,7 @@ export const en = {
 		/** Over the links about the site itself: About, For teachers, Updates, Report a problem */
 		site: 'Nebokrai',
 		label: 'Footer',
+		grammar: 'Grammar',
 		teachers: 'For teachers',
 		/** The site's name, set as a dictionary entry of its own. */
 		nameGloss: 'horizon, literally “the sky’s edge”',
@@ -410,14 +411,52 @@ export const en = {
 		/** The columns of the open lesson's table. */
 		column: { after: 'After', verb: 'Verb', word: 'Word', takes: 'The noun takes', means: 'Means', example: 'Example', state: 'State' },
 		state: { new: 'Not started', weak: 'Needs practice', learning: 'Learning', known: 'Known' },
-		/** Every page for learners, in one list (learn/features.ts): the rows, the pages in them, and what is said after a page's name. */
+		/** Every page for learners and the four that lead on to several (learn/features.ts): the list on /learn and under those pages. */
 		features: {
 			title: 'Ways to practise',
-			group: { words: 'Words', speaking: 'Speaking', letters: 'Letters and sound', grammar: 'Grammar', reading: 'Reading' },
 			name: {
-				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'Words from home', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name',
-				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', listening: 'Listen and fill in', practice: 'Practice', build: 'Build a sentence', check: 'Level checks', explained: 'Explanations', terms: 'Terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text'
+				cards: 'Flashcards', common: 'Common words', topics: 'Words by topic', numbers: 'Numbers, dates and time', which: 'Which word to use', alike: 'Look-alike words', home: 'If you grew up hearing it', phrases: 'First phrases', dialogues: 'Dialogues', moving: 'Moving to Ukraine', name: 'Your name in Ukrainian',
+				alphabet: 'Alphabet', stress: 'Word stress', spelling: 'Hear it, write it', listening: 'Listen and fill in', practice: 'Grammar lessons', build: 'Build a sentence', check: 'Level checks', explained: 'Grammar explained', cases: 'The seven cases', terms: 'Grammar terms', stories: 'Stories', modern: 'Modern texts', poems: 'Poems', own: 'Your own text',
+				vocabulary: 'Words and numbers', sound: 'Sound and spelling', reading: 'Reading', lookup: 'Look it up'
 			},
+			/** One line about each, short enough for one line of a phone. */
+			about: {
+				cards: 'Words come back just before you forget them', common: 'The 1,000 words used most', topics: 'Ten useful words for each everyday situation', numbers: 'Catch a number, a date or a price by ear',
+				which: 'Several words for “friend”: which one fits', alike: 'Words that mislead you if you know Russian or Polish', home: 'You understand Ukrainian, but reading or writing is hard',
+				phrases: 'Things to say from day one', dialogues: 'Listen, then say your own part', moving: 'Five situations from your first weeks there', name: 'How it is written, and how to say hello to you',
+				alphabet: 'Learn to read, a few letters at a time', stress: 'Find the vowel that is stressed', spelling: 'Listen to a word and spell it', listening: 'Hear a sentence and pick the missing word',
+				practice: 'Put words in their right form', build: 'Put words in order, then type them', check: 'A short mixed test for each stage',
+				explained: 'Each rule on a page of its own, with examples', cases: 'Endings in tables, and a page for each', terms: 'What “genitive” or “aspect” means',
+				stories: 'Short, and most of them read aloud', modern: 'By Ukrainians of today, for adults', poems: 'Classics, with English when you need it', own: 'Paste a news story, a song or a message, and press the words',
+				vocabulary: 'By topic, dates and prices, look-alikes', sound: 'Listening, word stress, writing by ear', reading: 'Stories, poems or a text of your own', lookup: 'Grammar, common words, your name'
+			},
+			/** Other words each is looked for by; never shown. */
+			keys: {
+				cards: 'cards vocabulary words memorise memorize memory review anki deck', common: 'frequency frequent list vocabulary', topics: 'vocabulary food travel work home family weather clothes shopping', numbers: 'listening count counting days months clock hours prices money calendar',
+				which: 'how to say difference hello thanks love translate', alike: 'false friends surzhyk', home: 'heritage family dialect spelling',
+				phrases: 'speaking listening hello greetings thanks conversation', dialogues: 'speaking listening conversation café cafe shop doctor directions', moving: 'speaking listening taxi flat rent parcel office volunteer', name: 'names spelling vocative',
+				alphabet: 'letters cyrillic handwriting cursive read', stress: 'pronunciation accent speaking', spelling: 'listening dictation writing', listening: 'listening audio hear sentences gap',
+				practice: 'exercises case cases verbs endings tenses prepositions practise practice drill', build: 'writing word order grammar', check: 'test exam quiz level listening',
+				explained: 'rules cases verbs endings tenses explanations', cases: 'tables chart declension endings nouns adjectives pronouns print nominative genitive dative accusative instrumental locative vocative', terms: 'glossary cases gender',
+				stories: 'books audio listening tales children', modern: 'articles essays blog', poems: 'poetry shevchenko', own: 'paste article news song lyrics'
+			},
+			/** Over the few picked out: the next of something begun, under which stands its name ("At the café"), and what was never tried. */
+			pick: { next: (name: string) => `Next in ${name}`, untried: 'Not tried yet' },
+			find: {
+				hint: 'Find: cases, listening…',
+				label: 'Find a way to practise',
+				found: (n: number) => `${n} found`,
+				none: 'Nothing found. Try another word.'
+			},
+			/** Under the heading of each page that leads on to several. */
+			lead: {
+				vocabulary: 'Words to learn a few at a time. What you save here comes back in your flashcards.',
+				sound: 'Listen to whole sentences, hear where the stress falls, and write what you hear.',
+				reading: 'Read something in Ukrainian, and press any word for its meaning.',
+				lookup: 'Pages to read when you want to check something.'
+			},
+			/** The link from a few of a kind to the whole list: "All 39". */
+			all: (n: number) => `All ${n}`,
 			note: {
 				due: (n: number) => `${n} due`,
 				letters: (n: number, total: number) => `${n} of ${total}`,
@@ -1861,6 +1900,16 @@ export const en = {
 			notCopied: 'Couldn’t copy the result',
 			redo: 'Do it again'
 		},
+		/** The box over the lessons that finds one by a word: what stands in it, its name, and what it found. */
+		find: {
+			hint: 'Find: future, without, на…',
+			label: 'Find a lesson',
+			found: (n: number) => (n === 1 ? '1 lesson found' : `${n} lessons found`),
+			none: 'No lesson found. Try another word.'
+		},
+		/** After the first three lessons of a group: how many more it has, and in its corner how many are known. */
+		andMore: (n: number) => `and ${n} more`,
+		lessonsKnown: (n: number, total: number) => `${n} of ${total} known`,
 		start: 'Start a round',
 		met: (n: number, total: number) => `${n} of ${total} rules met`,
 		/** Starts a round of the rules held least well, and what such a round is. */
@@ -2704,7 +2753,8 @@ export const en = {
 		'moving-to-ukraine': 'Moving to Ukraine',
 		'is-ukrainian-hard': 'Is Ukrainian hard to learn?', 'russian-or-ukrainian': 'Should you learn Russian or Ukrainian?',
 		list: 'Shared list',
-		'your-name': 'Your name in Ukrainian'
+		'your-name': 'Your name in Ukrainian',
+		vocabulary: 'Words and numbers', 'sound-and-spelling': 'Sound and spelling', reading: 'Reading in Ukrainian', 'look-up': 'Look it up'
 	},
 	/**
 	 * What search results and link previews show for each page: its title and
@@ -2929,6 +2979,7 @@ export const en = {
 			extension: 'Ukrainian dictionary for your browser', placement: 'Ukrainian placement test',
 			phrases: 'First Ukrainian phrases', dialogues: 'Everyday Ukrainian dialogues', moving: 'Ukrainian for moving to Ukraine', topics: 'Ukrainian words by topic', numbers: 'Ukrainian numbers, dates, time and prices',
 			stress: 'Ukrainian word stress practice', alike: 'Ukrainian false friends for Russian and Polish speakers', fromHome: 'Ukrainian for heritage speakers: words from home', spelling: 'Ukrainian spelling practice by ear', listening: 'Ukrainian listening practice: fill in the missing word', build: 'Build Ukrainian sentences: word order practice', check: 'Ukrainian level checks: test yourself', points: 'Ukrainian grammar explained',
+			vocabulary: 'Ukrainian vocabulary practice', sound: 'Ukrainian listening, stress and spelling practice', reading: 'Read in Ukrainian: stories, texts and poems', lookup: 'Ukrainian grammar and words to look up',
 			ownText: 'Read your own Ukrainian text', yourName: 'Your name in Ukrainian, and how to say hello to you', poems: 'Ukrainian poems with English translation', modernTexts: 'Modern Ukrainian texts with English translation', words: 'All Ukrainian words by letter'
 		},
 		/** Ukrainian words beginning with П */
@@ -2948,6 +2999,10 @@ export const en = {
 		read: 'Short Ukrainian stories and folk tales for learners, most of them read aloud, with every word explained in English and the share of words you already know.',
 		yourName: 'See how your first name is written in Ukrainian and how a Ukrainian would greet you: John is Джон, and hello is Привіт, Джоне! Your name stays in your browser.',
 		ownText: 'Paste any Ukrainian text and read it with a meaning for every word you press, the share of it you already know, and the words worth learning.',
+		vocabulary: 'Ukrainian vocabulary for learners: words for everyday situations, numbers, dates, the time and prices, and look-alikes for those who know Russian or Polish.',
+		sound: 'Practise the sound of Ukrainian: listen to whole sentences, find the stressed vowel, spell the words you hear, and a page for those who grew up hearing Ukrainian at home.',
+		reading: 'Read in Ukrainian with a meaning for every word you press: stories with audio, modern texts for adults, classic poems, or a text you paste.',
+		lookup: 'Ukrainian to look up: grammar explained rule by rule, the seven cases, grammar terms, the 1,000 most common words, which word to use, and your name.',
 		poems: 'Ten classic Ukrainian poems for adults, by Shevchenko, Lesya Ukrainka, Franko and others: stress marks, an English line for each line, and a meaning for every word.',
 		/** One poem's page: Заповіт, Тарас Шевченко: poem with English translation */
 		poemTitle: (title: string, author: string) => `${title}, ${author}: poem with English translation`,

@@ -28,7 +28,10 @@ export const PICKS = 3;
 const some = (record: object | undefined): boolean => Object.keys(record ?? {}).length > 0;
 
 export function picksOf(records: ProgressRecords, today: readonly Task[], sets: Readonly<Record<SetKind, readonly string[]>>, stories: boolean): Pick[] {
-	const named = new Set<string>(today.map((task) => (task.kind === 'story' ? 'stories' : task.kind)));
+	const named = new Set<string>(today.map((task) => {
+		const kind = task.kind === 'turn' ? task.turn.id : task.kind;
+		return kind === 'story' || kind === 'reading' ? 'stories' : kind;
+	}));
 
 	const latest = (kind: SetKind): number => Math.max(0, ...Object.values(records[kind]?.sets ?? {}).map((mark) => mark.day));
 	const next = (Object.keys(sets) as SetKind[])

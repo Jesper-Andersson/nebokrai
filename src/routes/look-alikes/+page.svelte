@@ -1,7 +1,10 @@
 <!-- /look-alikes: Ukrainian words that mean one thing here and another in
      Russian or Polish, for learners who know one of them. The language is
      chosen once and remembered in the browser. A round of ten asks for the
-     words in sentences (AlikeRound.svelte); the list under it has them all.
+     words in sentences (AlikeRound.svelte); the list under it has them all, in
+     parts that open one at a time, with a box that finds a word. Until
+     2026-12-24 it was one list of 30 rows, three screens on a phone; with 54 for
+     Russian and 67 for Polish it would have been twice that. Now it is one.
 
      A finished round counts its day as practised. What was missed is not
      kept: the bookmark beside a word puts it among the flashcards, which
@@ -16,8 +19,9 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
-	import { alikesFor, answered, planRound, type Round } from '#lib/alike/round.ts';
-	import { KNOWN, type Known, type LookAlike } from '#lib/alike/words.ts';
+	import { alikesFor, answered, planRound, textsOf, type Round } from '#lib/alike/round.ts';
+	import { KNOWN, PARTS, type Known, type LookAlike, type Part } from '#lib/alike/words.ts';
+	import { finds, isAsked } from '#lib/find.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -51,15 +55,31 @@
 		}
 	}
 
+	/** What was typed to find a word, and the part of the list open now. */
+	let query = $state('');
+	let asking = $derived(isAsked(query));
+	let openPart = $state<Part | null>(null);
+	/** The parts with the words that what was typed finds; all of them while nothing is. */
+	let shown = $derived(PARTS
+		.map((part) => ({ part, words: words.filter((each) => each.part === part && (!asking || finds(query, textsOf(each, known)))) }))
+		.filter((group) => group.words.length));
+	let found = $derived(shown.reduce((n, group) => n + group.words.length, 0));
+
+	/** A part's first words, while it is closed. */
+	const NAMED = 3;
+
 	let round = $state.raw<Round | null>(null);
+	/** The part of the list the round is of; none for a round of them all. */
+	let of: Part | undefined;
 	/** A round has ended, and its score is on show. */
 	let done = $derived(round !== null && !round.queue.length);
 	let running = $derived(round !== null && !done);
 	/** The words asked on this visit, so that another round brings others. */
 	const asked = new Set<string>();
 
-	function start() {
-		round = planRound(known, asked, Math.random);
+	function start(part?: Part) {
+		of = part;
+		round = planRound(known, asked, Math.random, part);
 		for (const each of round.queue) asked.add(each.word);
 	}
 
@@ -124,7 +144,7 @@
 			{/if}
 			<div class="answers">
 				<button type="button" class="ui-btn" onclick={toList}>{m.stress.back}</button>
-				<button type="button" class="ui-btn ui-btn-primary" onclick={start}>{m.alphabet.again}</button>
+				<button type="button" class="ui-btn ui-btn-primary" onclick={() => start(of)}>{m.alphabet.again}</button>
 			</div>
 		</section>
 	{:else}
@@ -138,17 +158,55 @@
 					{/each}
 				</RadioGroup.Root>
 			</div>
-			<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary start" onclick={start}>
+			<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary start" onclick={() => start()}>
 				<Icon name="play" size={16} filled />
 				{m.stress.start}
 			</button>
 		</div>
-		<section class="ui-card list" aria-labelledby="alike-all">
-			<h2 class="ui-label" id="alike-all">{m.alike.all(words.length)}</h2>
-			<ul>
-				{#each words as each (each.word)}{@render row(each)}{/each}
-			</ul>
-		</section>
+		<div class="find">
+			<h2 class="ui-label">{m.alike.all(words.length)}</h2>
+			<input class="ui-field" type="search" bind:value={query} placeholder={m.alike.find.hint[known]} aria-label={m.alike.find.label} autocomplete="off" />
+			<p class="note" role="status">{asking ? (found ? m.alike.find.found(found) : m.alike.find.none) : ''}</p>
+		</div>
+		{#if shown.length}
+			<div class="ui-card parts">
+				{#each shown as { part, words } (part)}
+					{@const unfolded = asking || openPart === part}
+					<section aria-labelledby="alike-{part}">
+						<!-- While a word is being looked for every part left is open, and there is nothing to press -->
+						{#if asking}
+							<h3 class="found" id="alike-{part}">{m.alike.part[part]}</h3>
+						{:else}
+							<h3>
+								<button type="button" class="part" aria-expanded={unfolded} aria-controls="alike-{part}-words"
+									onclick={() => (openPart = unfolded ? null : part)}>
+									<span class="part-text">
+										<span id="alike-{part}">{m.alike.part[part]}</span>
+										{#if !unfolded}
+											<small><span lang="uk">{words.slice(0, NAMED).map((each) => unstressed(each.word)).join(' · ')}</span>{#if words.length > NAMED}{' '}{m.practice.andMore(words.length - NAMED)}{/if}</small>
+										{/if}
+									</span>
+									<span class="note">{m.alike.words(words.length)}</span>
+									<span class="fold-mark"><Icon name="chevron-down" size={18} /></span>
+								</button>
+							</h3>
+						{/if}
+						<!-- In the page while closed as well: a search engine reads the words -->
+						<div class="rows" id="alike-{part}-words" hidden={!unfolded}>
+							<ul>
+								{#each words as each (each.word)}{@render row(each)}{/each}
+							</ul>
+							{#if !asking}
+								<button type="button" class="ui-btn" onclick={() => start(part)}>
+									<Icon name="play" size={14} filled />
+									{m.alike.practisePart}
+								</button>
+							{/if}
+						</div>
+					</section>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 </div>
 
@@ -210,8 +268,89 @@
 		}
 	}
 
-	.list {
-		padding: 1rem 1.25rem 0.25rem;
+	/* --- The box that finds a word, and how many it found --- */
+	.find {
+		display: grid;
+		gap: 0.4rem;
+		margin-top: 0.5rem;
+	}
+
+	.find p:empty {
+		display: none;
+	}
+
+	/* --- A part of the list: a row that opens, as the lessons on /practice do --- */
+	.parts {
+		overflow: hidden;
+	}
+
+	section + section {
+		border-top: 1px solid var(--border);
+	}
+
+	h3 {
+		color: var(--ink);
+		font-size: 1rem;
+		font-weight: 700;
+		line-height: 1.35;
+	}
+
+	.found {
+		padding: 0.75rem 1.25rem 0.2rem;
+	}
+
+	.part {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		padding: 0.8rem 1.25rem;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.part:focus-visible {
+		outline-offset: -3px;
+	}
+
+	.part-text {
+		display: grid;
+		gap: 0.1rem;
+	}
+
+	.part small {
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		font-weight: 400;
+		line-height: 1.4;
+	}
+
+	.part .note {
+		font-weight: 400;
+		white-space: nowrap;
+	}
+
+	.fold-mark {
+		display: flex;
+		color: var(--muted);
+		transition: transform var(--duration);
+	}
+
+	.part[aria-expanded='true'] .fold-mark {
+		transform: rotate(180deg);
+	}
+
+	.rows {
+		padding: 0 1.25rem 0.25rem;
+	}
+
+	.rows > .ui-btn {
+		margin: 0.4rem 0 0.75rem;
 	}
 
 	ul {
@@ -281,7 +420,9 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.list {
+		.found,
+		.part,
+		.rows {
 			padding-inline: 1rem;
 		}
 	}

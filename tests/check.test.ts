@@ -30,17 +30,15 @@ test('every stage after the letters has a check, with what one can do after it',
 	}
 });
 
-test('a check asks the lessons its stage adds, and the last goes back over all', () => {
-	assert.deepEqual(lessonsOf('first-words'), ['where', 'where-to']);
-	assert.deepEqual(lessonsOf('everyday'), ['who-whom', 'there-is-no', 'with-from']);
+test('a check asks the lessons its stage adds', () => {
+	assert.ok(lessonsOf('first-words').includes('past-tense') && lessonsOf('everyday').includes('plurals'));
 	assert.ok(lessonsOf('getting-around').includes('numbers') && !lessonsOf('getting-around').includes('where'));
-	assert.ok(lessonsOf('reading').includes('where') && lessonsOf('reading').length > 10);
+	assert.ok(lessonsOf('reading').includes('relative') && !lessonsOf('reading').includes('where'));
 	for (const id of CHECK_IDS) {
 		for (const seed of ['a', 'b', 'c']) {
 			const points = pointsOf(id, seededRandom(seed));
 			assert.equal(points.length, COUNT.grammar);
-			// First-words has five rules: only there one is asked twice
-			assert.ok(new Set(points).size >= 5, `${id}: ${points}`);
+			assert.equal(new Set(points).size, COUNT.grammar, `${id}: ${points}`);
 		}
 	}
 });

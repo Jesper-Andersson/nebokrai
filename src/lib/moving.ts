@@ -140,6 +140,9 @@ export type RepliesProgress = Progress<RepliesId>;
 /** As the dialogues do (returns.ts). */
 export const repliesReturns = returning(MOVING_IDS.map(repliesId));
 
+/** The place whose replies they are: today's list names it. */
+export const movingIdOf = (id: RepliesId): MovingId => MOVING_IDS.find((each) => repliesId(each) === id)!;
+
 /** One thing to do on the route. */
 export interface Step {
 	id: MovingId;

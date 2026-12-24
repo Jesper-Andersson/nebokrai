@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import { messagesFor } from '../src/lib/i18n.ts';
 import { sizeText } from '../src/lib/learn/path-text.ts';
-import { commonRange } from '../src/lib/browse.ts';
+import { commonRange, withoutCoarse } from '../src/lib/browse.ts';
 import {
 	BANDS, GRAMMAR_ITEMS, ITEMS_PER_LESSON, MAX_START, PLACEMENT_LESSONS, PSEUDO_COUNT, TEST_WORDS, WORDS_PER_BAND, WORD_ITEMS,
 	NONE_AFTER, bandOf, drawWords, grammarAsks, grammarPlace, knowsNoneSoFar, placeLessons, scoreWords, sizeRange, type WordAnswer
@@ -55,6 +55,16 @@ test('part 1 draws 12 words from each band and 20 made-up words, shuffled', () =
 	assert.ok(words.slice(0, 40).some(isPseudo));
 	assert.notDeepEqual(drawWords(COMMON, PSEUDO, seeded(2)), words);
 	assert.deepEqual([bandOf(1), bandOf(500), bandOf(501), bandOf(5000), bandOf(5001)], [0, 0, 1, 4, -1]);
+});
+
+test('a word that may not be asked is passed over, and the others keep their places', () => {
+	// The first 100 of every band may not be asked
+	const asked = (word: string) => placeOf(word)! - BANDS[bandOf(placeOf(word)!)].from >= 100;
+	const words = drawWords(COMMON, PSEUDO, seeded(1), asked);
+	assert.equal(words.length, WORD_ITEMS);
+	const real = words.filter((w) => !isPseudo(w));
+	assert.ok(real.every(asked));
+	for (const i of BANDS.keys()) assert.equal(real.filter((w) => bandOf(placeOf(w)!) === i).length, WORDS_PER_BAND);
 });
 
 test('scoring: a beginner starts at 1, an advanced learner at 5,001, saying yes to everything places nowhere', () => {
@@ -180,6 +190,20 @@ test('a test drawn from the database, and scored against it', { skip: skipDb }, 
 	assert.deepEqual([(await scoreTest(db, knows(0))).start, (await scoreTest(db, knows(1000))).start], [1, 1001]);
 	const all = await scoreTest(db, knows(5000));
 	assert.deepEqual([all.start, all.reliable, all.pseudo.asked], [MAX_START, true, PSEUDO_COUNT]);
+});
+
+test('no curse word is asked about', { skip: skipDb }, async () => {
+	const db = openLocal('nebokrai.db');
+	const common = await commonRange(db, 1, TEST_WORDS);
+	const polite = new Set(await withoutCoarse(db, common));
+	const coarse = new Set(common.filter((word) => !polite.has(word)));
+	// The common words do hold them, or this test says nothing
+	assert.ok(coarse.has('курва') && coarse.has('дупа'));
+	// One draw in three had one, so forty draws without is no accident
+	for (let seed = 1; seed <= 40; seed++) {
+		const { words } = (await drawTest(db, undefined, seeded(seed)))!;
+		assert.deepEqual(words.filter((word) => coarse.has(word)), []);
+	}
 });
 
 test('the count of part 2 never goes back, and a group that stops shortens what is left', () => {

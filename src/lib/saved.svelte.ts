@@ -39,16 +39,27 @@ const EXPORTED_KEY = 'saved-exported';
 const LISTS_KEY = 'saved-lists';
 
 const browser = () => localStorage;
+/** Words to one change, where many are kept to be sent later: well below UNSENT_BODY_MAX. */
+const KEPT_PART = 400;
 
-/** One change as a request. A small one is kept alive, so that leaving the page does not stop it. */
-const request = ({ method, url, body, owner }: Omit<Change, 'id' | 'at'>): Promise<Response> =>
-	fetch(url, {
+/**
+ * One change as a request. A small one is kept alive, so that leaving the page
+ * does not stop it. The answer is read to its end though only its status is
+ * used: unread, it counts as still on its way, and after some twenty changes
+ * in a row the browser had no room for more of them, nor for the flashcards'
+ * own, until the first ones timed out (2026-12-25).
+ */
+async function request({ method, url, body, owner }: Omit<Change, 'id' | 'at'>): Promise<Response> {
+	const res = await fetch(url, {
 		method,
 		headers: { ...accountHeader(owner), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
 		...(body === undefined ? {} : { body }),
 		keepalive: mayOutlive(body),
 		signal: AbortSignal.timeout(SEND_WAIT_MS)
 	});
+	await res.text().catch(() => '');
+	return res;
+}
 
 function readList(): SavedWord[] {
 	try {
@@ -421,8 +432,10 @@ export class SavedWords {
 			? []
 			: pruneLists(readLists(), new Set(local.map((i) => i.word)));
 		// And the choice of where new words go, which names those lists.
-		if (owner && owner !== this.#userId) this.setDefaultLists(null);
-		else this.defaultLists = readDefault();
+		if (owner && owner !== this.#userId) {
+			this.defaultLists = null;
+			store(DEFAULT_KEY, null);
+		} else this.defaultLists = readDefault();
 
 		if (!this.#userId) {
 			// Just signed out: the list was a copy of the account, and the next
@@ -636,7 +649,12 @@ export class SavedWords {
 		const marks = changes.map(([word, item]) => [word, { item }] as const);
 		for (const [word, mark] of marks) this.#pending.set(word, mark);
 		const ok = await this.#send('POST', url, body);
-		for (const [word, mark] of marks) if (this.#pending.get(word) === mark) this.#pending.delete(word);
+		const done = () => {
+			for (const [word, mark] of marks) if (this.#pending.get(word) === mark) this.#pending.delete(word);
+		};
+		// As in #sendWord
+		if (ok) void this.#reading.then(done);
+		else done();
 		return ok;
 	}
 
@@ -747,7 +765,16 @@ export class SavedWords {
 		if (!this.#userId) {
 			// As in #send: the browser may be an account's by now
 			const owner = copyOf();
-			if (owner) keepChange(browser, { id: crypto.randomUUID(), owner, at: now, method: 'POST', url: '/api/saved/merge', body });
+			// In parts, as a long one is not kept (unsent.ts): the words first, for a list takes saved words only
+			const keep = (part: object) => keepChange(browser, {
+				id: crypto.randomUUID(), owner: owner!, at: now, method: 'POST', url: '/api/saved/merge', body: JSON.stringify(part)
+			});
+			if (owner) {
+				for (let i = 0; i < items.length; i += KEPT_PART) keep({ words: items.slice(i, i + KEPT_PART), lists: [] });
+				for (let i = 0; sentList && i < sentList.words.length; i += KEPT_PART) {
+					keep({ words: [], lists: [{ ...sentList, words: sentList.words.slice(i, i + KEPT_PART) }] });
+				}
+			}
 			return fresh.length;
 		}
 

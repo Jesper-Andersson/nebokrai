@@ -164,7 +164,8 @@ export class Review {
 	/** A page has asked for the decks of common words (fetchDecks). */
 	#wantsDecks = false;
 	#device = '';
-	#synced = 0;
+	/** The account's clock at its last answer. State: the page waits for the first one (hasCopy). */
+	#synced = $state(0);
 	#unsentSettings = false;
 	/** The words whose answers are on their way to the account, and in how many exchanges. */
 	#sending = $state.raw<ReadonlyMap<string, number>>(new Map());
@@ -511,7 +512,11 @@ export class Review {
 			// Another account's cards, or none: not this page's to show
 			if (!this.#mine()) return;
 			// Logged in to this account again, with what this page had put aside
-			if (event.key === OWNER_KEY) this.#readAgain();
+			if (event.key === OWNER_KEY) {
+				this.#readAgain();
+				// The other tab may not have fetched the cards: this one shows them
+				if (this.#loading && !this.hasCopy) void this.sync();
+			}
 			if (event.key === UNSENT_KEY || event.key === UNSENT_DAYS_KEY || event.key === UNSENT_PROGRESS_KEY
 				|| event.key === UNSENT_SETTINGS_KEY) this.#readUnsent();
 			if (event.key === CARDS_KEY) this.cards = readCards();
@@ -536,7 +541,7 @@ export class Review {
 
 		// A round finished without a connection waited for the next page to be opened
 		addEventListener('online', () => {
-			if (this.#owes) void this.sync();
+			if (this.#owes || (this.#loading && !this.hasCopy)) void this.sync();
 		});
 
 		this.settings = parseSettings(read(SETTINGS_KEY)) ?? DEFAULT_SETTINGS;
@@ -712,6 +717,9 @@ export class Review {
 		if (this.#userId) {
 			const taken = cards.filter((card) => merged.get(card.word) === card).map((card) => card.word);
 			this.#setUnsent(new Set([...this.#unsent, ...taken]));
+		} else if (read(OWNER_KEY)) {
+			// As in #markForOther, for all of them at once
+			store(UNSENT_KEY, [...new Set([...readStrings(UNSENT_KEY), ...cards.map((card) => card.word)])]);
 		}
 		if (Object.keys(days).length) {
 			// Of a day imported before the larger count stays: the same deck brought
@@ -726,7 +734,9 @@ export class Review {
 	}
 
 	change(settings: Partial<Pick<ReviewSettings, 'new_per_day' | 'decks' | 'paused' | 'goal_days' | 'plan'>>): void {
-		this.settings = { ...this.settings, ...settings, updated_at: Date.now() };
+		// Before the account has said what it has, these are not newer than its own:
+		// one press on a new device put the defaults over them
+		this.settings = { ...this.settings, ...settings, updated_at: this.hasCopy ? Date.now() : 1 };
 		if (this.#mine()) store(SETTINGS_KEY, this.settings);
 		if (this.#userId) this.#setUnsentSettings(true);
 		else if (read(OWNER_KEY)) store(UNSENT_SETTINGS_KEY, true); // as in #markForOther

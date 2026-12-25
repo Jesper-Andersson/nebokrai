@@ -391,7 +391,14 @@
 	// On a device new to the account they are waited for, however slow the line:
 	// every word would be a new one here, and answered as that it lost the
 	// schedule it had in the account
-	let waiting = $derived(review.ready && !settled && !review.hasCopy);
+	let waiting = $derived(review.ready && !review.hasCopy);
+	/** The account did not answer. Tried again when the connection is back, or by hand. */
+	let notFetched = $derived(waiting && loaded);
+	async function fetchAgain() {
+		loaded = false;
+		await review.sync();
+		loaded = true;
+	}
 	/** Nothing of the account's is here, and nothing has been saved since: it is all there still. */
 	let away = $derived(review.away && !saved.items.length);
 	let ready = $derived(review.ready && !waiting && saved.ready && (!review.offline || kept !== null));
@@ -709,6 +716,7 @@
 	/** Nothing is ticked that has a word in it, and no card is begun: the first cards, with their deck switched on. */
 	async function firstWords() {
 		await review.load();
+		if (waiting) return;
 		day.startWords();
 		if (left && !started) learnNew();
 	}
@@ -1229,8 +1237,11 @@
 					<!-- What Start leads to: the next round, with the whole pile said
 					     smaller. "300 to review" in large figures put people off. -->
 					<section class="ui-card today" aria-busy={!ready}>
-						{#if waiting}<p class="muted">{m.review.fetching}</p>{/if}
-						<div class="next">
+						<div role="status">
+							{#if waiting}<p class="muted">{notFetched ? m.review.notFetched : m.review.fetching}</p>{/if}
+						</div>
+						{#if notFetched}<button type="button" class="ui-btn" onclick={fetchAgain}>{m.review.retry}</button>{/if}
+						{#if !notFetched}<div class="next">
 							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
 								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
@@ -1249,7 +1260,7 @@
 						</div>
 						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !settled || !left} onclick={start}>
 							{m.review.start}
-						</button>
+						</button>{/if}
 						{#if only}
 							<p class="muted note">{m.review.onlyList(deckName(only))} <a href={linkTo('/review')}>{m.review.allDecks}</a></p>
 						{/if}

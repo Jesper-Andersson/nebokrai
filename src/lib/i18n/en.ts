@@ -1041,6 +1041,7 @@ export const en = {
 		start: 'Start',
 		/** While a new device waits for the account's cards */
 		fetching: 'Getting your cards from your account…',
+		notFetched: 'Your cards couldn’t be fetched. They are safe in your account.',
 		nothingToday: 'Nothing left to review today.',
 		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
 		held: (n: number, limit: number) =>

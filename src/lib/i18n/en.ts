@@ -303,6 +303,8 @@ export const en = {
 		/** KeptNote.svelte: the one note on where progress is kept, for someone logged out */
 		kept: 'Your progress is saved only in this browser.',
 		keptLogIn: 'Log in to have it on every device.',
+		/** In its place in a browser an account was logged out of, by hand or because the log-in ran out */
+		away: 'You are logged out. Your flashcards and saved words are in your account. Log in to see them.',
 		/** In its place for a first-time visitor on /learn, before the Log in button */
 		haveOne: 'Already have an account?',
 		/** For someone logged out in Safari, which deletes what a site has stored (review/forget.ts) */
@@ -314,6 +316,7 @@ export const en = {
 		signedIn: 'Logged in',
 		signedInAs: (name: string) => `Logged in as ${name}`,
 		signOut: 'Log out',
+		signingOut: 'Logging out…',
 		delete: 'Delete account',
 		deleteConfirm: 'Delete your account, with its saved words, lists and progress? This cannot be undone.',
 		deleteFailed: 'Your account couldn’t be deleted. Try again.'
@@ -1041,6 +1044,9 @@ export const en = {
 		/** The day so far: cards answered today, and cards still to come */
 		doneToday: (done: number, left: number) => `${done.toLocaleString('en-GB')} done today · ${left.toLocaleString('en-GB')} to go`,
 		start: 'Start',
+		/** While a new device waits for the account's cards */
+		fetching: 'Getting your cards from your account…',
+		notFetched: 'Your cards couldn’t be fetched. They are safe in your account.',
 		nothingToday: 'Nothing left to review today.',
 		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
 		held: (n: number, limit: number) =>

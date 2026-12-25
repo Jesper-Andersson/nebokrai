@@ -290,6 +290,17 @@ The importer puts right four kinds of slip in the extract:
   Cyrillic ones (`cтрива́ти`) are made Cyrillic. The rest is by hand in
   `data/headword-corrections.tsv`: силою was shown as си́лоб, a proverb only as
   far as its comma. A hyphen there leaves a page out.
+- **The stress on the wrong syllable.** побажання was shown as поба́жання.
+  `data/stress-corrections.tsv` has the words, found by comparing each headword
+  with a stress dictionary, and `correct_stress` moves the mark in the headword,
+  the forms, the Latin spelling and where other pages name the word. A headword
+  with no mark takes the one its own IPA has (`marked_by_ipa`).
+- **The sounds of another word.** A page with two words of one spelling lists
+  the IPA and the recording of both for each, so горо́д ("garden") was read
+  aloud as го́род ("town"). `own_sound` takes the IPA with the headword's
+  stress, and `share_recordings` leaves a recording that two stresses share with
+  the commoner word: the other is read by the visitor's own device. No one has
+  listened to the recordings to tell which of the two they say.
 - **No meaning at all.** Some pages only ask for a translation, and Росія and
   Україна each had an empty second page. `data/extra-meanings.tsv` gives the
   real words a meaning; `drop_meaningless` leaves the others out (7 in December 2026).

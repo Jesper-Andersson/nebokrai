@@ -2945,6 +2945,9 @@ export const en = {
 		words: (n: number) => (n === 1 ? '1 word' : `${n} words`),
 		pages: (n: number) => (n === 1 ? '1 page' : `${n} pages`),
 		none: 'No stories to read yet.',
+		/** Over Nebokrai's own stories (data/neighbours/), after those people wrote. */
+		ownTitle: 'Extra practice: Olia and her neighbours',
+		ownLead: 'Everyday stories of our own, in the order to read them.',
 		back: 'Stories',
 		english: 'English',
 		/** The player: one button for the whole story, page by page. */

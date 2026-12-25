@@ -5,6 +5,10 @@ eight at level 1, four at level 2 and ten at level 3.
 They are under CC BY-SA 4.0, like the dictionary. `import_stories.py` reads
 them; the format is that of `data/folk-tales/`, without `source`.
 
+They fill in: on `/read` they stand after the stories people wrote, under a
+heading of their own, and the others never lead to them (the owner's wish of
+2026-12-24; `src/lib/texts.ts` keeps the order).
+
 Why they exist: until December 2026 the easiest level had five stories, 169
 words in all, and the next step was 74 words about a giant. No more easy
 Ukrainian under an open licence was found: the other Storybooks stories are

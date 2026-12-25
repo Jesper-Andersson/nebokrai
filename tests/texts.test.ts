@@ -96,25 +96,25 @@ test('only CC BY, public-domain and own stories, each with its credits and link'
 	assert.equal(new Set(texts.map((t) => t.slug)).size, texts.length);
 });
 
-test('texts come easiest first, and every known word is in the vocabulary', { skip }, async () => {
+test('the stories people wrote come before Nebokrai’s own, easiest first, and every known word is in the vocabulary', { skip }, async () => {
 	const texts = await listTexts(openLocal(path));
-	for (let i = 1; i < texts.length; i++) {
-		const [a, b] = [texts[i - 1], texts[i]];
-		assert.ok((a.level ?? Infinity) < (b.level ?? Infinity) ||
-			(a.level === b.level && (a.tokens <= b.tokens || isOwn(a) || isOwn(b))), `${a.slug} before ${b.slug}`);
+	const written = texts.filter((t) => !isOwn(t));
+	assert.deepEqual(texts, [...written, ...texts.filter(isOwn)]);
+	for (let i = 1; i < written.length; i++) {
+		const [a, b] = [written[i - 1], written[i]];
+		assert.ok((a.level ?? Infinity) < (b.level ?? Infinity) || (a.level === b.level && a.tokens <= b.tokens), `${a.slug} before ${b.slug}`);
 	}
 	for (const t of texts) {
 		assert.equal(t.vocab.reduce((n, [, count]) => n + count, 0), t.tokens - t.unknown, t.slug);
 	}
 });
 
-test('the stories about the neighbours stand together, in the order they were written', { skip }, async () => {
+test('the stories about the neighbours come in the order they were written', { skip }, async () => {
 	const texts = await listTexts(openLocal(path));
 	const own = texts.filter(isOwn);
 	assert.equal(own.length, 22);
-	// Levels 1 and 2 without a break; the ten of level 3 open that level
-	assert.deepEqual(texts.slice(texts.indexOf(own[0])).slice(0, 12), own.slice(0, 12));
-	assert.deepEqual(texts.filter((t) => t.level === 3).slice(0, 10), own.slice(12));
+	// A level's tab shows a run of them, so they must go up through the levels
+	for (let i = 1; i < own.length; i++) assert.ok((own[i - 1].level ?? 0) <= (own[i].level ?? 0), own[i].slug);
 	assert.equal(own[0].slug, 'novyi-dim');
 	assert.equal(own[11].slug, 'dva-stiltsi');
 	assert.equal(own[21].slug, 'shist-salativ');
@@ -124,13 +124,11 @@ test('the stories about the neighbours stand together, in the order they were wr
 	for (const t of own) assert.equal(t.url, `https://nebokrai.app/read/${t.slug}`);
 });
 
-test('each story leads to the next in the order of the list, one of Nebokrai’s own to the next of them, and the last to none', { skip }, async () => {
+test('each story leads to the next of its kind, and the last of those people wrote, or of Nebokrai’s own, to none', { skip }, async () => {
 	const db = openLocal(path);
 	const texts = await listTexts(db);
-	const own = texts.filter(isOwn);
-	for (const [i, text] of texts.entries()) {
-		const next = own[own.indexOf(text) + 1];
-		assert.equal((await textAfter(db, text.slug))?.slug, (isOwn(text) && next ? next : texts[i + 1])?.slug, text.slug);
+	for (const list of [texts.filter((t) => !isOwn(t)), texts.filter(isOwn)]) {
+		for (const [i, text] of list.entries()) assert.equal((await textAfter(db, text.slug))?.slug, list[i + 1]?.slug, text.slug);
 	}
 	assert.equal(await textAfter(db, 'no-such-story'), null);
 });

@@ -2,7 +2,8 @@
      learner's question is on show, a reply is heard, and its meaning is picked
      from the three there are to that question. The reply is not written out
      until it is answered, or until the learner asks for it: a deaf learner, or
-     one on a bus, can do the whole round by reading.
+     one on a bus, can do the whole round by reading. Where it cannot be heard,
+     without a connection and its sound not kept, it is in writing from the start.
 
        YOU ASK   Де ви зараз?  Where are you now?
        [ Play the reply ]    Show it in writing
@@ -20,21 +21,26 @@
 	import { latin } from '#lib/latin.ts';
 	import { exchangeOf, type MovingId } from '#lib/moving.ts';
 	import { offered as offer, type Phrase, type Round } from '#lib/phrases.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { bringIntoView, focusNext, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let { id, round, listen, onanswer, onstop }: {
+	let { id, round, listen, heard, onanswer, onstop }: {
 		id: MovingId;
 		/** Its first is the reply to be heard; it moves on only when onanswer is called. */
 		round: Round;
 		/** The button that plays a line, described by the element with the id given. */
 		listen: Snippet<[Phrase, string]>;
+		/** The reply asked can be heard in this browser. */
+		heard: boolean;
 		/** Called when the learner goes on: until then the answer is on show. */
 		onanswer: (right: boolean) => void;
 		onstop: () => void;
 	} = $props();
 
 	const settings = useSettings();
+	/** Without a connection no word can be looked up. */
+	const { offline } = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
 	let asked = $derived(round.queue[0]);
@@ -71,7 +77,8 @@
 	let bar: HTMLElement | undefined = $state();
 	let card: HTMLElement | undefined = $state();
 
-	const focusReply = (node: HTMLElement) => node.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+	/** Its button, or the reply itself where it is only to be read */
+	const focusReply = (node: HTMLElement) => (node.querySelector<HTMLElement>('button') ?? node).focus({ preventScroll: true });
 
 	// By the keys' place (KeyboardEvent.code), so they work with a Ukrainian layout
 	function onkeydown(event: KeyboardEvent) {
@@ -105,24 +112,28 @@
 	<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 </div>
 
+{#snippet line(text: string)}{#if offline}<span class="plain" lang="uk">{text}</span>{:else}<Sentence {text} />{/if}{/snippet}
+
 {#key round}
 	<article class="ui-card card" bind:this={card}>
 		<div class="question">
 			<p class="muted">{m.moving.youAsk}</p>
-			<p class="uk" id="reply-question"><Sentence text={exchange.question.text} /></p>
+			<p class="uk" id="reply-question">{@render line(exchange.question.text)}</p>
 			{#if settings.roman === 'on'}<p class="muted">{latin(exchange.question.text)}</p>{/if}
 			<p class="muted" lang="en">{exchange.question.meaning}</p>
 		</div>
 
-		<div class="reply" {@attach focusReply}>
-			<div class="play">
-				{@render listen(asked, 'reply-hear')}
-				<span id="reply-hear">{m.moving.hear}</span>
-			</div>
+		<div class="reply" tabindex="-1" {@attach focusReply}>
+			{#if heard}
+				<div class="play">
+					{@render listen(asked, 'reply-hear')}
+					<span id="reply-hear">{m.moving.hear}</span>
+				</div>
+			{/if}
 			<!-- Its room is kept, so the answers do not move under the finger -->
 			<div class="text">
-				{#if given || written}
-					<p class="uk" id="reply-text"><Sentence text={asked.text} /></p>
+				{#if given || written || !heard}
+					<p class="uk" id="reply-text">{@render line(asked.text)}</p>
 					{#if settings.roman === 'on'}<p class="muted">{latin(asked.text)}</p>{/if}
 				{:else}
 					<button type="button" class="ui-btn" onclick={() => (written = true)}>{m.moving.inWriting}</button>
@@ -161,7 +172,7 @@
 		</div>
 	</article>
 {/key}
-<p class="keys">{m.moving.keys}</p>
+<p class="keys">{heard ? m.moving.keys : m.moving.keysReading}</p>
 
 <style>
 	p {
@@ -194,6 +205,11 @@
 		line-height: 1.5;
 	}
 
+	/* As a sentence whose words can be pressed (Sentence.svelte) */
+	.plain {
+		font-family: var(--font-reading);
+	}
+
 	/* What is heard is tinted apart from what the learner asks, as in the dialogues */
 	.reply {
 		display: grid;
@@ -205,6 +221,11 @@
 		padding: 0.9rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
+	}
+
+	/* Focused by the page, not by the reader's Tab */
+	.reply:focus {
+		outline: none;
 	}
 
 	.play {

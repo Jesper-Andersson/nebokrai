@@ -277,7 +277,7 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 }
 
 // Last, as the site is stopped for it: cutting the browser's connection leaves the service worker its own
-at = 'A dialogue without a connection';
+at = 'The kept pages without a connection';
 await page.send('Network.setCacheDisabled', { cacheDisabled: false });
 await page.send('Network.setBypassServiceWorker', { bypass: false });
 await open('/dialogues/cafe');
@@ -291,6 +291,10 @@ if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) 
 	await page.send('Page.navigate', { url: `${BASE}/dialogues/cafe` });
 	await until(`location.pathname === '/phrases/offline' && document.querySelectorAll('main .line').length === 10`, 'the kept dialogue did not open');
 	await until(`fetch('/audio/spoken/' + ${JSON.stringify(SPOKEN[DIALOGUES.cafe[0].text].split('/').pop())}, { headers: { range: 'bytes=0-99' } }).then((answer) => answer.status === 206)`, 'the kept sound did not play');
+	await page.send('Page.navigate', { url: `${BASE}/moving-to-ukraine/taxi` });
+	await until(`location.search === '?at=/moving-to-ukraine/taxi' && document.querySelector('main h1')?.textContent.includes('taxi')`, 'the kept replies did not open');
+	await page.send('Page.navigate', { url: `${BASE}/numbers/prices` });
+	await until(`location.search === '?at=/numbers/prices' && document.querySelectorAll('main li .headword').length > 10`, 'the kept prices did not open');
 	await page.send('Page.navigate', { url: `${BASE}/topics/cafe` });
 	await until(`location.search === '?at=/topics/cafe' && document.querySelectorAll('main li .headword').length === 10`, 'the kept topic did not open');
 }
@@ -303,5 +307,5 @@ const kinds = Map.groupBy(problems, (p) => p.what);
 if (problems.length) {
 	stop(`${problems.length} problems:\n${[...kinds].map(([what, seen]) => `- ${seen[0].at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ''}: ${what}`).join('\n')}`);
 }
-console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and a dialogue opened without a connection. Nothing went wrong.`);
+console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and the kept pages opened without a connection. Nothing went wrong.`);
 process.exit(0);

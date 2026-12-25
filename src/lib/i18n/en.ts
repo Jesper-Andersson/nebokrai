@@ -30,7 +30,10 @@ export const en = {
 		learn: 'Learn',
 		resources: 'Resources',
 		saved: 'Saved',
-		skip: 'Skip to content'
+		skip: 'Skip to content',
+		/** A pressed link's page is slow to come (Opening.svelte): read out after a second, shown after ten */
+		opening: 'Opening the page…',
+		stillOpening: 'Still waiting for an answer. Your connection may be poor.'
 	},
 	/** The header's link to /support, and that page's title. */
 	support: { label: 'Support Ukraine', hint: 'Where to donate: United24 and other funds, by what they do' },
@@ -300,6 +303,8 @@ export const en = {
 		/** KeptNote.svelte: the one note on where progress is kept, for someone logged out */
 		kept: 'Your progress is saved only in this browser.',
 		keptLogIn: 'Log in to have it on every device.',
+		/** In its place in a browser an account was logged out of, by hand or because the log-in ran out */
+		away: 'You are logged out. Your flashcards and saved words are in your account. Log in to see them.',
 		/** In its place for a first-time visitor on /learn, before the Log in button */
 		haveOne: 'Already have an account?',
 		/** For someone logged out in Safari, which deletes what a site has stored (review/forget.ts) */
@@ -311,6 +316,7 @@ export const en = {
 		signedIn: 'Logged in',
 		signedInAs: (name: string) => `Logged in as ${name}`,
 		signOut: 'Log out',
+		signingOut: 'Logging out…',
 		delete: 'Delete account',
 		deleteConfirm: 'Delete your account, with its saved words, lists and progress? This cannot be undone.',
 		deleteFailed: 'Your account couldn’t be deleted. Try again.'
@@ -599,6 +605,8 @@ export const en = {
 		/** After a second with no answer */
 		searching: 'Searching…',
 		offline: 'You are offline. Search needs a connection.',
+		/** The browser says there is a connection, and no answer came */
+		unanswered: 'No answer came. Your connection may be poor.',
 		retry: 'Try again',
 		didYouMean: 'Did you mean:',
 		orDidYouMean: 'Or did you mean:',
@@ -1036,6 +1044,9 @@ export const en = {
 		/** The day so far: cards answered today, and cards still to come */
 		doneToday: (done: number, left: number) => `${done.toLocaleString('en-GB')} done today · ${left.toLocaleString('en-GB')} to go`,
 		start: 'Start',
+		/** While a new device waits for the account's cards */
+		fetching: 'Getting your cards from your account…',
+		notFetched: 'Your cards couldn’t be fetched. They are safe in your account.',
 		nothingToday: 'Nothing left to review today.',
 		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
 		held: (n: number, limit: number) =>
@@ -1291,17 +1302,19 @@ export const en = {
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
-	/** The phrases, dialogues and topics without a connection (/phrases/offline). */
+	/** The phrases, dialogues, topics, numbers and moving to Ukraine without a connection (/phrases/offline). */
 	offlinePhrases: {
-		title: 'Phrases, dialogues and topics',
+		title: 'Pages that work offline',
 		works: 'You are offline, but these pages still work.',
-		all: 'All phrases, dialogues and topics',
+		all: 'All pages that work offline',
 		open: 'Open this page online',
 		/** Under a list whose recordings are not kept */
 		voice: 'Recordings need a connection. Offline, your device’s Ukrainian voice reads these instead, if it has one.',
 		noVoice: 'Recordings need a connection, and your device has no Ukrainian voice to read these offline.',
-		/** Under a dialogue whose lines were not kept, on a device with no voice of its own */
-		silent: 'The sound of this dialogue is not kept in this browser.'
+		/** Under a dialogue or replies whose lines were not kept, on a device with no voice of its own */
+		silent: 'The sound of this page is not kept in this browser.',
+		/** On /moving-to-ukraine, once they are kept */
+		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online. Their sound is not kept if your browser is set to save data.'
 	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {
@@ -1396,6 +1409,10 @@ export const en = {
 		/** Over a round's title: "Moving to Ukraine · 1 of 5" */
 		place: (n: number, total: number) => `Moving to Ukraine · ${n} of ${total}`,
 		repliesLead: 'You ask a question and hear one of three replies. Choose what it means.',
+		/** Instead of repliesLead, begin and keys where the replies cannot be heard: offline, their sound not kept */
+		readLead: 'You ask a question and read one of three replies. Choose what it means.',
+		beginReading: 'Start reading',
+		keysReading: 'Keys 1 to 3 choose an answer, Enter goes on.',
 		willAsk: 'What you will ask',
 		begin: 'Start listening',
 		readFirst: 'Read the replies first',
@@ -1609,6 +1626,8 @@ export const en = {
 		ask: 'What does the marked word mean?',
 		/** "In Russian, город means “city”. In Ukrainian that is мі́сто." */
 		inLang: { ru: 'In Russian,', pl: 'In Polish,' },
+		/** The English meaning, in the quotes of the text around it */
+		quoted: (means: string) => `“${means}”`,
 		means: 'means',
 		/** Where it has the Ukrainian meaning too: мир is peace and the world */
 		alsoMeans: 'also means',
@@ -1623,7 +1642,7 @@ export const en = {
 		step: {
 			letters: { name: 'Learn the letters', text: 'You know how the words sound, so the 33 letters come quickly.' },
 			listen: { name: 'Hear a story, then read it', text: 'Choose “Listen first” on a story: you hear it before you see the words.' },
-			family: { name: 'Read what you already say', text: 'A visit to Grandma, written down line by line.' },
+			family: { name: 'Read what you already say', text: 'A phone call to Grandma, written down line by line.' },
 			spelling: { name: 'Hear it, write it', text: 'Hear a word, spell it, and see which letters to watch.' },
 			cases: { name: 'See why you say it that way', text: 'You say до ма́ми and not до ма́ма without thinking. The seven cases explain why.' }
 		},
@@ -1734,6 +1753,8 @@ export const en = {
 		wrongOrder: 'These are the right words, but in this order the sentence sounds odd or means something else. Check too that each preposition stands before its noun.',
 		wrongWords: 'Not quite. Look at the endings, and at which words belong. Then try once more.',
 		also: 'That order works too. The usual one is:',
+		/** Other right words: книга where the sentence has книжка. */
+		way: 'That is right too. Here it is said like this:',
 		together: 'The words are right, but the order is not.',
 		yours: 'You wrote:',
 		hear: 'Hear it',
@@ -2043,14 +2064,14 @@ export const en = {
 			'pro-acc': 'about',
 			'vid-gen': 'from, since, because of',
 			'za-acc': 'for, in return for; than',
-			'za-ins': 'behind, beyond; to fetch',
+			'za-ins': 'behind, beyond; to fetch; according to',
 			'pislia-gen': 'after',
 			'pered-ins': 'in front of, before',
 			'bilia-gen': 'near, by',
 			'cherez-acc': 'across, through; because of; in an hour',
 			'po-loc': 'along, around, about',
 			'pid-ins': 'under: where something is',
-			'pid-acc': 'under: where something goes',
+			'pid-acc': 'under: where something goes; also in під час, during',
 			'nad-ins': 'above, over',
 			'mizh-ins': 'between, among',
 			'proty-gen': 'against',
@@ -2072,8 +2093,12 @@ export const en = {
 		hint: 'Show the case',
 		/** The same for a verb, which has endings and no case. */
 		hintEndings: 'Show the endings',
+		/** After a right word that is not the sentence's own: ліжко, where it has ліжком. */
+		rightToo: 'is right too',
 		/** Typing: each press shows one more hint, the ending to change and then the rule. */
 		hintMore: 'Hint',
+		/** In place of "Check", once every hint is shown and nothing is typed. */
+		showAnswer: 'Show the answer',
 		/** A typed answer that is the right word in another form: the ending to change is shown under it. */
 		nudge: 'Right word, wrong ending.',
 		/**
@@ -2161,7 +2186,7 @@ export const en = {
 			...sameNote('genitive:singular:', ['и', 'і'], '-и after a hard consonant, -і after a soft one or ж, ч, ш: води, землі, їжі.'),
 			'genitive:singular:ї': 'After a vowel or an apostrophe, -і is spelled -ї: станції, Італії.',
 			'locative:singular:у': 'Masculine and neuter nouns ending in к, г or х often take -у: на даху, у ліжку.',
-			...sameNote('locative:singular:', ['ці', 'зі', 'сі'], 'Before -і, к turns to ц, г to з and х to с: у вечірці, на дорозі.'),
+			...sameNote('locative:singular:', ['ці', 'зі', 'сі'], 'Before -і, к turns to ц, г to з and х to с: у книжці, на дорозі.'),
 			'accusative:singular:':
 				'The accusative is the dictionary form for masculine and neuter things and for feminine nouns in -ь: на сніг, у місто, про смерть.',
 			...sameNote('accusative:singular:', ['а', 'я'], 'Masculine nouns for people and animals take the genitive form: батька, лікаря.'),
@@ -3026,7 +3051,7 @@ export const en = {
 		from: 'From',
 		/** Followed by the site's name, a link: First published as “A very tall man” by African Storybook. */
 		origin: (title: string) => `First published as “${title}” by`,
-		changes: 'Nebokrai added the stress marks and split the pages into sentences.',
+		changes: 'Nebokrai added the stress marks, split the pages into sentences and corrected a few slips in the Ukrainian and the English.',
 		/** The same line for a tale from the 1918 reader. */
 		changesTale:
 			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',
@@ -3106,7 +3131,7 @@ export const en = {
 		stats: 'Visits, searches and accounts on Nebokrai, counted without cookies. For the site’s owner only.',
 		suggestions: 'Corrections to the dictionary that readers have suggested, for review. For the site’s owner only.',
 		grammarPoints: 'Ukrainian grammar explained for learners, a page for each lesson: the pattern, its endings and examples, for verbs, prepositions, cases and numbers.',
-		grammarPoint: (title: string) => `${title}: the pattern, its endings, examples from real Ukrainian sentences, and what trips learners up. Then practise it.`,
+		grammarPoint: (title: string) => `${title}${title.endsWith('?') ? ' The' : ': the'} pattern, its endings, examples from real Ukrainian sentences, and what trips learners up. Then practise it.`,
 		/** A case's page. The question is Ukrainian; the vocative has none. */
 		caseTitle: (name: string) => `Ukrainian ${name.toLowerCase()} case: uses, endings and examples`,
 		casePage: (name: string, question?: string) =>

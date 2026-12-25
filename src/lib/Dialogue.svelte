@@ -63,8 +63,8 @@
 	let isDue = $derived(today > 0 && dialogueReturns.due(progress, today).includes(id));
 	let left = $derived(dialogueReturns.daysLeft(progress, id, today));
 	let following = $derived(nextDialogue(id));
-	/** One of the situations of moving to Ukraine: its replies are the next step there, with a connection. */
-	let replies = $derived(isMoving(id) && !review.offline ? repliesPath(id) : null);
+	/** One of the situations of moving to Ukraine: its replies are the next step there. */
+	let replies = $derived(isMoving(id) ? repliesPath(id) : null);
 
 	onMount(() => {
 		today = dayNumber(Date.now());

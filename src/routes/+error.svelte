@@ -15,7 +15,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { OFFLINE_PHRASES, standIn } from '#lib/offline.ts';
-	import { reached } from '#lib/reached.ts';
+	import { ASK_AGAIN_MS, reached } from '#lib/reached.ts';
 	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
 	import TextPage from '#lib/TextPage.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -25,7 +25,7 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	let missing = $derived(page.status === 404);
-	/** The browser says there is no connection. That it says there is one proves nothing, so then the page says no more than that it failed. */
+	/** False once the browser says there is no connection, or the site itself does not answer (look): the browser's "online" proves nothing. */
 	let online = $state(true);
 	let offline = $derived(!missing && !online);
 	/** The flashcards are kept in this browser, and open without a connection. */
@@ -38,13 +38,36 @@
 
 	onMount(() => {
 		online = navigator.onLine;
-		if (!('caches' in window)) return;
-		// A page that is kept, reached by a link: asked for in full, the service worker answers with it
-		const kept = !missing && !navigator.onLine && navigator.serviceWorker?.controller ? standIn(pagePath()) : null;
-		if (kept) void caches.match(kept.page, { ignoreVary: true }).then((found) => found && location.reload()).catch(() => {});
+		if (!missing) void look();
+		if (!('caches' in window)) return () => (gone = true);
 		void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
 		void caches.match(OFFLINE_PHRASES, { ignoreVary: true }).then((kept) => (phrases = !!kept)).catch(() => {});
+		return () => (gone = true);
 	});
+
+	let gone = false;
+
+	/**
+	 * Whether it was the connection. On wifi without internet the browser says
+	 * "online", and this page said that something had gone wrong here, with the
+	 * page asked for lying ready in the phone. So the site is asked. No event tells
+	 * when such a network comes through, so it is asked again while it does not answer.
+	 */
+	async function look() {
+		if (navigator.onLine && (await reached('/favicon.ico'))) return;
+		if (gone) return;
+		online = false;
+		// A page that is kept, reached by a link: asked for in full, the service worker answers with it
+		const kept = navigator.serviceWorker?.controller ? standIn(pagePath()) : null;
+		if (kept && (await caches.match(kept.page, { ignoreVary: true }).catch(() => undefined))) return location.reload();
+		for (let tries = 0; ; tries++) {
+			await new Promise((done) => setTimeout(done, ASK_AGAIN_MS[Math.min(tries, ASK_AGAIN_MS.length - 1)]));
+			if (gone) return;
+			// Nobody looks, "Try again" is at it, or the browser itself knows there is nothing: onOnline takes it from there
+			if (document.hidden || trying || !navigator.onLine) continue;
+			if (await reached('/favicon.ico')) return gone ? undefined : location.reload();
+		}
+	}
 
 	/**
 	 * Ask for the page again, as a full load: the script it lacked is one the

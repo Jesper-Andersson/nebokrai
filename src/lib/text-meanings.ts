@@ -6,15 +6,16 @@
 // a small study), so the one that fits goes first.
 //
 // The meanings are the ones already chosen by hand for saving a word
-// (chosen-meanings.ts). A page of the site names its text. The browser
+// (chosen-meanings.ts, story-meanings.ts). A page of the site names its text. The browser
 // extension does not, and its card opens on any page: there the word is known
 // by its neighbours, which must both be the poem's. Server only: it reads
 // every poem.
-import { MODERN_MEANINGS, POEM_MEANINGS, STORY_MEANINGS, type Chosen } from './chosen-meanings.ts';
+import { MODERN_MEANINGS, POEM_MEANINGS, type Chosen } from './chosen-meanings.ts';
 import { isTextId } from './modern-texts.ts';
 import { isPoem, POEMS } from './poems.ts';
 import { plain } from './search/normalize.ts';
 import { tokens } from './sentence.ts';
+import { NOT_A_PHRASE, STORY_MEANINGS } from './story-meanings.ts';
 
 const placed = (word: string, before = '', after = '') => `${before}|${word}|${after}`;
 
@@ -40,3 +41,7 @@ export function meaningsAround(text: string | undefined, word: string, before?: 
 	const near = [before && plain(before).split(/\s+/).at(-1), after && plain(after).split(/\s+/)[0]] as const;
 	return IN_POEMS.has(placed(plain(word), ...near)) ? POEM_MEANINGS : undefined;
 }
+
+/** Two or three neighbours that are no phrase in the story `text`, though the dictionary has them as one. */
+export const apartIn = (text: string | undefined): readonly string[] | undefined =>
+	text && Object.hasOwn(NOT_A_PHRASE, text) ? NOT_A_PHRASE[text] : undefined;

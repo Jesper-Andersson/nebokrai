@@ -20,6 +20,7 @@
 	import { page } from '$app/state';
 	import { listPath } from '#lib/lists.ts';
 	import AccountPanel from '#lib/AccountPanel.svelte';
+	import LoginButton from '#lib/LoginButton.svelte';
 	import AnkiSettingsDialog from '#lib/AnkiSettings.svelte';
 	import {
 		ANKI_CONNECT_PAGE, AnkiError, DEFAULT_SETTINGS, browserInvoke, readSettings, sendToAnki, type AnkiSettings,
@@ -556,11 +557,11 @@
 		<div class="empty">
 			<Icon name="bookmark" size={28} />
 			<p>
-				{uk
+				{review.away ? m.account.away : uk
 					? 'Поки нічого не збережено. Натисніть закладку біля слова, щоб зберегти його.'
 					: 'Nothing is saved yet. Press the bookmark on a word to save it.'}
 			</p>
-			<a class="ui-btn" href={linkTo('/')}>{m.nav.dictionary}</a>
+			{#if review.away}<LoginButton />{:else}<a class="ui-btn" href={linkTo('/')}>{m.nav.dictionary}</a>{/if}
 		</div>
 	{:else if saved.ready}
 		<!-- Mounted from the start: a status region that appears along with its text is often not read out -->
@@ -783,17 +784,20 @@
 
 	<AnkiSettingsDialog bind:open={settingsOpen} settings={ankiSettings} onsave={saveAnkiSettings} />
 
-	<section class="account">
-		{#if !saved.signedIn}
-			<p>
-				<!-- In a browser that deletes them after a week away, that is said and not that they stay (review/forget.ts) -->
-				{warn ? m.account.forget.text : uk
-					? 'Збережені слова є лише в цьому браузері: якщо очистити його дані, слова зникнуть.'
-					: 'Your saved words are only in this browser, and clearing its data deletes them.'}
-			</p>
-		{/if}
-		<AccountPanel />
-	</section>
+	<!-- Just logged out, with nothing saved since: the empty page above has said it all, and the button -->
+	{#if !review.away || saved.items.length}
+		<section class="account">
+			{#if !saved.signedIn}
+				<p>
+					<!-- In a browser that deletes them after a week away, that is said and not that they stay (review/forget.ts) -->
+					{warn ? m.account.forget.text : uk
+						? 'Збережені слова є лише в цьому браузері: якщо очистити його дані, слова зникнуть.'
+						: 'Your saved words are only in this browser, and clearing its data deletes them.'}
+				</p>
+			{/if}
+			<AccountPanel />
+		</section>
+	{/if}
 </div>
 
 <!-- A ring that fills: new, learning, known. Told apart by shape, not by colour alone. -->

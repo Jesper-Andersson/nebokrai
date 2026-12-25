@@ -88,6 +88,7 @@
 	let drawn = 0;
 
 	async function begin() {
+		if (stage === 'loading') return;
 		stage = 'loading';
 		const mine = ++drawn;
 		try {
@@ -112,7 +113,7 @@
 
 	/** Go on with the kept test where it was left. */
 	function resume() {
-		if (!kept) return;
+		if (!kept || stage === 'loading') return;
 		drawn += 1;
 		({ words, items, answers, results, score } = kept);
 		scoring = null;
@@ -312,12 +313,12 @@
 		{#if kept}<p class="left">{left}</p>{/if}
 		<div class="actions">
 			{#if kept}
-				<button type="button" class="ui-btn ui-btn-primary" disabled={stage === 'loading'} onclick={resume}>
+				<button type="button" class="ui-btn ui-btn-primary" aria-disabled={stage === 'loading'} aria-busy={stage === 'loading'} onclick={resume}>
 					{m.placement.resume} <Icon name="arrow-right" size={16} />
 				</button>
 			{/if}
 			{#if stage !== 'unavailable'}
-				<button type="button" class={['ui-btn', { 'ui-btn-primary': !kept }]} disabled={stage === 'loading'} aria-busy={stage === 'loading'} onclick={begin}>
+				<button type="button" class={['ui-btn', { 'ui-btn-primary': !kept }]} aria-disabled={stage === 'loading'} aria-busy={stage === 'loading'} onclick={begin}>
 					{#if kept}{m.placement.startOver}
 					{:else}{stage === 'failed' ? m.placement.retry : m.placement.start} <Icon name="arrow-right" size={16} />{/if}
 				</button>

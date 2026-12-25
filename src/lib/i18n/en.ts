@@ -3034,7 +3034,7 @@ export const en = {
 		from: 'From',
 		/** Followed by the site's name, a link: First published as “A very tall man” by African Storybook. */
 		origin: (title: string) => `First published as “${title}” by`,
-		changes: 'Nebokrai added the stress marks and split the pages into sentences.',
+		changes: 'Nebokrai added the stress marks, split the pages into sentences and corrected a few slips in the Ukrainian and the English.',
 		/** The same line for a tale from the 1918 reader. */
 		changesTale:
 			'Nebokrai put the text into today’s spelling, shortened it in places, and added the stress marks and the English.',

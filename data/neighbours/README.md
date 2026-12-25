@@ -46,10 +46,10 @@ Rules for one more:
   about (борщ, гарбуз).
 - A dash after "said Olia" begins a new line, and so a new speaker. Where the same
   person speaks on, write ` ~ ` before it: `— сказала Оля. ~ — Він любить рибу.`
-- Every word has an entry, so that a press on it gives a meaning, and every word
+- Every word has an entry, or a note in `src/lib/story-notes.ts`, so that a press on it gives a meaning, and every word
   of two syllables or more has its stress. Mark by hand those the script leaves
   bare. A word with several entries gets the fitting one in `STORY_MEANINGS`
-  (`src/lib/chosen-meanings.ts`). Where the commoner of two words spelled alike is
+  (`src/lib/story-meanings.ts`). Where the commoner of two words spelled alike is
   the wrong one, name the right one in the head, `means: сходи, разом`: it is what
   "Add the new words" saves.
 - Nobody real, and nothing about the war: a story should not surprise a reader

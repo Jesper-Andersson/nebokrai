@@ -4,7 +4,7 @@ import { fail } from '#lib/server/account.ts';
 import { cached } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
 import { readJson } from '#lib/server/request.ts';
-import { meaningsAround } from '#lib/text-meanings.ts';
+import { apartIn, meaningsAround } from '#lib/text-meanings.ts';
 import type { RequestHandler } from './$types';
 
 // `before` and `after` may each hold two words
@@ -26,11 +26,12 @@ export const GET: RequestHandler = async ({ url }) => {
 	if (stop) params.set('stop', '1');
 	const text = read('in');
 	const meant = meaningsAround(text, word, before, after);
+	const apart = apartIn(text);
 	// Named in the kept answer's address only when the text chose something
-	if (text && meant) params.set('in', text);
+	if (text && (meant || apart)) params.set('in', text);
 	return cached(`${url.origin}/api/gloss?${params}`, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
-		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined, { stop, meant }));
+		return Response.json(await glossFor(db, vesum, word, before || undefined, after || undefined, { stop, meant, apart }));
 	});
 };
 

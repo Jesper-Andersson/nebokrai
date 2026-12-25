@@ -117,6 +117,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			= Of course, it did not pass without tragedies. In 1789, during one of these fairs, some ship’s captain decided to moor to a local pub: they dropped the anchor into the cellar of the place, and tied the mooring rope to one of its beams. The ice, which suddenly began to melt in the night, pulled the ship along with it, and the ship pulled the pub. Five people died. So that’s the story, kiddies.
 		`),
 		notes: notes(`
+			сумую|сумувати|сумувати за: to miss|сумую за снігом: мені його бракує
 			Темза||the Thames|річка в Лондоні
 			двічі-тричі||two or three times|два або три рази
 			рази|раз|times: 23 рази, twenty-three times|23 рази: стільки разів це було
@@ -137,6 +138,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			звичайно|звичайно|of course; also usually|тут: авжеж
 			змотували||змотувати вудочки: to pack up and go (“to wind in the fishing rods”)|змотувати вудочки: збиратися й іти геть
 			вудочки|вудочка|fishing rods; see змотували|тут у вислові «змотувати вудочки»
+			через|через|через кілька днів: after a few days|через кілька днів: коли минуло кілька днів
 			обійшлося|обійтися|не обійшлося без: it did not pass without|не обійшлося без трагедій: трагедії теж були
 			судна|судно|of a ship|корабля
 			пришвартуватися||to moor|зупинити й прив’язати корабель
@@ -182,6 +184,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			Русі|Русь|Київська Русь, Kyivan Rus, the state of the 9th to 13th centuries|Київська Русь: держава IX–XIII століть
 			сквери||small public gardens in a town|невеликі сади в місті
 			дипломованому|диплом|qualified, with a diploma|який має диплом
+			має|мати|має сподобатися: you should like it; usually has|має сподобатися: мабуть, сподобається
 			пофоткати||to take some photos (colloquial)|пофотографувати
 			реально|реально|really (colloquial)|справді
 			області|область|область: a region; Ukraine has 24. Here the country around the city|тут: місцевість навколо міста
@@ -258,6 +261,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			= In new buildings the situation is better: the infrastructure there is newer and more modern and easier to maintain, and the residents join together in an association, an organisation that looks after the building and whose work they have a say in.
 		`),
 		notes: notes(`
+			тому|тому|50 років тому: 50 years ago; тому тут…: that is why|50 років тому: стільки років минуло; далі «тому»: через це
 			собі|себе|дозволити собі: to allow oneself, afford|дозволити собі: мати таку можливість
 			то|то|то… то…: now this, now that|то… то…: раз одне, раз інше
 			покосити||to mow|зрізати траву
@@ -399,7 +403,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			= Day 21. Not one of us guessed his age: he is 55, and he used to be a civil servant, issuing certificates. He said hello, made a speech about how everything will be fine, and went to the kitchen to collect grub to take home.
 			День 23. Згада́ли, що ми працю́ємо по Agile і в нас за́втра де́мо проє́кту. Нови́й ме́неджер заяви́в, що бере́ лікарня́ний і що нічи́м не мо́же допомогти́. Попроси́ли диза́йнера наки́дати кі́лька скрі́нів і зня́ти на ві́део перехо́ди.
 			= Day 23. We remembered that we work in Agile and have a demo of the project tomorrow. The new manager announced that he is going on sick leave and can’t help in any way. We asked the designer to throw together a few screenshots and to film the transitions.
-			День 24. Мене́ ви́брали же́ртвою для демонстра́ції програ́ми. Ледь не спали́вся, коли́ екра́н сам перескочи́в на і́нший, хоча́ я нічо́го не нати́скав. Сказа́в, що ми зроби́ли AI, яки́й підка́зує користуваче́ві, яку́ статтю́ чита́ти. Кліє́нт пові́рив і попроси́в дода́ти AI на ко́жен екра́н.
+			День 24. Мене́ ви́брали же́ртвою для демонстра́ції програ́ми. Ледь не спали́вся, коли́ екра́н сам перескочи́в на і́нший, хоча́ я нічо́го не натиска́в. Сказа́в, що ми зроби́ли AI, яки́й підка́зує користуваче́ві, яку́ статтю́ чита́ти. Кліє́нт пові́рив і попроси́в дода́ти AI на ко́жен екра́н.
 			= Day 24. They chose me as the victim to demonstrate the program. I nearly gave the game away when one screen jumped to another by itself, though I hadn’t pressed anything. I said that we had made an AI that suggests to the user which article to read. The client believed it and asked us to add AI to every screen.
 			День 28. Ме́неджер поверну́вся з лікарня́ного засма́глим, виправдо́вувався, що мав пробле́ми зі шкі́рою, але́ ми знайшли́ його́ інстагра́м і залиши́ли собі́ кі́лька фо́то для шантажу́.
 			= Day 28. The manager came back from sick leave with a tan and made the excuse that he had had problems with his skin, but we found his Instagram and kept a few photos for blackmail.
@@ -420,10 +424,12 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			точно|точно|definitely; also exactly|тут: обов’язково
 			злетить|злетіти|will take off, be a success|тут: матиме успіх
 			ТЗ||технічне завдання: the specification, what is to be built|технічне завдання: опис того, що треба зробити
+			має|мати|має бути: it has to be, must be; usually has|має бути: треба, щоб було
 			само|так само|так само, як: just the same as|так само, як: однаково
 			збилися|збитися|lost count|тут: не змогли рахувати далі
 			вкладемося||вкластися в терміни: to meet the deadline|вкластися в терміни: закінчити вчасно
 			терміни|термін|deadlines|час, до якого треба закінчити
+			бавимося|бавитися|we play (a game); also have fun|граємо
 			мережі|мережа|по мережі: on the network, playing together|по мережі: граючи разом на кількох комп’ютерах
 			відіб’ємо|відбити|will win back, recoup (money)|тут: повернемо (гроші)
 			пропав|пропасти|disappeared|зник
@@ -431,6 +437,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			порішав||settled, sorted out (slang)|сленг: усе вирішив
 			затащили||won (gamers’ slang); it comes from Russian “to drag in”|сленг гравців: виграли
 			катки||rounds, games (gamers’ slang)|сленг гравців: ігри, раунди
+			вийти|вийти|to turn out: we could become a good team|тут: стати, утворитися
 			керівництво|керівництво|the management; also a manual|тут: керівники, начальство
 			ставки||bets; also rates|робити ставки: вгадувати на гроші
 			довідки|довідка|certificates, official papers|офіційні папери
@@ -498,9 +505,11 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			порадившись|порадитися|having talked it over|обговоривши це
 			катання|катання|катання на лижах: skiing|катання на лижах: їзда по снігу на лижах
 			провести|провести|to spend (time); also to see someone off|тут: пробути
+			прекрасний|прекрасний|excellent, perfect; also very beautiful|чудовий, дуже добрий
 			десь|десь|somewhere; with a time, about: десь о восьмій, at about eight|у якомусь місці; з часом — приблизно
 			класна|класний|great, cool (colloquial)|дуже гарна
 			Піп|піп|Піп Іван: a peak of 2,028 metres; піп is a priest|Піп Іван: гора заввишки 2028 метрів
+			Іван|Іван|Піп Іван: the name of a mountain; Іван is a man’s name|Піп Іван: назва гори; Іван — чоловіче ім’я
 			Чорногірський||of Chornohora, the highest ridge in the Ukrainian Carpathians|з хребта Чорногора в Карпатах
 			почитали||read for a while, read up|трохи прочитали про це
 			Дземброні||Dzembronia, a mountain village|Дземброня: село в горах
@@ -521,13 +530,18 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			церквами|церква|churches: local people call these rocks so|так називають тут великі камені
 			далі|далі|next, then; далі буде краще: from now on it will be better|потім, після цього
 			сідловини||a saddle, the low place between two peaks|низького місця між двома вершинами
+			знак|знак|a sign, a signpost|табличка з написом
 			рукою|рука|рукою подати: very near (“you could pass it by hand”)|рукою подати: дуже близько
 			подати|рука|рукою подати: very near (“you could pass it by hand”)|рукою подати: дуже близько
 			огорнули|огорнути|wrapped, enveloped|закрили з усіх боків
 			згідно|згідно|згідно з: according to|згідно з прогнозом: так каже прогноз
+			мала|мати|мала початися: was due to start|мала початися: її чекали
 			фізичний|фізичний|physical|фізичний стан: скільки є сил і здоров’я
 			пливли|пливти|swam|рухалися, наче у воді
+			подолала|подолати|covered (a distance); also overcame|пройшла
+			зайти|зайти|here: to climb to the top; usually to go in|тут: піднятися на гору
 			налаштована|налаштований|in the mood, disposed|тут: з добрим настроєм
+			формі|форма|фізична форма: fitness|фізична форма: сила й здоров’я
 			вискакувало||was leaping out, pounding|дуже сильно билося
 			закладений||blocked (of a nose)|який погано дихає
 			квіточки|квіточка|це тільки квіточки: that’s only the start (“only the little flowers”; the berries come later)|це тільки квіточки: далі буде гірше
@@ -537,6 +551,7 @@ export const TEXTS: Readonly<Record<TextId, ModernText>> = {
 			носок|носок|the toe of a shoe; also a sock|тут: передня частина взуття
 			зранили||hurt, injured|поранили
 			буде|бути|will be|майбутній час від «бути»
+			мокро|мокро|it is wet|коли все мокре
 			трекінгові||trekking (adjective)|для походів у гори
 			мастхев||a must-have (from English)|те, що обов’язково треба мати
 			спуску|спуск|the way down|дороги вниз

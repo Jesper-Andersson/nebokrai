@@ -12,7 +12,7 @@ source: Баю-баю/Коржик
 Пішла баба з віником, позамітала, і справді — знайшлося трохи борошна. Щоб спекти хліб — мало, а спекти коржика — можна.
 = The old woman took a broom and swept, and sure enough, she found a little flour. It was too little for bread, but enough for a bun.
 
-Взяла баба, влила в те борошно трошки води, вбила пару яєць, замісила коржика, запалила в печі й спекла.
+Взяла баба, влила в те борошно трошки води, вбила пару яєць, замісила коржика, запалила в печі́ й спекла.
 = She poured a little water into the flour, broke in a couple of eggs, kneaded a bun, lit the oven and baked it.
 
 Вийняла з печі, так не можна їсти — дуже гарячий коржик. Поклала баба на вікно, щоб прохолов.

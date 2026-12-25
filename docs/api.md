@@ -554,8 +554,11 @@ form: `має рацію` is мати рацію, "to be right". For `w=ласк
 ```
 
 In a poem or story of the site, the meaning chosen for it by hand
-(`src/lib/chosen-meanings.ts`) goes first: коло in «Садок вишневий коло хати»
-is "around" and not "circle". Without `in`, a word of a poem is known
+(`src/lib/chosen-meanings.ts`, `src/lib/story-meanings.ts`) goes first: коло in
+«Садок вишневий коло хати» is "around" and not "circle", and two neighbours that
+are an entry elsewhere and not in that story are read apart. A story's page also
+has notes on the words the dictionary lacks (`src/lib/story-notes.ts`), which
+this address does not give. Without `in`, a word of a poem is known
 by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
 browser extension gets the same answer.
 
@@ -957,7 +960,7 @@ The answers carry dictionary data, and each source keeps its own licence
 | Results with `vesum_only: true`, their `kind`, `use` past Nebokrai's own suggestions, and `through` on a result with `match: "form"` | VESUM and dict_uk, CC BY-NC-SA 4.0: no commercial use |
 | `through` on a result with `match: "head"` | Wiktionary, CC BY-SA 4.0: it is read from the entry's head line |
 | `freq_rank` | FrequencyWords, CC BY-SA 4.0 |
-| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, CC BY-SA 4.0 for Nebokrai's own, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
+| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, CC BY-SA 4.0 for Nebokrai's own, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added, the pages split into sentences and a few slips corrected. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
 
 A result with `match: "form"` and an empty `matched_forms` was found with
 VESUM's help, but everything in it apart from `through` is the Wiktionary entry.

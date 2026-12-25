@@ -45,6 +45,7 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import type { PageProps } from './$types';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	let { data }: PageProps = $props();
 
@@ -188,13 +189,8 @@
 		if (from?.url.pathname === to?.url.pathname && from?.url.search === to?.url.search) begun = '';
 	});
 
-	/** Start was pressed while the cards were still being read: it was a greyed button for as long as a slow phone took. */
-	let wanted = $state(false);
-	$effect(() => {
-		if (!wanted || !review.ready) return;
-		wanted = false;
-		round ??= {};
-	});
+	// Not before the cards are read, for the same reason; a press meanwhile waits
+	const whenReady = new WhenReady(() => review.ready);
 
 	let startButton: HTMLButtonElement | undefined = $state();
 
@@ -252,7 +248,7 @@
 						{m.practice.weak}
 					</button>
 				{/if}
-				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" aria-busy={wanted} onclick={() => (wanted = true)}>
+				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" aria-busy={whenReady.waiting === 'start'} onclick={() => whenReady.press('start', () => (round = {}))}>
 					<Icon name="play" size={16} filled />
 					{m.practice.start}
 				</button>
@@ -339,8 +335,8 @@
 							class="ui-btn small"
 							aria-label={m.practice.practiseLesson(name)}
 							title={m.practice.practiseLesson(name)}
-							disabled={!review.ready}
-							onclick={() => (round = { only: lesson.points.map(({ point }) => point.id) })}
+							aria-busy={whenReady.waiting === lesson.id}
+							onclick={() => whenReady.press(lesson.id, () => (round = { only: lesson.points.map(({ point }) => point.id) }))}
 						>
 							<Icon name="play" size={14} filled />
 							<span class="wide" aria-hidden="true">{m.learn.practise}</span>
@@ -388,8 +384,8 @@
 													type="button"
 													class="practise"
 													title={m.practice.only}
-													disabled={!review.ready}
-													onclick={() => (round = { only: [point.id] })}
+													aria-busy={whenReady.waiting === point.id}
+													onclick={() => whenReady.press(point.id, () => (round = { only: [point.id] }))}
 												>
 													{m.learn.practise} <Icon name="arrow-right" size={16} />
 												</button>
@@ -406,8 +402,8 @@
 										<button
 											type="button"
 											title={m.practice.only}
-											disabled={!review.ready}
-											onclick={() => (round = { only: [point.id] })}
+											aria-busy={whenReady.waiting === point.id}
+											onclick={() => whenReady.press(point.id, () => (round = { only: [point.id] }))}
 										>
 											<span class="cue" lang="uk">{ruleOf(point)}</span>
 											<span class="mid">

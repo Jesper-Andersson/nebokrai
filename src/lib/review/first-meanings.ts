@@ -8,6 +8,8 @@
 // line to the dictionary. Apart from chosen-meanings.ts, which has every
 // story's and is too much for this page to fetch.
 
+import type { SavedWords } from '../saved.svelte.ts';
+
 /** By the word: так → intj|так|yes (meaning.ts meaningKey) */
 export const FIRST_MEANINGS: Readonly<Record<string, string>> = {
 	так: 'intj|так|yes',
@@ -16,14 +18,14 @@ export const FIRST_MEANINGS: Readonly<Record<string, string>> = {
 	що: 'pron|що|what (interrogative pronoun)'
 };
 
+type Saved = Pick<SavedWords, 'meaningOf'>;
+
 /** Which meaning a word's card shows: the one it was saved with, or the first card's. Undefined for the commonest. */
-export const cardMeaning = (word: string, saved: { meaningOf(word: string): string | undefined }): string | undefined =>
-	saved.meaningOf(word) ?? (Object.hasOwn(FIRST_MEANINGS, word) ? FIRST_MEANINGS[word] : undefined);
+export const cardMeaning = (word: string, saved?: Saved): string | undefined =>
+	saved?.meaningOf(word) ?? (Object.hasOwn(FIRST_MEANINGS, word) ? FIRST_MEANINGS[word] : undefined);
 
 /** The same for several, as /api/words/cards is asked with them: `{ "так": "intj|так|yes" }`. */
-export const cardMeanings = (
-	words: Iterable<string>, saved: { meaningOf(word: string): string | undefined }
-): Record<string, string> =>
+export const cardMeanings = (words: Iterable<string>, saved?: Saved): Record<string, string> =>
 	Object.fromEntries([...words].flatMap((word) => {
 		const meaning = cardMeaning(word, saved);
 		return meaning ? [[word, meaning] as const] : [];

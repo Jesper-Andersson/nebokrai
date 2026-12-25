@@ -2,7 +2,7 @@
 	"time": "02:10",
 	"kind": "fixes",
 	"body": {
-		"en": "On a slow connection, a button pressed before the page is ready now works as soon as it is.",
-		"uk": "Якщо з повільним інтернетом натиснути кнопку, поки сторінка ще завантажується, вона спрацює, щойно сторінка буде готова."
+		"en": "On a slow connection, pressing Start before the page is ready now works as soon as it is.",
+		"uk": "Якщо інтернет повільний, кнопка «Почати», натиснута ще до завантаження сторінки, тепер спрацює, щойно все буде готово."
 	}
 }

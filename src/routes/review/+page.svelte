@@ -96,6 +96,7 @@
 	import { pressOnce } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { useToasts } from '#lib/toasts.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -633,6 +634,21 @@
 		comeUp();
 	}
 
+	// Which cards are due is not known before they are read, nor which words are
+	// new before the decks have come: a press meanwhile waits, but not for long,
+	// as the decks may not come at all.
+	const DECKS_WAIT_MS = 4000;
+	let counted = $derived(ready && (review.offline || commonHere));
+	const whenReady = new WhenReady(() => counted || (ready && left > 0), DECKS_WAIT_MS);
+	/** No deck has a word in it and no card is begun. Only once counted: "First words" came and went while a learner's decks were on their way, and took the Start that was pressed with it. */
+	let nothingBegun = $derived(counted && !newFrom.length && !words.some((word) => review.cards.has(word)));
+
+	/** Start, pressed perhaps before it was known what there is: for one who has nothing yet, it is the first words. */
+	function startAny() {
+		if (left) start();
+		else if (nothingBegun && !only && !review.offline && review.start < PAST_DECKS) void firstWords();
+	}
+
 	function start() {
 		// Start goes, as does "Another round" at a round's end: the card's first button takes their focus
 		refocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body;
@@ -1150,7 +1166,7 @@
 			</div>
 
 			<div class="column two">
-				{#if ready && !newFrom.length && !words.some((word) => review.cards.has(word))}
+				{#if nothingBegun}
 					<!-- No deck has a word in it: three noughts over a Start that cannot be
 					     pressed say nothing, so the way to begin is said in their place.
 					     The decks to tick are the next thing down the page. -->
@@ -1176,7 +1192,7 @@
 					     smaller. "300 to review" in large figures put people off. -->
 					<section class="ui-card today" aria-busy={!ready}>
 						<div class="next">
-							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
+							<h2>{!counted && !left ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
 								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
 								<p class="muted">
@@ -1192,7 +1208,7 @@
 								<p class="muted">{m.review.next(label(nextDue - now))}</p>
 							{/if}
 						</div>
-						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !left} onclick={start}>
+						<button type="button" class="ui-btn ui-btn-primary" disabled={counted && !left} aria-busy={whenReady.waiting !== null} onclick={() => whenReady.press('start', startAny)}>
 							{m.review.start}
 						</button>
 						{#if only}

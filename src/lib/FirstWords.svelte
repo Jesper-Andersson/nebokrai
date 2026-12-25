@@ -12,8 +12,8 @@
      For every visitor, newcomer or not, and as /common-words writes its rows:
      the meanings are not hidden here, this being a list to learn from. With
      its Latin letters, as the word of the day above has them: a newcomer who
-     does not know the alphabet could not read one of the eight (2026-12-25). Ruled
-     lines on the page, like "Pick up where you left off" above it. -->
+     does not know the alphabet could not read one of the eight (2026-12-25).
+     Ruled lines on the page, like "Pick up where you left off" above it. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import Headword from '#lib/Headword.svelte';

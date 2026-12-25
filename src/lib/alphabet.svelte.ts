@@ -55,8 +55,8 @@ export class Alphabet {
 
 	/**
 	 * The learner reads Cyrillic already, and has said so on /learn or shown it
-	 * in the placement test. /learn then stops counting the letters as something still to do. The drill is not
-	 * changed by it, and what it has recorded is kept.
+	 * in the placement test. /learn then stops counting the letters as something
+	 * still to do. The drill is not changed by it, and what it has recorded is kept.
 	 */
 	get skipped(): boolean {
 		return readsCyrillic(this.#review.progress);

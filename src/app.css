@@ -1006,30 +1006,29 @@ select {
 }
 
 /* Busy: the label says what is happening ("Sending…") and the button keeps
-   its place; the component sets aria-busy and disables it meanwhile. */
+   its place; the component sets aria-busy, and may disable it meanwhile. */
 .ui-btn[aria-busy='true'] {
 	cursor: progress;
 }
 
-/* Pressed before the page could answer (src/app.html): any button at all, so
-   this is not only for .ui-btn. It breathes until the scripts have come. */
+/* One that is not greyed has no other sign that it was pressed: one waiting for
+   its page to be ready (src/app.html, src/lib/when-ready.svelte.ts) or for an
+   answer. A ring breathes around it, whatever kind of button it is. Not the
+   button itself: at 0.55 the label of a blue one fell to 2.5:1. */
 button[aria-busy='true']:not(:disabled) {
-	animation: ui-waiting 1.2s ease-in-out infinite alternate;
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+	animation: ui-waiting 0.8s ease-in-out infinite alternate;
 }
 
 @keyframes ui-waiting {
-	from {
-		opacity: 1;
-	}
 	to {
-		opacity: 0.55;
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	button[aria-busy='true']:not(:disabled) {
 		animation: none;
-		opacity: 0.7;
 	}
 }
 

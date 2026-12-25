@@ -68,9 +68,9 @@ const PREDICATIVE = `tags LIKE '%"predicative"%'`;
 // The sentences are Tatoeba's, and some are not what a newcomer should meet
 // first: ordinary колишній showed Твій колишній наречений кретин, "Your
 // ex-fiancé is an idiot", on 25 December 2026. Read in the English, for
-// insults and curses, killing and sex: of the 4,495 words that qualify, about one
-// in fifty opened with such a sentence. The word's page shows them all the same.
-const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death)\b/i;
+// insults and curses, killing and sex: about one in fifty of the words that
+// qualify opened with such a sentence. The word's page shows them all the same.
+const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death|shot dead|hang(?:ed)? (?:him|her|my|your)self|shut up)\b/i;
 /** Whether an example may stand on the front page, by its English. */
 export const isFitForHome = (en: string): boolean => !UNFIT.test(en);
 
@@ -82,7 +82,8 @@ const TRIED = 8;
  * the day's rank that has a meaning (переходити has none) and a Tatoeba
  * sentence to show, is fit for the front page and is in use now. The sentence
  * is its first that is fit too, and an entry with none is passed over. About
- * 4,400 entries qualify. Null only if the database has none.
+ * 4,400 entries qualify. Null if none
+ * of the TRIED entries from there on has one.
  */
 export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> {
 	const found = await db.all<{ id: number; word: string }>(

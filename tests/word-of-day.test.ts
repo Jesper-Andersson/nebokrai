@@ -69,13 +69,17 @@ test('the entry for a day', { skip }, async () => {
 });
 
 test('the sentence is one to meet on the front page', { skip }, async () => {
-	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.']) assert.ok(!isFitForHome(en), en);
+	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.', 'He was shot dead.', 'Tom hanged himself.', 'Shut up!']) assert.ok(!isFitForHome(en), en);
 	// Whole words: a skill, a class, a shell, a grape
 	for (const en of ['He has the skill.', 'The class is over.', 'She found a shell.', 'I ate a grape.', 'He died in 1861.']) assert.ok(isFitForHome(en), en);
 
 	// 25 December 2026 landed on колишній and "Your ex-fiancé is an idiot"
 	const db = openLocal('nebokrai.db');
 	const day = today(Date.UTC(2026, 11, 25));
+	const first = await wordOfDay(db, day);
+	// The same word, by a later sentence of its own
+	assert.equal(first?.word, 'колишній');
+	assert.equal(first.example.en, 'I shook hands with the former student.');
 	for (let d = day; d < day + 60; d++) {
 		const found = await wordOfDay(db, d);
 		assert.ok(found && isFitForHome(found.example.en), found?.example.en);

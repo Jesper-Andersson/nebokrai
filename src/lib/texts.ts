@@ -111,6 +111,24 @@ export function siteOf(url: string): string {
 	return new URL(url).hostname === 'uk.wikisource.org' ? 'Ukrainian Wikisource' : 'Storybooks Canada';
 }
 
+/** Where the stories are from, in the order /read names them; `wikisource` is for a book not named here yet. */
+export const SOURCES = ['storybooks', 'bayu', 'franko', 'kotsiubynsky', 'wikisource', 'own'] as const;
+export type Source = (typeof SOURCES)[number];
+
+/** How the address of a page on Wikisource begins, by its book. */
+const BOOKS: readonly (readonly [string, Source])[] = [
+	['Баю-баю/', 'bayu'], ['Твори_(Франко,', 'franko'], ["П'ять_казочок", 'kotsiubynsky']
+];
+
+/** The book, writer or site a story is from, to be named beside it. */
+export function sourceOf(text: Pick<TextSummary, 'url'>): Source {
+	if (isOwn(text)) return 'own';
+	const { hostname, pathname } = new URL(text.url);
+	if (hostname !== 'uk.wikisource.org') return 'storybooks';
+	const page = decodeURIComponent(pathname).replace('/wiki/', '');
+	return BOOKS.find(([start]) => page.startsWith(start))?.[1] ?? 'wikisource';
+}
+
 /** Whether Nebokrai wrote the story: one of the easy ones of data/neighbours/, which follow each other. */
 export const isOwn = (text: Pick<TextSummary, 'url'>): boolean => new URL(text.url).hostname === 'nebokrai.app';
 
@@ -233,16 +251,40 @@ const easiestFirst = (a: Place, b: Place): number =>
 	(isOwn(a) ? a.id - b.id
 		: (a.level ?? Infinity) - (b.level ?? Infinity) || a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk'));
 
+/** Where a story stands in a series: its number, how many there are, and the first of them to begin with. */
+export interface Series {
+	n: number;
+	total: number;
+	first: { slug: string; title: string };
+}
+
 /**
- * The story to go on to at the end of this one: the next in the order of /read,
- * among those people wrote or among Nebokrai's own, whichever this is. Null after
- * the last of either: the hardest tale does not lead to the easiest story.
+ * What stands around a story. `next` is the one to go on to at its end: the next
+ * in the order of /read, among those people wrote or among Nebokrai's own,
+ * whichever this is, and null after the last of either: the hardest tale does not
+ * lead to the easiest story. `series` is its place in one (seriesOf).
  */
-export async function textAfter(db: Db, slug: string): Promise<{ slug: string; title: string } | null> {
+export async function aroundText(db: Db, slug: string): Promise<{ next: { slug: string; title: string } | null; series: Series | null }> {
 	const rows = (await db.all<Place>('SELECT id, slug, title, level, tokens, url FROM texts')).sort(easiestFirst);
 	const at = rows.findIndex((row) => row.slug === slug);
-	const next = at < 0 ? undefined : rows[at + 1];
-	return next && isOwn(next) === isOwn(rows[at]) ? { slug: next.slug, title: next.title } : null;
+	if (at < 0) return { next: null, series: null };
+	const next = rows[at + 1];
+	return {
+		next: next && isOwn(next) === isOwn(rows[at]) ? { slug: next.slug, title: next.title } : null,
+		series: seriesOf(rows, slug)
+	};
+}
+
+/**
+ * The place of a story in its series, from all the stories in the order of /read;
+ * null for one that stands alone. Only Olia's are a series. The others share a book
+ * or a site and no more: compared by their people, beginnings and ends on
+ * 2026-12-25, no two have the same people or go on from each other.
+ */
+export function seriesOf(texts: readonly Pick<TextSummary, 'slug' | 'title' | 'url'>[], slug: string): Series | null {
+	const own = texts.filter(isOwn);
+	const at = own.findIndex((text) => text.slug === slug);
+	return at < 0 ? null : { n: at + 1, total: own.length, first: { slug: own[0].slug, title: own[0].title } };
 }
 
 /** One text with its pages and sentences, or null when no text has this slug. */

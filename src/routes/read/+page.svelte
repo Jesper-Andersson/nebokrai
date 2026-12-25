@@ -4,6 +4,8 @@
      /read?level=2 is a level's own address, which the learning path links to.
      The stories people wrote come first; Nebokrai's own stand after them, under a
      heading and with smaller covers, on every tab.
+     Each names the book or site it is from, or its number in the series, and
+     /read?from=bayu shows one source and says whether its stories go together.
      Under each story, once the visitor has cards, the share of its words
      they know, from the cards in this browser (knownShare in texts.ts):
      nothing about the visitor is sent for it. A story marked as read at its
@@ -17,13 +19,14 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import LinkRow from '#lib/LinkRow.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { percent } from '#lib/coverage.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { isRead } from '#lib/review/progress.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { isOwn, knownShare, learningShare } from '#lib/texts.ts';
+	import { isOwn, knownShare, learningShare, seriesOf, SOURCES, sourceOf } from '#lib/texts.ts';
 
 	let { data } = $props();
 
@@ -39,7 +42,12 @@
 	const LEVELS = [1, 2, 3, 4, 5];
 	let asked = $derived(Number(page.url.searchParams.get('level')));
 	let level = $derived(LEVELS.includes(asked) ? asked : null);
-	let shown = $derived(level ? data.texts.filter((t) => t.level === level) : data.texts);
+	let from = $derived(SOURCES.find((s) => s === page.url.searchParams.get('from') && sources.has(s)) ?? null);
+	let sources = $derived(new Map(SOURCES.flatMap((s) => {
+		const n = data.texts.filter((t) => sourceOf(t) === s).length;
+		return n ? [[s, n] as const] : [];
+	})));
+	let shown = $derived(data.texts.filter((t) => (from ? sourceOf(t) === from : !level || t.level === level)));
 	let written = $derived(shown.filter((t) => !isOwn(t)));
 	let own = $derived(shown.filter(isOwn));
 	let levels = $derived(LEVELS.filter((l) => data.texts.some((t) => t.level === l)));
@@ -63,6 +71,7 @@
 {#snippet story(text: (typeof data.texts)[number], i: number)}
 	{@const cover = (i < FIRST ? coverAtOnce : coverOf)(text.slug)}
 	{@const share = known?.get(text.slug)}
+	{@const place = seriesOf(data.texts, text.slug)}
 	<li>
 		<a href={linkTo(`/read/${text.slug}`)}>
 			{#if cover}
@@ -84,6 +93,7 @@
 				{m.read.level(text.level ?? 0)} · {m.read.words(text.tokens)}
 			{/if}
 		</span>
+		<span class="source"><Mixed text={place ? m.read.nth(place.n, place.total) : m.read.source[sourceOf(text)]} /></span>
 	</li>
 {/snippet}
 
@@ -100,8 +110,8 @@
 
 	{#if data.texts.length}
 		<nav class="ui-segmented levels" aria-label={m.read.levels}>
-			<a class="ui-segment" href={linkTo('/read')} data-state={level === null ? 'checked' : undefined}
-				aria-current={level === null ? 'page' : undefined}>{m.read.all}</a
+			<a class="ui-segment" href={linkTo('/read')} data-state={level === null && !from ? 'checked' : undefined}
+				aria-current={level === null && !from ? 'page' : undefined}>{m.read.all}</a
 			>
 			{#each levels as l (l)}
 				<a class="ui-segment" href={linkTo(`/read?level=${l}`)} data-state={level === l ? 'checked' : undefined}
@@ -110,6 +120,18 @@
 				>
 			{/each}
 		</nav>
+
+		{#if sources.size > 1}
+			<nav class="sources" aria-labelledby="sources">
+				<span id="sources">{m.read.sources}</span>
+				<ul>
+					{#each sources as [s, n] (s)}
+						<li><a href={linkTo(`/read?from=${s}`)} aria-current={from === s ? 'page' : undefined}><Mixed text={m.read.source[s]} /></a> {s === 'own' ? m.read.seriesOf(n) : n}</li>
+					{/each}
+				</ul>
+			</nav>
+		{/if}
+		{#if from && from !== 'own'}<p class="about"><Mixed text={m.read.aboutSource[from]} /></p>{/if}
 
 		{#if written.length}
 			<ul class="grid">
@@ -181,6 +203,51 @@
 		text-decoration: none;
 	}
 
+	.sources {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--gap-stack);
+		align-items: baseline;
+		margin: 0 0 var(--gap-block);
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	.sources ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--gap-stack);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.sources li {
+		display: block;
+	}
+
+	.sources a {
+		display: inline-block;
+		padding-block: var(--gap-tight);
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.sources a[aria-current] {
+		font-weight: 700;
+	}
+
+	.about {
+		margin: 0 0 var(--gap-stack);
+		color: var(--on-page);
+	}
+
+	.source {
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -192,6 +259,10 @@
 
 	.own {
 		margin-top: calc(2 * var(--gap-block));
+	}
+
+	.sources + .own {
+		margin-top: 0;
 	}
 
 	h2 {

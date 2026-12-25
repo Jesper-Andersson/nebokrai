@@ -1,0 +1,13 @@
+{
+	"time": "00:10",
+	"kind": "new",
+	"title": {
+		"en": "See where a story is from, and which form a series",
+		"uk": "Видно, звідки оповідання і чи воно із серії"
+	},
+	"body": {
+		"en": "Each story names its book, writer or site and whether it stands on its own, and the ones about Olia are numbered in the order to read them.",
+		"uk": "Біля кожного оповідання вказано книгу, автора чи сайт і те, чи воно окреме, а оповідання про Олю пронумеровано в порядку читання."
+	},
+	"href": "/read"
+}

@@ -2987,6 +2987,7 @@ export const en = {
 			'Read by': 'read by',
 			// The tales of data/folk-tales/
 			'From the book': 'from the book',
+			'First printed by': 'first printed by',
 			'Compiled by': 'compiled by',
 			'English by': 'English by'
 		} as Record<string, string>,

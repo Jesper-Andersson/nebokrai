@@ -109,7 +109,7 @@ texts to read come from the last four.
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | how common a word is | CC BY-SA 4.0 |
 | [VESUM](https://github.com/brown-uk/dict_uk) | inflected forms | CC BY-NC-SA 4.0 |
 | [Global Storybooks](https://globalstorybooks.net) | 29 children's stories with pictures and recordings | CC BY 3.0 or 4.0, per story |
-| [Ukrainian Wikisource](https://uk.wikisource.org) | ten tales and eleven poems from old books | public domain |
+| [Ukrainian Wikisource](https://uk.wikisource.org) | twenty-two tales and eleven poems from old books | public domain |
 | [Posestry](https://posestry.eu) | one poem, by Pavlo Tychyna, unchanged | CC BY-NC-ND 3.0 PL |
 | [UA-GEC](https://github.com/grammarly/ua-gec) | eight modern texts | CC BY 4.0 |
 
@@ -146,6 +146,7 @@ visitors its source.
 | `static/audio/spoken/` | A computer voice, Piper's `ukrainian_tts`, CC0. |
 | `data/neighbours/` | Stories about Olia and her neighbours, written for Nebokrai, CC BY-SA 4.0. |
 | `data/folk-tales/` | Texts of «Баю-баю» (Kyiv, 1918), public domain, in today's spelling; the English is Nebokrai's own. |
+| `data/classics/` | Tales by Mykhailo Kotsiubynsky and Ivan Franko, public domain, in today's spelling; the English is Nebokrai's own. |
 | `src/lib/modern-texts.ts` | The Ukrainian texts are from UA-GEC, CC BY 4.0, shortened and corrected in places. |
 | `data/own-meanings.tsv`, `data/own-examples.tsv`, `data/abbreviations.tsv`, `data/nonstandard.tsv` | Written for Nebokrai, CC BY-SA 4.0 like the dictionary they become part of. |
 | The Tatoeba sentences in `data/sentence-fixes.tsv` and `data/tatoeba-corrections.tsv` | CC BY 2.0 FR, corrected. |

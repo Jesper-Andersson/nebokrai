@@ -7,6 +7,7 @@ const MAKERS: Record<string, string[]> = {
 		'babusyni-banany',
 		'borshch',
 		'chervona-kurochka',
+		'choho-zh-vony-zradily',
 		'chuzhyi-pidzhak',
 		'chyi-tse-harbuz',
 		'de-moi-kliuchi',
@@ -18,11 +19,13 @@ const MAKERS: Record<string, string[]> = {
 		'koza-sobaka-ta-korova',
 		'kurka-i-orel',
 		'lift-ne-pratsiuie',
+		'lysychka-i-rak',
 		'mistse-nomer-simnadtsiat',
 		'moia-persha-podorozh-do-velykoho-mista',
 		'novyi-dim',
 		'nozibele-i-try-volosyny',
 		'pisnia-sakimy',
+		'pro-dvokh-tsapiv',
 		'rakhuiemo-tvaryn',
 		'rishennia',
 		'rukavychka',
@@ -33,16 +36,21 @@ const MAKERS: Record<string, string[]> = {
 		'telesyk',
 		'tinhi-ta-korovy',
 		'tom-prodavets-bananiv',
+		'tsap-ta-baran',
 		'vid-zaichyka',
+		'vovk-viitom',
 		'yak-kalai-rozmovliaie-z-kvitamy',
 		'zavziatyi-zaiets',
 		'zimbehvire'
 	],
 	Lorc: [
 		'anansi-i-mudrist',
+		'bidnyi-vovk',
 		'chudova-zama',
 		'chyi-tse-kit',
+		'desiat-robitnykiv',
 		'dva-torty',
+		'ivasyk-ta-tarasyk',
 		'khto-na-kukhni',
 		'korzhyk',
 		'kurka-i-bahatonizhka',
@@ -57,10 +65,12 @@ const MAKERS: Record<string, string[]> = {
 		'simeinyi-retsept',
 		'taras-znaie-dorohu',
 		'vohon',
+		'vorona-i-hadiuka',
 		'voskovi-dity',
 		'zapyska-na-dveriakh'
 	],
 	Skoll: [
+		'dvi-kizochky',
 		'dytyna-visliuk',
 		'koza-dereza',
 		'pokarannia'
@@ -73,7 +83,9 @@ const MAKERS: Record<string, string[]> = {
 		'mahozve'
 	],
 	'Caro Asercion': [
-		'kutsa-lysytsia'
+		'kutsa-lysytsia',
+		'lysychka-i-zhuravel',
+		'try-mishky-khytroshchiv'
 	]
 };
 

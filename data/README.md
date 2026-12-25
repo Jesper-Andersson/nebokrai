@@ -699,12 +699,16 @@ credits.
     python3 data/import_stories.py nebokrai.db --new     # only add stories of data/ the database lacks; the rest keep their rows
     python3 data/import_stories.py nebokrai.db --check
 
-Ten more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
+Twelve more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
 `data/folk-tales/`, whose README says what was changed. They are read from the
 repository, and have no recordings. They
 are there because the Storybooks stories come from Africa and none is one a
 Ukrainian grew up with, and because a tale repeats its words: Рукавичка names
 the mouse six times.
+
+Ten are tales by Mykhailo Kotsiubynsky and Ivan Franko, `data/classics/`, also
+in the public domain and treated the same way. Kotsiubynsky's five are the
+shortest texts by a known writer that were found: 64 to 145 words.
 
 Twenty-two more are stories written for Nebokrai, `data/neighbours/`, for
 learners in their first year: its README has the rules they follow.
@@ -740,8 +744,9 @@ original by more than stress, or a page has no recording.
   reader is shown the share of a story's words they know instead.
 - **Totals (November 2026):** 7,266 words, 454 of them unknown to the
   dictionary (mostly names), in 915 sentences on 368 pages.
-  The ten tales (December 2026) add 3,974 words in 581 sentences on 206 pages,
-  and the 22 stories of `data/neighbours/` 3,664 words in 736 sentences on 251 pages.
+  The twelve tales of `data/folk-tales/` (December 2026) add 4,919 words in 719 sentences on 279 pages,
+  the ten of `data/classics/` 2,277 words in 270 sentences on 141 pages, and the 22 stories of
+  `data/neighbours/` 3,805 words in 756 sentences on 249 pages.
 
 `import_wiktionary.py` leaves these tables alone, but a rebuild gives the
 entries new forms and ranks: run `import_stories.py` again after one.

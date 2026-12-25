@@ -51,7 +51,8 @@ test('a story credits the site it is from', () => {
 // Wikisource's own copies mix Latin i and e into Ukrainian words, which the
 // dictionary then does not find, so a tale is checked letter by letter.
 for (const [name, count, keys] of [
-	['folk-tales', 10, ['title', 'title_en', 'level', 'source']],
+	['folk-tales', 12, ['title', 'title_en', 'level', 'source']],
+	['classics', 10, ['title', 'title_en', 'level', 'source', 'author']],
 	['neighbours', 22, ['title', 'title_en', 'level']]
 ] as const) test(`every page of data/${name} has clean Ukrainian and its English`, () => {
 	const folder = new URL(`../data/${name}/`, import.meta.url);

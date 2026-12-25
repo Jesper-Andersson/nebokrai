@@ -1,6 +1,6 @@
 # Tales from «Баю-баю» (Kyiv, 1918)
 
-Ten texts from «Баю-баю. Читанка для маленьких дітей», compiled by
+Twelve texts from «Баю-баю. Читанка для маленьких дітей», compiled by
 О. Білоусенко (Oleksandr Lototsky, 1870–1939) and published by «Криниця», Kyiv,
 1918; the scan and its text are on
 [Ukrainian Wikisource](https://uk.wikisource.org/wiki/Індекс:Баю-баю_(1918).djvu).
@@ -12,7 +12,8 @@ page is made from `title` and `title_en`. Each speaker begins a new line on the
 site; ` / ` marks where the telling goes on after one, and
 ` ~ ` where the same person speaks on after "said the wolf". Stress marks are added by the
 script; one written here (`ла́пками`) is kept, for a word it would mark wrongly or
-cannot know.
+cannot know, and `means: мало` in the head picks the word meant where two are
+spelled alike.
 
 What was changed: the spelling is today's (`ззім` → `з'їм`, `пятеро` →
 `п'ятеро`, `мнясо` → `м'ясо`, `до дому` → `додому`), and so are a few forms a

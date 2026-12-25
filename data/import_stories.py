@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add the stories to read to a dictionary database, for /read: the Ukrainian
-Storybooks stories, the tales of data/folk-tales/ and the easy stories of
-data/neighbours/.
+Storybooks stories, the tales of data/folk-tales/, the easy stories of
+data/neighbours/ and the tales by known writers of data/classics/.
 
 Usage:
     python3 data/import_stories.py nebokrai.db [--raw data/raw/storybooks] [--fetch]
@@ -10,8 +10,9 @@ Usage:
 
     --fetch   download the story pages first (40 pages, about 1 MB) into --raw;
               a page already there is not fetched again
-    --new     only add the stories of data/folk-tales/ and data/neighbours/ that
-              the database lacks, after the ones it has, whose rows stay as they are
+    --new     only add the stories of data/folk-tales/, data/neighbours/ and
+              data/classics/ that the database lacks, after the ones it has, whose
+              rows stay as they are
     --check   read the tables back and stop with an error if a lemma does not
               resolve, a stress mark is not the only one the dictionary gives,
               or a page of a story that names its reader has no audio
@@ -22,7 +23,7 @@ are CC BY (3.0 or 4.0) and are kept; the other 11 are CC BY-NC and skipped, so
 nothing here limits how the dictionary may be used beyond attribution. Every
 row keeps its own licence, URL and credits, as Tatoeba rows do.
 
-data/folk-tales/ has ten Ukrainian texts from a children's reader of 1918, in the
+data/folk-tales/ has twelve Ukrainian texts from a children's reader of 1918, in the
 public domain, with an English of Nebokrai's own; its README says where they are
 from and what was changed. They have no recording: `audio` and `audio_url` are
 empty, and the reader page then shows no player.
@@ -30,6 +31,9 @@ empty, and the reader page then shows no player.
 data/neighbours/ has 22 stories written for Nebokrai, about one house; its
 README says for whom and by which rules. They are in the same format and have no
 recording either.
+
+data/classics/ has ten tales by Kotsiubynsky and Franko, in the public domain,
+treated as those of data/folk-tales/ are; each names its writer.
 
 What the script changes in a Storybooks story, and so what the reader page credits: a
 stress mark (U+0301) is added to a word only when the dictionary knows exactly
@@ -85,6 +89,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "storybooks"
 TALES = ROOT / "data" / "folk-tales"
 NEIGHBOURS = ROOT / "data" / "neighbours"
+CLASSICS = ROOT / "data" / "classics"
 WIKISOURCE = "https://uk.wikisource.org/wiki/"
 PUBLIC_DOMAIN = "https://creativecommons.org/publicdomain/mark/1.0/"
 TALE_CREDITS = [
@@ -108,7 +113,7 @@ TEXTS_SCHEMA = """
 CREATE TABLE texts (
     id           INTEGER PRIMARY KEY,
     slug         TEXT NOT NULL UNIQUE,  -- national transliteration of the title: duzhe-vysokyi-cholovik
-    source_id    TEXT NOT NULL,         -- the Storybooks number, 0001, the tale's file: 05-rukavychka, or neighbours/01-novyi-dim
+    source_id    TEXT NOT NULL,         -- the Storybooks number, 0001, the tale's file: 05-rukavychka, neighbours/01-novyi-dim or classics/08-vovk-viitom
     title        TEXT NOT NULL,         -- with stress marks, as the sentences have them
     title_en     TEXT NOT NULL,
     level        INTEGER,               -- the Storybooks level, 1 to 5; of the others set in their files
@@ -432,6 +437,22 @@ def load_neighbours(folder=NEIGHBOURS):
     } for name, _, text in read_files(folder)]
 
 
+def load_classics(folder=CLASSICS):
+    """The tales of data/classics/, in the same shape, each with its writer and the book or first printing its file names."""
+    return [{
+        **text,
+        "source_id": f"{folder.name}/{name}",
+        "url": WIKISOURCE + quote(meta["source"].replace(" ", "_")),
+        "licence_url": PUBLIC_DOMAIN,
+        "credits": [
+            {"role": "Written by", "name": meta["author"]},
+            {"role": "From the book", "name": meta["book"]} if "book" in meta
+            else {"role": "First printed by", "name": meta["printed"]},
+            {"role": "English by", "name": "Nebokrai"},
+        ],
+    } for name, meta, text in read_files(folder)]
+
+
 def add(db, words, story, licence, taken):
     """Write one story after those in the tables; give the line that is printed of it."""
     slug = slug_of(strip_stress(story["title"]), taken)
@@ -501,7 +522,7 @@ def add_new(db, stories):
 def check(db):
     """Read the tables back; give the list of problems found."""
     words = Words(db)
-    by_hand = {t.lower() for folder in (TALES, NEIGHBOURS) for path in folder.glob("*.txt")
+    by_hand = {t.lower() for folder in (TALES, NEIGHBOURS, CLASSICS) for path in folder.glob("*.txt")
                for t in MARKED.findall(unicodedata.normalize("NFC", path.read_text(encoding="utf-8")))
                if STRESS in t}
     problems = []
@@ -559,11 +580,11 @@ if __name__ == "__main__":
         sys.exit(f"{len(problems)} problems" if problems else 0)
 
     if args.new:
-        kept, skipped = add_new(db, load_tales() + load_neighbours()), []
+        kept, skipped = add_new(db, load_tales() + load_neighbours() + load_classics()), []
     else:
         if args.fetch:
             fetch(args.raw)
-        kept, skipped = build(db, load(args.raw) + load_tales() + load_neighbours())
+        kept, skipped = build(db, load(args.raw) + load_tales() + load_neighbours() + load_classics())
     print(f"{'id':<22} {'slug':<40} {'licence':<10} lvl {'words':>5} {'unkn':>4} bare")
     for sid, slug, licence, level, tokens, unknown, share in kept:
         print(f"{sid:<22} {slug:<40} {licence:<10} {level or '-':>3} {tokens:>5} {unknown:>4} {share:.0%}")

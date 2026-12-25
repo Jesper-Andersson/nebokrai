@@ -81,11 +81,14 @@
 				<a href="https://creativecommons.org/licenses/by/4.0/" lang="en">CC BY 4.0</a>; ті, що мають
 				некомерційну ліцензію, не взято. На сторінці кожного оповідання названо автора,
 				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси й
-				поділив сторінки на речення. Ще десять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
+				поділив сторінки на речення. Ще дванадцять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
 				уклав О. Білоусенко (Олександр Лотоцький) і яку видано в Києві 1918 року; вона є суспільним надбанням, а
 				її текст подають
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українські Вікіджерела</a>.
-				Небокрай подав їх сучасним правописом, місцями скоротив і переклав англійською.
+				Десять казок написали Михайло Коцюбинський (<a href="https://uk.wikisource.org/wiki/%D0%9F%27%D1%8F%D1%82%D1%8C_%D0%BA%D0%B0%D0%B7%D0%BE%D1%87%D0%BE%D0%BA">п’ять казочок</a>) та Іван Франко
+				(п’ять казок зі збірки <a href="https://uk.wikisource.org/wiki/%D0%A2%D0%B2%D0%BE%D1%80%D0%B8_%28%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D0%BE%2C_1956%E2%80%931962%29/7">«Коли ще звірі говорили»</a>); їхні твори теж є суспільним
+				надбанням, а тексти взято з Вікіджерел. Небокрай подав усі ці казки сучасним правописом, місцями
+				скоротив, замінив слова, яких уже не вживають, і переклав англійською.
 				Двадцять два оповідання про Олю та її сусідів Небокрай написав сам. Їхня ліцензія —
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
 			</dd>
@@ -312,12 +315,16 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
 				licence are left out. Each story’s page names its writer, translator and reader and links
-				its source and licence. Nebokrai added the stress marks and split the pages into sentences. Ten more
+				its source and licence. Nebokrai added the stress marks and split the pages into sentences. Twelve more
 				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
 				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
-				has it. Nebokrai put them into today’s spelling, shortened them in places, and translated them into English.
+				has it. Ten tales are by two classic writers, also in the public domain and from Wikisource:
+				<a href="https://uk.wikisource.org/wiki/%D0%9F%27%D1%8F%D1%82%D1%8C_%D0%BA%D0%B0%D0%B7%D0%BE%D1%87%D0%BE%D0%BA">five very short ones</a> by Mykhailo Kotsiubynsky and five by Ivan Franko from
+				<a href="https://uk.wikisource.org/wiki/%D0%A2%D0%B2%D0%BE%D1%80%D0%B8_%28%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D0%BE%2C_1956%E2%80%931962%29/7">«<span lang="uk">Коли ще звірі говорили</span>»</a> (When the Animals Still Talked).
+				Nebokrai put all these tales into today’s spelling, shortened them in places, replaced words no longer in
+				use, and translated them into English.
 				The twenty-two stories about Olia and her neighbours are Nebokrai’s own, under
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>

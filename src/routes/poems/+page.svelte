@@ -1,8 +1,8 @@
 <!-- /poems: poems for adults to read (poems.ts), the shortest first, each a row
      that opens it: its title, who wrote it and what it is about. -->
 <script lang="ts">
-	import { linkTo } from '#lib/link.ts';
-	import Icon from '#lib/Icon.svelte';
+	import LinkRow from '#lib/LinkRow.svelte';
+	import LinkRows from '#lib/LinkRows.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -21,21 +21,17 @@
 		<h1 class="ui-title">{m.pageTitle.poems}</h1>
 		<p class="lead">{m.poems.lead}</p>
 	</header>
-	<ul>
-		{#each POEM_IDS as id (id)}
+	<LinkRows items={POEM_IDS}>
+		{#snippet row(id)}
 			{@const poem = POEMS[id]}
-			<li>
-				<a href={linkTo(poemPath(id))}>
-					<span class="text">
-						<b lang="uk"><Stressed text={poem.title} /></b>
-						<span class="note">{AUTHORS[poem.author][settings.lang]}, {poem.year} · {m.poems.lines(lineCount(poem))}{#if isLicensed(poem)}, {m.poems.onlyUkrainian}{/if}</span>
-						<span class="note">{m.poems.about[id]}</span>
-					</span>
-					<Icon name="arrow-right" size={18} />
-				</a>
-			</li>
-		{/each}
-	</ul>
+			<LinkRow
+				href={poemPath(id)} about={m.poems.about[id]}
+				note="{AUTHORS[poem.author][settings.lang]}, {poem.year} · {m.poems.lines(lineCount(poem))}{isLicensed(poem) ? `, ${m.poems.onlyUkrainian}` : ''}"
+			>
+				{#snippet title()}<span class="title" lang="uk"><Stressed text={poem.title} /></span>{/snippet}
+			</LinkRow>
+		{/snippet}
+	</LinkRows>
 </div>
 
 <FeatureList end="prose" />
@@ -49,14 +45,8 @@
 		padding-block: var(--page-top) 2rem;
 	}
 
-	p,
-	ul {
+	p {
 		margin: 0;
-	}
-
-	ul {
-		padding: 0;
-		list-style: none;
 	}
 
 	.lead {
@@ -64,36 +54,8 @@
 		color: var(--on-page);
 	}
 
-	li {
-		border-bottom: 1px solid var(--border);
-	}
-
-	li a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.8rem 0;
-		color: var(--ink);
-		text-decoration: none;
-	}
-
-	b {
+	.title {
 		font-family: var(--font-reading);
 		font-size: var(--text-lg);
-	}
-
-	/* On the page and not on a card: full ink over a background photo */
-	.note {
-		display: block;
-		color: var(--on-page);
-		font-size: var(--text-sm);
-	}
-
-	@media (hover: hover) {
-		li a:hover b {
-			text-decoration: underline;
-			text-underline-offset: 0.2em;
-		}
 	}
 </style>

@@ -3,8 +3,7 @@
      /learn, and where it leads on to pages of its own (the topics, the cases)
      those stand under it, so that the page in between can be passed over. -->
 <script lang="ts">
-	import { linkTo } from '#lib/link.ts';
-	import Icon from '#lib/Icon.svelte';
+	import LinkColumns from '#lib/LinkColumns.svelte';
 	import LinkRow from '#lib/LinkRow.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -37,11 +36,7 @@
 			<li>
 				<LinkRow href={FEATURES[id]} name={t.name[id]} about={t.about[id]} />
 				{#if further[id]}
-					<ul class="further" aria-label={t.name[id]}>
-						{#each further[id] as { href, name } (href)}
-							<li><a href={linkTo(href)}>{name}<Icon name="chevron-right" size={14} /></a></li>
-						{/each}
-					</ul>
+					<LinkColumns links={further[id]} label={t.name[id]} />
 				{/if}
 			</li>
 		{/each}
@@ -76,58 +71,5 @@
 
 	.rows > li + li {
 		border-top: 1px solid var(--border);
-	}
-
-	/* In straight columns: as chips, each as wide as its name, twelve topics
-	   were "hard to parse at a glance" (the owner, 2026-12-24) */
-	.further {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 1.25rem;
-		padding: 0 1.25rem 0.9rem;
-	}
-
-	.further li {
-		display: grid;
-		border-top: 1px solid var(--border);
-	}
-
-	.further a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem;
-		min-height: 2.6rem;
-		padding-block: 0.3rem;
-		color: var(--ink);
-		font-size: var(--text-sm);
-		line-height: 1.3;
-		text-decoration: none;
-	}
-
-	.further :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-
-	@media (hover: hover) {
-		.further a:hover {
-			color: var(--accent);
-		}
-	}
-
-	@media (max-width: 640px) {
-		.further {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0 1rem;
-			padding: 0 1rem 0.7rem;
-		}
-	}
-
-	/* Large text on a phone: a word such as "celebration" is wider than half the card */
-	@media (max-width: 21rem) {
-		.further {
-			grid-template-columns: minmax(0, 1fr);
-		}
 	}
 </style>

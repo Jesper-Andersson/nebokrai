@@ -4,11 +4,11 @@
 	import { onMount } from 'svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Icon from '#lib/Icon.svelte';
-	import Mixed from '#lib/Mixed.svelte';
+	import LinkRow from '#lib/LinkRow.svelte';
+	import LinkRows from '#lib/LinkRows.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { CHECK_IDS, checkPath, passed } from '#lib/check/ids.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { linkTo } from '#lib/link.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -25,23 +25,18 @@
 <div class="ui-page page">
 	<h1 class="ui-title">{m.pageTitle.check}</h1>
 	<p class="lead">{m.check.lead}</p>
-	<ul>
-		{#each CHECK_IDS as id (id)}
+	<LinkRows items={CHECK_IDS}>
+		{#snippet row(id)}
 			{@const best = taken[id]}
-			<li class="ui-card">
-				<div>
-					<h2><a href={linkTo(checkPath(id))}>{m.path.stage[id]}</a></h2>
-					<p class="muted"><Mixed text={m.check.can[id][0]} /></p>
-				</div>
-				{#if best}
-					<p class={['best', { passed: passed(best.right, best.total) }]}>
-						{#if passed(best.right, best.total)}<Icon name="check" size={16} />{/if}
-						{m.check.score(best.right, best.total)}
-					</p>
-				{/if}
-			</li>
-		{/each}
-	</ul>
+			<LinkRow href={checkPath(id)} name={m.path.stage[id]} about={m.check.can[id][0]} end={best && result} />
+			{#snippet result()}
+				<span class={['best', { passed: passed(best!.right, best!.total) }]}>
+					{#if passed(best!.right, best!.total)}<Icon name="check" size={16} />{/if}
+					{m.check.score(best!.right, best!.total)}
+				</span>
+			{/snippet}
+		{/snippet}
+	</LinkRows>
 	<p class="lead small">{m.check.free}</p>
 </div>
 
@@ -56,9 +51,7 @@
 		padding-top: var(--page-top);
 	}
 
-	p,
-	h2,
-	ul {
+	p {
 		margin: 0;
 	}
 
@@ -67,51 +60,10 @@
 	}
 
 	.small,
-	.muted,
 	.best {
 		font-size: var(--text-sm);
 	}
 
-	ul {
-		display: grid;
-		gap: 0.75rem;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem 1.25rem;
-		padding: 0.9rem 1rem;
-	}
-
-	li > div {
-		display: grid;
-		flex: 1 1 14rem;
-		gap: 0.2rem;
-	}
-
-	h2 {
-		font-family: var(--font-heading);
-		font-size: var(--text-lg);
-	}
-
-	h2 a {
-		color: var(--accent);
-	}
-
-	/* The whole card is the link */
-	h2 a::after {
-		position: absolute;
-		inset: 0;
-		content: '';
-	}
-
-	.muted,
 	.best {
 		color: var(--muted);
 	}

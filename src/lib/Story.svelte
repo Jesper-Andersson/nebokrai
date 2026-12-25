@@ -395,8 +395,10 @@
 		{/each}
 	</div>
 
-	{#if live}
-		<p class="end">
+	<!-- What to do next, side by side where there is room: three buttons each on
+	     a line of its own were a long way down on a laptop -->
+	<div class="end">
+		{#if live}
 			{#if newWords.length}
 				<button type="button" class="ui-btn" onclick={addWords} aria-disabled={adding}>
 					<span><Mixed text={m.read.addWords(newWords.length, title)} /></span>
@@ -408,26 +410,23 @@
 			{:else}
 				<span class="muted">{m.read.allSaved}</span>
 			{/if}
-		</p>
-		<!-- One button either way, so the focus stays on it when it is pressed -->
-		<p class="end mark">
-			<button type="button" class={['ui-btn', { 'ui-btn-primary': !read }]} onclick={toggleRead}>
-				{read ? m.read.unmark : m.read.mark}
-			</button>
-			<span class="done" role="status">
-				{#if read}<Icon name="check" size={16} /> {m.read.marked}{/if}
+			<!-- One button either way, so the focus stays on it when it is pressed -->
+			<span class="mark">
+				<button type="button" class={['ui-btn', { 'ui-btn-primary': !read }]} onclick={toggleRead}>
+					{read ? m.read.unmark : m.read.mark}
+				</button>
+				<span class="done" role="status">
+					{#if read}<Icon name="check" size={16} /> {m.read.marked}{/if}
+				</span>
 			</span>
-		</p>
-	{/if}
-
-	{#if next}
-		<p class="end">
+		{/if}
+		{#if next}
 			<a class="ui-btn" href={linkTo(`/read/${next.slug}`)}>
 				<span>{m.read.next} <span lang="uk">{next.title.replaceAll('\u0301', '')}</span></span>
 				<Icon name="arrow-right" size={16} />
 			</a>
-		</p>
-	{/if}
+		{/if}
+	</div>
 
 	<footer class="colophon">
 		<h2>{m.read.colophon}</h2>
@@ -733,6 +732,10 @@
 	}
 
 	.end {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--gap-stack);
 		margin: var(--gap-block) 0;
 	}
 
@@ -741,10 +744,13 @@
 	}
 
 	.mark {
-		display: flex;
+		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--gap-inline) var(--gap-stack);
+	}
+
+	.done:not(:empty) {
+		margin-left: var(--gap-inline);
 	}
 
 	.done {

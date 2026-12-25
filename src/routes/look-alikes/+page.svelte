@@ -254,17 +254,13 @@
 	}
 
 	.start {
-		flex: 1 1 14rem;
 		justify-content: center;
-		max-width: 20rem;
-		padding: 0.7rem 1.5rem;
-		font-size: var(--text-lg);
+		min-height: 2.75rem;
 	}
 
 	@media (max-width: 30rem) {
 		.start {
-			flex-basis: 100%;
-			max-width: none;
+			flex: 1 1 100%;
 		}
 	}
 

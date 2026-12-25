@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
+	import LinkColumns from '#lib/LinkColumns.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { dialoguePath, type DialogueId } from '#lib/dialogues.ts';
 	import { messagesFor } from '#lib/i18n.ts';
@@ -94,16 +95,15 @@
 
 	<section aria-labelledby="moving-useful">
 		<h2 class="ui-label" id="moving-useful">{m.moving.useful}</h2>
-		<ul class="useful">
-			<li><a href={linkTo('/phrases')}>{m.moving.phrases}</a></li>
-			<li><a href={linkTo('/numbers')}>{m.learn.features.name.numbers}</a></li>
-			{#each DIALOGUES as id (id)}
-				<li><a href={linkTo(dialoguePath(id))}>{m.dialogues.name[id]}</a></li>
-			{/each}
-			{#each TOPICS as id (id)}
-				<li><a href={linkTo(topicPath(id))}>{m.moving.topic(m.topics.name[id])}</a></li>
-			{/each}
-		</ul>
+		<LinkColumns
+			card
+			links={[
+				{ href: '/phrases', name: m.moving.phrases },
+				{ href: '/numbers', name: m.learn.features.name.numbers },
+				...DIALOGUES.map((id) => ({ href: dialoguePath(id), name: m.dialogues.name[id] })),
+				...TOPICS.map((id) => ({ href: topicPath(id), name: m.moving.topic(m.topics.name[id]) }))
+			]}
+		/>
 	</section>
 
 	<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
@@ -192,15 +192,13 @@
 		line-height: inherit;
 	}
 
-	.route ul,
-	.useful {
+	.route ul {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 1.5rem;
 	}
 
-	.route li li,
-	.useful li {
+	.route li li {
 		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;

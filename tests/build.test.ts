@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { isRight, judge, same, shown, strangers, tilesOf, typedWords, wordsOf } from '../src/lib/build/order.ts';
-import { SENTENCES, SET_IDS, type BuildSentence } from '../src/lib/build/sentences.ts';
+import { SENTENCES, SET_IDS, WAYS, type BuildSentence } from '../src/lib/build/sentences.ts';
 import { CHECK_TEXTS } from '../src/lib/check/texts.ts';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { seededRandom } from '../src/lib/practice/intros.ts';
@@ -103,4 +103,35 @@ test('every word of the sentences and the texts is stressed as the dictionary ha
 	assert.deepEqual(wrong, []);
 	assert.ok(missing.length < 40, missing.join(' '));
 	console.log('not in the dictionary:', missing.join(' '));
+});
+
+test('other right words are right when typed, and said to be so', () => {
+	const typed = (start: string, text: string) => judge(find(start), typedWords(text));
+	assert.equal(typed('Кни́жка', 'Книга на столі.'), 'way');
+	assert.equal(typed('Ми йдемо́', 'Ми йдемо до парку'), 'way');
+	assert.equal(typed('Я чека́ю', 'Я чекаю автобуса'), 'way');
+	assert.equal(typed('Якщо́', 'Якщо буде дощ, ми будемо вдома.'), 'way');
+	assert.equal(typed('Якби́', 'Якби в мене був час, я прийшов би'), 'way');
+	assert.equal(typed('Якби́', 'Якби в мене був час, я прийшов б'), 'words');
+	assert.equal(typed('Пі́сля', 'Після роботи ми зустрілись біля театру'), 'usual');
+	// Near them, and wrong
+	assert.equal(typed('Кни́жка', 'Книга на стіл'), 'words');
+	assert.equal(typed('Він приї́хав', 'Він приїхав від Києва'), 'words');
+	assert.equal(typed('У нас', 'У нас немає хліб'), 'words');
+	assert.ok(isRight('way'));
+	for (const each of all) {
+		for (const way of each.ways ?? []) {
+			const words = way.replaceAll(' | ', ' ').replaceAll('_', ' ').split(' ').map((word) => word.split('/'));
+			assert.ok(words.flat().every((word) => /^[а-яіїєґ’-]+$/iu.test(word)), way);
+			// Each word that may stand in a place, with the first of the others
+			words.forEach((options, at) => {
+				for (const option of options) {
+					const said = words.map((other, i) => (i === at ? option : other[0]));
+					assert.ok(isRight(judge(each, said)), said.join(' '));
+				}
+			});
+		}
+	}
+	// Every list belongs to a sentence that is there: a sentence reworded would lose its own without a word
+	assert.deepEqual(Object.keys(WAYS).filter((uk) => !all.some((each) => each.uk === uk)), []);
 });

@@ -95,7 +95,7 @@ const note = (title: string, body: string): Note => ({ title, body });
 
 const PRESENT_NOTE = note(
 	'The verb changes too',
-	'The verb comes in the я form, as {дивл[ю]ся} or {чека[ю]}. The page on the present tense shows how it changes for each person.'
+	'The rules here give the verb in the я form, as {дивл[ю]ся} or {чека[ю]}. In the sentences it goes by who does it: {ти дивишся}, {вони чекають}. The page on the present tense shows how.'
 );
 
 /**
@@ -713,7 +713,16 @@ export const INTROS: readonly Intro[] = [
 		pattern: 'біля, серед + genitive; за, між + instrumental; по + locative',
 		example: '{біля дом[у]}',
 		lead: 'біля (by) and серед (among) take the genitive: {біля дом[у]}, {серед друз[ів]}. за (behind, beyond) and між (between) take the instrumental: {за міст[ом]} (out of town), {між нам[и]}. по (around, along) takes the locative: {по вулиц[і]}.',
-		notes: []
+		notes: [
+			note(
+				'за in set phrases',
+				'за with the instrumental also says what something goes by: {за план[ом]} (according to plan), {за розклад[ом]} (by the timetable). And it says what you go to fetch: {іти за хліб[ом]} (to go for bread).'
+			),
+			note(
+				'After hiding and sitting down',
+				'Both cases are said, and both count as right in practice: {Він сховався за дерев[ом]} and {за дерев[о]}, he hid behind the tree. The first says where he is, the second where he went.'
+			)
+		]
 	},
 	{
 		id: 'above-below',
@@ -730,6 +739,14 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'під for where something goes',
 				'Asked куди? (where to?), під takes the accusative, as у and на do: {Кіт заліз під стіл}, the cat crawled under the table.'
+			),
+			note(
+				'After hiding and sitting down',
+				'Both cases are said, and both count as right in practice: {Я сховався під ліжк[ом]} and {під ліжк[о]}, I hid under the bed.'
+			),
+			note(
+				'під час is during',
+				'In {під час}, the two words together mean during, and the noun after them is in the genitive: {під час урок[у]} (during the lesson). Here {під} does not mean under.'
 			)
 		]
 	},

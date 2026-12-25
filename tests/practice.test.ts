@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { MAX_GAPS, drawGaps, pointCounts } from '../src/lib/practice/gaps.ts';
+import { ownersEnglish } from '../src/lib/practice/government.ts';
 import { introOf } from '../src/lib/practice/intros.ts';
 import { LESSONS, lessonRows, newPicks, openLesson } from '../src/lib/practice/lessons.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, stressLike } from '../src/lib/practice/numbers.ts';
 import { POINTS, cardKey, isNumber, isPointKey, pointOf } from '../src/lib/practice/points.ts';
 import { plan } from '../src/lib/review/cards.ts';
 import {
-	ROUND, asInGap, askWhere, byChoosing, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, planRound, planWeak, ratingOf,
+	ROUND, asInGap, askWhere, byChoosing, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, otherRight, planRound, planWeak, ratingOf,
 	parseAnswer, replacement, split,
 	stateOf, struckEnding, type Gap
 } from '../src/lib/practice/round.ts';
@@ -534,6 +535,50 @@ test("every sentence's answer parts into a stem and an ending that the sentence'
 			assert.equal(plain(cut(word, ending.letters).ending), plain(ending.ending), gap.uk);
 		}
 	}
+});
+
+test('after a verb of hiding, sitting or hanging up either case is right, and neither is offered as wrong', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const gapIn = async (point: string, uk: string) => {
+		const [row] = await db.all<{ n: number }>('SELECT n FROM cloze WHERE point = ? AND uk = ?', [point, uk]);
+		assert.ok(row, uk);
+		return (await drawGaps(db, [point], seeded(3), new Map([[point, [row.n]]])))[0];
+	};
+	for (const [point, uk, other] of [
+		['za-ins', 'Він сховався за деревом.', 'дерево'],
+		['pid-ins', 'Я заховався під ліжком.', 'ліжко'],
+		['na-acc', 'Я повісив картину на стіну.', 'стіні'],
+		['na-acc', "Том не з'явився на гру.", 'грі'],
+		['za-acc', 'Можна нам сісти за столик на вулиці?', 'столиком']
+	]) {
+		const gap = await gapIn(point, uk);
+		assert.equal(checkAnswer(gap, other), 'right', uk);
+		assert.ok(!gap.choices.map(plain).includes(other), uk);
+		assert.equal(otherRight(gap, `${other}.`), other);
+		assert.equal(otherRight(gap, plain(gap.answer)), undefined);
+	}
+	// Idioms, a verb of putting, and a place that is only a place: the other case stays wrong
+	for (const [point, uk, other] of [
+		['na-acc', 'Тобі варто сісти на дієту.', 'дієті'],
+		['na-acc', 'Поклади книжку на парту.', 'парті'],
+		['na-loc', "Сонце з'явилося на горизонті.", 'горизонт']
+	]) assert.equal(checkAnswer(await gapIn(point, uk), other), 'form', uk);
+});
+
+test('the English of a made-up sentence says whose by who does it', () => {
+	assert.equal(ownersEnglish('Вони сваряться з татом.', 'They quarrel with my father.'), 'They quarrel with their father.');
+	assert.equal(ownersEnglish('Ви зосереджуєтеся на роботі.', 'You concentrate on my work.'), 'You concentrate on your work.');
+	assert.equal(ownersEnglish('Ми сердимося на тата.', 'We are angry with my father.'), 'We are angry with our father.');
+	assert.equal(ownersEnglish('Я дякую мамі.', 'I thank my mother.'), 'I thank my mother.');
+	assert.equal(ownersEnglish('Вони чекають на мого брата.', 'They wait for my brother.'), 'They wait for my brother.');
+	assert.equal(ownersEnglish('Це подобається мамі.', 'My mother likes it.'), 'My mother likes it.');
+});
+
+test('no made-up sentence gives someone else my mother', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const rows = await db.all<{ uk: string; en: string }>("SELECT uk, en FROM cloze WHERE tatoeba_id = 0 AND en LIKE '% my %'");
+	assert.ok(rows.length > 50);
+	for (const { uk, en } of rows) assert.ok(/^(I|This|It)\b/.test(en) || !/\bmy\b/.test(ownersEnglish(uk, en)), `${uk} ${en}`);
 });
 
 // --- Numbers with nouns ---

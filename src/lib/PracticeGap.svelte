@@ -67,7 +67,7 @@
 	import { givenIs, type GivenIs } from '#lib/practice/given.ts';
 	import { isNumber, meaningOfPoint, ruleOf, type Point } from '#lib/practice/points.ts';
 	import {
-		asInGap, checkAnswer, climb, cueParts, cut, endingOf, hintStep, isMistaken, noteKey, split, struckEnding, type Gap, type Outcome,
+		asInGap, checkAnswer, climb, cueParts, cut, endingOf, hintStep, isMistaken, noteKey, otherRight, split, struckEnding, type Gap, type Outcome,
 		type Step
 	} from '#lib/practice/round.ts';
 	import { tipFor } from '#lib/practice/tips.ts';
@@ -163,6 +163,8 @@
 
 	/** What the wrong answer is, once the sentence is missed: допомо́гу is the accusative singular. */
 	let missed = $derived(result?.outcome === 'missed' ? givenIs(m, gap.readings, result.given) : null);
+	/** The other right form that was typed, as the sentence is then shown with its own. */
+	let rightToo = $derived(!choice && result && result.outcome !== 'missed' ? otherRight(gap, result.given) : undefined);
 	/**
 	 * Every such line that could come, for its room to be kept: one can take two
 	 * lines on a phone and another one. Chosen, there are three; typed, any form.
@@ -178,7 +180,9 @@
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		if (result || !typed.trim()) return;
+		if (result) return;
+		// Nothing typed: only once the hints are used up, and then it is shown
+		if (!typed.trim()) return void (canShow && onanswer('missed', ''));
 		const found = checkAnswer(gap, typed);
 		const next = climb(step, found, ending);
 		if (next.outcome) return onanswer(next.outcome === 'right' && peeked ? 'helped' : next.outcome, typed);
@@ -188,6 +192,14 @@
 		field?.select();
 		void tick().then(() => onresize?.());
 	}
+
+	/**
+	 * Every hint is out and the gap is empty: "Check", which has nothing to
+	 * check, shows the answer. Whoever did not know it had to type three wrong
+	 * words to be told. Shown, it counts as missed, and being shown the answer
+	 * mends a miss better than being told only that it was one (Pashler et al. 2005).
+	 */
+	let canShow = $derived(step === 2 && !typed.trim());
 
 	async function hint() {
 		step = choice ? 2 : hintStep(step, ending);
@@ -275,8 +287,13 @@
 	// rule stood behind the bar at the foot, and a phone showed only a red and a
 	// green button (at 390 × 664 the verdict began at 493px and the bar at 485)
 	let told: HTMLElement | undefined = $state();
+	let board: HTMLElement | undefined = $state();
 	$effect(() => {
 		if (result?.outcome === 'missed' && !inDock) void tick().then(() => bringIntoView(told));
+		// In the keyboard's room it stood under the foot of a laptop's screen
+		// (1280 × 800: it began at 784px), right or wrong. On a phone that room is
+		// the bar at the foot, in view already.
+		else if (result && inDock) void tick().then(() => board && getComputedStyle(board.closest('.dock')!).position !== 'sticky' && bringIntoView(board));
 	});
 
 	// On a phone the card reaches down to the foot of the screen, so the bar
@@ -387,7 +404,7 @@
 	<p class="verdict">
 		<Icon name={result.outcome === 'missed' ? 'x' : 'check'} size={18} />
 		{result.outcome === 'right' ? m.practice.correct : result.outcome === 'helped' ? m.practice.helped : m.practice.incorrect}
-		{#if result.outcome === 'missed' && !choice}<s class="given" lang="uk">{result.given}</s>{/if}
+		{#if result.outcome === 'missed' && !choice && result.given}<s class="given" lang="uk">{result.given}</s>{/if}
 	</p>
 	<p class="answer">
 		<Headword text={gap.headword} size="sm" href={wordPath(gap.word)} />
@@ -500,7 +517,7 @@
 				{#if result && !inDock}
 					<div class="told" id="{uid}-told">
 						{@render verdict(result)}
-						{#if missed}{@render named(missed)}{/if}
+						{#if missed}{@render named(missed)}{:else if rightToo}{@render named({ form: rightToo, says: m.practice.rightToo })}{/if}
 						<!-- Once missed, what is said of the answer's ending -->
 						{#if result.outcome === 'missed' && note}<p class="note">{note}</p>{/if}
 					</div>
@@ -566,7 +583,7 @@
 				{#if result}
 					{@render next(true)}
 				{:else}
-					<button type="submit" class="ui-btn ui-btn-primary next" disabled={!typed.trim()}>{m.practice.check}</button>
+					<button type="submit" class="ui-btn ui-btn-primary next" disabled={!typed.trim() && !canShow}>{canShow ? m.practice.showAnswer : m.practice.check}</button>
 				{/if}
 				<button {...keyboard.trigger} type="button" class="ui-btn keys-toggle" title={m.keyboard.toggle}>
 					<Icon name="keyboard" size={20} />
@@ -575,7 +592,7 @@
 				</button>
 			</form>
 			<!-- The keyboard, and once answered the verdict and the rule in its room -->
-			<div class="board">
+			<div class="board" bind:this={board}>
 				<div {...keyboard.content} class="keys-board" class:spent={result} inert={result !== null} bind:offsetHeight={keysHeight}>
 					{#if keyboard.open}
 						<UkrainianKeyboard id="practice-keyboard" input={field} oninsert={insert} onbackspace={backspace} onstress={() => {}} />
@@ -584,7 +601,7 @@
 				{#if inDock && result}
 					<div class="outcome panel" data-outcome={result.outcome} id="{uid}-told" bind:offsetHeight={panelHeight}>
 						{@render verdict(result)}
-						{#if missed}{@render named(missed)}{/if}
+						{#if missed}{@render named(missed)}{:else if rightToo}{@render named({ form: rightToo, says: m.practice.rightToo })}{/if}
 						{#if result.outcome === 'missed' && note}<p class="note">{note}</p>{/if}
 						{@render rule()}
 					</div>

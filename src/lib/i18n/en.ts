@@ -1734,6 +1734,8 @@ export const en = {
 		wrongOrder: 'These are the right words, but in this order the sentence sounds odd or means something else. Check too that each preposition stands before its noun.',
 		wrongWords: 'Not quite. Look at the endings, and at which words belong. Then try once more.',
 		also: 'That order works too. The usual one is:',
+		/** Other right words: книга where the sentence has книжка. */
+		way: 'That is right too. Here it is said like this:',
 		together: 'The words are right, but the order is not.',
 		yours: 'You wrote:',
 		hear: 'Hear it',
@@ -2043,14 +2045,14 @@ export const en = {
 			'pro-acc': 'about',
 			'vid-gen': 'from, since, because of',
 			'za-acc': 'for, in return for; than',
-			'za-ins': 'behind, beyond; to fetch',
+			'za-ins': 'behind, beyond; to fetch; according to',
 			'pislia-gen': 'after',
 			'pered-ins': 'in front of, before',
 			'bilia-gen': 'near, by',
 			'cherez-acc': 'across, through; because of; in an hour',
 			'po-loc': 'along, around, about',
 			'pid-ins': 'under: where something is',
-			'pid-acc': 'under: where something goes',
+			'pid-acc': 'under: where something goes; під час: during',
 			'nad-ins': 'above, over',
 			'mizh-ins': 'between, among',
 			'proty-gen': 'against',
@@ -2073,7 +2075,11 @@ export const en = {
 		/** The same for a verb, which has endings and no case. */
 		hintEndings: 'Show the endings',
 		/** Typing: each press shows one more hint, the ending to change and then the rule. */
+		/** After a right word that is not the sentence's own: ліжко, where it has ліжком. */
+		rightToo: 'is right too',
 		hintMore: 'Hint',
+		/** In place of "Check", once every hint is shown and nothing is typed. */
+		showAnswer: 'Show the answer',
 		/** A typed answer that is the right word in another form: the ending to change is shown under it. */
 		nudge: 'Right word, wrong ending.',
 		/**

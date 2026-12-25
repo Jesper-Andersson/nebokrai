@@ -1,7 +1,7 @@
 // How a sentence that was built is read (/build): the marks of sentences.ts,
 // the words to choose from, and whether an order is right.
 //
-// Three answers and not two. Right words in an order that parts a preposition
+// Three answers and not two, besides right. Right words in an order that parts a preposition
 // from its noun, or the two halves of a sentence, are not the same mistake as
 // a wrong ending, and saying only "wrong" to both would teach neither.
 //
@@ -37,7 +37,7 @@ export function tilesOf(sentence: BuildSentence, random: Random): string[] {
 }
 
 /**
- * A word as it is compared. у and в are one word, as are і and й, з, із and
+ * A word as it is compared, a verb's -сь as its -ся. у and в are one word, as are і and й, з, із and
  * зі, and уже and вже: which is written goes by the sounds around it, so an
  * order turned round, or a typed answer, may have the other.
  */
@@ -47,7 +47,8 @@ export function same(word: string): string {
 	if (bare === 'й') return 'і';
 	if (bare === 'би') return 'б';
 	if (bare === 'із' || bare === 'зі') return 'з';
-	return bare.replace(/^у(?=[бвгґджзклмнпрстфхцчшщ])/, 'в').replace(/^й(?=[бвгґджзклмнпрстфхцчшщ])/, 'і');
+	// зустрілись is зустрілися
+	return bare.replace(/сь$/, 'ся').replace(/^у(?=[бвгґджзклмнпрстфхцчшщ])/, 'в').replace(/^й(?=[бвгґджзклмнпрстфхцчшщ])/, 'і');
 }
 
 /** What was typed, word by word. */
@@ -55,15 +56,15 @@ export const typedWords = (typed: string): string[] =>
 	// бо and тому що are the same because, and the comma may stand in the second
 	typed.replace(BARE, ' ').replace(/(^|\s)тому\s+що(?=\s)/giu, '$1бо').replace(/\s[-–—]\s/g, ' ').trim().split(/\s+/).filter(Boolean);
 
-/** The groups between the bars, each a list of its words. */
-const segments = (pattern: string): string[][][] =>
-	pattern.split(' | ').map((part) => part.split(' ').map((group) => group.split('_').map(same)));
+/** The groups between the bars, each a list of its words, each word with what may stand in its place (кни́жка/кни́га). */
+const segments = (pattern: string): string[][][][] =>
+	pattern.split(' | ').map((part) => part.split(' ').map((group) => group.split('_').map((word) => word.split('/').map(same))));
 
 /** Whether the words are these groups, each once, in any order. */
-function anyOrder(words: readonly string[], groups: readonly string[][]): boolean {
+function anyOrder(words: readonly string[], groups: readonly string[][][]): boolean {
 	if (!groups.length) return !words.length;
 	return groups.some((group, i) =>
-		group.every((word, at) => words[at] === word) && anyOrder(words.slice(group.length), groups.toSpliced(i, 1)));
+		group.every((word, at) => word.includes(words[at])) && anyOrder(words.slice(group.length), groups.toSpliced(i, 1)));
 }
 
 function fits(words: readonly string[], pattern: string): boolean {
@@ -78,10 +79,11 @@ function fits(words: readonly string[], pattern: string): boolean {
 
 /**
  * `usual`: as the sentence is written; `also`: another order that is as good;
+ * `way`: other words that say the same (sentences.ts, `ways`);
  * `order`: the right words, in an order that parts what belongs together;
  * `words`: a word is wrong, missing or too many.
  */
-export type Verdict = 'usual' | 'also' | 'order' | 'words';
+export type Verdict = 'usual' | 'also' | 'way' | 'order' | 'words';
 
 export function judge(sentence: BuildSentence, given: readonly string[]): Verdict {
 	const words = given.map(same);
@@ -90,10 +92,11 @@ export function judge(sentence: BuildSentence, given: readonly string[]): Verdic
 	// б stands after a vowel only: я прийшов би, never прийшов б
 	const parted = given.some((word, i) => i > 0 && plain(word) === 'б' && !/[аеєиіїоуюя]$/.test(plain(given[i - 1])));
 	if (!parted && [sentence.uk, ...sentence.also].some((pattern) => fits(words, pattern))) return 'also';
+	if (!parted && sentence.ways?.some((pattern) => fits(words, pattern))) return 'way';
 	return [...words].sort().join(' ') === [...right].sort().join(' ') ? 'order' : 'words';
 }
 
-export const isRight = (verdict: Verdict): boolean => verdict === 'usual' || verdict === 'also';
+export const isRight = (verdict: Verdict): boolean => verdict === 'usual' || verdict === 'also' || verdict === 'way';
 
 /** The words given that are not in the sentence, to be marked once it is shown. */
 export function strangers(sentence: BuildSentence, given: readonly string[]): boolean[] {

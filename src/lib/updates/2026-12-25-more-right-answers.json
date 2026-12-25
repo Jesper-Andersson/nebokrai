@@ -1,0 +1,13 @@
+{
+	"time": "01:54",
+	"kind": "changed",
+	"title": {
+		"en": "More of your right answers count as right",
+		"uk": "Більше правильних відповідей зараховується"
+	},
+	"body": {
+		"en": "In Build a sentence you can type книга for книжка, and in grammar practice both “under the bed” cases count: сховався під ліжком and під ліжко.",
+		"uk": "Складаючи речення, можна написати «книга» замість «книжка», а в граматичних вправах приймаються і «сховався під ліжком», і «під ліжко»."
+	},
+	"href": "/build"
+}

@@ -6,7 +6,7 @@
 import {
 	AGAIN, GOOD, HARD, RELEARNING, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
 } from '../review/fsrs.ts';
-import { checkTyped, typable, type Typed } from '../review/recall.ts';
+import { checkTyped, typable, typedWord, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
 import { cardKey, pointOf, type Point } from './points.ts';
 import type { Readings } from './readings.ts';
@@ -287,8 +287,12 @@ export function checkAnswer(gap: Gap, given: string): Typed {
 	return checkTyped(gap.answer, gap.also, gap.forms, given);
 }
 
+/** The right form that was typed where the sentence has another: ліжко, for the ліжком of Я сховався під ліжком. */
+export const otherRight = (gap: Gap, given: string): string | undefined =>
+	checkTyped(gap.answer, [], [], given) === 'right' ? undefined : gap.also.find((form) => checkTyped(form, [], [], given) === 'right');
+
 /** Whether a typed answer is the verb with an ending its rule does not have: читаиш, працюваєш. */
-export const isMistaken = (gap: Gap, given: string): boolean => gap.mistaken?.includes(plain(given.trim())) ?? false;
+export const isMistaken = (gap: Gap, given: string): boolean => gap.mistaken?.includes(typedWord(given)) ?? false;
 
 /**
  * How one sentence went: answered rightly unaided, rightly with help (a hint

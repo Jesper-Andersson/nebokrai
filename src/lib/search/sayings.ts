@@ -97,6 +97,7 @@ const HEARD = `
 	Насту́пна зупи́нка… = The next stop is… (an announcement)
 	Обере́жно, две́рі зачиня́ються. = Mind the closing doors. (an announcement)
 	Та ні. = No, not really.
+	На здоро́в'я! = Enjoy it!; my pleasure (the answer to thanks for food; the toast is Бу́дьмо!)
 `;
 
 // What is written on a door, a notice or in a message, with where it is met

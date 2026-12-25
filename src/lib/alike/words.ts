@@ -543,9 +543,10 @@ export const LOOK_ALIKES: readonly LookAlike[] = [
  * gender), so what is shown never calls the word itself wrong. They are not on
  * the page: too rare, or too seldom mixed up in reading. Found by looking up
  * the commonest Russian words here (2026-12-22); those that are no Ukrainian
- * word at all are in data/nonstandard.tsv. Spellings, meaning, what to say.
+ * word at all are in data/nonstandard.tsv. Spellings, meaning, what to say, and 'also'
+ * where the Russian word has the Ukrainian meaning too: лук is a bow in both.
  */
-export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string])[] = [
+export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string, 'also'?])[] = [
 	['города городе городу', 'city', 'мі́сто'],
 	['год году', 'year', 'рік'],
 	['воздух', 'air', 'пові́тря'],
@@ -600,7 +601,6 @@ export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string])[] =
 	['сложно', 'complicated, difficult', 'скла́дно'],
 	['тяжело', 'hard, heavily', 'ва́жко'],
 	['вещь вещи', 'thing', 'річ'],
-	['намного', 'much, by far', 'набага́то'],
 	['среди', 'among', 'се́ред'],
 	['вероятно', 'probably', 'ймові́рно'],
 	['впервые', 'for the first time', 'впе́рше'],
@@ -619,17 +619,17 @@ export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string])[] =
 	['большинство', 'majority', 'бі́льшість'],
 	['разница', 'difference', 'різни́ця'],
 	['встреча', 'meeting', 'зу́стріч'],
-	['понимаю понимаешь понимаете', 'understand', 'розумі́ти'],
-	['работаю работает', 'work', 'працюва́ти'],
-	['помогите', 'help', 'допомогти́'],
-	['подождите подожди', 'wait', 'зачека́ти'],
+	['понимаю понимаешь понимаете', 'to understand', 'розумі́ти'],
+	['работаю работает', 'to work', 'працюва́ти'],
+	['помогите', 'to help', 'допомогти́'],
+	['подождите подожди', 'to wait', 'зачека́ти'],
 	['нож', 'knife', 'ніж'],
 	['живот', 'stomach, belly', 'живі́т'],
 	['ухо', 'ear', 'ву́хо'],
 	['свекла свёкла', 'beetroot', 'буря́к'],
 	['морковь', 'carrot', 'мо́рква'],
 	['огурец огурцы', 'cucumber', 'огіро́к'],
-	['лук', 'onion', 'цибу́ля'],
+	['лук', 'onion', 'цибу́ля', 'also'],
 	['чеснок', 'garlic', 'часни́к'],
 	['надежда', 'hope', 'наді́я'],
 	['налево', 'to the left', 'ліво́руч'],
@@ -642,22 +642,21 @@ export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string])[] =
 	['зеркало', 'mirror', 'дзе́ркало'],
 	['медведь', 'bear', 'ведмі́дь'],
 	['лошадь', 'horse', 'кінь'],
-	['цветы', 'flower, flowers', 'кві́тка'],
+	['цветы', 'flowers', 'кві́тка'],
 	['сдача', 'change (money)', 'ре́шта'],
 	['карандаш', 'pencil', 'оліве́ць'],
-	['очки', 'glasses', 'окуля́ри'],
+	['очки', 'glasses', 'окуля́ри', 'also'],
 	['ножницы', 'scissors', 'но́жиці'],
 	['тетрадь', 'exercise book', 'зо́шит'],
 	['перерыв', 'break', 'пере́рва'],
 	['закончить', 'to finish', 'закі́нчити'],
 	['потерять', 'to lose', 'загуби́ти'],
-	['найти', 'to find', 'знайти́'],
 	['уехать', 'to leave (by transport)', 'пої́хати'],
 	['свадьба', 'wedding', 'весі́лля'],
 	['будущее', 'future', 'майбу́тнє'],
 	['прошлое', 'past', 'мину́ле'],
 	['мороженое', 'ice cream', 'моро́зиво'],
-	['стирать', 'to wash (clothes)', 'пра́ти'],
+	['стирать', 'to wash (clothes)', 'пра́ти', 'also'],
 	['ветчина', 'ham', 'ши́нка'],
 	['говядина', 'beef', 'я́ловичина'],
 	['длинный', 'long', 'до́вгий'],
@@ -679,6 +678,5 @@ export const RUSSIAN_SPELLINGS: readonly (readonly [string, string, string])[] =
 	['шея', 'neck', 'ши́я'],
 	['река', 'river', 'рі́чка'],
 	['нос', 'nose', 'ніс'],
-	['август', 'August', 'се́рпень'],
 	['вечно', 'forever, always', 'ві́чно']
 ];

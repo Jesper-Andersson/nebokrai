@@ -104,8 +104,14 @@ test('a phrase typed by ear in Latin letters is found as the same in Cyrillic is
 		const { results, sentences } = await withSentences(openLocal('nebokrai.db'), await lookup(openLocal('nebokrai.db'), query));
 		assert.equal(sentences?.[0]?.uk.replaceAll('\u0301', '') ?? results[0]?.word, uk, query);
 	}
+	const db = openLocal('nebokrai.db');
+	// The other half of this line says «не», which left the answer empty
+	assert.ok(!(await withSentences(db, await lookup(db, 'z vas devyanosto hryven'))).taught);
+	// Thanks in general is answered in general
+	const general = await withSentences(db, await lookup(db, 'you are welcome'));
+	assert.ok(!general.sentences?.[0]?.uk.startsWith('На'));
 	// One word has its keys in the dictionary, and English is no Ukrainian
-	for (const query of ['kava', 'thank you', 'to be', 'я тебе люблю']) assert.equal(taughtInLatin(query), null, query);
+	for (const query of ['kava', 'thank you', 'to be', 'a wee', 'я тебе люблю']) assert.equal(taughtInLatin(query), null, query);
 });
 
 test('a sign is answered with itself, and with no word one letter away', { skip }, async () => {

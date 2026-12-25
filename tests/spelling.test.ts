@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
-import { ROUND, inLatin, isRight, keyOf, marked, planRound } from '../src/lib/spelling/round.ts';
+import { ROUND, inLatin, isRight, keyOf, marked, planRound, written } from '../src/lib/spelling/round.ts';
 import { GROUPS, SPELLING_WORDS, type SpellingWord } from '../src/lib/spelling/words.ts';
 
 const vowels = (word: string) => word.match(/[аеєиіїоуюя]/gi)?.length ?? 0;
@@ -65,7 +65,7 @@ test('an apostrophe of any kind, capitals and a Latin i are right; Latin letters
 	assert.ok(isRight(wordOf('сіль'), 'сiль'));
 	// Two spaces on a phone are a full stop
 	for (const typed of ['сіль.', 'Сіль. ', 'сіль!']) assert.ok(isRight(wordOf('сіль'), typed), typed);
-	assert.ok(!isRight(wordOf('сіль'), '.'));
+	assert.equal(written('.'), '');
 	assert.ok(!isRight(wordOf("м'ясо"), 'мясо'));
 	assert.ok(inLatin('sil'));
 	assert.ok(!inLatin('сiль'));

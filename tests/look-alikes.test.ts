@@ -40,9 +40,12 @@ test('every Ukrainian word of more than one syllable has one stress mark', () =>
 			}
 		}
 	}
-	const spellings = [...RUSSIAN_SPELLINGS.flatMap(([all]) => all.split(' ')), ...LOOK_ALIKES.flatMap(({ ru }) => (ru ? plain(ru.word) : []))];
-	assert.deepEqual(spellings.filter((word, i) => spellings.indexOf(word) !== i), [], 'a Russian word given twice');
 	for (const [, , say] of RUSSIAN_SPELLINGS) if (vowels(say) > 1) assert.ok(say.includes('\u0301'), say);
+});
+
+test('no Russian word is given twice', () => {
+	const spellings = [...RUSSIAN_SPELLINGS.flatMap(([all]) => all.split(' ')), ...LOOK_ALIKES.flatMap(({ ru }) => (ru ? plain(ru.word) : []))];
+	assert.deepEqual(spellings.filter((word, i) => spellings.indexOf(word) !== i), []);
 });
 
 const DB = new URL('../nebokrai.db', import.meta.url);
@@ -134,6 +137,7 @@ test('a search for a Russian or Polish word says what to say in Ukrainian', () =
 	// Found nothing, or only something else (2026-12-25)
 	assert.equal(said('как'), 'ru how як');
 	assert.equal(said('часы'), 'ru clock, watch годи́нник');
+	assert.equal(alikeTyped('лук')?.also, true);
 	assert.equal(said('Свёкла'), 'ru beetroot буря́к');
 	assert.equal(said('krzesło'), 'pl chair стіле́ць');
 	assert.equal(said('krzeslo'), 'pl chair стіле́ць');

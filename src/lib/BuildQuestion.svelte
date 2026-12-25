@@ -25,7 +25,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useHear } from '#lib/hear.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, speak } from '#lib/speak.ts';
+	import { lacksUkrainian } from '#lib/speak.ts';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
 	let { sentence, typed = false, tries = 2, onanswer, onnext }: {

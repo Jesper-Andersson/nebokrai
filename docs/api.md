@@ -554,8 +554,11 @@ form: `має рацію` is мати рацію, "to be right". For `w=ласк
 ```
 
 In a poem or story of the site, the meaning chosen for it by hand
-(`src/lib/chosen-meanings.ts`) goes first: коло in «Садок вишневий коло хати»
-is "around" and not "circle". Without `in`, a word of a poem is known
+(`src/lib/chosen-meanings.ts`, `src/lib/story-meanings.ts`) goes first: коло in
+«Садок вишневий коло хати» is "around" and not "circle", and two neighbours that
+are an entry elsewhere and not in that story are read apart. A story's page also
+has notes on the words the dictionary lacks (`src/lib/story-notes.ts`), which
+this address does not give. Without `in`, a word of a poem is known
 by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
 browser extension gets the same answer.
 
@@ -957,7 +960,7 @@ The answers carry dictionary data, and each source keeps its own licence
 | Results with `vesum_only: true`, their `kind`, `use` past Nebokrai's own suggestions, and `through` on a result with `match: "form"` | VESUM and dict_uk, CC BY-NC-SA 4.0: no commercial use |
 | `through` on a result with `match: "head"` | Wiktionary, CC BY-SA 4.0: it is read from the entry's head line |
 | `freq_rank` | FrequencyWords, CC BY-SA 4.0 |
-| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, CC BY-SA 4.0 for Nebokrai's own, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
+| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, CC BY-SA 4.0 for Nebokrai's own, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added, the pages split into sentences and a few slips corrected. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
 
 A result with `match: "form"` and an empty `matched_forms` was found with
 VESUM's help, but everything in it apart from `through` is the Wiktionary entry.
@@ -1382,8 +1385,10 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
   point's card (below, `grammar:bez-gen`) is kept as a word's is. A
   `last_review` later than the server's clock is taken as now. An account
   holds at most 10,000 cards; new ones beyond that are skipped.
-- `cards` returned are the account's cards stored at or after `since`, which
-  is the `now` of an earlier answer; `0` asks for all of them. Without
+- `cards` returned are the account's cards stored since `since`, which is the
+  `now` of an earlier answer, or up to ten seconds before it, so that one
+  another device was sending at that moment is not missed; `0` asks for all of
+  them. A card can thus come twice. Without
   `since` the list is empty: a browser with more than 500 cards to send
   leaves it out of every request but the last.
 - `settings` is `{ "new_per_day": 10, "decks": ["saved", "common-500"], "paused": ["common-1000"],
@@ -1406,7 +1411,8 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
   under `device`, a name it makes up for itself once (a UUID; 8 to 64 letters,
   digits, `-` or `_`). What it sends replaces what it sent before for those
   days, so a count sent twice is counted once, and a smaller count (an answer
-  undone) is taken as it is. Days sent without a valid `device` are ignored.
+  undone) is taken as it is. Under `anki-import`, the days of a deck brought
+  in from another app, the larger count is kept instead. Days sent without a valid `device` are ignored.
 - `days` returned are the sums for the account's other browsers, without the
   rows of `device`: the browser adds its own. Empty without `since`.
 - `progress` holds the learner's progress outside the cards, a record per kind
@@ -1923,7 +1929,7 @@ These are pages the browser visits, not JSON endpoints.
 | `400` | `{ "error": "invalid_json" }` | The body is not JSON. |
 | `400` | `{ "error": "invalid_words" }` | `/api/words/summary` and `/api/words/cards`: `words` is not a list, or has more than 500 items. `POST /api/lists/<id>/words`: `add` or `remove` is not a list, or has more than 5,000 items. |
 | `400` | `{ "error": "invalid_list" }` | `PUT /api/lists/<id>`: the id does not have the shape above, or the name is empty or longer than 40 characters. |
-| `401` | `{ "error": "signed_out" }` | No session, or it has ended. |
+| `401` | `{ "error": "signed_out" }` | No session, or it has ended, or the request says with an `X-Account: <id>` header that it is for another account than the session's. The site's own pages send that header, so that one left open after a change of account does not write to the new one. |
 | `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |

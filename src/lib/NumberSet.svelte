@@ -33,6 +33,7 @@
 		type NumberProgress, type NumberSetId
 	} from '#lib/numbers/sets.ts';
 	import { NUMBERS_SPOKEN } from '#lib/numbers/spoken.ts';
+	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { answered, type Round } from '#lib/phrases.ts';
 	import { introPath } from '#lib/practice/intros.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
@@ -43,10 +44,12 @@
 	import { useSettings } from '#lib/settings.ts';
 	import { useTellSilent } from '#lib/tell-silent.ts';
 
-	let { id, sounds }: {
+	let { id, sounds, spoken = NUMBERS_SPOKEN }: {
 		id: NumberSetId;
 		/** By line: its recording, null for none; a line the dictionary lacks is not there. */
 		sounds: Record<string, string | null>;
+		/** The computer voice's files; without a connection, those kept here. */
+		spoken?: Readonly<Record<string, string>>;
 	} = $props();
 
 	const settings = useSettings();
@@ -59,8 +62,10 @@
 	let following = $derived(numbersAfter(id));
 	/** For the lists, and for what a round asks, which "Play all" leaves alone. */
 	const tellSilent = useTellSilent();
-	const listening = new Listening(radio, () => set.parts.flatMap((part) => [...part.items]), () => sounds, tellSilent, NUMBERS_SPOKEN);
-	const asking = new Listening(radio, () => set.pool, () => sounds, tellSilent, NUMBERS_SPOKEN);
+	// svelte-ignore state_referenced_locally
+	const listening = new Listening(radio, () => set.parts.flatMap((part) => [...part.items]), () => sounds, tellSilent, spoken);
+	// svelte-ignore state_referenced_locally
+	const asking = new Listening(radio, () => set.pool, () => sounds, tellSilent, spoken);
 
 	let progress = $derived((review.progress.numbers?.sets ?? {}) as NumberProgress);
 	// Set in the browser: until then nothing is due
@@ -86,6 +91,10 @@
 		today = dayNumber(Date.now());
 		// The account may know pages practised on another device
 		void review.load();
+		if (!review.offline) {
+			const lines = [...set.parts.flatMap(({ items }) => [...items]), ...set.pool];
+			void keepPhrases(lines.flatMap(({ word, text }) => (sounds[word] ? [] : [text])), NUMBERS_SPOKEN);
+		}
 		try {
 			byEar = localStorage.getItem(EAR_KEY) !== '0';
 		} catch {
@@ -165,7 +174,7 @@
 			<ul>
 				{#each m.numbers.tips[id] as tip (tip)}<li><Mixed text={tip} /></li>{/each}
 			</ul>
-			{#if id === 'prices'}
+			{#if id === 'prices' && !review.offline}
 				<p><a href={linkTo(introPath('numbers'))}>{m.numbers.grammar}</a></p>
 			{/if}
 		</section>
@@ -178,11 +187,12 @@
 			</section>
 		{/each}
 		{#if listening.voiced}
-			<p class="note">{listening.mute ? m.numbers.noVoice : m.numbers.voice}</p>
+			{@const say = review.offline ? m.offlinePhrases : m.numbers}
+			<p class="note">{listening.mute ? say.noVoice : say.voice}</p>
 		{:else if listening.made}
 			<p class="note">{m.numbers.made}</p>
 		{/if}
-		<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		{#if !review.offline}<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
 
 		{#if following}
 			<p><a class="ui-btn" href={linkTo(numberPath(following))}>{m.phrases.next(m.numbers.name[following])} <Icon name="arrow-right" size={16} /></a></p>
@@ -205,7 +215,7 @@
 	{/if}
 </div>
 
-{#if !round || over}<FeatureList end="prose" />{/if}
+{#if !review.offline && (!round || over)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

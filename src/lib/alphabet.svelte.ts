@@ -14,7 +14,7 @@
 // variable: on the server one module serves every visitor.)
 import { DEFAULT_OPTIONS, parseOptions, type Options, type Progress } from './alphabet/drill.ts';
 import type { Review } from './review.svelte.ts';
-import { withHand, withLetters, withSkipped, withoutLetters } from './review/progress.ts';
+import { readsCyrillic, withHand, withLetters, withSkipped, withoutLetters } from './review/progress.ts';
 
 const OPTIONS_KEY = 'alphabet-options';
 
@@ -54,12 +54,12 @@ export class Alphabet {
 	}
 
 	/**
-	 * The learner reads Cyrillic already and has said so on /learn, which then
-	 * stops counting the letters as something still to do. The drill is not
-	 * changed by it, and what it has recorded is kept.
+	 * The learner reads Cyrillic already, and has said so on /learn or shown it
+	 * in the placement test. /learn then stops counting the letters as something
+	 * still to do. The drill is not changed by it, and what it has recorded is kept.
 	 */
 	get skipped(): boolean {
-		return this.#review.progress.alphabet?.skipped ?? false;
+		return readsCyrillic(this.#review.progress);
 	}
 
 	/** Browser only: read what this browser holds. A second call does nothing. */

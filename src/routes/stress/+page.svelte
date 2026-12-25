@@ -38,6 +38,7 @@
 	import {
 		planRound, wordQuestion, wordsToAsk, type Progress, type Question
 	} from '#lib/stress/round.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -129,6 +130,9 @@
 		}
 	}
 
+	// A round is drawn from what is known already: a press before that is read waits
+	const whenReady = new WhenReady(() => review.ready);
+
 	async function start() {
 		if (loading) return;
 		// In the press on Start: Safari then lets the words play by themselves
@@ -205,7 +209,7 @@
 	{#if stage === 'setup'}
 		<p class="lead">{m.stress.lead}</p>
 		<div class="begin">
-			<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary start" disabled={!review.ready} aria-busy={loading} onclick={start}>
+			<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary start" aria-busy={loading || whenReady.waiting !== null} onclick={() => whenReady.press('start', start)}>
 				<Icon name="play" size={16} filled />
 				{m.stress.start}
 			</button>

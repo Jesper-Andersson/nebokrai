@@ -156,6 +156,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		notes: notes(`
 			схопивши|схопити|having seized: what is done first, before the main verb|схопити: дія, що відбулася раніше за головну
 			дивуєшся|дивуватися|you wonder; “you” here is anyone, the poet too|тут: питаєш себе; «ти» тут — будь-хто, і сам поет
+			науки|наука|learning, knowledge; today mostly science|тут: знання
 		`),
 		words: `
 			день йти ніч голова схопити рука дивуватися чому апостол правда наука
@@ -216,6 +217,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			сна|сон|sleep; an old form of сну, from сон|сну
 			дивися|дивитися|look; today also дивись|дивись
 			як|як|here: if, when|тут: якщо, коли
+			та|той|here: that one, the (не та сирота, що…: not the orphan who…)|тут: ота, саме та
 			жебрак|жебрак|a beggar|той, хто просить милостиню
 			розпука|розпука|despair|відчай
 			се|це|this, it; an old form of це|це
@@ -253,6 +255,8 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			злилась||merged, flowed together; short for злилася|злилася: з’єдналася
 			жемчугах||pearls; an old word, today перли|перлах
 			розняти||to pull apart those who hold each other|роз’єднати
+			їх|вони|them: joy and sorrow|радість і журбу
+			радістю|радість|joy; з радістю is here “with Joy”, not “gladly”|радість: тут вона жива, як людина
 			друга|другий|the other; the verse stresses the end, but everyday speech says дру́га|наголос тут віршовий; звичайно — дру́га
 			спиня|спиняти|holds back, stops; short for спиняє|спиняє
 			дужчий|дужий|stronger, from дужий, strong|сильніший
@@ -283,6 +287,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		notes: notes(`
 			волі|воля|freedom; the word also means “will”|свободи
 			долі|доля|fate; here a good fate, happiness|доля; тут: щаслива доля
+			одна|один|only, alone: nothing but hope|лише вона, більше нічого
 			вернутись|вернутися|to return; also written вернутися|повернутися
 			вкраїну|Україна|Ukraine; Вкраїна is the poets’ short form of Україна|Україну
 			поглянуть|поглянути|to look; short for поглянути|поглянути
@@ -321,6 +326,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			видиш|видіти|you see; a western Ukrainian word, elsewhere бачиш|бачиш
 			шнурком|шнурок|here a line of birds, one after another; usually a shoelace|тут: вервечкою, одне за одним
 			вирій|вирій|the warm land where birds spend the winter, in old belief|теплий край, куди птахи відлітають на зиму
+			чути|чути|one can hear|можна почути
 			кру||the call of the cranes; it sounds like the end of умру, “I shall die”|крик журавлів
 			заки|заки|before, by the time that; a western Ukrainian word, elsewhere поки|поки
 			перелечу|перелетіти|I shall fly across|перелетіти: я перелечу
@@ -374,6 +380,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			вишверне||will fling out; an expressive word|викине, пожбурить
 			геть||away, right out|тут: зовсім, далеко від себе
 			сміття|сміття|rubbish|непотріб, який викидають
+			де|де|here: how could (it know)?; usually where|тут: хіба, як
 			доленька|доленька|fate, lot; a tender form of доля|доля, пестливо
 			відшук||a search|пошук
 			шматка|шматок|a piece; here, of bread|тут: шматка хліба
@@ -424,6 +431,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			подає|подавати|serves, brings to the table|ставить на стіл
 			научати|навчати|to teach (how things are done); today навчати|навчати
 			так|так|here: but, only|тут: та, але
+			дає|давати|не дає: won’t let her; first of all gives|не дає: не дозволяє, заважає
 			діточок|дитина|little children, said with tenderness|діти, пестливо
 			їх|вони|them; after a word such as коло today’s form is них|них
 			затихло|затихнути|has gone quiet|стихло
@@ -466,6 +474,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		`),
 		notes: notes(`
 			умились|вмитися|washed their faces; short for умилися|умилися
+			стали|стати|began (стали чекать: began to wait); usually became|тут: почали
 			чекать|чекати|to wait; short for чекати|чекати
 			барвів|барва|of colours; today барв|барв
 			убирать|вбирати|to dress up, adorn; short for убирати|прикрашати, наряджати
@@ -473,13 +482,15 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			розкішнім|розкішний|luxurious; the short ending of розкішному|розкішному
 			півсні||half-sleep, from півсон|напівсні
 			ввижалась|ввижатися|appeared, as in a dream; short for ввижалася|ввижалася, уявлялася
+			ясна|ясний|bright, clear|світла, гарна
 			стрівав||was meeting; a poetic word, usually зустрічав|зустрічав
+			їх|вони|them (стрівав їх); in the last line, after its noun: their|їх (стрівав їх); в останньому рядку: їхніми
 			вгледіли||caught sight of, saw|побачили
 			вколо|навколо|all around; today навколо|навколо
 			дарма|дарма|in vain, no use|марно
 			схилились|схилитися|bowed down; short for схилилися|схилилися
+			сміх|сміх|як на сміх: as if in mockery; сміх is laughter|як на сміх: ніби хтось глузує
 			засяяло|засяяти|began to shine|почало сяяти
-			їх|їх|their: here it stands after its noun|тут: їхніми
 			трупами|труп|corpses: a hard word, chosen on purpose|мертвими тілами
 		`),
 		words: `
@@ -527,9 +538,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			як|як|here: when|тут: коли
 			могилі|могила|here one of the ancient burial mounds of the steppe; today mostly “grave”|тут: степовий курган
 			вкраїні|Україна|Ukraine; Вкраїна is the poets’ short form of Україна|Україні
+			милій|милий|dear, beloved|дорогій, любій
 			лани|лан|wide fields of grain|великі поля
 			широкополі||broad, reaching far|широкі, просторі
 			кручі|круча|cliffs, the steep high banks of the river|стрімкі високі береги
+			чути|чути|було чути: one could hear|було чути: можна було почути
 			ревучий|ревіти|the roaring one: the Dnipro|той, що реве, — Дніпро
 			синєє|синій|blue; the long, songlike form of синє|синє
 			отоді|отоді|only then, at that very time|саме тоді
@@ -689,6 +702,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			стулю|стулити|I shall close (my eyes)|заплющу
 			хвильку|хвилька|a moment|мить
 			провідну|провідний|guiding; the verse stresses the middle, but everyday speech says провідну́|наголос тут віршовий; звичайно — провідну́
+			ясну|ясний|bright|світлу, яка сяє
 			владарку|володарка|ruler, queen|володарку
 		`),
 		words: `

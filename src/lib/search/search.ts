@@ -874,7 +874,10 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		}
 		// A meaning marked slang, derogatory and so on goes after the plain
 		// ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
-		const marked = matched.length > 0 && matched.every((s) => s.tags.some((t) => MARKED.has(t)));
+		// Not slang where the word itself was typed: чувак is "dude" before the shoe
+		// of the Crimean mountains, by how common each is (2026-12-25).
+		const marked = matched.length > 0 &&
+			matched.every((s) => s.tags.some((t) => MARKED.has(t) && !(t === 'slang' && rank === RANK.word)));
 		// Found only through a vulgar or derogatory meaning: after every plain result
 		// (not one english.json names: лайно́ is what "shit" asks for)
 		if (!listed && rank >= RANK.english && rank !== RANK.latin_form && (e.offensive ||

@@ -42,7 +42,6 @@
 	import { coverMaker } from '#lib/cover-makers.ts';
 	import { coverAtOnce } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
-	import { STORY_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
@@ -55,13 +54,14 @@
 	import { MAX_SAVED } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
+	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
 	import { hasCard, isOwn, isReadAloud, knownShare, learningShare, siteOf, sourceOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import type { PageData } from '../routes/read/[slug]/$types';
 
-	let { text, next, series }: Pick<PageData, 'text' | 'next' | 'series'> = $props();
+	let { text, next, series, notes, meanings }: Pick<PageData, 'text' | 'next' | 'series' | 'notes' | 'meanings'> = $props();
 
 	const settings = useSettings();
 	const review = useReview();
@@ -100,6 +100,13 @@
 	let marking = $derived(wordCards >= MARK_FROM);
 	let share = $derived(wordCards ? percent(knownShare(text.vocab, review.cards, now)) : null);
 	let learning = $derived(wordCards ? percent(learningShare(text.vocab, review.cards, now)) : 0);
+
+	/** What a word means here, for its card, where the dictionary lacks it or would say something else (story-notes.ts). */
+	const note = (word: string) => {
+		const key = plain(word);
+		const found = Object.hasOwn(notes, key) ? notes[key] : undefined;
+		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && (meanings?.[key] ?? meanings?.[found.entry]) };
+	};
 
 	/** The words to offer at the end: the commonest entry of each word with no card, not yet saved. */
 	let newWords = $derived.by(() => {
@@ -157,7 +164,7 @@
 		const before = new Set(saved.lists.map((each) => each.id));
 		adding = true;
 		taken = true;
-		const added = await saved.importWords(words, name, STORY_MEANINGS[text.slug], placesIn(words));
+		const added = await saved.importWords(words, name, meanings, placesIn(words));
 		adding = false;
 		if (added === null) {
 			taken = false;
@@ -394,6 +401,7 @@
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
 								within={text.slug}
+								{note}
 								line="story/{text.slug}/{page.page}.{sentence.n}"
 							/>{/each}
 					</p>

@@ -67,7 +67,7 @@
 				<a href="https://creativecommons.org/licenses/by/2.0/fr/" lang="en">Creative Commons Attribution 2.0 France</a>.
 				На сторінці кожного речення в Tatoeba названо його автора. Речення дібрано за автоматичною оцінкою
 				того, наскільки природно вони звучать. Де всі речення до слова мали помилки, кілька з них
-				показано виправленими: такі позначено «відредаговано», і ця позначка показує оригінал із Tatoeba.
+				показано виправленими: такі позначено «виправлено», і ця позначка показує оригінал із Tatoeba.
 				Для поширених слів, до яких у Tatoeba немає вдалого речення, приклади написано для Небокраю: під ними
 				стоїть «Джерело: Небокрай», а ліцензія в них та сама, що й у словника:
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
@@ -80,8 +80,8 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/" lang="en">CC BY 3.0</a> або
 				<a href="https://creativecommons.org/licenses/by/4.0/" lang="en">CC BY 4.0</a>; ті, що мають
 				некомерційну ліцензію, не взято. На сторінці кожного оповідання названо автора,
-				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси й
-				поділив сторінки на речення. Ще дванадцять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
+				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси,
+				поділив сторінки на речення й виправив кілька описок. Ще дванадцять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
 				уклав О. Білоусенко (Олександр Лотоцький) і яку видано в Києві 1918 року; вона є суспільним надбанням, а
 				її текст подають
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українські Вікіджерела</a>.
@@ -115,7 +115,7 @@
 
 			<dt>Частотність слів</dt>
 			<dd>
-				<a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> Гермита Дейва
+				<a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> Герміта Дейва
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>), на
 				основі субтитрів до фільмів і телепередач з <a href="https://www.opensubtitles.org/">OpenSubtitles</a>,
 				зібраних у корпусі <a href="https://opus.nlpl.eu/">OPUS</a>.
@@ -133,9 +133,9 @@
 				<a href="https://github.com/brown-uk/dict_uk">brown-uk/dict_uk</a> за ліцензією
 				<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" lang="en">Creative Commons Attribution-NonCommercial-ShareAlike 4.0</a>.
 				Небокрай читає список слів, опублікований з випуском 6.8.6. Українські слова, які пропонуються
-				замість російського слова чи суржику (митниця замість таможня), узято зі списку
+				замість російського слова чи суржику («митниця» замість «таможня»), узято зі списку
 				спотворених слів того самого проєкту станом на листопад 2026 року; ті кілька, що додав сам
-				Небокрай (дах замість криша), мають ліцензію словника. Слово, яке знає ВЕСУМ, але не
+				Небокрай («дах» замість «криша»), мають ліцензію словника. Слово, яке знає ВЕСУМ, але не
 				знає словник (книжечка), має сторінку з таблицею форм із ВЕСУМ і без значення, а стаття,
 				написана для Небокраю без власних форм, позичає таблицю у ВЕСУМ; на обох сторінках це зазначено
 				під таблицею.
@@ -315,7 +315,7 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
 				licence are left out. Each story’s page names its writer, translator and reader and links
-				its source and licence. Nebokrai added the stress marks and split the pages into sentences. Twelve more
+				its source and licence. Nebokrai added the stress marks, split the pages into sentences and corrected a few slips. Twelve more
 				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
 				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as

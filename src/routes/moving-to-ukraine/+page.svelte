@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
+	import OfflineReady from '#lib/OfflineReady.svelte';
 	import LinkColumns from '#lib/LinkColumns.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { dialoguePath, type DialogueId } from '#lib/dialogues.ts';
@@ -106,10 +107,12 @@
 		/>
 	</section>
 
-	<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	<!-- After the links: it comes a while after the page, and would push them down -->
+	{#if !review.offline}<OfflineReady />{/if}
+	{#if !review.offline}<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
 </div>
 
-<FeatureList end="prose" />
+{#if !review.offline}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

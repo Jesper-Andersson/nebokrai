@@ -68,7 +68,7 @@
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { ROUND_KEY, roundPlace, type RoundPlace } from '#lib/review/resume.ts';
-	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
+	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, newer, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -82,6 +82,7 @@
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
 	} from '#lib/review/keys.ts';
 	import { HARD_OFFER, hardWords } from '#lib/review/hard.ts';
+	import { cardMeaning, cardMeanings } from '#lib/review/first-meanings.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
 	import { inTurn } from '#lib/review/turns.ts';
 	import { askedByEar, wordPlayer } from '#lib/review/sound.ts';
@@ -95,7 +96,8 @@
 	import { pressOnce } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { useTellSilent } from '#lib/tell-silent.ts';
-	import { useToasts } from '#lib/toasts.ts';
+	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -111,7 +113,7 @@
 	let failed = $state(false);
 	/** The words asked for, each with the meaning it was asked with: one changed is asked for again. */
 	const asked = new Set<string>();
-	const askKey = (word: string) => `${word}\n${saved.meaningOf(word) ?? ''}`;
+	const askKey = (word: string) => `${word}\n${cardMeaning(word, saved) ?? ''}`;
 
 	// Moved on by every answer, and by the clock while the page is open, so a
 	// card on a learning step turns up when its minutes have passed.
@@ -252,12 +254,23 @@
 
 	/** The account's cards and choices are here too, or there is no account. */
 	let loaded = $state(false);
+	/**
+	 * A round may begin: they are here, or long enough was waited for. Begun
+	 * before them, on a phone just after the laptop, it asked for the words
+	 * learnt there as new, and the answers set their cards back (2026-12-25).
+	 */
+	let settled = $state(false);
+	const SETTLE_MS = 3000;
 	onMount(() => {
-		void review.load().finally(() => (loaded = true));
+		void review.load().finally(() => (loaded = settled = true));
+		const waited = setTimeout(() => (settled ||= review.hasCopy), SETTLE_MS);
 		// All of them, switched on or not: the list of decks says how far each has got.
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
 		const tick = setInterval(() => (now = Date.now()), 20_000);
-		return () => clearInterval(tick);
+		return () => {
+			clearInterval(tick);
+			clearTimeout(waited);
+		};
 	});
 
 	let savedWords = $derived(saved.items.map((item) => item.word));
@@ -378,7 +391,20 @@
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	/** Words forgotten again and again, for an extra round (/review/hard). Not offline, where it does not open, nor over one deck alone: it is from them all. */
 	let hard = $derived(review.offline || only || !commonHere ? 0 : hardWords(review.cards, words, now).length);
-	let ready = $derived(review.ready && saved.ready && (!review.offline || kept !== null));
+	// On a device new to the account they are waited for, however slow the line:
+	// every word would be a new one here, and answered as that it lost the
+	// schedule it had in the account
+	let waiting = $derived(review.ready && !review.hasCopy);
+	/** The account did not answer. Tried again when the connection is back, or by hand. */
+	let notFetched = $derived(waiting && loaded);
+	async function fetchAgain() {
+		loaded = false;
+		await review.sync();
+		loaded = true;
+	}
+	/** Nothing of the account's is here, and nothing has been saved since: it is all there still. */
+	let away = $derived(review.away && !saved.items.length);
+	let ready = $derived(review.ready && !waiting && saved.ready && (!review.offline || kept !== null));
 	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
 	let doneToday = $derived.by(() => {
 		const day = dayNumber(now);
@@ -437,9 +463,13 @@
 	// and the decks: until the card that was on show is among today's, or every
 	// deck has come and it is not.
 	let pending = $state.raw<RoundPlace | null>(null);
+	let who: string | null = null;
 	onMount(() => {
+		review.peek();
+		// Not the page's user: the copy kept for offline has none, and a round goes on there
+		who = review.owner;
 		try {
-			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search);
+			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search, who);
 			if (!pending) sessionStorage.removeItem(ROUND_KEY);
 		} catch {
 			// storage blocked: the round starts anew, as it always did
@@ -454,7 +484,7 @@
 			?? (today.fresh.includes(word) ? newCard(word, now) : null);
 	}
 	$effect(() => {
-		if (!pending || started || !ready) return;
+		if (!pending || started || !ready || !settled) return;
 		const place = pending;
 		const decksHere = commonHere;
 		if (!untrack(() => { newAnyway = place.newAnyway; return cardToday(place.word); }) && !(decksHere && left)) {
@@ -469,7 +499,7 @@
 		if (!started) return;
 		// Between rounds and at the day's end there is no place to keep
 		const place: RoundPlace | null = current && {
-			at: Date.now(), search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
+			at: Date.now(), who, search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
 			word: current.word, flipped, hushed
 		};
 		try {
@@ -489,7 +519,7 @@
 		untrack(() => day.startWords());
 	});
 	$effect(() => {
-		if (!begin || !ready || !(left || (today.held && !asStart)) || started) return;
+		if (!begin || !ready || !settled || !(left || (today.held && !asStart)) || started) return;
 		begin = false;
 		untrack(asStart ? start : learnNew);
 	});
@@ -536,7 +566,7 @@
 
 	async function askCards(words: string[]): Promise<WordCard[]> {
 		// With a limit: on a line that brings nothing, the kept cards take over
-		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf(words), places: saved.placesOf(words) }))).words;
+		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: cardMeanings(words, saved), places: saved.placesOf(words) }))).words;
 	}
 
 	async function fetchContent(wanted: string[]) {
@@ -586,7 +616,7 @@
 			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
 			keeping = keeping
-				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word), (word) => saved.placeOf(word)))
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => cardMeaning(word, saved), (word) => saved.placeOf(word)))
 				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
 		}, 500);
 		return () => clearTimeout(timer);
@@ -633,6 +663,38 @@
 		comeUp();
 	}
 
+	// Which cards are due is not known before they are read, nor which words are
+	// new before the decks have come, and the account may hold cards that this
+	// browser does not. A round left halfway comes back by itself, and Start must
+	// not begin a new one over it. So a press meanwhile waits: for the account's
+	// cards as long as the round itself does (`settled`), for the decks not for
+	// long, as they may not come at all.
+	const DECKS_WAIT_MS = 4000;
+	let counted = $derived(ready && loaded && (review.offline || commonHere));
+	const whenReady = new WhenReady(() => !pending && settled && (counted || (ready && left > 0)), DECKS_WAIT_MS);
+	/** No deck has a word in it and no card is begun. Only once counted: "First words" came and went while a learner's decks were on their way, and took the Start that was pressed with it. */
+	let nothingBegun = $derived(counted && !newFrom.length && !words.some((word) => review.cards.has(word)));
+
+	/** Decks that did not come are asked for again: the page asks by itself only once. */
+	function pressStart() {
+		if (!commonHere && !review.offline) review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
+		whenReady.press('start', startAny);
+	}
+
+	/** Start, pressed perhaps before it was known what there is: for one who has nothing yet, it is the first words. */
+	function startAny() {
+		// The round left halfway came back, or ?start began one, while the press waited
+		if (started) return;
+		if (!settled || waiting) {
+			// Waited long enough for the decks, but the account's cards are not here
+			// yet. Once it did not answer, "Try again" stands where Start was.
+			if (!notFetched) whenReady.press('start', startAny);
+			return;
+		}
+		if (left) start();
+		else if (nothingBegun && !only && !review.offline && review.start < PAST_DECKS) void firstWords();
+	}
+
 	function start() {
 		// Start goes, as does "Another round" at a round's end: the card's first button takes their focus
 		refocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body;
@@ -645,6 +707,18 @@
 		player.ready();
 		advance();
 	}
+
+	// The card on show has been answered elsewhere, on another device or in
+	// another tab: it is not asked again from where it stood before that.
+	$effect(() => {
+		const held = current && review.cards.get(current.word);
+		if (!held || !current || leaving || !newer(held, current)) return;
+		untrack(() => {
+			drag = 0;
+			pull = 0;
+			advance();
+		});
+	});
 
 	/** Go on with a round left for another page, on the card it was left at if that card is still to come. */
 	function resume(place: RoundPlace) {
@@ -677,6 +751,7 @@
 	/** Nothing is ticked that has a word in it, and no card is begun: the first cards, with their deck switched on. */
 	async function firstWords() {
 		await review.load();
+		if (waiting) return;
 		day.startWords();
 		if (left && !started) learnNew();
 	}
@@ -711,12 +786,29 @@
 		advance();
 	}
 
+	/**
+	 * An answer is sent with the next one, so that it can be undone until then.
+	 * With no next one it goes after a while: the laptop left on in the middle
+	 * of a round, the phone asked that card again (2026-12-25).
+	 */
+	const PAUSE_MS = 60_000;
+	let sending: ReturnType<typeof setTimeout> | undefined;
+	function sendAfter(ms: number) {
+		clearTimeout(sending);
+		sending = setTimeout(() => void review.flush(), ms);
+	}
+	onMount(() => () => {
+		clearTimeout(sending);
+		void review.flush();
+	});
+
 	function give(grade: Grade) {
 		if (!current || !flipped || leaving) return;
 		noteFocus();
 		const card = current;
 		last = { word: card.word, before: review.cards.get(card.word) ?? null };
 		review.record(answered(card, grade, Date.now()));
+		sendAfter(PAUSE_MS);
 		given = [...given, { word: card.word, good: grade === GOOD }];
 		if (grade === GOOD) ticks += 1;
 		// The card is seen off before the next one is shown, unless the
@@ -727,9 +819,11 @@
 			// Undone or stopped in the meantime: the card on show is no longer this one.
 			if (current !== card) return;
 			advance();
-			// The last answer of a round, or of the day, has no next answer to send it along.
+			// The last answer of a round, or of the day, has no next answer to
+			// send it along. It goes when the time for Undo is over, or when the
+			// page is left: sent at once, it took Undo away with it.
 			if (!current) {
-				void review.sync();
+				sendAfter(UNDO_DELAY);
 				sendFinished('review');
 			}
 		}, still ? 0 : LEAVE_MS);
@@ -739,6 +833,7 @@
 		if (!last || !review.canUndo(last.word)) return;
 		noteFocus();
 		review.undo(last.word, last.before);
+		clearTimeout(sending);
 		given = given.slice(0, -1);
 		ticks = 0;
 		roundOver = false;
@@ -1016,6 +1111,8 @@
 
 	{#if !started}
 		{#if warn}<ForgetNote />{/if}
+		<!-- Before the decks, all at nought, are taken for the cards being gone -->
+		{#if away && !review.offline}<section class="ui-card away"><KeptNote /></section>{/if}
 		<!-- Before a round: the decks; Today and the pace; the settings, folded,
 		     and the calendar. One column on a phone, two or three wider. -->
 		<div class="setup">
@@ -1154,7 +1251,7 @@
 			</div>
 
 			<div class="column two">
-				{#if ready && !newFrom.length && !words.some((word) => review.cards.has(word))}
+				{#if nothingBegun}
 					<!-- No deck has a word in it: three noughts over a Start that cannot be
 					     pressed say nothing, so the way to begin is said in their place.
 					     The decks to tick are the next thing down the page. -->
@@ -1179,8 +1276,12 @@
 					<!-- What Start leads to: the next round, with the whole pile said
 					     smaller. "300 to review" in large figures put people off. -->
 					<section class="ui-card today" aria-busy={!ready}>
-						<div class="next">
-							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
+						<div role="status">
+							{#if waiting}<p class="muted">{notFetched ? m.review.notFetched : m.review.fetching}</p>{/if}
+						</div>
+						{#if notFetched}<button type="button" class="ui-btn" onclick={fetchAgain}>{m.review.retry}</button>{/if}
+						{#if !notFetched}<div class="next">
+							<h2>{!counted && !left ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
 								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
 								<p class="muted">
@@ -1196,16 +1297,16 @@
 								<p class="muted">{m.review.next(label(nextDue - now))}</p>
 							{/if}
 						</div>
-						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !left} onclick={start}>
+						<button type="button" class="ui-btn ui-btn-primary" disabled={counted && !left} aria-busy={whenReady.waiting !== null} onclick={pressStart}>
 							{m.review.start}
-						</button>
+						</button>{/if}
 						{#if only}
 							<p class="muted note">{m.review.onlyList(deckName(only))} <a href={linkTo('/review')}>{m.review.allDecks}</a></p>
 						{/if}
 						{#if ready && today.held}
 							<p class="muted note">
 								{m.review.held(today.held, NEW_HOLD)}
-								<button type="button" class="resume" onclick={learnNew}>{m.review.learnNow}</button>
+								<button type="button" class="resume" disabled={!settled} onclick={learnNew}>{m.review.learnNow}</button>
 							</p>
 						{/if}
 						{@render hardOffer()}
@@ -1324,7 +1425,7 @@
 					</div>
 				{/if}
 				<!-- Offline, the note over the decks says where the answers go -->
-				{#if !review.offline}<div class="kept"><KeptNote /></div>{/if}
+				{#if !review.offline && !away}<div class="kept"><KeptNote /></div>{/if}
 			</div>
 		</div>
 	{:else if current && info}
@@ -1644,6 +1745,14 @@
 
 	.kept {
 		order: 2;
+	}
+
+	.away {
+		padding: 1rem 1.25rem;
+	}
+
+	.away :global(p) {
+		color: var(--ink);
 	}
 
 	.kept:empty {

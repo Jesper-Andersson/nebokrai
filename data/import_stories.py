@@ -38,7 +38,10 @@ treated as those of data/folk-tales/ are; each names its writer.
 What the script changes in a Storybooks story, and so what the reader page credits: a
 stress mark (U+0301) is added to a word only when the dictionary knows exactly
 one stressed spelling for it (вода́ stays вода́, but води has води́ and во́ди
-and stays bare), and each page is split into sentences. Nothing else.
+and stays bare), each page is split into sentences, and the slips listed in
+data/storybooks-corrections.tsv are put right: a wrong comma or capital in the
+Ukrainian, never a word the reader is heard to say otherwise, and an English
+sentence that says something else than the Ukrainian beside it.
 
 In a tale a mark can also be written by hand in its file, and is then kept as it
 is. That is for a word the dictionary has only as another word spelled the same
@@ -90,6 +93,7 @@ RAW = ROOT / "data" / "raw" / "storybooks"
 TALES = ROOT / "data" / "folk-tales"
 NEIGHBOURS = ROOT / "data" / "neighbours"
 CLASSICS = ROOT / "data" / "classics"
+CORRECTIONS = ROOT / "data" / "storybooks-corrections.tsv"
 WIKISOURCE = "https://uk.wikisource.org/wiki/"
 PUBLIC_DOMAIN = "https://creativecommons.org/publicdomain/mark/1.0/"
 TALE_CREDITS = [
@@ -141,7 +145,7 @@ CREATE TABLE text_sentences (
     page       INTEGER NOT NULL,
     n          INTEGER NOT NULL,        -- order within the page, from 1
     uk         TEXT NOT NULL,           -- with the stress marks added: Його́ моти́ка була́ закоро́тка.
-    uk_source  TEXT NOT NULL,           -- as Storybooks has it
+    uk_source  TEXT NOT NULL,           -- without them: as Storybooks has it, but for data/storybooks-corrections.tsv
     lemmas     TEXT NOT NULL,           -- JSON: one list of entry words per word of uk_source
     PRIMARY KEY (text_id, page, n)
 );
@@ -377,11 +381,31 @@ def slug_of(title, taken):
 
 # ---------------------------------------------------------------- import
 
+def corrections(path=CORRECTIONS):
+    """The slips to put right, by story and page: {("0004", 7): [("uk", "і до тепер", "і дотепер")]}."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            sid, page, language, now, better = line.split("\t")
+            out.setdefault((sid, int(page)), []).append((language, now, better))
+    return out
+
+
+def correct(story, slips):
+    """Put the story's slips right. One that is no longer there stops the script: Storybooks has changed the page."""
+    for page in story["pages"]:
+        for language, now, better in slips.get((story["source_id"], page["page"]), []):
+            if now not in page[language]:
+                sys.exit(f"{CORRECTIONS.name}: story {story['source_id']}, page {page['page']} has no “{now}”")
+            page[language] = page[language].replace(now, better, 1)
+    return story
+
+
 def load(raw):
     listing = raw / "list.html"
     if not listing.exists():
         sys.exit(f"No {listing}: run with --fetch first.")
-    stories = []
+    stories, slips = [], corrections()
     # In number order, so that a story keeps its id from one run to the next
     for sid in sorted(story_ids(listing.read_text(encoding="utf-8"))):
         path = raw / sid / "index.html"
@@ -390,7 +414,7 @@ def load(raw):
         story = parse_story(sid, path.read_text(encoding="utf-8"))
         if story is None:
             sys.exit(f"{path} has no pages: has the site changed?")
-        stories.append(story)
+        stories.append(correct(story, slips))
     return stories
 
 
@@ -525,6 +549,8 @@ def check(db):
     by_hand = {t.lower() for folder in (TALES, NEIGHBOURS, CLASSICS) for path in folder.glob("*.txt")
                for t in MARKED.findall(unicodedata.normalize("NFC", path.read_text(encoding="utf-8")))
                if STRESS in t}
+    by_hand |= {t.lower() for slips in corrections().values() for _, _, better in slips
+                for t in MARKED.findall(better) if STRESS in t}
     problems = []
     known = {w for (w,) in db.execute("SELECT DISTINCT word FROM entries")}
     for (sid, licence) in db.execute("SELECT source_id, licence FROM texts"):

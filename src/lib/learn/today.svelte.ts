@@ -15,7 +15,7 @@ import { plan } from '../review/cards.ts';
 import { dayKey } from '../review/days.ts';
 import { PAST_DECKS, commonDecksFor, newWords, nextStart, reviewWords, withStartDeck } from '../review/decks.ts';
 import { dayNumber } from '../review/fsrs.ts';
-import { textsRead } from '../review/progress.ts';
+import { readsCyrillic, textsRead } from '../review/progress.ts';
 import type { Review } from '../review.svelte.ts';
 import type { SavedWords } from '../saved.svelte.ts';
 import { readChoice, readReached, readsLetters, type PathChoice } from './start.ts';
@@ -68,7 +68,7 @@ export class LearnDay {
 	met = $derived(metAmong(this.#marks, LETTERS));
 	total = LETTERS.length;
 	letters = $derived.by(() => ({
-		known: this.known, total: LETTERS.length, skipped: this.#review.progress.alphabet?.skipped ?? false
+		known: this.known, total: LETTERS.length, skipped: readsCyrillic(this.#review.progress)
 	}));
 
 	/**

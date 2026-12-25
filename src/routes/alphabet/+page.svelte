@@ -45,6 +45,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -58,6 +59,8 @@
 
 	/** How long ?next waits for the account before it starts with what this browser knows. */
 	const ACCOUNT_WAIT_MS = 1500;
+	/** And how long Start waits for the words, where a round is to have some. */
+	const WORDS_WAIT_MS = 4000;
 	let here = true;
 
 	onMount(() => {
@@ -149,6 +152,10 @@
 		ask();
 		void tick().then(() => bringIntoView(bar));
 	}
+
+	// A round with words waits for the decks they come from, or it would be of
+	// letters alone; but not for long, as they may not come at all.
+	const whenReady = new WhenReady(() => alphabet.ready && (options.content === 'letters' || words !== null), WORDS_WAIT_MS);
 
 	function start() {
 		pool = poolFor(options, words ?? []);
@@ -354,7 +361,7 @@
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
 		<div class="begin no-print">
-			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready || !letters.length} onclick={start}>
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!letters.length} aria-busy={whenReady.waiting !== null} onclick={() => whenReady.press('start', () => stage === 'setup' && start())}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
 			<button

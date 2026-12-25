@@ -9,6 +9,8 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { NUMBER_SET_IDS, numberPath, numberReturns, type NumberProgress } from '#lib/numbers/sets.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -20,7 +22,10 @@
 	let progress = $derived<NumberProgress>(review.progress.numbers?.sets ?? {});
 	let due = $derived(numberReturns.due(progress, dayNumber(Date.now())));
 
-	onMount(() => void review.load());
+	onMount(() => {
+		if (!review.offline) void askToKeep(KEEP_PHRASES).catch(() => {});
+		void review.load();
+	});
 </script>
 
 <PageMeta title="{m.meta.title.numbers} · {m.meta.site}" description={m.meta.numbers} />
@@ -40,7 +45,7 @@
 	</LinkRows>
 </div>
 
-<FeatureList end="prose" />
+{#if !review.offline}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

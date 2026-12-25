@@ -71,10 +71,15 @@
 	let { name, size = 18, filled = false }: { name: IconName; size?: number; filled?: boolean } = $props();
 </script>
 
+<!-- `size` is in pixels at the browser's usual text size and grows with it: at
+     200% the settings' button kept a 20px drawing beside 28px words. The rule is
+     in :where(), so that any other gives way as the bare attributes did. -->
 <svg
 	viewBox="0 0 24 24"
 	width={size}
 	height={size}
+	style:--icon={size / 16}
+	data-icon
 	fill={filled ? 'currentColor' : 'none'}
 	stroke="currentColor"
 	stroke-width="1.8"
@@ -88,5 +93,10 @@
 <style>
 	svg {
 		flex: none;
+	}
+
+	:global(:where(svg[data-icon])) {
+		width: calc(var(--icon) * 1rem);
+		height: calc(var(--icon) * 1rem);
 	}
 </style>

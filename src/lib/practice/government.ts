@@ -431,6 +431,21 @@ export const NOUN_SETS = `
   порядок: order
 `;
 
+/** Whose it is by who does it, where the Ukrainian leaves it unsaid. */
+const OWNER: Readonly<Record<string, string>> = { ти: 'your', ви: 'your', ми: 'our', він: 'his', вона: 'her', вони: 'their' };
+
+/**
+ * The English of a made-up sentence, with the mother of whoever it is about.
+ * The nouns above are put in as they stand, "my mother", so that Вони
+ * сваряться з татом read "They quarrel with my father"; without мій in it, it is
+ * their own. Mended as it is read, so that the dictionary need not be loaded anew.
+ */
+export function ownersEnglish(uk: string, en: string): string {
+	const owner = OWNER[uk.split(' ')[0].toLocaleLowerCase('uk')];
+	if (!owner || /(^|[^а-яіїєґ])м(ій|о(я|є|ї|го|му|єму|єю|їм|їх|їми|ю|єї|їй))(?![а-яіїєґ])/i.test(uk)) return en;
+	return en.replace(/\bmy\b/g, owner);
+}
+
 /**
  * Other verbs with the same spelling, by how their first meaning begins: ті́кати
  * is what a clock does, and займа́тися can be to catch fire. A stress mark tells

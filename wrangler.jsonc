@@ -88,6 +88,8 @@
 		}
 	],
 
-	// Keep request logs and errors, to read in the dashboard or with `wrangler tail`
-	"observability": { "enabled": true }
+	// Keep errors, to read in the dashboard for up to seven days. Not a record
+	// of every request: Cloudflare says it can hold the visitor's IP address,
+	// and /privacy promises that the site stores none (until 2026-12-25 it was on).
+	"observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

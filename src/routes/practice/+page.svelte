@@ -248,7 +248,7 @@
 						{m.practice.weak}
 					</button>
 				{/if}
-				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" aria-busy={whenReady.waiting === 'start'} onclick={() => whenReady.press('start', () => (round = {}))}>
+				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" aria-busy={whenReady.waiting === 'start'} onclick={() => whenReady.press('start', () => (round ??= {}))}>
 					<Icon name="play" size={16} filled />
 					{m.practice.start}
 				</button>

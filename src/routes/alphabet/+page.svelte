@@ -343,7 +343,7 @@
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
 		<div class="begin no-print">
-			<button type="button" class="ui-btn ui-btn-primary start" disabled={!letters.length} aria-busy={whenReady.waiting !== null} onclick={() => whenReady.press('start', start)}>
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!letters.length} aria-busy={whenReady.waiting !== null} onclick={() => whenReady.press('start', () => stage === 'setup' && start())}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
 			<button

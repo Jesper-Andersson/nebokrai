@@ -635,16 +635,26 @@
 	}
 
 	// Which cards are due is not known before they are read, nor which words are
-	// new before the decks have come: a press meanwhile waits, but not for long,
+	// new before the decks have come, and the account may hold cards that this
+	// browser does not. A round left halfway comes back by itself, and Start must
+	// not begin a new one over it. So a press meanwhile waits, but not for long,
 	// as the decks may not come at all.
 	const DECKS_WAIT_MS = 4000;
-	let counted = $derived(ready && (review.offline || commonHere));
-	const whenReady = new WhenReady(() => counted || (ready && left > 0), DECKS_WAIT_MS);
+	let counted = $derived(ready && loaded && (review.offline || commonHere));
+	const whenReady = new WhenReady(() => !pending && (counted || (ready && left > 0)), DECKS_WAIT_MS);
 	/** No deck has a word in it and no card is begun. Only once counted: "First words" came and went while a learner's decks were on their way, and took the Start that was pressed with it. */
 	let nothingBegun = $derived(counted && !newFrom.length && !words.some((word) => review.cards.has(word)));
 
+	/** Decks that did not come are asked for again: the page asks by itself only once. */
+	function pressStart() {
+		if (!commonHere && !review.offline) review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
+		whenReady.press('start', startAny);
+	}
+
 	/** Start, pressed perhaps before it was known what there is: for one who has nothing yet, it is the first words. */
 	function startAny() {
+		// The round left halfway came back, or ?start began one, while the press waited
+		if (started) return;
 		if (left) start();
 		else if (nothingBegun && !only && !review.offline && review.start < PAST_DECKS) void firstWords();
 	}
@@ -1208,7 +1218,7 @@
 								<p class="muted">{m.review.next(label(nextDue - now))}</p>
 							{/if}
 						</div>
-						<button type="button" class="ui-btn ui-btn-primary" disabled={counted && !left} aria-busy={whenReady.waiting !== null} onclick={() => whenReady.press('start', startAny)}>
+						<button type="button" class="ui-btn ui-btn-primary" disabled={counted && !left} aria-busy={whenReady.waiting !== null} onclick={pressStart}>
 							{m.review.start}
 						</button>
 						{#if only}

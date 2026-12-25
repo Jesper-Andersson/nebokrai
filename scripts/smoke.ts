@@ -248,7 +248,7 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 }
 
 // Last, as the site is stopped for it: cutting the browser's connection leaves the service worker its own
-at = 'A dialogue without a connection';
+at = 'The kept pages without a connection';
 await page.send('Network.setCacheDisabled', { cacheDisabled: false });
 await page.send('Network.setBypassServiceWorker', { bypass: false });
 await open('/dialogues/cafe');
@@ -278,5 +278,5 @@ const kinds = Map.groupBy(problems, (p) => p.what);
 if (problems.length) {
 	stop(`${problems.length} problems:\n${[...kinds].map(([what, seen]) => `- ${seen[0].at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ''}: ${what}`).join('\n')}`);
 }
-console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and a dialogue opened without a connection. Nothing went wrong.`);
+console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and the kept pages opened without a connection. Nothing went wrong.`);
 process.exit(0);

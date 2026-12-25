@@ -196,7 +196,7 @@ async function visit(request: Request, url: URL): Promise<Response> {
 	answer.catch(() => {});
 	const path = barePath(url.pathname);
 	if (ONE_TRY.test(path)) return answer.catch(() => withoutConnection(url));
-	const wait = isOfflinePage(path) ? NEWER_WAIT_MS : (await keptFor(url)) ? ANSWER_WAIT_MS : LAST_WAIT_MS;
+	const wait = !(await keptFor(url)) ? LAST_WAIT_MS : isOfflinePage(path) ? NEWER_WAIT_MS : ANSWER_WAIT_MS;
 	return (await inTime(answer, wait)) ?? withoutConnection(url);
 }
 
@@ -241,14 +241,13 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// The sound of a line: from the network, and without one from what was kept
-	// when its dialogue was opened
+	// The sound of a line: what was kept when its page was opened, and else from
+	// the network. A line worded anew has a file of another name, so a kept one is
+	// never out of date, and on a line that brings nothing it plays at once.
 	if (url.pathname.startsWith(SOUNDS)) {
 		event.respondWith(
-			fetch(request).catch(async () => {
-				const file = await caches.match(url.pathname, { cacheName: SOUNDS_CACHE, ignoreVary: true });
-				return file ? partOf(file, request.headers.get('range')) : Response.error();
-			})
+			caches.match(url.pathname, { cacheName: SOUNDS_CACHE, ignoreVary: true }).catch(() => undefined)
+				.then((file) => (file ? partOf(file, request.headers.get('range')) : fetch(request)))
 		);
 		return;
 	}

@@ -2,7 +2,7 @@
 	"time": "01:49",
 	"kind": "fixes",
 	"body": {
-		"en": "On a poor connection, a bar shows that a pressed link is opening, and pages kept for offline use open without a long wait.",
-		"uk": "Якщо зв’язок слабкий, смужка вгорі показує, що сторінка відкривається, а збережені для роботи без інтернету сторінки не змушують довго чекати."
+		"en": "On a poor connection, a bar at the top shows that a pressed link is opening. If no answer comes in ten seconds, the copy kept for offline use opens instead, if there is one.",
+		"uk": "Якщо з’єднання слабке, смужка вгорі показує, що сторінка відкривається. Якщо відповіді немає 10 секунд, відкриється копія, збережена для роботи без інтернету, якщо вона є."
 	}
 }

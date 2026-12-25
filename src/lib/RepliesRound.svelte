@@ -31,7 +31,7 @@
 		round: Round;
 		/** The button that plays a line, described by the element with the id given. */
 		listen: Snippet<[Phrase, string]>;
-		/** The replies can be heard in this browser. */
+		/** The reply asked can be heard in this browser. */
 		heard: boolean;
 		/** Called when the learner goes on: until then the answer is on show. */
 		onanswer: (right: boolean) => void;
@@ -77,7 +77,8 @@
 	let bar: HTMLElement | undefined = $state();
 	let card: HTMLElement | undefined = $state();
 
-	const focusReply = (node: HTMLElement) => node.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+	/** Its button, or the reply itself where it is only to be read */
+	const focusReply = (node: HTMLElement) => (node.querySelector<HTMLElement>('button') ?? node).focus({ preventScroll: true });
 
 	// By the keys' place (KeyboardEvent.code), so they work with a Ukrainian layout
 	function onkeydown(event: KeyboardEvent) {
@@ -122,7 +123,7 @@
 			<p class="muted" lang="en">{exchange.question.meaning}</p>
 		</div>
 
-		<div class="reply" {@attach focusReply}>
+		<div class="reply" tabindex="-1" {@attach focusReply}>
 			{#if heard}
 				<div class="play">
 					{@render listen(asked, 'reply-hear')}
@@ -171,7 +172,7 @@
 		</div>
 	</article>
 {/key}
-<p class="keys">{m.moving.keys}</p>
+<p class="keys">{heard ? m.moving.keys : m.moving.keysReading}</p>
 
 <style>
 	p {
@@ -220,6 +221,11 @@
 		padding: 0.9rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
+	}
+
+	/* Focused by the page, not by the reader's Tab */
+	.reply:focus {
+		outline: none;
 	}
 
 	.play {

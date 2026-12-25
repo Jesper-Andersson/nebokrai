@@ -72,7 +72,8 @@
 		navigation.cancel();
 		const kept = online ? null : standIn(barePath(url.pathname));
 		if (kept?.page === OFFLINE_PHRASES) void goto(linkTo(kept.address));
-		else location.href = url.href;
+		// The flashcards' own kept page, whose address the service worker waits less for
+		else location.href = kept ? linkTo(kept.address) : url.href;
 	});
 
 	const parts = $derived([

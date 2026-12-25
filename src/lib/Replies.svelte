@@ -71,7 +71,8 @@
 	/** Played as its question comes: the learner has just pressed a button, so the browser allows it. */
 	function playAsked() {
 		const asked = round?.queue[0];
-		if (asked) listening.hear(asked);
+		// Without its file, a device that has no Ukrainian voice would read it in another language's
+		if (asked && listening.heard.includes(asked)) listening.hear(asked);
 	}
 
 	async function practise() {
@@ -118,7 +119,7 @@
 	<header class={{ 'ui-sr-only': round && !over }}>
 		<p class="note">{m.moving.place(MOVING_IDS.indexOf(id) + 1, MOVING_IDS.length)}</p>
 		<h1 class="ui-title">{m.moving.repliesOf(m.dialogues.name[id])}</h1>
-		{#if !round}<p class="lead">{m.moving.repliesLead}</p>{/if}
+		{#if !round}<p class="lead">{heard ? m.moving.repliesLead : m.moving.readLead}</p>{/if}
 	</header>
 
 	{#if !round}
@@ -128,7 +129,7 @@
 		</section>
 		<div class="buttons">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>
-				{#if heard}<Icon name="speaker" size={16} /> {m.moving.begin}{:else}{m.phrases.practise(exchanges.flatMap(({ replies }) => replies).length)}{/if}
+				{#if heard}<Icon name="speaker" size={16} /> {m.moving.begin}{:else}{m.moving.beginReading}{/if}
 			</button>
 			<a class="ui-btn" href={linkTo(dialoguePath(id))}>{m.moving.conversation}</a>
 		</div>
@@ -155,7 +156,7 @@
 		</p>
 		<p class="note"><a href={linkTo(MOVING_PATH)}>{m.moving.all}</a></p>
 	{:else if !over}
-		<RepliesRound {id} {round} {listen} {heard} onanswer={answer} onstop={backToStart} />
+		<RepliesRound {id} {round} {listen} heard={listening.heard.includes(round.queue[0])} onanswer={answer} onstop={backToStart} />
 	{:else}
 		<RoundEnd {round} {listening} describedby="replies-return">
 			<p id="replies-return">{left === null ? m.phrases.finished : m.moving.returns(left)}</p>

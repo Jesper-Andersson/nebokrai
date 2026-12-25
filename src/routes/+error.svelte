@@ -25,7 +25,7 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	let missing = $derived(page.status === 404);
-	/** The browser says there is no connection. That it says there is one proves nothing, so then the page says no more than that it failed. */
+	/** False once the browser says there is no connection, or the site itself does not answer (look): the browser's "online" proves nothing. */
 	let online = $state(true);
 	let offline = $derived(!missing && !online);
 	/** The flashcards are kept in this browser, and open without a connection. */

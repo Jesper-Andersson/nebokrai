@@ -2,9 +2,9 @@
      the new one is there, and a phone on a poor line showed nothing at all in the
      meantime (20 seconds were tried, 2026-12-25). After a second a bar moves along
      the top edge; people who saw a moving one waited about three times as long
-     (https://nngroup.com/articles/progress-indicators). After ten the page says so in words, or goes to the kept copy if
-     this browser has one (offline.ts), as the service worker does for a page
-     opened by its address. -->
+     (https://nngroup.com/articles/progress-indicators). After ten the page says
+     so in words, or goes to the kept copy if this browser has one (offline.ts),
+     as the service worker does for a page opened by its address. -->
 <script lang="ts">
 	import { navigating } from '$app/state';
 	import { barePath } from '#lib/address.ts';

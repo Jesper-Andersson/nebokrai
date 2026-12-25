@@ -4,6 +4,7 @@
      page of those who need it most. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { version } from '$app/env';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { askToKeep } from '#lib/keep-page.ts';
@@ -24,7 +25,7 @@
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let gone = false;
 		async function look(left: number) {
-			kept = await phrasesKept();
+			kept = await phrasesKept(version);
 			if (!kept && left && !gone) timer = setTimeout(() => void look(left - 1), LOOK_MS);
 		}
 		void askToKeep(KEEP_PHRASES).catch(() => {});
@@ -36,12 +37,13 @@
 	});
 </script>
 
-{#if kept}
-	<p><Icon name="check" size={16} /> <span>{m.offlinePhrases.kept}</span></p>
-{/if}
+<!-- Always in the page, so that its coming is read out -->
+<p class={{ 'ui-sr-only': !kept }} role="status">
+	{#if kept}<Icon name="check" size={16} /> <span>{m.offlinePhrases.kept}</span>{/if}
+</p>
 
 <style>
-	p {
+	p:not(:global(.ui-sr-only)) {
 		display: flex;
 		gap: 0.4rem;
 		margin: 0;

@@ -93,7 +93,6 @@
 	</ol>
 
 	<p class="note">{m.moving.rules}</p>
-	{#if !review.offline}<OfflineReady />{/if}
 
 	<section aria-labelledby="moving-useful">
 		<h2 class="ui-label" id="moving-useful">{m.moving.useful}</h2>
@@ -108,6 +107,8 @@
 		/>
 	</section>
 
+	<!-- After the links: it comes a while after the page, and would push them down -->
+	{#if !review.offline}<OfflineReady />{/if}
 	{#if !review.offline}<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
 </div>
 

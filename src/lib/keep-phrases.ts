@@ -2,14 +2,14 @@
 // be there without a connection: the text of them all, in one page
 // (offline.ts), and the sound of the one that was opened.
 //
-// Not the sound of all of them. The text is small, the sound about 5 MB,
-// and each new dialogue adds to that; a dialogue's own is about 200 KB. The
+// Not the sound of all of them. The text is small, the sound 5.7 MB,
+// and each new dialogue adds to that; a dialogue's own is about 200 KB, and the
+// longest page of numbers has 670 KB. The
 // advice is to keep what is small without asking and to ask before fetching
 // much (https://web.dev/articles/offline-ux-design-guidelines), and this way
 // there is nothing to ask. Nor any at all for a visitor whose browser is set to
 // save data. Recordings are Wikimedia's and are not kept, as with the
 // flashcards (review/kept.ts).
-import { version } from '$app/env';
 import { askToKeep } from './keep-page.ts';
 import { KEEP_PHRASES, KEPT_BUILD, OFFLINE_PHRASES, SOUNDS_CACHE } from './offline.ts';
 import { SPOKEN } from './spoken.ts';
@@ -50,10 +50,10 @@ export async function keepPhrases(texts: readonly string[], spoken: Readonly<Rec
 	}
 }
 
-/** Whether this build's page is kept in this browser: an older one may lack a part that this one has. */
-export async function phrasesKept(): Promise<boolean> {
+/** Whether the page of this build (`version` of $app/env) is kept in this browser: an older one may lack a part that this one has. */
+export async function phrasesKept(build: string): Promise<boolean> {
 	try {
-		return (await caches.match(OFFLINE_PHRASES, { ignoreVary: true }))?.headers.get(KEPT_BUILD) === version;
+		return (await caches.match(OFFLINE_PHRASES, { ignoreVary: true }))?.headers.get(KEPT_BUILD) === build;
 	} catch {
 		return false;
 	}

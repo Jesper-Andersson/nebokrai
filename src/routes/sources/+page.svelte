@@ -80,8 +80,8 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/" lang="en">CC BY 3.0</a> або
 				<a href="https://creativecommons.org/licenses/by/4.0/" lang="en">CC BY 4.0</a>; ті, що мають
 				некомерційну ліцензію, не взято. На сторінці кожного оповідання названо автора,
-				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси й
-				поділив сторінки на речення. Ще дванадцять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
+				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси,
+				поділив сторінки на речення й виправив кілька описок. Ще дванадцять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
 				уклав О. Білоусенко (Олександр Лотоцький) і яку видано в Києві 1918 року; вона є суспільним надбанням, а
 				її текст подають
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українські Вікіджерела</a>.
@@ -315,7 +315,7 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
 				licence are left out. Each story’s page names its writer, translator and reader and links
-				its source and licence. Nebokrai added the stress marks and split the pages into sentences. Twelve more
+				its source and licence. Nebokrai added the stress marks, split the pages into sentences and corrected a few slips. Twelve more
 				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
 				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as

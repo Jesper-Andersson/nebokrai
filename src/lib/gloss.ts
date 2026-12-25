@@ -14,6 +14,7 @@ import { groupMatched, type MatchedForm } from '#lib/forms.ts';
 import type { Chosen } from '#lib/chosen-meanings.ts';
 import { glossAt, glossFirst } from '#lib/meaning.ts';
 import type { Db } from '#lib/search/db.ts';
+import { plain } from '#lib/search/normalize.ts';
 import { phraseAt } from '#lib/search/phrase-at.ts';
 import { shortMeaning } from '#lib/short-meaning.ts';
 import { basesOf, type Base } from '#lib/search/pointer.ts';
@@ -106,19 +107,23 @@ export function namesInPlace<T extends { pos: string; freq_rank: number | null }
 	return [...readings.filter((r) => !late(r)), ...readings.filter(late)];
 }
 
+/** "[with accusative]" only heads the meanings under it, and says nothing by itself. */
+const onlyHeads = (gloss: string) => /^\[[^\]]*\]$/.test(gloss);
+
 function toGloss(r: SearchResult): Gloss {
+	// за opened on "[with genitive]", and on nothing else (2026-12-25)
+	const meant = r.glosses.filter((g) => !onlyHeads(g));
+	const [first, ...rest] = meant.length ? meant : r.glosses;
 	const gloss: Gloss = {
 		word: r.word,
 		headword: r.headword,
 		pos: r.pos,
 		tags: r.tags,
 		forms: r.match === 'form' && r.matched_forms ? groupMatched(r.matched_forms).groups : [],
-		meaning: r.glosses[0] ?? null,
+		meaning: first ?? null,
 		freq_rank: r.freq_rank
 	};
-	// "[with accusative]" only heads the meanings under it
-	const later = [...new Set(r.glosses.slice(1).filter((g) => !/^\[[^\]]*\]$/.test(g)).map(shortMeaning))]
-		.filter((g) => g !== shortMeaning(r.glosses[0]));
+	const later = [...new Set(rest.map(shortMeaning))].filter((g) => g !== shortMeaning(first));
 	if (later.length) gloss.more = later.slice(0, MORE);
 	if (later.length > MORE) gloss.left = later.length - MORE;
 	if (r.vesum_only) gloss.vesum_only = true;
@@ -129,13 +134,26 @@ function toGloss(r: SearchResult): Gloss {
 }
 
 /**
+ * Which of the reading's meanings was chosen by hand for this text; -1 for
+ * none. By the form itself where one was named (ту is "that", and та in the
+ * same tale is "and"), or else by the word: сі́сти for every сів and сі́ли. An
+ * entry that is itself a form (їх, "them") is chosen for that form alone:
+ * вони́ and ни́ми find it too, and are not "them" and "genitive".
+ */
+function chosenAt(r: SearchResult, form: string, meant: Chosen | undefined): number {
+	if (onlyNamesAForm(r) && r.word !== form) return -1;
+	const key = [form, r.word].find((name) => meant && Object.hasOwn(meant, name));
+	return key ? glossAt(meant![key], r, r.glosses) : -1;
+}
+
+/**
  * The reading with the meaning chosen for this text goes first, and that
  * meaning first in it. Only a reading the form has can be moved: in a tale
  * about a mother, має is still "has".
  */
-function fitting(found: SearchResult[], meant: Chosen | undefined): SearchResult[] {
-	for (const r of meant ? found : []) {
-		const at = Object.hasOwn(meant!, r.word) ? glossAt(meant![r.word], r, r.glosses) : -1;
+function fitting(found: SearchResult[], form: string, meant: Chosen | undefined): SearchResult[] {
+	for (const r of found) {
+		const at = chosenAt(r, form, meant);
 		if (at >= 0) return [{ ...r, glosses: glossFirst(r.glosses, at) }, ...found.filter((other) => other !== r)];
 	}
 	return found;
@@ -147,7 +165,8 @@ function fitting(found: SearchResult[], meant: Chosen | undefined): SearchResult
  * decides that: never across a comma, as in "ласка, склянку"). `stop` says
  * that a full stop follows: then тис. is ти́сяча before it is тис, "yew".
  * `meant` has the meanings chosen by hand for the text it stands in
- * (text-meanings.ts), which go before everything else.
+ * (text-meanings.ts), which go before everything else, and `apart` the
+ * phrases that this text does not have.
  */
 export async function glossFor(
 	db: Db,
@@ -155,27 +174,29 @@ export async function glossFor(
 	word: string,
 	before?: string,
 	after?: string,
-	{ stop = false, meant }: { stop?: boolean; meant?: Chosen } = {}
+	{ stop = false, meant, apart }: { stop?: boolean; meant?: Chosen; apart?: readonly string[] } = {}
 ): Promise<GlossAnswer> {
 	const w = word.trim();
 	if (!w) return { phrase: null, readings: [] };
+	const form = plain(w);
 
 	const [key, single] = await Promise.all([
-		phraseAt(db, w, before, after),
+		phraseAt(db, w, before, after, apart),
 		search(db, w, { limit: 10, vesum })
 	]);
 	const whole = key ? (await search(db, key, { limit: 3 })).find((r) => exact(r) && r.word.includes(' ')) : undefined;
 
 	const found = single.filter(exact);
-	const words = found.filter((r) => !onlyNamesAForm(r));
+	// їх names a form of вони́, and is the reading that fits in "he saw them"
+	const words = found.filter((r) => !onlyNamesAForm(r) || chosenAt(r, form, meant) >= 0);
 	const ordered = namesInPlace(words.length ? words : found, w);
 	const short = stop ? ordered.filter((r) => r.word.toLowerCase() === `${w.toLowerCase()}.`) : [];
-	const readings = fitting([...short, ...ordered.filter((r) => !short.includes(r))], meant).slice(0, READINGS).map(toGloss);
+	const readings = fitting([...short, ...ordered.filter((r) => !short.includes(r))], form, meant).slice(0, READINGS).map(toGloss);
 
 	const bases = await basesOf(db, readings.flatMap(({ meaning }) => meaning ?? []));
 	for (const reading of readings) {
 		const base = bases.get(reading.meaning ?? '');
 		if (base) reading.base = base;
 	}
-	return { phrase: whole ? toGloss(whole) : null, readings };
+	return { phrase: whole ? toGloss(fitting([whole], form, meant)[0]) : null, readings };
 }

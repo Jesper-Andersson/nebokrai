@@ -53,8 +53,8 @@
 		within?: string;
 		/** Which line of it this is: see GlossWord. */
 		line?: string;
-		/** For a poem (/poems/<poem>): the note written on a word, where it has one. See GlossWord. */
-		note?: (word: string) => { text: string; entry?: string } | undefined;
+		/** For a poem, a modern text or a story: the note written on a word, where it has one. See GlossWord. */
+		note?: (word: string) => { text: string; entry?: string; meaning?: string } | undefined;
 	} = $props();
 
 	// Tatoeba has sentences with a space before the last mark ("дочкою ."), and

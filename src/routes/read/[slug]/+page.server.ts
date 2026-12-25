@@ -1,6 +1,8 @@
 import { error } from '@sveltejs/kit';
 import { cachedJson } from '#lib/server/cache.ts';
 import { getDatabases } from '#lib/server/db.ts';
+import { STORY_MEANINGS } from '#lib/story-meanings.ts';
+import { notesOf } from '#lib/story-notes.ts';
 import { aroundText, textBySlug } from '#lib/texts.ts';
 import type { PageServerLoad } from './$types';
 
@@ -13,5 +15,6 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		return { text, ...around };
 	});
 	if (!text) error(404, 'No story at this address.');
-	return { text, next, series };
+	// Only this story's: all of them are 70 kB
+	return { text, next, series, notes: notesOf(text.slug), meanings: STORY_MEANINGS[text.slug] };
 };

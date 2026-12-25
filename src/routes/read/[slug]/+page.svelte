@@ -8,5 +8,5 @@
 </script>
 
 {#key data.text.slug}
-	<Story text={data.text} next={data.next} series={data.series} />
+	<Story text={data.text} next={data.next} series={data.series} notes={data.notes} meanings={data.meanings} />
 {/key}

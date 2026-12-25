@@ -21,7 +21,6 @@ const IT_IS_COLD = 'adj|хо́лодно|it is cold';
 const LITTLE_FOX = 'noun|лиси́чка|diminutive of лиси́ця (“fox”): little fox, foxie';
 const LITTLE_HARE = 'noun|за́йчик|endearing diminutive of за́єць';
 const CRAYFISH = 'noun|рак|crawfish, crayfish';
-const TOP = 'noun|верх|top, upper part';
 const TO_BECOME = 'verb|ста́ти|to become';
 const SAT_DOWN = 'verb|сі́сти|to sit down';
 const TO_COOK = 'verb|звари́ти|to boil, to cook (by boiling)';
@@ -70,7 +69,6 @@ export const POEM_MEANINGS: Chosen = {
 export const MODERN_MEANINGS: Chosen = {
 	звичайно: OF_COURSE,
 	захід: 'noun|за́хід|sunset',
-	капець: 'noun|капе́ць|the end, game over (bad, crazy or unmanageable situation)',
 	керівництво: 'noun|керівни́цтво|authorities, government',
 	лікарняний: 'noun|лікарня́ний|sick day',
 	любов: 'noun|любо́в|love (strong affection)',
@@ -98,7 +96,6 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
 	'avtobus-nomer-shist': { так: YES },
 	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
-	'bidnyi-vovk': { верх: TOP },
 	'choho-zh-vony-zradily': { тихо: 'adj|ти́хо|quiet' },
 	'chuzhyi-pidzhak': { Богдан: 'name|Богда́н|a male given name, Bohdan' },
 	'chyi-tse-harbuz': { сіяти: 'verb|сі́яти|to sow', сісти: SAT_DOWN, зварити: TO_COOK },
@@ -114,7 +111,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'koza-dereza': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, коса: 'noun|коса́|scythe' },
 	'koza-sobaka-ta-korova': { байдуже: INDIFFERENT },
 	'kurka-i-bahatonizhka': { копати: 'verb|ко́пати|to kick', копнути: 'verb|ко́пнути|to kick', рахунок: 'noun|раху́нок|score' },
-	'kurka-i-orel': { плата: 'noun|пла́та|pay, payment', якось: ONCE },
+	'kurka-i-orel': { якось: ONCE },
 	'kutsa-lysytsia': { лисичка: LITTLE_FOX, стати: TO_BECOME },
 	'lift-ne-pratsiuie': { жити: 'verb|жи́ти|to live', сходи: 'noun|схо́ди|stairs, staircase, stairway' },
 	'lysychka-i-rak': { лисичка: LITTLE_FOX, рак: CRAYFISH, заклад: 'noun|закла́д|wager, bet' },
@@ -137,7 +134,6 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'taras-znaie-dorohu': { поїхати: TO_GO, світити: 'verb|світи́ти|to shine, to glow, to radiate or reflect light', гора: 'noun|гора́|mountain', гриб: 'noun|гриб|mushroom, toadstool', так: YES },
 	'telesyk': { стати: TO_BECOME, мати: MOTHER },
 	'try-mishky-khytroshchiv': { лисичка: LITTLE_FOX },
-	'tsap-ta-baran': { верх: TOP },
 	'vid-zaichyka': { зайчик: LITTLE_HARE },
 	'vorona-i-hadiuka': { лисичка: LITTLE_FOX },
 	'zapyska-na-dveriakh': { швидкий: 'adj|швидки́й|fast, quick' },

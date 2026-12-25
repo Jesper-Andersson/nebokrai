@@ -1,0 +1,13 @@
+{
+	"time": "02:40",
+	"kind": "changed",
+	"title": {
+		"en": "Look up more words and trust the first answer",
+		"uk": "Точніший пошук і наголоси у словнику"
+	},
+	"body": {
+		"en": "Search knows Kiev, “didn’t” and about 150 more everyday words, and over 70 words now show the right stress.",
+		"uk": "Пошук розуміє Kiev, didn’t і ще близько 150 повсякденних слів, а понад 70 слів тепер мають правильний наголос."
+	},
+	"href": "/look-up"
+}

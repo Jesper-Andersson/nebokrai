@@ -82,6 +82,7 @@
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
 	} from '#lib/review/keys.ts';
 	import { HARD_OFFER, hardWords } from '#lib/review/hard.ts';
+	import { cardMeaning, cardMeanings } from '#lib/review/first-meanings.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
 	import { inTurn } from '#lib/review/turns.ts';
 	import { askedByEar, wordPlayer } from '#lib/review/sound.ts';
@@ -95,6 +96,7 @@
 	import { pressOnce } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -110,7 +112,7 @@
 	let failed = $state(false);
 	/** The words asked for, each with the meaning it was asked with: one changed is asked for again. */
 	const asked = new Set<string>();
-	const askKey = (word: string) => `${word}\n${saved.meaningOf(word) ?? ''}`;
+	const askKey = (word: string) => `${word}\n${cardMeaning(word, saved) ?? ''}`;
 
 	// Moved on by every answer, and by the clock while the page is open, so a
 	// card on a learning step turns up when its minutes have passed.
@@ -563,7 +565,7 @@
 
 	async function askCards(words: string[]): Promise<WordCard[]> {
 		// With a limit: on a line that brings nothing, the kept cards take over
-		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf(words), places: saved.placesOf(words) }))).words;
+		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: cardMeanings(words, saved), places: saved.placesOf(words) }))).words;
 	}
 
 	async function fetchContent(wanted: string[]) {
@@ -613,7 +615,7 @@
 			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
 			keeping = keeping
-				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word), (word) => saved.placeOf(word)))
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => cardMeaning(word, saved), (word) => saved.placeOf(word)))
 				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
 		}, 500);
 		return () => clearTimeout(timer);
@@ -658,6 +660,38 @@
 			recent, kin: review.related.kin
 		});
 		comeUp();
+	}
+
+	// Which cards are due is not known before they are read, nor which words are
+	// new before the decks have come, and the account may hold cards that this
+	// browser does not. A round left halfway comes back by itself, and Start must
+	// not begin a new one over it. So a press meanwhile waits: for the account's
+	// cards as long as the round itself does (`settled`), for the decks not for
+	// long, as they may not come at all.
+	const DECKS_WAIT_MS = 4000;
+	let counted = $derived(ready && loaded && (review.offline || commonHere));
+	const whenReady = new WhenReady(() => !pending && settled && (counted || (ready && left > 0)), DECKS_WAIT_MS);
+	/** No deck has a word in it and no card is begun. Only once counted: "First words" came and went while a learner's decks were on their way, and took the Start that was pressed with it. */
+	let nothingBegun = $derived(counted && !newFrom.length && !words.some((word) => review.cards.has(word)));
+
+	/** Decks that did not come are asked for again: the page asks by itself only once. */
+	function pressStart() {
+		if (!commonHere && !review.offline) review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
+		whenReady.press('start', startAny);
+	}
+
+	/** Start, pressed perhaps before it was known what there is: for one who has nothing yet, it is the first words. */
+	function startAny() {
+		// The round left halfway came back, or ?start began one, while the press waited
+		if (started) return;
+		if (!settled || waiting) {
+			// Waited long enough for the decks, but the account's cards are not here
+			// yet. Once it did not answer, "Try again" stands where Start was.
+			if (!notFetched) whenReady.press('start', startAny);
+			return;
+		}
+		if (left) start();
+		else if (nothingBegun && !only && !review.offline && review.start < PAST_DECKS) void firstWords();
 	}
 
 	function start() {
@@ -1212,7 +1246,7 @@
 			</div>
 
 			<div class="column two">
-				{#if ready && !newFrom.length && !words.some((word) => review.cards.has(word))}
+				{#if nothingBegun}
 					<!-- No deck has a word in it: three noughts over a Start that cannot be
 					     pressed say nothing, so the way to begin is said in their place.
 					     The decks to tick are the next thing down the page. -->
@@ -1242,7 +1276,7 @@
 						</div>
 						{#if notFetched}<button type="button" class="ui-btn" onclick={fetchAgain}>{m.review.retry}</button>{/if}
 						{#if !notFetched}<div class="next">
-							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
+							<h2>{!counted && !left ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
 								{#if doneToday || dayPieces.length > 1}{@render dayBar()}{/if}
 								<p class="muted">
@@ -1258,7 +1292,7 @@
 								<p class="muted">{m.review.next(label(nextDue - now))}</p>
 							{/if}
 						</div>
-						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !settled || !left} onclick={start}>
+						<button type="button" class="ui-btn ui-btn-primary" disabled={counted && !left} aria-busy={whenReady.waiting !== null} onclick={pressStart}>
 							{m.review.start}
 						</button>{/if}
 						{#if only}

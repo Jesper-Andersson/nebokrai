@@ -71,6 +71,49 @@
 				// Storage blocked: nothing is kept here
 			}
 		</script>
+		<!-- A button pressed before the site's own scripts have come. The page is
+		     drawn within a second and its buttons look ready, but on a slow phone
+		     it is 6 to 16 seconds until they are, and a press on "Start" was
+		     lost without a sign (2026-12-25). So the last one is remembered, the
+		     button says it is busy (app.css), and it is pressed again when the
+		     page can answer (src/routes/+layout.svelte). Links and forms work
+		     without scripts and are left alone.
+		     The server draws a page without knowing what the browser holds, so
+		     a press may have been meant for something else than what is there
+		     when the scripts have come. One on a button that is on or off is not
+		     kept: "Save word" on a word saved already would have taken it out.
+		     Nor is one whose button says something new by then: Start is "Start
+		     over" beside a placement test left halfway, and would have thrown
+		     it away. And whoever goes on to type or to a link has moved on. -->
+		<script nonce="%sveltekit.nonce%">
+			{
+				let pressed = null;
+				let said = '';
+				const says = (button) => [button.textContent.trim(), button.ariaLabel, button.ariaExpanded].join('|');
+				const forget = () => {
+					pressed?.removeAttribute('aria-busy');
+					pressed = null;
+				};
+				const hear = ({ target }) => {
+					const control = target.closest?.('a, button, input, select, textarea, label');
+					if (!control) return;
+					forget();
+					if (!control.matches('button[type="button"]:not([aria-pressed], [aria-checked])')) return;
+					pressed = control;
+					said = says(control);
+					control.setAttribute('aria-busy', 'true');
+				};
+				addEventListener('click', hear, true);
+				addEventListener('input', forget, true);
+				window.answerPress = () => {
+					removeEventListener('click', hear, true);
+					removeEventListener('input', forget, true);
+					const button = pressed;
+					forget();
+					if (button?.isConnected && says(button) === said) button.click();
+				};
+			}
+		</script>
 		<!-- The interface text in the page's language (scripts/text-files.ts) -->
 		%app.texts%
 		%sveltekit.head%

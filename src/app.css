@@ -1028,6 +1028,27 @@ select {
 	cursor: progress;
 }
 
+/* One that is not greyed has no other sign that it was pressed: one waiting for
+   its page to be ready (src/app.html, src/lib/when-ready.svelte.ts) or for an
+   answer. A ring breathes around it, whatever kind of button it is. Not the
+   button itself: at 0.55 the label of a blue one fell to 2.5:1. */
+button[aria-busy='true']:not(:disabled) {
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+	animation: ui-waiting 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes ui-waiting {
+	to {
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	button[aria-busy='true']:not(:disabled) {
+		animation: none;
+	}
+}
+
 /* Something not built yet, shown so that the way it will go is visible
    (importing a deck). A greyed button reads as one that is broken or waiting
    on something the visitor has not done; a dashed outline is how the site

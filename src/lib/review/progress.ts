@@ -417,6 +417,21 @@ export function mergeRecords(a: ProgressRecords, b: ProgressRecords): ProgressRe
 export const placementInForce = (record: PlacementRecord | undefined): PlacementResult | null =>
 	record?.results[0] ?? null;
 
+/** So many words known in the placement test say that the letters are read: every word of it stands in Cyrillic alone. */
+export const READS_FROM = 100;
+
+/**
+ * Whether the letters are behind the learner by their own word on /learn, or by
+ * the placement test. One the test told "You probably know 500–1,000 words"
+ * was put at the stage "Letters", with 33 of them to learn (2026-12-25).
+ * Someone who knows no letter knows no word there, and guesses are taken off the
+ * size (placement.ts scoreWords); the number leaves room for a few that are not.
+ */
+export const readsCyrillic = (records: Pick<ProgressRecords, 'alphabet' | 'placement'>): boolean => {
+	const result = placementInForce(records.placement);
+	return (records.alphabet?.skipped ?? false) || (!!result?.reliable && result.size >= READS_FROM);
+};
+
 /** Where new common words start: 1 without a reliable placement. */
 export const startOf = (record: PlacementRecord | undefined): number => {
 	const result = placementInForce(record);

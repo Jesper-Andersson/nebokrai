@@ -42,6 +42,7 @@
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
 	import { addResult, textsRead, undoResult, type PlacementResult } from '#lib/review/progress.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { forgetReached } from '#lib/learn/start.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	let { data } = $props();
@@ -260,6 +261,7 @@
 	function undo() {
 		const record = review.progress.placement;
 		if (record?.results.length) review.changeProgress('placement', undoResult(record, Date.now()));
+		forgetReached();
 		void goto(linkTo('/learn'));
 	}
 

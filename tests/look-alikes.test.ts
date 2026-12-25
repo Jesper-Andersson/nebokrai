@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
+import { alikeLeads } from '../src/lib/alike/leads.ts';
 import { alikeTyped, alikesOf, withAlike } from '../src/lib/alike/notes.ts';
 import { ROUND, alikesFor, answered, choices, overlap, parts, planRound, textsOf } from '../src/lib/alike/round.ts';
 import { KNOWN, LOOK_ALIKES, PARTS, RUSSIAN_SPELLINGS } from '../src/lib/alike/words.ts';
@@ -39,6 +40,8 @@ test('every Ukrainian word of more than one syllable has one stress mark', () =>
 			}
 		}
 	}
+	const spellings = [...RUSSIAN_SPELLINGS.flatMap(([all]) => all.split(' ')), ...LOOK_ALIKES.flatMap(({ ru }) => (ru ? plain(ru.word) : []))];
+	assert.deepEqual(spellings.filter((word, i) => spellings.indexOf(word) !== i), [], 'a Russian word given twice');
 	for (const [, , say] of RUSSIAN_SPELLINGS) if (vowels(say) > 1) assert.ok(say.includes('\u0301'), say);
 });
 
@@ -128,6 +131,10 @@ test('a search for a Russian or Polish word says what to say in Ukrainian', () =
 	assert.equal(said(' Городе '), 'ru city мі́сто');
 	assert.equal(said('год'), 'ru year рік');
 	assert.equal(said('sklep'), 'pl shop магази́н');
+	// Found nothing, or only something else (2026-12-25)
+	assert.equal(said('как'), 'ru how як');
+	assert.equal(said('часы'), 'ru clock, watch годи́нник');
+	assert.equal(said('Свёкла'), 'ru beetroot буря́к');
 	assert.equal(said('krzesło'), 'pl chair стіле́ць');
 	assert.equal(said('krzeslo'), 'pl chair стіле́ць');
 	assert.equal(said('miło'), 'pl nicely, pleasantly приє́мно');
@@ -141,6 +148,15 @@ test('the note is left out where the first card says the word is not standard Uk
 	assert.equal(withAlike(answer('неделя', 'nonstandard')).alike, undefined);
 	assert.equal(withAlike(answer('город')).alike?.say, 'мі́сто');
 	assert.ok(!('alike' in withAlike(answer('кава'))));
+});
+
+test('the note comes before a card that only starts with what was typed', () => {
+	const answer = (query: string, ...matches: string[]) =>
+		withAlike({ query, results: matches.map((match) => ({ match })), suggestions: [] } as unknown as LookupResult);
+	assert.ok(alikeLeads(answer('нож', 'prefix')));
+	assert.ok(alikeLeads(answer('часы')));
+	assert.ok(!alikeLeads(answer('город', 'word', 'prefix')));
+	assert.ok(!alikeLeads(answer('кава', 'prefix')));
 });
 
 test('a word’s page names each language it misleads in', () => {

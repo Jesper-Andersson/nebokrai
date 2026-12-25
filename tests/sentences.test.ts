@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { SAYINGS } from '../src/lib/search/sayings.ts';
-import { alike, otherWays, sentencesFor, withSentences } from '../src/lib/search/sentences.ts';
+import { alike, otherWays, sentencesFor, taughtInLatin, withSentences } from '../src/lib/search/sentences.ts';
 import { shownMeanings } from '../src/lib/search/meanings.ts';
 import { lookup } from '../src/lib/search/suggest.ts';
 import { openLocal } from './local-db.ts';
@@ -93,6 +93,19 @@ test('a phrase written another way than the dictionary writes it', { skip }, asy
 	assert.equal(await first('twenty one'), 'двадцять один');
 	assert.deepEqual(otherWays('в мене є'), ['у мене є']);
 	assert.ok(otherWays("I'm cold").includes('i am cold'));
+});
+
+test('a phrase typed by ear in Latin letters is found as the same in Cyrillic is', { skip }, async () => {
+	for (const [query, uk] of [
+		['ya tebe lyublyu', 'я тебе люблю'], ['Ya tebe kohayu', 'я тебе кохаю'], ['yak tebe zvaty', 'Як тебе звати?'],
+		['ya hochoo dodomoo', 'Я хочу додому.'], ['na zdorovya', "На здоров'я!"]
+	]) {
+		assert.ok(taughtInLatin(query), query);
+		const { results, sentences } = await withSentences(openLocal('nebokrai.db'), await lookup(openLocal('nebokrai.db'), query));
+		assert.equal(sentences?.[0]?.uk.replaceAll('\u0301', '') ?? results[0]?.word, uk, query);
+	}
+	// One word has its keys in the dictionary, and English is no Ukrainian
+	for (const query of ['kava', 'thank you', 'to be', 'я тебе люблю']) assert.equal(taughtInLatin(query), null, query);
 });
 
 test('a sign is answered with itself, and with no word one letter away', { skip }, async () => {

@@ -14,7 +14,7 @@
 import { DIALOGUES, DIALOGUE_IDS, dialoguePath } from '../dialogues.ts';
 import { GROUP_IDS, PHRASES, groupPath } from '../phrases.ts';
 import type { Db } from './db.ts';
-import { isCyrillic, plain } from './normalize.ts';
+import { byEnglishEar, heardLatin, isCyrillic, looseLatin, nationalTranslit, plain } from './normalize.ts';
 import { SAYINGS } from './sayings.ts';
 import { englishWords, readings, search, verbBases, type SearchOptions } from './search.ts';
 import { corrected, type LookupResult } from './suggest.ts';
@@ -159,6 +159,21 @@ export function taughtAsAsked(query: string): boolean {
 		said(cyrillic ? uk : en).some((part) => wordsOf(part, cyrillic).sort().join(' ') === asked));
 }
 
+/** Each taught line, and each part of one, by its loose Latin spelling; the first of two that are spelled alike. */
+const BY_LATIN = new Map(TAUGHT.flatMap(({ uk }) => said(uk)).reverse().map((part) => [looseLatin(nationalTranslit(part)), part]));
+
+/**
+ * The taught line a query in Latin letters spells: "ya tebe lyublyu" is «я тебе́
+ * люблю́». Typed so by those who know it by ear, and it found nothing while the
+ * same in Cyrillic did (2026-12-25). Only of two words or more: one word has keys
+ * of its own in the dictionary.
+ */
+export function taughtInLatin(query: string): string | null {
+	if (isCyrillic(query) || !query.trim().includes(' ')) return null;
+	const heard = byEnglishEar(query) ? heardLatin(query) : null;
+	return BY_LATIN.get(looseLatin(query)) ?? (heard && BY_LATIN.get(heard)) ?? null;
+}
+
 /** The sentences closest to `query`, at most three; none when nothing is near. */
 export async function sentencesFor(db: Db, query: string): Promise<FoundSentence[]> {
 	const cyrillic = isCyrillic(query);
@@ -200,6 +215,14 @@ const unsure = (answer: LookupResult) => answer.results.every((r) => loose(r.mat
  */
 export async function withSentences(db: Db, answer: LookupResult, options: SearchOptions = {}): Promise<LookupResult> {
 	if (!unsure(answer)) return answer;
+	const heard = taughtAsAsked(answer.query) ? null : taughtInLatin(answer.query);
+	if (heard) {
+		const { corrected: _, ...rest } = answer;
+		const results = (await search(db, plain(heard).trim(), options)).filter((r) => r.match === 'word');
+		return results.length
+			? { ...rest, results, suggestions: [] }
+			: { ...rest, sentences: await sentencesFor(db, heard), taught: true, suggestions: [] };
+	}
 	const { query } = answer;
 	const exact = taughtAsAsked(query);
 	if (!exact) {

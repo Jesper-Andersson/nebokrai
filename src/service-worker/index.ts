@@ -7,8 +7,8 @@
 // static/offline.html, kept from the day the worker was installed, and two
 // parts of the site are answered with a page of their own, for someone who has
 // used them: the flashcards with /review/offline (src/lib/review/kept.ts keeps
-// their words), and the phrases, dialogues and words by topic with
-// /phrases/offline (src/lib/keep-phrases.ts keeps their sound).
+// their words), and the phrases, dialogues, words by topic, numbers and moving
+// to Ukraine with /phrases/offline (src/lib/keep-phrases.ts keeps their sound).
 //
 // It keeps nothing else, on purpose:
 //
@@ -33,7 +33,7 @@
 import { version } from '$app/env';
 import { barePath, langOf, localPath } from '../lib/address.ts';
 import { ANSWER_WAIT_MS } from '../lib/ask.ts';
-import { KEPT_PAGES, SOUNDS, SOUNDS_CACHE, isOfflinePage, partOf, standIn } from '../lib/offline.ts';
+import { KEPT_BUILD, KEPT_PAGES, SOUNDS, SOUNDS_CACHE, isOfflinePage, partOf, standIn } from '../lib/offline.ts';
 import { KEPT_CACHE } from '../lib/review/offline.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
@@ -53,14 +53,17 @@ const inBoth = (page: string) => [page, localPath(page, 'uk')];
  * name would leave everyone without them until they next opened them.
  */
 const PAGES = 'flashcards-page';
-/** The header that says which build the kept page is from. */
-const BUILD = 'x-kept-build';
 /** Of the page's headers, those that go with the copy: its policy names the nonce of its own script. */
 const HEADERS = ['content-type', 'content-security-policy', 'referrer-policy', 'x-content-type-options'];
 /** The build's files, named by their content: the same address is always the same file. */
 const BUILT = '/_app/immutable/';
 
 sw.addEventListener('install', (event) => {
+	// At once, and not when the last tab of the site is closed: a phone that kept
+	// one open, or the installed app, went on with the worker of the day it was
+	// opened, which takes its own build for the newest and never kept a newer page
+	// (tried across a release, 2026-12-25). Nothing here depends on the page's build.
+	void sw.skipWaiting();
 	event.waitUntil(
 		(async () => {
 			// `reload`: from the network, not the browser's cache of an older copy
@@ -101,7 +104,7 @@ let keeping: Promise<void> = Promise.resolve();
 async function keepPage(wanted: string): Promise<void> {
 	const cache = await caches.open(PAGES);
 	const isKept = async (page: string) => (await Promise.all(inBoth(page).map((each) => cache.match(each)))).every(Boolean);
-	const isNew = async (page: string) => (await cache.match(page))?.headers.get(BUILD) === version;
+	const isNew = async (page: string) => (await cache.match(page))?.headers.get(KEPT_BUILD) === version;
 	const bases: string[] = [];
 	for (const page of Object.values(KEPT_PAGES)) if (page === wanted || (await isKept(page))) bases.push(page);
 	const addresses = bases.flatMap(inBoth);
@@ -116,7 +119,7 @@ async function keepPage(wanted: string): Promise<void> {
 		// Named in the page or, for the ones to load early, in its Link header
 		const named = `${response.headers.get('link') ?? ''} ${html}`.matchAll(/[^"'<>\s(]*\/_app\/immutable\/[^"'<>\s)]+/g);
 		for (const [address] of named) files.add(new URL(address, response.url).href);
-		const headers = new Headers({ [BUILD]: version });
+		const headers = new Headers({ [KEPT_BUILD]: version });
 		for (const name of HEADERS) {
 			const value = response.headers.get(name);
 			if (value) headers.set(name, value);
@@ -155,8 +158,21 @@ function keptFor(url: URL): Promise<Response | undefined> {
 	return keptPage(localPath(instead?.page ?? path, langOf(url.pathname)));
 }
 
-/** How long a kept page or its script waits for a newer one from the server. */
+/** How long a kept page waits for a newer one from the server. */
 const NEWER_WAIT_MS = 2000;
+/**
+ * How long a page with no kept copy may take to begin. The installed app opens
+ * on such a page, and on a line that brings nothing it stayed blank for minutes.
+ * The slowest page takes about 5 seconds on the server.
+ */
+const LAST_WAIT_MS = 2 * ANSWER_WAIT_MS;
+/** Logging in is a page of the server's own, or another site's: a second try with the same address would fail. */
+const ONE_TRY = /^\/(?:login|logout|auth)\//;
+/**
+ * Kept pages a visitor is on the way to because the server has just not
+ * answered: asking it again there took two seconds more.
+ */
+const straight = new Set<string>();
 
 /** The answer, or null when it failed or has not begun after `wait`. */
 async function inTime(answer: Promise<Response>, wait: number): Promise<Response | null> {
@@ -170,15 +186,17 @@ async function inTime(answer: Promise<Response>, wait: number): Promise<Response
 /**
  * A page from the server. On a line that is there and brings nothing (a train, a
  * phone at the edge of its network) the browser itself waits for minutes, with
- * the kept page in the phone all the while. Only an address with a kept page
- * stops waiting: any other is better late than not at all.
+ * the kept page in the phone all the while. An address without a kept page is
+ * waited for longer, as late is better than not at all.
  */
 async function visit(request: Request, url: URL): Promise<Response> {
+	if (straight.delete(url.pathname + url.search)) return withoutConnection(url);
 	const answer = fetch(request);
 	// Asked for at once, and only waited for below
 	answer.catch(() => {});
-	if (!(await keptFor(url))) return answer.catch(() => withoutConnection(url));
-	const wait = isOfflinePage(barePath(url.pathname)) ? NEWER_WAIT_MS : ANSWER_WAIT_MS;
+	const path = barePath(url.pathname);
+	if (ONE_TRY.test(path)) return answer.catch(() => withoutConnection(url));
+	const wait = isOfflinePage(path) ? NEWER_WAIT_MS : (await keptFor(url)) ? ANSWER_WAIT_MS : LAST_WAIT_MS;
 	return (await inTime(answer, wait)) ?? withoutConnection(url);
 }
 
@@ -190,7 +208,11 @@ async function withoutConnection(url: URL): Promise<Response> {
 	const kept = await keptPage(localPath(instead?.page ?? path, lang));
 	if (kept && isOfflinePage(path)) return kept;
 	// Its own address, so that the page knows what it is, reloaded too
-	if (kept && instead) return Response.redirect(localPath(instead.address, lang), 302);
+	if (kept && instead) {
+		const address = new URL(localPath(instead.address, lang), url);
+		straight.add(address.pathname + address.search);
+		return Response.redirect(address.href, 302);
+	}
 	// (`ignoreVary`: the kept page is the answer whatever headers this request carries.)
 	const page = await caches.match(OFFLINE, { ignoreVary: true });
 	if (!page) return Response.error();
@@ -208,20 +230,13 @@ sw.addEventListener('fetch', (event) => {
 	const url = new URL(request.url);
 	if (url.origin !== sw.location.origin) return;
 
-	// A script or style of the build: from the network or the browser's own
-	// cache as ever, and only when neither has it from the kept pages'.
-	// An answer of "not found" counts too: a connection that comes back between
-	// the kept page and its scripts may meet a newer build without them.
+	// A script or style of the build: the kept one if there is one, as the same
+	// address is always the same file, and else from the network or the browser's
+	// own cache. Until 2026-12-25 the network was asked first, and on a line that
+	// brings nothing every kept page stood two seconds without its scripts.
 	if (url.pathname.startsWith(BUILT)) {
 		event.respondWith(
-			(async () => {
-				const asked = fetch(request);
-				const answer = await inTime(asked, NEWER_WAIT_MS);
-				if (answer?.ok) return answer;
-				// Late or refused. The same address is always the same file, so a kept one will do
-				const kept = await caches.match(request.url, { cacheName: PAGES, ignoreVary: true });
-				return kept ?? answer ?? asked.catch(() => Response.error());
-			})()
+			caches.match(request.url, { cacheName: PAGES, ignoreVary: true }).catch(() => undefined).then((kept) => kept ?? fetch(request))
 		);
 		return;
 	}

@@ -1,0 +1,8 @@
+{
+	"time": "01:49",
+	"kind": "fixes",
+	"body": {
+		"en": "On a poor connection, a bar shows that a pressed link is opening, and pages kept for offline use open without a long wait.",
+		"uk": "Якщо зв’язок слабкий, смужка вгорі показує, що сторінка відкривається, а збережені для роботи без інтернету сторінки не змушують довго чекати."
+	}
+}

@@ -30,7 +30,10 @@ export const en = {
 		learn: 'Learn',
 		resources: 'Resources',
 		saved: 'Saved',
-		skip: 'Skip to content'
+		skip: 'Skip to content',
+		/** A pressed link's page is slow to come (Opening.svelte): read out after a second, shown after ten */
+		opening: 'Opening the page…',
+		stillOpening: 'Still waiting for an answer. Your connection may be poor.'
 	},
 	/** The header's link to /support, and that page's title. */
 	support: { label: 'Support Ukraine', hint: 'Where to donate: United24 and other funds, by what they do' },
@@ -599,6 +602,8 @@ export const en = {
 		/** After a second with no answer */
 		searching: 'Searching…',
 		offline: 'You are offline. Search needs a connection.',
+		/** The browser says there is a connection, and no answer came */
+		unanswered: 'No answer came. Your connection may be poor.',
 		retry: 'Try again',
 		didYouMean: 'Did you mean:',
 		orDidYouMean: 'Or did you mean:',
@@ -1291,17 +1296,19 @@ export const en = {
 		remind: 'Practise your first phrases again',
 		groupsDue: (n: number) => (n === 1 ? '1 group to practise again' : `${n} groups to practise again`)
 	},
-	/** The phrases, dialogues and topics without a connection (/phrases/offline). */
+	/** The phrases, dialogues, topics, numbers and moving to Ukraine without a connection (/phrases/offline). */
 	offlinePhrases: {
-		title: 'Phrases, dialogues and topics',
+		title: 'Pages that work offline',
 		works: 'You are offline, but these pages still work.',
-		all: 'All phrases, dialogues and topics',
+		all: 'All pages that work offline',
 		open: 'Open this page online',
 		/** Under a list whose recordings are not kept */
 		voice: 'Recordings need a connection. Offline, your device’s Ukrainian voice reads these instead, if it has one.',
 		noVoice: 'Recordings need a connection, and your device has no Ukrainian voice to read these offline.',
-		/** Under a dialogue whose lines were not kept, on a device with no voice of its own */
-		silent: 'The sound of this dialogue is not kept in this browser.'
+		/** Under a dialogue or replies whose lines were not kept, on a device with no voice of its own */
+		silent: 'The sound of this page is not kept in this browser.',
+		/** On /moving-to-ukraine, once they are kept */
+		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. The sound is kept for each page you open, unless your browser is set to save data.'
 	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {

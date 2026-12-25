@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
+	import OfflineReady from '#lib/OfflineReady.svelte';
 	import LinkColumns from '#lib/LinkColumns.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { dialoguePath, type DialogueId } from '#lib/dialogues.ts';
@@ -92,6 +93,7 @@
 	</ol>
 
 	<p class="note">{m.moving.rules}</p>
+	{#if !review.offline}<OfflineReady />{/if}
 
 	<section aria-labelledby="moving-useful">
 		<h2 class="ui-label" id="moving-useful">{m.moving.useful}</h2>
@@ -106,10 +108,10 @@
 		/>
 	</section>
 
-	<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+	{#if !review.offline}<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
 </div>
 
-<FeatureList end="prose" />
+{#if !review.offline}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

@@ -15,6 +15,7 @@
 	import logoIcon from '#lib/assets/logo-icon.svg';
 	import Footer from '#lib/Footer.svelte';
 	import { countPage } from '#lib/hit.ts';
+	import Opening from '#lib/Opening.svelte';
 	import { NOT_FOUND } from '#lib/stats-sections.ts';
 	import Header from '#lib/Header.svelte';
 	import { provideRadio } from '#lib/radio.svelte.ts';
@@ -211,6 +212,7 @@
 		<Footer newest={data.newest} />
 	</div>
 
+	<Opening />
 	<Toasts />
 
 	{#if TextEditor}<TextEditor />{/if}

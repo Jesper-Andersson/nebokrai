@@ -26,9 +26,15 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
+	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { SPOKEN } from '#lib/spoken.ts';
 
-	let { id }: { id: MovingId } = $props();
+	let { id, spoken = SPOKEN }: {
+		id: MovingId;
+		/** The computer voice's files; without a connection, those kept here. */
+		spoken?: Readonly<Record<string, string>>;
+	} = $props();
 
 	const settings = useSettings();
 	const review = useReview();
@@ -37,8 +43,11 @@
 	let exchanges = $derived(REPLIES[id]);
 	let questions = $derived(exchanges.map(({ question }) => question));
 	// Each has a sound file (spoken.ts), and none is an entry with a recording
+	// svelte-ignore state_referenced_locally
 	const listening = new Listening(
-		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}));
+		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}), spoken);
+	/** Every reply can be heard: always with a connection, and without one when the sound was kept or the device has a voice. */
+	let heard = $derived(exchanges.every(({ replies }) => replies.every((reply) => listening.heard.includes(reply))));
 
 	let progress = $derived<RouteProgress>(review.progress.dialogues?.sets ?? {});
 	let today = $state(0);
@@ -50,6 +59,7 @@
 	onMount(() => {
 		today = dayNumber(Date.now());
 		void review.load();
+		if (!review.offline) void keepPhrases(exchanges.flatMap(({ question, replies }) => [question, ...replies].map(({ text }) => text)));
 		return listening.start();
 	});
 
@@ -118,7 +128,7 @@
 		</section>
 		<div class="buttons">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>
-				<Icon name="speaker" size={16} /> {m.moving.begin}
+				{#if heard}<Icon name="speaker" size={16} /> {m.moving.begin}{:else}{m.phrases.practise(exchanges.flatMap(({ replies }) => replies).length)}{/if}
 			</button>
 			<a class="ui-btn" href={linkTo(dialoguePath(id))}>{m.moving.conversation}</a>
 		</div>
@@ -139,10 +149,13 @@
 				</ul>
 			{/each}
 		</details>
-		<p class="note">{m.dialogues.voice} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p class="note">
+			{heard ? m.dialogues.voice : m.offlinePhrases.silent}
+			{#if !review.offline}<a href={linkTo('/report')}>{m.dialogues.report}</a>{/if}
+		</p>
 		<p class="note"><a href={linkTo(MOVING_PATH)}>{m.moving.all}</a></p>
 	{:else if !over}
-		<RepliesRound {id} {round} {listen} onanswer={answer} onstop={backToStart} />
+		<RepliesRound {id} {round} {listen} {heard} onanswer={answer} onstop={backToStart} />
 	{:else}
 		<RoundEnd {round} {listening} describedby="replies-return">
 			<p id="replies-return">{left === null ? m.phrases.finished : m.moving.returns(left)}</p>
@@ -159,7 +172,7 @@
 	{/if}
 </div>
 
-{#if !round || over}<FeatureList end="prose" />{/if}
+{#if !review.offline && (!round || over)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

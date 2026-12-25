@@ -9,6 +9,8 @@ import { ANSWERS } from '../src/lib/in-ukrainian/answers.ts';
 import { bare } from '../src/lib/in-ukrainian/words.ts';
 import { MAX_MEANING, chosenEntry, glossAt, looksAlike, meaningKey, parseMeaning, parseMeanings } from '../src/lib/meaning.ts';
 import { TEXTS } from '../src/lib/modern-texts.ts';
+import { FIRST_TO_SAY } from '../src/lib/review/decks.ts';
+import { FIRST_MEANINGS, cardMeanings } from '../src/lib/review/first-meanings.ts';
 import { POEMS } from '../src/lib/poems.ts';
 import { phraseAt } from '../src/lib/search/phrase-at.ts';
 import { search } from '../src/lib/search/search.ts';
@@ -84,6 +86,17 @@ test('the meaning saved leads the card, also one past the third', { skip }, asyn
 	assert.deepEqual(card.glosses, [fifth, entry.senses[0].gloss, entry.senses[1].gloss]);
 });
 
+test('the first cards say yes, OK, who and what, unless the word was saved with another meaning', { skip }, async () => {
+	for (const word of Object.keys(FIRST_MEANINGS)) assert.ok(FIRST_TO_SAY.includes(word), word);
+	const saved = (own: Record<string, string>) => ({ meaningOf: (word: string) => new Map(Object.entries(own)).get(word) });
+	const asked = ['так', 'добре', 'хто', 'що'];
+	const meanings = new Map(Object.entries(cardMeanings([...asked, 'constructor'], saved({}))));
+	assert.equal(meanings.size, 4);
+	const cards = await wordCards(openLocal('nebokrai.db'), asked, { recall: true, meanings });
+	assert.deepEqual(cards.map(({ glosses }) => glosses[0]), ['yes', 'OK, all right', 'who (interrogative pronoun)', 'what (interrogative pronoun)']);
+	assert.deepEqual(cardMeanings(['так'], saved({ так: 'adv|так|so, thus' })), { так: 'adv|так|so, thus' });
+});
+
 test('no letter of the alphabet is offered as a meaning', { skip }, async () => {
 	const [card] = await wordSummaries(openLocal('nebokrai.db'), ['у']);
 	assert.ok(card.entries!.length > 1);
@@ -94,7 +107,7 @@ test('the meanings chosen by hand are in the dictionary', { skip }, async () => 
 	const db = openLocal('nebokrai.db');
 	const small = (await db.all("SELECT 1 FROM meta WHERE key = 'part'")).length > 0;
 	const all: [string, Chosen][] = [
-		['topics', TOPIC_MEANINGS], ['poems', POEM_MEANINGS], ['modern texts', MODERN_MEANINGS], ...Object.entries(ANSWER_MEANINGS), ...Object.entries(STORY_MEANINGS)
+		['first cards', FIRST_MEANINGS], ['topics', TOPIC_MEANINGS], ['poems', POEM_MEANINGS], ['modern texts', MODERN_MEANINGS], ...Object.entries(ANSWER_MEANINGS), ...Object.entries(STORY_MEANINGS)
 	];
 	for (const [where, chosen] of all) {
 		for (const [word, key] of Object.entries(chosen)) {

@@ -27,6 +27,7 @@
 	import { introPath, lessonName, lessonOfPoint } from '#lib/practice/intros.ts';
 	import type { Gap } from '#lib/practice/round.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
+	import { cardMeanings } from '#lib/review/first-meanings.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { withCheck } from '#lib/review/progress.ts';
 	import { wordPlayer } from '#lib/review/sound.ts';
@@ -80,10 +81,12 @@
 	async function words(): Promise<Question[]> {
 		const decks = await Promise.all(decksOf(id).map(async (deck) =>
 			[deck, (await ask<{ words: string[] }>(`/api/review/deck/${deck}`)).words] as const));
+		const drawn = wordsToFetch(id, new Map(decks), Math.random);
+		// With the meanings the flashcards teach: так is asked as "yes", not "so, thus"
 		const { words: cards } = await ask<{ words: WordCard[] }>('/api/words/cards', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ words: wordsToFetch(id, new Map(decks), Math.random) })
+			body: JSON.stringify({ words: drawn, meanings: cardMeanings(drawn) })
 		});
 		return wordQuestions(cards, listGloss, Math.random);
 	}

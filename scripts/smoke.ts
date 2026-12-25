@@ -5,7 +5,7 @@
 // draw, or a script its own Content-Security-Policy refused, passed all of them.
 // This opens each kind of page, asks for the picture its link shows in a chat, and does the four things most visits are made of:
 // search, read a word's page, save the word, tap a word in a story. It goes back as a phone does. Then it holds
-// back a script, as happens in the seconds of a release, and last it stops the
+// back the scripts, as a slow connection does, and one, as happens in the seconds of a release, and last it stops the
 // site and opens a dialogue without it. It fails on
 // an answer that is not 200, on an error in the page's console and on a step
 // that does not get where it should.
@@ -216,6 +216,35 @@ await evaluate('goBack()');
 await until(`!document.querySelector('.ui-round-bar') && location.pathname === '/numbers/time'`, 'Back did not end the round and stay');
 await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+// On a slow phone the buttons are there seconds before the scripts are (src/app.html)
+at = 'Pressed before the scripts have come';
+await page.send('Network.setBypassServiceWorker', { bypass: true });
+let held: string[] | null = [];
+page.on('Fetch.requestPaused', ({ requestId }) => {
+	if (held) held.push(requestId);
+	else void page.send('Fetch.continueRequest', { requestId });
+});
+/** Open the page with its scripts held back, press, and let them come. */
+async function pressEarly(path: string, selector: string, what: string) {
+	held = [];
+	await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/_app/*.js' }] });
+	await page.send('Page.navigate', { url: BASE + path });
+	await until(`location.pathname === '${path}' && document.readyState !== 'loading'`, `${path} was not drawn`);
+	await press(selector, what);
+	const waiting = held;
+	held = null;
+	for (const requestId of waiting) void page.send('Fetch.continueRequest', { requestId });
+}
+await pressEarly('/practice', 'main .go .ui-btn-primary', 'the button that starts a round');
+await until(`document.querySelector('main .bar .ui-badge')`, 'the round did not start by itself');
+await page.send('Fetch.disable');
+// кава was saved above, which the page drawn by the server does not know
+await pressEarly('/word/kava', 'main .save button[aria-pressed]', 'the button that saves the word');
+await until(`document.querySelector('main .save button[aria-pressed="true"]')`, 'the word saved was not shown as saved');
+await new Promise((done) => setTimeout(done, 300));
+if (!(await evaluate(`localStorage.getItem('saved')?.includes('кава')`))) problem('a press on Save took the word out');
+await page.send('Fetch.disable');
 
 // Right after a release Cloudflare can have a page and not yet its script
 // (src/app.html). The page has to come back by itself.

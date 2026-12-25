@@ -173,6 +173,13 @@
 		}
 	}
 
+	/* Text set large on a phone: the choices under their name, or «Спершу складніші» ran off the screen */
+	@media (max-width: 21rem) {
+		.controls {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
 	/* A group's heading: small and ruled, so the list reads as one page and not as six */
 	h2.group {
 		margin: 1.25rem 0 0.75rem;

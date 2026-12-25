@@ -200,12 +200,15 @@
 
 	form {
 		display: flex;
+		/* With the text set large the button goes under the box, which was left three letters wide */
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.5rem;
 		width: min(100%, 26rem);
 	}
 
 	form input {
-		flex: 1;
+		flex: 1 1 9rem;
 		min-width: 0;
 		min-height: 2.75rem;
 		font-size: var(--text-lg);

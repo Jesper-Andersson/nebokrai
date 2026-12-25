@@ -157,7 +157,7 @@
 	</header>
 
 	{#if !round}
-		<div class="begin">
+		<div class="begin no-print">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>{m.numbers.practise(ROUND)}</button>
 			{#if asking.heard.length}
 				<label class="switch">
@@ -188,11 +188,11 @@
 		{/each}
 		{#if listening.voiced}
 			{@const say = review.offline ? m.offlinePhrases : m.numbers}
-			<p class="note">{listening.mute ? say.noVoice : say.voice}</p>
+			<p class="note no-print">{listening.mute ? say.noVoice : say.voice}</p>
 		{:else if listening.made}
-			<p class="note">{m.numbers.made}</p>
+			<p class="note no-print">{m.numbers.made}</p>
 		{/if}
-		{#if !review.offline}<p class="note"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
+		{#if !review.offline}<p class="note no-print"><a href={linkTo('/report')}>{m.dialogues.report}</a></p>{/if}
 
 		{#if following}
 			<p><a class="ui-btn" href={linkTo(numberPath(following))}>{m.phrases.next(m.numbers.name[following])} <Icon name="arrow-right" size={16} /></a></p>

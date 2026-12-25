@@ -34,7 +34,7 @@
 	}
 </script>
 
-<section class="ui-card share" aria-labelledby="share-title">
+<section class="ui-card share no-print" aria-labelledby="share-title">
 	<!-- The button that opened the box is gone: the heading takes the focus -->
 	<h2 id="share-title" tabindex="-1" {@attach (heading) => heading.focus()}>{m.lists.shareTitle}</h2>
 	{#if fits}

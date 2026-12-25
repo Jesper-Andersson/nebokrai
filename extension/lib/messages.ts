@@ -1,12 +1,16 @@
 // The card's few strings, in the site's two languages. They are the site's
 // own (`word.gloss`, `card.noEntry` and `pos` in src/lib/i18n.ts), copied
 // because that file is far too large to send into every page.
+import type { Through } from '../../src/lib/search/search.ts';
+
 const en = {
 	open: 'Open word',
 	also: 'Also',
 	missing: 'This word is not in the dictionary yet.',
 	search: 'Search for it',
 	loading: 'Looking it up…',
+	/** No connection, or too many questions from one school's address in a minute */
+	unanswered: 'The word couldn’t be looked up. Try again in a moment.',
 	noEntry: 'A Ukrainian word with no dictionary entry yet.',
 	/** The credit the two licences ask for, linked to the site's Sources page */
 	credit: 'Data: Wiktionary, VESUM',
@@ -56,7 +60,26 @@ const en = {
 	tags: {
 		masculine: 'masculine', feminine: 'feminine', neuter: 'neuter',
 		perfective: 'perfective', imperfective: 'imperfective'
-	} as Record<string, string>
+	} as Record<string, string>,
+	/** What a form is, in the words of a label (src/lib/form-label.ts); the answer has them in English */
+	forms: null as Record<string, string> | null,
+	/** Why another word's entry answers (`card.through` on the site): ~~быстро~~ is not standard Ukrainian. */
+	through: {
+		nonstandard: 'is not standard Ukrainian.',
+		reflexive: 'is its reflexive (-ся) form.',
+		alternative: 'is another spelling of this word.',
+		adverb: 'is listed as its adverb.',
+		adjective: 'is listed as its adjective.',
+		'abstract-noun': 'is listed as its abstract noun.',
+		perfective: 'is listed as its perfective.',
+		imperfective: 'is listed as its imperfective.',
+		feminine: 'is listed as its female form.',
+		diminutive: 'is listed as its diminutive.',
+		augmentative: 'is listed as its augmentative.',
+		comparative: 'is listed as its comparative.',
+		superlative: 'is listed as its superlative.',
+		form: 'is listed as one of its forms.'
+	} as Record<Through['kind'], string>
 };
 
 const uk: typeof en = {
@@ -65,6 +88,7 @@ const uk: typeof en = {
 	missing: 'Цього слова в словнику ще немає.',
 	search: 'Пошукати його',
 	loading: 'Шукаю…',
+	unanswered: 'Не вдалося перевірити слово. Спробуйте трохи згодом.',
 	noEntry: 'Українське слово, якого ще немає в словнику.',
 	credit: 'Дані: Вікісловник, ВЕСУМ',
 	form: 'Форма',
@@ -108,6 +132,36 @@ const uk: typeof en = {
 	tags: {
 		masculine: 'чоловічий рід', feminine: 'жіночий рід', neuter: 'середній рід',
 		perfective: 'доконаний вид', imperfective: 'недоконаний вид'
+	},
+	forms: {
+		nominative: 'називний відмінок', genitive: 'родовий відмінок', dative: 'давальний відмінок',
+		accusative: 'знахідний відмінок', instrumental: 'орудний відмінок', locative: 'місцевий відмінок',
+		vocative: 'кличний відмінок', singular: 'однина', plural: 'множина',
+		masculine: 'чоловічий рід', feminine: 'жіночий рід', neuter: 'середній рід',
+		animate: 'істота', inanimate: 'неістота',
+		'first-person': '1-ша особа', 'second-person': '2-га особа', 'third-person': '3-тя особа',
+		present: 'теперішній час', past: 'минулий час', future: 'майбутній час',
+		infinitive: 'інфінітив', imperative: 'наказовий спосіб', adverbial: 'дієприслівник',
+		active: 'активний стан', passive: 'пасивний стан', impersonal: 'безособове', possessive: 'присвійне',
+		'short-form': 'коротка форма', dialectal: 'діалектне', dated: 'застаріле', archaic: 'архаїчне',
+		rare: 'рідкісне', colloquial: 'розмовне', informal: 'неформальне', formal: 'ввічлива форма',
+		reflexive: 'зворотне', poetic: 'поетичне', proscribed: 'позанормативне', nonstandard: 'позанормативне'
+	},
+	through: {
+		nonstandard: '— слово поза літературною нормою.',
+		reflexive: '— зворотна форма (-ся) цього дієслова.',
+		alternative: '— інше написання цього слова.',
+		adverb: '— подано як прислівник від цього слова.',
+		adjective: '— подано як прикметник від цього слова.',
+		'abstract-noun': '— подано як абстрактний іменник від цього слова.',
+		perfective: '— подано як доконаний вид цього дієслова.',
+		imperfective: '— подано як недоконаний вид цього дієслова.',
+		feminine: '— подано як жіночий відповідник цього слова.',
+		diminutive: '— подано як зменшувальна форма цього слова.',
+		augmentative: '— подано як збільшувальна форма цього слова.',
+		comparative: '— подано як вищий ступінь порівняння цього слова.',
+		superlative: '— подано як найвищий ступінь порівняння цього слова.',
+		form: '— подано як одна з форм цього слова.'
 	}
 };
 

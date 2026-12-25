@@ -88,18 +88,45 @@ export function sharedListPath(name: string, words: readonly string[]): string {
 	return `/list#${parts}&w=${words.map(encodeWord).join(NEXT)}${END}`;
 }
 
+/**
+ * What a chat or a mail program took into the link from the sentence around it:
+ * "…mamaX." or "(…mamaX)". Until 2026-12-25 the last word was then lost and the
+ * page said that the link had been cut short.
+ */
+const CAUGHT = new RegExp(`${END}[^A-Za-z0-9]+$`);
+
+/**
+ * The part after # as it was made. Some programs write it anew on the way:
+ * all its marks as %3D and %26, or each & as the &amp; of a web page.
+ */
+function asSent(part: string): string {
+	const whole = (text: string) => new URLSearchParams(text).has('w');
+	if (whole(part)) return part;
+	const plain = part.replaceAll('&amp;', '&');
+	if (whole(plain)) return plain;
+	try {
+		return decodeURIComponent(part);
+	} catch {
+		return part;
+	}
+}
+
 /** The list in an address's part after #, or null when there is none to be read. */
 export function readSharedList(hash: string): SharedList | null {
-	const parts = new URLSearchParams(hash.replace(/^#/, ''));
+	const parts = new URLSearchParams(asSent(hash.replace(/^#/, '')));
 	const name = cleanListName(parts.get('n'));
-	const sent = parts.get('w');
+	const sent = parts.get('w')?.replace(CAUGHT, END);
 	if (name === null || !sent) return null;
-	const whole = sent.endsWith(END);
-	const codes = (whole ? sent.slice(0, -END.length) : sent).split(NEXT);
+	const said = Number(parts.get('c'));
+	const count = Number.isInteger(said) && said <= SHARE_MAX ? said : 0;
+	const ends = sent.endsWith(END);
+	const codes = (ends ? sent.slice(0, -END.length) : sent).split(NEXT);
+	// The X at the end may also be the start of a capital, with the letter cut
+	// off: then no word stands before it, or there are fewer than the link counts
+	const whole = ends && codes.at(-1) !== '' && codes.length >= count;
 	// A link cut short ends in the middle of a word, and half a word can be another word
 	if (!whole) codes.pop();
-	const count = Number(parts.get('c'));
-	const lost = whole ? 0 : Number.isInteger(count) && count <= SHARE_MAX ? Math.max(1, count - codes.length) : 1;
+	const lost = whole ? 0 : Math.max(1, count - codes.length);
 	const words = codes.slice(0, SHARE_MAX).map(decodeWord)
 		.filter((word): word is string => word !== null && word.length <= MAX_WORD_LENGTH);
 	return words.length ? { name, words: [...new Set(words)], lost } : null;

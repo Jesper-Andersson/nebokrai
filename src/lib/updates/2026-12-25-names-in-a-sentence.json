@@ -1,0 +1,8 @@
+{
+	"time": "01:49",
+	"kind": "fixes",
+	"body": {
+		"en": "The card over a name inside a sentence opens the name first: у Києві is Kyiv, no longer кий, “stick”.",
+		"uk": "Картка над власною назвою в реченні спершу показує саме назву: «у Києві» — це Київ, а не кий."
+	}
+}

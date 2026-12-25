@@ -2,7 +2,7 @@
 	"time": "02:43",
 	"kind": "fixes",
 	"body": {
-		"en": "When something is missing in a comment or a report, the cursor now goes to the box to fill in or tick.",
-		"uk": "Якщо в коментарі чи повідомленні про помилку чогось бракує, курсор тепер переходить туди, де це можна заповнити чи позначити."
+		"en": "If you send a comment or a report with something missing, the cursor now goes to the place to fill in.",
+		"uk": "Якщо надіслати коментар чи повідомлення про помилку, не заповнивши всього потрібного, курсор тепер переходить туди, де чогось бракує."
 	}
 }

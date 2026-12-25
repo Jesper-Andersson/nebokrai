@@ -448,8 +448,11 @@
 		-webkit-touch-callout: none;
 		/* The letters are measured against it (cqi below): the text can be set
 		   larger, but twelve keys share the same width, and at 200% on a phone
-		   Ш and Щ ran over the keys beside them */
+		   Ш and Щ ran over the keys beside them. Measured so, it has no width of
+		   its own: in a card that centres what it holds (AlphabetDrill) it needs one. */
 		container-type: inline-size;
+		box-sizing: border-box;
+		width: 100%;
 	}
 
 	/* The first key reached with Tab says that the arrows go on, as the first

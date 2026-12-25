@@ -167,6 +167,7 @@
 	}
 
 	async function report(comment: Comment) {
+		const pressed = document.activeElement;
 		let ok = false;
 		try {
 			ok = (await fetch(`/api/comments/${comment.id}/report`, { method: 'POST' })).ok;
@@ -177,8 +178,11 @@
 			toaster.addToast({ data: { title: m.comments.actionFailed } });
 			return;
 		}
+		// Only for someone still at the button that goes away: the answer can take a
+		// second, and whoever has begun to write by then keeps the box they write in
+		const waited = document.activeElement === pressed;
 		reported = [...reported, comment.id];
-		void keepPlace(comment);
+		if (waited) void keepPlace(comment);
 		try {
 			localStorage.setItem(REPORTED_KEY, JSON.stringify(reported.slice(-500)));
 		} catch {

@@ -311,7 +311,7 @@
 		{#if kept}<p class="left">{left}</p>{/if}
 		<div class="actions">
 			{#if kept}
-				<button type="button" class="ui-btn ui-btn-primary" aria-disabled={stage === 'loading'} onclick={resume}>
+				<button type="button" class="ui-btn ui-btn-primary" aria-disabled={stage === 'loading'} aria-busy={stage === 'loading'} onclick={resume}>
 					{m.placement.resume} <Icon name="arrow-right" size={16} />
 				</button>
 			{/if}

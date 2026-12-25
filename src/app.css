@@ -873,7 +873,7 @@ select {
 	font-family: var(--font-heading);
 	font-size: var(--text-md);
 	font-weight: 700;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .ui-label::after {
@@ -997,7 +997,7 @@ select {
 }
 
 @media (hover: hover) {
-	.ui-btn:hover:not(:disabled) {
+	.ui-btn:hover:not(:disabled, [aria-busy='true']) {
 		background: var(--surface-2);
 	}
 }
@@ -1012,7 +1012,9 @@ select {
 /* Disabled turns grey rather than faint: half opacity took the label below
    4.5:1 and let a background photo show through. */
 .ui-btn:disabled,
-.ui-btn.ui-btn-primary:disabled {
+.ui-btn.ui-btn-primary:disabled,
+.ui-btn[aria-busy='true'],
+.ui-btn.ui-btn-primary[aria-busy='true'] {
 	border-color: var(--border);
 	background: var(--surface-2);
 	color: var(--muted);
@@ -1020,7 +1022,8 @@ select {
 }
 
 /* Busy: the label says what is happening ("Sending…") and the button keeps
-   its place; the component sets aria-busy and disables it meanwhile. */
+   its place; the component sets aria-busy and ignores a second press. Not
+   `disabled` in a form: that takes the focus off the button. */
 .ui-btn[aria-busy='true'] {
 	cursor: progress;
 }
@@ -1045,7 +1048,7 @@ select {
 }
 
 @media (hover: hover) {
-	.ui-btn.ui-btn-primary:hover:not(:disabled) {
+	.ui-btn.ui-btn-primary:hover:not(:disabled, [aria-busy='true']) {
 		border-color: var(--link-hover);
 		background: var(--link-hover);
 	}

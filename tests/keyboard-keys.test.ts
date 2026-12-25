@@ -25,6 +25,8 @@ test('up and down take the key that lies most under or over this one', () => {
 	assert.equal(keyTo('ArrowDown', 'й', ROWS), 'ф');
 	assert.equal(keyTo('ArrowDown', 'ф', ROWS), 'space');
 	assert.equal(keyTo('ArrowUp', 'ґ', ROWS), 'і');
+	// ц and у lie over it alike: the first
+	assert.equal(keyTo('ArrowUp', 'і', ROWS), 'ц');
 	assert.equal(keyTo('ArrowUp', 'й', ROWS), undefined);
 	assert.equal(keyTo('ArrowDown', 'ґ', ROWS), undefined);
 });

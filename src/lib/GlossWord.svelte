@@ -22,6 +22,7 @@
 	import { tick } from 'svelte';
 	import { askJson, posting } from '#lib/ask.ts';
 	import { dropHint, wantsHint } from '#lib/extension.ts';
+	import { labelIn } from '#lib/form-label.ts';
 	import type { Gloss, GlossAnswer } from '#lib/gloss.ts';
 	import { messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { meaningKey } from '#lib/meaning.ts';
@@ -104,6 +105,10 @@
 	let main = $derived(answer && (answer.phrase ?? answer.readings[0] ?? null));
 	let others = $derived(answer ? (answer.phrase ? answer.readings : answer.readings.slice(1)) : []);
 
+	/** A form's label in the reader's language: the answer has them in English. */
+	const said = (label: string) =>
+		settings.lang === 'en' ? label : labelIn(label, (tag) => tagLabel(m, settings.lang, tag));
+
 	async function ask() {
 		if (asking) return;
 		asking = true;
@@ -176,7 +181,7 @@
 						<p>
 							{#each main.forms as group, i (group.form)}{#if i}{' · '}{/if}<span lang="uk"
 									><Stressed text={group.form} /></span
-								>: {group.labels.join('; ')}{/each}
+								>: {group.labels.map(said).join('; ')}{/each}
 						</p>
 					{/if}
 					{#if main.through}

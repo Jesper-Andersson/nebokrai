@@ -47,12 +47,16 @@ function beside(from: Node, back: boolean, inline: (element: Element) => boolean
 		while (node.nodeType === ELEMENT) {
 			if (!inline(node as Element)) return null;
 			const child = back ? node.lastChild : node.firstChild;
-			// Nothing inside: a line break or a picture, which do part two words
-			if (!child) return null;
+			if (!child) {
+				// A place where a long word may be broken: the word goes on after it
+				if ((node as Element).localName === 'wbr') break;
+				// Nothing inside: a line break or a picture, which do part two words
+				return null;
+			}
 			node = child;
 		}
 		if (node.nodeType === TEXT) return node as Text;
-		// A comment: frameworks leave them between pieces of text. Look past it.
+		// A comment (frameworks leave them between pieces of text) or a <wbr>. Look past it.
 	}
 }
 

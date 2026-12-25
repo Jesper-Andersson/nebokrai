@@ -437,7 +437,7 @@
 			<a href={ANKI_DECKS.alphabet}>{m.alphabet.anki.letters}</a>
 			{m.alphabet.anki.and} <a href={ANKI_DECKS.handwriting}>{m.alphabet.anki.handwriting}</a>.
 		</p>
-		<p class="muted kept">
+		<p class="muted kept no-print">
 			{m.alphabet.recordings}
 			<a href={RECORDINGS_CREDIT.category}>{RECORDINGS_CREDIT.author}</a>,
 			<a href={RECORDINGS_CREDIT.licenceUrl}>{RECORDINGS_CREDIT.licence}</a>, {m.alphabet.commons}.

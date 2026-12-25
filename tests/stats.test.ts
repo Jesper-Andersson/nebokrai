@@ -1,6 +1,7 @@
 // Visitor and search counting (src/lib/server/stats.ts), against an
 // in-memory database. Needs no dictionary data.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
@@ -123,6 +124,17 @@ test('paths are counted by the site’s own sections only', () => {
 	assert.equal(countedPath('/import'), '/import');
 	assert.equal(countedPath('/placement'), '/placement');
 	assert.equal(countedPath('/read/kazka'), '/read/kazka');
+});
+
+// /updates and /extension stood with the mistyped addresses until 2026-12-25
+test('every page a visitor can open is counted by its name', () => {
+	const PRIVATE = new Set(['dev', 'login', 'logout', 'stats', 'suggestions', 'word']);
+	const pages = readdirSync('src/routes', { withFileTypes: true })
+		.filter((entry) => entry.isDirectory() && !PRIVATE.has(entry.name)
+			&& readdirSync(`src/routes/${entry.name}`, { recursive: true }).some((file) => String(file).endsWith('+page.svelte')))
+		.map((entry) => entry.name);
+	assert.ok(pages.includes('updates') && pages.length > 30);
+	for (const page of pages) assert.equal(countedPath(`/${page}`), `/${page}`);
 });
 
 test('a page of a list is counted as its list', () => {

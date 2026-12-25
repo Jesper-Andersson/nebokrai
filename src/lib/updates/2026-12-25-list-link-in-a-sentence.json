@@ -1,0 +1,9 @@
+{
+	"time": "01:46",
+	"kind": "fixes",
+	"body": {
+		"en": "A shared list no longer loses its last word when a full stop or a bracket stands right after the link.",
+		"uk": "Список за посиланням більше не втрачає останнього слова, коли одразу після посилання стоїть крапка чи дужка."
+	},
+	"href": "/list"
+}

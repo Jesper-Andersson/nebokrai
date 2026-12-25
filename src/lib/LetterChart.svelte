@@ -71,7 +71,7 @@
 	let inRound = $derived(countLetters(lettersOf(chosen)));
 </script>
 
-<div class="groups">
+<div class="groups no-print">
 	<div class="choose">
 		<h2 id="letter-groups">{m.alphabet.choose}</h2>
 		<!-- Beside the heading, not a seventh chip: the row of chips scrolls on a
@@ -102,7 +102,7 @@
 
 <!-- Printed or handwritten. Each button shows a letter in its own style: until
      2026-12-24 they were two small grey words, easy to pass over. -->
-<div class="style">
+<div class="style no-print">
 	<h2 id="letter-style">{m.alphabet.styleLabel}</h2>
 	<RadioGroup.Root
 		class="ui-segmented"
@@ -133,7 +133,7 @@
 {/if}
 
 <!-- What the colour and the ring mean. A number only once there is one to tell -->
-<p class="legend">
+<p class="legend no-print">
 	<span><i class="swatch known"></i>{m.alphabet.legend.known}{#if known}{' '}<b>{known}</b>{/if}</span>
 	<span><i class="swatch learning"></i>{m.alphabet.legend.learning}{#if learning}{' '}<b>{learning}</b>{/if}</span>
 	<span><i class="swatch ringed"></i>{m.alphabet.legend.round} <b>{inRound}</b></span>
@@ -613,5 +613,16 @@
 		font-size: var(--text-sm);
 		text-decoration: underline;
 		text-underline-offset: 3px;
+	}
+
+	/* A wall chart: which letters are known or in the round is one learner's */
+	@media print {
+		.tile,
+		.tile[data-state],
+		.tile.picked {
+			border-color: var(--border-strong);
+			background: none;
+			box-shadow: none;
+		}
 	}
 </style>

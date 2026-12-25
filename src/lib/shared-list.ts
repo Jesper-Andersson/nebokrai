@@ -88,11 +88,32 @@ export function sharedListPath(name: string, words: readonly string[]): string {
 	return `/list#${parts}&w=${words.map(encodeWord).join(NEXT)}${END}`;
 }
 
+/**
+ * What a chat or a mail program took into the link from the sentence around it:
+ * "…mamaX." or "(…mamaX)". Until 2026-12-25 the last word was then lost and the
+ * page said that the link had been cut short. A link that was cut short never
+ * ends so: after a word comes a letter, and after an X that is a capital, too.
+ */
+const CAUGHT = new RegExp(`${END}[^A-Za-z0-9]+$`);
+
+/**
+ * The part after # as it was made. Some programs write it anew on the way:
+ * all its marks as %3D and %26, or each & as the &amp; of a web page.
+ */
+function asSent(part: string): string {
+	if (part.includes('=')) return part.replaceAll('&amp;', '&');
+	try {
+		return decodeURIComponent(part);
+	} catch {
+		return part;
+	}
+}
+
 /** The list in an address's part after #, or null when there is none to be read. */
 export function readSharedList(hash: string): SharedList | null {
-	const parts = new URLSearchParams(hash.replace(/^#/, ''));
+	const parts = new URLSearchParams(asSent(hash.replace(/^#/, '')));
 	const name = cleanListName(parts.get('n'));
-	const sent = parts.get('w');
+	const sent = parts.get('w')?.replace(CAUGHT, END);
 	if (name === null || !sent) return null;
 	const whole = sent.endsWith(END);
 	const codes = (whole ? sent.slice(0, -END.length) : sent).split(NEXT);

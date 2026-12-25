@@ -5,15 +5,19 @@
 // or a text field does nothing at all.
 import { mount, unmount } from 'svelte';
 import { SITE, type GlossReply, type GlossRequest, type SavedReply, type SavedRequest } from '../../lib/api.ts';
-import { DEFAULTS, watchSettings, type Settings } from '../../lib/settings.ts';
+import { DEFAULTS, watchSettings, type HoverKey, type Settings } from '../../lib/settings.ts';
 import { placeIn, textRun } from '../../lib/text-run.ts';
-import { wordAt } from '../../lib/word-at.ts';
+import { asWritten, wordAt } from '../../lib/word-at.ts';
 import { plain } from '../../../src/lib/search/normalize.ts';
 import Card from './Card.svelte';
 import { card, look } from './state.svelte.ts';
 
 // A pointer crossing a line of text opens nothing; one that stops on a word does not wait long
 const HOVER_WAIT_MS = 80;
+// The key pressed with the pointer lying on a word waits longer: Ctrl is also
+// the first half of Ctrl+C, and that asked the site about a word nobody meant
+const KEY_WAIT_MS = 250;
+const KEY_NAMES: Record<HoverKey, string | null> = { ctrl: 'Control', alt: 'Alt', shift: 'Shift', off: null };
 
 /** The text and the place in it under a point of the window. */
 function caretAt(x: number, y: number): { node: Node; offset: number } | null {
@@ -135,7 +139,7 @@ export default defineContentScript({
 				saved: null
 			});
 
-			const request: GlossRequest = { type: 'gloss', w: plain(at.word) };
+			const request: GlossRequest = { type: 'gloss', w: asWritten(at.word) };
 			if (at.before) request.before = plain(at.before);
 			if (at.after) request.after = plain(at.after);
 			const reply = await ask<GlossReply>(request);
@@ -154,7 +158,7 @@ export default defineContentScript({
 			if (mine === card.asked) card.saved = saved ?? { ok: false };
 		}
 
-		const held = (event: MouseEvent | KeyboardEvent) =>
+		const held = (event: MouseEvent) =>
 			settings.hoverKey === 'ctrl'
 				? event.ctrlKey
 				: settings.hoverKey === 'alt'
@@ -163,11 +167,11 @@ export default defineContentScript({
 						? event.shiftKey
 						: false;
 
-		function hoverSoon() {
+		function hoverSoon(wait = HOVER_WAIT_MS) {
 			clearTimeout(hoverTimer);
 			hoverTimer = ctx.setTimeout(() => {
 				if (pointer && !pointer.onCard) void lookUp(pointer.x, pointer.y, pointer.target);
-			}, HOVER_WAIT_MS);
+			}, wait);
 		}
 
 		// Only what the reader did opens the card (`isTrusted`), never an event
@@ -190,10 +194,26 @@ export default defineContentScript({
 		});
 		ctx.addEventListener(document, 'keydown', (event) => {
 			if (card.open && event.key === 'Escape') close();
+			if (!event.isTrusted || event.repeat) return;
 			// The key pressed with the pointer already resting on a word
-			else if (event.isTrusted && !event.repeat && held(event)) hoverSoon();
+			if (event.key === KEY_NAMES[settings.hoverKey]) hoverSoon(KEY_WAIT_MS);
+			// Another key with it: a shortcut, and no question
+			else clearTimeout(hoverTimer);
 		});
-		// The card stands at a place in the window, and the word has just left it
-		ctx.addEventListener(window, 'scroll', () => card.open && close(), { capture: true, passive: true });
+		ctx.addEventListener(document, 'keyup', (event) => {
+			if (event.key === KEY_NAMES[settings.hoverKey]) clearTimeout(hoverTimer);
+		});
+		// The card stands at a place in the window, and the word has just left it.
+		// Only when what scrolled holds the word: a line of news moving by itself
+		// elsewhere on the page closed the card as it opened.
+		ctx.addEventListener(
+			window,
+			'scroll',
+			(event) => {
+				const moved = event.target;
+				if (card.open && (!(moved instanceof Node) || !shown || moved.contains(shown.node))) close();
+			},
+			{ capture: true, passive: true }
+		);
 	}
 });

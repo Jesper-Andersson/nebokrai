@@ -221,8 +221,8 @@
 	<header class={{ 'ui-sr-only': round && !over }}>
 		<h1 class="ui-title">{list?.name ?? m.pageTitle.list}</h1>
 		{#if list && !round}
-			<p class="lead">{m.sharedList.lead(cards ? items.length : list.words.length)}</p>
-			<p class="lead">{m.sharedList.how}</p>
+			<p class="lead no-print">{m.sharedList.lead(cards ? items.length : list.words.length)}</p>
+			<p class="lead no-print">{m.sharedList.how}</p>
 		{/if}
 	</header>
 
@@ -251,7 +251,7 @@
 				<PlayAll {listening} play={m.phrases.playAll} stop={m.phrases.stopAll} />
 				{@render flashcards(false)}
 			</div>
-			{#if listening.voiced}<p class="small">{listening.mute ? m.topics.noVoice : m.topics.voice}</p>{/if}
+			{#if listening.voiced}<p class="small no-print">{listening.mute ? m.topics.noVoice : m.topics.voice}</p>{/if}
 		{/if}
 	{:else if !over && aloud}
 		{@const item = round.queue[0]}

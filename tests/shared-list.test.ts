@@ -36,6 +36,22 @@ test('a link cut short says so, wherever it was cut, and gives no half word', ()
 	}
 });
 
+test('a mark of the sentence around a link takes no word with it', () => {
+	const words = ['мама', 'тато'];
+	const hash = hashOf(sharedListPath('Урок 1', words));
+	for (const mark of ['.', ',', ')', ').', '!', '»', '*', '>', '…', '"', "'."]) {
+		assert.deepEqual(readSharedList(hash + mark), { name: 'Урок 1', words, lost: 0 }, mark);
+	}
+	assert.equal(readSharedList(hashOf('/list#n=a&c=3&w=mama.tato.'))?.lost, 1);
+});
+
+test('a link written anew by a chat or a mail program is still read', () => {
+	const list = { name: 'Їжа & напої = 1', words: ['мама', 'тато'], lost: 0 };
+	const part = hashOf(sharedListPath(list.name, list.words)).slice(1);
+	assert.deepEqual(readSharedList(`#${encodeURIComponent(part)}`), list);
+	assert.deepEqual(readSharedList(`#${part.replaceAll('&', '&amp;')}`), list);
+});
+
 test('what is not a list is none, and what was made up is dropped', () => {
 	for (const hash of ['', '#', '#n=a', '#w=kavaX', '#n=&w=kavaX', '#n=a&w=X', `#n=${'a'.repeat(MAX_LIST_NAME + 1)}&w=kavaX`, '#n=a&w=%3Cb%3EX', '#%zz']) {
 		assert.equal(readSharedList(hash), null, hash);

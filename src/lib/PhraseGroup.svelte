@@ -201,9 +201,9 @@
 		</div>
 		{#if listening.voiced}
 			{@const say = review.offline ? m.offlinePhrases : m.phrases}
-			<p class="small">{listening.mute ? say.noVoice : say.voice}</p>
+			<p class="small no-print">{listening.mute ? say.noVoice : say.voice}</p>
 		{:else if listening.made}
-			<p class="small">{m.phrases.made}</p>
+			<p class="small no-print">{m.phrases.made}</p>
 		{/if}
 
 		<nav aria-labelledby="phrase-groups">
@@ -222,7 +222,7 @@
 				{/each}
 			</ol>
 		</nav>
-		<p class="onward">
+		<p class="onward no-print">
 			{m.phrases.onward} {@render onward(false)}
 			{#if !review.offline}{@render dialogues(false)}{/if}
 		</p>

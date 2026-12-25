@@ -18,6 +18,7 @@
 	import { plain } from '../../../src/lib/search/normalize.ts';
 	import { tokens } from '../../../src/lib/sentence.ts';
 	import { SITE, type GlossReply, type GlossRequest } from '../../lib/api.ts';
+	import { asWritten } from '../../lib/word-at.ts';
 	import { messagesFor } from '../../lib/messages.ts';
 	import {
 		DEFAULTS,
@@ -89,7 +90,7 @@
 		chosen = i;
 		const mine = ++card.asked;
 		Object.assign(card, { open: true, text: parts[i].text, answer: null, failed: false, saved: null });
-		const request: GlossRequest = { type: 'gloss', w: plain(parts[i].text) };
+		const request: GlossRequest = { type: 'gloss', w: asWritten(parts[i].text) };
 		const before = neighbour(i, -2);
 		const after = neighbour(i, 2);
 		if (before) request.before = plain(before);

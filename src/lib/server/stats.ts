@@ -206,8 +206,8 @@ export function statsDay(now: number): string {
 // The site's own sections. Anything else (a mistyped address, a scanner
 // trying /wp-admin) is counted as OTHER, so the table cannot fill with junk.
 const SECTIONS = new Set([
-	'', 'about', 'alphabet', 'build', 'check', 'common-words', 'dialogues', 'from-home', 'grammar', 'import', 'in-ukrainian', 'is-ukrainian-hard', 'learn', 'list', 'listening', 'look-alikes', 'look-up', 'modern-texts', 'moving-to-ukraine', 'numbers', 'phrases', 'placement', 'poems', 'practice', 'privacy',
-	'read', 'reading', 'report', 'resources', 'review', 'russian-or-ukrainian', 'saved', 'sound-and-spelling', 'sources', 'spelling', 'stress', 'support', 'teachers', 'topics', 'typing', 'vocabulary', 'words', 'your-name'
+	'', 'about', 'alphabet', 'build', 'check', 'common-words', 'dialogues', 'extension', 'from-home', 'grammar', 'import', 'in-ukrainian', 'is-ukrainian-hard', 'learn', 'list', 'listening', 'look-alikes', 'look-up', 'modern-texts', 'moving-to-ukraine', 'numbers', 'phrases', 'placement', 'poems', 'practice', 'privacy',
+	'read', 'reading', 'report', 'resources', 'review', 'russian-or-ukrainian', 'saved', 'sound-and-spelling', 'sources', 'spelling', 'stress', 'support', 'teachers', 'topics', 'typing', 'updates', 'vocabulary', 'words', 'your-name'
 ]);
 
 /** Whether a part of an address can be read back: /word/%zz cannot, and would break the page that lists it. */

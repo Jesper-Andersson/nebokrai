@@ -14,6 +14,7 @@
      own do not leak out. Sizes are in px (times the Size setting), not rem: a rem here would be the
      page's, and pages set that to anything. -->
 <script lang="ts">
+	import { labelIn } from '../../../src/lib/form-label.ts';
 	import type { Gloss } from '../../../src/lib/gloss.ts';
 	import { commonality, type Commonality } from '../../../src/lib/labels.ts';
 	import { meaningKey } from '../../../src/lib/meaning.ts';
@@ -68,7 +69,9 @@
 
 	function named(label: string): { cases: string; rest: string } {
 		const found = CASES_FIRST.exec(label);
-		return found ? { cases: found[1], rest: found[2] ?? '' } : { cases: '', rest: label };
+		// The answer has them in English, whoever asks
+		const say = (part: string) => (m.forms ? labelIn(part, (tag) => m.forms![tag] ?? tag) : part);
+		return found ? { cases: say(found[1]), rest: say(found[2] ?? '') } : { cases: '', rest: say(label) };
 	}
 
 	// Saving (design A, "Nebokrai design – Extension card" in Figma): a bookmark
@@ -180,8 +183,19 @@
 					</span>
 				{/if}
 			</p>
+			<!-- Another word's entry answers: say what the word on the page is to it.
+			     быстро opened as шви́дко, and nothing said that быстро is Russian. -->
+			{#if main.through}
+				<p class="muted">
+					{#if main.through.kind === 'nonstandard'}<s lang="uk">{main.through.word}</s>{:else}<b lang="uk">{@render stressed(main.through.word)}</b>{/if}
+					{m.through[main.through.kind]}
+				</p>
+			{/if}
 			{#if main.meaning}
 				<p class="meaning">{main.meaning}</p>
+				{#if main.base}
+					<p><b lang="uk">{@render stressed(main.base.headword)}</b>: {main.base.meaning}</p>
+				{/if}
 			{:else}
 				<p class="muted">{m.noEntry}</p>
 			{/if}
@@ -215,8 +229,11 @@
 						<span class="muted">{m.pos[other.pos] ?? other.pos}</span>{#if other.meaning}: {other.meaning}{/if}{/each}
 				</p>
 			{/if}
-		{:else if card.answer || card.failed}
+		{:else if card.answer}
 			<p>{m.missing}</p>
+		{:else if card.failed}
+			<!-- Not "not in the dictionary": it may well be, and nobody has looked -->
+			<p role="status">{m.unanswered}</p>
 		{:else}
 			<p class="muted" role="status">{m.loading}</p>
 		{/if}
@@ -515,6 +532,10 @@
 		top: calc(11px * var(--k));
 		right: calc(10px * var(--k));
 		display: grid;
+		place-items: center;
+		/* 24px at every size of the card, for a finger or an unsteady hand */
+		min-width: 24px;
+		min-height: 24px;
 		padding: calc(2px * var(--k));
 		border: 0;
 		border-radius: calc(6px * var(--k));

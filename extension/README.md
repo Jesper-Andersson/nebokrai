@@ -69,10 +69,11 @@ Each store step is the owner's to take. Before the first submission:
       published by 2026-11-17 at
       https://chromewebstore.google.com/detail/nebokrai-ukrainian-pop-up/lejebpdfdmifdnmemdnmjajemibffmgm
       (item id `lejebpdfdmifdnmemdnmjajemibffmgm`). 0.1.3 carries the fix for saving a word, and 0.1.4 keeps the card to the reader (public,
-      seen 2026-12-23). 0.1.5 asks again right after the reader signs in: upload it as soon as it is merged.
+      seen 2026-12-23). 0.1.5 asks again right after the reader signs in. 0.1.6 opens Київ as Kyiv and not as кий "stick", finds words
+      with soft hyphens in them, and names the forms in Ukrainian for a Ukrainian browser: upload it in place of 0.1.5.
 - [x] Firefox Add-ons: 0.1.2 submitted on 2026-11-16 and public (seen 2026-12-22) at
       https://addons.mozilla.org/firefox/addon/nebokrai/ (slug `nebokrai`; the store allows 30 characters).
-      Still the newest there on 2026-12-23, so 0.1.5 brings its readers 0.1.3 and 0.1.4 too.
+      Still the newest there on 2026-12-23, so 0.1.6 brings its readers 0.1.3 to 0.1.5 too.
 - [ ] Firefox for Android: not offered yet. It needs `gecko_android` in `wxt.config.ts`, a lookup on a
       long-press selection (a double-tap zooms instead), and a test on a phone.
 - [ ] Edge Add-ons: the Chrome package as it is.

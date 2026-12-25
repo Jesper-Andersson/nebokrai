@@ -26,7 +26,7 @@
 </script>
 
 {#if !saved.signedIn && (providers.length || !newcomer)}
-	<div class="kept">
+	<div class="kept no-print">
 		<p>
 			{#if warn && providers.length}{m.account.forget.text}{:else if newcomer}{m.account.haveOne}{:else}{m.account.kept}{#if providers.length}{' '}{m.account.keptLogIn}{/if}{/if}
 		</p>

@@ -260,7 +260,7 @@
 	const SETTLE_MS = 3000;
 	onMount(() => {
 		void review.load().finally(() => (loaded = settled = true));
-		const waited = setTimeout(() => (settled = true), SETTLE_MS);
+		const waited = setTimeout(() => (settled ||= review.hasCopy), SETTLE_MS);
 		// All of them, switched on or not: the list of decks says how far each has got.
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
 		const tick = setInterval(() => (now = Date.now()), 20_000);
@@ -388,7 +388,13 @@
 	let nextMinutes = $derived(Math.max(1, Math.round((left >= ROUND ? ROUND : answersLeft(today)) / 6)));
 	/** Words forgotten again and again, for an extra round (/review/hard). Not offline, where it does not open, nor over one deck alone: it is from them all. */
 	let hard = $derived(review.offline || only || !commonHere ? 0 : hardWords(review.cards, words, now).length);
-	let ready = $derived(review.ready && saved.ready && (!review.offline || kept !== null));
+	// On a device new to the account they are waited for, however slow the line:
+	// every word would be a new one here, and answered as that it lost the
+	// schedule it had in the account
+	let waiting = $derived(review.ready && !settled && !review.hasCopy);
+	/** Nothing of the account's is here, and nothing has been saved since: it is all there still. */
+	let away = $derived(review.away && !saved.items.length);
+	let ready = $derived(review.ready && !waiting && saved.ready && (!review.offline || kept !== null));
 	/** The cards of these decks answered today, here or on another device once synced: what is done of the day. */
 	let doneToday = $derived.by(() => {
 		const day = dayNumber(now);
@@ -447,8 +453,11 @@
 	// and the decks: until the card that was on show is among today's, or every
 	// deck has come and it is not.
 	let pending = $state.raw<RoundPlace | null>(null);
-	const who = page.data.user?.id ?? null;
+	let who: string | null = null;
 	onMount(() => {
+		review.peek();
+		// Not the page's user: the copy kept for offline has none, and a round goes on there
+		who = review.owner;
 		try {
 			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search, who);
 			if (!pending) sessionStorage.removeItem(ROUND_KEY);
@@ -1056,7 +1065,7 @@
 	{#if !started}
 		{#if warn}<ForgetNote />{/if}
 		<!-- Before the decks, all at nought, are taken for the cards being gone -->
-		{#if review.away && !review.offline}<section class="ui-card away"><KeptNote /></section>{/if}
+		{#if away && !review.offline}<section class="ui-card away"><KeptNote /></section>{/if}
 		<!-- Before a round: the decks; Today and the pace; the settings, folded,
 		     and the calendar. One column on a phone, two or three wider. -->
 		<div class="setup">
@@ -1220,6 +1229,7 @@
 					<!-- What Start leads to: the next round, with the whole pile said
 					     smaller. "300 to review" in large figures put people off. -->
 					<section class="ui-card today" aria-busy={!ready}>
+						{#if waiting}<p class="muted">{m.review.fetching}</p>{/if}
 						<div class="next">
 							<h2>{!ready ? '–' : left ? m.review.nextRound(nextRound) : m.review.nothingToday}</h2>
 							{#if ready && left}
@@ -1365,7 +1375,7 @@
 					</div>
 				{/if}
 				<!-- Offline, the note over the decks says where the answers go -->
-				{#if !review.offline && !review.away}<div class="kept"><KeptNote /></div>{/if}
+				{#if !review.offline && !away}<div class="kept"><KeptNote /></div>{/if}
 			</div>
 		</div>
 	{:else if current && info}

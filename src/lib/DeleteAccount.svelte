@@ -7,7 +7,7 @@
 	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useReview } from '#lib/review.svelte.ts';
-	import { UNSENT_KEY } from '#lib/unsent.ts';
+	import { dropOwner } from '#lib/unsent.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
@@ -17,17 +17,14 @@
 
 	async function deleteAccount() {
 		if (!confirm(m.account.deleteConfirm)) return;
-		const res = await fetch('/api/account', { method: 'DELETE', headers: accountHeader(page.data.user?.id ?? null) }).catch(() => null);
+		const id: string | null = page.data.user?.id ?? null;
+		const res = await fetch('/api/account', { method: 'DELETE', headers: accountHeader(id) }).catch(() => null);
 		if (!res?.ok) {
 			failed = true;
 			return;
 		}
 		review.accountDeleted();
-		try {
-			localStorage.removeItem(UNSENT_KEY);
-		} catch {
-			// storage blocked: nothing was kept
-		}
+		if (id) dropOwner(() => localStorage, id);
 		location.href = linkTo('/');
 	}
 </script>

@@ -71,3 +71,6 @@ export const ACCOUNT_HEADER = 'x-account';
  * answers that they are signed out (hooks.server.ts).
  */
 export const accountHeader = (userId: string | null): Record<string, string> => (userId ? { [ACCOUNT_HEADER]: userId } : {});
+
+/** Whether a request that says so, or says nothing, is for the account that is logged in. */
+export const isForAccount = (header: string | null, userId: string): boolean => !header || header === userId;

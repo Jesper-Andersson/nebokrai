@@ -14,24 +14,33 @@
 	const saved = useSaved();
 	let m = $derived(messagesFor(settings.lang));
 
-	/** The longest it is waited for: with a line that brings nothing they are kept here for the next log-in. */
+	/** The longest it is waited for. With a line that brings nothing, what is not on its way yet is kept here for the next log-in. */
 	const WAIT_MS = 3000;
+	/** An import is lost if it is cut off, and may take this long (saved.svelte.ts). */
+	const IMPORT_MS = 60_000;
 	let leaving = $state(false);
 
 	async function leave(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
 		event.preventDefault();
 		if (leaving) return;
 		leaving = true;
-		const form = event.currentTarget;
+		const { action } = event.currentTarget;
+		const most = saved.importing ? IMPORT_MS : WAIT_MS;
 		await Promise.race([
-			Promise.allSettled([review.flush(), saved.flush()]), new Promise((done) => setTimeout(done, WAIT_MS))
+			Promise.allSettled([review.flush(), saved.flush()]), new Promise((done) => setTimeout(done, most))
 		]);
+		// A form of its own: the settings menu may have been closed meanwhile, and
+		// this one with it, and one that is not on the page is not submitted
+		const form = Object.assign(document.createElement('form'), { method: 'post', action });
+		document.body.append(form);
 		form.submit();
-		// Come back to with Back, or with no connection to leave by
-		leaving = false;
 	}
 </script>
 
+<!-- Come back to with Back -->
+<svelte:window onpageshow={() => (leaving = false)} />
+
 <form method="POST" action="/logout" onsubmit={leave}>
-	<button type="submit" class="ui-btn">{m.account.signOut}</button>
+	<button type="submit" class="ui-btn" aria-busy={leaving}>{leaving ? m.account.signingOut : m.account.signOut}</button>
+	<span class="ui-sr-only" role="status">{leaving ? m.account.signingOut : ''}</span>
 </form>

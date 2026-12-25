@@ -313,6 +313,7 @@ export const en = {
 		signedIn: 'Logged in',
 		signedInAs: (name: string) => `Logged in as ${name}`,
 		signOut: 'Log out',
+		signingOut: 'Logging out…',
 		delete: 'Delete account',
 		deleteConfirm: 'Delete your account, with its saved words, lists and progress? This cannot be undone.',
 		deleteFailed: 'Your account couldn’t be deleted. Try again.'
@@ -1038,6 +1039,8 @@ export const en = {
 		/** The day so far: cards answered today, and cards still to come */
 		doneToday: (done: number, left: number) => `${done.toLocaleString('en-GB')} done today · ${left.toLocaleString('en-GB')} to go`,
 		start: 'Start',
+		/** While a new device waits for the account's cards */
+		fetching: 'Getting your cards from your account…',
 		nothingToday: 'Nothing left to review today.',
 		/** New words kept back while a long pile of cards is due (NEW_HOLD in review/cards.ts) */
 		held: (n: number, limit: number) =>

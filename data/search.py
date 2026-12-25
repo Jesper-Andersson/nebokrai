@@ -829,7 +829,10 @@ def search(db, query, limit=20, vesum=None):
             score = common * (FORM_COST if rank == RANK["latin_form"] else LOOSE_COST)
         # A meaning marked slang, derogatory and so on goes after the plain
         # ones: Мо́рдор is "Russia" too, but only in its derogatory meaning.
-        marked = bool(matched) and all(MARKED & set(t) for _, t in matched)
+        # Not slang where the word itself was typed: чувак is "dude" before the shoe
+        # of the Crimean mountains, by how common each is (2026-12-25)
+        after = MARKED - {"slang"} if rank == RANK["word"] else MARKED
+        marked = bool(matched) and all(after & set(t) for _, t in matched)
         # (not one ENGLISH_FIRST names: лайно́ is what "shit" asks for)
         if eid not in put_first and rank >= RANK["english"] and rank != RANK["latin_form"] and (
                 offensive or (matched and all(RUDE & set(t) for _, t in matched))):

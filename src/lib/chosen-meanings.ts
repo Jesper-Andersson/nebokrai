@@ -77,13 +77,11 @@ export const POEM_MEANINGS: Chosen = {
 export const MODERN_MEANINGS: Chosen = {
 	звичайно: OF_COURSE,
 	захід: 'noun|за́хід|sunset',
-	капець: 'noun|капе́ць|the end, game over (bad, crazy or unmanageable situation)',
 	керівництво: 'noun|керівни́цтво|authorities, government',
 	лікарняний: 'noun|лікарня́ний|sick day',
 	любов: 'noun|любо́в|love (strong affection)',
 	поїхати: TO_GO,
 	прекрасно: 'adj|прекра́сно|great, wonderful',
-	проводити: TO_SPEND,
 	стати: 'verb|ста́ти|to become',
 	танути: 'verb|та́нути|to thaw, to melt',
 	термін: 'noun|те́рмін|term, date, time',

@@ -31,7 +31,7 @@ export function alikesOf(word: string): AlikeNote[] {
 	if (listed) return KNOWN.flatMap((lang) => (listed[lang] ? [{ lang, ...listed[lang] }] : []));
 	// Only the word itself: городе and году have no page
 	const spelled = RUSSIAN_SPELLINGS.find(([spellings]) => spellings.split(' ')[0] === key);
-	return spelled ? [{ lang: 'ru', word: key, means: spelled[1], say: spelled[2], also: false }] : [];
+	return spelled ? [{ lang: 'ru', word: key, means: spelled[1], say: spelled[2], also: Boolean(spelled[3]) }] : [];
 }
 
 /** For a search: the word typed, if it is a Russian or Polish one with a look-alike here. */
@@ -42,7 +42,7 @@ export function alikeTyped(query: string): AlikeNote | null {
 		const listed = LOOK_ALIKES.find((each) => each.ru && plain(each.ru.word) === key)?.ru;
 		if (listed) return { lang: 'ru', ...listed };
 		const spelled = RUSSIAN_SPELLINGS.find(([spellings]) => spellings.split(' ').includes(key));
-		return spelled ? { lang: 'ru', word: key, means: spelled[1], say: spelled[2], also: false } : null;
+		return spelled ? { lang: 'ru', word: key, means: spelled[1], say: spelled[2], also: Boolean(spelled[3]) } : null;
 	}
 	const key = typed.toLowerCase();
 	const listed = LOOK_ALIKES.find(({ pl }) => pl && (pl.word === key || unmarked(pl.word) === key));

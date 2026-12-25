@@ -18,6 +18,7 @@ import { drawAgreement, posOf, type AgreementAsked } from './agreement.ts';
 import { agreementRule, isAgreementPoint } from './agreement-rules.ts';
 import { ABSENCE_POINT, absenceCount, absenceGap, drawAbsence, isAbsencePoint, type AbsenceDraw } from './absence.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, numberGap, type NumberDraw } from './numbers.ts';
+import { ownersEnglish } from './government.ts';
 import { POINTS, type PointCase } from './points.ts';
 import { agreementReadings, caseReadings, verbReadings } from './readings.ts';
 import { seeded } from './homework.ts';
@@ -520,7 +521,8 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 	const gap: Gap = {
 		point: row.point,
 		uk: row.uk,
-		en: row.en,
+		// The longer sentences (n: -1) were written one by one, and say whose they mean
+		en: row.tatoeba_id || row.n < 0 ? row.en : ownersEnglish(row.uk, row.en),
 		start: row.start,
 		length: row.length,
 		answer: row.form,
@@ -537,8 +539,52 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 	return { ...gap, readings: caseReadings(gap, forms) };
 }
 
-/** "Sat down", "hung up": на стіну and на стіні are both said after these, the first where to, the second where. */
-const DOWN_ON = /(^|[^а-яіїєґ'])(сі(в|ла|ло|ли|сти|да|дай|даю)|сяд|повіс|віша)/i;
+/** Reads a sentence for a verb that begins with one of `stems`. */
+const verb = (stems: string) => new RegExp(`(^|[^а-яіїєґ'])(${stems})`, 'i');
+
+/**
+ * Verbs after which Ukrainian says both where to and where of the same thing:
+ * сховався під ліжко and під ліжком, повісив на стіну and на стіні. In December 2026
+ * a student who wrote за дерево for "hid behind the tree" was told the ending
+ * was wrong. An agent went through forty such sentences; no person has.
+ *
+ * Only what is done once: "was hiding" (ховався) and "is hidden" (схований) say where alone.
+ */
+const HID = verb('(с|за|при|пере)хова(в|ла|ло|ли|ти|й|ймо|йте|ю|єш|є|ємо|єте|ють)(ся|сь)?(?![а-яіїєґ])');
+const SAT = verb('(сі|присі)(в|ла|ло|ли|сти|да|дай|даю)|сяд|присяд');
+const HUNG = verb('повіс|віша');
+const PUT_UP = verb('прикріпи|приклеї|приземли(в|ла|ло|ли|ти)|виклав|викла(ла|ли|сти)');
+/** To turn up for something: на гру, на грі. Not на горизонті or на телебаченні, which are only where. */
+const TURNED_UP = verb('з[\u2019\u02bc\']яви(в|ла|ло|ли|ти)(ся|сь)? на (вечір[кц]|гр|зустріч|робот)');
+/**
+ * Said in one case only, though сів на диван is said in two: на дієту, за кермо,
+ * and what is boarded, на корабель. A lap is only a place: Сідай мені на колінах.
+ */
+const SET_PHRASE = /^(дієт|керм|кон|коліна|колінах|кораб|потяг|поїзд|літак|автобус|трамва|чов[ен]|велосипед)/;
+/** "Got on a bus for Boston", сів у автобус на Бостон: the sitting is in the bus, and на says something else. */
+const SAT_IN = verb('(сі|сяд|присі|присяд)[а-яіїєґ]* [ув] ');
+/** Where to is the rule after these; where is met in print, and rarer. */
+const LAID = verb('ліг(?![а-яіїєґ])|ляг|постави|покла(?!да[тєюлв])|полож');
+
+/** The part of a sentence the gap is in, between its commas and stops: another part's verb says nothing of it. */
+function clauseOf({ uk, start, length }: Pick<ClozeRow, 'uk' | 'start' | 'length'>): string {
+	const from = Math.max(...[...',.;:!?—'].map((mark) => uk.lastIndexOf(mark, start - 1))) + 1;
+	const rest = uk.slice(start + length);
+	const end = rest.search(/[,.;:!?—]/);
+	return uk.slice(from, end < 0 ? uk.length : start + length + end);
+}
+
+/** Whether where to in place of where, or the other way round, is as good in this sentence, or nothing to call wrong. */
+function eitherCase(row: Pick<ClozeRow, 'point' | 'uk' | 'form' | 'start' | 'length'>, tags: readonly string[]): 'right' | 'open' | null {
+	const [prep, kase, more] = row.point.split('-');
+	const twin = { acc: prep === 'za' || prep === 'pid' ? 'instrumental' : 'locative', ins: 'accusative', loc: 'accusative' }[kase];
+	if (more || !twin || !['na', 'za', 'pid'].includes(prep) || !tags.includes(twin)) return null;
+	const clause = clauseOf(row);
+	if (HID.test(clause)) return 'right';
+	if (SAT.test(clause)) return SAT_IN.test(clause) || SET_PHRASE.test(plain(row.form)) ? 'open' : 'right';
+	if (prep === 'na' && (HUNG.test(clause) || PUT_UP.test(clause) || TURNED_UP.test(clause))) return 'right';
+	return prep !== 'za' && LAID.test(clause) ? 'open' : null;
+}
 
 /**
  * How a form of the noun would stand in the gap: right, the case asked for;
@@ -552,24 +598,26 @@ const DOWN_ON = /(^|[^а-яіїєґ'])(сі(в|ла|ло|ли|сти|да|дай
  *
  * - the genitive of a thing for its accusative, with -а or -я: за торта and
  *   за торт (goroh.pp.ua has both, as for літак, конверт and ніж);
- * - на with where something is, after a verb of sitting down or hanging up.
+ * - where something is for where it goes, after "lay down" and "put" (eitherCase).
  *
  * Right besides the dictionary's locative are the forms in -ові and -еві (на
  * дахові, у паркові), which our tables mostly lack; after по, those in -у too
- * (по небі, по небу); and the accusative after вимагати (вимагати правду).
+ * (по небі, по небу); and the accusative after вимагати (вимагати правду);
+ * and either case after a verb of hiding, sitting down or hanging up (eitherCase).
  * Горох gives -ові for most of these nouns and not for all (магазин), and a
  * learner who writes it knows the case, which is what is asked.
  */
 function standing(
-	row: Pick<ClozeRow, 'point' | 'uk' | 'form'>, wanted: PointCase, spelling: string, tags: readonly string[], sameNumber: boolean
+	row: Pick<ClozeRow, 'point' | 'uk' | 'form' | 'start' | 'length'>, wanted: PointCase, spelling: string, tags: readonly string[], sameNumber: boolean
 ): 'right' | 'open' | 'wrong' {
 	if (tags.includes(wanted)) return sameNumber ? 'right' : 'open';
+	const either = sameNumber ? eitherCase(row, tags) : null;
+	if (either) return either;
 	if (!sameNumber || !tags.includes('singular')) return row.point === 'vymahaty-gen' && tags.includes('accusative') ? 'open' : 'wrong';
 	if (wanted === 'locative' && tags.includes('dative') && (/[оеє]ві$/.test(spelling) || row.point === 'po-loc')) return 'right';
 	if (row.point === 'vymahaty-gen' && tags.includes('accusative')) return 'right';
 	const thing = wanted === 'accusative' && /[^аеиіоуюяєї]$/.test(plain(row.form));
 	if (thing && tags.includes('genitive') && /[ая]$/.test(spelling)) return 'open';
-	if (row.point === 'na-acc' && tags.includes('locative') && DOWN_ON.test(row.uk)) return 'open';
 	return 'wrong';
 }
 

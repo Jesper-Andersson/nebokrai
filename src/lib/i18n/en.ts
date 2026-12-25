@@ -1609,6 +1609,8 @@ export const en = {
 		ask: 'What does the marked word mean?',
 		/** "In Russian, город means “city”. In Ukrainian that is мі́сто." */
 		inLang: { ru: 'In Russian,', pl: 'In Polish,' },
+		/** The English meaning, in the quotes of the text around it */
+		quoted: (means: string) => `“${means}”`,
 		means: 'means',
 		/** Where it has the Ukrainian meaning too: мир is peace and the world */
 		alsoMeans: 'also means',
@@ -1623,7 +1625,7 @@ export const en = {
 		step: {
 			letters: { name: 'Learn the letters', text: 'You know how the words sound, so the 33 letters come quickly.' },
 			listen: { name: 'Hear a story, then read it', text: 'Choose “Listen first” on a story: you hear it before you see the words.' },
-			family: { name: 'Read what you already say', text: 'A visit to Grandma, written down line by line.' },
+			family: { name: 'Read what you already say', text: 'A phone call to Grandma, written down line by line.' },
 			spelling: { name: 'Hear it, write it', text: 'Hear a word, spell it, and see which letters to watch.' },
 			cases: { name: 'See why you say it that way', text: 'You say до ма́ми and not до ма́ма without thinking. The seven cases explain why.' }
 		},
@@ -1734,6 +1736,8 @@ export const en = {
 		wrongOrder: 'These are the right words, but in this order the sentence sounds odd or means something else. Check too that each preposition stands before its noun.',
 		wrongWords: 'Not quite. Look at the endings, and at which words belong. Then try once more.',
 		also: 'That order works too. The usual one is:',
+		/** Other right words: книга where the sentence has книжка. */
+		way: 'That is right too. Here it is said like this:',
 		together: 'The words are right, but the order is not.',
 		yours: 'You wrote:',
 		hear: 'Hear it',
@@ -2043,14 +2047,14 @@ export const en = {
 			'pro-acc': 'about',
 			'vid-gen': 'from, since, because of',
 			'za-acc': 'for, in return for; than',
-			'za-ins': 'behind, beyond; to fetch',
+			'za-ins': 'behind, beyond; to fetch; according to',
 			'pislia-gen': 'after',
 			'pered-ins': 'in front of, before',
 			'bilia-gen': 'near, by',
 			'cherez-acc': 'across, through; because of; in an hour',
 			'po-loc': 'along, around, about',
 			'pid-ins': 'under: where something is',
-			'pid-acc': 'under: where something goes',
+			'pid-acc': 'under: where something goes; also in під час, during',
 			'nad-ins': 'above, over',
 			'mizh-ins': 'between, among',
 			'proty-gen': 'against',
@@ -2072,8 +2076,12 @@ export const en = {
 		hint: 'Show the case',
 		/** The same for a verb, which has endings and no case. */
 		hintEndings: 'Show the endings',
+		/** After a right word that is not the sentence's own: ліжко, where it has ліжком. */
+		rightToo: 'is right too',
 		/** Typing: each press shows one more hint, the ending to change and then the rule. */
 		hintMore: 'Hint',
+		/** In place of "Check", once every hint is shown and nothing is typed. */
+		showAnswer: 'Show the answer',
 		/** A typed answer that is the right word in another form: the ending to change is shown under it. */
 		nudge: 'Right word, wrong ending.',
 		/**
@@ -2161,7 +2169,7 @@ export const en = {
 			...sameNote('genitive:singular:', ['и', 'і'], '-и after a hard consonant, -і after a soft one or ж, ч, ш: води, землі, їжі.'),
 			'genitive:singular:ї': 'After a vowel or an apostrophe, -і is spelled -ї: станції, Італії.',
 			'locative:singular:у': 'Masculine and neuter nouns ending in к, г or х often take -у: на даху, у ліжку.',
-			...sameNote('locative:singular:', ['ці', 'зі', 'сі'], 'Before -і, к turns to ц, г to з and х to с: у вечірці, на дорозі.'),
+			...sameNote('locative:singular:', ['ці', 'зі', 'сі'], 'Before -і, к turns to ц, г to з and х to с: у книжці, на дорозі.'),
 			'accusative:singular:':
 				'The accusative is the dictionary form for masculine and neuter things and for feminine nouns in -ь: на сніг, у місто, про смерть.',
 			...sameNote('accusative:singular:', ['а', 'я'], 'Masculine nouns for people and animals take the genitive form: батька, лікаря.'),
@@ -3106,7 +3114,7 @@ export const en = {
 		stats: 'Visits, searches and accounts on Nebokrai, counted without cookies. For the site’s owner only.',
 		suggestions: 'Corrections to the dictionary that readers have suggested, for review. For the site’s owner only.',
 		grammarPoints: 'Ukrainian grammar explained for learners, a page for each lesson: the pattern, its endings and examples, for verbs, prepositions, cases and numbers.',
-		grammarPoint: (title: string) => `${title}: the pattern, its endings, examples from real Ukrainian sentences, and what trips learners up. Then practise it.`,
+		grammarPoint: (title: string) => `${title}${title.endsWith('?') ? ' The' : ': the'} pattern, its endings, examples from real Ukrainian sentences, and what trips learners up. Then practise it.`,
 		/** A case's page. The question is Ukrainian; the vocative has none. */
 		caseTitle: (name: string) => `Ukrainian ${name.toLowerCase()} case: uses, endings and examples`,
 		casePage: (name: string, question?: string) =>

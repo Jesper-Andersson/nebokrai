@@ -4,7 +4,7 @@ import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 
-import { Refused, askJson, posting } from '../src/lib/ask.ts';
+import { ACCOUNT_HEADER, Refused, accountHeader, askJson, isForAccount, posting } from '../src/lib/ask.ts';
 
 async function serving(listener: RequestListener, ask: (url: string) => Promise<void>) {
 	const server = createServer(listener);
@@ -51,3 +51,11 @@ test('the caller can stop it, before or while it is on its way', () =>
 		controller.abort();
 		await assert.rejects(asked, { name: 'AbortError' });
 	}));
+
+test('a page still open for one account does not write to another', () => {
+	assert.deepEqual(accountHeader('olena'), { [ACCOUNT_HEADER]: 'olena' });
+	assert.deepEqual(accountHeader(null), {});
+	assert.ok(isForAccount('olena', 'olena'));
+	assert.ok(!isForAccount('olena', 'taras'));
+	assert.ok(isForAccount(null, 'taras')); // the extension names no account
+});

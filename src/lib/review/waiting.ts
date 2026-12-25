@@ -8,6 +8,7 @@
 // goes nowhere but to that account, when the same person signs in here again.
 import { addDays, parseDays, type DayCounts } from './days.ts';
 import { mergeCards, parseCards } from './cards.ts';
+import { parseSettings, type ReviewSettings } from './decks.ts';
 import type { ReviewCard } from './fsrs.ts';
 import { mergeRecords, parseRecords, type ProgressRecords } from './progress.ts';
 
@@ -22,6 +23,8 @@ export interface Waiting {
 	imported: DayCounts;
 	/** Null when the account has them already. */
 	progress: ProgressRecords | null;
+	/** The settings, where a change to them was not sent. */
+	settings: ReviewSettings | null;
 }
 
 /** By account id. */
@@ -41,7 +44,8 @@ export function parseRoom(value: unknown, now = Date.now()): WaitingRoom {
 			days: parseDays(kept.days),
 			unsentDays: strings(kept.unsentDays),
 			imported: parseDays(kept.imported),
-			progress
+			progress,
+			settings: kept.settings ? parseSettings(kept.settings, now) : null
 		};
 	}
 	return room;
@@ -49,7 +53,28 @@ export function parseRoom(value: unknown, now = Date.now()): WaitingRoom {
 
 /** True when there is nothing in it the account lacks. */
 export const isSent = (w: Waiting): boolean =>
-	!w.cards.length && !w.unsentDays.length && !Object.keys(w.imported).length && !w.progress;
+	!w.cards.length && !w.unsentDays.length && !Object.keys(w.imported).length && !w.progress && !w.settings;
+
+/** The larger count of each day. */
+const larger = (a: DayCounts, b: DayCounts): DayCounts =>
+	({ ...a, ...Object.fromEntries(Object.entries(b).map(([day, count]) => [day, Math.max(count, a[day] ?? 0)])) });
+
+/**
+ * Two pages of one browser may each put something aside for the same account.
+ * Their day counts are of the same browser and largely the same reviews, so
+ * the larger one stands.
+ */
+export function addWaiting(had: Waiting, more: Waiting): Waiting {
+	return {
+		cards: [...mergeCards(had.cards, more.cards).values()],
+		device: more.device ?? had.device,
+		days: larger(had.days, more.days),
+		unsentDays: [...new Set([...had.unsentDays, ...more.unsentDays])],
+		imported: larger(had.imported, more.imported),
+		progress: had.progress && more.progress ? mergeRecords(had.progress, more.progress) : more.progress ?? had.progress,
+		settings: (more.settings?.updated_at ?? 0) >= (had.settings?.updated_at ?? 0) ? more.settings : had.settings
+	};
+}
 
 /** What was put aside, joined with what has been done here since, signed out. The card reviewed later wins. */
 export function rejoin(

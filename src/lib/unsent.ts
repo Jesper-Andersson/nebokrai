@@ -100,12 +100,22 @@ export function dropChange(store: Store, id: string): void {
 	if (all.some((change) => change.id === id)) write(store, all.filter((change) => change.id !== id));
 }
 
-/** What `owner` has still to be sent, in order. Changes that had left, old ones, and those of any other account are forgotten. */
+/**
+ * What `owner` has still to be sent, in order. Changes that had left and old
+ * ones are forgotten. Another account's stay for when it is logged in to
+ * again: whoever lost their login was told that the word would be sent then,
+ * and someone else logging in first is no reason to drop it.
+ */
 export function waitingFor(store: Store, owner: string, now: number): Change[] {
 	const all = read(store);
-	const waiting = all.filter((change) => change.owner === owner && !change.sent && now - change.at <= UNSENT_MS);
+	const waiting = all.filter((change) => !change.sent && now - change.at <= UNSENT_MS);
 	if (waiting.length < all.length) write(store, waiting);
-	return waiting;
+	return waiting.filter((change) => change.owner === owner);
+}
+
+/** The account has been deleted: nothing here is to wait for it. */
+export function dropOwner(store: Store, owner: string): void {
+	write(store, read(store).filter((change) => change.owner !== owner));
 }
 
 /** Whether an answer settles a change. Not an expired login, a server that is down or one that asks to wait: those are worth sending again. */

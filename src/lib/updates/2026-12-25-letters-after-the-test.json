@@ -1,0 +1,9 @@
+{
+	"time": "02:13",
+	"kind": "fixes",
+	"body": {
+		"en": "If the placement test finds that you know at least 100 words, Learn no longer sends you to the alphabet first.",
+		"uk": "Якщо за тестом на рівень ви знаєте щонайменше 100 слів, «Навчання» більше не пропонує починати з абетки."
+	},
+	"href": "/placement"
+}

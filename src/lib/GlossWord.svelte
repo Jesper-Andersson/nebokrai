@@ -31,6 +31,7 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { pageMoved } from '#lib/still-pointer.ts';
 	import Icon from './Icon.svelte';
 	import Mixed from './Mixed.svelte';
 	import SaveButton from './SaveButton.svelte';
@@ -92,6 +93,25 @@
 	const SHOWN_TAGS = new Set(['masculine', 'feminine', 'neuter', 'perfective', 'imperfective']);
 
 	let open = $state(false);
+	/** The mouse was moved onto the word; it did not appear, or scroll, under a mouse at rest. */
+	let sought = $state(true);
+	/** Where the mouse rested when the word came to it. */
+	let restedAt = { x: 0, y: 0 };
+	let stirred = false;
+
+	// The popover's own handler runs after this one, and reads `sought`
+	function onpointerenter(event: PointerEvent) {
+		sought = stirred || !pageMoved(event);
+		restedAt = { x: event.clientX, y: event.clientY };
+	}
+
+	/** The mouse at rest moves after all: the word is entered anew, as nothing says so by itself. */
+	function onpointermove(event: PointerEvent) {
+		if (sought || (event.clientX === restedAt.x && event.clientY === restedAt.y)) return;
+		stirred = true;
+		event.currentTarget?.dispatchEvent(new PointerEvent('pointerenter', event));
+		stirred = false;
+	}
 	let answer = $state.raw<GlossAnswer | null>(null);
 	let asking = $state(false);
 	let failed = $state(false);
@@ -161,7 +181,7 @@
 </script>
 
 <Popover.Root bind:open {onOpenChange}
-	><Popover.Trigger {tabindex} class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
+	><Popover.Trigger {tabindex} class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover={sought} {onpointerenter} {onpointermove} openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
 		>{text}</Popover.Trigger
 	><Popover.Portal>
 		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8} aria-label={text} aria-describedby={saidId} bind:ref={card}>

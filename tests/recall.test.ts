@@ -12,6 +12,7 @@ import {
 } from '../src/lib/review/recall.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import { wordCards } from '../src/lib/search/word.ts';
+import { struckEnding } from '../src/lib/practice/round.ts';
 import { openLocal } from './local-db.ts';
 
 // вода's forms as the dictionary has them: води is three things, with two stresses
@@ -206,4 +207,12 @@ test('a pronoun’s card has a sentence with that pronoun', { skip: !existsSync(
 	assert.deepEqual([...ty.recall!.forms].sort(), ['ти', 'тебе', 'тобі', 'тобою'].sort());
 	assert.ok(!ya.recall!.forms.includes('ви') && !vin.recall!.forms.includes('вона'));
 	for (const card of cards) if (card.example) assert.ok(card.recall!.gap, `${card.word}: ${card.example.uk}`);
+});
+
+test('a stop, a comma or quotation marks round a typed word are not a mistake', () => {
+	for (const typed of ['лісі.', ' лісі!', '«лісі»', 'лісі, ', 'lisi.']) assert.equal(checkTyped('лісі', [], ['ліс', 'лісу'], typed), 'right', typed);
+	assert.equal(checkTyped('лісі', [], ['ліс', 'лісу'], 'лісу.'), 'form');
+	assert.equal(checkTyped("ім'ям", [], ["ім'я"], "ім'ям."), 'right');
+	assert.equal(checkTyped('лісі', [], ['ліс'], '...'), 'wrong');
+	assert.deepEqual(struckEnding('«лісу».', { stem: 'ліс', ending: 'і', letters: 3 }), { kept: 'ліс', struck: 'у' });
 });

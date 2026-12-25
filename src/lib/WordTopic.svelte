@@ -42,6 +42,7 @@
 	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import { TOPIC_DIALOGUE, WORD_TOPICS, WORD_TOPIC_IDS, topicAfter, topicPath, topicReturns, type WordTopicId } from '#lib/word-topics.ts';
 
@@ -63,7 +64,7 @@
 	let words = $derived(items.map(({ word }) => word));
 	let name = $derived(m.topics.name[id]);
 	let dialogue = $derived(TOPIC_DIALOGUE[id]);
-	const listening = new Listening(useRadio(), () => items, () => sounds);
+	const listening = new Listening(useRadio(), () => items, () => sounds, useTellSilent());
 
 	onMount(() => {
 		if (!offline) void askToKeep(KEEP_PHRASES).catch(() => {});

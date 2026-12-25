@@ -28,6 +28,13 @@ const LINES = `
 	Де ви живете́? = Where do you live? (polite)
 	Я живу́ в Ло́ндоні. = I live in London.
 	Я хо́чу додо́му. = I want to go home.
+	Де ти живе́ш? = Where do you live? (to a friend)
+	Ході́мо додо́му! = Let's go home!
+	Не турбу́йся! / Не турбу́йтеся! = Don't worry! (to a friend / polite)
+	Я запі́знююся. = I'm late; I am running late.
+	У ме́не заброньо́вано. = I have a reservation; I have a booking
+	Бережи́ себе́! / Бережі́ть себе́! = Stay safe!; Take care of yourself! (to a friend / polite)
+	Трима́йся! / Трима́йтеся! = Stay strong!; Hang in there! (to a friend / polite)
 	Як спра́ви? = How are you doing?
 	Все гара́зд? = Are you okay?
 	У ме́не є соба́ка. = I have a dog.
@@ -97,6 +104,7 @@ const HEARD = `
 	Насту́пна зупи́нка… = The next stop is… (an announcement)
 	Обере́жно, две́рі зачиня́ються. = Mind the closing doors. (an announcement)
 	Та ні. = No, not really.
+	На здоро́в'я! = Enjoy it!; my pleasure (the answer to thanks for food; the toast is Бу́дьмо!)
 `;
 
 // What is written on a door, a notice or in a message, with where it is met

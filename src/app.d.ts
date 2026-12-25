@@ -11,6 +11,8 @@ declare global {
 		/** These two are in src/app.html, which says why. */
 		loadAgain?: () => boolean;
 		isMissingFile?: (error: unknown) => boolean;
+		/** In src/app.html too: presses the button that was pressed before the page could answer. */
+		answerPress?: () => void;
 	}
 	namespace App {
 		interface Error {

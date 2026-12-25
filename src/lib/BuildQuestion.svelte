@@ -9,7 +9,7 @@
      A first miss says which kind it was, the words or their order, and the
      sentence can be changed; a second shows it. An order that is Ukrainian but
      not the usual one is right, and the usual one is shown beside it
-     (build/order.ts says which). In a check there is one try.
+     (build/order.ts says which), and so are other words that say the same. In a check there is one try.
 
      With `typed`, the sentence is written in a field with no words given.
 
@@ -23,9 +23,9 @@
 	import { isRight, judge, shown, strangers, tilesOf, typedWords, wordsOf, type Verdict } from '#lib/build/order.ts';
 	import type { BuildSentence } from '#lib/build/sentences.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { useRadio } from '#lib/radio.svelte.ts';
+	import { useHear } from '#lib/hear.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, speak } from '#lib/speak.ts';
+	import { lacksUkrainian } from '#lib/speak.ts';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
 	let { sentence, typed = false, tries = 2, onanswer, onnext }: {
@@ -39,7 +39,6 @@
 	} = $props();
 
 	const settings = useSettings();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 
 	// A question is made anew for each sentence, so its words are mixed once
@@ -55,7 +54,7 @@
 	let hint = $state<Verdict | null>(null);
 	let result = $state.raw<{ verdict: Verdict; given: string[] } | null>(null);
 	let right = $derived(result !== null && isRight(result.verdict));
-	let odd = $derived(result ? strangers(sentence, result.given) : []);
+	let odd = $derived(result && !right ? strangers(sentence, result.given) : []);
 
 	const uid = $props.id();
 	let field: HTMLInputElement | undefined = $state();
@@ -122,10 +121,11 @@
 		hint = null;
 	}
 
+	const play = useHear();
 	let stopVoice = () => {};
 	function hear() {
 		stopVoice();
-		stopVoice = speak(shown(sentence).replaceAll('\u0301', ''), radio.duck());
+		stopVoice = play(shown(sentence).replaceAll('\u0301', ''));
 	}
 	$effect(() => () => stopVoice());
 </script>
@@ -207,7 +207,7 @@
 				<Icon name={right ? 'check' : 'x'} size={18} />
 				{right ? m.alphabet.correct : m.alphabet.incorrect}
 			</p>
-			{#if result.verdict === 'also'}<p class="small">{m.build.also}</p>{/if}
+			{#if result.verdict === 'also'}<p class="small">{m.build.also}</p>{:else if result.verdict === 'way'}<p class="small">{m.build.way}</p>{/if}
 			<p class="sentence" lang="uk"><Stressed text={shown(sentence)} /></p>
 			{#if result.verdict !== 'usual' && result.given.length}
 				<p class="small">
@@ -298,12 +298,15 @@
 
 	form {
 		display: flex;
+		/* With the text set large the button goes under the box, which was left three letters wide */
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.5rem;
 		width: 100%;
 	}
 
 	form input {
-		flex: 1;
+		flex: 1 1 9rem;
 		min-width: 0;
 		min-height: 2.75rem;
 		font-size: var(--text-lg);

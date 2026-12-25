@@ -40,8 +40,9 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, play } from '#lib/speak.ts';
+	import { lacksUkrainian, playWithin, type Ended } from '#lib/speak.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	let { id, spoken = SPOKEN }: {
 		id: DialogueId;
@@ -51,6 +52,7 @@
 
 	const settings = useSettings();
 	const radio = useRadio();
+	const tellSilent = useTellSilent();
 	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 
@@ -63,8 +65,8 @@
 	let isDue = $derived(today > 0 && dialogueReturns.due(progress, today).includes(id));
 	let left = $derived(dialogueReturns.daysLeft(progress, id, today));
 	let following = $derived(nextDialogue(id));
-	/** One of the situations of moving to Ukraine: its replies are the next step there, with a connection. */
-	let replies = $derived(isMoving(id) && !review.offline ? repliesPath(id) : null);
+	/** One of the situations of moving to Ukraine: its replies are the next step there. */
+	let replies = $derived(isMoving(id) ? repliesPath(id) : null);
 
 	onMount(() => {
 		today = dayNumber(Date.now());
@@ -93,6 +95,8 @@
 	/** The whole dialogue is being played. */
 	let running = $state(false);
 	let stopSound = () => {};
+	/** Turns the radio up again after the whole dialogue: between two lines it came back at full strength. */
+	let unduckAll = () => {};
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	/** Between two speakers, as long as a person takes to answer. */
@@ -100,25 +104,28 @@
 	/** Some browsers never say that a voice has ended: the longest line takes about six seconds. */
 	const LONGEST_MS = 12_000;
 
+	function ranOut() {
+		running = false;
+		unduckAll();
+		unduckAll = () => {};
+	}
+
 	function hush() {
 		clearTimeout(timer);
-		running = false;
+		ranOut();
 		stopSound();
 		stopSound = () => {};
 	}
 
-	function sound(i: number, then: () => void = () => {}) {
+	function sound(i: number, then: (how: Ended) => void = () => {}) {
 		const unduck = radio.duck();
 		sounding = i;
-		let guard: ReturnType<typeof setTimeout> | undefined;
-		const stop = play(plain(lines[i].text), spoken[lines[i].text], () => {
+		stopSound = playWithin(LONGEST_MS, plain(lines[i].text), spoken[lines[i].text], (how) => {
 			unduck();
-			clearTimeout(guard);
 			if (sounding === i) sounding = null;
-			then();
+			tellSilent(how);
+			then(how);
 		});
-		if (sounding === i) guard = setTimeout(stop, LONGEST_MS);
-		stopSound = stop;
 	}
 
 	function hear(i: number) {
@@ -129,10 +136,12 @@
 	function playAll() {
 		hush();
 		running = true;
+		unduckAll = radio.duck(true);
 		const from = (i: number) =>
-			sound(i, () => {
+			sound(i, (how) => {
 				if (!running) return;
-				if (i + 1 === lines.length) running = false;
+				// Not to be had: mostly the connection, and the rest would run past in silence. Or cut short by another sound of the page
+				if (how !== 'heard' || i + 1 === lines.length) ranOut();
 				else timer = setTimeout(() => from(i + 1), BETWEEN_MS);
 			});
 		from(0);

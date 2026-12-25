@@ -1,0 +1,9 @@
+{
+	"time": "01:44",
+	"kind": "fixes",
+	"body": {
+		"en": "A word’s card no longer opens by itself over the buttons when a line appears under a resting mouse.",
+		"uk": "Картка слова більше не відкривається сама поверх кнопок, коли рядок з’являється під нерухомим курсором."
+	},
+	"href": "/dialogues"
+}

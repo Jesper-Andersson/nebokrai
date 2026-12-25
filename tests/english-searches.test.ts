@@ -53,6 +53,13 @@ test('an everyday English search puts an everyday word first', { skip }, async (
 	assert.deepEqual(wrong, []);
 });
 
+// прикла́д is the butt of a rifle, and has the spelling of при́клад "example"
+test('of two words with one spelling, the everyday one answers', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const words = { instance: 'при́клад', приклад: 'при́клад', гладкий: 'гла́дкий', проводити: 'прово́дити' };
+	for (const [query, headword] of Object.entries(words)) assert.equal((await search(db, query))[0]?.headword, headword, query);
+});
+
 test('every listed word has its entry', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const missing: string[] = [];

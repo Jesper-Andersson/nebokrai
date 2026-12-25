@@ -34,13 +34,12 @@ export const FIRST_WORDS = WORDS;
 /**
  * Up to five words that can be read by someone who has met the letters of
  * `progress`, those with a letter of the round just ended (`practised`)
- * first. A letter last answered wrongly is left out while enough words remain.
+ * first. Not one with a letter that is still missed: after 7 right of 20 the
+ * page said "You can now read кіт" over a list of the letters to look at again,
+ * with к, і and т in it (2026-12-25). So there may be fewer than five, or none.
  */
 export function wordsToRead(progress: Progress, practised: readonly string[], random: Random): FirstWord[] {
-	const spelt = (letters: (letter: string) => boolean) =>
-		WORDS.filter(({ word }) => [...word.toLowerCase()].every(letters));
-	const sure = spelt((letter) => (progress[letter]?.box ?? 0) > 0);
-	const can = sure.length >= SHOWN ? sure : spelt((letter) => (progress[letter]?.seen ?? 0) > 0);
+	const can = WORDS.filter(({ word }) => [...word.toLowerCase()].every((letter) => (progress[letter]?.box ?? 0) > 0));
 	const fresh = new Set(practised);
 	return can
 		.map((word) => ({ word, at: ([...word.word.toLowerCase()].some((letter) => fresh.has(letter)) ? 0 : 1) + random() }))

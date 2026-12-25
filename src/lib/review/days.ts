@@ -9,6 +9,9 @@ export type DayCounts = Record<string, number>;
 /** The most days in one POST /api/review/sync: a little over a year. */
 export const DAYS_MAX = 400;
 
+/** The name the account keeps imported reviews under, as though they were one more browser. */
+export const IMPORT_DEVICE = 'anki-import';
+
 const KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The key of day number `n` (see dayNumber). */

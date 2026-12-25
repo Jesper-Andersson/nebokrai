@@ -48,7 +48,8 @@
 - **Keep your words.** Save words into lists, in the browser or with a Google or GitHub account; import an Anki
   deck with its progress, or a word list from a text or CSV file, and share a list as a link.
 - **Made for daily use.** English or Ukrainian interface, light, dark and sepia themes, installable on phone
-  and desktop, with flashcards and phrases that work offline. No ads and no third-party trackers.
+  and desktop, with flashcards, phrases, dialogues, numbers and Ukrainian for moving that work offline.
+  No ads and no third-party trackers.
 - **On other sites too.** A [browser extension](https://nebokrai.app/extension) for Chrome and Firefox shows
   what a Ukrainian word means on any page.
 

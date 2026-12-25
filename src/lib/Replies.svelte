@@ -26,9 +26,16 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
+	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { SPOKEN } from '#lib/spoken.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
-	let { id }: { id: MovingId } = $props();
+	let { id, spoken = SPOKEN }: {
+		id: MovingId;
+		/** The computer voice's files; without a connection, those kept here. */
+		spoken?: Readonly<Record<string, string>>;
+	} = $props();
 
 	const settings = useSettings();
 	const review = useReview();
@@ -37,8 +44,11 @@
 	let exchanges = $derived(REPLIES[id]);
 	let questions = $derived(exchanges.map(({ question }) => question));
 	// Each has a sound file (spoken.ts), and none is an entry with a recording
+	// svelte-ignore state_referenced_locally
 	const listening = new Listening(
-		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}));
+		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}), useTellSilent(), spoken);
+	/** Every reply can be heard: always with a connection, and without one when the sound was kept or the device has a voice. */
+	let heard = $derived(exchanges.every(({ replies }) => replies.every((reply) => listening.heard.includes(reply))));
 
 	let progress = $derived<RouteProgress>(review.progress.dialogues?.sets ?? {});
 	let today = $state(0);
@@ -50,6 +60,7 @@
 	onMount(() => {
 		today = dayNumber(Date.now());
 		void review.load();
+		if (!review.offline) void keepPhrases(exchanges.flatMap(({ question, replies }) => [question, ...replies].map(({ text }) => text)));
 		return listening.start();
 	});
 
@@ -61,7 +72,8 @@
 	/** Played as its question comes: the learner has just pressed a button, so the browser allows it. */
 	function playAsked() {
 		const asked = round?.queue[0];
-		if (asked) listening.hear(asked);
+		// Without its file, a device that has no Ukrainian voice would read it in another language's
+		if (asked && listening.heard.includes(asked)) listening.hear(asked);
 	}
 
 	async function practise() {
@@ -108,7 +120,7 @@
 	<header class={{ 'ui-sr-only': round && !over }}>
 		<p class="note">{m.moving.place(MOVING_IDS.indexOf(id) + 1, MOVING_IDS.length)}</p>
 		<h1 class="ui-title">{m.moving.repliesOf(m.dialogues.name[id])}</h1>
-		{#if !round}<p class="lead">{m.moving.repliesLead}</p>{/if}
+		{#if !round}<p class="lead">{heard ? m.moving.repliesLead : m.moving.readLead}</p>{/if}
 	</header>
 
 	{#if !round}
@@ -118,7 +130,7 @@
 		</section>
 		<div class="buttons">
 			<button type="button" class="ui-btn ui-btn-primary" onclick={practise} {@attach takeBack}>
-				<Icon name="speaker" size={16} /> {m.moving.begin}
+				{#if heard}<Icon name="speaker" size={16} /> {m.moving.begin}{:else}{m.moving.beginReading}{/if}
 			</button>
 			<a class="ui-btn" href={linkTo(dialoguePath(id))}>{m.moving.conversation}</a>
 		</div>
@@ -139,10 +151,13 @@
 				</ul>
 			{/each}
 		</details>
-		<p class="note no-print">{m.dialogues.voice} <a href={linkTo('/report')}>{m.dialogues.report}</a></p>
+		<p class="note no-print">
+			{heard ? m.dialogues.voice : m.offlinePhrases.silent}
+			{#if !review.offline}<a href={linkTo('/report')}>{m.dialogues.report}</a>{/if}
+		</p>
 		<p class="note no-print"><a href={linkTo(MOVING_PATH)}>{m.moving.all}</a></p>
 	{:else if !over}
-		<RepliesRound {id} {round} {listen} onanswer={answer} onstop={backToStart} />
+		<RepliesRound {id} {round} {listen} heard={listening.heard.includes(round.queue[0])} onanswer={answer} onstop={backToStart} />
 	{:else}
 		<RoundEnd {round} {listening} describedby="replies-return">
 			<p id="replies-return">{left === null ? m.phrases.finished : m.moving.returns(left)}</p>
@@ -159,7 +174,7 @@
 	{/if}
 </div>
 
-{#if !round || over}<FeatureList end="prose" />{/if}
+{#if !review.offline && (!round || over)}<FeatureList end="prose" />{/if}
 
 <style>
 	.page {

@@ -22,8 +22,9 @@
 	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import type { AlikeNote as Alike } from '#lib/alike/notes.ts';
 	import type { HomeNote as Home } from '#lib/home/notes.ts';
-	import { SLOW_MS, askJson } from '#lib/ask.ts';
+	import { Refused, SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
+	import { alikeLeads } from '#lib/alike/leads.ts';
 	import { alikeSaid, homeSaid, messagesFor } from '#lib/i18n.ts';
 	import { answerFor, answerPath, termOf } from '#lib/in-ukrainian/list.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
@@ -50,6 +51,9 @@
 	let failed = $state(data.failed);
 	/** Failed for want of a connection, as far as the browser knows. */
 	let offline = $state(false);
+	/** No answer came at all: the line may be there and bring nothing, and the search is not to blame. */
+	let unanswered = $state(false);
+	let failure = $derived(offline ? m.home.offline : unanswered ? m.home.unanswered : m.home.failed);
 	/** No answer after SLOW_MS: say that it is being looked for, in place of the last search's cards. */
 	let slow = $state(false);
 	/** Counts the times the same search was asked again. */
@@ -118,10 +122,11 @@
 			try {
 				found = await askJson<LookupResult>(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
 				failed = false;
-			} catch {
+			} catch (error) {
 				if (!controller.signal.aborted) {
 					failed = true;
 					offline = !navigator.onLine;
+					unanswered = !(error instanceof Refused);
 				}
 			} finally {
 				if (!controller.signal.aborted) {
@@ -373,7 +378,7 @@
      the box without a word otherwise. Always in the page, so that a change
      in it is read. -->
 <p class="ui-sr-only" role="status">
-	{#if slow}{m.home.searching}{:else if failed}{offline ? m.home.offline : m.home.failed}{:else if query.trim() && found && found.query.trim() === query.trim()}{heard(found)}{/if}
+	{#if slow}{m.home.searching}{:else if failed}{failure}{:else if query.trim() && found && found.query.trim() === query.trim()}{heard(found)}{/if}
 </p>
 
 {#if !query.trim()}
@@ -392,13 +397,13 @@
 	<p class="note">{m.home.searching}</p>
 {:else if failed}
 	<div class="note again">
-		<p>{offline ? m.home.offline : m.home.failed}</p>
+		<p>{failure}</p>
 		<button type="button" class="ui-btn" onclick={again}>{m.home.retry}</button>
 	</div>
 {:else if found}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
-		{#if found.alike && !found.results.length}{@render alike(found.alike)}{/if}
+		{#if found.alike && alikeLeads(found)}{@render alike(found.alike)}{/if}
 		{#if found.home && !found.results.length}{@render fromHome(found.home)}{/if}
 		<!-- "friend" is друг or подруга: the page that says when to use which -->
 		{#if answer}
@@ -432,7 +437,7 @@
 		{#each found.results as entry, i (key(entry))}
 			<li><WordCard {entry} /></li>
 			<!-- After the first card: whoever means the Ukrainian word has it at the top still -->
-			{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
+			{#if i === 0 && found.alike && !alikeLeads(found)}{@render alike(found.alike)}{/if}
 			{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
 		{/each}
 		{#if found.sentences && !found.taught}

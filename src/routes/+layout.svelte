@@ -7,7 +7,7 @@
 	import { keepChosen, linkTo, pageLang, pagePath } from '#lib/link.ts';
 	import '../app.css';
 	import { backShutsPanels } from '#lib/back.ts';
-	import { onMount, untrack, type Component } from 'svelte';
+	import { onMount, tick, untrack, type Component } from 'svelte';
 	import Appeal from '#lib/Appeal.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -15,6 +15,7 @@
 	import logoIcon from '#lib/assets/logo-icon.svg';
 	import Footer from '#lib/Footer.svelte';
 	import { countPage } from '#lib/hit.ts';
+	import Opening from '#lib/Opening.svelte';
 	import { NOT_FOUND } from '#lib/stats-sections.ts';
 	import Header from '#lib/Header.svelte';
 	import { provideRadio } from '#lib/radio.svelte.ts';
@@ -84,6 +85,12 @@
 	// svelte-ignore state_referenced_locally
 	provideReview(data.user?.id ?? null, offline, offline || data.unsure);
 	onMount(() => void saved.load());
+
+	// A button pressed before the scripts had come (src/app.html). The page inside
+	// this frame is mounted before the frame is, so it can answer by now. After a
+	// tick, when what it read from the browser is drawn: the press is only
+	// repeated on a button that still says the same.
+	onMount(() => void tick().then(() => window.answerPress?.()));
 
 	// The radio's sound belongs to the frame, not to a page, so it plays on
 	// from one page to the next. It is here even while its button is hidden:
@@ -211,6 +218,7 @@
 		<Footer newest={data.newest} />
 	</div>
 
+	<Opening />
 	<Toasts />
 
 	{#if TextEditor}<TextEditor />{/if}

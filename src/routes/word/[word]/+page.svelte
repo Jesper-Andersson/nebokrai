@@ -13,7 +13,7 @@
 	import { barePath } from '#lib/address.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { withoutTree } from '#lib/etymology.ts';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
 	import AlikeNote from '#lib/AlikeNote.svelte';
@@ -52,7 +52,6 @@
 	import { lastSearch } from '#lib/last-search.ts';
 	import { CASE_NAMES, askOf, governmentOf } from '#lib/practice/government.ts';
 	import { PRESENT_TENSE, introPath, prepositionCases } from '#lib/practice/intros.ts';
-	import { useRadio } from '#lib/radio.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { phrasesOf, type Relation, type Sense, type WordEntry } from '#lib/search/word.ts';
@@ -61,14 +60,14 @@
 	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/word-seo.ts';
 	import { canAddWord } from '#lib/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { play as playWord } from '#lib/speak.ts';
+	import { useHear } from '#lib/hear.ts';
+	import { silence } from '#lib/turn.ts';
 	import { differOnlyByStress, stressMoved, stressShift } from '#lib/stress.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const settings = useSettings();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 
 	// "Back to search" returns to the results the reader came from (/?q=voda),
@@ -118,9 +117,9 @@
 
 	// The radio (RadioPlayer.svelte) may be playing: it is turned down for as
 	// long as the word sounds, so the word can be heard over it.
-	function play(entry: WordEntry) {
-		playWord(entry.word, entry.audio_url, radio.duck());
-	}
+	const hear = useHear();
+	const play = (entry: WordEntry) => hear(entry.word, entry.audio_url);
+	beforeNavigate(silence);
 
 	// The synonyms or antonyms of one meaning of an entry, or (n null) of the
 	// entry as a whole.

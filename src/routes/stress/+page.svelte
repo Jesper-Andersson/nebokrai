@@ -34,9 +34,11 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import {
 		planRound, wordQuestion, wordsToAsk, type Progress, type Question
 	} from '#lib/stress/round.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -53,6 +55,7 @@
 	let sound = $state(true);
 
 	const player = wordPlayer(() => radio.duck());
+	const tellSilent = useTellSilent();
 
 	onMount(() => {
 		void review.load();
@@ -127,6 +130,9 @@
 		}
 	}
 
+	// A round is drawn from what is known already: a press before that is read waits
+	const whenReady = new WhenReady(() => review.ready);
+
 	async function start() {
 		if (loading) return;
 		// In the press on Start: Safari then lets the words play by themselves
@@ -144,6 +150,10 @@
 		stage = 'round';
 		// While a round runs, a phone's header slims down (Header.svelte)
 		document.documentElement.dataset.practising = '';
+	}
+
+	async function hear(url: string) {
+		if ((await player.play(url)) === 'failed') tellSilent('failed');
 	}
 
 	function answer(syllable: number) {
@@ -199,7 +209,7 @@
 	{#if stage === 'setup'}
 		<p class="lead">{m.stress.lead}</p>
 		<div class="begin">
-			<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary start" disabled={!review.ready} aria-busy={loading} onclick={start}>
+			<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary start" aria-busy={loading || whenReady.waiting !== null} onclick={() => whenReady.press('start', start)}>
 				<Icon name="play" size={16} filled />
 				{m.stress.start}
 			</button>
@@ -236,7 +246,7 @@
 			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
-			<StressQuestion {question} {given} onanswer={answer} onnext={goOn} onplay={(url) => void player.play(url)} />
+			<StressQuestion {question} {given} onanswer={answer} onnext={goOn} onplay={hear} />
 		{/key}
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->

@@ -88,7 +88,7 @@ const uk: typeof en = {
 	missing: 'Цього слова в словнику ще немає.',
 	search: 'Пошукати його',
 	loading: 'Шукаю…',
-	unanswered: 'Не вдалося знайти слово: сайт не відповів. Спробуйте за хвилину.',
+	unanswered: 'Не вдалося перевірити слово. Спробуйте трохи згодом.',
 	noEntry: 'Українське слово, якого ще немає в словнику.',
 	credit: 'Дані: Вікісловник, ВЕСУМ',
 	form: 'Форма',
@@ -144,7 +144,8 @@ const uk: typeof en = {
 		infinitive: 'інфінітив', imperative: 'наказовий спосіб', adverbial: 'дієприслівник',
 		active: 'активний стан', passive: 'пасивний стан', impersonal: 'безособове', possessive: 'присвійне',
 		'short-form': 'коротка форма', dialectal: 'діалектне', dated: 'застаріле', archaic: 'архаїчне',
-		rare: 'рідкісне', colloquial: 'розмовне', informal: 'неформальне'
+		rare: 'рідкісне', colloquial: 'розмовне', informal: 'неформальне', formal: 'ввічлива форма',
+		reflexive: 'зворотне', poetic: 'поетичне', proscribed: 'позанормативне', nonstandard: 'позанормативне'
 	},
 	through: {
 		nonstandard: '— слово поза літературною нормою.',

@@ -193,7 +193,7 @@
 	<header class={{ 'ui-sr-only': round && !over }}>
 		<p class="place"><a href={linkTo('/topics')}>{m.pageTitle.topics}</a> · {m.topics.place(WORD_TOPIC_IDS.indexOf(id) + 1, WORD_TOPIC_IDS.length)}</p>
 		<h1 class="ui-title">{name}</h1>
-		{#if !round}<p class="lead">{m.topics.listLead}</p>{/if}
+		{#if !round}<p class="lead no-print">{m.topics.listLead}</p>{/if}
 	</header>
 
 	{#if !round}
@@ -207,7 +207,7 @@
 		</div>
 		{#if listening.voiced}
 			{@const say = offline ? m.offlinePhrases : m.topics}
-			<p class="place">{listening.mute ? say.noVoice : say.voice}</p>
+			<p class="place no-print">{listening.mute ? say.noVoice : say.voice}</p>
 		{/if}
 
 		<div class="buttons onward">

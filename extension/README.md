@@ -10,7 +10,7 @@ Signed in on nebokrai.app, a bookmark on the card saves the word to your account
 ## Build
 
 The extension is built with [WXT](https://wxt.dev) and Svelte 5, and imports a few plain TypeScript files from
-the site (`../src/lib/sentence.ts`, `../src/lib/search/normalize.ts`, `../src/lib/search/slug.ts`), so it is
+the site (`../src/lib/sentence.ts`, `../src/lib/form-label.ts` and others), so it is
 built from a checkout of the whole repository, not from this folder alone.
 
 ```bash
@@ -29,7 +29,7 @@ npm run build
 
 For Firefox's reviewers: the source to build from is this repository at the released tag. The exact versions
 of every dependency are in `extension/package-lock.json`. The `-sources.zip` that `npm run zip` also writes holds this
-folder only, without the three site files, so it does not build by itself: do not upload that one.
+folder only, without the site's files, so it does not build by itself: do not upload that one.
 Upload `git archive --format=zip HEAD` of the released commit in its place.
 
 ## Develop

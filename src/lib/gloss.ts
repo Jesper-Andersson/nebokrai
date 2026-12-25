@@ -94,8 +94,17 @@ const onlyNamesAForm = (r: SearchResult) => r.glosses.length > 0 && r.glosses.ev
  * before a form of another in the search (2026-12-22). `written` is the word
  * as the text has it: in small letters it is no name, and with a capital it is
  * the name (Ві́ра), unless the word is far commoner (Того at the start of a sentence).
+ *
+ * With another word before it (`inside`) the capital does not come from the
+ * start of a sentence, so there the name is first: "у Києві" opened as кий,
+ * "stick", which is a little commoner than the city (2026-12-25). A text all
+ * in capitals says nothing of the kind.
  */
-export function namesInPlace<T extends { pos: string; freq_rank: number | null }>(readings: readonly T[], written: string): T[] {
+export function namesInPlace<T extends { pos: string; freq_rank: number | null }>(
+	readings: readonly T[],
+	written: string,
+	inside = false
+): T[] {
 	const names = readings.filter((r) => r.pos === 'name');
 	const words = readings.filter((r) => r.pos !== 'name');
 	if (!names.length || !words.length) return [...readings];
@@ -103,7 +112,8 @@ export function namesInPlace<T extends { pos: string; freq_rank: number | null }
 	const rank = (r: T) => r.freq_rank ?? Infinity;
 	const commonest = Math.min(...words.map(rank));
 	const late = (r: T) => r.pos === 'name' && (small || rank(r) > commonest * NAME_GAP);
-	return [...readings.filter((r) => !late(r)), ...readings.filter(late)];
+	const early = (r: T) => r.pos === 'name' && inside && written !== written.toUpperCase() && !late(r);
+	return [...readings.filter(early), ...readings.filter((r) => !early(r) && !late(r)), ...readings.filter(late)];
 }
 
 function toGloss(r: SearchResult): Gloss {
@@ -168,7 +178,7 @@ export async function glossFor(
 
 	const found = single.filter(exact);
 	const words = found.filter((r) => !onlyNamesAForm(r));
-	const ordered = namesInPlace(words.length ? words : found, w);
+	const ordered = namesInPlace(words.length ? words : found, w, Boolean(before?.trim()));
 	const short = stop ? ordered.filter((r) => r.word.toLowerCase() === `${w.toLowerCase()}.`) : [];
 	const readings = fitting([...short, ...ordered.filter((r) => !short.includes(r))], meant).slice(0, READINGS).map(toGloss);
 

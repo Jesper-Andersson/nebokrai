@@ -619,10 +619,12 @@
 	@media print {
 		.tile,
 		.tile[data-state],
+		.tile[aria-expanded='true'],
 		.tile.picked {
 			border-color: var(--border-strong);
 			background: none;
 			box-shadow: none;
+			outline: 0;
 		}
 	}
 </style>

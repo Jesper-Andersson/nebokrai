@@ -1,5 +1,7 @@
 // What a form is, in Ukrainian (src/lib/form-label.ts)
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { labelIn } from '../src/lib/form-label.ts';
 import { groupMatched } from '../src/lib/forms.ts';
@@ -26,4 +28,20 @@ test('a label says in Ukrainian what a search result says', () => {
 		assert.equal(labelIn(group.labels[0], (tag) => card[tag] ?? tag), own);
 	}
 	assert.equal(said(['instrumental', 'singular']), 'орудний відмінок, однина');
+});
+
+test('no form in the dictionary keeps an English name', { skip: !existsSync('nebokrai.db') && 'no nebokrai.db' }, () => {
+	const db = new DatabaseSync('nebokrai.db', { readOnly: true });
+	const english = new Set<string>();
+	for (const { tags } of db.prepare('SELECT DISTINCT tags FROM forms').all() as { tags: string }[]) {
+		for (const { labels } of groupMatched([{ form: 'х', tags: JSON.parse(tags) }]).groups) {
+			for (const label of labels) {
+				for (const name of [named, (tag: string) => card[tag] ?? tag]) {
+					const text = labelIn(label, name);
+					if (/[a-z]/i.test(text)) english.add(text);
+				}
+			}
+		}
+	}
+	assert.deepEqual([...english], []);
 });

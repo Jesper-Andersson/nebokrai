@@ -70,6 +70,10 @@ export default defineContentScript({
 		let shown: { node: Text; start: number } | undefined;
 		let pointer: { x: number; y: number; target: EventTarget | null; onCard: boolean } | undefined;
 		let hoverTimer: number | undefined;
+		// The hover key went down lately: no word is asked about before this moment
+		let notBefore = 0;
+		// Another key was pressed with it, so it is a shortcut until it is let go
+		let shortcut = false;
 
 		/** Draws the card's home in the page, on the first word asked about. */
 		async function ready() {
@@ -158,7 +162,7 @@ export default defineContentScript({
 			if (mine === card.asked) card.saved = saved ?? { ok: false };
 		}
 
-		const held = (event: MouseEvent) =>
+		const held = (event: MouseEvent | KeyboardEvent) =>
 			settings.hoverKey === 'ctrl'
 				? event.ctrlKey
 				: settings.hoverKey === 'alt'
@@ -167,11 +171,12 @@ export default defineContentScript({
 						? event.shiftKey
 						: false;
 
-		function hoverSoon(wait = HOVER_WAIT_MS) {
+		function hoverSoon() {
 			clearTimeout(hoverTimer);
+			if (shortcut) return;
 			hoverTimer = ctx.setTimeout(() => {
 				if (pointer && !pointer.onCard) void lookUp(pointer.x, pointer.y, pointer.target);
-			}, wait);
+			}, Math.max(HOVER_WAIT_MS, notBefore - performance.now()));
 		}
 
 		// Only what the reader did opens the card (`isTrusted`), never an event
@@ -186,32 +191,46 @@ export default defineContentScript({
 				if (!event.isTrusted) return;
 				pointer = { x: event.clientX, y: event.clientY, target: event.target, onCard: inCard(event) };
 				if (held(event)) hoverSoon();
+				// The key may have been let go in another window
+				else shortcut = false;
 			},
 			{ passive: true }
 		);
 		ctx.addEventListener(document, 'pointerdown', (event) => {
+			// Ctrl and a click open a link, and ask nothing
+			clearTimeout(hoverTimer);
 			if (card.open && !inCard(event)) close();
 		});
+		// Alt+Tab: the page hears of neither the Tab nor the key let go
+		ctx.addEventListener(window, 'blur', () => clearTimeout(hoverTimer));
 		ctx.addEventListener(document, 'keydown', (event) => {
 			if (card.open && event.key === 'Escape') close();
 			if (!event.isTrusted || event.repeat) return;
 			// The key pressed with the pointer already resting on a word
-			if (event.key === KEY_NAMES[settings.hoverKey]) hoverSoon(KEY_WAIT_MS);
-			// Another key with it: a shortcut, and no question
-			else clearTimeout(hoverTimer);
+			if (event.key === KEY_NAMES[settings.hoverKey]) {
+				shortcut = false;
+				notBefore = performance.now() + KEY_WAIT_MS;
+				hoverSoon();
+			} else if (held(event)) {
+				shortcut = true;
+				clearTimeout(hoverTimer);
+			}
 		});
 		ctx.addEventListener(document, 'keyup', (event) => {
-			if (event.key === KEY_NAMES[settings.hoverKey]) clearTimeout(hoverTimer);
+			if (event.key !== KEY_NAMES[settings.hoverKey]) return;
+			shortcut = false;
+			clearTimeout(hoverTimer);
 		});
 		// The card stands at a place in the window, and the word has just left it.
 		// Only when what scrolled holds the word: a line of news moving by itself
-		// elsewhere on the page closed the card as it opened.
+		// elsewhere on the page closed the card as it opened. A page that has put
+		// other text in the word's place no longer holds it at all.
 		ctx.addEventListener(
 			window,
 			'scroll',
 			(event) => {
 				const moved = event.target;
-				if (card.open && (!(moved instanceof Node) || !shown || moved.contains(shown.node))) close();
+				if (card.open && (!(moved instanceof Node) || !shown || !shown.node.isConnected || moved.contains(shown.node))) close();
 			},
 			{ capture: true, passive: true }
 		);

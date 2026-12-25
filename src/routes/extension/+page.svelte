@@ -64,9 +64,9 @@
 	{#if borrowed}
 		<p class="small">
 			{#if uk}
-				Edge встановлює його з Chrome Web Store. Якщо Edge попросить, дозвольте розширення з інших магазинів.
+				Edge встановлює розширення з Chrome Web Store. Якщо Edge попросить, дозвольте розширення з інших магазинів.
 			{:else}
-				Edge installs it from the Chrome Web Store. If Edge asks, allow extensions from other stores.
+				Edge installs the extension from the Chrome Web Store. If Edge asks, allow extensions from other stores.
 			{/if}
 		</p>
 	{/if}

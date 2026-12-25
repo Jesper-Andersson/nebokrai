@@ -43,12 +43,21 @@ test('a mark of the sentence around a link takes no word with it', () => {
 		assert.deepEqual(readSharedList(hash + mark), { name: 'Урок 1', words, lost: 0 }, mark);
 	}
 	assert.equal(readSharedList(hashOf('/list#n=a&c=3&w=mama.tato.'))?.lost, 1);
+	// Cut in the middle of a capital: that X is not the end mark
+	for (const mark of ['', '…']) {
+		assert.deepEqual(readSharedList(`#n=a&c=4&w=mama.tato.X${mark}`), { name: 'a', words: ['мама', 'тато'], lost: 2 });
+		assert.deepEqual(readSharedList(`#n=a&c=3&w=mama.tato.X${mark}`), { name: 'a', words: ['мама', 'тато'], lost: 1 });
+	}
 });
 
 test('a link written anew by a chat or a mail program is still read', () => {
 	const list = { name: 'Їжа & напої = 1', words: ['мама', 'тато'], lost: 0 };
 	const part = hashOf(sharedListPath(list.name, list.words)).slice(1);
 	assert.deepEqual(readSharedList(`#${encodeURIComponent(part)}`), list);
+	assert.deepEqual(readSharedList(`#${encodeURIComponent(part)}&fbclid=abc`), list);
+	const only = { ...list, name: 'Урок' };
+	const amps = hashOf(sharedListPath(only.name, only.words)).replaceAll('&', '%26');
+	assert.deepEqual(readSharedList(amps), only);
 	assert.deepEqual(readSharedList(`#${part.replaceAll('&', '&amp;')}`), list);
 });
 

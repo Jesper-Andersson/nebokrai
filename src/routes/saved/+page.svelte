@@ -168,8 +168,20 @@
 	// On paper every row is there: with 120 words in a list, a teacher's printed
 	// page ended after the 50th and did not say so. Drawn at once, because the
 	// browser takes its picture as soon as this returns.
-	const allRows = () => flushSync(() => (rowCount = Infinity));
-	const firstRows = () => (rowCount = ROW_BATCH);
+	// Afterwards as many as before and the same word in view: the sheets are
+	// shorter than the page, and the browser had moved up to where they end.
+	let onScreen = ROW_BATCH;
+	let place = 0;
+	const allRows = () => {
+		if (rowCount === Infinity) return;
+		onScreen = rowCount;
+		place = scrollY;
+		flushSync(() => (rowCount = Infinity));
+	};
+	const screenRows = () => {
+		rowCount = onScreen;
+		requestAnimationFrame(() => scrollTo({ top: place, behavior: 'instant' }));
+	};
 
 	// On a mark after the last row: add a batch when it comes within a screen
 	// or so of view. The mark is made anew for each batch (the {#key} below),
@@ -489,7 +501,7 @@
 
 <PageMeta title="{m.pageTitle.saved} · {m.meta.site}" description={m.meta.saved} />
 
-<svelte:window onbeforeprint={allRows} onafterprint={firstRows} />
+<svelte:window onbeforeprint={allRows} onafterprint={screenRows} />
 
 <div class="ui-page page">
 	<header>
@@ -498,7 +510,7 @@
 			<span class={{ 'no-print': current }}>{m.pageTitle.saved}</span>
 			{#if current}<span class="on-paper">{current.name}</span>{/if}
 		</h1>
-		{#if saved.ready && saved.items.length}<span class="ui-badge">{saved.items.length}</span>{/if}
+		{#if saved.ready && saved.items.length}<span class="ui-badge no-print">{saved.items.length}</span>{/if}
 		<!-- Files and Anki: needed now and then, so out of the way of the words -->
 		{#if saved.ready && saved.items.length}
 			<DropdownMenu.Root onOpenChange={onMenuOpen}>
@@ -763,9 +775,9 @@
 						<span class="glosses">
 							{#if summary}<Grammar pos={summary.pos} inline /> <span lang="en">{summary.glosses.join('; ')}</span>
 								{#if summary.entries}<span class="no-print"><MeaningPicker shown={summary} entries={summary.entries} /></span>{/if}{/if}
-							<!-- Its lists, other than the one in view -->
+							<!-- Its lists, other than the one in view; on a handout they are nobody's business -->
 							{#each saved.listsOf(item.word) as list (list.id)}
-								{#if list.id !== current?.id}<span class="ui-badge">{list.name}</span>{/if}
+								{#if list.id !== current?.id}<span class="ui-badge no-print">{list.name}</span>{/if}
 							{/each}
 						</span>
 						<span class="end no-print">
@@ -1006,23 +1018,6 @@
 		display: none;
 	}
 
-	/* A handout: the word and what it means, with no box, bookmark or frame */
-	@media print {
-		.on-paper {
-			display: inline;
-		}
-
-		.list {
-			border: 0;
-			box-shadow: none;
-		}
-
-		.list li {
-			grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr);
-			padding: 0.25rem 0;
-		}
-	}
-
 	/* The way into practice, over everything that can be done to the words */
 	.practice {
 		display: grid;
@@ -1243,6 +1238,32 @@
 			grid-row: 2;
 			grid-column: 2 / -1;
 			padding-bottom: 0.3rem;
+		}
+	}
+
+	/* A handout: the word and what it means, with no box, bookmark or frame.
+	   After the phone's rules, which a small sheet meets too. */
+	@media print {
+		.on-paper {
+			display: inline;
+		}
+
+		.list {
+			border: 0;
+			box-shadow: none;
+		}
+
+		.list li {
+			grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr);
+			align-items: baseline;
+			column-gap: 1rem;
+			padding: 0.25rem 0;
+		}
+
+		.glosses {
+			grid-row: auto;
+			grid-column: auto;
+			padding-bottom: 0;
 		}
 	}
 </style>

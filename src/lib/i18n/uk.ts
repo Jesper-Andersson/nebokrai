@@ -807,7 +807,9 @@ export const uk: Messages = {
 			neologism: 'неологізм', abbreviation: 'скорочення', literally: 'буквально', idiomatic: 'ідіома',
 			usually: 'зазвичай', often: 'часто', broadly: 'у ширшому значенні', reflexive: 'зворотне',
 			present: 'теперішній час', past: 'минулий час', future: 'майбутній час',
-			active: 'активний стан', passive: 'пасивний стан'
+			active: 'активний стан', passive: 'пасивний стан',
+			adverbial: 'дієприслівник', possessive: 'присвійне', impersonal: 'безособове',
+			formal: 'ввічлива форма', 'short-form': 'коротка форма'
 		}
 	},
 	review: {

@@ -336,7 +336,7 @@
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
 		<div class="begin no-print">
-			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready || !letters.length} onclick={start}>
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!letters.length} onclick={start}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
 			<button

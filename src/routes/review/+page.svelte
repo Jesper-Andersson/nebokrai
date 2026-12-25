@@ -82,6 +82,7 @@
 		DEFAULT_KEYS, actionFor, bindable, isDefault, keyLabel, parseBindings, rebind, type Action
 	} from '#lib/review/keys.ts';
 	import { HARD_OFFER, hardWords } from '#lib/review/hard.ts';
+	import { cardMeaning, cardMeanings } from '#lib/review/first-meanings.ts';
 	import { suggested, typable, type Recalled } from '#lib/review/recall.ts';
 	import { inTurn } from '#lib/review/turns.ts';
 	import { askedByEar, wordPlayer } from '#lib/review/sound.ts';
@@ -110,7 +111,7 @@
 	let failed = $state(false);
 	/** The words asked for, each with the meaning it was asked with: one changed is asked for again. */
 	const asked = new Set<string>();
-	const askKey = (word: string) => `${word}\n${saved.meaningOf(word) ?? ''}`;
+	const askKey = (word: string) => `${word}\n${cardMeaning(word, saved) ?? ''}`;
 
 	// Moved on by every answer, and by the clock while the page is open, so a
 	// card on a learning step turns up when its minutes have passed.
@@ -535,7 +536,7 @@
 
 	async function askCards(words: string[]): Promise<WordCard[]> {
 		// With a limit: on a line that brings nothing, the kept cards take over
-		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf(words), places: saved.placesOf(words) }))).words;
+		return (await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words, recall: true, meanings: cardMeanings(words, saved), places: saved.placesOf(words) }))).words;
 	}
 
 	async function fetchContent(wanted: string[]) {
@@ -585,7 +586,7 @@
 			// One after another, or the slower of two would write over the later choice.
 			// Nothing is said when it fails: the next visit tries again
 			keeping = keeping
-				.then(() => keepCards(ahead, askCards, Date.now(), (word) => saved.meaningOf(word), (word) => saved.placeOf(word)))
+				.then(() => keepCards(ahead, askCards, Date.now(), (word) => cardMeaning(word, saved), (word) => saved.placeOf(word)))
 				.then(() => askToKeep(KEEP_PAGE)).catch(() => {});
 		}, 500);
 		return () => clearTimeout(timer);

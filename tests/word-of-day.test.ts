@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { rankForDay, today, wordOfDay } from '../src/lib/word-of-day.ts';
+import { isFitForHome, rankForDay, today, wordOfDay } from '../src/lib/word-of-day.ts';
 import { openLocal } from './local-db.ts';
 
 const skip = !existsSync('nebokrai.db') && 'nebokrai.db is missing';
@@ -66,4 +66,18 @@ test('the entry for a day', { skip }, async () => {
 	// 16 November 2026 landed on шпита́ль, "(archaic) hospital"
 	const after = await wordOfDay(db, today(Date.UTC(2026, 10, 16)));
 	assert.ok(after && after.word !== 'шпиталь');
+});
+
+test('the sentence is one to meet on the front page', { skip }, async () => {
+	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.']) assert.ok(!isFitForHome(en), en);
+	// Whole words: a skill, a class, a shell, a grape
+	for (const en of ['He has the skill.', 'The class is over.', 'She found a shell.', 'I ate a grape.', 'He died in 1861.']) assert.ok(isFitForHome(en), en);
+
+	// 25 December 2026 landed on колишній and "Your ex-fiancé is an idiot"
+	const db = openLocal('nebokrai.db');
+	const day = today(Date.UTC(2026, 11, 25));
+	for (let d = day; d < day + 60; d++) {
+		const found = await wordOfDay(db, d);
+		assert.ok(found && isFitForHome(found.example.en), found?.example.en);
+	}
 });

@@ -71,6 +71,32 @@
 				// Storage blocked: nothing is kept here
 			}
 		</script>
+		<!-- A button pressed before the site's own scripts have come. The page is
+		     drawn within a second and its buttons look ready, but on a slow phone
+		     it is 6 to 16 seconds until they are, and a press on "Start" was
+		     lost without a sign (2026-12-25). So the last one is remembered, the
+		     button says it is busy (app.css), and it is pressed again when the
+		     page can answer (src/routes/+layout.svelte). Links and forms work
+		     without scripts and are left alone. -->
+		<script nonce="%sveltekit.nonce%">
+			{
+				let pressed = null;
+				const hear = ({ target }) => {
+					const button = target.closest?.('button[type="button"]');
+					if (!button) return;
+					pressed?.removeAttribute('aria-busy');
+					pressed = button;
+					button.setAttribute('aria-busy', 'true');
+				};
+				addEventListener('click', hear, true);
+				window.answerPress = () => {
+					removeEventListener('click', hear, true);
+					pressed?.removeAttribute('aria-busy');
+					if (pressed?.isConnected) pressed.click();
+					pressed = null;
+				};
+			}
+		</script>
 		<!-- The interface text in the page's language (scripts/text-files.ts) -->
 		%app.texts%
 		%sveltekit.head%

@@ -1011,6 +1011,28 @@ select {
 	cursor: progress;
 }
 
+/* Pressed before the page could answer (src/app.html): any button at all, so
+   this is not only for .ui-btn. It breathes until the scripts have come. */
+button[aria-busy='true']:not(:disabled) {
+	animation: ui-waiting 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes ui-waiting {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0.55;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	button[aria-busy='true']:not(:disabled) {
+		animation: none;
+		opacity: 0.7;
+	}
+}
+
 /* Something not built yet, shown so that the way it will go is visible
    (importing a deck). A greyed button reads as one that is broken or waiting
    on something the visitor has not done; a dashed outline is how the site

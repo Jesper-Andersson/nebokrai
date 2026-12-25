@@ -4,7 +4,7 @@
 import type { Db } from './search/db.ts';
 import { plain } from './search/normalize.ts';
 import type { HeadForm } from './search/search.ts';
-import { wordDetails, type Sense, type TatoebaSentence } from './search/word.ts';
+import { wordDetails, type Sense, type TatoebaSentence, type WordEntry } from './search/word.ts';
 import { tokens } from './sentence.ts';
 
 /** What the home page shows of the entry: enough for a card, not the form tables. */
@@ -65,14 +65,27 @@ const NOT_IN_USE_NOW = ['archaic', 'obsolete', 'dated', 'rare', 'dialectal']
 // so an adjective whose main meaning is predicative is left to its page.
 const PREDICATIVE = `tags LIKE '%"predicative"%'`;
 
+// The sentences are Tatoeba's, and some are not what a newcomer should meet
+// first: ordinary колишній showed Твій колишній наречений кретин, "Your
+// ex-fiancé is an idiot", on 25 December 2026. Read in the English, for
+// insults and curses, killing and sex: of the 4,495 words that qualify, about one
+// in fifty opened with such a sentence. The word's page shows them all the same.
+const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death)\b/i;
+/** Whether an example may stand on the front page, by its English. */
+export const isFitForHome = (en: string): boolean => !UNFIT.test(en);
+
+/** So many entries are looked at for one with a sentence fit to show: two in a row without one are rare. */
+const TRIED = 8;
+
 /**
  * The entry for `day`: the first noun, verb, adjective or adverb at or after
  * the day's rank that has a meaning (переходити has none) and a Tatoeba
- * sentence to show, is fit for the front page and is in use now. About 4,400
- * entries qualify. Null only if the database has none.
+ * sentence to show, is fit for the front page and is in use now. The sentence
+ * is its first that is fit too, and an entry with none is passed over. About
+ * 4,400 entries qualify. Null only if the database has none.
  */
 export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> {
-	const [found] = await db.all<{ id: number; word: string }>(
+	const found = await db.all<{ id: number; word: string }>(
 		`SELECT id, word FROM entries
 		 WHERE freq_rank >= ? AND pos IN ('noun', 'verb', 'adj', 'adv')
 		   AND EXISTS (SELECT 1 FROM examples WHERE entry_id = entries.id)
@@ -80,17 +93,23 @@ export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> 
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND (${NOT_FOR_THE_FRONT_PAGE}))
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND n = 1 AND (${NOT_IN_USE_NOW}))
 		   AND NOT (pos = 'adj' AND EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND n = 1 AND ${PREDICATIVE}))
-		 ORDER BY freq_rank LIMIT 1`, [rankForDay(day)]);
-	if (!found) return null;
-	// A spelling can have several entries (стан has six); the day's is the ranked one.
-	const entry = (await wordDetails(db, found.word)).find((e) => e.id === found.id);
-	if (!entry) return null;
+		 ORDER BY freq_rank LIMIT ${TRIED}`, [rankForDay(day)]);
+	for (const { id, word } of found) {
+		// A spelling can have several entries (стан has six); the day's is the ranked one.
+		const entry = (await wordDetails(db, word)).find((e) => e.id === id);
+		const example = entry?.examples.find(({ en }) => isFitForHome(en));
+		if (entry && example) return shown(entry, example);
+	}
+	return null;
+}
+
+function shown(entry: WordEntry, example: TatoebaSentence): WordOfDay {
 	return {
 		word: entry.word, headword: entry.headword, pos: entry.pos, tags: entry.tags,
 		head_forms: entry.head_forms, roman: entry.roman, ipa: entry.ipa, freq_rank: entry.freq_rank,
 		senses: entry.senses.slice(0, 3).map(({ gloss, tags }) => ({ gloss, tags })),
-		example: entry.examples[0],
-		own: ownWords(entry.examples[0].uk, [entry.word, ...entry.forms.map((f) => f.form)])
+		example,
+		own: ownWords(example.uk, [entry.word, ...entry.forms.map((f) => f.form)])
 	};
 }
 

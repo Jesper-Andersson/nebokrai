@@ -85,6 +85,10 @@
 	provideReview(data.user?.id ?? null, offline, offline || data.unsure);
 	onMount(() => void saved.load());
 
+	// A button pressed before the scripts had come (src/app.html). The page inside
+	// this frame is mounted before the frame is, so it can answer by now.
+	onMount(() => window.answerPress?.());
+
 	// The radio's sound belongs to the frame, not to a page, so it plays on
 	// from one page to the next. It is here even while its button is hidden:
 	// a word's recording asks it to step aside (see radio.svelte.ts).

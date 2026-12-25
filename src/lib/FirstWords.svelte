@@ -10,12 +10,15 @@
        …
 
      For every visitor, newcomer or not, and as /common-words writes its rows:
-     the meanings are not hidden here, this being a list to learn from. Ruled
+     the meanings are not hidden here, this being a list to learn from. With
+     its Latin letters, as the word of the day above has them: a newcomer who
+     does not know the alphabet could not read one of the eight (2026-12-25). Ruled
      lines on the page, like "Pick up where you left off" above it. -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import { latin } from '#lib/latin.ts';
 	import { commonPath, COMMON_WORDS, type CommonWord } from '#lib/browse.ts';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -44,6 +47,7 @@
 			<li class={{ top: i % rows === 0 }}>
 				<span class="word">
 					<Headword text={entry.headword} size="sm" href={wordPath(entry.word)} />
+					{#if settings.roman === 'on'}<span class="roman">{latin(entry.headword)}</span>{/if}
 					<i>{parts(entry.pos)}</i>
 				</span>
 				<span class="gloss" lang="en">{entry.gloss}</span>
@@ -120,6 +124,11 @@
 
 	i {
 		color: var(--muted);
+		font-size: var(--text-sm);
+	}
+
+	.roman {
+		color: var(--on-page);
 		font-size: var(--text-sm);
 	}
 

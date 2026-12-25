@@ -188,6 +188,14 @@
 		if (from?.url.pathname === to?.url.pathname && from?.url.search === to?.url.search) begun = '';
 	});
 
+	/** Start was pressed while the cards were still being read: it was a greyed button for as long as a slow phone took. */
+	let wanted = $state(false);
+	$effect(() => {
+		if (!wanted || !review.ready) return;
+		wanted = false;
+		round ??= {};
+	});
+
 	let startButton: HTMLButtonElement | undefined = $state();
 
 	/** Back to the lessons. The button pressed is gone, so Start takes the focus. */
@@ -244,7 +252,7 @@
 						{m.practice.weak}
 					</button>
 				{/if}
-				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" disabled={!review.ready} onclick={() => (round = {})}>
+				<button type="button" bind:this={startButton} class="ui-btn ui-btn-primary" aria-busy={wanted} onclick={() => (wanted = true)}>
 					<Icon name="play" size={16} filled />
 					{m.practice.start}
 				</button>

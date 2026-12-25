@@ -86,6 +86,8 @@ test('no recording says why', async () => {
 	// A browser without the microphone's API at all throws before it promises
 	const old = recorder({ open: () => { throw new TypeError('undefined'); }, create: studio().create });
 	assert.equal(await old.record(() => {}), 'failed');
+	// Node has no microphone, as the browsers inside some apps have none
+	assert.equal(await recorder().record(() => {}), 'unsupported');
 	const { mic, ...silent } = studio('');
 	const one = recorder(silent);
 	assert.equal(await one.record(() => one.stop()), 'failed');

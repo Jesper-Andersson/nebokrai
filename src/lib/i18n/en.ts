@@ -832,7 +832,14 @@ export const en = {
 		blocked: 'The microphone is blocked. Allow it for this site in your browser’s settings, then try again.',
 		missing: 'No microphone was found on this device.',
 		failed: 'The recording didn’t work. Try again.',
-		silent: 'The sound couldn’t be played. Try again.'
+		silent: 'The sound couldn’t be played. Try again.',
+		unsupported: 'This browser can’t record sound. Open the page in Chrome, Safari or Firefox to record yourself.'
+	},
+	/** A play button was pressed and nothing sounded (tell-silent.ts) */
+	sound: {
+		failed: 'The sound couldn’t be played. Check your connection and try again.',
+		voiceless: 'There is no recording of this, and your browser has no Ukrainian voice to read it.',
+		elsewhere: 'Your browser has no Ukrainian voice. The word’s own page may have a recording.'
 	},
 	tiers: { 'very-common': 'Very common', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' },
 	pos: {

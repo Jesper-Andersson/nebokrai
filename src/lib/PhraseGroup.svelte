@@ -49,6 +49,7 @@
 	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
 
 	let { id, sounds, spoken = SPOKEN }: {
@@ -67,7 +68,7 @@
 	let phrases = $derived(PHRASES[id]);
 	let place = $derived(GROUP_IDS.indexOf(id));
 	// svelte-ignore state_referenced_locally
-	const listening = new Listening(useRadio(), () => phrases, () => sounds, spoken);
+	const listening = new Listening(useRadio(), () => phrases, () => sounds, useTellSilent(), spoken);
 
 	let progress = $derived<Progress>(review.progress.phrases?.sets ?? {});
 	// Set in the browser: until then nothing is due

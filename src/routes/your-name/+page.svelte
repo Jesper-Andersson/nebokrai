@@ -29,11 +29,13 @@
 	import { NAMES } from '#lib/name/names.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { deviceVoice, speak } from '#lib/speak.ts';
+	import { deviceVoice, speak, type Ended } from '#lib/speak.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { unstressed } from '#lib/stress.ts';
 
 	const settings = useSettings();
 	const radio = useRadio();
+	const tellSilent = useTellSilent();
 	let m = $derived(messagesFor(settings.lang));
 
 	let typed = $state('');
@@ -76,7 +78,12 @@
 
 	function hear(text: string) {
 		hush();
-		hush = speak(unstressed(text), radio.duck(), voice);
+		const unduck = radio.duck();
+		const ended = (how: Ended) => {
+			unduck();
+			tellSilent(how);
+		};
+		hush = speak(unstressed(text), ended, voice);
 	}
 
 	const greeting = (form: string) => `Приві́т, ${form}!`;

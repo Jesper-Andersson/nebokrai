@@ -26,6 +26,7 @@
 	import { wordPlayer } from '#lib/review/sound.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { syllables } from '#lib/stress.ts';
+	import { takeTurn } from '#lib/turn.ts';
 
 	let { headword, url }: { headword: string; /** The speaker's recording */ url: string } = $props();
 
@@ -34,7 +35,11 @@
 	let m = $derived(messagesFor(settings.lang));
 
 	const mic = recorder();
-	const player = wordPlayer(() => radio.duck());
+	// The headword's own button sounds in place of these, also between the two of "Play both"
+	const player = wordPlayer(() => radio.duck(), () => new Audio(), () => {
+		clearTimeout(timer);
+		sounding = null;
+	});
 
 	let phase = $state<'idle' | 'asking' | 'speaking'>('idle');
 	let trouble = $state<Refusal | 'silent' | null>(null);
@@ -91,6 +96,8 @@
 		if (radio.on) radio.stop();
 		trouble = null;
 		phase = 'asking';
+		// The headword still sounding would be in the recording. Played after this, it calls the take off
+		takeTurn(() => mic.cancel());
 		const take = await mic.record(() => (phase = 'speaking'));
 		phase = 'idle';
 		if (take instanceof Blob) {

@@ -8,6 +8,7 @@
 // students); learners who only heard them recalled fewer (Uchihara et al.
 // 2022, 75 students). So the sound comes with the spelling at first, and
 // alone only once the word has held.
+import { takeTurn } from '../turn.ts';
 import { REVIEW, type ReviewCard } from './fsrs.ts';
 
 /**
@@ -41,8 +42,9 @@ export type Sound = Pick<HTMLAudioElement, 'src' | 'play' | 'pause' | 'load' | '
  * page play without a press only the elements it was given during one, so
  * `ready` is called in the click on Start, and the cards after it play by
  * themselves. `duck` turns the radio down, and gives back what turns it up.
+ * `cut` runs when another sound of the page takes the turn (turn.ts).
  */
-export function wordPlayer(duck: () => () => void, create: () => Sound = () => new Audio()) {
+export function wordPlayer(duck: () => () => void, create: () => Sound = () => new Audio(), cut: () => void = () => {}) {
 	let sound: Sound | null = null;
 	let release = () => {};
 	/** Told when the word has sounded to its end; not when it is cut short. */
@@ -65,6 +67,12 @@ export function wordPlayer(duck: () => () => void, create: () => Sound = () => n
 		release();
 	}
 
+	/** Another sound takes the turn. */
+	function yieldTurn() {
+		stop();
+		cut();
+	}
+
 	return {
 		ready() {
 			if (!sound) element().load();
@@ -72,6 +80,7 @@ export function wordPlayer(duck: () => () => void, create: () => Sound = () => n
 		stop,
 		async play(url: string, whole: () => void = () => {}): Promise<Played> {
 			stop();
+			takeTurn(yieldTurn);
 			heard = whole;
 			const up = duck();
 			release = up;

@@ -23,6 +23,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	let { round, info, goOn = false, onanswer }: {
 		round: HardRound;
@@ -42,6 +43,10 @@
 	let flipped = $state(false);
 
 	const player = wordPlayer(() => radio.duck());
+	const tellSilent = useTellSilent();
+	async function hear(url: string) {
+		if ((await player.play(url)) === 'failed') tellSilent('failed');
+	}
 	onMount(() => () => player.stop());
 
 	let keys = $state.raw(DEFAULT_KEYS);
@@ -89,7 +94,7 @@
 		if ((event.code === 'Space' || event.code === 'Enter') && target?.closest('button, a')) return;
 		event.preventDefault(); // Space would scroll the page
 		if (action === 'replay') {
-			if (info.audio_url) void player.play(info.audio_url);
+			if (info.audio_url) void hear(info.audio_url);
 		} else if (action === 'show' && !flipped) show();
 		else give(action !== 'again');
 	}
@@ -107,7 +112,7 @@
 		<div class="front"><Headword text={info.headword} size="lg" tag="span" /></div>
 		{#if info.audio_url}
 			{@const url = info.audio_url}
-			<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => player.play(url)}>
+			<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => hear(url)}>
 				<Icon name="speaker" />
 			</button>
 		{/if}

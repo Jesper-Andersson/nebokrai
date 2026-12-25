@@ -46,8 +46,13 @@ export function planRound(
 	return shuffled(picked, random);
 }
 
-/** What was written, as it is compared: small letters, one kind of apostrophe, no stress, a Latin i read as і. */
-export const written = (typed: string): string => plain(cyrillicTwins(typed.trim())).replace(/\s+/g, ' ');
+/**
+ * What was written, as it is compared: small letters, one kind of apostrophe, no
+ * stress, a Latin i read as і. Without a mark after it: a phone turns two spaces
+ * into a full stop, and «хліб.» was counted as a miss (2026-12-25).
+ */
+export const written = (typed: string): string =>
+	plain(cyrillicTwins(typed.trim())).replace(/[\s.,!?]+$/, '').replace(/\s+/g, ' ');
 
 /** Written in Latin letters: the word may be known, but this practice asks for its Ukrainian spelling. */
 export const inLatin = (typed: string): boolean => /[a-z]/i.test(typed) && !isCyrillic(typed);

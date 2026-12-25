@@ -12,6 +12,7 @@
 	import type { HomeNote } from '#lib/home/notes.ts';
 	import { SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
+	import { alikeLeads } from '#lib/alike/leads.ts';
 	import { alikeSaid, homeSaid, messagesFor, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
@@ -85,7 +86,7 @@
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
 				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
-				selected = answer.taught ? 'sentences' : first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
+				selected = answer.taught ? 'sentences' : alikeLeads(answer) && !answer.corrected?.results.length ? 'alike' : first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
 				if (pressed === q && selected) {
 					await tick();
 					input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -239,7 +240,7 @@
 {#snippet alike(note: AlikeNote)}
 	<Command.Item class="ui-quick-item" value="alike" onSelect={() => go({ word: plainWord(note.say) })}>
 		<Headword text={note.say} size="sm" />
-		<span class="ui-quick-gloss">{m.alike.inLang[note.lang]} <span lang={note.lang}>{note.word}</span> {note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">“{note.means}”</span></span>
+		<span class="ui-quick-gloss">{m.alike.inLang[note.lang]} <span lang={note.lang}>{note.word}</span> {note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">{m.alike.quoted(note.means)}</span></span>
 	</Command.Item>
 {/snippet}
 
@@ -247,7 +248,7 @@
 {#snippet fromHome(note: HomeNote)}
 	<Command.Item class="ui-quick-item" value="home" onSelect={() => go({ word: plainWord(note.entry ?? note.say) })}>
 		<Headword text={note.say} size="sm" />
-		<span class="ui-quick-gloss"><span lang="uk">{note.word}</span> <span lang="en">“{note.means}”</span>{m.fromHome.is[note.kind]}</span>
+		<span class="ui-quick-gloss"><span lang="uk">{note.word}</span> <span lang="en">{m.alike.quoted(note.means)}</span>{m.fromHome.is[note.kind]}</span>
 	</Command.Item>
 {/snippet}
 
@@ -335,14 +336,15 @@
 									</Command.GroupItems>
 								</Command.Group>
 							{:else}
+								{#if found.alike && alikeLeads(found)}{@render alike(found.alike)}{/if}
 								{#each rows as entry, i (key(entry))}
 									{@const typed = answers(entry)}
 									{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
-									{#if i === 0 && found.alike}{@render alike(found.alike)}{/if}
+									{#if i === 0 && found.alike && !alikeLeads(found)}{@render alike(found.alike)}{/if}
 									{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
 								{/each}
 							{/if}
-							{#if found.alike && (!rows.length || found.corrected?.results.length)}{@render alike(found.alike)}{/if}
+							{#if found.alike && found.corrected?.results.length}{@render alike(found.alike)}{/if}
 							{#if found.home && (!rows.length || found.corrected?.results.length)}{@render fromHome(found.home)}{/if}
 							{#if found.sentences && !found.taught}{@render sentences(found)}{/if}
 							{#if found.suggestions.length}

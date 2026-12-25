@@ -151,11 +151,11 @@
 				</ul>
 			{/each}
 		</details>
-		<p class="note">
+		<p class="note no-print">
 			{heard ? m.dialogues.voice : m.offlinePhrases.silent}
 			{#if !review.offline}<a href={linkTo('/report')}>{m.dialogues.report}</a>{/if}
 		</p>
-		<p class="note"><a href={linkTo(MOVING_PATH)}>{m.moving.all}</a></p>
+		<p class="note no-print"><a href={linkTo(MOVING_PATH)}>{m.moving.all}</a></p>
 	{:else if !over}
 		<RepliesRound {id} {round} {listen} heard={listening.heard.includes(round.queue[0])} onanswer={answer} onstop={backToStart} />
 	{:else}

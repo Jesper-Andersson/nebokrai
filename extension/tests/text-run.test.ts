@@ -7,6 +7,7 @@ import { wordAt } from '../lib/word-at.ts';
 interface Fake {
 	nodeType: number;
 	tag?: string;
+	localName?: string;
 	data?: string;
 	parentNode: Fake | null;
 	previousSibling: Fake | null;
@@ -25,7 +26,7 @@ const blank = (): Omit<Fake, 'nodeType'> => ({
 const text = (data: string): Fake => ({ ...blank(), nodeType: 3, data });
 const comment = (): Fake => ({ ...blank(), nodeType: 8 });
 function el(tag: string, ...children: Fake[]): Fake {
-	const element: Fake = { ...blank(), nodeType: 1, tag };
+	const element: Fake = { ...blank(), nodeType: 1, tag, localName: tag };
 	children.forEach((child, i) => {
 		child.parentNode = element;
 		child.previousSibling = children[i - 1] ?? null;
@@ -36,7 +37,7 @@ function el(tag: string, ...children: Fake[]): Fake {
 	return element;
 }
 
-const INLINE = new Set(['span', 'a', 'b', 'br']);
+const INLINE = new Set(['span', 'a', 'b', 'br', 'wbr']);
 const inline = (element: Element) => INLINE.has((element as unknown as Fake).tag!);
 const run = (node: Fake) => textRun(node as unknown as Text, inline);
 
@@ -57,6 +58,12 @@ test('a word that ends in its stressed vowel, and the comments a framework leave
 	const found = run(last);
 	assert.equal(found.text, 'будь ласка́, дякую');
 	assert.deepEqual(wordAt(found.text, found.origin + 1), { word: 'ласка́', before: 'будь', start: 5, end: 11 });
+});
+
+test('a place to break a line does not end the word', () => {
+	const last = text('лежність');
+	el('p', text('неза'), el('wbr'), last);
+	assert.equal(run(last).text, 'незалежність');
 });
 
 test('a paragraph, a line break and an empty element end the run', () => {

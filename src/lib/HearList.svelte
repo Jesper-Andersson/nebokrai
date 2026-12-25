@@ -97,4 +97,33 @@
 			grid-column: 3;
 		}
 	}
+
+	/* On paper there is nothing to press, so the word and its Latin letters
+	   share a line and the meaning has the rest of it: a list of 120 words
+	   took nine sheets. After the phone's rules, which a small sheet meets too. */
+	@media print {
+		li,
+		.acts li {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			align-items: baseline;
+			padding: 0.25rem 0;
+		}
+
+		.phrase,
+		.silent .phrase {
+			display: flex;
+			flex-wrap: wrap;
+			grid-column: 1;
+			align-items: baseline;
+			gap: 0 0.6rem;
+		}
+
+		.meaning {
+			grid-column: 2;
+		}
+
+		.action {
+			display: none;
+		}
+	}
 </style>

@@ -196,8 +196,9 @@
 			Дещо завантажується з інших сайтів, які бачать ваш запит так само, як будь-який сайт: записи
 			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли слово
 			автоматично озвучує картка чи вправа на наголос (і там, і там звук можна вимкнути) або вправа на правопис, фото профілю на сторінці
-			<a href={linkTo('/about')}>Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
-			яка відрізняє людину від програми, — з Cloudflare (Turnstile).
+			<a href={linkTo('/about')}>Про проєкт</a> — з GitHub, а перевірка,
+			яка відрізняє людину від програми, — з Cloudflare (Turnstile). Вона є на сторінці повідомлення про
+			помилку, а якщо ви не ввійшли, то й у формах для коментаря, виправлення та нового слова.
 		</p>
 		<p>
 			Сайт працює на Cloudflare, через який проходить кожен запит. Ми не зберігаємо вашу IP-адресу:
@@ -404,8 +405,9 @@
 			Three things are loaded from other sites, which see the request as any site would: recordings
 			come from Wikimedia Commons when you press play, or when a flashcard or the stress practice
 			plays a word by itself (both can be turned off), or in the spelling practice, the profile picture on the
-			<a href={linkTo('/about')}>About</a> page comes from GitHub, and the check on the report page that
-			tells a person from a program comes from Cloudflare (Turnstile).
+			<a href={linkTo('/about')}>About</a> page comes from GitHub, and the check that
+			tells a person from a program comes from Cloudflare (Turnstile). That check is on the report page, and on
+			the forms for a comment, a correction or a new word when you are not logged in.
 		</p>
 		<p>
 			The site runs on Cloudflare, which every request passes through. We do not store your IP

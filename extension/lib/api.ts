@@ -6,8 +6,9 @@ export const SITE: string = import.meta.env.WXT_API_BASE || 'https://nebokrai.ap
 
 export interface GlossRequest {
 	type: 'gloss';
-	/** As `plain()` writes them: no stress mark, lower case. */
+	/** As `asWritten()` writes it: no stress mark, its capital kept. */
 	w: string;
+	/** As `plain()` writes them: no stress mark, lower case. */
 	before?: string;
 	after?: string;
 }

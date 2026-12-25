@@ -14,7 +14,7 @@
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { DropdownMenu } from 'bits-ui';
-	import { onMount, untrack } from 'svelte';
+	import { flushSync, onMount, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -165,6 +165,24 @@
 		return ROW_BATCH;
 	});
 	let rows = $derived(shown.length > rowCount ? shown.slice(0, rowCount) : shown);
+
+	// On paper every row is there: with 120 words in a list, a teacher's printed
+	// page ended after the 50th and did not say so. Drawn at once, because the
+	// browser takes its picture as soon as this returns.
+	// Afterwards as many as before and the same word in view: the sheets are
+	// shorter than the page, and the browser had moved up to where they end.
+	let onScreen = ROW_BATCH;
+	let place = 0;
+	const allRows = () => {
+		if (rowCount === Infinity) return;
+		onScreen = rowCount;
+		place = scrollY;
+		flushSync(() => (rowCount = Infinity));
+	};
+	const screenRows = () => {
+		rowCount = onScreen;
+		requestAnimationFrame(() => scrollTo({ top: place, behavior: 'instant' }));
+	};
 
 	// On a mark after the last row: add a batch when it comes within a screen
 	// or so of view. The mark is made anew for each batch (the {#key} below),
@@ -484,10 +502,16 @@
 
 <PageMeta title="{m.pageTitle.saved} · {m.meta.site}" description={m.meta.saved} />
 
+<svelte:window onbeforeprint={allRows} onafterprint={screenRows} />
+
 <div class="ui-page page">
 	<header>
-		<h1 class="ui-title">{m.pageTitle.saved}</h1>
-		{#if saved.ready && saved.items.length}<span class="ui-badge">{saved.items.length}</span>{/if}
+		<h1 class="ui-title">
+			<!-- A printed list is headed by its own name, which on the screen is the chip pressed -->
+			<span class={{ 'no-print': current }}>{m.pageTitle.saved}</span>
+			{#if current}<span class="on-paper">{current.name}</span>{/if}
+		</h1>
+		{#if saved.ready && saved.items.length}<span class="ui-badge no-print">{saved.items.length}</span>{/if}
 		<!-- Files and Anki: needed now and then, so out of the way of the words -->
 		{#if saved.ready && saved.items.length}
 			<DropdownMenu.Root onOpenChange={onMenuOpen}>
@@ -565,7 +589,7 @@
 		</div>
 	{:else if saved.ready}
 		<!-- Mounted from the start: a status region that appears along with its text is often not read out -->
-		<div role="status">
+		<div class="no-print" role="status">
 			{#if notice}
 				<div class="anki-note" data-tone={notice.tone}>
 					<span class="mark"><Icon name={notice.tone === 'error' ? 'x' : 'check'} size={14} /></span>
@@ -607,7 +631,7 @@
 			{/if}
 		</div>
 		{#if saved.lists.length}
-			<div class="lists" role="group" aria-label={m.lists.heading}>
+			<div class="lists no-print" role="group" aria-label={m.lists.heading}>
 				<button type="button" class="ui-chip" aria-pressed={!current} onclick={() => view(null)}>
 					{m.lists.all} <span class="count">{saved.items.length}</span>
 				</button>
@@ -619,7 +643,7 @@
 			</div>
 		{/if}
 		{#if current && renaming}
-			<form class="list-tools" onsubmit={rename}>
+			<form class="list-tools no-print" onsubmit={rename}>
 				<input
 					class="ui-field"
 					type="text"
@@ -658,7 +682,7 @@
 		{#if !inView.length}
 			<p class="no-words">{m.lists.empty}</p>
 		{:else}
-			<section class="ui-card practice" aria-busy={!review.ready}>
+			<section class="ui-card practice no-print" aria-busy={!review.ready}>
 				<p class="today">
 					{#if !review.ready}
 						–
@@ -694,7 +718,7 @@
 			</section>
 
 			{#if inView.length > SEARCH_FROM || query}
-				<div class="find">
+				<div class="find no-print">
 					<Icon name="search" size={16} />
 					<input
 						class="ui-field"
@@ -709,13 +733,13 @@
 				</div>
 			{/if}
 			<!-- Always there, so that a change in it is read out -->
-			<p class="found" class:ui-sr-only={!narrowed} role="status">
+			<p class="found no-print" class:ui-sr-only={!narrowed} role="status">
 				{#if narrowed}{shown.length ? m.savedPage.found(shown.length) : m.savedPage.noMatch}{/if}
 			</p>
-			{#if narrowed}<button type="button" class="all" onclick={showAll}>{m.savedPage.showAll}</button>{/if}
+			{#if narrowed}<button type="button" class="all no-print" onclick={showAll}>{m.savedPage.showAll}</button>{/if}
 		{/if}
 		{#if shown.length}
-			<div class="toolbar" class:active={selected.length > 0} style:top="{header}px">
+			<div class="toolbar no-print" class:active={selected.length > 0} style:top="{header}px">
 				<label class="select-all">
 					<input
 						type="checkbox"
@@ -741,6 +765,7 @@
 					{@const exportedAt = saved.exportedAt(item.word)}
 					<li>
 						<input
+							class="no-print"
 							type="checkbox"
 							aria-label={m.export.select(item.word)}
 							checked={ticked.has(item.word)}
@@ -750,13 +775,13 @@
 						<!-- As a dictionary runs an entry on: the word, what it is, what it means -->
 						<span class="glosses">
 							{#if summary}<Grammar pos={summary.pos} inline /> <span lang="en">{summary.glosses.join('; ')}</span>
-								{#if summary.entries}<MeaningPicker shown={summary} entries={summary.entries} />{/if}{/if}
-							<!-- Its lists, other than the one in view -->
+								{#if summary.entries}<span class="no-print"><MeaningPicker shown={summary} entries={summary.entries} /></span>{/if}{/if}
+							<!-- Its lists, other than the one in view; on a handout they are nobody's business -->
 							{#each saved.listsOf(item.word) as list (list.id)}
-								{#if list.id !== current?.id}<span class="ui-badge">{list.name}</span>{/if}
+								{#if list.id !== current?.id}<span class="ui-badge no-print">{list.name}</span>{/if}
 							{/each}
 						</span>
-						<span class="end">
+						<span class="end no-print">
 							{#if review.ready}
 								{@const state = progress.get(item.word) ?? 'new'}
 								<span class="state" title={m.savedPage.state[state]}>
@@ -786,7 +811,7 @@
 
 	<!-- Just logged out, with nothing saved since: the empty page above has said it all, and the button -->
 	{#if !review.away || saved.items.length}
-		<section class="account">
+		<section class="account no-print">
 			{#if !saved.signedIn}
 				<p>
 					<!-- In a browser that deletes them after a week away, that is said and not that they stay (review/forget.ts) -->
@@ -991,6 +1016,10 @@
 
 	.glosses {
 		color: var(--ink-2);
+	}
+
+	.on-paper {
+		display: none;
 	}
 
 	/* The way into practice, over everything that can be done to the words */
@@ -1213,6 +1242,32 @@
 			grid-row: 2;
 			grid-column: 2 / -1;
 			padding-bottom: 0.3rem;
+		}
+	}
+
+	/* A handout: the word and what it means, with no box, bookmark or frame.
+	   After the phone's rules, which a small sheet meets too. */
+	@media print {
+		.on-paper {
+			display: inline;
+		}
+
+		.list {
+			border: 0;
+			box-shadow: none;
+		}
+
+		.list li {
+			grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr);
+			align-items: baseline;
+			column-gap: 1rem;
+			padding: 0.25rem 0;
+		}
+
+		.glosses {
+			grid-row: auto;
+			grid-column: auto;
+			padding-bottom: 0;
 		}
 	}
 </style>

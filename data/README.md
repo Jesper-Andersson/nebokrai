@@ -699,6 +699,12 @@ credits.
     python3 data/import_stories.py nebokrai.db --new     # only add stories of data/ the database lacks; the rest keep their rows
     python3 data/import_stories.py nebokrai.db --check
 
+Slips in these stories are put right as they are read in, from
+`data/storybooks-corrections.tsv`: a wrong comma or capital in the Ukrainian,
+never a word the reader of the recording says, and an English sentence that says
+something else than the Ukrainian beside it. A line that no longer fits the page
+stops the script.
+
 Twelve more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
 `data/folk-tales/`, whose README says what was changed. They are read from the
 repository, and have no recordings. They
@@ -721,8 +727,8 @@ symbol from the story, 270 high, in the middle, on the colour of its level
 
 The script makes the three tables again on every run and prints, per story,
 its level, word count, unknown words, and the share left without a stress mark. `--check` stops with an error if a lemma has no entry, a stress mark is
-not the dictionary's only stressed spelling, a sentence differs from the
-original by more than stress, or a page has no recording.
+not the dictionary's only stressed spelling, a sentence differs from its
+unstressed copy by more than stress, or a page has no recording.
 
 - **Sentences:** each page is split after `.`, `!`, `?` or `…` (and any closing
   quote) when a capital follows; in a tale also where a speaker begins. Page 1 is the title page; its one sentence is

@@ -76,7 +76,8 @@ test('the dictionary stresses each word as the texts do', { skip: !existsSync('n
 	}
 	// The surname, which the dictionary takes for a form of the town Бенде́ри,
 	// and раз after a number ending in 2, 3 or 4: рази́ alone, but 23 ра́зи (Pohribnyi)
-	const RIGHT = new Set(['бе́ндер', 'ра́зи']);
+	// and натиска́ти, which the dictionary has as нати́скати
+	const RIGHT = new Set(['бе́ндер', 'ра́зи', 'натиска́в']);
 	const wrong: string[] = [];
 	for (const id of TEXT_IDS) {
 		for (const word of allWords(id)) {

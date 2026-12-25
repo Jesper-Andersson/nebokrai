@@ -10,7 +10,7 @@
 	import { goto } from '$app/navigation';
 	import type { AlikeNote } from '#lib/alike/notes.ts';
 	import type { HomeNote } from '#lib/home/notes.ts';
-	import { SLOW_MS, askJson } from '#lib/ask.ts';
+	import { Refused, SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { alikeLeads } from '#lib/alike/leads.ts';
 	import { alikeSaid, homeSaid, messagesFor, tagLabel } from '#lib/i18n.ts';
@@ -37,6 +37,9 @@
 	let failed = $state(false);
 	/** Failed for want of a connection, as far as the browser knows. */
 	let offline = $state(false);
+	/** No answer came at all: the line may be there and bring nothing, and the search is not to blame. */
+	let unanswered = $state(false);
+	let failure = $derived(offline ? m.home.offline : unanswered ? m.home.unanswered : m.home.failed);
 	/** No answer after SLOW_MS: say that it is being looked for. */
 	let slow = $state(false);
 	/** Counts the times the same search was asked again. */
@@ -91,10 +94,11 @@
 					await tick();
 					input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 				}
-			} catch {
+			} catch (error) {
 				if (!controller.signal.aborted) {
 					failed = true;
 					offline = !navigator.onLine;
+					unanswered = !(error instanceof Refused);
 				}
 			} finally {
 				if (!controller.signal.aborted) {
@@ -297,7 +301,7 @@
 				     holding its words, which a screen reader often does not read.
 				     Always here, so a change in it is read, as on the search page. -->
 				<p class="ui-sr-only" role="status">
-					{#if slow}{m.home.searching}{:else if failed}{offline ? m.home.offline : m.home.failed}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
+					{#if slow}{m.home.searching}{:else if failed}{failure}{:else if found && found.query.trim() === quick.query.trim()}{hasRows
 							? [
 									found.corrected?.results.length && m.home.showingFor(found.query.trim(), found.corrected.query),
 									rows.length + found.suggestions.length > 0 && m.home.count(rows.length + found.suggestions.length),
@@ -311,7 +315,7 @@
 				{#if slow || failed || !found || !hasRows}
 					<div class="ui-quick-list">
 						<p class="ui-quick-note">
-							{slow ? m.home.searching : failed ? (offline ? m.home.offline : m.home.failed) : !found ? m.quick.hint : m.home.noMatches(found.query)}
+							{slow ? m.home.searching : failed ? failure : !found ? m.quick.hint : m.home.noMatches(found.query)}
 							{#if failed && !slow}
 								<!-- Enter is kept from the Command around it, which takes it to open the highlighted row -->
 								<button type="button" class="ui-btn ui-quick-again" onclick={again} onkeydown={(event) => event.key === 'Enter' && event.stopPropagation()}>{m.home.retry}</button>

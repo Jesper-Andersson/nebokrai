@@ -41,6 +41,17 @@ export function scrollToShow(top: number, bottom: number, from: number, to: numb
 	return 0;
 }
 
+/**
+ * Where the header ends: 0 once it is out of the window. With the text set
+ * large it scrolls away with the page (Header.svelte), and its foot is then
+ * above the window: measured from there, a round that had scrolled out of
+ * sight counted as in view, and at 200% on a phone grammar practice began with
+ * nothing but the site's footer on the screen (2026-12-25).
+ */
+export function headerFoot(): number {
+	return Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0);
+}
+
 const GAP = 8;
 
 /**
@@ -58,7 +69,7 @@ export function focusNext(node: HTMLElement): void {
 export function bringIntoView(node: Element | null | undefined): void {
 	if (!node) return;
 	const { top, bottom } = node.getBoundingClientRect();
-	const from = (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + GAP;
+	const from = headerFoot() + GAP;
 	const dock = document.querySelector('.ui-dock, [data-practice-dock]');
 	// On a wide screen the button is not fixed: it stands under what it follows
 	const foot = dock && getComputedStyle(dock).position === 'sticky' ? dock.getBoundingClientRect().top : innerHeight;

@@ -179,6 +179,9 @@
 
 	form {
 		display: flex;
+		/* With the text set large the button goes under the box, which was left three letters wide */
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.5rem;
 		box-sizing: border-box;
 		width: min(100%, 24rem);
@@ -186,7 +189,7 @@
 	}
 
 	input {
-		flex: 1;
+		flex: 1 1 9rem;
 		min-width: 0;
 		min-height: 2.75rem;
 		font-size: var(--text-lg);

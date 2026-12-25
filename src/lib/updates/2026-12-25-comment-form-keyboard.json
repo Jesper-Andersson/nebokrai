@@ -1,0 +1,8 @@
+{
+	"time": "02:43",
+	"kind": "fixes",
+	"body": {
+		"en": "When something is missing in a comment or a report, the cursor now goes to the box to fill in or tick.",
+		"uk": "Якщо в коментарі чи повідомленні про помилку чогось бракує, курсор тепер переходить туди, де це можна заповнити чи позначити."
+	}
+}

@@ -36,10 +36,16 @@
      ´ (draft): the stress mark. It adds U+0301 after the vowel before the
      cursor, or removes it if it's already there. Search ignores stress, so a
      stressed query finds the same words. On a physical keyboard: AltGr + the
-     key left of 1, as on Linux. -->
+     key left of 1, as on Linux.
+
+     Tab stops at it once, at the key last used, and the arrows go from key to
+     key (keyboard-keys.ts), as the ARIA practices ask of a toolbar, which is
+     also the role that has a screen reader pass the arrows on. Until 2026-12-25
+     every key was a stop: 40 presses of Tab from the box to what comes after. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { keyTo } from '#lib/keyboard-keys.ts';
 	import { applySetting, useSettings } from '#lib/settings.ts';
 
 	let {
@@ -168,6 +174,24 @@
 	let byCode = $derived(
 		new Map(rows.flat().flatMap((k) => (k.kind === 'letter' ? [[k.code, k] as const] : [])))
 	);
+
+	/** The key that Tab stops at: the one last in focus, or the first. */
+	let last = $state('');
+	let stop = $derived(rows.flat().some(({ id }) => id === last) ? last : rows[0][0].id);
+	let root: HTMLElement | undefined = $state();
+	/** The arrows were used, and need not be shown again. */
+	let arrowsKnown = $state(false);
+
+	function onarrow(event: KeyboardEvent, key: Key) {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		const to = keyTo(event.key, key.id, rows);
+		if (!to) return;
+		// Or the page would scroll as well
+		event.preventDefault();
+		event.stopPropagation();
+		arrowsKnown = true;
+		root?.querySelector<HTMLElement>(`[data-key="${to}"]`)?.focus();
+	}
 
 	// Shift capitalises the next letter only, like a phone keyboard, and like
 	// one it is on when the keyboard comes up: the keys show capitals, as the
@@ -355,11 +379,13 @@
 
 <svelte:window {onkeydown} {onkeyup} onblur={release} />
 
-<div class="keyboard" {id} role="group" aria-label={m.keyboard.label}>
+<div class="keyboard" class:arrows={!arrowsKnown} {id} role="toolbar" aria-label={m.keyboard.label} bind:this={root}>
 	{#each rows as keys, r (r)}
 		{#each keys as key (`${r}-${key.id}`)}
 			<button
 				type="button"
+				data-key={key.id}
+				tabindex={key.id === stop ? 0 : -1}
 				lang={key.kind === 'letter' ? 'uk' : undefined}
 				class="key {key.kind}"
 				class:held={held === key}
@@ -371,6 +397,8 @@
 				aria-current={isNext(key) ? 'true' : undefined}
 				title={label(key)}
 				aria-pressed={key.kind === 'shift' ? shift : key.kind === 'physical' ? physical : key.kind === 'layout' ? settings.layout === 'phonetic' : undefined}
+				onfocus={() => (last = key.id)}
+				onkeydown={(event) => onarrow(event, key)}
 				onpointerdown={(event) => down(event, key)}
 				onpointerup={up}
 				onpointerleave={up}
@@ -418,6 +446,27 @@
 		-webkit-user-select: none;
 		touch-action: manipulation;
 		-webkit-touch-callout: none;
+		/* The letters are measured against it (cqi below): the text can be set
+		   larger, but twelve keys share the same width, and at 200% on a phone
+		   Ш and Щ ran over the keys beside them */
+		container-type: inline-size;
+	}
+
+	/* The first key reached with Tab says that the arrows go on, as the first
+	   word of a text does (app.css). To the eye alone: a toolbar says it itself. */
+	.arrows .key:focus-visible::after {
+		content: '← ↑ ↓ →' / '';
+		position: absolute;
+		z-index: 1;
+		bottom: calc(100% + 5px);
+		left: -2px;
+		padding: 0 0.45rem;
+		border-radius: var(--radius-sm);
+		background: var(--accent);
+		color: var(--accent-ink);
+		font: 600 var(--text-sm) / 1.5 var(--font-text);
+		white-space: nowrap;
+		pointer-events: none;
 	}
 
 	/* The gap between keys is a margin, so every key keeps the same width */
@@ -433,7 +482,7 @@
 		background: var(--surface);
 		color: var(--ink);
 		font-family: var(--font-text);
-		font-size: 1.15rem;
+		font-size: min(1.15rem, 6.6cqi);
 		font-weight: 700;
 		line-height: 1;
 		cursor: pointer;
@@ -459,11 +508,11 @@
 	.space {
 		color: var(--muted);
 		font-family: var(--font-text);
-		font-size: 1.05rem;
+		font-size: min(1.05rem, 6.6cqi);
 	}
 
 	.space {
-		font-size: 0.85rem;
+		font-size: min(0.85rem, 5.5cqi);
 		font-weight: 600;
 	}
 
@@ -489,7 +538,7 @@
 		top: 3px;
 		right: 5px;
 		color: var(--faint);
-		font-size: 0.7rem;
+		font-size: min(0.7rem, 4cqi);
 		font-weight: 700;
 		line-height: 1;
 	}
@@ -525,7 +574,7 @@
 
 	.layout {
 		color: var(--muted);
-		font-size: 0.85rem;
+		font-size: min(0.85rem, 5.5cqi);
 		white-space: nowrap;
 	}
 
@@ -535,8 +584,8 @@
 	}
 
 	.physical svg {
-		width: 1.35rem;
-		height: 1.35rem;
+		width: min(1.35rem, 9cqi);
+		height: min(1.35rem, 9cqi);
 	}
 
 	.shift[aria-pressed='true'],
@@ -556,12 +605,12 @@
 			height: 2.4rem;
 			margin: 0 1px;
 			border-radius: 4px;
-			font-size: 0.95rem;
+			font-size: min(0.95rem, 6.6cqi);
 		}
 
 		.shift,
 		.backspace {
-			font-size: 0.9rem;
+			font-size: min(0.9rem, 6.6cqi);
 		}
 
 		.hint {

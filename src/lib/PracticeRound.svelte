@@ -21,6 +21,7 @@
 	import PracticeGap from '#lib/PracticeGap.svelte';
 	import PracticeMeaning from '#lib/PracticeMeaning.svelte';
 	import PracticeVerb from '#lib/PracticeVerb.svelte';
+	import { headerFoot } from '#lib/round-layout.ts';
 	import Stressed from '#lib/Stressed.svelte';
 	import Term from '#lib/Term.svelte';
 	import { HINTS } from '#lib/grammar.ts';
@@ -194,7 +195,7 @@
 	 */
 	function place(behavior: ScrollBehavior) {
 		if (!bar) return;
-		const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+		const header = headerFoot();
 		let off = Math.min(0, bar.getBoundingClientRect().top - header - 8);
 		const field = document.querySelector('[data-practice-field]');
 		const dock = document.querySelector<HTMLElement>('[data-practice-dock]');

@@ -81,6 +81,7 @@
 		if (sending) return;
 		if (!kind || !message.trim()) {
 			showError = true;
+			(kind ? messageBox : firstKind)?.focus();
 			return;
 		}
 		if (data.turnstile && !token) {
@@ -114,6 +115,9 @@
 		await tick();
 		mailbox?.focus();
 	}
+
+	let messageBox: HTMLTextAreaElement | undefined = $state();
+	let firstKind: HTMLInputElement | undefined = $state();
 
 	function reset() {
 		message = '';
@@ -177,9 +181,9 @@
 			<fieldset>
 				<legend>{m.report.kindLegend}</legend>
 				<div class="kinds">
-					{#each REPORT_KINDS as k (k)}
+					{#each REPORT_KINDS as k, i (k)}
 						<label class="ui-chip">
-							<input type="radio" name="kind" value={k} bind:group={kind} />
+							<input type="radio" name="kind" value={k} bind:group={kind} {@attach (node) => { if (!i) firstKind = node; }} />
 							{m.report.kinds[k]}
 						</label>
 					{/each}
@@ -193,6 +197,7 @@
 					class="ui-field"
 					rows="4"
 					maxlength="2000"
+					bind:this={messageBox}
 					bind:value={message}
 					placeholder={kind ? m.report.placeholders[kind] : m.report.placeholders.other}
 					aria-invalid={showError && !message.trim()}
@@ -228,7 +233,7 @@
 				</p>
 			{/if}
 
-			<button type="submit" class="ui-btn ui-btn-primary" disabled={sending} aria-busy={sending}>
+			<button type="submit" class="ui-btn ui-btn-primary" aria-disabled={sending} aria-busy={sending}>
 				{sending ? m.report.sending : m.report.send}
 			</button>
 		</form>

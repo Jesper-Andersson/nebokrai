@@ -1,0 +1,9 @@
+{
+	"time": "02:40",
+	"kind": "fixes",
+	"body": {
+		"en": "With a keyboard, Tab now stops once at the on-screen Ukrainian keyboard instead of at each of its 40 keys, and the arrow keys move from key to key.",
+		"uk": "Якщо користуватися клавіатурою, Tab тепер зупиняється на українській екранній клавіатурі лише раз, а не на кожній із 40 клавіш, а між ними ведуть стрілки."
+	},
+	"href": "/typing"
+}

@@ -25,6 +25,7 @@
      view had newcomers keep to them more often, and more of them took part.
      A comment is hidden from the reader who reported it, for the same policy. -->
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { Collapsible } from 'melt/builders';
 	import { page } from '$app/state';
 	import { MAX_COMMENT, MAX_COMMENT_NAME, type Comment } from '#lib/comments.ts';
@@ -99,15 +100,28 @@
 	}));
 	const max = $derived(MAX_COMMENT.toLocaleString(locale));
 
+	let field: HTMLTextAreaElement | undefined = $state();
+	let tickBox: HTMLInputElement | undefined = $state();
+	let list: HTMLElement | undefined = $state();
+
+	/** The button pressed is gone: the focus goes to what took its place, or to the comment. */
+	async function keepPlace(comment: Comment) {
+		await tick();
+		const item = list?.querySelector<HTMLElement>(`[data-comment="${comment.id}"]`);
+		(item?.querySelector<HTMLElement>('.put-away button') ?? item)?.focus();
+	}
+
 	async function post(event: SubmitEvent) {
 		event.preventDefault();
 		if (sending) return;
 		if (!body.trim()) {
 			problem = m.comments.empty;
+			field?.focus();
 			return;
 		}
 		if (!agreed) {
 			problem = m.comments.mustAgree;
+			tickBox?.focus();
 			return;
 		}
 		if (sitekey && !token) {
@@ -164,6 +178,7 @@
 			return;
 		}
 		reported = [...reported, comment.id];
+		void keepPlace(comment);
 		try {
 			localStorage.setItem(REPORTED_KEY, JSON.stringify(reported.slice(-500)));
 		} catch {
@@ -205,10 +220,10 @@
 	<div {...fold.content} class="body">
 		{#if fold.open}
 			{#if comments.length}
-				<ul class="list">
+				<ul class="list" bind:this={list}>
 					{#each comments as comment (comment.id)}
 						{@const who = comment.name ?? m.comments.anonymous}
-						<li class:hidden={comment.hidden}>
+						<li class:hidden={comment.hidden} data-comment={comment.id} tabindex="-1">
 							<p class="who">
 								<b class:anonymous={!comment.name}>{who}</b>
 								<time datetime={new Date(comment.created_at).toISOString()}>{date.format(comment.created_at)}</time>
@@ -236,7 +251,7 @@
 							{#if !keeper && reported.includes(comment.id) && !shownAgain.includes(comment.id)}
 								<p class="text put-away">
 									{m.comments.hiddenForYou}
-									<button type="button" class="quiet" onclick={() => (shownAgain = [...shownAgain, comment.id])}>
+									<button type="button" class="quiet" onclick={() => { shownAgain = [...shownAgain, comment.id]; void keepPlace(comment); }}>
 										{m.comments.showReported}
 									</button>
 								</p>
@@ -258,8 +273,10 @@
 					rows="4"
 					maxlength={MAX_COMMENT}
 					placeholder={m.comments.placeholder}
+					bind:this={field}
 					bind:value={body}
 					aria-invalid={problem === m.comments.empty ? 'true' : undefined}
+					aria-describedby={problem === m.comments.empty ? 'comment-problem' : undefined}
 				></textarea>
 				<div class="row">
 					<label class="ui-sr-only" for="comment-name">{m.comments.name}</label>
@@ -277,19 +294,21 @@
 				<label class="agree">
 					<input
 						type="checkbox"
+						bind:this={tickBox}
 						bind:checked={agreed}
-						aria-describedby="comment-rules"
+						aria-describedby={problem === m.comments.mustAgree ? 'comment-problem comment-rules' : 'comment-rules'}
 						aria-invalid={problem === m.comments.mustAgree ? 'true' : undefined}
 					/>
 					{m.comments.agree}
 				</label>
 				<div class="row">
 					{#if sitekey}<Turnstile bind:this={check} bind:token {sitekey} />{/if}
-					<button type="submit" class="ui-btn ui-btn-primary" disabled={sending}>
+					<!-- Not `disabled`: that took the focus from a keyboard, which then began again from the top of the page -->
+					<button type="submit" class="ui-btn ui-btn-primary" aria-disabled={sending} aria-busy={sending}>
 						{sending ? m.comments.posting : m.comments.post}
 					</button>
 				</div>
-				{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+				{#if problem}<p class="problem" id="comment-problem" role="alert">{problem}</p>{/if}
 			</form>
 		{/if}
 	</div>
@@ -426,6 +445,8 @@
 
 	.form {
 		display: grid;
+		/* Or the text box's own width, which grows with the text, is the least it takes */
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.6rem;
 		margin-top: 0.9rem;
 	}

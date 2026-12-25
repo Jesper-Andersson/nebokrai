@@ -660,6 +660,19 @@ html {
 	scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
+/* The same at the foot, while the radio's button floats there: at large text it
+   lay over the middle of the word or the bookmark that Tab had just reached. */
+html:has(.ui-radio-btn) {
+	scroll-padding-bottom: min(5rem, 25vh);
+}
+
+/* A tick box grows with the text beside it. The browser draws it at 13px
+   whatever the text. In :where(), so that any other rule for one wins. */
+:where(input[type='checkbox'], input[type='radio']) {
+	width: 0.8125rem;
+	height: 0.8125rem;
+}
+
 /* Scrollbars: a slim pill in the page's greys on no track of its own, in
    place of the system's bar with its arrows. Only for a mouse or trackpad:
    a phone keeps its own bar, which lies over the page and fades away.
@@ -860,6 +873,7 @@ select {
 	font-family: var(--font-heading);
 	font-size: var(--text-md);
 	font-weight: 700;
+	overflow-wrap: anywhere;
 }
 
 .ui-label::after {
@@ -1238,6 +1252,13 @@ select {
 	z-index: 50;
 	box-sizing: border-box;
 	width: min(21rem, calc(100vw - 16px));
+	/* Never past the window's edge: it scrolls instead, and a swipe that reaches
+	   its end is not handed to the page behind. Bits UI measures the room. With
+	   the text at 200% on a phone the form for a correction opened with its
+	   heading and its first box above the screen, where nothing could reach them. */
+	max-height: var(--bits-floating-available-height);
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	padding: 1rem;
 	border: 1px solid var(--border);
 	border-radius: var(--radius-lg);
@@ -1790,41 +1811,53 @@ select {
    page). Here each takes the system's own colours for a thing selected,
    which the reader chose to be able to see. */
 @media (forced-colors: active) {
+	/* !important, as the components' own styles come after this file: on the
+	   settings menu the switches kept the site's blue and beige whatever colours
+	   the reader had chosen. */
 	.ui-switch,
 	.ui-switch-thumb,
+	.knob,
 	.ui-segment[data-state='checked'],
-	.ui-chip[aria-pressed='true'],
-	.ui-btn[aria-pressed='true'],
-	.ui-icon-btn[aria-pressed='true'] {
+	button[aria-pressed='true']:not(.reveal, .tile) {
 		forced-color-adjust: none;
 	}
 
-	.ui-switch {
-		border-color: ButtonText;
-		background: Canvas;
+	/* .ui-switch is the settings', .knob the one over a story, a poem or a text */
+	.ui-switch,
+	.knob {
+		border-color: ButtonText !important;
+		background: Canvas !important;
 	}
 
-	.ui-switch-thumb {
-		background: ButtonText;
+	.ui-switch-thumb,
+	.knob::after {
+		background: ButtonText !important;
 	}
 
-	.ui-switch[data-state='checked'] {
-		border-color: Highlight;
-		background: Highlight;
+	.ui-switch[data-state='checked'],
+	input:checked + .knob {
+		border-color: Highlight !important;
+		background: Highlight !important;
 	}
 
-	.ui-switch-thumb[data-state='checked'] {
-		background: HighlightText;
+	.ui-switch-thumb[data-state='checked'],
+	input:checked + .knob::after {
+		background: HighlightText !important;
 	}
 
+	/* Not a translation that has been shown, which is text, nor a letter of
+	   the alphabet's chart, whose thicker line says it already */
 	.ui-segment[data-state='checked'],
-	.ui-chip[aria-pressed='true'],
-	.ui-btn[aria-pressed='true'],
-	.ui-icon-btn[aria-pressed='true'] {
-		border-color: Highlight;
-		background: Highlight;
-		box-shadow: none;
-		color: HighlightText;
+	button[aria-pressed='true']:not(.reveal, .tile) {
+		border-color: Highlight !important;
+		background: Highlight !important;
+		box-shadow: none !important;
+		color: HighlightText !important;
+	}
+
+	.ui-segment[data-state='checked'] *,
+	button[aria-pressed='true']:not(.reveal, .tile) * {
+		color: HighlightText !important;
 	}
 }
 

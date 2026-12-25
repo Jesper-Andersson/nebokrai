@@ -10,6 +10,8 @@
      says so in a badge beside the headword, and its headword and meanings
      are set in the muted grey: свейський under шведський for "swedish". -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
+	import { askJson, posting } from '#lib/ask.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { groupMatched } from '#lib/forms.ts';
 	import { lengthStep, longestPart } from '#lib/headword.ts';
@@ -17,6 +19,7 @@
 	import type { SearchResult } from '#lib/search/search.ts';
 	import { shownMeanings } from '#lib/search/meanings.ts';
 	import type { Suggestion } from '#lib/search/suggest.ts';
+	import type { WordCard } from '#lib/search/word.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { mergeProps } from 'bits-ui';
@@ -28,7 +31,10 @@
 	import Icon from './Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import { wordPath } from '#lib/search/slug.ts';
-	import { speak } from '#lib/speak.ts';
+	import { useHear } from '#lib/hear.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
+	import { deviceVoice } from '#lib/speak.ts';
+	import { takeTurn } from '#lib/turn.ts';
 	import { meaningKey } from '#lib/meaning.ts';
 	import SaveButton from './SaveButton.svelte';
 	import Stressed from './Stressed.svelte';
@@ -108,7 +114,39 @@
 	// How long the word is decides, on a phone, how large it is set and where the buttons go (styles, below)
 	let letters = $derived(longestPart(entry.headword));
 
-	const say = () => speak(entry.word);
+	// Hearing it. A result does not say whether a person has recorded the word,
+	// so the browser's voice reads it. Many computers have no Ukrainian voice:
+	// there the recording is asked for, where before nothing sounded at all.
+	const hear = useHear();
+	const tellSilent = useTellSilent();
+	/** What drops the answer that is waited for. */
+	let forget = () => {};
+
+	function say() {
+		hear(entry.word, null, (how) => {
+			// A browser with no voices at all fails instead of naming none
+			if (how === 'voiceless' || how === 'failed') void hearRecording();
+		});
+	}
+
+	async function hearRecording() {
+		let wanted = true;
+		forget = () => (wanted = false);
+		// Another word pressed meanwhile, on any card, is the one to be heard
+		takeTurn(forget);
+		try {
+			const { words } = await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words: [entry.word] }));
+			if (!wanted) return;
+			// One entry comes for a spelling: за́мок is not to be heard under замо́к
+			const found = words.find(({ headword }) => headword === entry.headword);
+			if (found?.audio_url) hear(entry.word, found.audio_url);
+			else tellSilent(deviceVoice() ? 'failed' : words.length && !found ? 'elsewhere' : 'voiceless');
+		} catch {
+			if (wanted) tellSilent('failed');
+		}
+	}
+
+	onDestroy(() => forget());
 </script>
 
 {#snippet led(t: NonNullable<typeof through>)}

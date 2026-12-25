@@ -38,6 +38,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { readSharedList, type SharedList } from '#lib/shared-list.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
@@ -56,7 +57,7 @@
 	let words = $derived(items.map(({ word }) => word));
 	let sounds = $derived(Object.fromEntries((cards ?? []).map(({ word, audio_url }) => [word, audio_url])));
 	let unknown = $derived(list && cards ? list.words.length - cards.length : 0);
-	const listening = new Listening(useRadio(), () => items, () => sounds);
+	const listening = new Listening(useRadio(), () => items, () => sounds, useTellSilent());
 
 	onMount(() => {
 		read();

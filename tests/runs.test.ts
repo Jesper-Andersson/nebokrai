@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runs } from '../src/lib/runs.ts';
+import { endings, runs } from '../src/lib/runs.ts';
 
 const uk = (text: string) => runs(text).filter((run) => run.uk).map((run) => run.text);
 
@@ -35,4 +35,10 @@ test('nothing of the text is lost', () => {
 	for (const text of ['з (із, зі) with the', 'у or в?', ' до takes the ', 'Подорожі.UA', 'Ukraїner', 'a - б - c']) {
 		assert.equal(runs(text).map((run) => run.text).join(''), text);
 	}
+});
+
+test('the endings a rule names are cut out, to be kept on one line, and words with a hyphen are not', () => {
+	assert.deepEqual(endings('-ю, -єш / -иш'), ['', '-ю', ', ', '-єш', ' / ', '-иш', '']);
+	assert.deepEqual(endings('Година має закінчення «-ій»: о сьомій.'), ['Година має закінчення «', '-ій', '»: о сьомій.']);
+	assert.deepEqual(endings('по-перше, будь-який'), ['по-перше, будь-який']);
 });

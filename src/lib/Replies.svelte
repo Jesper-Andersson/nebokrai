@@ -29,6 +29,7 @@
 	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	let { id, spoken = SPOKEN }: {
 		id: MovingId;
@@ -45,7 +46,7 @@
 	// Each has a sound file (spoken.ts), and none is an entry with a recording
 	// svelte-ignore state_referenced_locally
 	const listening = new Listening(
-		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}), spoken);
+		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}), useTellSilent(), spoken);
 	/** Every reply can be heard: always with a connection, and without one when the sound was kept or the device has a voice. */
 	let heard = $derived(exchanges.every(({ replies }) => replies.every((reply) => listening.heard.includes(reply))));
 

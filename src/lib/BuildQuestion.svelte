@@ -23,9 +23,9 @@
 	import { isRight, judge, shown, strangers, tilesOf, typedWords, wordsOf, type Verdict } from '#lib/build/order.ts';
 	import type { BuildSentence } from '#lib/build/sentences.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { useRadio } from '#lib/radio.svelte.ts';
+	import { useHear } from '#lib/hear.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, speak } from '#lib/speak.ts';
+	import { lacksUkrainian } from '#lib/speak.ts';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
 	let { sentence, typed = false, tries = 2, onanswer, onnext }: {
@@ -39,7 +39,6 @@
 	} = $props();
 
 	const settings = useSettings();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 
 	// A question is made anew for each sentence, so its words are mixed once
@@ -122,10 +121,11 @@
 		hint = null;
 	}
 
+	const play = useHear();
 	let stopVoice = () => {};
 	function hear() {
 		stopVoice();
-		stopVoice = speak(shown(sentence).replaceAll('\u0301', ''), radio.duck());
+		stopVoice = play(shown(sentence).replaceAll('\u0301', ''));
 	}
 	$effect(() => () => stopVoice());
 </script>

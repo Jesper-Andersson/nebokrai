@@ -32,6 +32,7 @@
 	import { practising } from '#lib/round-layout.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -165,7 +166,7 @@
 	/** The missed ones as RoundEnd.svelte shows and plays them: with the stress marks, by the file each has. */
 	let missed = $derived<Phrase[]>((round?.missed ?? []).map(({ uk, en }) => ({ word: plain(uk), text: uk, meaning: en })));
 	const listening = new Listening(
-		radio, () => missed, () => ({}), Object.fromEntries(LISTENING_SENTENCES.map((sentence) => [sentence.uk, soundOf(sentence)]))
+		radio, () => missed, () => ({}), useTellSilent(), Object.fromEntries(LISTENING_SENTENCES.map((sentence) => [sentence.uk, soundOf(sentence)]))
 	);
 </script>
 

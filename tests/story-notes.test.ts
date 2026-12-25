@@ -38,7 +38,7 @@ test('a note is in both languages, once, and on a word of its story', { skip }, 
 	assert.equal(notesOf('rukavychka')['мишка-шкряботушка'].entry, 'миша');
 });
 
-// Many words the dictionary lacks are found by their dictionary form in VESUM, which GitHub does not have
+// Many words the dictionary lacks are found by their dictionary form in VESUM, of which GitHub has only a few words
 test('a note opens an entry that the dictionary has', { skip: !wholeDictionary() && 'needs the whole dictionary' }, async () => {
 	const db = openLocal('nebokrai.db');
 	const entries = new Set((await db.all<{ word: string }>('SELECT DISTINCT word FROM entries')).map(({ word }) => word));
@@ -47,7 +47,7 @@ test('a note opens an entry that the dictionary has', { skip: !wholeDictionary()
 	}
 });
 
-test('every word of a story that neither list of words knows has a note', { skip: skip || (!existsSync('vesum.db') && 'no vesum.db') }, async () => {
+test('every word of a story that neither list of words knows has a note', { skip: !(wholeDictionary() && existsSync('vesum.db')) && 'needs the whole dictionary and the whole of VESUM' }, async () => {
 	const db = openLocal('nebokrai.db');
 	const vesum = openLocal('vesum.db');
 	const silent = new Set<string>();

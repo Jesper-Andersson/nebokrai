@@ -8,6 +8,7 @@
 	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import LinkRow from '#lib/LinkRow.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { coverAtOnce } from '#lib/covers.ts';
@@ -74,6 +75,7 @@
 							{#if cover}<img src={cover} alt="" width="400" height="300" />{:else}<span class="blank" aria-hidden="true"></span>{/if}
 							<b lang="uk"><Stressed text={story.title} /></b>
 							<small lang="en">{story.title_en}</small>
+							<small class="source"><Mixed text={story.series ? m.read.partOf(m.read.source[story.source], story.series.n, story.series.total) : m.read.source[story.source]} /></small>
 						</a>
 					</li>
 				{/each}

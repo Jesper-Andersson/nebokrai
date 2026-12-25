@@ -2977,6 +2977,33 @@ export const en = {
 		allSaved: 'Every word of this story is saved or in your flashcards.',
 		/** Before the title of the story after this one, in its button */
 		next: 'Next story:',
+		/** The same button in a series */
+		nextInSeries: 'Next in the series:',
+		/** Under a story's title: which of a series it is, or that it is none */
+		nth: (n: number, total: number) => `Story ${n} of ${total}`,
+		alone: 'A story on its own',
+		/** Before the series' name, a link, under the title */
+		series: 'Series:',
+		/** After its name over the list, where the others have only their number of stories */
+		seriesOf: (n: number) => `a series of ${n}`,
+		/** Under a cover on /reading, where nothing else names the series */
+		partOf: (series: string, n: number, total: number) => `${series}, ${n} of ${total}`,
+		/** Before the title of the first story, a link, on the later ones */
+		first: 'The series begins with',
+		/** Before the names below, over the list: each shows the stories from there */
+		sources: 'Where they are from:',
+		source: {
+			storybooks: 'Storybooks Canada', bayu: '«Баю-баю», 1918', franko: 'Ivan Franko', kotsiubynsky: 'Mykhailo Kotsiubynsky',
+			wikisource: 'Ukrainian Wikisource', own: 'Olia and her neighbours'
+		},
+		/** Over the stories of one source. Olia's have ownLead instead. */
+		aboutSource: {
+			storybooks: 'Children’s stories, first published by African Storybook. Each is a story on its own.',
+			bayu: 'Tales from «Баю-баю», a reader for small children printed in Kyiv in 1918. Each is a story on its own.',
+			franko: 'Animal tales by Ivan Franko, from his book «Коли ще звірі говорили». Each is a story on its own.',
+			kotsiubynsky: 'Very short tales by Mykhailo Kotsiubynsky. Each is a story on its own.',
+			wikisource: 'Tales out of copyright. Each is a story on its own.'
+		},
 		/** The button at a story's end, the same button once pressed, and what stands beside it then. */
 		mark: 'Mark as read',
 		unmark: 'Mark as not read',

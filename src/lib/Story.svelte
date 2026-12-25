@@ -57,11 +57,11 @@
 	import Sentence from '#lib/Sentence.svelte';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
-	import { hasCard, isOwn, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
+	import { hasCard, isOwn, isReadAloud, knownShare, learningShare, siteOf, sourceOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import type { PageData } from '../routes/read/[slug]/$types';
 
-	let { text, next }: Pick<PageData, 'text' | 'next'> = $props();
+	let { text, next, series }: Pick<PageData, 'text' | 'next' | 'series'> = $props();
 
 	const settings = useSettings();
 	const review = useReview();
@@ -87,6 +87,7 @@
 	const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 	let licence = $derived(text.licence === 'Public domain' ? m.read.publicDomain : text.licence);
 	let own = $derived(isOwn(text));
+	let source = $derived(sourceOf(text));
 	let credits = $derived(capital(shownCredits.map(credit).join(', ')));
 
 	let english = $state(false);
@@ -321,6 +322,13 @@
 					.filter(Boolean)
 					.join(' · ')}
 			</p>
+			<!-- Is it one of a series? The credit under it names the site, which does not say -->
+			<p class="facts from">
+				{#if series}{m.read.series}{' '}{/if}<a href={linkTo(`/read?from=${source}`)}><Mixed text={m.read.source[source]} /></a>{' · '}{series ? m.read.nth(series.n, series.total) : m.read.alone}
+			</p>
+			{#if series && series.n > 1}
+				<p class="facts from no-print">{m.read.first} <a href={linkTo(`/read/${series.first.slug}`)} lang="uk">{series.first.title.replaceAll('\u0301', '')}</a></p>
+			{/if}
 		</div>
 	</header>
 	<p class="credit">
@@ -422,7 +430,7 @@
 		{/if}
 		{#if next}
 			<a class="ui-btn" href={linkTo(`/read/${next.slug}`)}>
-				<span>{m.read.next} <span lang="uk">{next.title.replaceAll('\u0301', '')}</span></span>
+				<span>{series ? m.read.nextInSeries : m.read.next} <span lang="uk">{next.title.replaceAll('\u0301', '')}</span></span>
 				<Icon name="arrow-right" size={16} />
 			</a>
 		{/if}
@@ -509,6 +517,11 @@
 		margin: var(--gap-tight) 0 0;
 		font-size: var(--text-sm);
 		color: var(--ink-2);
+	}
+
+	.from a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.credit {

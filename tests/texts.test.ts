@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, LEARNING, REVIEW, type CardState, type ReviewCard } from '../src/lib/review/fsrs.ts';
 import { tokens } from '../src/lib/sentence.ts';
-import { hasCard, isOwn, isReadAloud, knownShare, learningShare, listTexts, siteOf, textAfter, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
+import { hasCard, isOwn, isReadAloud, knownShare, learningShare, listTexts, seriesOf, siteOf, sourceOf, SOURCES, aroundText, textBySlug, vocabOf, type Vocab } from '../src/lib/texts.ts';
 import { openLocal } from './local-db.ts';
 
 const NOW = Date.UTC(2026, 10, 17);
@@ -46,6 +46,17 @@ test('knownShare counts a word as known when one of its entries is known', () =>
 test('a story credits the site it is from', () => {
 	assert.equal(siteOf('https://storybookscanada.ca/stories/uk/0001/'), 'Storybooks Canada');
 	assert.equal(siteOf('https://uk.wikisource.org/wiki/X'), 'Ukrainian Wikisource');
+});
+
+test('a story names the book, writer or site it is from', () => {
+	const wiki = (page: string) => sourceOf({ url: `https://uk.wikisource.org/wiki/${encodeURIComponent(page).replaceAll('%2F', '/')}` });
+	assert.equal(wiki('Баю-баю/Рукавичка'), 'bayu');
+	assert.equal(wiki('Твори_(Франко,_1956–1962)/7/Лисичка_і_Рак'), 'franko');
+	assert.equal(wiki("П'ять_казочок"), 'kotsiubynsky');
+	assert.equal(wiki('Дзвоник'), 'wikisource');
+	assert.equal(sourceOf({ url: 'https://storybookscanada.ca/stories/uk/0001/' }), 'storybooks');
+	assert.equal(sourceOf({ url: 'https://nebokrai.app/read/novyi-dim' }), 'own');
+	assert.equal(SOURCES.length, 6);
 });
 
 // Wikisource's own copies mix Latin i and e into Ukrainian words, which the
@@ -124,13 +135,24 @@ test('the stories about the neighbours come in the order they were written', { s
 	for (const t of own) assert.equal(t.url, `https://nebokrai.app/read/${t.slug}`);
 });
 
+test('only the stories about Olia are numbered as a series, from the first to the last', { skip }, async () => {
+	const db = openLocal(path);
+	const texts = await listTexts(db);
+	const own = texts.filter(isOwn);
+	for (const text of texts) {
+		const place = seriesOf(texts, text.slug);
+		assert.deepEqual(place && [place.n, place.total, place.first.slug], isOwn(text) ? [own.indexOf(text) + 1, own.length, 'novyi-dim'] : null, text.slug);
+		assert.deepEqual((await aroundText(db, text.slug)).series, place, text.slug);
+	}
+});
+
 test('each story leads to the next of its kind, and the last of those people wrote, or of Nebokrai’s own, to none', { skip }, async () => {
 	const db = openLocal(path);
 	const texts = await listTexts(db);
 	for (const list of [texts.filter((t) => !isOwn(t)), texts.filter(isOwn)]) {
-		for (const [i, text] of list.entries()) assert.equal((await textAfter(db, text.slug))?.slug, list[i + 1]?.slug, text.slug);
+		for (const [i, text] of list.entries()) assert.equal((await aroundText(db, text.slug)).next?.slug, list[i + 1]?.slug, text.slug);
 	}
-	assert.equal(await textAfter(db, 'no-such-story'), null);
+	assert.deepEqual(await aroundText(db, 'no-such-story'), { next: null, series: null });
 });
 
 test('every text has its pages, recordings and a lemma list for every word', { skip }, async () => {

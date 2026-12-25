@@ -24,7 +24,6 @@ const CRAYFISH = 'noun|рак|crawfish, crayfish';
 const TO_BECOME = 'verb|ста́ти|to become';
 const SAT_DOWN = 'verb|сі́сти|to sit down';
 const TO_COOK = 'verb|звари́ти|to boil, to cook (by boiling)';
-const TO_SPEND = 'verb|прово́дити|to spend, to pass (:time)';
 const ONCE = 'adv|яко́сь|once (at some point in the past)';
 const RUN_OUT = 'verb|вибіга́ти|to run out (outside)';
 // Longer than what is kept of a meaning, so cut as a saved one is
@@ -74,7 +73,6 @@ export const MODERN_MEANINGS: Chosen = {
 	любов: 'noun|любо́в|love (strong affection)',
 	поїхати: TO_GO,
 	прекрасно: 'adj|прекра́сно|great, wonderful',
-	проводити: TO_SPEND,
 	стати: 'verb|ста́ти|to become',
 	танути: 'verb|та́нути|to thaw, to melt',
 	термін: 'noun|те́рмін|term, date, time',
@@ -119,7 +117,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'mahozve': {
 		стати: TO_BECOME, сісти: SAT_DOWN, страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
 	},
-	'malenka-nasinynka-istoriia-vanhari-maatai': { стати: TO_BECOME, захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
+	'malenka-nasinynka-istoriia-vanhari-maatai': { стати: TO_BECOME, захід: 'noun|за́хід|sunset' },
 	'mistse-nomer-simnadtsiat': { Львів: 'name|Львів|Lviv (a city, the administrative center of Lviv Oblast, in western Ukraine)', Леся: 'name|Ле́ся|a diminutive, Lesia, of the female given name Оле́ся (Olésya)', звичайно: OF_COURSE, число: 'noun|число́|The day of a month; a date.', стати: TO_BECOME },
 	'moia-persha-podorozh-do-velykoho-mista': { захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING },
 	'novyi-dim': { так: YES },
@@ -138,5 +136,5 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'vorona-i-hadiuka': { лисичка: LITTLE_FOX },
 	'zapyska-na-dveriakh': { швидкий: 'adj|швидки́й|fast, quick' },
 	'zavziatyi-zaiets': { зайчик: LITTLE_HARE, стати: TO_BECOME },
-	'zimbehvire': { проводити: TO_SPEND, якось: ONCE }
+	'zimbehvire': { якось: ONCE }
 };

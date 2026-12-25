@@ -707,7 +707,6 @@ chernigov	чернігів
 rovno	рівне
 zaporozhye	запоріжжя
 zaporozhe	запоріжжя
-kirovograd	кропивницький
 dnepropetrovsk	дніпро
 dnipropetrovsk	дніпро
 vinnitsa	вінниця
@@ -744,10 +743,10 @@ haven't	не
 hasn't	не
 hadn't	не
 shouldn't	не
-can't	не можна|могти
-cant	не можна|могти
-cannot	не можна|могти
-couldn't	могти
+can't	не
+cant	не
+cannot	не
+couldn't	не
 could	могти
 i'll	я
 i'd	я
@@ -811,7 +810,7 @@ sheet	простирадло|аркуш
 cattle	худоба
 tissue	серветка|тканина
 gossip	плітка|пліткувати
-stare	витріщатися
+stare	вдивлятися|витріщатися
 mob	натовп
 neat	охайний|акуратний
 recovery	одужання|відновлення
@@ -850,3 +849,7 @@ stakeholder	зацікавлена сторона
 tax return	податкова декларація
 sole proprietor	фоп|підприємець
 bench	лавка|лава
+couldnt	не
+mustn't	не можна
+you'll	ви
+kirovograd	кіровоград|кропивницький

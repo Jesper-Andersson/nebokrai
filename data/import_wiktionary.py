@@ -1933,7 +1933,9 @@ def correct_stress(db, rows):
 
     Every form with the stress on the wrong vowel gets it on the right one:
     поба́жанням -> побажа́нням. The passive participle of a verb keeps its own,
-    for it steps back from the ending: вишива́ти, but виши́ваний.
+    for it steps back from the ending: вишива́ти, but виши́ваний. A verb in
+    -увати stressed before that ending is so in every form, wherever the wrong
+    table had it: звірствува́ти, звірству́ю -> зві́рствувати, зві́рствую.
     Returns how many entries changed, and the words of the rows that named none.
     """
     changed, unmatched = 0, []
@@ -1945,17 +1947,23 @@ def correct_stress(db, rows):
             unmatched.append(word)
             continue
         old, new = stressed_vowel(wrong), stressed_vowel(right)
+        fixed = pos == "verb" and re.search("[ую]вати(ся)?$", word) and right.find(STRESS) < right.rfind("вати") - 1
         for eid, headword, head_forms, roman in named:
             changed += 1
             if headword == wrong:
-                moved = [{**f, "form": stress_moved(f["form"], old, new)} for f in json.loads(head_forms)]
+                # The най- of a superlative comes before the count: хиря́вий, найхиря́віший
+                moved = [{**f, "form": stress_moved(f["form"], old + most, new + most)}
+                         for f in json.loads(head_forms)
+                         for most in [f["form"].startswith("най") and not word.startswith("най")]]
                 db.execute("UPDATE entries SET headword = ?, head_forms = ?, roman = ? WHERE id = ?",
                            (right, json.dumps(moved, ensure_ascii=False), roman and stress_moved(roman, old, new), eid))
             for fid, form, tags in db.execute("SELECT id, form, tags FROM forms WHERE entry_id = ?", (eid,)).fetchall():
-                if pos == "verb" and "passive" in json.loads(tags):
+                at = stressed_vowel(form)
+                if at is None or not fixed and pos == "verb" and "passive" in json.loads(tags):
                     continue
-                if stress_moved(form, old, new) != form:
-                    db.execute("UPDATE forms SET form = ? WHERE id = ?", (stress_moved(form, old, new), fid))
+                moved = stress_moved(form, at if fixed else old, new)
+                if moved != form:
+                    db.execute("UPDATE forms SET form = ? WHERE id = ?", (moved, fid))
         # What other pages call it. Not where the other stress is a word too: нати́скати beside натиска́ти
         if not any(e[1] == wrong for e in entries) or named[0][1] == wrong:
             db.execute("UPDATE relations SET word = ? WHERE word = ?", (right, wrong))
@@ -1971,16 +1979,17 @@ def correct_stress(db, rows):
 
 
 def ipa_stress(ipa):
-    """Which vowel an IPA spelling stresses, counted from 0, and how many it has; None with no mark."""
-    count, marked, at = 0, False, None
+    """Which vowels an IPA spelling stresses, counted from 0, and how many it has: [ˈspɔu̯ˈna] -> {0, 1}, 2."""
+    count, marked, at = 0, False, set()
     for n, letter in enumerate(ipa):
         if letter == "ˈ":
             marked = True
         elif letter in IPA_VOWELS and ipa[n + 1:n + 2] != "\u032f":  # the u̯ of a diphthong is no vowel
-            if marked and at is None:
-                at = count
+            if marked:
+                at.add(count)
+                marked = False
             count += 1
-    return at, count
+    return frozenset(at), count
 
 
 def own_sound(headword, sounds):
@@ -1991,35 +2000,38 @@ def own_sound(headword, sounds):
     spelling says which it is by its stress. A recording belongs to the IPA
     before it where another IPA follows ([rɔˈman], recording, [ˈrɔmɐn]);
     where it comes after them all the page does not say, and
-    share_recordings() decides.
+    share_recordings() decides. A headword with two accepted stresses
+    (за́три́мка) takes the first IPA that has either.
     """
     ipas = [s["ipa"] for s in sounds if "ipa" in s]
     recording = lambda s: s.get("mp3_url") or s.get("ogg_url")
     audio = next((recording(s) for s in sounds if recording(s)), None)
-    at = stressed_vowel(headword)
-    vowels = sum(c in SYLLABIC for c in strip_stress(headword).lower())
+    letters = [stressed for letter, stressed in stressed_letters(headword) if letter.lower() in SYLLABIC]
+    at, vowels = {n for n, stressed in enumerate(letters) if stressed}, len(letters)
     stresses = [ipa_stress(i) for i in ipas]
     # Another count of vowels is a slip of the page, and two words (Ко́ста-Ри́ка) have a stress each
-    if at is None or vowels < 2 or re.search("[ -]", headword) or any(count != vowels or s is None for s, count in stresses):
+    if not at or vowels < 2 or re.search("[ -]", headword) or any(count != vowels or not s for s, count in stresses):
         return next(iter(ipas), None), audio
-    ipa = next((i for i, (s, _) in zip(ipas, stresses) if s == at), None)
+    ipa = next((i for i, (s, _) in zip(ipas, stresses) if s & at), None)
     kinds = ["ipa" if "ipa" in s else "audio" for s in sounds if "ipa" in s or recording(s)]
     if "audio" in kinds[1:] and "ipa" in kinds[kinds.index("audio"):] and kinds[0] == "ipa":
-        if stresses[kinds.index("audio") - 1][0] != at:
+        if not stresses[kinds.index("audio") - 1][0] & at:
             audio = None
     return ipa, audio
 
 
 def share_recordings(db):
-    """Leave a recording that two words of one spelling share with the commoner, where the stress tells them apart.
+    """Leave a recording that two words of one spelling share with one of them, where the stress tells them apart.
 
+    The one whose stress the page's IPA has keeps it (баго́р, not ба́гор), and
+    where the page has both, the commoner. That is a guess: nobody has listened.
     The other is then read by the visitor's own device, which is better than
     hearing го́род on the page of горо́д. Returns how many entries lost one.
     """
     leader, lost = {}, []
     for eid, word, headword, audio in db.execute(
             "SELECT id, word, headword, audio_url FROM entries WHERE audio_url IS NOT NULL"
-            " ORDER BY freq_rank IS NULL, freq_rank, id"):
+            " ORDER BY ipa IS NULL, freq_rank IS NULL, freq_rank, id"):
         at = stressed_vowel(headword)
         if at is None:
             continue
@@ -2035,9 +2047,10 @@ def marked_by_ipa(headword, sounds):
     stresses = {ipa_stress(s["ipa"]) for s in sounds if "ipa" in s}
     if STRESS in headword or vowels < 2 or not re.fullmatch("[а-яіїєґА-ЯІЇЄҐ'’]+", headword) or len(stresses) != 1:
         return headword
-    (at, count), = stresses
-    if at is None or count != vowels:
+    (marks, count), = stresses
+    if len(marks) != 1 or count != vowels:
         return headword
+    at, = marks
     ends = [n for n, c in enumerate(headword) if c.lower() in SYLLABIC]
     return headword[:ends[at] + 1] + STRESS + headword[ends[at] + 1:]
 

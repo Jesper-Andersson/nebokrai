@@ -3,7 +3,7 @@
 	"kind": "fixes",
 	"body": {
 		"en": "A word’s card no longer opens by itself over the buttons when a line appears under a resting mouse.",
-		"uk": "Картка слова більше не відкривається сама поверх кнопок, коли рядок з’являється під нерухомою мишею."
+		"uk": "Картка слова більше не відкривається сама поверх кнопок, коли рядок з’являється під нерухомим курсором."
 	},
 	"href": "/dialogues"
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
 import { wordPlayer, type Sound } from '../src/lib/review/sound.ts';
-import { play, speak, type Ended } from '../src/lib/speak.ts';
+import { play, playWithin, speak, type Ended } from '../src/lib/speak.ts';
 import { silence, takeTurn } from '../src/lib/turn.ts';
 
 /** What sounds now, by its address or by the words read. */
@@ -139,4 +139,26 @@ test('a player of recordings is told when another sound takes its turn, and not 
 	takeTurn(() => {});
 	assert.equal(cut, 1);
 	assert.ok(!sounding.includes('two.mp3'));
+});
+
+test('in a list, a voice that never says it has ended is stopped and counts as heard', async () => {
+	const ends: Ended[] = [];
+	playWithin(5, 'кава', null, (how) => ends.push(how));
+	assert.deepEqual([sounding, ends], [['кава'], []]);
+	await new Promise((done) => setTimeout(done, 20));
+	assert.deepEqual([sounding, ends], [[], ['heard']]);
+	playWithin(5, 'чай', null, (how) => ends.push(how))();
+	voices = [{ lang: 'en-US' }];
+	playWithin(5, 'сік', null, (how) => ends.push(how));
+	await new Promise((done) => setTimeout(done, 20));
+	assert.deepEqual(ends, ['heard', 'stopped', 'voiceless']);
+});
+
+test('what is played because a voice was missing keeps the turn', () => {
+	voices = [{ lang: 'en-US' }];
+	let cut = 0;
+	speak('кава', () => takeTurn(() => (cut += 1)));
+	assert.equal(cut, 0);
+	silence();
+	assert.equal(cut, 1);
 });

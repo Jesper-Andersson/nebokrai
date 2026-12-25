@@ -1,7 +1,11 @@
 // Saying a word aloud: the Wiktionary recording when there is one, otherwise
 // the browser's own Ukrainian voice. Browser only.
 
-import { silence, takeTurn } from './turn.ts';
+import { takeTurn } from './turn.ts';
+
+// Chrome's list of voices is empty until it has been asked for once: the first
+// word pressed was given to a voice that could not read it, and nothing said so
+if (typeof speechSynthesis !== 'undefined') speechSynthesis.getVoices();
 
 /**
  * How a sound ended: played to its end; cut short, by a stop or by the next
@@ -53,9 +57,10 @@ function read(word: string, done: (how: Ended) => void, voice: SpeechSynthesisVo
  * one, where any Ukrainian one will not do.
  */
 export function speak(word: string, done: (how: Ended) => void = () => {}, voice: SpeechSynthesisVoice | null = null): () => void {
-	silence();
-	const stop = read(word, done, voice);
-	takeTurn(stop);
+	let stop = () => {};
+	// Before it is read: `done` can run at once, and what it plays has the turn then
+	takeTurn(() => stop());
+	stop = read(word, done, voice);
 	return stop;
 }
 
@@ -90,6 +95,28 @@ export function play(word: string, audioUrl: string | null | undefined, done: (h
 	audio.addEventListener('ended', () => ended('heard'));
 	audio.addEventListener('error', () => fallBack());
 	audio.play().catch(fallBack);
+	return stop;
+}
+
+/**
+ * As `play`, for one of a list. Some browsers never say that a voice has ended:
+ * after `longest` ms it is stopped and counts as heard, so that the list goes on.
+ */
+export function playWithin(longest: number, word: string, audioUrl: string | null | undefined, done: (how: Ended) => void): () => void {
+	let over = false;
+	let late = false;
+	let guard: ReturnType<typeof setTimeout> | undefined;
+	const stop = play(word, audioUrl, (how) => {
+		over = true;
+		clearTimeout(guard);
+		done(late ? 'heard' : how);
+	});
+	if (!over) {
+		guard = setTimeout(() => {
+			late = true;
+			stop();
+		}, longest);
+	}
 	return stop;
 }
 

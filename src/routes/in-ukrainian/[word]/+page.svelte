@@ -28,31 +28,22 @@
 	import { ANSWERS_PATH, answerPath, isAnswer, termOf } from '#lib/in-ukrainian/list.ts';
 	import { bare } from '#lib/in-ukrainian/words.ts';
 	import { latin } from '#lib/latin.ts';
-	import { useRadio } from '#lib/radio.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { answerTitle } from '#lib/word-seo.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { play } from '#lib/speak.ts';
-	import { useTellSilent } from '#lib/tell-silent.ts';
+	import { useHear } from '#lib/hear.ts';
 	import { silence } from '#lib/turn.ts';
 
 	let { data } = $props();
 
 	const settings = useSettings();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 	let term = $derived(termOf(data.id));
 
 	const known = (word: AnswerWord) => bare(word.text) in data.sounds;
-	const tellSilent = useTellSilent();
+	const play = useHear();
+	const hear = (word: AnswerWord) => play(bare(word.text), data.sounds[bare(word.text)]);
 	beforeNavigate(silence);
-	function hear(word: AnswerWord) {
-		const unduck = radio.duck();
-		play(bare(word.text), data.sounds[bare(word.text)], (how) => {
-			unduck();
-			tellSilent(how);
-		});
-	}
 	const lead = $derived(data.answer.lead[settings.lang].replaceAll('\u0301', ''));
 
 	const PAGES = $derived({

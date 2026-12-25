@@ -162,7 +162,7 @@
 			// Sent with the round's end, or when the page is left
 			review.changeProgress('stress', withAnswer(review.progress.stress, question.id, right, Date.now()), false);
 		}
-		if (sound && question.audio) void hear(question.audio);
+		if (sound && question.audio) void player.play(question.audio);
 	}
 
 	function goOn() {

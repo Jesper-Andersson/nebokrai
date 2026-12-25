@@ -17,7 +17,7 @@ export type Take = Blob | Refusal | null;
  * The browsers inside some apps, which open a link from a chat, have no way to
  * record. "Try again" was no advice there.
  */
-export const canRecord = (): boolean =>
+const canRecord = (): boolean =>
 	typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
 
 /** What this needs of the browser, so that a test can stand in for it. */

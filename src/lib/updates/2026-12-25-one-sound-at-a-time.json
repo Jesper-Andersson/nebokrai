@@ -2,8 +2,7 @@
 	"time": "01:44",
 	"kind": "fixes",
 	"body": {
-		"en": "Playing one word stops the one before it, and the headword no longer gets into the recording of your own voice.",
-		"uk": "Нове слово зупиняє попереднє, а запис вашого голосу більше не захоплює звучання заголовного слова."
-	},
-	"href": "/in-ukrainian"
+		"en": "Playing a word stops the one before it, and its sound no longer gets into the recording of your own voice.",
+		"uk": "Коли ви вмикаєте інше слово, попереднє замовкає, і його звук більше не потрапляє в запис вашого голосу."
+	}
 }

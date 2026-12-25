@@ -2,7 +2,7 @@
 // first phrases (PhraseGroup.svelte) and the words of a topic (WordTopic.svelte).
 import type { Phrase } from './phrases.ts';
 import type { Radio } from './radio.svelte.ts';
-import { lacksUkrainian, play, type Ended } from './speak.ts';
+import { lacksUkrainian, playWithin, type Ended } from './speak.ts';
 import { SPOKEN } from './spoken.ts';
 
 /**
@@ -95,23 +95,12 @@ export class Listening {
 	#sound(phrase: Phrase, then: (how: Ended) => void = () => {}): void {
 		const unduck = this.#radio.duck();
 		this.sounding = phrase.word;
-		let over = false;
-		let late = false;
-		let guard: ReturnType<typeof setTimeout> | undefined;
-		const stop = play(phrase.word, this.#file(phrase), (how) => {
-			over = true;
+		this.#stop = playWithin(LONGEST_MS, phrase.word, this.#file(phrase), (how) => {
 			unduck();
-			clearTimeout(guard);
 			if (this.sounding === phrase.word) this.sounding = null;
 			this.#tell(how);
-			then(late ? 'heard' : how);
+			then(how);
 		});
-		if (over) return;
-		guard = setTimeout(() => {
-			late = true;
-			stop();
-		}, LONGEST_MS);
-		this.#stop = stop;
 	}
 
 	hear(phrase: Phrase): void {
@@ -127,7 +116,7 @@ export class Listening {
 		const from = (i: number) => {
 			this.#sound(list[i], (how) => {
 				if (!this.running) return;
-				// Not to be had, or cut short by another sound of the page: the rest would go the same way
+				// Not to be had: mostly the connection, and the rest would run past in silence. Or cut short by another sound of the page
 				if (how !== 'heard' || i + 1 === list.length) this.#ranOut();
 				else this.#timer = setTimeout(() => from(i + 1), BETWEEN_MS);
 			});

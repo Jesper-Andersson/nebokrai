@@ -40,7 +40,7 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, play, type Ended } from '#lib/speak.ts';
+	import { lacksUkrainian, playWithin, type Ended } from '#lib/speak.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
 	import { useTellSilent } from '#lib/tell-silent.ts';
 
@@ -120,22 +120,12 @@
 	function sound(i: number, then: (how: Ended) => void = () => {}) {
 		const unduck = radio.duck();
 		sounding = i;
-		let late = false;
-		let guard: ReturnType<typeof setTimeout> | undefined;
-		const stop = play(plain(lines[i].text), spoken[lines[i].text], (how) => {
+		stopSound = playWithin(LONGEST_MS, plain(lines[i].text), spoken[lines[i].text], (how) => {
 			unduck();
-			clearTimeout(guard);
 			if (sounding === i) sounding = null;
 			tellSilent(how);
-			then(late ? 'heard' : how);
+			then(how);
 		});
-		if (sounding === i) {
-			guard = setTimeout(() => {
-				late = true;
-				stop();
-			}, LONGEST_MS);
-		}
-		stopSound = stop;
 	}
 
 	function hear(i: number) {
@@ -150,7 +140,7 @@
 		const from = (i: number) =>
 			sound(i, (how) => {
 				if (!running) return;
-				// Not to be had, or cut short by another sound of the page: the rest would go the same way
+				// Not to be had: mostly the connection, and the rest would run past in silence. Or cut short by another sound of the page
 				if (how !== 'heard' || i + 1 === lines.length) ranOut();
 				else timer = setTimeout(() => from(i + 1), BETWEEN_MS);
 			});

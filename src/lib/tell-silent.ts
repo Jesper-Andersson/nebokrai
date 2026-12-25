@@ -5,19 +5,21 @@
 import { messagesFor } from './i18n.ts';
 import { useSettings } from './settings.ts';
 import type { Ended } from './speak.ts';
-import { useToasts } from './toasts.ts';
+import { CLOSE_DELAY, useToasts } from './toasts.ts';
 
-/** As long as the message stays (toasts.ts): an impatient hand gets one of them, not a pile. */
-const SHOWN_MS = 4000;
+/** Until when the message is on show: an impatient hand gets one, not a pile, also from several buttons. Set in the browser only. */
+let until = 0;
 
-/** While a component is made: what tells the visitor how a sound ended, if that is anything to tell. */
-export function useTellSilent(): (how: Ended) => void {
+/**
+ * While a component is made: what tells the visitor how a sound ended, if that
+ * is anything to tell. `elsewhere`: the word's own page may have a recording.
+ */
+export function useTellSilent(): (how: Ended | 'elsewhere') => void {
 	const settings = useSettings();
 	const toaster = useToasts();
-	let until = 0;
 	return (how) => {
-		if ((how !== 'failed' && how !== 'voiceless') || Date.now() < until) return;
-		until = Date.now() + SHOWN_MS;
+		if (how === 'heard' || how === 'stopped' || Date.now() < until) return;
+		until = Date.now() + CLOSE_DELAY;
 		toaster.addToast({ data: { title: messagesFor(settings.lang).sound[how] } });
 	};
 }

@@ -13,7 +13,7 @@
      histories: рѫка is Old East Slavic, and marking it Ukrainian would be wrong.
 
      An ending such as -ій stays in one piece: a line could break after its
-     hyphen, which left «- at the end of one line and ій» on the next. -->
+     hyphen, leaving the hyphen at the end of one line and ій at the start of the next. -->
 <script lang="ts">
 	import { endings, runs } from '#lib/runs.ts';
 	import { useSettings, type Lang } from '#lib/settings.ts';

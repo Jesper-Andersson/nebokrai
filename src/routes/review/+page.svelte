@@ -94,6 +94,7 @@
 	import type { WordCard } from '#lib/search/word.ts';
 	import { pressOnce } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { useToasts } from '#lib/toasts.ts';
 
 	const settings = useSettings();
@@ -851,10 +852,14 @@
 	}
 
 	/** A card that is asked by ear and cannot be heard, offline or its file gone, shows its word instead. */
-	async function play(url: string) {
+	const tellSilent = useTellSilent();
+	async function play(url: string, pressed = false) {
 		const card = shown;
 		const went = await player.play(url);
-		if (went === 'failed' && card === shown && !flipped) hearing = false;
+		if (went !== 'failed') return;
+		if (card === shown && !flipped) hearing = false;
+		// Its own playing says nothing: a round without a connection would say it at every card
+		if (pressed) tellSilent('failed');
 	}
 
 	// The keys are Anki's (qt/aqt/reviewer.py) until the visitor changes them
@@ -928,7 +933,7 @@
 		if (!current || !info) return;
 		event.preventDefault(); // Space would scroll the page, F5 reload it
 		if (action === 'replay') {
-			if (info.audio_url) play(info.audio_url);
+			if (info.audio_url) play(info.audio_url, true);
 		} else if (meeting) {
 			if (action === 'show') gotIt();
 		} else if (action === 'show') {
@@ -1368,7 +1373,7 @@
 						{@const url = info.audio_url}
 						<!-- Asked by ear: the word is not shown, nor said to a screen reader -->
 						<div class="ear">
-							<button type="button" class="again-listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url)}>
+							<button type="button" class="again-listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url, true)}>
 								<Icon name="speaker" size={40} />
 							</button>
 							<p>{m.review.sound.ask}</p>
@@ -1381,7 +1386,7 @@
 					     centred together and the word stood left of the card's middle -->
 					{#if info.audio_url}
 						{@const url = info.audio_url}
-						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url)}>
+						<button type="button" class="ui-icon-btn listen" aria-label={m.word.playRecording} title={m.word.playRecording} onclick={() => play(url, true)}>
 							<Icon name="speaker" />
 						</button>
 					{/if}

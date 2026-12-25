@@ -830,7 +830,8 @@ export const en = {
 	/** A play button was pressed and nothing sounded (tell-silent.ts) */
 	sound: {
 		failed: 'The sound couldn’t be played. Check your connection and try again.',
-		voiceless: 'There is no recording of this, and your browser has no Ukrainian voice to read it.'
+		voiceless: 'There is no recording of this, and your browser has no Ukrainian voice to read it.',
+		elsewhere: 'Your browser has no Ukrainian voice. The word’s own page may have a recording.'
 	},
 	tiers: { 'very-common': 'Very common', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' },
 	pos: {

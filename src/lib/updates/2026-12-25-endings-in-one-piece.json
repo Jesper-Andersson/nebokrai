@@ -1,0 +1,9 @@
+{
+	"time": "02:20",
+	"kind": "fixes",
+	"body": {
+		"en": "Endings such as -ій no longer break at the hyphen at the end of a line.",
+		"uk": "Закінчення, як-от -ій, більше не розриваються на дефісі в кінці рядка."
+	},
+	"href": "/numbers"
+}

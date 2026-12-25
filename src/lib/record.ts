@@ -7,11 +7,18 @@
 /** The longest take. A word is a second or two and the longest phrase under three; this is for a Stop forgotten. */
 export const LONGEST_MS = 10_000;
 
-/** Why there is no recording: the browser or the visitor refused, there is no microphone, or something else. */
-export type Refusal = 'blocked' | 'missing' | 'failed';
+/** Why there is no recording: the browser or the visitor refused, there is no microphone, this browser cannot record, or something else. */
+export type Refusal = 'blocked' | 'missing' | 'unsupported' | 'failed';
 
 /** What a take ends as: the sound, a reason there is none, or null when it was called off. */
 export type Take = Blob | Refusal | null;
+
+/**
+ * The browsers inside some apps, which open a link from a chat, have no way to
+ * record. "Try again" was no advice there.
+ */
+export const canRecord = (): boolean =>
+	typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
 
 /** What this needs of the browser, so that a test can stand in for it. */
 export interface Recording {
@@ -19,15 +26,22 @@ export interface Recording {
 	create: (stream: MediaStream) => MediaRecorder;
 }
 
+// A name of the site's own: a MediaRecorder's NotSupportedError is about one microphone's sound
+const NO_API = 'NoRecordingApi';
+
 // The browser's own choices of echo and noise treatment: they are made for speech
 const BROWSER: Recording = {
-	open: () => navigator.mediaDevices.getUserMedia({ audio: true }),
+	open: async () => {
+		if (!canRecord()) throw Object.assign(new Error('No recording here'), { name: NO_API });
+		return navigator.mediaDevices.getUserMedia({ audio: true });
+	},
 	create: (stream) => new MediaRecorder(stream)
 };
 
 const refusal = (error: unknown): Refusal => {
 	const name = error instanceof Error ? error.name : '';
-	return name === 'NotAllowedError' || name === 'SecurityError' ? 'blocked' : name === 'NotFoundError' ? 'missing' : 'failed';
+	return name === 'NotAllowedError' || name === 'SecurityError' ? 'blocked' : name === 'NotFoundError' ? 'missing'
+		: name === NO_API ? 'unsupported' : 'failed';
 };
 
 /**

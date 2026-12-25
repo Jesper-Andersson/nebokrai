@@ -27,6 +27,7 @@
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	let { id }: { id: MovingId } = $props();
 
@@ -38,7 +39,7 @@
 	let questions = $derived(exchanges.map(({ question }) => question));
 	// Each has a sound file (spoken.ts), and none is an entry with a recording
 	const listening = new Listening(
-		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}));
+		useRadio(), () => exchanges.flatMap(({ question, replies }) => [question, ...replies]), () => ({}), useTellSilent());
 
 	let progress = $derived<RouteProgress>(review.progress.dialogues?.sets ?? {});
 	let today = $state(0);

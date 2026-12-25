@@ -10,9 +10,12 @@
      `lang` is the language the text is written in: the interface's, unless it
      is said. A Ukrainian text is left as it is. An address, a title or an
      aria-label cannot be marked in parts, so they are not. Nor are the word
-     histories: рѫка is Old East Slavic, and marking it Ukrainian would be wrong. -->
+     histories: рѫка is Old East Slavic, and marking it Ukrainian would be wrong.
+
+     An ending such as -ій stays in one piece: a line could break after its
+     hyphen, which left «- at the end of one line and ій» on the next. -->
 <script lang="ts">
-	import { runs } from '#lib/runs.ts';
+	import { endings, runs } from '#lib/runs.ts';
 	import { useSettings, type Lang } from '#lib/settings.ts';
 
 	let { text, lang }: { text: string; lang?: Lang } = $props();
@@ -21,4 +24,12 @@
 	let pieces = $derived((lang ?? settings.lang) === 'uk' ? null : runs(text));
 </script>
 
-{#if pieces}{#each pieces as piece, i (i)}{#if piece.uk}<span lang="uk">{piece.text}</span>{:else}{piece.text}{/if}{/each}{:else}{text}{/if}
+{#snippet ukrainian(text: string)}{#each endings(text) as part, i (i)}{#if i % 2}<span class="whole">{part}</span>{:else}{part}{/if}{/each}{/snippet}
+
+{#if pieces}{#each pieces as piece, i (i)}{#if piece.uk}<span lang="uk">{@render ukrainian(piece.text)}</span>{:else}{piece.text}{/if}{/each}{:else}{@render ukrainian(text)}{/if}
+
+<style>
+	.whole {
+		white-space: nowrap;
+	}
+</style>

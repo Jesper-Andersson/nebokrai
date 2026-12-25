@@ -13,6 +13,7 @@
      came to understand, not to be asked. The texts are in
      in-ukrainian/answers.ts, and only this page's is sent. -->
 <script lang="ts">
+	import { beforeNavigate } from '$app/navigation';
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -32,6 +33,8 @@
 	import { answerTitle } from '#lib/word-seo.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { play } from '#lib/speak.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
+	import { silence } from '#lib/turn.ts';
 
 	let { data } = $props();
 
@@ -41,7 +44,15 @@
 	let term = $derived(termOf(data.id));
 
 	const known = (word: AnswerWord) => bare(word.text) in data.sounds;
-	const hear = (word: AnswerWord) => play(bare(word.text), data.sounds[bare(word.text)], radio.duck());
+	const tellSilent = useTellSilent();
+	beforeNavigate(silence);
+	function hear(word: AnswerWord) {
+		const unduck = radio.duck();
+		play(bare(word.text), data.sounds[bare(word.text)], (how) => {
+			unduck();
+			tellSilent(how);
+		});
+	}
 	const lead = $derived(data.answer.lead[settings.lang].replaceAll('\u0301', ''));
 
 	const PAGES = $derived({

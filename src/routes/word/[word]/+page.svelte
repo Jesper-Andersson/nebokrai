@@ -13,7 +13,7 @@
 	import { barePath } from '#lib/address.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { withoutTree } from '#lib/etymology.ts';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
 	import AlikeNote from '#lib/AlikeNote.svelte';
@@ -62,6 +62,8 @@
 	import { canAddWord } from '#lib/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { play as playWord } from '#lib/speak.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
+	import { silence } from '#lib/turn.ts';
 	import { differOnlyByStress, stressMoved, stressShift } from '#lib/stress.ts';
 	import type { PageProps } from './$types';
 
@@ -118,8 +120,14 @@
 
 	// The radio (RadioPlayer.svelte) may be playing: it is turned down for as
 	// long as the word sounds, so the word can be heard over it.
+	const tellSilent = useTellSilent();
+	beforeNavigate(silence);
 	function play(entry: WordEntry) {
-		playWord(entry.word, entry.audio_url, radio.duck());
+		const unduck = radio.duck();
+		playWord(entry.word, entry.audio_url, (how) => {
+			unduck();
+			tellSilent(how);
+		});
 	}
 
 	// The synonyms or antonyms of one meaning of an entry, or (n null) of the

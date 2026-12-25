@@ -14,13 +14,25 @@
 	import { markedParts, parts, type Part } from '#lib/practice/intros.ts';
 	import { spoken, type TipExample } from '#lib/practice/tips.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useRadio } from '#lib/radio.svelte.ts';
 	import { speak } from '#lib/speak.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	let { example, rule, id }: { example: TipExample; rule: string; id?: string } = $props();
 
 	const uid = $props.id();
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
+
+	const radio = useRadio();
+	const tellSilent = useTellSilent();
+	function hear() {
+		const unduck = radio.duck();
+		speak(spoken(example.uk), (how) => {
+			unduck();
+			tellSilent(how);
+		});
+	}
 </script>
 
 {#snippet rich(list: Part[])}{#each list as part, i (i)}{#if part.mark}<b lang="uk">{part.text}</b>{:else if part.uk}<span
@@ -34,7 +46,7 @@
 	<p class="label" id="{uid}-new">{m.practice.rule.new}</p>
 	<div class="line">
 		<p class="sentence" lang="uk">{@render rich(markedParts(example.uk))}</p>
-		<button type="button" class="ui-icon-btn" aria-label={m.practice.rule.hear} title={m.practice.rule.hear} onclick={() => speak(spoken(example.uk))}>
+		<button type="button" class="ui-icon-btn" aria-label={m.practice.rule.hear} title={m.practice.rule.hear} onclick={hear}>
 			<Icon name="speaker" size={18} />
 		</button>
 	</div>

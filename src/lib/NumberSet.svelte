@@ -41,6 +41,7 @@
 	import { withSets } from '#lib/review/progress.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	let { id, sounds }: {
 		id: NumberSetId;
@@ -57,8 +58,9 @@
 	let name = $derived(m.numbers.name[id]);
 	let following = $derived(numbersAfter(id));
 	/** For the lists, and for what a round asks, which "Play all" leaves alone. */
-	const listening = new Listening(radio, () => set.parts.flatMap((part) => [...part.items]), () => sounds, NUMBERS_SPOKEN);
-	const asking = new Listening(radio, () => set.pool, () => sounds, NUMBERS_SPOKEN);
+	const tellSilent = useTellSilent();
+	const listening = new Listening(radio, () => set.parts.flatMap((part) => [...part.items]), () => sounds, tellSilent, NUMBERS_SPOKEN);
+	const asking = new Listening(radio, () => set.pool, () => sounds, tellSilent, NUMBERS_SPOKEN);
 
 	let progress = $derived((review.progress.numbers?.sets ?? {}) as NumberProgress);
 	// Set in the browser: until then nothing is due

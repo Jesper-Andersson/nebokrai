@@ -10,6 +10,8 @@
      says so in a badge beside the headword, and its headword and meanings
      are set in the muted grey: свейський under шведський for "swedish". -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
+	import { askJson, posting } from '#lib/ask.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { groupMatched } from '#lib/forms.ts';
 	import { lengthStep, longestPart } from '#lib/headword.ts';
@@ -17,6 +19,7 @@
 	import type { SearchResult } from '#lib/search/search.ts';
 	import { shownMeanings } from '#lib/search/meanings.ts';
 	import type { Suggestion } from '#lib/search/suggest.ts';
+	import type { WordCard } from '#lib/search/word.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { mergeProps } from 'bits-ui';
@@ -28,7 +31,9 @@
 	import Icon from './Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import { wordPath } from '#lib/search/slug.ts';
-	import { speak } from '#lib/speak.ts';
+	import { play, type Ended } from '#lib/speak.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
+	import { useRadio } from '#lib/radio.svelte.ts';
 	import { meaningKey } from '#lib/meaning.ts';
 	import SaveButton from './SaveButton.svelte';
 	import Stressed from './Stressed.svelte';
@@ -108,7 +113,40 @@
 	// How long the word is decides, on a phone, how large it is set and where the buttons go (styles, below)
 	let letters = $derived(longestPart(entry.headword));
 
-	const say = () => speak(entry.word);
+	// Hearing it. A result does not say whether a person has recorded the word,
+	// so the browser's voice reads it. Many computers have no Ukrainian voice:
+	// there the recording is asked for, where before nothing sounded at all.
+	const radio = useRadio();
+	const tellSilent = useTellSilent();
+	/** Counts the presses: an answer that comes after another one is let go. */
+	let presses = 0;
+
+	function sound(url: string | null, then: (how: Ended) => void) {
+		const unduck = radio.duck();
+		play(entry.word, url, (how) => {
+			unduck();
+			then(how);
+		});
+	}
+
+	function say() {
+		const mine = ++presses;
+		sound(null, async (how) => {
+			if (how !== 'voiceless') return tellSilent(how);
+			try {
+				const { words } = await askJson<{ words: WordCard[] }>('/api/words/cards', posting({ words: [entry.word] }));
+				if (mine !== presses) return;
+				// за́мок is not to be heard under замо́к
+				const url = words.find(({ headword }) => headword === entry.headword)?.audio_url;
+				if (url) sound(url, tellSilent);
+				else tellSilent('voiceless');
+			} catch {
+				if (mine === presses) tellSilent('failed');
+			}
+		});
+	}
+
+	onDestroy(() => (presses += 1));
 </script>
 
 {#snippet led(t: NonNullable<typeof through>)}

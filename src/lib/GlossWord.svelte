@@ -30,6 +30,7 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { pageMoved } from '#lib/still-pointer.ts';
 	import Icon from './Icon.svelte';
 	import Mixed from './Mixed.svelte';
 	import SaveButton from './SaveButton.svelte';
@@ -91,6 +92,8 @@
 	const SHOWN_TAGS = new Set(['masculine', 'feminine', 'neuter', 'perfective', 'imperfective']);
 
 	let open = $state(false);
+	/** The mouse was moved onto the word; it did not appear, or scroll, under a mouse at rest. */
+	let sought = $state(true);
 	let answer = $state.raw<GlossAnswer | null>(null);
 	let asking = $state(false);
 	let failed = $state(false);
@@ -156,7 +159,7 @@
 </script>
 
 <Popover.Root bind:open {onOpenChange}
-	><Popover.Trigger {tabindex} class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
+	><Popover.Trigger {tabindex} class={['ui-gloss-word', [...text].length === 1 ? 'short' : '', marked ? 'unknown' : ''].filter(Boolean).join(' ')} openOnHover={sought} onpointerenter={(event) => (sought = !pageMoved(event))} openDelay={HOVER_OPEN} closeDelay={HOVER_CLOSE}
 		>{text}</Popover.Trigger
 	><Popover.Portal>
 		<Popover.Content class="ui-popover ui-gloss" sideOffset={6} collisionPadding={8} aria-label={text} aria-describedby={saidId} bind:ref={card}>

@@ -34,6 +34,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import {
 		planRound, wordQuestion, wordsToAsk, type Progress, type Question
 	} from '#lib/stress/round.ts';
@@ -53,6 +54,7 @@
 	let sound = $state(true);
 
 	const player = wordPlayer(() => radio.duck());
+	const tellSilent = useTellSilent();
 
 	onMount(() => {
 		void review.load();
@@ -146,6 +148,10 @@
 		document.documentElement.dataset.practising = '';
 	}
 
+	async function hear(url: string) {
+		if ((await player.play(url)) === 'failed') tellSilent('failed');
+	}
+
 	function answer(syllable: number) {
 		if (given !== null || !question) return;
 		given = syllable;
@@ -156,7 +162,7 @@
 			// Sent with the round's end, or when the page is left
 			review.changeProgress('stress', withAnswer(review.progress.stress, question.id, right, Date.now()), false);
 		}
-		if (sound && question.audio) void player.play(question.audio);
+		if (sound && question.audio) void hear(question.audio);
 	}
 
 	function goOn() {
@@ -236,7 +242,7 @@
 			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
-			<StressQuestion {question} {given} onanswer={answer} onnext={goOn} onplay={(url) => void player.play(url)} />
+			<StressQuestion {question} {given} onanswer={answer} onnext={goOn} onplay={hear} />
 		{/key}
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->

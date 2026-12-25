@@ -2,7 +2,7 @@
 // first phrases (PhraseGroup.svelte) and the words of a topic (WordTopic.svelte).
 import type { Phrase } from './phrases.ts';
 import type { Radio } from './radio.svelte.ts';
-import { lacksUkrainian, play } from './speak.ts';
+import { lacksUkrainian, play, type Ended } from './speak.ts';
 import { SPOKEN } from './spoken.ts';
 
 /**
@@ -26,21 +26,26 @@ export class Listening {
 	readonly #radio: Pick<Radio, 'duck'>;
 	readonly #items: () => readonly Phrase[];
 	readonly #sounds: () => Record<string, string | null>;
+	readonly #tell: (how: Ended) => void;
 	readonly #spoken: Readonly<Record<string, string>>;
 	#stop = () => {};
+	/** Turns the radio up again after "Play all": between two lines it came back at full strength, into the time to say one. */
+	#unduck = () => {};
 	#timer: ReturnType<typeof setTimeout> | undefined;
 
 	/**
 	 * `sounds` has each one's recording by `word`: null for none, and nothing for what the dictionary lacks.
+	 * `tell` hears how each sound ended (tell-silent.ts).
 	 * `spoken` has the computer voice's files by `text`; the numbers have a list of their own.
 	 */
 	constructor(
 		radio: Pick<Radio, 'duck'>, items: () => readonly Phrase[], sounds: () => Record<string, string | null>,
-		spoken: Readonly<Record<string, string>> = SPOKEN
+		tell: (how: Ended) => void, spoken: Readonly<Record<string, string>> = SPOKEN
 	) {
 		this.#radio = radio;
 		this.#items = items;
 		this.#sounds = sounds;
+		this.#tell = tell;
 		this.#spoken = spoken;
 	}
 
@@ -76,21 +81,36 @@ export class Listening {
 
 	hush(): void {
 		clearTimeout(this.#timer);
-		this.running = false;
+		this.#ranOut();
 		this.#stop();
 		this.#stop = () => {};
 	}
 
-	#sound(phrase: Phrase, then: () => void = () => {}): void {
+	#ranOut(): void {
+		this.running = false;
+		this.#unduck();
+		this.#unduck = () => {};
+	}
+
+	#sound(phrase: Phrase, then: (how: Ended) => void = () => {}): void {
 		const unduck = this.#radio.duck();
 		this.sounding = phrase.word;
-		const stop = play(phrase.word, this.#file(phrase), () => {
+		let over = false;
+		let late = false;
+		let guard: ReturnType<typeof setTimeout> | undefined;
+		const stop = play(phrase.word, this.#file(phrase), (how) => {
+			over = true;
 			unduck();
 			clearTimeout(guard);
 			if (this.sounding === phrase.word) this.sounding = null;
-			then();
+			this.#tell(how);
+			then(late ? 'heard' : how);
 		});
-		const guard = setTimeout(() => stop(), LONGEST_MS);
+		if (over) return;
+		guard = setTimeout(() => {
+			late = true;
+			stop();
+		}, LONGEST_MS);
 		this.#stop = stop;
 	}
 
@@ -102,11 +122,13 @@ export class Listening {
 	playAll(): void {
 		this.hush();
 		this.running = true;
+		this.#unduck = this.#radio.duck(true);
 		const list = this.heard;
 		const from = (i: number) => {
-			this.#sound(list[i], () => {
+			this.#sound(list[i], (how) => {
 				if (!this.running) return;
-				if (i + 1 === list.length) this.running = false;
+				// Not to be had, or cut short by another sound of the page: the rest would go the same way
+				if (how !== 'heard' || i + 1 === list.length) this.#ranOut();
 				else this.#timer = setTimeout(() => from(i + 1), BETWEEN_MS);
 			});
 		};

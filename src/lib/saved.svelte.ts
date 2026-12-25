@@ -21,7 +21,7 @@
 // One object per page, shared through Svelte context like the settings (a
 // module variable would be shared between visitors on the server).
 import { getContext, setContext } from 'svelte';
-import { SEND_WAIT_MS } from './ask.ts';
+import { SEND_WAIT_MS, accountHeader } from './ask.ts';
 import {
 	cleanListName, fitListName, nameTaken, newListId, parseLists, pruneLists, renamed, withList, withWords, withoutList, withoutWords
 } from './lists.ts';
@@ -41,10 +41,11 @@ const LISTS_KEY = 'saved-lists';
 const browser = () => localStorage;
 
 /** One change as a request. A small one is kept alive, so that leaving the page does not stop it. */
-const request = ({ method, url, body }: Omit<Change, 'id' | 'owner' | 'at'>): Promise<Response> =>
+const request = ({ method, url, body, owner }: Omit<Change, 'id' | 'at'>): Promise<Response> =>
 	fetch(url, {
 		method,
-		...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body }),
+		headers: { ...accountHeader(owner), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+		...(body === undefined ? {} : { body }),
 		keepalive: mayOutlive(body),
 		signal: AbortSignal.timeout(SEND_WAIT_MS)
 	});
@@ -59,12 +60,12 @@ function readList(): SavedWord[] {
 	}
 }
 
-/** Whether the lists kept in this browser are this account's, or nobody's yet. */
-function isCopyOf(userId: string): boolean {
+/** The account the lists kept in this browser are a copy of; undefined where storage is blocked. */
+function copyOf(): string | null | undefined {
 	try {
-		return (localStorage.getItem(OWNER_KEY) ?? userId) === userId;
+		return localStorage.getItem(OWNER_KEY);
 	} catch {
-		return true; // storage blocked
+		return undefined;
 	}
 }
 
@@ -148,6 +149,8 @@ export class SavedWords {
 		return byWord;
 	});
 	#userId: string | null;
+	/** This browser's lists have been this account's since the page was opened. */
+	#claimed = false;
 	/** The last change sent to the account; the next one waits for it. */
 	#queue: Promise<unknown> = Promise.resolve();
 	/**
@@ -166,6 +169,25 @@ export class SavedWords {
 		this.#userId = userId;
 		this.#unsure = unsure;
 		this.signedIn = userId !== null;
+	}
+
+	/**
+	 * Whether this browser's lists are still this page's account's, or nobody's
+	 * yet. Another tab may have logged out since, or logged in as someone else,
+	 * and they must not find this account's words among theirs.
+	 */
+	#mine(): boolean {
+		const owner = copyOf();
+		return owner === undefined || !this.#userId || owner === this.#userId || (owner === null && !this.#claimed);
+	}
+
+	#keep(key: string, value: string): void {
+		if (this.#mine()) store(key, value);
+	}
+
+	/** Settles when every change made so far has been answered: before logging out. */
+	flush(): Promise<unknown> {
+		return this.#queue;
 	}
 
 	has(word: string): boolean {
@@ -220,17 +242,17 @@ export class SavedWords {
 		if (!this.#userId) return;
 		// Not undone if this fails: the file has been downloaded either way. The
 		// marks then last until the next page load, which shows the account's.
-		await request({ method: 'POST', url: '/api/saved/exported', body: JSON.stringify({ words }) }).catch(() => null);
+		await request({ owner: this.#userId, method: 'POST', url: '/api/saved/exported', body: JSON.stringify({ words }) }).catch(() => null);
 	}
 
 	#setExported(marks: Map<string, number>): void {
 		this.#exported = marks;
-		store(EXPORTED_KEY, JSON.stringify(Object.fromEntries(marks)));
+		this.#keep(EXPORTED_KEY, JSON.stringify(Object.fromEntries(marks)));
 	}
 
 	#set(items: SavedWord[]): void {
 		this.items = items;
-		store(LIST_KEY, JSON.stringify(items));
+		this.#keep(LIST_KEY, JSON.stringify(items));
 	}
 
 	/** The list with this page's unanswered changes laid over it, newest first. */
@@ -239,6 +261,19 @@ export class SavedWords {
 		const kept = list.filter((i) => !this.#pending.has(i.word));
 		const saved = [...this.#pending.values()].flatMap(({ item }) => (item ? [item] : []));
 		return [...saved, ...kept].sort((a, b) => b.saved_at - a.saved_at);
+	}
+
+	/**
+	 * The account's lists as they are here since `before`: with those made
+	 * meanwhile, without those deleted, and with the unanswered words in theirs.
+	 */
+	#withNewer(answer: WordList[], before: WordList[]): WordList[] {
+		const deleted = new Set(before.map((l) => l.id).filter((id) => !this.lists.some((l) => l.id === id)));
+		const account = answer.filter((l) => !deleted.has(l.id));
+		const made = this.lists.filter((l) =>
+			!before.some((had) => had.id === l.id) && !account.some((had) => had.id === l.id) && !nameTaken(account, l.name));
+		return this.lists.reduce(
+			(lists, l) => withWords(lists, l.id, l.words.filter((w) => this.#pending.get(w)?.item)), [...account, ...made]);
 	}
 
 	/** Send one word's change, keeping it laid over any list that arrives until the account answers. */
@@ -253,7 +288,7 @@ export class SavedWords {
 
 	#setLists(lists: WordList[]): void {
 		this.lists = lists;
-		store(LISTS_KEY, JSON.stringify(lists));
+		this.#keep(LISTS_KEY, JSON.stringify(lists));
 	}
 
 	/** Choose where newly saved words go without asking, or null to be asked each time. */
@@ -292,17 +327,21 @@ export class SavedWords {
 	 * down, to be sent once they have logged in: for changes whose message says so.
 	 */
 	#send(method: 'PUT' | 'POST' | 'DELETE', url: string, body?: unknown, afterLogin = false): Promise<boolean> {
-		if (!this.#userId) return Promise.resolve(true);
+		// Logged out, there may still have been a log-in in another tab since: the
+		// browser's words are that account's now, and its next page sends this one
+		const owner = this.#userId ?? copyOf();
+		if (!owner) return Promise.resolve(true);
 		const change: Change = {
-			id: crypto.randomUUID(), owner: this.#userId, at: Date.now(), method, url,
+			id: crypto.randomUUID(), owner, at: Date.now(), method, url,
 			...(body === undefined ? {} : { body: JSON.stringify(body) })
 		};
 		keepChange(browser, change);
+		if (!this.#userId) return Promise.resolve(true);
 		const sent = this.#queue.then(async () => {
 			markChange(browser, change.id, true);
 			// Another tab has since logged in as someone else, and the browser would
 			// send this with their login: it is not theirs
-			if (!isCopyOf(change.owner)) {
+			if (!this.#mine()) {
 				this.expired = true;
 				if (afterLogin) markChange(browser, change.id, false);
 				else dropChange(browser, change.id);
@@ -351,6 +390,7 @@ export class SavedWords {
 		// Another tab saved or removed a word, or changed a list. Without the
 		// lists here, this tab's next change would write its old copy over them.
 		addEventListener('storage', (event) => {
+			if (!this.#mine()) return;
 			if (event.key === LIST_KEY) this.items = this.#withPending(readList());
 			if (event.key === LISTS_KEY) this.lists = readLists();
 			if (event.key === EXPORTED_KEY) this.#exported = readExported();
@@ -398,6 +438,7 @@ export class SavedWords {
 		}
 
 		const mine = owner === this.#userId;
+		this.#claimed = mine;
 		// Show the copy while the account answers. So too the words saved here while
 		// signed out, on their way to it: with none shown, a word saved in that
 		// moment was written down as the only one, and when the way failed the
@@ -425,7 +466,7 @@ export class SavedWords {
 			// other account is not sent anywhere.)
 			const merge = () => fetch('/api/saved/merge', {
 				method: 'POST',
-				headers: { 'content-type': 'application/json' },
+				headers: { 'content-type': 'application/json', ...accountHeader(this.#userId) },
 				signal: AbortSignal.timeout(4 * SEND_WAIT_MS),
 				body: JSON.stringify({
 					words: owner ? [] : local,
@@ -433,7 +474,7 @@ export class SavedWords {
 					lists: owner ? [] : localLists
 				})
 			});
-			const res = await (mine ? fetch('/api/saved') : merge());
+			const res = await (mine ? fetch('/api/saved', { headers: accountHeader(this.#userId) }) : merge());
 			if (!res.ok) throw new Error(String(res.status));
 			const account: { words: SavedWord[]; exported?: ExportedMarks; lists?: unknown } = await res.json();
 			// A word saved or removed while the answer was on its way is not in it.
@@ -450,7 +491,10 @@ export class SavedWords {
 				this.#setLists([...lists, ...made]);
 				this.#settleDefault(localLists);
 			}
-			if (mine || answered) store(OWNER_KEY, this.#userId);
+			if (!mine && answered && this.#mine()) {
+				store(OWNER_KEY, this.#userId);
+				this.#claimed = true;
+			}
 		} catch {
 			// Offline or the server failed: this browser keeps what it has. Without
 			// the owner mark, the next page load tries the merge again.
@@ -686,7 +730,7 @@ export class SavedWords {
 			? null
 			: existing ?? (this.lists.length < MAX_LISTS ? { id: newListId(), name, created_at: now, words: [] } : null);
 
-		const before = { items: this.items, lists: this.lists };
+		const before = this.lists;
 		this.#set([...items, ...this.items].sort((a, b) => b.saved_at - a.saved_at));
 		if (list) {
 			const inList = words.filter((w) => saved.has(w));
@@ -699,7 +743,7 @@ export class SavedWords {
 			try {
 				const res = await fetch('/api/saved/merge', {
 					method: 'POST',
-					headers: { 'content-type': 'application/json' },
+					headers: { 'content-type': 'application/json', ...accountHeader(this.#userId) },
 					// Longer than for one word, but not for ever: every later change waits for it
 					signal: AbortSignal.timeout(4 * SEND_WAIT_MS),
 					body: JSON.stringify({ words: items, lists: sentList ? [sentList] : [] })
@@ -707,9 +751,10 @@ export class SavedWords {
 				this.expired = res.status === 401;
 				if (!res.ok) return false;
 				const account: { words: SavedWord[]; exported?: ExportedMarks; lists?: unknown } = await res.json();
-				this.#set(account.words);
+				// A word saved while the import was on its way is not in the answer
+				this.#set(this.#withPending(account.words));
 				this.#setExported(new Map(Object.entries(account.exported ?? {})));
-				if (Array.isArray(account.lists)) this.#setLists(parseLists(account.lists));
+				if (Array.isArray(account.lists)) this.#setLists(this.#withNewer(parseLists(account.lists), before));
 				return true;
 			} catch {
 				this.expired = false;
@@ -718,8 +763,15 @@ export class SavedWords {
 		});
 		this.#queue = answer;
 		if (await answer) return fresh.length;
-		this.#set(before.items);
-		this.#setLists(before.lists);
+		// Undo the import and nothing else: a word may have been saved meanwhile
+		const gone = new Set(fresh);
+		this.#set(this.items.filter((i) => !gone.has(i.word)));
+		if (list) {
+			const had = new Set(existing?.words);
+			this.#setLists(existing
+				? withoutWords(this.lists, list.id, words.filter((w) => !had.has(w)))
+				: withoutList(this.lists, list.id));
+		}
 		return null;
 	}
 

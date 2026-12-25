@@ -60,3 +60,14 @@ export const posting = (body: unknown): RequestInit => ({
 	headers: { 'content-type': 'application/json' },
 	body: JSON.stringify(body)
 });
+
+/** Which account a request is for. */
+export const ACCOUNT_HEADER = 'x-account';
+
+/**
+ * Said with every request about someone's own words and cards. The browser
+ * sends the login it has now, and that may be another person's: logged in to in
+ * another tab, while a page of the first one is still open. The server then
+ * answers that they are signed out (hooks.server.ts).
+ */
+export const accountHeader = (userId: string | null): Record<string, string> => (userId ? { [ACCOUNT_HEADER]: userId } : {});

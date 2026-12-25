@@ -13,6 +13,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import DeleteAccount from '#lib/DeleteAccount.svelte';
+	import LogOut from '#lib/LogOut.svelte';
 	import LoginButton from '#lib/LoginButton.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import type { Provider, User } from '#lib/server/users.ts';
@@ -104,9 +105,7 @@
 				{#if user}
 					<section class="account-row">
 						<p>{user.name ? m.account.signedInAs(user.name) : m.account.signedIn}</p>
-						<form method="POST" action="/logout">
-							<button type="submit" class="ui-btn">{m.account.signOut}</button>
-						</form>
+						<LogOut />
 					</section>
 				{:else if providers.length && !offline}
 					<section class="account-row">
@@ -618,7 +617,7 @@
 		font-size: var(--text-xs);
 	}
 
-	.account-row form {
+	.account-row :global(form) {
 		flex: none;
 	}
 

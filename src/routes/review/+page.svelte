@@ -68,7 +68,7 @@
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { ROUND_KEY, roundPlace, type RoundPlace } from '#lib/review/resume.ts';
-	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
+	import { ASK_AFTER, KIN_APART, NEW_HOLD, ROUND, answersLeft, newer, nextUp, plan, roundResult, span } from '#lib/review/cards.ts';
 	import { keyOfDay, type DayCounts } from '#lib/review/days.ts';
 	import { daysPerWeek, pace } from '#lib/review/pace.ts';
 	import {
@@ -94,7 +94,7 @@
 	import type { WordCard } from '#lib/search/word.ts';
 	import { pressOnce } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { useToasts } from '#lib/toasts.ts';
+	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -251,12 +251,23 @@
 
 	/** The account's cards and choices are here too, or there is no account. */
 	let loaded = $state(false);
+	/**
+	 * A round may begin: they are here, or long enough was waited for. Begun
+	 * before them, on a phone just after the laptop, it asked for the words
+	 * learnt there as new, and the answers set their cards back (2026-12-25).
+	 */
+	let settled = $state(false);
+	const SETTLE_MS = 3000;
 	onMount(() => {
-		void review.load().finally(() => (loaded = true));
+		void review.load().finally(() => (loaded = settled = true));
+		const waited = setTimeout(() => (settled = true), SETTLE_MS);
 		// All of them, switched on or not: the list of decks says how far each has got.
 		review.fetchDecks(COMMON_DECKS.map((deck) => deck.id));
 		const tick = setInterval(() => (now = Date.now()), 20_000);
-		return () => clearInterval(tick);
+		return () => {
+			clearInterval(tick);
+			clearTimeout(waited);
+		};
 	});
 
 	let savedWords = $derived(saved.items.map((item) => item.word));
@@ -436,9 +447,10 @@
 	// and the decks: until the card that was on show is among today's, or every
 	// deck has come and it is not.
 	let pending = $state.raw<RoundPlace | null>(null);
+	const who = page.data.user?.id ?? null;
 	onMount(() => {
 		try {
-			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search);
+			pending = roundPlace(sessionStorage.getItem(ROUND_KEY), Date.now(), page.url.search, who);
 			if (!pending) sessionStorage.removeItem(ROUND_KEY);
 		} catch {
 			// storage blocked: the round starts anew, as it always did
@@ -453,7 +465,7 @@
 			?? (today.fresh.includes(word) ? newCard(word, now) : null);
 	}
 	$effect(() => {
-		if (!pending || started || !ready) return;
+		if (!pending || started || !ready || !settled) return;
 		const place = pending;
 		const decksHere = commonHere;
 		if (!untrack(() => { newAnyway = place.newAnyway; return cardToday(place.word); }) && !(decksHere && left)) {
@@ -468,7 +480,7 @@
 		if (!started) return;
 		// Between rounds and at the day's end there is no place to keep
 		const place: RoundPlace | null = current && {
-			at: Date.now(), search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
+			at: Date.now(), who, search: page.url.search, given, capped, newAnyway, shown, met: [...met], recent,
 			word: current.word, flipped, hushed
 		};
 		try {
@@ -488,7 +500,7 @@
 		untrack(() => day.startWords());
 	});
 	$effect(() => {
-		if (!begin || !ready || !(left || (today.held && !asStart)) || started) return;
+		if (!begin || !ready || !settled || !(left || (today.held && !asStart)) || started) return;
 		begin = false;
 		untrack(asStart ? start : learnNew);
 	});
@@ -645,6 +657,18 @@
 		advance();
 	}
 
+	// The card on show has been answered elsewhere, on another device or in
+	// another tab: it is not asked again from where it stood before that.
+	$effect(() => {
+		const held = current && review.cards.get(current.word);
+		if (!held || !current || leaving || !newer(held, current)) return;
+		untrack(() => {
+			drag = 0;
+			pull = 0;
+			advance();
+		});
+	});
+
 	/** Go on with a round left for another page, on the card it was left at if that card is still to come. */
 	function resume(place: RoundPlace) {
 		started = true;
@@ -710,12 +734,29 @@
 		advance();
 	}
 
+	/**
+	 * An answer is sent with the next one, so that it can be undone until then.
+	 * With no next one it goes after a while: the laptop left on in the middle
+	 * of a round, the phone asked that card again (2026-12-25).
+	 */
+	const PAUSE_MS = 60_000;
+	let sending: ReturnType<typeof setTimeout> | undefined;
+	function sendAfter(ms: number) {
+		clearTimeout(sending);
+		sending = setTimeout(() => void review.flush(), ms);
+	}
+	onMount(() => () => {
+		clearTimeout(sending);
+		void review.flush();
+	});
+
 	function give(grade: Grade) {
 		if (!current || !flipped || leaving) return;
 		noteFocus();
 		const card = current;
 		last = { word: card.word, before: review.cards.get(card.word) ?? null };
 		review.record(answered(card, grade, Date.now()));
+		sendAfter(PAUSE_MS);
 		given = [...given, { word: card.word, good: grade === GOOD }];
 		if (grade === GOOD) ticks += 1;
 		// The card is seen off before the next one is shown, unless the
@@ -726,9 +767,11 @@
 			// Undone or stopped in the meantime: the card on show is no longer this one.
 			if (current !== card) return;
 			advance();
-			// The last answer of a round, or of the day, has no next answer to send it along.
+			// The last answer of a round, or of the day, has no next answer to
+			// send it along. It goes when the time for Undo is over, or when the
+			// page is left: sent at once, it took Undo away with it.
 			if (!current) {
-				void review.sync();
+				sendAfter(UNDO_DELAY);
 				sendFinished('review');
 			}
 		}, still ? 0 : LEAVE_MS);
@@ -738,6 +781,7 @@
 		if (!last || !review.canUndo(last.word)) return;
 		noteFocus();
 		review.undo(last.word, last.before);
+		clearTimeout(sending);
 		given = given.slice(0, -1);
 		ticks = 0;
 		roundOver = false;
@@ -1011,6 +1055,8 @@
 
 	{#if !started}
 		{#if warn}<ForgetNote />{/if}
+		<!-- Before the decks, all at nought, are taken for the cards being gone -->
+		{#if review.away && !review.offline}<section class="ui-card away"><KeptNote /></section>{/if}
 		<!-- Before a round: the decks; Today and the pace; the settings, folded,
 		     and the calendar. One column on a phone, two or three wider. -->
 		<div class="setup">
@@ -1191,7 +1237,7 @@
 								<p class="muted">{m.review.next(label(nextDue - now))}</p>
 							{/if}
 						</div>
-						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !left} onclick={start}>
+						<button type="button" class="ui-btn ui-btn-primary" disabled={!ready || !settled || !left} onclick={start}>
 							{m.review.start}
 						</button>
 						{#if only}
@@ -1200,7 +1246,7 @@
 						{#if ready && today.held}
 							<p class="muted note">
 								{m.review.held(today.held, NEW_HOLD)}
-								<button type="button" class="resume" onclick={learnNew}>{m.review.learnNow}</button>
+								<button type="button" class="resume" disabled={!settled} onclick={learnNew}>{m.review.learnNow}</button>
 							</p>
 						{/if}
 						{@render hardOffer()}
@@ -1319,7 +1365,7 @@
 					</div>
 				{/if}
 				<!-- Offline, the note over the decks says where the answers go -->
-				{#if !review.offline}<div class="kept"><KeptNote /></div>{/if}
+				{#if !review.offline && !review.away}<div class="kept"><KeptNote /></div>{/if}
 			</div>
 		</div>
 	{:else if current && info}
@@ -1639,6 +1685,14 @@
 
 	.kept {
 		order: 2;
+	}
+
+	.away {
+		padding: 1rem 1.25rem;
+	}
+
+	.away :global(p) {
+		color: var(--ink);
 	}
 
 	.kept:empty {

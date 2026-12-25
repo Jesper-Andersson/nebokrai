@@ -1,0 +1,9 @@
+{
+	"time": "03:12",
+	"kind": "fixes",
+	"body": {
+		"en": "After a log-out, the flashcards and saved words pages say that your cards are in your account, and your last answer is kept there too.",
+		"uk": "Після виходу сторінки карток і збережених слів нагадують, що ваші картки є в обліковому записі, і остання відповідь теж зберігається там."
+	},
+	"href": "/review"
+}

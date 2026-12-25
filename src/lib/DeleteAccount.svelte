@@ -2,6 +2,8 @@
      foot of the settings menu and on the Saved page, for a visitor who is
      signed in. -->
 <script lang="ts">
+	import { page } from '$app/state';
+	import { accountHeader } from '#lib/ask.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useReview } from '#lib/review.svelte.ts';
@@ -15,7 +17,7 @@
 
 	async function deleteAccount() {
 		if (!confirm(m.account.deleteConfirm)) return;
-		const res = await fetch('/api/account', { method: 'DELETE' }).catch(() => null);
+		const res = await fetch('/api/account', { method: 'DELETE', headers: accountHeader(page.data.user?.id ?? null) }).catch(() => null);
 		if (!res?.ok) {
 			failed = true;
 			return;

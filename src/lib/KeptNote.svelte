@@ -7,12 +7,15 @@
      `newcomer` is /learn's first question, where there is no progress to speak
      of yet: it only asks whether the visitor has an account. `warn` is a
      browser that may delete the progress after a week away (review/forget.ts):
-     then that is said, before either of the others. -->
+     then that is said, before either of the others. First of all comes that the
+     cards of an account were here and are in it still: a log-in runs out after
+     30 days, and every deck at nought looked like all of it lost. -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import LoginButton from '#lib/LoginButton.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { Provider } from '#lib/server/users.ts';
+	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -20,6 +23,7 @@
 
 	const settings = useSettings();
 	const saved = useSaved();
+	const review = useReview();
 	let m = $derived(messagesFor(settings.lang));
 	/** None where accounts are not set up: then there is no button, and nothing asks for a log-in. */
 	let providers = $derived((page.data.providers ?? []) as Provider[]);
@@ -28,7 +32,7 @@
 {#if !saved.signedIn && (providers.length || !newcomer)}
 	<div class="kept">
 		<p>
-			{#if warn && providers.length}{m.account.forget.text}{:else if newcomer}{m.account.haveOne}{:else}{m.account.kept}{#if providers.length}{' '}{m.account.keptLogIn}{/if}{/if}
+			{#if review.away && providers.length}{m.account.away}{:else if warn && providers.length}{m.account.forget.text}{:else if newcomer}{m.account.haveOne}{:else}{m.account.kept}{#if providers.length}{' '}{m.account.keptLogIn}{/if}{/if}
 		</p>
 		<LoginButton />
 	</div>

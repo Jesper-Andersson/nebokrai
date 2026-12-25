@@ -300,6 +300,8 @@ export const en = {
 		/** KeptNote.svelte: the one note on where progress is kept, for someone logged out */
 		kept: 'Your progress is saved only in this browser.',
 		keptLogIn: 'Log in to have it on every device.',
+		/** In its place in a browser an account was logged out of, by hand or because the log-in ran out */
+		away: 'You are logged out. Your flashcards and saved words are in your account. Log in to see them.',
 		/** In its place for a first-time visitor on /learn, before the Log in button */
 		haveOne: 'Already have an account?',
 		/** For someone logged out in Safari, which deletes what a site has stored (review/forget.ts) */

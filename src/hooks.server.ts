@@ -14,6 +14,7 @@
 import { env, waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { ACCOUNT_HEADER } from '#lib/ask.ts';
 import { barePath, isPagePath, langOf, leavesUkrainian, localPath, requestLang } from '#lib/address.ts';
 import { isCounted, limitKey, tooMany } from '#lib/server/crawler.ts';
 import { clearSessionCookie, setSessionCookie } from '#lib/server/oauth.ts';
@@ -185,7 +186,9 @@ const answer: Handle = async ({ event, resolve }) => {
 			]);
 			if (!session) clearSessionCookie(event.cookies);
 			else {
-				event.locals.user = session.user;
+				// A page still open for another account: what it sends is not this one's (ask.ts accountHeader)
+				const meant = event.request.headers.get(ACCOUNT_HEADER);
+				if (!meant || meant === session.user.id) event.locals.user = session.user;
 				if (session.renewed) setSessionCookie(event.cookies, token, session.expiresAt);
 			}
 		} catch (err) {

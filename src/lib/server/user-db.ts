@@ -6,6 +6,7 @@
 import { env } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import { openLocalWritable } from './db.ts';
+import { makeTables } from './tables.ts';
 import { SCHEMA, type UserDb } from './users.ts';
 
 /** The part of Cloudflare's D1Database used here. */
@@ -14,6 +15,7 @@ export interface D1Users {
 		bind(...params: unknown[]): { all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown> };
 		run(): Promise<unknown>;
 	};
+	batch(statements: unknown[]): Promise<{ results?: unknown[] }[]>;
 }
 
 /** Whether accounts can work at all here, without opening anything. */
@@ -38,7 +40,7 @@ export async function getUserDb(): Promise<UserDb | undefined> {
 	if (d1) {
 		if (!d1Ready) {
 			// A failure here leaves the flag unset, so the next request tries again
-			for (const statement of SCHEMA) await d1.prepare(statement).run();
+			await makeTables(d1, SCHEMA);
 			d1Ready = true;
 		}
 		return {

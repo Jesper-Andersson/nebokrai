@@ -9,6 +9,7 @@ import { dev } from '$app/env';
 import { STATS_IN_DEV } from '$app/env/private';
 import { openLocalWritable } from './db.ts';
 import { STATS_SCHEMA, type StatsDb } from './stats.ts';
+import { makeTables } from './tables.ts';
 
 // A flag, not a promise kept between requests: see user-db.ts for why.
 let d1Ready = false;
@@ -17,12 +18,11 @@ let local: Promise<StatsDb> | undefined;
 export async function getStatsDb(): Promise<StatsDb | undefined> {
 	// `dev` first: see getDatabases() in db.ts.
 	if (dev) return STATS_IN_DEV ? (local ??= openLocal()) : undefined;
-	// batch(): every D1 database has it; the shared type names only what users.ts needs
-	const d1 = env.STATS as (typeof env.STATS & { batch(statements: unknown[]): Promise<{ results?: unknown[] }[]> }) | undefined;
+	const d1 = env.STATS;
 	if (!d1) return undefined;
 	if (!d1Ready) {
 		// A failure here leaves the flag unset, so the next request tries again
-		for (const statement of STATS_SCHEMA) await d1.prepare(statement).run();
+		await makeTables(d1, STATS_SCHEMA);
 		d1Ready = true;
 	}
 	return {

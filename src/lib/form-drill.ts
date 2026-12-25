@@ -6,7 +6,7 @@
 import { cellKey, type CellItem, type Form, type FormTable } from './forms.ts';
 import { HINTS, termOfLabel } from './grammar.ts';
 import type { Random } from './practice/round.ts';
-import { checkTyped, type Typed } from './review/recall.ts';
+import { checkTyped, typedWord, type Typed } from './review/recall.ts';
 import { cyrillicTwins, plain } from './search/normalize.ts';
 
 /** The most forms one round asks. */
@@ -118,7 +118,7 @@ export function mark(ask: Ask, forms: readonly Form[], headword: string, given: 
 	const as = checkTyped(answer, also, forms.map((form) => plain(form.form)), typed);
 	if (as === 'form') return { as, found: forms.filter((form) => checkTyped(form.form, [], [], typed) === 'right') };
 	const future = ask.key.startsWith('Future|') && ask.lead && WILL[ask.lead];
-	if (as !== 'right' && future && plain(cyrillicTwins(typed)).replace(/\s+/g, ' ') === `${future} ${plain(headword)}`) {
+	if (as !== 'right' && future && typedWord(typed).replace(/\s+/g, ' ') === `${future} ${plain(headword)}`) {
 		return { as: 'two', found: [] };
 	}
 	return { as, found: [] };

@@ -6,7 +6,7 @@
 import {
 	AGAIN, GOOD, HARD, RELEARNING, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
 } from '../review/fsrs.ts';
-import { checkTyped, typable, typedWord, type Typed } from '../review/recall.ts';
+import { bareWord, checkTyped, typable, typedWord, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
 import { cardKey, pointOf, type Point } from './points.ts';
 import type { Readings } from './readings.ts';
@@ -378,7 +378,7 @@ export function endingOf(gap: Gap): Ending {
  * ом. A try in Latin letters is not shown against Cyrillic: null.
  */
 export function struckEnding(given: string, ending: Ending): { kept: string; struck: string } | null {
-	const typed = given.trim();
+	const typed = bareWord(given);
 	if (!typed || !isCyrillic(plain(typed))) return null;
 	const kept = shared(plain(typed), plain(ending.stem));
 	return { kept: cut(typed, kept).stem, struck: cut(typed, kept).ending };

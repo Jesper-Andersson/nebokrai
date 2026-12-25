@@ -323,8 +323,9 @@
 	// (KeyboardEvent.code), so they work with a Ukrainian layout switched on.
 	function onkeydown(event: KeyboardEvent) {
 		// Enter held down on Next would press the first answer of the next
-		// sentence, then Next again, through a round that nobody has read
-		if (event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('.card button')) {
+		// sentence, then Next again, through a round that nobody has read. Held on
+		// Hint it lands in the empty field, and would ask to be shown the answer
+		if (event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('.card button, [data-practice-field]')) {
 			event.preventDefault();
 		}
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;

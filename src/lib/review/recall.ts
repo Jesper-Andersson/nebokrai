@@ -69,8 +69,11 @@ function slipOf(typed: string, form: string): boolean {
 /** Spaces and marks before and after a word. Not the apostrophe or the hyphen, which belong to words. */
 const AROUND = /^[\s.,!?;:…«»„“”"()]+|[\s.,!?;:…«»„“”"()]+$/g;
 
-/** What was typed, as it is compared: without those, and with look-alike Latin letters read as Cyrillic. */
-export const typedWord = (given: string): string => plain(cyrillicTwins(given.replace(AROUND, '')));
+/** What was typed, without those. */
+export const bareWord = (given: string): string => given.replace(AROUND, '');
+
+/** The same as it is compared: with with look-alike Latin letters read as Cyrillic. */
+export const typedWord = (given: string): string => plain(cyrillicTwins(bareWord(given)));
 
 /**
  * Marks `given` against `answer`, its other right spellings `also` (as

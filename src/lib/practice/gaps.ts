@@ -521,7 +521,8 @@ function gapOf(row: ClozeRow, forms: FormRow[], random: Random): Gap {
 	const gap: Gap = {
 		point: row.point,
 		uk: row.uk,
-		en: row.tatoeba_id ? row.en : ownersEnglish(row.uk, row.en),
+		// The longer sentences (n: -1) were written one by one, and say whose they mean
+		en: row.tatoeba_id || row.n < 0 ? row.en : ownersEnglish(row.uk, row.en),
 		start: row.start,
 		length: row.length,
 		answer: row.form,
@@ -549,16 +550,21 @@ const verb = (stems: string) => new RegExp(`(^|[^а-яіїєґ'])(${stems})`, 'i
  *
  * Only what is done once: "was hiding" (ховався) and "is hidden" (схований) say where alone.
  */
-const HID = verb('(с|за|при|пере)хова(в|ла|ло|ли|ти|й|йте|ю|єш|є|ємо|єте|ють)(ся|сь)?(?![а-яіїєґ])');
+const HID = verb('(с|за|при|пере)хова(в|ла|ло|ли|ти|й|ймо|йте|ю|єш|є|ємо|єте|ють)(ся|сь)?(?![а-яіїєґ])');
 const SAT = verb('(сі|присі)(в|ла|ло|ли|сти|да|дай|даю)|сяд|присяд');
 const HUNG = verb('повіс|віша');
 const PUT_UP = verb('прикріпи|приклеї|приземли(в|ла|ло|ли|ти)|виклав|викла(ла|ли|сти)');
 /** To turn up for something: на гру, на грі. Not на горизонті or на телебаченні, which are only where. */
-const TURNED_UP = verb('з[\u2019\u02bc\']яви(в|ла|ло|ли|ти)(ся|сь)? на (вечірк|гр|зустріч|робот)');
-/** Said in one case only, though сідав на диван is said in two: на дієту, на коня, за кермо. */
-const SET_PHRASE = /^(дієт|кін|кон[яеі]|керм)/;
+const TURNED_UP = verb('з[\u2019\u02bc\']яви(в|ла|ло|ли|ти)(ся|сь)? на (вечір[кц]|гр|зустріч|робот)');
+/**
+ * Said in one case only, though сів на диван is said in two: на дієту, за кермо,
+ * and what is boarded, на корабель. A lap is only a place: Сідай мені на колінах.
+ */
+const SET_PHRASE = /^(дієт|керм|кон|коліна|колінах|кораб|потяг|поїзд|літак|автобус|трамва|чов[ен]|велосипед)/;
+/** "Got on a bus for Boston", сів у автобус на Бостон: the sitting is in the bus, and на says something else. */
+const SAT_IN = verb('(сі|сяд|присі|присяд)[а-яіїєґ]* [ув] ');
 /** Where to is the rule after these; where is met in print, and rarer. */
-const LAID = verb('ліг(?![а-яіїєґ])|ляг|постави|покла|полож');
+const LAID = verb('ліг(?![а-яіїєґ])|ляг|постави|покла(?!да[тєюлв])|полож');
 
 /** The part of a sentence the gap is in, between its commas and stops: another part's verb says nothing of it. */
 function clauseOf({ uk, start, length }: Pick<ClozeRow, 'uk' | 'start' | 'length'>): string {
@@ -568,14 +574,14 @@ function clauseOf({ uk, start, length }: Pick<ClozeRow, 'uk' | 'start' | 'length
 	return uk.slice(from, end < 0 ? uk.length : start + length + end);
 }
 
-/** Whether a form in `other`, where to for where or the other way round, is as good in this sentence, or nothing to call wrong. */
+/** Whether where to in place of where, or the other way round, is as good in this sentence, or nothing to call wrong. */
 function eitherCase(row: Pick<ClozeRow, 'point' | 'uk' | 'form' | 'start' | 'length'>, tags: readonly string[]): 'right' | 'open' | null {
 	const [prep, kase, more] = row.point.split('-');
 	const twin = { acc: prep === 'za' || prep === 'pid' ? 'instrumental' : 'locative', ins: 'accusative', loc: 'accusative' }[kase];
 	if (more || !twin || !['na', 'za', 'pid'].includes(prep) || !tags.includes(twin)) return null;
 	const clause = clauseOf(row);
 	if (HID.test(clause)) return 'right';
-	if (SAT.test(clause)) return SET_PHRASE.test(plain(row.form)) ? 'open' : 'right';
+	if (SAT.test(clause)) return SAT_IN.test(clause) || SET_PHRASE.test(plain(row.form)) ? 'open' : 'right';
 	if (prep === 'na' && (HUNG.test(clause) || PUT_UP.test(clause) || TURNED_UP.test(clause))) return 'right';
 	return prep !== 'za' && LAID.test(clause) ? 'open' : null;
 }
@@ -605,12 +611,14 @@ function standing(
 	row: Pick<ClozeRow, 'point' | 'uk' | 'form' | 'start' | 'length'>, wanted: PointCase, spelling: string, tags: readonly string[], sameNumber: boolean
 ): 'right' | 'open' | 'wrong' {
 	if (tags.includes(wanted)) return sameNumber ? 'right' : 'open';
+	const either = sameNumber ? eitherCase(row, tags) : null;
+	if (either) return either;
 	if (!sameNumber || !tags.includes('singular')) return row.point === 'vymahaty-gen' && tags.includes('accusative') ? 'open' : 'wrong';
 	if (wanted === 'locative' && tags.includes('dative') && (/[оеє]ві$/.test(spelling) || row.point === 'po-loc')) return 'right';
 	if (row.point === 'vymahaty-gen' && tags.includes('accusative')) return 'right';
 	const thing = wanted === 'accusative' && /[^аеиіоуюяєї]$/.test(plain(row.form));
 	if (thing && tags.includes('genitive') && /[ая]$/.test(spelling)) return 'open';
-	return eitherCase(row, tags) ?? 'wrong';
+	return 'wrong';
 }
 
 /** The case names among a form's tags, taken away to leave which pronoun's row it is in. */

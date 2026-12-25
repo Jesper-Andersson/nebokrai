@@ -549,7 +549,10 @@ test('after a verb of hiding, sitting or hanging up either case is right, and ne
 		['pid-ins', 'Я заховався під ліжком.', 'ліжко'],
 		['na-acc', 'Я повісив картину на стіну.', 'стіні'],
 		['na-acc', "Том не з'явився на гру.", 'грі'],
-		['za-acc', 'Можна нам сісти за столик на вулиці?', 'столиком']
+		['za-acc', 'Можна нам сісти за столик на вулиці?', 'столиком'],
+		['za-ins', 'Том сховався за кущами.', 'кущі'],
+		['za-ins', 'Заховаймося за шторою.', 'штору'],
+		['na-loc', "Він не з'явився на вечірці.", 'вечірку']
 	]) {
 		const gap = await gapIn(point, uk);
 		assert.equal(checkAnswer(gap, other), 'right', uk);
@@ -561,6 +564,8 @@ test('after a verb of hiding, sitting or hanging up either case is right, and ne
 	for (const [point, uk, other] of [
 		['na-acc', 'Тобі варто сісти на дієту.', 'дієті'],
 		['na-acc', 'Поклади книжку на парту.', 'парті'],
+		['na-acc', 'Том сів у автобус на Бостон.', 'бостоні'],
+		['na-acc', 'Я сіла на корабель.', 'кораблі'],
 		['na-loc', "Сонце з'явилося на горизонті.", 'горизонт']
 	]) assert.equal(checkAnswer(await gapIn(point, uk), other), 'form', uk);
 });

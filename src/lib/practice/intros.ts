@@ -95,7 +95,7 @@ const note = (title: string, body: string): Note => ({ title, body });
 
 const PRESENT_NOTE = note(
 	'The verb changes too',
-	'The rules here give the verb in the я form, as {дивл[ю]ся} or {чека[ю]}. In the sentences it goes by who does it: {ти дивишся}, {вони чекають}. The page on the present tense shows how.'
+	'The rules here give the verb in the я form, as {дивл[ю]ся} or {чека[ю]}. In the sentences its ending depends on who does it: {ти дивишся}, {вони чекають}. The page on the present tense shows how.'
 );
 
 /**
@@ -213,6 +213,10 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Many words do not change',
 				'Masculine and neuter things keep their dictionary form in the accusative: {у місто}, {на стіл}. Feminine words in -а or -я change: {на робот[у]}.'
+			),
+			note(
+				'After sitting down and hanging up',
+				'With на both cases are said, and both count as right in practice: {сісти на лавк[у]} and {на лавц[і]}, {повісити на стін[у]} and {на стін[і]}.'
 			)
 		]
 	},
@@ -720,7 +724,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'After hiding and sitting down',
-				'Both cases are said, and both count as right in practice: {Він сховався за дерев[ом]} and {за дерев[о]}, he hid behind the tree. The first says where he is, the second where he went.'
+				'Both cases are said, and both count as right in practice: {Він сховався за дерев[ом]} and {за дерев[о]}, he hid behind the tree. So are {сісти за столик} and {сісти за столиком}. For someone who was already hiding, only the instrumental fits: {Він ховався за дерев[ом]}.'
 			)
 		]
 	},
@@ -742,7 +746,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'After hiding and sitting down',
-				'Both cases are said, and both count as right in practice: {Я сховався під ліжк[ом]} and {під ліжк[о]}, I hid under the bed.'
+				'Both cases are said, and both count as right in practice: {Я сховався під ліжк[ом]} and {під ліжк[о]}, I hid under the bed. So are {сісти під дерев[о]} and {сісти під дерев[ом]}.'
 			),
 			note(
 				'під час is during',

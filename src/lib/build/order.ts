@@ -79,7 +79,7 @@ function fits(words: readonly string[], pattern: string): boolean {
 
 /**
  * `usual`: as the sentence is written; `also`: another order that is as good;
- * `way`: other words that say the same (sentences.ts, `ways`);
+ * `way`: other words that say the same (sentences.ts, `ways`), or its pronoun left out;
  * `order`: the right words, in an order that parts what belongs together;
  * `words`: a word is wrong, missing or too many.
  */
@@ -92,11 +92,25 @@ export function judge(sentence: BuildSentence, given: readonly string[]): Verdic
 	// б stands after a vowel only: я прийшов би, never прийшов б
 	const parted = given.some((word, i) => i > 0 && plain(word) === 'б' && !/[аеєиіїоуюя]$/.test(plain(given[i - 1])));
 	if (!parted && [sentence.uk, ...sentence.also].some((pattern) => fits(words, pattern))) return 'also';
-	if (!parted && sentence.ways?.some((pattern) => fits(words, pattern))) return 'way';
+	const ways = [...(sentence.ways ?? []), sentence.uk, ...sentence.also];
+	if (!parted && [words, ...withPronoun(words)].some((said) => ways.some((pattern) => fits(said, pattern)))) return 'way';
 	return [...words].sort().join(' ') === [...right].sort().join(' ') ? 'order' : 'words';
 }
 
 export const isRight = (verdict: Verdict): boolean => verdict === 'usual' || verdict === 'also' || verdict === 'way';
+
+/** Whose a verb's ending is: живу, живеш, живемо, живете. Not the past, whose forms do not say. */
+const PERSON: readonly [pronoun: string, ending: RegExp][] = [
+	['я', /[юу](ся)?$/], ['ти', /[еєиї]ш(ся)?$/], ['ми', /[еєиї]мо(ся)?$/], ['ви', /[еєиї]те(ся)?$/]
+];
+
+/**
+ * The words with the я, ти, ми or ви that Ukrainian may leave out, put back
+ * before each verb that shows it: Живу в місті is Я живу в місті.
+ */
+const withPronoun = (words: readonly string[]): string[][] =>
+	words.flatMap((word, i) =>
+		PERSON.filter(([, ending]) => ending.test(word)).map(([pronoun]) => words.toSpliced(words[i - 1] === 'не' ? i - 1 : i, 0, pronoun)));
 
 /** The words given that are not in the sentence, to be marked once it is shown. */
 export function strangers(sentence: BuildSentence, given: readonly string[]): boolean[] {

@@ -12,6 +12,7 @@ import {
 } from '../src/lib/review/recall.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import { wordCards } from '../src/lib/search/word.ts';
+import { struckEnding } from '../src/lib/practice/round.ts';
 import { openLocal } from './local-db.ts';
 
 // вода's forms as the dictionary has them: води is three things, with two stresses
@@ -213,4 +214,5 @@ test('a stop, a comma or quotation marks round a typed word are not a mistake', 
 	assert.equal(checkTyped('лісі', [], ['ліс', 'лісу'], 'лісу.'), 'form');
 	assert.equal(checkTyped("ім'ям", [], ["ім'я"], "ім'ям."), 'right');
 	assert.equal(checkTyped('лісі', [], ['ліс'], '...'), 'wrong');
+	assert.deepEqual(struckEnding('«лісу».', { stem: 'ліс', ending: 'і', letters: 3 }), { kept: 'ліс', struck: 'у' });
 });

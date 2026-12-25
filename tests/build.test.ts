@@ -114,6 +114,17 @@ test('other right words are right when typed, and said to be so', () => {
 	assert.equal(typed('Якби́', 'Якби в мене був час, я прийшов би'), 'way');
 	assert.equal(typed('Якби́', 'Якби в мене був час, я прийшов б'), 'words');
 	assert.equal(typed('Пі́сля', 'Після роботи ми зустрілись біля театру'), 'usual');
+	assert.equal(typed('Якщо́', 'Якщо піде дощ, то будемо вдома'), 'way');
+	assert.equal(typed('Мій брат', 'Мого брата цікавить історія'), 'way');
+	assert.equal(typed('Мій брат', 'Історія мого брата цікавить'), 'words');
+	// я, ти, ми and ви may be left out where the verb shows them, and only there
+	assert.equal(typed('Я живу́', 'Живу в місті'), 'way');
+	assert.equal(typed('Чому́', 'Чому не спиш?'), 'way');
+	assert.equal(typed('Сього́дні', 'Сьогодні не працюю'), 'way');
+	assert.equal(typed('Ви мо́жете', 'Чи можете говорити повільніше?'), 'way');
+	assert.equal(typed('Він іде́', 'Іде до школи'), 'words');
+	assert.equal(typed('Жі́нка', 'Жінка, яку зустріли, працює в лікарні'), 'words');
+	assert.equal(typed('Я живу́', 'Живеш в місті'), 'words');
 	// Near them, and wrong
 	assert.equal(typed('Кни́жка', 'Книга на стіл'), 'words');
 	assert.equal(typed('Він приї́хав', 'Він приїхав від Києва'), 'words');

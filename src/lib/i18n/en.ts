@@ -2052,7 +2052,7 @@ export const en = {
 			'cherez-acc': 'across, through; because of; in an hour',
 			'po-loc': 'along, around, about',
 			'pid-ins': 'under: where something is',
-			'pid-acc': 'under: where something goes; під час: during',
+			'pid-acc': 'under: where something goes; also in під час, during',
 			'nad-ins': 'above, over',
 			'mizh-ins': 'between, among',
 			'proty-gen': 'against',
@@ -2074,9 +2074,9 @@ export const en = {
 		hint: 'Show the case',
 		/** The same for a verb, which has endings and no case. */
 		hintEndings: 'Show the endings',
-		/** Typing: each press shows one more hint, the ending to change and then the rule. */
 		/** After a right word that is not the sentence's own: ліжко, where it has ліжком. */
 		rightToo: 'is right too',
+		/** Typing: each press shows one more hint, the ending to change and then the rule. */
 		hintMore: 'Hint',
 		/** In place of "Check", once every hint is shown and nothing is typed. */
 		showAnswer: 'Show the answer',

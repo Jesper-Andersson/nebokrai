@@ -10,13 +10,13 @@ import { plain } from './normalize.ts';
 export const PHRASE_SIDE = 2;
 
 /**
- * Entries that two neighbours in a text hardly ever are. A press on я in «Коли́
- * пої́хав я з рушни́цею» said "I'm from", and one on як in «ду́мати, як би
- * втекти́» said "virtual": in the 20-odd places of the site's stories, poems and
- * modern texts where these stand, none is the phrase (every word pressed,
- * 2026-12-25). Each is still found by searching for it.
+ * Entries that two neighbours in a text hardly ever are. A press on як in
+ * «ду́мати, як би втекти́» said "virtual": nowhere in the site's stories, poems
+ * and modern texts where these stand is one the phrase (every word pressed,
+ * 2026-12-25). Each is still found by searching for it. «я з» is not among
+ * them, though in two tales it is not "I'm from": in «Я з Кана́ди» it is.
  */
-const SELDOM_A_PHRASE: ReadonlySet<string> = new Set(['а що', 'а то', 'в цьому', 'далі буде', 'я з', 'як би']);
+const SELDOM_A_PHRASE: ReadonlySet<string> = new Set(['а що', 'а то', 'в цьому', 'як би']);
 
 /** `words[at]` with its neighbours, as runs of three and two words, the longest first. */
 export function runsAround(words: readonly string[], at: number): string[][] {

@@ -10,12 +10,14 @@ import { bare } from '../src/lib/in-ukrainian/words.ts';
 import { MAX_MEANING, chosenEntry, glossAt, looksAlike, meaningKey, parseMeaning, parseMeanings } from '../src/lib/meaning.ts';
 import { TEXTS } from '../src/lib/modern-texts.ts';
 import { POEMS } from '../src/lib/poems.ts';
+import { phraseAt } from '../src/lib/search/phrase-at.ts';
 import { search } from '../src/lib/search/search.ts';
 import { wordCards, wordDetails, wordSummaries } from '../src/lib/search/word.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import { tokens } from '../src/lib/sentence.ts';
 import { NOT_A_PHRASE, STORY_MEANINGS } from '../src/lib/story-meanings.ts';
 import { WORD_TOPICS } from '../src/lib/word-topics.ts';
+import { notesOf } from '../src/lib/story-notes.ts';
 import { openLocal } from './local-db.ts';
 
 const skip = !existsSync('nebokrai.db') && 'no nebokrai.db';
@@ -101,6 +103,9 @@ test('the meanings chosen by hand are in the dictionary', { skip }, async () => 
 				...(await wordDetails(db, word)).map((entry) => ({ ...entry, glosses: entry.senses.map((sense) => sense.gloss) })),
 				...(await search(db, word, { limit: 10 }))
 			];
+			// Or by a note on the form, for the word that is saved from it: позичену, for позичити
+			const entry = notesOf(where)[word]?.entry;
+			if (entry) found.push(...(await wordDetails(db, entry)).map((entry) => ({ ...entry, glosses: entry.senses.map((sense) => sense.gloss) })) as typeof found);
 			// The small dictionary of the tests lacks some words, and some entries of others: зле, садок
 			const [pos, headword] = key.split('|');
 			if (small && !found.some((entry) => entry.pos === pos && entry.headword === headword)) continue;
@@ -131,13 +136,20 @@ test('each stands beside a word of its text', { skip }, async () => {
 	for (const [slug, chosen] of Object.entries(STORY_MEANINGS)) {
 		const rows = await db.all<{ uk: string; lemmas: string }>(
 			'SELECT s.uk, s.lemmas FROM text_sentences s JOIN texts t ON t.id = s.text_id WHERE t.slug = ?', [slug]);
-		const there = new Set([...spelt(rows.map(({ uk }) => uk)), ...rows.flatMap(({ lemmas }) => (JSON.parse(lemmas) as string[][]).flat())]);
+		const there = new Set([...spelt(rows.map(({ uk }) => uk)), ...rows.flatMap(({ lemmas }) => (JSON.parse(lemmas) as string[][]).flat()),
+			...Object.values(notesOf(slug)).flatMap(({ entry }) => entry ?? [])]);
 		// A form only VESUM knows stands without its word: проговорили, for проговорити, and поб’ємось, for побитися
 		const start = new Set([...there].map((word) => word.slice(0, 3)));
 		for (const word of Object.keys(chosen)) assert.ok(there.has(word) || start.has(word.slice(0, 3)), `${slug}: ${word}`);
 	}
 	for (const [slug, phrases] of Object.entries(NOT_A_PHRASE)) {
-		const [there] = await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM texts WHERE slug = ?', [slug]);
-		assert.ok(there.n && phrases.length, slug);
+		// Each is in the story, and is a phrase to whoever does not say which text it is
+		const rows = await db.all<{ uk: string }>('SELECT s.uk FROM text_sentences s JOIN texts t ON t.id = s.text_id WHERE t.slug = ?', [slug]);
+		const runs = rows.map(({ uk }) => tokens(uk).filter((token) => token.word).map((token) => plain(token.text)));
+		for (const phrase of phrases) {
+			const found = await Promise.all(runs.flatMap((words) => words.map((word, i) =>
+				phraseAt(db, word, words.slice(0, i).join(' '), words.slice(i + 1).join(' ')))));
+			assert.ok(found.includes(phrase), `${slug}: ${phrase}`);
+		}
 	}
 });

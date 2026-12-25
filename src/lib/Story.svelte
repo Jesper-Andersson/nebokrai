@@ -105,7 +105,7 @@
 	const note = (word: string) => {
 		const key = plain(word);
 		const found = Object.hasOwn(notes, key) ? notes[key] : undefined;
-		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && meanings?.[found.entry] };
+		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && (meanings?.[key] ?? meanings?.[found.entry]) };
 	};
 
 	/** The words to offer at the end: the commonest entry of each word with no card, not yet saved. */

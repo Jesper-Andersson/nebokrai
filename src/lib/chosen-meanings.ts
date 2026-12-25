@@ -14,7 +14,8 @@ import { meaningKey } from './meaning.ts';
 /**
  * By the word: ніж → noun|ніж|knife (meaningKey). For the card over a word, also
  * by the form a text has, where another form is another word: ту is той, "that",
- * and та is "and" (gloss.ts).
+ * and та is "and" (gloss.ts). "Add the new words" saves words and not forms, so
+ * a meaning chosen for a form alone is not saved by it.
  */
 export type Chosen = Readonly<Record<string, string>>;
 

@@ -8,6 +8,7 @@ import { glossFor } from '../src/lib/gloss.ts';
 import { plain } from '../src/lib/search/normalize.ts';
 import { tokens } from '../src/lib/sentence.ts';
 import { notesOf } from '../src/lib/story-notes.ts';
+import { apartIn } from '../src/lib/text-meanings.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
 
 const skip = !existsSync('nebokrai.db') && 'no nebokrai.db';
@@ -34,10 +35,18 @@ test('a note is in both languages, once, and on a word of its story', { skip }, 
 	}
 	assert.ok(notes > 400);
 	assert.deepEqual(notesOf('no-such-story'), {});
-	assert.equal(notesOf('rukavychka')['мишка-шкряботушка'].entry, 'мишка');
+	assert.equal(notesOf('rukavychka')['мишка-шкряботушка'].entry, 'миша');
 });
 
 // Many words the dictionary lacks are found by their dictionary form in VESUM, which GitHub does not have
+test('a note opens an entry that the dictionary has', { skip: !wholeDictionary() && 'needs the whole dictionary' }, async () => {
+	const db = openLocal('nebokrai.db');
+	const entries = new Set((await db.all<{ word: string }>('SELECT DISTINCT word FROM entries')).map(({ word }) => word));
+	for (const { slug } of await db.all<{ slug: string }>('SELECT slug FROM texts')) {
+		for (const [form, { entry }] of Object.entries(notesOf(slug))) assert.ok(!entry || entries.has(entry), `${slug}: ${form} opens ${entry}`);
+	}
+});
+
 test('every word of a story that neither list of words knows has a note', { skip: skip || (!existsSync('vesum.db') && 'no vesum.db') }, async () => {
 	const db = openLocal('nebokrai.db');
 	const vesum = openLocal('vesum.db');
@@ -57,8 +66,11 @@ test('every word of a story that neither list of words knows has a note', { skip
 
 test('a neighbour makes no phrase that the story does not have', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
-	// «Коли́ пої́хав я з рушни́цею» is not "I'm from"
-	assert.equal((await glossFor(db, undefined, 'я', undefined, 'з рушницею')).phrase, null);
+	// «Пішо́в я з рушни́цею» is not "I'm from", and «Я з Кана́ди» is
+	const apart = apartIn('zavziatyi-zaiets');
+	assert.equal((await glossFor(db, undefined, 'я', 'пішов', 'з рушницею', { apart })).phrase, null);
+	assert.equal((await glossFor(db, undefined, 'я', undefined, 'з Канади')).phrase?.word, 'я з');
+	assert.equal((await glossFor(db, undefined, 'як', 'думати', 'би втекти')).phrase, null);
 	assert.equal((await glossFor(db, undefined, 'вулиці', 'жити на')).phrase?.word, 'на вулиці');
 	assert.equal((await glossFor(db, undefined, 'вулиці', 'жити на', undefined, { apart: ['на вулиці'] })).phrase, null);
 });

@@ -135,11 +135,11 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	'korzhyk': {
 		лисичка: LITTLE_FOX, зайчик: LITTLE_HARE,
 		вбити: 'verb|вби́ти|to beat in, to drive in, to hammer in, to stick in (insert something into a surf', зварити: TO_COOK, другий: SECOND,
-		завести: 'verb|завести́|to start', рот: 'noun|рот|mouth', поки: 'conj|по́ки|so long as, while', ну: WELL, то: THEN
+		завести: 'verb|завести́|to start', рот: 'noun|рот|mouth', поки: 'conj|по́ки|so long as, while', ну: WELL, то: THEN, його: HIM
 	},
 	'koza-dereza': {
-		лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, коса: 'noun|коса́|scythe', пити: 'verb|пи́ти|to drink',
-		любий: DEAR, привезти: 'verb|привезти́|to bring, to fetch (to transport to a place by vehicle)',
+		лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, сісти: SAT_DOWN, коса: 'noun|коса́|scythe', пити: 'verb|пи́ти|to drink', любий: DEAR,
+		привезти: 'verb|привезти́|to bring, to fetch (to transport to a place by vehicle)',
 		півник: 'noun|пі́вник|diminutive of пі́вень (“rooster”)', добро: 'noun|добро́|goods, property',
 		прогнати: 'verb|прогна́ти|to drive away, to chase away (to force to leave)',
 		за: 'prep|за|[with accusative]; indicating exchange value: for'
@@ -154,8 +154,8 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 	},
 	'kurka-i-orel': {
 		плата: 'noun|пла́та|pay, payment', якось: ONCE, позичити: 'verb|пози́чити|to lend', підшити: 'verb|підши́ти|to sew on, to line',
-		курча: 'noun|курча́|chick, young chicken', земля: 'noun|земля́|land', шафа: 'noun|ша́фа|cabinet, cupboard', воно: 'pron|воно́|it',
-		позичила: 'verb|пози́чити|to borrow'
+		курча: 'noun|курча́|chick, young chicken', земля: 'noun|земля́|land', шафа: 'noun|ша́фа|cabinet, cupboard',
+		позичила: 'verb|пози́чити|to borrow', позичену: 'verb|пози́чити|to borrow', його: HIM
 	},
 	'kutsa-lysytsia': {
 		лисичка: LITTLE_FOX, стати: TO_BECOME, любий: DEAR, золотий: 'adj|золоти́й|golden, gold', швидший: FASTER,
@@ -186,7 +186,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		щось: 'pron|щось|something', раз: 'noun|раз|time (instance or occurrence)',
 		поважний: 'adj|пова́жний|serious (whose actions are thoughtful, mature and worthy of attention or trust)',
 		виповнитися: 'verb|ви́повнитися|to turn (of age)', а: AND, час: TIME, здаватися: 'verb|здава́тися|to give up, to give in', коло: NEAR,
-		ті: THAT, тому: THAT, на: 'prep|на|[with locative]; on (for the position/localization of an object or person, e.g. '
+		ті: THAT, тому: THAT
 	},
 	'malenka-nasinynka-istoriia-vanhari-maatai': {
 		стати: TO_BECOME, захід: 'noun|за́хід|sunset', проводити: TO_SPEND, час: TIME, батько: PARENTS
@@ -198,8 +198,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		за: 'prep|за|[with accusative]; Indicating reason for positive or negative reaction or verdic'
 	},
 	'moia-persha-podorozh-do-velykoho-mista': {
-		захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING, міцно: 'adv|мі́цно|tightly',
-		зрозуміти: 'verb|зрозумі́ти|to realize, to become aware', назва: 'noun|на́зва|name',
+		цікаво: INTERESTING, міцно: 'adv|мі́цно|tightly', зрозуміти: 'verb|зрозумі́ти|to realize, to become aware', назва: 'noun|на́зва|name',
 		перервати: 'verb|перерва́ти|to interrupt, to break off, to discontinue',
 		решта: 'noun|ре́шта|change (balance of money returned to a purchaser who handed over more than the e', чи: WHETHER,
 		заплющити: "verb|заплю́щити|to close (one's eyes)", око: 'noun|о́ко|eye', через: AFTER, ті: THAT, ще: 'adv|ще|still'
@@ -224,7 +223,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		ті: THAT, просили: 'verb|проси́ти|to invite', прошу: 'verb|проси́ти|to invite'
 	},
 	'pisnia-sakimy': {
-		стати: TO_BECOME, якось: ONCE, батьки: 'noun|батьки́|parents, mother and father',
+		якось: ONCE, батьки: 'noun|батьки́|parents, mother and father',
 		чотирирічний: 'adj|чотирирі́чний|four-year-old (attributive), four years old (predicative) (having an age of four',
 		шестирічний: 'adj|шестирі́чний|six-year-old (attributive), six years old (predicative) (having an age of six ye',
 		земля: 'noun|земля́|land', тато: DAD, здаватися: 'verb|здава́тися|to give up, to give in', провести: 'verb|провести́|to accompany',
@@ -254,7 +253,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		запропонувати: 'verb|запропонува́ти|to suggest'
 	},
 	'rukavychka': {
-		лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, ревіти: TO_ROAR, ту: THAT
+		лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, ревіти: TO_ROAR, ту: THAT, край: 'noun|край|edge'
 	},
 	'shcho-skazala-sestra-vuzi': {
 		наробити: 'verb|нароби́ти|to cause, to bring about, to do (trouble, harm, a mess)', батько: PARENTS,
@@ -288,10 +287,11 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		гора: 'noun|гора́|mountain', гриб: 'noun|гриб|mushroom, toadstool', так: YES
 	},
 	'telesyk': {
-		стати: TO_BECOME, мати: MOTHER, тато: DAD, плисти: 'verb|плисти́|to sail',
+		мати: MOTHER, тато: DAD, плисти: 'verb|плисти́|to sail',
 		напитися: "verb|напи́тися|to have a drink, to quench/slake one's thirst, to wet one's whistle", коваль: 'noun|кова́ль|smith, blacksmith',
 		гуляти: 'verb|гуля́ти|to spend time with fun, to have fun', робитися: 'verb|роби́тися|to occur, to happen',
-		за: 'prep|за|[with accusative]; indicating place of holding: by'
+		за: 'prep|за|[with accusative]; indicating place of holding: by', топити: 'verb|топи́ти|to stoke (fireplace, oven, furnace)',
+		пристати: 'verb|приста́ти|to put in (of a boat)'
 	},
 	'tinhi-ta-korovy': {
 		минути: 'verb|мину́ти|to pass, to elapse, to go by (of time, life, events, feelings, etc.)', аж: 'adv|аж|till, until',
@@ -319,7 +319,7 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		нести: 'verb|нести́|to carry (on foot)', "розв'язати": "verb|розв'яза́ти|to unbind, to unfasten, to undo, to untie",
 		дістати: 'verb|діста́ти|to fetch, to take, to take out (from, e.g., the fridge or a box; followed by the',
 		гладити: "verb|гла́дити|to stroke, to caress (pass one's hand over, touching lightly)",
-		за: 'prep|за|[with accusative]; indicating place of holding: by'
+		за: 'prep|за|[with accusative]; indicating place of holding: by', садити: 'verb|сади́ти|to seat, to sit (cause to be seated)'
 	},
 	'vohon': {
 		палити: 'verb|пали́ти|to burn (to cause to be consumed by fire)'
@@ -342,9 +342,9 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 		швидкий: 'adj|швидки́й|fast, quick', та: THAT
 	},
 	'zavziatyi-zaiets': {
-		зайчик: LITTLE_HARE, стати: TO_BECOME, я: 'pron|я|I (first-person singular subject pronoun)',
-		далі: 'adv|да́лі|next, then (in sequence of events / items)', бути: 'verb|бу́ти|to be', чути: 'verb|чу́ти|to feel, to sense',
-		самісінький: 'adj|самі́сінький|the very, the very same', бігти: 'verb|бі́гти|to run', його: HIM
+		зайчик: LITTLE_HARE, я: 'pron|я|I (first-person singular subject pronoun)', далі: 'adv|да́лі|next, then (in sequence of events / items)',
+		бути: 'verb|бу́ти|to be', чути: 'verb|чу́ти|to feel, to sense', самісінький: 'adj|самі́сінький|the very, the very same',
+		бігти: 'verb|бі́гти|to run', його: HIM
 	},
 	'zimbehvire': {
 		проводити: TO_SPEND, якось: ONCE, зажити: 'verb|зажи́ти|to start living (differently from the way one used to live)',
@@ -358,7 +358,8 @@ export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
 /**
  * Two neighbours that are an entry of their own elsewhere and not in this
  * story: Маґо́зве lives on the street, на ву́лиці, which as one entry is
- * "outdoors". Those that hardly ever are, as «я з», are in search/phrase-at.ts.
+ * "outdoors", and «пішо́в я з рушни́цею» is not "I'm from". Those that hardly
+ * ever are, as «як би», are in search/phrase-at.ts.
  */
 export const NOT_A_PHRASE: Readonly<Record<string, readonly string[]>> = {
 	'bidnyi-vovk': ['на руку'],
@@ -368,10 +369,12 @@ export const NOT_A_PHRASE: Readonly<Record<string, readonly string[]>> = {
 	'dytyna-visliuk': ['як тільки'],
 	'mahozve': ['на вулиці'],
 	'moia-persha-podorozh-do-velykoho-mista': ['все ще', 'заплющити очі'],
+	'pan-kotskyi': ['я з'],
 	'pomsta-voskoida': ['все ще'],
 	'solomianyi-bychok': ['ще ні'],
 	'stara-fotohrafiia': ['все ще', 'мати багато роботи'],
 	'try-mishky-khytroshchiv': ['по всьому'],
 	'vorona-i-hadiuka': ['не минути'],
-	'vovk-viitom': ['може бути']
+	'vovk-viitom': ['може бути'],
+	'zavziatyi-zaiets': ['я з', 'далі буде']
 };

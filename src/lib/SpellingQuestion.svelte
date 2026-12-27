@@ -24,12 +24,14 @@
 	import type { SpellingWord } from '#lib/spelling/words.ts';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
-	let { word, silent, heard, onhear, onanswer, onnext, onskip, onputoff, onend }: {
+	let { word, silent, heard, trying, onhear, onanswer, onnext, onskip, onputoff, onend }: {
 		word: SpellingWord;
 		/** Why it cannot be heard: its recording did not come, or there is none and no voice to read it. */
 		silent: 'lost' | 'never' | null;
 		/** It has sounded once. */
 		heard: boolean;
+		/** It is being tried again, and there is nothing to write yet. */
+		trying: boolean;
 		onhear: () => void;
 		onanswer: (right: boolean) => void;
 		/** `again`: the word was missed and is to be asked once more. */
@@ -119,7 +121,7 @@
 				<p>{m.spelling.noSound}</p>
 				<button type="button" class="ui-btn" onclick={onskip} {@attach focus}>{m.spelling.skip}</button>
 			{:else}
-				<p>{onputoff ? m.spelling.lost : m.spelling.noneLost}</p>
+				<p>{onputoff ? m.spelling.lost : m.listening.noneSound}</p>
 				<div class="ways">
 					<button type="button" class="ui-btn" onclick={retry} {@attach focus}>{m.listening.retry}</button>
 					{#if onputoff}
@@ -130,7 +132,7 @@
 				</div>
 			{/if}
 		</div>
-	{:else if !result}
+	{:else if !result && !trying}
 		<form onsubmit={submit}>
 			<input
 				bind:this={field}
@@ -163,7 +165,7 @@
 				<UkrainianKeyboard id="spelling-keyboard" input={field} oninsert={insert} onbackspace={backspace} onstress={() => {}} />
 			</div>
 		{/if}
-	{:else}
+	{:else if result}
 		<!-- Not a live region: Next takes the focus and is described by it -->
 		<div class="told" id="{uid}-told">
 			<p class="verdict" data-right={result.right}>

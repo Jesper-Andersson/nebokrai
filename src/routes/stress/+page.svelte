@@ -147,6 +147,8 @@
 		const mine = ++started;
 		const words = await fetchWords();
 		if (mine !== started) return;
+		// A missed word may have been played while the round was on its way
+		listening.hush();
 		loading = false;
 		queue = planRound(words, progress, Math.random);
 		total = queue.length;
@@ -209,8 +211,8 @@
 	const heardAs = ({ text, word, meaning }: Question): Phrase => ({ word, text, meaning });
 	let missedWords = $derived(missed.map(heardAs));
 	const listening = new Listening(radio, () => missedWords, () => Object.fromEntries(missed.map(({ word, audio }) => [word, audio])), tellSilent);
-	// Recordings only: a browser's voice may stress a word wrongly, and the stress is what is learnt here
-	listening.mute = true;
+	// The stress is what is learnt here
+	listening.recordingsOnly = true;
 
 	let startButton: HTMLButtonElement | undefined = $state();
 

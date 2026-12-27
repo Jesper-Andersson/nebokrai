@@ -136,6 +136,14 @@ test('no recording and no Ukrainian voice: another voice is not asked to read it
 	assert.deepEqual(sounding, ['кава']);
 });
 
+test('without a word to read, a recording that cannot be had has failed, whatever voices there are', async () => {
+	trouble = 'NotSupportedError';
+	const ends: Ended[] = [];
+	play(null, 'kava.mp3', (how) => ends.push(how));
+	await settled();
+	assert.deepEqual([sounding, ends], [[], ['failed']]);
+});
+
 test('refused for want of a press is not a failure', async () => {
 	trouble = 'NotAllowedError';
 	voices = [{ lang: 'en-US' }];

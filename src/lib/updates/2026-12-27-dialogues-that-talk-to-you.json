@@ -6,8 +6,8 @@
 		"uk": "Слухайте співрозмовника, коли тренуєте діалог"
 	},
 	"body": {
-		"en": "Their line now plays by itself before you answer, and a new “Slower” button slows every line down. You can turn the sound off.",
-		"uk": "Його репліка тепер звучить сама, перш ніж ви відповісте, а нова кнопка «Повільніше» сповільнює всі репліки. Звук можна вимкнути."
+		"en": "Their line now plays by itself before you answer; you can turn that off. A new “Slower” button slows every line down.",
+		"uk": "Його репліка тепер звучить сама, перш ніж ви відповісте; це можна вимкнути. А нова кнопка «Повільніше» сповільнює всі репліки."
 	},
 	"href": "/dialogues"
 }

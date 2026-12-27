@@ -132,7 +132,11 @@
 		unduckAll = () => {};
 	}
 
+	/** What sounds began by itself, as the line to answer. */
+	let cueing = false;
+
 	function hush() {
+		cueing = false;
 		clearTimeout(timer);
 		ranOut();
 		stopSound();
@@ -150,9 +154,9 @@
 		}, slow ? SLOWER : 1);
 	}
 
-	/** Pressed again while it sounds, it stops: a line that began by itself must be easy to silence. */
-	function hear(i: number) {
-		const stops = sounding === i;
+	/** Pressed again while it sounds, it stops: a line that began by itself must be easy to silence. `again`: the R key, which always plays it. */
+	function hear(i: number, again = false) {
+		const stops = !again && sounding === i;
 		hush();
 		if (!stops) sound(i);
 	}
@@ -184,7 +188,7 @@
 
 	function setCues(on: boolean) {
 		cues = on;
-		if (!on) hush();
+		if (!on && cueing) hush();
 		try {
 			localStorage.setItem(CUES_KEY, on ? '1' : '0');
 		} catch {
@@ -196,7 +200,9 @@
 	function playCue() {
 		const asked = round?.queue[0];
 		// Nobody pressed for the sound itself: one that does not come is not told, and the line stands there to be read
-		if (cues && heard && asked) sound(asked - 1, () => {});
+		if (!cues || !heard || !asked) return;
+		cueing = true;
+		sound(asked - 1, () => (cueing = false));
 	}
 
 	// --- The round ---
@@ -242,13 +248,14 @@
 
 <PageMeta title="{m.dialogues.name[id]} · {m.meta.title.dialogues} · {m.meta.site}" description="{m.dialogues.scene[id]} {m.dialogues.lead}" />
 
+<!-- A press the browser did not see made by hand is the R key's (SayRound.svelte) -->
 {#snippet listen(i: number, label: string)}
 	<button
 		type="button"
 		class={['ui-icon-btn', { sounding: sounding === i }]}
 		aria-label={sounding === i ? m.dialogues.stopAll : m.word.playVoice}
 		aria-describedby={label}
-		onclick={() => hear(i)}
+		onclick={(event) => hear(i, !event.isTrusted)}
 	>
 		<Icon name={sounding === i ? 'stop' : 'speaker'} size={18} />
 	</button>

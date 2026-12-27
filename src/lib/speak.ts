@@ -72,11 +72,16 @@ export function speak(word: string, done: (how: Ended) => void = () => {}, voice
  * Play the recording; if it cannot be loaded or played (a dead link, a blocked
  * file), read the word instead. `done` runs once, when whichever of the two
  * sounded has finished. Returns what stops it, which also counts as done.
+ * With null for the word nothing is read in the recording's place.
  * `pace` is a share of the usual one; the pitch stays as it is.
  */
-export function play(word: string, audioUrl: string | null | undefined, done: (how: Ended) => void = () => {}, pace = 1): () => void {
-	if (!audioUrl) return speak(word, done, null, pace);
+export function play(word: string | null, audioUrl: string | null | undefined, done: (how: Ended) => void = () => {}, pace = 1): () => void {
+	if (!audioUrl && word !== null) return speak(word, done, null, pace);
 	const ended = once(done);
+	if (!audioUrl) {
+		ended('failed');
+		return () => {};
+	}
 	// A failed file both fires `error` and rejects play(): fall back only once,
 	// and not when it was stopped, which rejects play() as well.
 	let over = false;
@@ -86,6 +91,7 @@ export function play(word: string, audioUrl: string | null | undefined, done: (h
 		over = true;
 		// Refused for want of a press: the button is there for one, and nothing is wrong
 		const refused = why instanceof Error && why.name === 'NotAllowedError';
+		if (word === null) return ended(refused ? 'stopped' : 'failed');
 		// Otherwise it is the file that is missing, more than a voice to stand in for it
 		stopVoice = read(word, (how) => ended(how !== 'voiceless' ? how : refused ? 'stopped' : 'failed'), null, pace);
 	};
@@ -110,7 +116,7 @@ export function play(word: string, audioUrl: string | null | undefined, done: (h
  * after `longest` ms it is stopped and counts as heard, so that the list goes on.
  */
 export function playWithin(
-	longest: number, word: string, audioUrl: string | null | undefined, done: (how: Ended) => void, pace = 1
+	longest: number, word: string | null, audioUrl: string | null | undefined, done: (how: Ended) => void, pace = 1
 ): () => void {
 	let over = false;
 	let late = false;

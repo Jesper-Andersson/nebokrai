@@ -84,26 +84,37 @@
 	let silent = $state<'lost' | 'never' | null>(null);
 	/** It has sounded once, and can be written. */
 	let heard = $state(false);
+	/** Tried again after it could not be heard: the field waits for the sound, or it took the focus and went. */
+	let trying = $state(false);
 	let stopVoice = () => {};
+	/** Counts the plays and what ends them, so that what comes of an earlier one is let go, also after the page is left. */
+	let plays = 0;
 
 	function hush() {
+		plays += 1;
 		player.stop();
 		stopVoice();
 	}
 
-	async function hear() {
+	/** `justAsked`: the recordings were asked for a moment ago, and are not asked for again at once. */
+	async function hear(justAsked = false) {
 		const word = queue[0];
 		if (!word) return;
 		hush();
+		const mine = plays;
+		const ask = unasked && !justAsked && !sounds[keyOf(word)];
+		trying = !heard && (trying || silent !== null || (ask && lacksUkrainian()));
 		silent = null;
-		const mine = shown;
-		if (unasked && !sounds[keyOf(word)]) {
-			await fetchSounds(queue);
-			if (mine !== shown || stage !== 'round') return;
+		if (ask) {
+			const asking = fetchSounds(queue);
+			// A voice reads this one meanwhile
+			if (lacksUkrainian()) await asking;
+			if (mine !== plays) return;
 		}
 		const url = sounds[keyOf(word)];
 		const played = url ? await player.play(url) : 'failed';
-		if (mine !== shown || stage !== 'round') return;
+		if (mine !== plays) return;
+		trying = false;
 		if (played === 'playing') heard = true;
 		// Blocked: the browser wants a press, and "Play again" is one
 		if (played !== 'failed') return;
@@ -165,11 +176,12 @@
 		waiting = 0;
 		heard = false;
 		silent = null;
+		trying = false;
 		shown += 1;
 		stage = 'round';
 		// While a round runs, a phone's header slims down (Header.svelte)
 		document.documentElement.dataset.practising = '';
-		void hear();
+		void hear(true);
 	}
 
 	function answer(right: boolean) {
@@ -195,7 +207,7 @@
 		hush();
 		queue = next;
 		silent = null;
-		heard = false;
+		heard = trying = false;
 		shown += 1;
 		if (queue.length) return void hear();
 		leave('summary');
@@ -282,7 +294,7 @@
 		</div>
 		{#key shown}
 			<SpellingQuestion
-				word={queue[0]} {silent} {heard} onhear={hear} onanswer={answer} onnext={goOn} onskip={skip}
+				word={queue[0]} {silent} {heard} {trying} onhear={() => hear()} onanswer={answer} onnext={goOn} onskip={skip}
 				onputoff={isStuck(asRound()) ? undefined : later} onend={end}
 			/>
 		{/key}

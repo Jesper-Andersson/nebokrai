@@ -1713,8 +1713,6 @@ export const en = {
 		/** No recording, and no voice in the browser to read it */
 		noSound: 'This word can’t be played in your browser, so it won’t count.',
 		lost: 'This word can’t be played right now. Check your connection.',
-		/** When none of the round's other words could be played either */
-		noneLost: 'None of the words left can be played right now. Your round is kept while this page is open, so check your connection and try again.',
 		skip: 'Next word',
 		you: 'You wrote',
 		related: 'Compare:'
@@ -1734,8 +1732,8 @@ export const en = {
 		again: 'Play again',
 		slower: 'Slower',
 		noSound: 'This sentence can’t be played right now. Check your connection.',
-		/** When none of the round's other sentences could be played either */
-		noneSound: 'None of the sentences left can be played right now. Your round is kept while this page is open, so check your connection and try again.',
+		/** When none of the round's others could be played either; at /spelling too, as are the three under it */
+		noneSound: 'Nothing that’s left can be played right now. Your round is kept while this page is open, so check your connection and try again.',
 		retry: 'Try again',
 		/** This one then comes again after the others */
 		putOff: 'Leave it for later',

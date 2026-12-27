@@ -199,7 +199,7 @@ test('a Polish word is known with its letters, without them, and in a form', () 
 test('a search for a Polish word shows the Ukrainian one', { skip: !existsSync(DB) && 'needs nebokrai.db' }, async () => {
 	const db = openLocal('nebokrai.db');
 	const ask = async (query: string) => withPolish(db, withAlike(await lookup(db, query)));
-	for (const [query, word] of [['dziękuję', 'дякую'], ['dziekuje', 'дякую'], ['miasto', 'місто'], ['gdzie', 'де'], ['mąż', 'чоловік'], ['krzesło', 'стілець']]) {
+	for (const [query, word] of [['dziękuję', 'дякую'], ['dziekuje', 'дякую'], ['miasto', 'місто'], ['gdzie', 'де'], ['mąż', 'чоловік'], ['krzesło', 'стілець'], ['morze', 'море'], ['wojna', 'війна'], ['swiat', 'світ']]) {
 		const answer = await ask(query);
 		assert.equal(answer.results[0]?.word, word, query);
 		assert.equal(answer.alike?.lang, 'pl', query);

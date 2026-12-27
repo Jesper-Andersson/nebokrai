@@ -1,5 +1,5 @@
 // What a search says of a first name that /your-name has: how it is written in
-// Ukrainian, and where to see how its bearer is greeted. Of the 304 names there
+// Ukrainian, and where to see how its bearer is greeted. Of the 348 names there
 // about half found nothing or a guess on 2026-12-27: Jennifer nothing, Jesper
 // "exam". Worked out on the server, as the look-alikes' note is
 // (../alike/notes.ts); the link to /your-name carries no name, as that page's
@@ -30,8 +30,8 @@ export function withName(answer: LookupResult): LookupResult {
 	if (!names.length) return answer;
 	const uk = [...new Set(names.map((name) => name.uk[0]))];
 	const [first] = answer.results;
-	// Марія for Maria: the card is the answer
-	if (first && uk.some((each) => plain(each) === plain(first.word))) return answer;
+	// Марія for Maria: the card is the answer, and for Sonia the sleepyhead (со́ня) is not
+	if (first?.pos === 'name' && uk.some((each) => plain(each) === plain(first.word))) return answer;
 	// "rose" is the flower, and "Rose" may be somebody. "kate" only sounds like a form
 	// of кат, and "james" found jam, whose meaning does not have the word
 	const isWord = EXACT.has(first?.match) && first.pos !== 'name' &&

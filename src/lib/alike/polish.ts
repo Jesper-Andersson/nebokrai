@@ -38,7 +38,7 @@ const LINES = `
 	na zdrowie = cheers = бу́дьмо
 	kocham cię = I love you (to a partner) = я тебе́ коха́ю
 	jak się masz = how are you = як спра́ви
-	wszystkiego najlepszego = all the best; happy birthday = з днем наро́дження
+	wszystkiego najlepszego = happy birthday = з днем наро́дження
 	wesołych świąt = happy holidays = зі свя́том
 	co = what = що
 	kto = who = хто
@@ -386,18 +386,20 @@ const keyOf = (query: string) => query.normalize('NFC').toLowerCase().replace(/[
 export const polishTyped = (query: string): AlikeNote | null =>
 	WRITTEN.get(keyOf(query)) ?? PLAINLY.get(unmarked(keyOf(query))) ?? null;
 
-const LOOSE = new Set(['prefix', 'english_mention']);
+const LOOSE = new Set<string | undefined>(['prefix', 'english_mention']);
+/** Read as Latin letters, and then as another form or by ear: wojna is war, and gave во́їн, a warrior. */
+const BY_EAR = new Set<string | undefined>(['latin_form', 'latin_loose']);
 
 /**
  * A search's answer for a Polish word: the note, and the Ukrainian word's card.
  * The card takes the place of what was found only by its first letters or a
  * guess (miasto gave "meat" among its guesses), and of anything found for a
  * word typed with its Polish letters, which nobody writes Ukrainian with: mąż
- * showed ointment. The words that only begin with a plain spelling stay under
- * the card: dom is also the start of до́ма. Where a plain spelling finds
- * something for certain, that stays first and the note is under it (pies is
- * English too), and without its Polish letters (zona, for żona) it is taken for
- * the English or Ukrainian word alone.
+ * showed ointment. What a plain spelling found by its first letters or by ear
+ * stays under the card: dom is also the start of до́ма, and morze may be морж.
+ * Where a plain spelling finds something for certain, that stays first and the
+ * note is under it (pies is English too), and without its Polish letters (zona,
+ * for żona) it is taken for the English or Ukrainian word alone.
  */
 export async function withPolish(db: Db, answer: LookupResult, options: SearchOptions = {}): Promise<LookupResult> {
 	const alike = answer.alike ?? (answer.home ? null : polishTyped(answer.query));
@@ -407,9 +409,12 @@ export async function withPolish(db: Db, answer: LookupResult, options: SearchOp
 	const sure = first && !LOOSE.has(first.match);
 	// A look-alike (sklep) keeps the word it looks like, with its note under it
 	if (sure && answer.alike) return answer;
-	if (sure && unmarked(typed) === typed) {
-		const answered = plain(first.word) === plain(alike.say) ||
-			(['english', 'latin'].includes(first.match) && !WRITTEN.has(typed));
+	const plainly = unmarked(typed) === typed;
+	if (sure && plainly && (!BY_EAR.has(first.match) || plain(first.word) === plain(alike.say))) {
+		// jestes found the joke by "jest", whose meaning does not have the word
+		const itself = first.match === 'latin' ||
+			(first.match === 'english' && first.glosses.some((gloss) => englishWords(gloss.toLowerCase()).includes(typed)));
+		const answered = plain(first.word) === plain(alike.say) || (itself && !WRITTEN.has(typed));
 		return answered ? answer : { ...answer, alike };
 	}
 	// The entry with the meaning first: luty is лю́тий "February" and not "fierce"
@@ -418,8 +423,8 @@ export async function withPolish(db: Db, answer: LookupResult, options: SearchOp
 	const cards = (await search(db, plain(alike.say), options)).filter((r) => r.match === 'word')
 		.sort((a, b) => other(a.glosses) - other(b.glosses));
 	if (!cards.length) return { ...answer, alike };
-	const begun = unmarked(typed) === typed ? answer.results.filter((r) => r.match === 'prefix' && !cards.some(({ id }) => id === r.id)) : [];
-	const results = [...cards, ...begun].slice(0, options.limit ?? 20);
+	const kept = plainly ? answer.results.filter((r) => (r.match === 'prefix' || BY_EAR.has(r.match)) && !cards.some(({ id }) => id === r.id)) : [];
+	const results = [...cards, ...kept].slice(0, options.limit ?? 20);
 	const { corrected: _, sentences: __, taught: ___, ...rest } = answer;
 	return { ...rest, results, suggestions: [], alike };
 }

@@ -26,6 +26,8 @@ test('it stands under the Ukrainian name of the same origin', () => {
 	assert.ok(nameFollows(answer('daniel', ['Данило', 'english_mention', 'name', 'a male given name, equivalent to English Daniel'])));
 	// Not under a name that only mentions it, or begins alike
 	assert.ok(!nameFollows(answer('joe', ['Бідон', 'english_mention', 'name', 'a surname: Joe Biden'])));
+	assert.ok(!nameFollows(answer('Lisa', ['лисий', 'latin_form', 'adj', 'bald'])));
+	assert.ok(answer('Sonia', ['соня', 'latin', 'noun', 'sleepyhead']).named);
 	assert.ok(!nameFollows(answer('andy', ['Андижан', 'prefix', 'name'])));
 });
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { isFitForHome, rankForDay, today, wordOfDay } from '../src/lib/word-of-day.ts';
+import { GRIM, isFitForHome, rankForDay, today, wordOfDay } from '../src/lib/word-of-day.ts';
 import { openLocal } from './local-db.ts';
 
 const skip = !existsSync('nebokrai.db') && 'nebokrai.db is missing';
@@ -69,9 +69,9 @@ test('the entry for a day', { skip }, async () => {
 });
 
 test('the sentence is one to meet on the front page', { skip }, async () => {
-	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.', 'He was shot dead.', 'Tom hanged himself.', 'Shut up!']) assert.ok(!isFitForHome(en), en);
+	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.', 'He was shot dead.', 'Tom hanged himself.', 'Shut up!', 'Nobody can escape death.', 'Tom has a large gun collection.', 'The hero died at the end of the book.']) assert.ok(!isFitForHome(en), en);
 	// Whole words: a skill, a class, a shell, a grape
-	for (const en of ['He has the skill.', 'The class is over.', 'She found a shell.', 'I ate a grape.', 'He died in 1861.']) assert.ok(isFitForHome(en), en);
+	for (const en of ['He has the skill.', 'The class is over.', 'She found a shell.', 'I ate a grape.', 'He is on a diet.', 'He won an award.', 'The show has begun.']) assert.ok(isFitForHome(en), en);
 
 	// 25 December 2026 landed on колишній and "Your ex-fiancé is an idiot"
 	const db = openLocal('nebokrai.db');
@@ -84,4 +84,27 @@ test('the sentence is one to meet on the front page', { skip }, async () => {
 		const found = await wordOfDay(db, d);
 		assert.ok(found && isFitForHome(found.example.en), found?.example.en);
 	}
+});
+
+test('the word is not about killing, war or sex', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const rows = await db.all<{ word: string; freq_rank: number }>(
+		`SELECT word, min(freq_rank) AS freq_rank FROM entries WHERE word IN (${GRIM.map(() => '?').join(', ')}) GROUP BY word`, [...GRIM]);
+	const missing = GRIM.filter((word) => !rows.some((row) => row.word === word));
+	assert.deepEqual(missing, [], 'a word written wrong keeps nothing off');
+
+	// The search from each one's own rank finds another word, and there is always one to find
+	const first = today(Date.UTC(2026, 11, 27));
+	const dayOf = new Map<number, number>();
+	for (let d = first; d < first + 5701; d++) dayOf.set(rankForDay(d), d);
+	for (const { word, freq_rank } of rows) {
+		const day = dayOf.get(freq_rank);
+		if (day === undefined) continue; // rarer than the day's words are
+		const found = await wordOfDay(db, day);
+		assert.ok(found && !GRIM.includes(found.word), word);
+	}
+	// An egg, without the other thing it can mean
+	const egg = await wordOfDay(db, dayOf.get(976)!);
+	assert.equal(egg?.word, 'яйце');
+	assert.ok(egg.senses.length && !egg.senses.some(({ gloss }) => gloss.includes('testicles')));
 });

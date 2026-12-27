@@ -13,8 +13,10 @@
 	import { Refused, SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { alikeLeads } from '#lib/alike/leads.ts';
-	import { alikeSaid, homeSaid, messagesFor, tagLabel } from '#lib/i18n.ts';
+	import { alikeSaid, homeSaid, messagesFor, nameSaid, tagLabel } from '#lib/i18n.ts';
 	import { MAX_QUERY_LENGTH } from '#lib/limits.ts';
+	import { nameFollows } from '#lib/name/follows.ts';
+	import type { NameNote } from '#lib/name/note.ts';
 	import { useQuickSearch } from '#lib/quick-search.svelte.ts';
 	import { shownMeanings } from '#lib/search/meanings.ts';
 	import type { SearchResult } from '#lib/search/search.ts';
@@ -47,7 +49,7 @@
 	let lastAttempt = 0;
 	// What misspelled English is taken to mean stands in for results where there are none
 	let rows = $derived(found ? (found.results.length ? found.results : found.corrected?.results ?? []) : []);
-	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) + (found.alike ? 1 : 0) + (found.home ? 1 : 0) > 0);
+	let hasRows = $derived(!!found && rows.length + found.suggestions.length + (found.sentences?.length ?? 0) + (found.alike ? 1 : 0) + (found.home ? 1 : 0) + (found.named ? 1 : 0) > 0);
 	// The highlighted row. Set to the first answer when answers arrive, so
 	// Enter opens the best match without an arrow key first.
 	let selected = $state('');
@@ -89,7 +91,7 @@
 				// A dictionary entry before a word only VESUM knows, which has a page but no meaning
 				const all = [...answer.results, ...(answer.corrected?.results ?? []), ...answer.suggestions];
 				const first = all.find((e) => !('vesum_only' in e && e.vesum_only)) ?? all[0];
-				selected = answer.taught ? 'sentences' : alikeLeads(answer) && !answer.corrected?.results.length ? 'alike' : first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
+				selected = answer.taught ? 'sentences' : alikeLeads(answer) && !answer.corrected?.results.length ? 'alike' : answer.named && !nameFollows(answer) ? 'named' : first ? key(first) : answer.alike ? 'alike' : answer.home ? 'home' : answer.sentences ? 'sentences' : '';
 				if (pressed === q && selected) {
 					await tick();
 					input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -162,6 +164,12 @@
 		searches.leaving();
 		quick.open = false;
 		void goto(linkTo(wordPath(entry.word)));
+	}
+
+	function yourName() {
+		searches.leaving();
+		quick.open = false;
+		void goto(linkTo('/your-name'));
 	}
 
 	function all(query: string) {
@@ -256,6 +264,14 @@
 	</Command.Item>
 {/snippet}
 
+<!-- A first name (name/note.ts): opens /your-name, which has its greeting -->
+{#snippet named(note: NameNote)}
+	<Command.Item class="ui-quick-item" value="named" onSelect={() => yourName()}>
+		<Headword text={note.uk.join(', ')} size="sm" />
+		<span class="ui-quick-gloss">{note.name} · {m.nameNote.greet}</span>
+	</Command.Item>
+{/snippet}
+
 <Dialog.Root bind:open={quick.open}>
 	<Dialog.Portal>
 		<Dialog.Overlay class="ui-overlay" />
@@ -307,6 +323,7 @@
 									rows.length + found.suggestions.length > 0 && m.home.count(rows.length + found.suggestions.length),
 									found.alike && alikeSaid(m, found.alike),
 									found.home && homeSaid(m, found.home),
+									found.named && nameSaid(m, found.named),
 									found.sentences && (found.taught ? m.home.taught : m.home.sentences),
 									...(found.sentences ?? []).map((s) => s.en)
 								].filter(Boolean).join(' ')
@@ -341,11 +358,13 @@
 								</Command.Group>
 							{:else}
 								{#if found.alike && alikeLeads(found)}{@render alike(found.alike)}{/if}
+								{#if found.named && !nameFollows(found)}{@render named(found.named)}{/if}
 								{#each rows as entry, i (key(entry))}
 									{@const typed = answers(entry)}
 									{#if typed}{@render instead(entry, typed)}{:else}{@render row(entry)}{/if}
 									{#if i === 0 && found.alike && !alikeLeads(found)}{@render alike(found.alike)}{/if}
 									{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
+									{#if i === 0 && found.named && nameFollows(found)}{@render named(found.named)}{/if}
 								{/each}
 							{/if}
 							{#if found.alike && found.corrected?.results.length}{@render alike(found.alike)}{/if}

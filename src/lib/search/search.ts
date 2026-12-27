@@ -390,6 +390,10 @@ export async function vesumNote(
 	const { kind, use } = await stubFor(db, vesum, lemma, pos, await nonstandard(db, lemma));
 	return { kind, use };
 }
+
+/** Whether a word is a surname and nothing else: is_surname() in search.py. */
+const isSurname = (glosses: string[]) => glosses.length > 0 && glosses.every((g) => /^(?:an? )?(?:[A-Za-z-]+ ){0,3}surname\b/.test(g));
+
 /** What may end a sentence or a sign, and is no part of its last word. */
 const ENDING = /[\s.,…!?]+$/;
 
@@ -750,11 +754,12 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 		});
 	}
 	const asVerb = new Set([...wanted].filter((w) => !w.startsWith('to ')).map((w) => 'to ' + w));
+	const surnameLast = (id: number) => Number(isSurname((sensesOf.get(id) ?? []).map((s) => s.gloss)));
 	// The entry each listed word is: the commonest of those with its spelling and part of speech
 	const putFirst = new Map<number, { place: number; form: string }>();
 	first.forEach(({ word, pos, form }, place) => {
 		const same = entries.filter((e) => plain(e.word) === word && (!pos || e.pos === pos))
-			.sort((a, b) => (a.freq_rank ?? UNRANKED) - (b.freq_rank ?? UNRANKED) || a.id - b.id);
+			.sort((a, b) => (a.freq_rank ?? UNRANKED) - (b.freq_rank ?? UNRANKED) || surnameLast(a.id) - surnameLast(b.id) || a.id - b.id);
 		if (same.length && !putFirst.has(same[0].id)) putFirst.set(same[0].id, { place, form });
 	});
 	// "went" means nothing of its own, so it is "go"; "thought" is ду́мка
@@ -911,7 +916,9 @@ export async function search(db: Db, query: string, options: SearchOptions = {})
 	const ties = (a: number[], b: number[]) => a.reduce((d, x, i) => d || x - b[i], 0);
 	ranked.sort((a, b) =>
 		a.place - b.place || ties(a.tie, b.tie) || a.score - b.score ||
-		compareCodePoints(a.result.word, b.result.word) || a.result.id! - b.result.id!);
+		compareCodePoints(a.result.word, b.result.word) ||
+		// Хмельницький was "a surname" before it was the city: is_surname() in search.py
+		Number(isSurname(a.result.glosses)) - Number(isSurname(b.result.glosses)) || a.result.id! - b.result.id!);
 
 	// Which form of the word the query is, for results found through a form.
 	const viaForm = ranked.filter((r) => r.rank === RANK.form || r.rank === RANK.latin_form);

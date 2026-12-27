@@ -4,12 +4,14 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { alikeLeads } from '../src/lib/alike/leads.ts';
 import { alikeTyped, alikesOf, withAlike } from '../src/lib/alike/notes.ts';
+import { POLISH_WORDS, polishTyped, withPolish } from '../src/lib/alike/polish.ts';
 import { ROUND, alikesFor, answered, choices, overlap, parts, planRound, textsOf } from '../src/lib/alike/round.ts';
 import { KNOWN, LOOK_ALIKES, PARTS, RUSSIAN_SPELLINGS } from '../src/lib/alike/words.ts';
 import { finds } from '../src/lib/find.ts';
 import { seededRandom } from '../src/lib/practice/intros.ts';
 import { plain } from '../src/lib/search/normalize.ts';
-import type { LookupResult } from '../src/lib/search/suggest.ts';
+import { lookup, type LookupResult } from '../src/lib/search/suggest.ts';
+import { openLocal } from './local-db.ts';
 
 const vowels = (word: string) => word.match(/[аеєиіїоуюя]/gi)?.length ?? 0;
 const random = () => 0.4;
@@ -56,7 +58,9 @@ test('every word to press has an entry', { skip: !existsSync(DB) && 'needs nebok
 	const find = db.prepare("SELECT 1 FROM search_keys WHERE key = ? AND kind = 'word'");
 	const all = [
 		...LOOK_ALIKES.flatMap((each) => [each.word, ...KNOWN.flatMap((lang) => each[lang]?.say ?? [])]),
-		...RUSSIAN_SPELLINGS.map(([, , say]) => say)
+		...RUSSIAN_SPELLINGS.map(([, , say]) => say),
+		// The live dictionary has this one from Ukrainian Wiktionary, which a dictionary built at home lacks
+		...POLISH_WORDS.map(({ say }) => say).filter((say) => plain(say) !== 'я тебе кохаю')
 	];
 	const missing = all.filter((word) => !find.get(plain(word)));
 	db.close();
@@ -156,7 +160,7 @@ test('the note is left out where the first card says the word is not standard Uk
 
 test('the note comes before a card that only starts with what was typed', () => {
 	const answer = (query: string, ...matches: string[]) =>
-		withAlike({ query, results: matches.map((match) => ({ match })), suggestions: [] } as unknown as LookupResult);
+		withAlike({ query, results: matches.map((match) => ({ match, word: query })), suggestions: [] } as unknown as LookupResult);
 	assert.ok(alikeLeads(answer('нож', 'prefix')));
 	assert.ok(alikeLeads(answer('часы')));
 	assert.ok(!alikeLeads(answer('город', 'word', 'prefix')));
@@ -167,4 +171,52 @@ test('a word’s page names each language it misleads in', () => {
 	assert.deepEqual(alikesOf('чоловік').map((note) => [note.lang, note.word]), [['ru', 'человек'], ['pl', 'człowiek']]);
 	assert.deepEqual(alikesOf('год').map((note) => note.say), ['рік']);
 	assert.deepEqual(alikesOf('кава'), []);
+});
+
+test('every line of the Polish list is whole, and no spelling is given twice', () => {
+	const all = POLISH_WORDS.flatMap((each) => each.spellings);
+	assert.deepEqual(all.filter((word, i) => all.indexOf(word) !== i), []);
+	for (const { spellings, means, say } of POLISH_WORDS) {
+		assert.ok(means && say, spellings[0]);
+		for (const word of say.match(/[\p{L}\u0301']+/gu) ?? []) {
+			if (vowels(plain(word)) > 1) assert.equal(word.split('\u0301').length, 2, `${word} for ${spellings[0]}`);
+		}
+	}
+	// A look-alike has its own note, and this one would never be seen
+	const listed = new Set(LOOK_ALIKES.flatMap(({ pl }) => pl?.word ?? []));
+	assert.deepEqual(all.filter((word) => listed.has(word)), []);
+});
+
+test('a Polish word is known with its letters, without them, and in a form', () => {
+	for (const query of ['dziękuję', 'Dziekuje', 'dzień dobry', 'chcę', ' gdzie? ']) assert.ok(polishTyped(query), query);
+	assert.equal(polishTyped('chcę')?.word, 'chcieć');
+	assert.equal(polishTyped('pomoc')?.means, 'help');
+	assert.equal(polishTyped('pomóc')?.means, 'to help');
+	assert.equal(polishTyped('dziekuję')?.word, 'dziękuję');
+	for (const query of ['kawa', 'shop', 'місто', '']) assert.equal(polishTyped(query), null, query);
+});
+
+test('a search for a Polish word shows the Ukrainian one', { skip: !existsSync(DB) && 'needs nebokrai.db' }, async () => {
+	const db = openLocal('nebokrai.db');
+	const ask = async (query: string) => withPolish(db, withAlike(await lookup(db, query)));
+	for (const [query, word] of [['dziękuję', 'дякую'], ['dziekuje', 'дякую'], ['miasto', 'місто'], ['gdzie', 'де'], ['mąż', 'чоловік'], ['krzesło', 'стілець'], ['morze', 'море'], ['wojna', 'війна'], ['swiat', 'світ']]) {
+		const answer = await ask(query);
+		assert.equal(answer.results[0]?.word, word, query);
+		assert.equal(answer.alike?.lang, 'pl', query);
+		assert.deepEqual(answer.suggestions, [], query);
+		assert.ok(alikeLeads(answer), query);
+	}
+	// An English word, and a Ukrainian one as many type it, stay what they are
+	for (const query of ['zona', 'kawa', 'good']) assert.equal((await ask(query)).alike, undefined, query);
+	// Polish and English both: the English answer first, the note under it
+	const pies = await ask('pies');
+	assert.ok(pies.alike?.means === 'dog' && !alikeLeads(pies));
+	// Typed on the way to дома or домовитися, whose cards stay under дім
+	const dom = await ask('dom');
+	assert.equal(dom.results[0].word, 'дім');
+	assert.ok(dom.results.some((r) => r.match === 'prefix'));
+	assert.ok((await ask('luty')).results[0].glosses.some((gloss) => gloss.startsWith('February')));
+	// A look-alike keeps the word it looks like
+	const sklep = await ask('sklep');
+	assert.ok(sklep.alike && !alikeLeads(sklep));
 });

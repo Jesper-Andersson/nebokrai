@@ -288,6 +288,11 @@ HEAD_KINDS = ["alternative", "adverb", "adjective", "abstract-noun", "perfective
               "feminine", "diminutive", "augmentative", "comparative", "superlative"]
 
 
+def is_surname(glosses):
+    """Whether a word is a surname and nothing else: "a surname", "a Ukrainian masculine surname"."""
+    return bool(glosses) and all(re.match(r"(?:an? )?(?:[A-Za-z-]+ ){0,3}surname\b", g) for g in glosses)
+
+
 def head_through(head_forms, key):
     """`through` for an entry found by a head-line word: the word as the head
     line writes it (with stress) and what it is to the entry."""
@@ -734,10 +739,10 @@ def search(db, query, limit=20, vesum=None):
     # The entry each listed word is: the commonest of those with its spelling and part of speech
     put_first = {}  # entry id -> (its place in the list, the form to say)
     for i, (word, pos, form) in enumerate(first):
-        same = [(e[5] if e[5] is not None else 10**9, eid) for eid, (e, _) in loaded.items()
-                if plain(e[0]) == word and (not pos or e[2] == pos)]
+        same = [(e[5] if e[5] is not None else 10**9, is_surname([g for g, _ in senses]), eid)
+                for eid, (e, senses) in loaded.items() if plain(e[0]) == word and (not pos or e[2] == pos)]
         if same:
-            put_first.setdefault(min(same)[1], (i, form))
+            put_first.setdefault(min(same)[-1], (i, form))
     # "went" means nothing of its own, so it is "go"; "thought" is ду́мка
     if by_base:
         own = any((wanted | as_verb) & {p for g, _ in loaded[eid][1] for p, _ in exact_parts(g)}
@@ -887,7 +892,9 @@ def search(db, query, limit=20, vesum=None):
         results = [(RANK["latin_form"] if place == RANK["latin"] and result["match"] == "latin"
                     and tie[-1] > EXACT_GAP * min(other) else place, tie, result, *rest)
                    for place, tie, result, *rest in results]
-    results.sort(key=lambda r: (r[0], r[1], r[2]["word"], r[2]["id"]))
+    # Хмельницький was "a surname" before it was the city: of entries spelled
+    # alike and equally common, the surname goes last
+    results.sort(key=lambda r: (r[0], r[1], r[2]["word"], is_surname(r[2]["glosses"]), r[2]["id"]))
     exact = [r[2] for r in results if r[0] <= RANK["head"]]
     rest = [r[2] for r in results if r[0] > RANK["head"]]
     return (exact + stubs + rest)[:limit]

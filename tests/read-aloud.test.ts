@@ -15,25 +15,33 @@ const plain = (text: string) => text.normalize('NFC').replaceAll('\u0301', '').s
 const mark = (text: string) => createHash('sha256').update(plain(text)).digest('hex').slice(0, 8);
 const marksOf = (id: string) => readAloud(id).map((src) => src.split('/').pop()!.slice(0, 8));
 
-/** The Ukrainian of a tale's pages; its README has the format. */
+/** The Ukrainian of a tale's pages; the README beside it has the format. */
 const pagesOf = (file: string) =>
-	readFileSync(`data/folk-tales/${file}`, 'utf8').split('\n---\n')[1].trim().split('\n\n')
+	readFileSync(file, 'utf8').split('\n---\n')[1].trim().split('\n\n')
 		.map((block) => block.split('\n= ')[0].replaceAll(/ [/~] /g, ' '));
 
-const tales = readdirSync('data/folk-tales').filter((name) => name.endsWith('.txt'));
-const slugOf = (file: string) => file.replace(/^\d+-|\.txt$/g, '');
+const tales = ['data/folk-tales', 'data/classics'].flatMap((folder) =>
+	readdirSync(folder).filter((name) => name.endsWith('.txt')).map((name) => `${folder}/${name}`));
+/** The address is made from the title, and these files have a shorter name. */
+const LONGER: Record<string, string> = {
+	'dva-tsapy': 'pro-dvokh-tsapiv', 'choho-zradily': 'choho-zh-vony-zradily', 'try-mishky': 'try-mishky-khytroshchiv'
+};
+const slugOf = (file: string) => {
+	const name = file.replace(/^.*\/\d+-|\.txt$/g, '');
+	return LONGER[name] ?? name;
+};
 
 test('every paragraph of a modern text has the sound of its words', () => {
 	for (const id of TEXT_IDS) assert.deepEqual(marksOf(id), TEXTS[id].paragraphs.map(({ text }) => mark(text)), `${id}: ${AGAIN}`);
 });
 
-test('every page of the ten tales has the sound of its words', () => {
+test('every page of the tales has the sound of its words', () => {
 	for (const file of tales) {
 		const sounds = marksOf(slugOf(file));
 		// A tale added later may be without a voice, but never with half of one
 		if (sounds.length) assert.deepEqual(sounds, pagesOf(file).map(mark), `${file}: ${AGAIN}`);
 	}
-	assert.ok(tales.filter((file) => readAloud(slugOf(file)).length).length >= 10);
+	assert.ok(tales.filter((file) => readAloud(slugOf(file)).length).length >= 22);
 });
 
 test('every file listed is there, and none is left over', () => {

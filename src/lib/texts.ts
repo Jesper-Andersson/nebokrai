@@ -12,6 +12,7 @@
 // (children's stories, measured against film subtitles), so a band said
 // nothing a learner could choose by.
 import { stateOf } from './practice/round.ts';
+import { readAloud } from './read-aloud.ts';
 import type { ReviewCard } from './review/fsrs.ts';
 import type { Db } from './search/db.ts';
 
@@ -72,7 +73,7 @@ export interface TextPage {
 	page: number;
 	/** The English of the whole page. */
 	en: string;
-	/** The human recording of the page, on this site: /audio/texts/<slug>/02.mp3. '' for a story nobody reads. */
+	/** The page read aloud, on this site: by a person (/audio/texts/<slug>/02.mp3), or by a computer voice for a tale (read-aloud.ts). '' where neither has. */
 	audio: string;
 	sentences: TextSentence[];
 }
@@ -132,7 +133,7 @@ export function sourceOf(text: Pick<TextSummary, 'url'>): Source {
 /** Whether Nebokrai wrote the story: one of the easy ones of data/neighbours/, which follow each other. */
 export const isOwn = (text: Pick<TextSummary, 'url'>): boolean => new URL(text.url).hostname === 'nebokrai.app';
 
-/** Whether a person reads the story aloud: the tales and Nebokrai's own have no recording. */
+/** Whether a person reads the story aloud: a computer voice reads some of the tales, and Nebokrai's own have no sound. */
 export function isReadAloud(text: Pick<TextSummary, 'credits'>): boolean {
 	return text.credits.some((c) => c.role === 'Read by');
 }
@@ -311,7 +312,10 @@ export async function textBySlug(db: Db, slug: string): Promise<Text | null> {
 		list.push({ n: s.n, uk: s.uk, uk_source: s.uk_source, lemmas: JSON.parse(s.lemmas) });
 		byPage.set(s.page, list);
 	}
-	const pagesList = pages.map((p) => ({ ...p, sentences: byPage.get(p.page) ?? [] }));
+	// The database has '' for a tale. The computer voice's files start at page 2,
+	// as page 1 is the title
+	const voice = readAloud(slug);
+	const pagesList = pages.map((p) => ({ ...p, audio: p.audio || (voice[p.page - 2] ?? ''), sentences: byPage.get(p.page) ?? [] }));
 	return {
 		...summary(row, vocabOf(pagesList.flatMap((p) => p.sentences.map((s) => s.lemmas)))),
 		cover_url: row.cover_url,

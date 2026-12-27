@@ -125,19 +125,25 @@ def rows(texts: dict[str, str]) -> str:
                       for text, voice in texts.items())
 
 
-def read_aloud(jobs: list[tuple[str, str]], into: Path, again: list[str]) -> int:
-    """Has each text read by its voice into a file of `into`, and deletes the files of no text. Returns their size."""
-    from piper import PiperVoice, SynthesisConfig
+def load_voice():
+    """The voice, fetched the first time, and the number of each of its speakers."""
+    from piper import PiperVoice
 
     RAW.mkdir(parents=True, exist_ok=True)
-    into.mkdir(parents=True, exist_ok=True)
     for name in (MODEL, MODEL + ".json"):
         if not (RAW / name).exists():
             part = RAW / (name + ".part")
             urllib.request.urlretrieve(SOURCE + name, part)
             part.rename(RAW / name)
-    piper = PiperVoice.load(RAW / MODEL)
-    speakers = json.loads((RAW / (MODEL + ".json")).read_text())["speaker_id_map"]
+    return PiperVoice.load(RAW / MODEL), json.loads((RAW / (MODEL + ".json")).read_text())["speaker_id_map"]
+
+
+def read_aloud(jobs: list[tuple[str, str]], into: Path, again: list[str]) -> int:
+    """Has each text read by its voice into a file of `into`, and deletes the files of no text. Returns their size."""
+    from piper import SynthesisConfig
+
+    into.mkdir(parents=True, exist_ok=True)
+    piper, speakers = load_voice()
 
     kept = {name_of(text, voice) for text, voice in jobs}
     wav = RAW / "line.wav"

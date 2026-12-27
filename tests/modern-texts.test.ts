@@ -74,10 +74,11 @@ test('the dictionary stresses each word as the texts do', { skip: !existsSync('n
 		const plain = form.replaceAll(STRESS, '');
 		stressed.set(plain, (stressed.get(plain) ?? new Set()).add(form));
 	}
-	// The surname, which the dictionary takes for a form of the town Бенде́ри,
-	// and раз after a number ending in 2, 3 or 4: рази́ alone, but 23 ра́зи (Pohribnyi)
+	// The surname, which the dictionary takes for a form of the town Бенде́ри; bets,
+	// where the small dictionary has only ponds (ставки́), looked up at goroh.pp.ua;
+	// раз after a number ending in 2, 3 or 4: рази́ alone, but 23 ра́зи (Pohribnyi);
 	// and натиска́ти, which the dictionary has as нати́скати
-	const RIGHT = new Set(['бе́ндер', 'ра́зи', 'натиска́в']);
+	const RIGHT = new Set(['бе́ндер', 'ста́вки', 'ра́зи', 'натиска́в']);
 	const wrong: string[] = [];
 	for (const id of TEXT_IDS) {
 		for (const word of allWords(id)) {

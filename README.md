@@ -144,7 +144,7 @@ visitors its source.
 | `src/lib/assets/covers/*.svg` | Symbols from Game-icons.net, CC BY 3.0, and two from Microsoft's Fluent Emoji, MIT (`src/lib/assets/licences/Fluent-Emoji-MIT.txt`), recoloured; each file names its maker. |
 | `static/audio/texts/` | Recordings of the Global Storybooks stories, CC BY 3.0 or 4.0 as each story says. |
 | `static/audio/letters/` | The letters read by Tabrus (Wikimedia Commons), CC BY-SA 4.0, cut down to the letter and cleaned of noise. |
-| `static/audio/spoken/` | A computer voice, Piper's `ukrainian_tts`, CC0. |
+| `static/audio/spoken/`, `listening/`, `read/` | A computer voice, Piper's `ukrainian_tts`, CC0. |
 | `data/neighbours/` | Stories about Olia and her neighbours, written for Nebokrai, CC BY-SA 4.0. |
 | `data/folk-tales/` | Texts of «Баю-баю» (Kyiv, 1918), public domain, in today's spelling; the English is Nebokrai's own. |
 | `data/classics/` | Tales by Mykhailo Kotsiubynsky and Ivan Franko, public domain, in today's spelling; the English is Nebokrai's own. |

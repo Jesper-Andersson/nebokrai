@@ -105,6 +105,15 @@ export const showsToday = (at: {
 }): boolean =>
 	at.stage === 'letters' && at.words < SETTLED_WORDS && at.rules < SETTLED_RULES && !at.placed && at.choice !== 'off' && !at.everything;
 
+/**
+ * Whether /practice, opened by itself, says that the letters come first. Its
+ * sentences are in Cyrillic alone, and until 2026-12-27 only /learn said that
+ * grammar is easier once they are read. Not for one who has met a rule or a good
+ * many words, or hid the path: they have chosen their own way.
+ */
+export const lettersFirst = (at: { reads: boolean; words: number; rules: number; choice: PathChoice }): boolean =>
+	!at.reads && at.rules === 0 && at.words < SETTLED_WORDS && at.choice !== 'off';
+
 /** A placement of at least this many words says the letters are read already. */
 export const LETTERS_BY_PLACEMENT = 500;
 

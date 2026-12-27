@@ -133,7 +133,7 @@ export function sourceOf(text: Pick<TextSummary, 'url'>): Source {
 /** Whether Nebokrai wrote the story: one of the easy ones of data/neighbours/, which follow each other. */
 export const isOwn = (text: Pick<TextSummary, 'url'>): boolean => new URL(text.url).hostname === 'nebokrai.app';
 
-/** Whether a person reads the story aloud: a computer voice reads some of the tales, and Nebokrai's own have no sound. */
+/** Whether a person reads the story aloud: a computer voice reads the tales, and Nebokrai's own have no sound. */
 export function isReadAloud(text: Pick<TextSummary, 'credits'>): boolean {
 	return text.credits.some((c) => c.role === 'Read by');
 }

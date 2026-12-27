@@ -1,0 +1,39 @@
+# Entries with the wrong part of speech: English Wiktionary's translation tables stand under an English word,
+# and "landlord" is a verb too, so домовласник was a verb, "to landlord". Applied whenever nebokrai.db is
+# built (import_wiktionary.py, correct_pos()). The "to " before each meaning goes, or comes, with it.
+#
+# One line per entry, four columns separated by tabs:
+#   word     the spelling without stress marks
+#   wrong    the part of speech as the tables have it (noun, verb, adj, ...)
+#   right    what it is
+#   source   who found it, and when
+#
+# Lines starting with # are comments.
+домовласник	verb	noun	Nebokrai review, 2026-12-27
+клізма	verb	noun	Nebokrai review, 2026-12-27
+клістир	verb	noun	Nebokrai review, 2026-12-27
+бонсай	verb	noun	Nebokrai review, 2026-12-27
+монпансьє	verb	noun	Nebokrai review, 2026-12-27
+тритон	verb	noun	Nebokrai review, 2026-12-27
+фридайвінг	verb	noun	Nebokrai review, 2026-12-27
+шерентинг	verb	noun	Nebokrai review, 2026-12-27
+шерентінг	verb	noun	Nebokrai review, 2026-12-27
+паяння	verb	noun	Nebokrai review, 2026-12-27
+афластон	verb	noun	Nebokrai review, 2026-12-27
+атрофований	verb	adj	Nebokrai review, 2026-12-27
+розмовник	adj	noun	Nebokrai review, 2026-12-27
+карикатура	adj	noun	Nebokrai review, 2026-12-27
+шарж	adj	noun	Nebokrai review, 2026-12-27
+шизофреник	adj	noun	Nebokrai review, 2026-12-27
+холерик	adj	noun	Nebokrai review, 2026-12-27
+сангвінік	adj	noun	Nebokrai review, 2026-12-27
+неофіт	adj	noun	Nebokrai review, 2026-12-27
+апатрид	adj	noun	Nebokrai review, 2026-12-27
+трампіст	adj	noun	Nebokrai review, 2026-12-27
+візантиєць	adj	noun	Nebokrai review, 2026-12-27
+пістрянка	adj	noun	Nebokrai review, 2026-12-27
+гетеросексуал	adj	noun	Nebokrai review, 2026-12-27
+гомосексуал	adj	noun	Nebokrai review, 2026-12-27
+веган	adj	noun	Nebokrai review, 2026-12-27
+розплавитися	adj	verb	Nebokrai review, 2026-12-27
+розплавлятися	adj	verb	Nebokrai review, 2026-12-27

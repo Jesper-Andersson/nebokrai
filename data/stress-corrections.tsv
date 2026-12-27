@@ -7,7 +7,8 @@
 #   word    the spelling without stress marks
 #   pos     its part of speech as the database has it (noun, verb, adj, ...)
 #   wrong   the spelling with the stress as it was. Where an entry already has the right headword, only
-#           its table of forms is wrong (вишива́ти with виши́ваю), and that entry alone is mended.
+#           its table of forms is wrong (вишива́ти with виши́ваю), and that entry alone is mended. A * for
+#           a verb whose forms all have the stress where the right spelling has it (пово́дити, пово́джу).
 #   right   the same with the right stress
 #   source  what the choice rests on, and when
 #
@@ -88,3 +89,5 @@
 хирявий	adj	хиря́вий	хи́рявий	«Словники України», 2026-12-25
 шеф-кухар	noun	шеф-куха́р	шеф-ку́хар	«Словники України», 2026-12-25
 історичка	noun	істо́ричка	істори́чка	«Словники України», 2026-12-25
+поводити	verb	*	пово́дити	the table was that of поводи́ти; СУМ (goroh.pp.ua), 2026-12-27
+зливати	verb	*	злива́ти	the table had зливаю́ beside злива́юся; «Словники України», 2026-12-27

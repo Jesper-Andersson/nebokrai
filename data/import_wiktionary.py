@@ -192,9 +192,9 @@ def wiktionary_text(text):
     the extract puts a space before the stress mark: "ім'я ́", "все одно ́",
     "хай живе ́!" for ім'я́, все одно́, хай живе́! The mark belongs to the
     letter before the space. A letter typed on a Latin keyboard, cтрива́ти with
-    a Latin c, is made Cyrillic (cyrillic_only).
+    a Latin c, is made Cyrillic (cyrillic_only), and a mark typed twice is one.
     """
-    return cyrillic_only(re.sub(r"\s+(?=" + STRESS + ")", "", unicodedata.normalize("NFC", text)))
+    return cyrillic_only(re.sub(rf"\s+(?={STRESS})|(?<={STRESS}){STRESS}", "", unicodedata.normalize("NFC", text)))
 
 
 # Latin letters that look like Cyrillic ones. Some Tatoeba sentences were typed with them: "допомiг" with a
@@ -1886,8 +1886,10 @@ def stress_corrections(path=STRESSES):
             cols = [unicodedata.normalize("NFC", c) for c in line.split("\t")]
             if len(cols) != 5 or not all(cols):
                 raise ValueError(f"{path}:{n}: want word, pos, wrong, right and source, tab-separated")
-            # The wrong mark may stand on a consonant (тал́арії), so only the right one is checked
-            if not strip_stress(cols[2]) == strip_stress(cols[3]) == cols[0] or cols[2] == cols[3] \
+            # The wrong mark may stand on a consonant (тал́арії), so only the right one is checked. * for the
+            # wrong spelling is a table of another verb: every form has the stress where the right one has it
+            if not (cols[2] == "*" and cols[1] == "verb" or strip_stress(cols[2]) == cols[0]) \
+                    or strip_stress(cols[3]) != cols[0] or cols[2] == cols[3] \
                     or stressed_vowel(cols[3]) is None:
                 raise ValueError(f"{path}:{n}: {cols[2]} and {cols[3]} are not two stresses of {cols[0]}")
             rows.append(tuple(cols[:4]))
@@ -1935,19 +1937,23 @@ def correct_stress(db, rows):
     поба́жанням -> побажа́нням. The passive participle of a verb keeps its own,
     for it steps back from the ending: вишива́ти, but виши́ваний. A verb in
     -увати stressed before that ending is so in every form, wherever the wrong
-    table had it: звірствува́ти, звірству́ю -> зві́рствувати, зві́рствую.
+    table had it: звірствува́ти, звірству́ю -> зві́рствувати, зві́рствую. So is
+    a verb whose row has * for the wrong spelling: the table of пово́дити was
+    that of поводи́ти, "to lead around".
     Returns how many entries changed, and the words of the rows that named none.
     """
     changed, unmatched = 0, []
     for word, pos, wrong, right in rows:
         entries = db.execute("SELECT id, headword, head_forms, roman FROM entries WHERE word = ? AND pos = ?",
                              (word, pos)).fetchall()
+        # Every form where the headword has it; only the table is wrong then
+        everywhere = wrong == "*"
         named = [e for e in entries if e[1] == right] or [e for e in entries if e[1] == wrong]
         if not named:
             unmatched.append(word)
             continue
         old, new = stressed_vowel(wrong), stressed_vowel(right)
-        fixed = pos == "verb" and re.search("[ую]вати(ся)?$", word) and right.find(STRESS) < right.rfind("вати") - 1
+        fixed = everywhere or pos == "verb" and re.search("[ую]вати(ся)?$", word) and right.find(STRESS) < right.rfind("вати") - 1
         for eid, headword, head_forms, roman in named:
             changed += 1
             if headword == wrong:
@@ -1965,7 +1971,7 @@ def correct_stress(db, rows):
                 if moved != form:
                     db.execute("UPDATE forms SET form = ? WHERE id = ?", (moved, fid))
         # What other pages call it. Not where the other stress is a word too: нати́скати beside натиска́ти
-        if not any(e[1] == wrong for e in entries) or named[0][1] == wrong:
+        if not everywhere and (not any(e[1] == wrong for e in entries) or named[0][1] == wrong):
             db.execute("UPDATE relations SET word = ? WHERE word = ?", (right, wrong))
             for eid, text in db.execute("SELECT id, head_forms FROM entries WHERE instr(head_forms, ?)",
                                         (f'"{wrong}"',)).fetchall():
@@ -1976,6 +1982,138 @@ def correct_stress(db, rows):
                 fixed = re.sub(rf"(?<![\w{STRESS}]){wrong}(?![\w{STRESS}])", right, gloss)
                 db.execute("UPDATE senses SET gloss = ? WHERE id = ?", (fixed, sid))
     return changed, unmatched
+
+
+# Verbs whose table keeps the stress of ворушу́ through the present: воруши́ш, ворушимо́ for вору́шиш,
+# вору́шимо. The table of the same verb with or without -ся has it right (нахи́лиш beside нахили́шся), or
+# another edition of Wiktionary has, and «Словники України» agrees (2026-12-27). Not світити, котити and
+# кінчитися: dictionaries give both сві́тить and світи́ть, ко́тить and коти́ть, and «Словники України» has
+# кі́нчиться only for "will die".
+STRESS_STEPS_BACK = ("ворушити", "ворушитися", "нахилитися", "відхилитися", "гноїти", "двоїти")
+
+
+def step_stress_back(db, words=STRESS_STEPS_BACK):
+    """Put the stress one vowel before the infinitive's in the present, or the future of a perfective verb.
+
+    The first person singular keeps it on the ending (ворушу́), and so do the
+    infinitive, the past, the command and the future with -иму. A twin
+    stressed on another vowel is another verb, so only -и́ти and -ї́ти count.
+    Returns how many forms changed.
+    """
+    changed = 0
+    for word in words:
+        for eid, headword in db.execute("SELECT id, headword FROM entries WHERE word = ? AND pos = 'verb'",
+                                        (word,)).fetchall():
+            at = stressed_vowel(headword)
+            if not at or not re.search(f"[иї]{STRESS}ти(ся)?$", headword):
+                continue
+            for fid, form, tags in db.execute("SELECT id, form, tags FROM forms WHERE entry_id = ?", (eid,)).fetchall():
+                tags = set(json.loads(tags))
+                now = "present" in tags or ("future" in tags and "perfective" in tags)
+                if not now or tags & {"imperative", "active", "passive"} or {"first-person", "singular"} <= tags:
+                    continue
+                was = stressed_vowel(form)
+                moved = form if was is None else stress_moved(form, was, at - 1)
+                if moved != form:
+                    changed += 1
+                    db.execute("UPDATE forms SET form = ? WHERE id = ?", (moved, fid))
+    return changed
+
+
+# Forms a table has wrong in more than the stress: (word, headword) -> {wrong: right}. пово́дити's table is
+# another verb's, whose command is поводи́, and the page of двоїти has двой. As прово́дити's прово́дь and дої́ти's дій.
+WRONG_FORMS = {
+    ("поводити", "пово́дити"): {"пово́ди": "пово́дь", "пово́дімо": "пово́дьмо", "пово́дім": None,
+                                "пово́діть": "пово́дьте", "пово́діте": None},
+    ("двоїти", "двої́ти"): {"двой": "двій", "дво́ймо": "дві́ймо", "дво́йте": "дві́йте"},
+}
+
+
+def correct_forms(db, wrong_forms=WRONG_FORMS):
+    """Put WRONG_FORMS right, None taking the form out, and let search find the new spelling and not the old.
+
+    Runs after correct_stress, whose stresses it names. Returns how many forms changed.
+    """
+    def keys(eid):
+        """What build() keys an entry's one-word forms by."""
+        found = set()
+        for (p,) in db.execute("SELECT plain FROM forms WHERE entry_id = ?", (eid,)):
+            if " " not in p:
+                latin = loose_latin(national_translit(p))
+                found |= {(p, "form"), (latin, "latin_form"), (sound_key(latin), "sound_form")}
+        return found
+    changed = 0
+    for (word, headword), forms in wrong_forms.items():
+        for (eid,) in db.execute("SELECT id FROM entries WHERE word = ? AND headword = ?", (word, headword)).fetchall():
+            before = keys(eid)
+            for wrong, right in forms.items():
+                if right:
+                    done = db.execute("UPDATE forms SET form = ?, plain = ? WHERE entry_id = ? AND form = ?",
+                                      (right, plain(right), eid, wrong))
+                else:
+                    done = db.execute("DELETE FROM forms WHERE entry_id = ? AND form = ?", (eid, wrong))
+                changed += done.rowcount
+            after = keys(eid)
+            db.executemany("DELETE FROM search_keys WHERE key = ? AND kind = ? AND entry_id = ?",
+                           [(key, kind, eid) for key, kind in before - after])
+            db.executemany("INSERT INTO search_keys(key, entry_id, kind) VALUES (?,?,?)",
+                           [(key, eid, kind) for key, kind in sorted(after - before)])
+    return changed
+
+
+MISSING_STRESSES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "missing-stress.tsv")
+
+
+def missing_stresses(path=MISSING_STRESSES):
+    """The headwords written with their stress by hand, for pages that leave it out: rows of (word, pos, headword)."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 4 or not all(cols):
+                raise ValueError(f"{path}:{n}: want word, pos, headword and source, tab-separated")
+            word, pos, headword, _source = cols
+            if STRESS not in headword or strip_stress(headword) != word:
+                raise ValueError(f"{path}:{n}: {headword} is not {word} with its stress")
+            rows.append((word, pos, headword))
+    return rows
+
+
+def stress_as(headword, latin):
+    """A Latin spelling with the stress of the headword: зра́нку, zranku -> zránku. A mark it has elsewhere goes
+    (е́ллінський, ellíns'kyj). As it was where the two differ in their vowels: "buduvaty" for a whole phrase."""
+    vowels = [stressed for letter, stressed in stressed_letters(headword) if letter.lower() in SYLLABIC]
+    letters = [c for c, _ in stressed_letters(latin)]
+    if sum(c.lower() in SYLLABIC for c in letters) != len(vowels):
+        return latin
+    marks = iter(vowels)
+    return unicodedata.normalize("NFC", "".join(c + (STRESS if c.lower() in SYLLABIC and next(marks) else "") for c in letters))
+
+
+def add_stress(db, rows):
+    """Give each entry of missing-stress.tsv its headword with the stress, and its Latin spelling too.
+
+    An entry whose page has the mark by now is left alone, and so is one of
+    several entries of a spelling: паки is two words. Where other pages name
+    the word, finish_relations() takes the stress from here.
+    Returns how many were marked, and the words of the rows that named no entry.
+    """
+    added, unmatched = 0, []
+    for word, pos, headword in rows:
+        entries = db.execute("SELECT id, headword, roman FROM entries WHERE word = ? AND pos = ?", (word, pos)).fetchall()
+        if len(entries) != 1:
+            unmatched.append(word)
+            continue
+        (eid, was, roman), = entries
+        if was.count(STRESS) >= headword.count(STRESS):
+            continue
+        db.execute("UPDATE entries SET headword = ?, roman = ? WHERE id = ?",
+                   (headword, roman and stress_as(headword, roman), eid))
+        added += 1
+    return added, unmatched
 
 
 def ipa_stress(ipa):
@@ -2140,6 +2278,79 @@ def put_first(db, rows):
         db.executemany("UPDATE entries SET freq = ?, freq_rank = ? WHERE id = ?",
                        [(freq, rank, eid) for eid, (_, freq, rank) in zip(order, ranked)])
     return placed, unmatched
+
+
+POS_CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pos-corrections.tsv")
+
+
+def pos_corrections(path=POS_CORRECTIONS):
+    """The hand-written parts of speech for entries that have a wrong one: rows of (word, wrong, right)."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 4 or not all(cols) or cols[1] == cols[2]:
+                raise ValueError(f"{path}:{n}: want word, wrong and right part of speech and source, tab-separated")
+            rows.append(tuple(cols[:3]))
+    return rows
+
+
+def correct_pos(db, rows):
+    """Call a noun a noun: the tables of an English verb's page list домовласник, "to landlord".
+
+    The "to " that add_translations gave each meaning of a verb goes with it,
+    or comes. Where the word has an entry of the right kind already, nothing changes.
+    Returns how many entries changed, and the words of the rows that named none.
+    """
+    changed, unmatched = 0, []
+    for word, wrong, right in rows:
+        entries = db.execute("SELECT id FROM entries WHERE word = ? AND pos = ?", (word, wrong)).fetchall()
+        if len(entries) != 1 or db.execute("SELECT 1 FROM entries WHERE word = ? AND pos = ?", (word, right)).fetchone():
+            unmatched.append(word)
+            continue
+        (eid,), = entries
+        db.execute("UPDATE entries SET pos = ? WHERE id = ?", (right, eid))
+        if wrong == "verb":
+            db.execute("UPDATE senses SET gloss = substr(gloss, 4) WHERE entry_id = ? AND gloss LIKE 'to %'", (eid,))
+        elif right == "verb":
+            db.execute("UPDATE senses SET gloss = 'to ' || gloss WHERE entry_id = ? AND gloss NOT LIKE 'to %'", (eid,))
+        changed += 1
+    return changed, unmatched
+
+
+def said_in(gloss):
+    """The English words of a meaning, without its remarks in brackets, as search lists an entry under."""
+    return {w for w in ENGLISH_WORD.findall(re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", " ", gloss.lower())) if len(w) > 1}
+
+
+def correct_thin_glosses(db, fixes):
+    """gloss-corrections.tsv for the entries made from translation tables, which build() does not read as pages.
+
+    зранку was "ack emma", a word of the wireless for "in the morning". The
+    English that search finds the entry by changes with the meaning.
+    Returns how many meanings changed.
+    """
+    changed = 0
+    for (word, pos), pairs in fixes.items():
+        for (eid,) in db.execute("SELECT id FROM entries WHERE word = ? AND pos = ? AND source IN (?, ?)",
+                                 (word, pos, *THIN_SOURCES)).fetchall():
+            glosses = dict(db.execute("SELECT id, gloss FROM senses WHERE entry_id = ?", (eid,)))
+            before = set().union(*map(said_in, glosses.values()))
+            for wrong, right in pairs:
+                for sid, gloss in glosses.items():
+                    if wrong in gloss:
+                        glosses[sid] = gloss.replace(wrong, right)
+                        db.execute("UPDATE senses SET gloss = ? WHERE id = ?", (glosses[sid], sid))
+                        changed += 1
+            after = set().union(*map(said_in, glosses.values()))
+            db.executemany("DELETE FROM search_keys WHERE entry_id = ? AND kind = 'english' AND key = ?",
+                           [(eid, w) for w in before - after])
+            db.executemany("INSERT INTO search_keys(key, entry_id, kind) VALUES (?,?,'english')",
+                           [(w, eid) for w in sorted(after - before)])
+    return changed
 
 
 FIRST_MEANINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "first-meanings.tsv")
@@ -3233,12 +3444,17 @@ def build(src, dst, freq=None, tatoeba=None, abbreviations=None, translations=No
         # Next to the input files, in data/raw/, which git ignores
         new_words.write_review(os.path.join(os.path.dirname(translations or ukwiktionary),
                                             "new-words-review.tsv"), review)
+    stats["pos_corrected"], stats["pos_unmatched"] = correct_pos(db, pos_corrections())
+    stats["glosses_corrected"] += correct_thin_glosses(db, gloss_fixes)
     stats["extra_meanings_added"], stats["extra_meanings_unmatched"] = add_meanings(db, extra_meanings())
     stats["senses"] += stats["extra_meanings_added"]
     stats["meaningless_dropped"] = drop_meaningless(db)
     stats["entries"] -= stats["meaningless_dropped"]
     stats["marked_offensive"], stats["offensive_unreviewed"] = mark_offensive(db, marked_offensive())
     stats["stresses_corrected"], stats["stresses_unmatched"] = correct_stress(db, stress_fixes)
+    stats["stresses_stepped_back"] = step_stress_back(db)
+    stats["forms_corrected"] = correct_forms(db)
+    stats["stresses_added"], stats["stresses_added_unmatched"] = add_stress(db, missing_stresses())
     stats["kept_linked_back"] = link_kept_pages(db, kept_links)
     stats["head_keys"] = add_head_keys(db)
     stats.update(finish_relations(db))

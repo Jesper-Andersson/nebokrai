@@ -282,6 +282,8 @@ The importer puts right four kinds of slip in the extract:
   (по́перек "wait, loins" becomes "waist, loins"). Fix the page on
   Wiktionary as well; once the extract has the fix, the row matches nothing
   and can go. `glosses_corrected` in `meta.stats` counts the rows that matched.
+  Entries from the translation tables are corrected by `correct_thin_glosses`,
+  which changes the English that search finds them by too: зранку was "ack emma".
 - **What an editor left in a meaning.** `mended_gloss` takes out wiki and HTML
   marks, a comma at the end and a Cyrillic letter in an English word. A meaning
   with nothing else in it ("<br>", ".") is no meaning.
@@ -294,7 +296,22 @@ The importer puts right four kinds of slip in the extract:
   `data/stress-corrections.tsv` has the words, found by comparing each headword
   with a stress dictionary, and `correct_stress` moves the mark in the headword,
   the forms, the Latin spelling and where other pages name the word. A headword
-  with no mark takes the one its own IPA has (`marked_by_ipa`).
+  with no mark takes the one its own IPA has (`marked_by_ipa`). A verb with `*`
+  for the wrong spelling has another verb's table: every form gets the stress
+  where the headword has it (the table of пово́дити was that of поводи́ти).
+  `STRESS_STEPS_BACK` lists six verbs whose table left the stress on the ending:
+  ворушу́, but вору́шиш, not воруши́ш. `WRONG_FORMS` has the few forms wrong in more
+  than the stress (пово́дь).
+- **No stress mark.** 2,985 entries had none in December 2026, most of them from
+  the translation tables. `data/missing-stress.tsv` gives 1,806 of them theirs,
+  and `add_stress` puts it in the headword and the Latin spelling. The letter at
+  the end of a row says where the stress comes from: another edition of
+  Wiktionary, the parts of a phrase, or our own reading. Each was then compared
+  with «Словники України», whose licence is not stated, so nothing is copied from
+  it: a single word that the two disagree on was left out.
+- **The wrong part of speech.** The translation tables of an English verb's page
+  give "to landlord" for домовласник. `data/pos-corrections.tsv` has the words
+  and `correct_pos` calls them nouns.
 - **The sounds of another word.** A page with two words of one spelling lists
   the IPA and the recording of both for each, so горо́д ("garden") was read
   aloud as го́род ("town"). `own_sound` takes the IPA with the headword's
@@ -1219,6 +1236,8 @@ articles. It is a working list: never commit it, never load it into
   inflection table, nor have any of the 12,784 entries from translation tables
   or the 696 from Ukrainian Wiktionary.
 - 18,410 entries have audio.
+- About 1,260 entries still have no stress mark: names, rare words, and words
+  whose sources disagree.
 - Words missing from both Wiktionary's pages and its translation tables (for
   example `почитати`, `походжати`) are found through VESUM but have no
   definition. `книжечка` and `походити` now have one, from the tables.

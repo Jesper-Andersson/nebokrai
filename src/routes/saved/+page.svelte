@@ -48,6 +48,7 @@
 	import type { WordCard, WordSummary } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
+	import { underHeader } from '#lib/under-header.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -139,17 +140,6 @@
 		only = null;
 		query = '';
 	}
-
-	// The bar for the ticked words stays in sight under the site's own header,
-	// whose height differs with the width.
-	let header = $state(0);
-	onMount(() => {
-		const bar = document.querySelector('header');
-		if (!bar) return;
-		const measure = new ResizeObserver(() => (header = bar.offsetHeight));
-		measure.observe(bar);
-		return () => measure.disconnect();
-	});
 
 	// The rows are put on the page a few at a time. Each has a tooltip and a
 	// list picker of its own, and 1,500 of them built in one go froze the tab
@@ -739,7 +729,7 @@
 			{#if narrowed}<button type="button" class="all no-print" onclick={showAll}>{m.savedPage.showAll}</button>{/if}
 		{/if}
 		{#if shown.length}
-			<div class="toolbar no-print" class:active={selected.length > 0} style:top="{header}px">
+			<div class="toolbar no-print" class:active={selected.length > 0} {@attach underHeader(selected.length > 0)}>
 				<label class="select-all">
 					<input
 						type="checkbox"

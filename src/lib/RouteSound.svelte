@@ -4,7 +4,7 @@
      download costs is for the visitor to weigh
      (https://web.dev/articles/offline-ux-design-guidelines). -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { routeSound as sound } from '#lib/route-sound.svelte.ts';
@@ -15,22 +15,31 @@
 
 	onMount(() => void sound.look());
 
-	/** There was something to download: only then is its coming in told aloud. */
 	let done = $derived(sound.left === 0 && !sound.working);
+
+	let said = $state<HTMLElement>();
+	/** The button is gone once all is here: a keyboard goes on from what is said in its place. */
+	async function download(event: MouseEvent) {
+		const button = event.currentTarget;
+		await sound.download();
+		const had = document.activeElement === button || document.activeElement === document.body;
+		await tick();
+		if (done && had) said?.focus({ preventScroll: true });
+	}
 </script>
 
 {#if sound.left !== null}
 	<div class="sound">
 		{#if !done}
 			<!-- Not disabled while it works, or a keyboard would lose its place -->
-			<button type="button" class="ui-btn" aria-disabled={sound.working} onclick={() => void sound.download()}>
+			<button type="button" class="ui-btn" aria-disabled={sound.working} onclick={download}>
 				<Icon name="download" size={16} />
 				{sound.working ? m.working(sound.total - sound.left, sound.total) : m.download(sound.mb)}
 			</button>
 			{#if sound.working}<progress max={sound.total} value={sound.total - sound.left} aria-hidden="true"></progress>{/if}
 		{/if}
 		<!-- The count is on the button and not read out at every file; how it ended is -->
-		<p role="status">
+		<p bind:this={said} class={{ 'ui-sr-only': !done && !sound.failed }} role="status" tabindex="-1">
 			{#if done}<Icon name="check" size={16} /> <span>{m.done}</span>{:else if sound.failed}{m.failed}{/if}
 		</p>
 	</div>
@@ -54,16 +63,16 @@
 		accent-color: var(--accent);
 	}
 
-	p {
+	p:focus {
+		outline: none;
+	}
+
+	p:not(:global(.ui-sr-only)) {
 		display: flex;
 		gap: 0.4rem;
 		margin: 0;
 		color: var(--on-page);
 		font-size: var(--text-sm);
-	}
-
-	p:empty {
-		display: none;
 	}
 
 	p :global(svg) {

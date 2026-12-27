@@ -99,17 +99,19 @@
 		if (offline) return void fromKept();
 		void (async () => {
 			for (let i = 0; i < missing.length; i += SUMMARY_MAX) {
+				const words = missing.slice(i, i + SUMMARY_MAX);
+				const asking = new Map(words.map((word) => [word, saved.meaningOf(word)]));
 				const res = await fetch('/api/words/summary', {
 					method: 'POST',
 					headers: { 'content-type': 'application/json' },
-					body: JSON.stringify({ words: missing.slice(i, i + SUMMARY_MAX), meanings: saved.meaningsOf(missing.slice(i, i + SUMMARY_MAX)) })
+					body: JSON.stringify({ words, meanings: saved.meaningsOf(words) })
 				}).catch(() => null);
 				// On failure what was kept is shown, or the plain words; they are asked again on the next visit.
 				if (!res?.ok) return fromKept();
 				const found: WordSummary[] = (await res.json()).words;
 				summaries = new Map([...summaries, ...found.map((s) => [s.word, s] as const)]);
+				void keepMeanings(asking, found, () => saved.ownWords());
 			}
-			void keepMeanings(saved.items.map((item) => item.word), summaries, (word) => saved.meaningOf(word));
 		})();
 	});
 
@@ -598,10 +600,10 @@
 	</header>
 
 	{#if offline}
-		<!-- Not taken back online by itself while a word is being looked for -->
+		<!-- `busy`: a list being read is not to jump back to its top when the line returns; the link is there -->
 		<div class="offline no-print">
 			<OfflineNote
-				icon="bookmark" busy={narrowed} back={linkTo(standsFor(page.url, OFFLINE_SAVED))}
+				icon="bookmark" busy back={linkTo(standsFor(page.url, OFFLINE_SAVED))}
 				works={m.savedPage.offline.works} link={m.savedPage.offline.open}
 			/>
 		</div>

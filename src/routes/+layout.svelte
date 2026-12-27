@@ -95,12 +95,14 @@
 	const MEANINGS_AFTER_MS = 3000;
 	$effect(() => {
 		if (offline || !saved.ready || page.route.id === '/saved') return;
-		const words = saved.items.map((item) => item.word);
+		const any = saved.items.length > 0;
 		const timer = setTimeout(() => {
-			if (words.length && matchMedia('(display-mode: standalone)').matches) void askToKeep(KEEP_SAVED).catch(() => {});
+			const app = any && matchMedia('(display-mode: standalone)').matches;
+			if (app) void askToKeep(KEEP_SAVED).catch(() => {});
 			void import('#lib/saved-kept.ts').then(({ catchUpMeanings }) => catchUpMeanings(
-				words, (word) => saved.meaningOf(word),
-				async (part) => (await askJson<{ words: WordSummary[] }>('/api/words/summary', posting({ words: part, meanings: saved.meaningsOf(part) }))).words
+				() => saved.ownWords(), (word) => saved.meaningOf(word),
+				async (part) => (await askJson<{ words: WordSummary[] }>('/api/words/summary', posting({ words: part, meanings: saved.meaningsOf(part) }))).words,
+				app
 			)).catch(() => {});
 		}, MEANINGS_AFTER_MS);
 		return () => clearTimeout(timer);

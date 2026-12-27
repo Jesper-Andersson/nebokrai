@@ -196,6 +196,11 @@ export class SavedWords {
 		return owner === undefined || !this.#userId || owner === this.#userId || (owner === null && !this.#claimed);
 	}
 
+	/** The saved words, for whoever keeps something about them in this browser; null when it is no longer this account's. */
+	ownWords(): string[] | null {
+		return this.#mine() ? this.items.map((item) => item.word) : null;
+	}
+
 	#keep(key: string, value: string): void {
 		if (this.#mine()) store(key, value);
 	}

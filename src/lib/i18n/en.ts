@@ -1329,7 +1329,7 @@ export const en = {
 		/** Under a dialogue or replies whose lines were not kept, on a device with no voice of its own */
 		silent: 'The sound of this page is not kept in this browser.',
 		/** On /moving-to-ukraine, once they are kept */
-		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online, or download the sound of them all.',
+		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online, or download the sound of them all. If your browser is set to save data, only the download keeps it.',
 		/** The button under that, and what it says while it works and after */
 		sound: {
 			download: (mb: string) => `Download all the sound (${mb} MB)`,

@@ -46,7 +46,8 @@
 - **Something to read.** Children's stories read aloud, classic poems and modern texts, or a text of your own.
   Press a word to see what it means.
 - **Keep your words.** Save words into lists, in the browser or with a Google or GitHub account; import an Anki
-  deck with its progress, or a word list from a text or CSV file, and share a list as a link.
+  deck with its progress and take your cards back to Anki with theirs, or bring in a word list from a text or CSV
+  file, and share a list as a link.
 - **Made for daily use.** English or Ukrainian interface, light, dark and sepia themes, installable on phone
   and desktop, with flashcards, saved words, phrases, dialogues, numbers and Ukrainian for moving that work offline.
   No ads and no third-party trackers.

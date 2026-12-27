@@ -579,5 +579,16 @@
 		.story-page {
 			margin-left: 0;
 		}
+
+		/* With "Listen first" on, a story came out as sheets of empty boxes */
+		.text.hidden {
+			display: block;
+			min-height: 0;
+			background: none;
+		}
+
+		.text.hidden :is(.uk, .en) {
+			visibility: visible;
+		}
 	}
 </style>

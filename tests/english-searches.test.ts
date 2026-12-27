@@ -100,3 +100,10 @@ test('the meaning an English word matched', { skip }, async () => {
 	assert.equal(me.word, 'я');
 	assert.ok(me.matched_forms!.some((f) => f.tags.includes('accusative')));
 });
+
+test('a city comes before the surname spelled like it', { skip: !existsSync('nebokrai.db') && 'needs nebokrai.db' }, async () => {
+	const db = openLocal('nebokrai.db');
+	for (const query of ['khmelnitsky', 'Хмельницький']) {
+		assert.match((await search(db, query))[0].glosses[0], /a city/, query);
+	}
+});

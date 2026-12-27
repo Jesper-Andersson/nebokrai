@@ -12,6 +12,7 @@
 
 import type { AlikeNote } from '../alike/notes.ts';
 import type { HomeNote } from '../home/notes.ts';
+import type { NameNote } from '../name/note.ts';
 import type { Db } from './db.ts';
 import type { FoundSentence } from './sentences.ts';
 import {
@@ -276,10 +277,12 @@ export interface LookupResult {
 	sentences?: FoundSentence[];
 	/** `sentences` say just what was asked for, so they go first. */
 	taught?: true;
-	/** The word typed is Russian or Polish and looks like a Ukrainian one (alike/notes.ts). */
+	/** The word typed is Russian or Polish: one that looks like a Ukrainian one (alike/notes.ts), or an everyday Polish one (alike/polish.ts). */
 	alike?: AlikeNote;
 	/** The word is one people know from home: regional, an older spelling, or from Russian or English (home/notes.ts). */
 	home?: HomeNote;
+	/** The word is a first name, and this is how it is written in Ukrainian (name/note.ts). */
+	named?: NameNote;
 }
 
 /**

@@ -16,7 +16,7 @@ export const ANKI_CONNECT_PAGE = 'https://ankiweb.net/shared/info/2055492159';
 /** The deck and the note type a send uses until the visitor chooses others; made on the first send. */
 export const DECK = 'Nebokrai';
 export const NOTE_TYPE = 'Nebokrai';
-const FIELDS = ['Word', 'Meaning', 'Details'] as const;
+export const FIELDS = ['Word', 'Meaning', 'Details'] as const;
 /** The tag notes carry unless the visitor chooses others (and the one the text file gives them). */
 const TAG = 'nebokrai';
 
@@ -93,11 +93,22 @@ export function fieldsProblem(names: string[], fields: Record<string, AnkiValue>
 }
 
 // No colours: Anki's own, so the card is right in its day and night modes.
-const CSS = `.card { font-family: arial; font-size: 22px; text-align: center; }
+export const CSS = `.card { font-family: arial; font-size: 22px; text-align: center; }
 .word { font-size: 1.6em; }
 .meaning ol { display: inline-block; margin: 0; text-align: left; }
 .details { margin-top: 1em; font-size: 0.75em; opacity: 0.75; }
 `;
+
+/**
+ * The one card of a note. The deck file has the same (anki-package.ts): once
+ * that is in Anki, a send finds its notes and adds none twice. The other way
+ * round Anki takes the file's note type for another one, and names it Nebokrai+.
+ */
+export const TEMPLATE = {
+	Name: 'Word → meaning',
+	Front: '<div class="word" lang="uk">{{Word}}</div>',
+	Back: '{{FrontSide}}<hr id="answer"><div class="meaning">{{Meaning}}</div><div class="details">{{Details}}</div>'
+};
 
 /**
  * Why a send did not happen:
@@ -212,11 +223,7 @@ export async function sendToAnki(
 			modelName: NOTE_TYPE,
 			inOrderFields: [...FIELDS],
 			css: CSS,
-			cardTemplates: [{
-				Name: 'Word → meaning',
-				Front: '<div class="word" lang="uk">{{Word}}</div>',
-				Back: '{{FrontSide}}<hr id="answer"><div class="meaning">{{Meaning}}</div><div class="details">{{Details}}</div>'
-			}]
+			cardTemplates: [TEMPLATE]
 		});
 	} else if (!own) {
 		// The visitor may have renamed or removed things in Anki since choosing

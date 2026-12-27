@@ -1,0 +1,13 @@
+{
+	"time": "03:50",
+	"kind": "new",
+	"title": {
+		"en": "Read your saved words without a connection",
+		"uk": "Переглядайте збережені слова без інтернету"
+	},
+	"body": {
+		"en": "Open Saved once while you are online, and your words, their meanings and your lists open offline too.",
+		"uk": "Відкрийте збережені слова один раз онлайн, і вони разом зі значеннями та списками будуть доступні й без інтернету."
+	},
+	"href": "/saved"
+}

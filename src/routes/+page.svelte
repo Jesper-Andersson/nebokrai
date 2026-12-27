@@ -17,15 +17,18 @@
 	import WordOfDay from '#lib/WordOfDay.svelte';
 	import AlikeNote from '#lib/AlikeNote.svelte';
 	import HomeNote from '#lib/HomeNote.svelte';
+	import NameNote from '#lib/NameNote.svelte';
 	import AddWord from '#lib/AddWord.svelte';
 	import { canAddEnglish, canAddWord } from '#lib/suggest.ts';
 	import UkrainianKeyboard from '#lib/UkrainianKeyboard.svelte';
 	import type { AlikeNote as Alike } from '#lib/alike/notes.ts';
 	import type { HomeNote as Home } from '#lib/home/notes.ts';
+	import { nameFollows } from '#lib/name/follows.ts';
+	import type { NameNote as Name } from '#lib/name/note.ts';
 	import { Refused, SLOW_MS, askJson } from '#lib/ask.ts';
 	import { searchReporter } from '#lib/hit.ts';
 	import { alikeLeads } from '#lib/alike/leads.ts';
-	import { alikeSaid, homeSaid, messagesFor } from '#lib/i18n.ts';
+	import { alikeSaid, homeSaid, messagesFor, nameSaid } from '#lib/i18n.ts';
 	import { answerFor, answerPath, termOf } from '#lib/in-ukrainian/list.ts';
 	import { isCyrillic } from '#lib/search/normalize.ts';
 	import { MAX_QUERY_LENGTH, cutQuery } from '#lib/limits.ts';
@@ -197,9 +200,10 @@
 		const cards = answer.results.length + answer.suggestions.length + (answer.corrected?.results.length ?? 0);
 		return [
 			answer.corrected?.results.length && m.home.showingFor(answer.query.trim(), answer.corrected.query),
-			cards ? m.home.count(cards) : !answer.sentences && !answer.alike && !answer.home && m.home.noMatches(answer.query),
+			cards ? m.home.count(cards) : !answer.sentences && !answer.alike && !answer.home && !answer.named && m.home.noMatches(answer.query),
 			answer.alike && alikeSaid(m, answer.alike),
 			answer.home && homeSaid(m, answer.home),
+			answer.named && nameSaid(m, answer.named),
 			...(answer.sentences ? [answer.taught ? m.home.taught : m.home.sentences, ...answer.sentences.map((s) => s.en)] : [])
 		].filter(Boolean).join(' ');
 	};
@@ -306,6 +310,11 @@
 	<li class="alike"><HomeNote {note} /></li>
 {/snippet}
 
+<!-- The word is a first name (name/note.ts) -->
+{#snippet named(note: Name)}
+	<li class="alike"><NameNote {note} /></li>
+{/snippet}
+
 <PageMeta title={query.trim() ? m.meta.searchTitle(query.trim()) : m.meta.homeTitle} description={m.meta.home} />
 
 <svelte:window ononline={() => failed && query.trim() && (attempt += 1)} />
@@ -405,6 +414,8 @@
 	<ul class="ui-page results" bind:this={list} onkeydown={onListKeydown}>
 		{#if found.alike && alikeLeads(found)}{@render alike(found.alike)}{/if}
 		{#if found.home && !found.results.length}{@render fromHome(found.home)}{/if}
+		<!-- A first name leads where nothing is that name: Emma, before ема́ль -->
+		{#if found.named && !nameFollows(found)}{@render named(found.named)}{/if}
 		<!-- "friend" is друг or подруга: the page that says when to use which -->
 		{#if answer}
 			<li class="note which"><a href={linkTo(answerPath(answer))}>{m.answers.which(termOf(answer))}</a></li>
@@ -439,6 +450,7 @@
 			<!-- After the first card: whoever means the Ukrainian word has it at the top still -->
 			{#if i === 0 && found.alike && !alikeLeads(found)}{@render alike(found.alike)}{/if}
 			{#if i === 0 && found.home}{@render fromHome(found.home)}{/if}
+			{#if i === 0 && found.named && nameFollows(found)}{@render named(found.named)}{/if}
 		{/each}
 		{#if found.sentences && !found.taught}
 			<li><FoundSentences sentences={found.sentences} /></li>
@@ -449,13 +461,13 @@
 				<li><WordCard {entry} /></li>
 			{/each}
 		{/if}
-		{#if found.results.length || found.suggestions.length || found.corrected || found.alike || found.home}
+		{#if found.results.length || found.suggestions.length || found.corrected || found.alike || found.home || found.named}
 			<!-- At the end of the list: a reader who has scrolled past every card
 			     without finding the word can still ask for it (the cards may only
 			     start with what was typed, or be guesses). Not when the search is a
 			     spelling the dictionary knows. After an English search (dog) the
 			     reader can give the Ukrainian word they were looking for. -->
-			{#if canAddWord(found.query) && !hasWord(found) && !found.alike && !found.home}
+			{#if canAddWord(found.query) && !hasWord(found) && !found.alike && !found.home && !found.named}
 				<li class="note add">
 					{m.addWord.notMeant}
 					<AddWord word={found.query} label={m.addWord.add(found.query.trim())} />

@@ -25,6 +25,7 @@
 	import { readText } from '#lib/import/text.ts';
 	import { fitListName, listPath, nameTaken } from '#lib/lists.ts';
 	import { useReview } from '#lib/review.svelte.ts';
+	import { MAX_REVIEW } from '#lib/review/cards.ts';
 	import { LEARNING, RELEARNING, REVIEW, dayNumber } from '#lib/review/fsrs.ts';
 	import { MAX_LIST_NAME, MAX_SAVED, SUMMARY_MAX } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
@@ -60,7 +61,7 @@
 	let tab = $state<'all' | 'none' | 'several' | 'suspended'>('all');
 	let shown = $state(PAGE);
 	let now = $state(Date.now());
-	let result = $state<{ saved: number; cards: number; list: string | null; listId: string | null } | null>(null);
+	let result = $state<{ saved: number; cards: number; noRoom: number; kept: boolean; list: string | null; listId: string | null } | null>(null);
 
 	let items = $derived(col ? ankiItems(col, now, fieldOf) : textItems);
 	let plan = $derived(planImport(items, matches, { withSuspended, picks, skipWords, skipItems }));
@@ -200,13 +201,12 @@
 	/** What reads an Anki deck, fetched when one is chosen; null when it could not be, which is no fault of the deck. */
 	async function loadReader() {
 		try {
-			const [{ default: initSqlJs }, { default: wasm }, { decompress }, { fromSqlJs, readAnki }] = await Promise.all([
-				import('sql.js'),
-				import('sql.js/dist/sql-wasm-browser.wasm?url'),
+			const [{ sqlEngine }, { decompress }, { fromSqlJs, readAnki }] = await Promise.all([
+				import('#lib/sql-engine.ts'),
 				import('fzstd'),
 				import('#lib/import/anki.ts')
 			]);
-			const SQL = await initSqlJs({ locateFile: () => wasm });
+			const SQL = await sqlEngine();
 			return (deck: File) => readAnki(deck, fromSqlJs(SQL), decompress);
 		} catch {
 			return null;
@@ -385,8 +385,14 @@
 		await review.importCards(plan.cards, col ? ankiDays(col) : {}).catch(() => {});
 		// None when there are as many lists as there may be. Not every word when Saved is full
 		const list = saved.lists.find((l) => nameTaken([l], name));
+		// A word that did not fit is not among the flashcards, though its card is
+		// kept: until 2026-12-27 it was counted as one that keeps its progress
+		const noRoom = plan.words.filter((word) => !saved.has(word));
+		const cards = plan.cards.filter((card) => saved.has(card.word)).length;
 		result = {
-			saved: plan.words.filter((word) => saved.has(word)).length, cards: plan.cards.length,
+			saved: plan.words.length - noRoom.length, cards, noRoom: noRoom.length,
+			// Beyond MAX_REVIEW not every card is kept
+			kept: cards < plan.cards.length && review.cards.size <= MAX_REVIEW,
 			list: list?.name ?? null, listId: list?.id ?? null
 		};
 		stage = 'done';
@@ -456,6 +462,7 @@
 			<h2>{t.done.title}</h2>
 			<p>{t.done.saved(result.saved, result.list)}</p>
 			{#if result.cards}<p>{t.done.cards(result.cards)}</p>{/if}
+			{#if result.noRoom}<p>{t.done.noRoom(result.noRoom, result.kept)}</p>{/if}
 			<div class="go">
 				{#if back === 'list' && result.listId}
 					<a class="ui-btn ui-btn-primary" href={linkTo(listPath(result.listId))}>{t.done.list}</a>
@@ -469,7 +476,7 @@
 		</section>
 	{:else}
 		<aside class="ui-card side">
-			<p class="lead" role="status"><b>{fmt(plan.words.length)}</b> {t.ready(plan.words.length, !!col)}</p>
+			<p class="lead" role="status"><b>{fmt(plan.words.length)}</b> {t.ready(plan.words.length, plan.cards.length > 0)}</p>
 			{#if col && plan.words.length}
 				<div>
 					<div class="bar" aria-hidden="true">

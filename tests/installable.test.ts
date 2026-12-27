@@ -99,7 +99,7 @@ test('the service worker keeps no page that is anyone’s', () => {
 	const puts = worker.match(/\.(put|addAll)\([^,]*|cache\.add\([^,]*/g) ?? [];
 	assert.deepEqual(puts.sort(), ['.put(OFFLINE', '.put(address', '.put(page']);
 	assert.ok(worker.includes('cache.put(OFFLINE, page)'));
-	assert.deepEqual(Object.values(KEPT_PAGES), ['/review/offline', '/phrases/offline']);
+	assert.deepEqual(Object.values(KEPT_PAGES), ['/review/offline', '/phrases/offline', '/saved/offline']);
 	assert.ok(worker.includes('Object.values(KEPT_PAGES)) if (page === wanted ||'));
 	assert.ok(worker.includes('for (const page of addresses) {'));
 	assert.ok(worker.includes("fetch(page, { credentials: 'omit', cache: 'reload' })"));

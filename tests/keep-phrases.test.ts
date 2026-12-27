@@ -2,12 +2,14 @@
 // with a cache made of a Map in the browser's place, and that a new service
 // worker is asked again (src/lib/keep-page.ts).
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { askToKeep } from '../src/lib/keep-page.ts';
-import { keepPhrases, keptSpoken, phrasesKept } from '../src/lib/keep-phrases.ts';
+import { keepFiles, keepPhrases, keptSpoken, notKept, phrasesKept } from '../src/lib/keep-phrases.ts';
 import { NUMBERS_SPOKEN } from '../src/lib/numbers/spoken.ts';
 import { KEEP_PHRASES, KEPT_BUILD, SOUNDS } from '../src/lib/offline.ts';
+import { ROUTE_SOUND_MB, routeFiles } from '../src/lib/route-files.ts';
 import { SPOKEN } from '../src/lib/spoken.ts';
 
 const SITE = 'https://nebokrai.app';
@@ -55,4 +57,35 @@ test('the service worker of a new release is asked again', async () => {
 	worker.dispatchEvent(new Event('controllerchange'));
 	await new Promise((done) => setTimeout(done));
 	assert.deepEqual(told, [KEEP_PHRASES]);
+});
+
+test('the sound of the whole move is fetched at once, and what came stays when the line fails', async () => {
+	const files = routeFiles();
+	kept.clear();
+	kept.set(files[0], new Response(''));
+	let left = await notKept(files);
+	assert.equal(left.length, files.length - 1);
+	let answers = 10;
+	define('fetch', async () => {
+		if (answers-- > 0) return new Response('sound');
+		throw new TypeError('Failed to fetch');
+	});
+	let came = 0;
+	assert.equal(await keepFiles(left, () => came++), false);
+	assert.equal(came, 10);
+	left = await notKept(files);
+	assert.equal(left.length, files.length - 11);
+	define('fetch', async () => new Response('sound'));
+	assert.equal(await keepFiles(left, () => came++), true);
+	assert.deepEqual(await notKept(files), []);
+	// An error page is not a sound
+	define('fetch', async () => new Response('', { status: 503 }));
+	kept.clear();
+	assert.equal(await keepFiles(files, () => came++), false);
+	assert.equal(kept.size, 0);
+});
+
+test('the size on the button is the size of the files', () => {
+	const bytes = routeFiles().reduce((sum, file) => sum + statSync(`static${file}`).size, 0);
+	assert.equal((bytes / 1e6).toFixed(1), ROUTE_SOUND_MB.toFixed(1));
 });

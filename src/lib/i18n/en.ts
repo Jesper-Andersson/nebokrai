@@ -95,12 +95,22 @@ export const en = {
 		remove: 'Remove from saved',
 		removed: (n: number) => (n === 1 ? '1 word removed from saved' : `${n.toLocaleString('en-GB')} words removed from saved`),
 		notRestored: 'Couldn’t bring the words back. Try again later.',
-		transfer: 'Export or import'
+		transfer: 'Export or import',
+		/** On /saved/offline */
+		offline: {
+			works: 'You are offline, but you can still read your saved words. To change the list or look a word up, you need a connection.',
+			none: 'There are no saved words in this browser yet. Open them once while you are online, and they will open offline too.',
+			open: 'Open your saved words online',
+			/** The way here from other pages kept for offline use */
+			toWords: 'Read your saved words'
+		}
 	},
 	/** Downloading the saved words as a file (the Saved page). */
 	export: {
 		button: 'Export',
 		working: 'Exporting…',
+		/** A deck file (.apkg) with each word's schedule. The other two ways to Anki give new cards. */
+		ankiDeck: 'Anki deck, with your progress',
 		anki: 'Anki (text file)',
 		csv: 'CSV (spreadsheet)',
 		readlang: 'Readlang (CSV)',
@@ -115,6 +125,9 @@ export const en = {
 		failed: 'The export didn’t work. Try again.',
 		ankiHint:
 			'In Anki, choose File › Import and pick the downloaded file. Each word has three fields: the word, its meaning, and details (grammar, pronunciation, an example). A note type with two fields takes the first two.',
+		/** “Import any learning progress” is Anki's own wording, and off until it is turned on. */
+		ankiDeckHint:
+			'In Anki, choose File › Import, pick the downloaded file and turn on “Import any learning progress” before you import. On a phone, open the file with Anki. If the cards arrive as new ones, delete them in Anki and import the file again. Words already in Anki from an earlier file stay as they are there.',
 		send: 'Send',
 		ankiSend: 'Anki, straight into the app',
 		ankiNeeds: 'Needs Anki open, with the AnkiConnect add-on',
@@ -165,7 +178,7 @@ export const en = {
 			/** Instead of `unreachable` in Safari and on an iPhone, where Anki can't be reached at all */
 			blocked: {
 				title: 'This browser can’t reach Anki',
-				body: 'Safari, and every browser on an iPhone or iPad, keeps websites from talking to Anki. Choose “Anki (text file)” instead, or use Chrome or Firefox on a computer.'
+				body: 'Safari, and every browser on an iPhone or iPad, keeps websites from talking to Anki. Choose “Anki deck, with your progress” instead, or use Chrome or Firefox on a computer.'
 			},
 			denied: {
 				title: 'Anki refused the connection',
@@ -996,7 +1009,12 @@ export const en = {
 		},
 		openDue: (n: number) => `Flashcards: ${n} to review`,
 		/** Links to the Import page. */
-		imports: { deck: 'Import a deck', list: 'Import into a list' },
+		imports: {
+			deck: 'Import a deck',
+			list: 'Import into a list',
+			takeOut: 'Take your cards to Anki',
+			tookOut: (n: number) => (n === 1 ? '1 card downloaded, with its progress.' : `${n.toLocaleString('en')} cards downloaded, with their progress.`)
+		},
 		/** Under the decks: the common words as a deck on AnkiWeb. The link stands after `use`. */
 		anki: { use: 'Do you use Anki?', deck: 'Get the 1,000 most common words as an Anki deck' },
 		/** The weekly goal: set on /review, shown on /learn (GoalCard) and in the header. */
@@ -1321,7 +1339,14 @@ export const en = {
 		/** Under a dialogue or replies whose lines were not kept, on a device with no voice of its own */
 		silent: 'The sound of this page is not kept in this browser.',
 		/** On /moving-to-ukraine, once they are kept */
-		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online. Their sound is not kept if your browser is set to save data.'
+		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online, or download the sound of them all. If your browser is set to save data, only the download keeps it.',
+		/** The button under that, and what it says while it works and after */
+		sound: {
+			download: (mb: string) => `Download all the sound (${mb} MB)`,
+			working: (done: number, total: number) => `Downloading: ${done} of ${total}`,
+			done: 'The sound of these conversations and replies is in this browser.',
+			failed: 'Not all of the sound could be downloaded. Press again for the rest.'
+		}
 	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {
@@ -1646,6 +1671,8 @@ export const en = {
 		more: 'More look-alike words',
 		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.'
 	},
+	/** The line about a first name in a search (name/note.ts): As a first name, Jesper is Є́спер in Ukrainian. */
+	nameNote: { before: 'As a first name,', is: 'is', or: ' or ', after: ' in Ukrainian.', greet: 'How to greet someone by name' },
 	/** Words from home (/from-home, home/words.ts), and the line about one in a search and on a word's page. */
 	fromHome: {
 		lead: 'You grew up hearing Ukrainian, so you know more than you think. What is missing is mostly letters and spelling, not the language.',
@@ -2561,6 +2588,9 @@ export const en = {
 			saved: (n: number, list: string | null) =>
 				`${n.toLocaleString('en')} ${n === 1 ? 'word' : 'words'} saved${list === null ? '. There was no room for another list' : `, in the list “${list}”`}.`,
 			cards: (n: number) => (n === 1 ? '1 flashcard keeps its progress.' : `${n.toLocaleString('en')} flashcards keep their progress.`),
+			/** Words left out because Saved is full; `kept` when some have progress, which waits for them. */
+			noRoom: (n: number, kept: boolean) =>
+				`${n.toLocaleString('en')} ${n === 1 ? 'word' : 'words'} did not fit, as Saved holds 5,000.${kept ? ' Progress is kept: save one of them later and it carries on from there.' : ''}`,
 			review: 'Go to flashcards',
 			list: 'Open the list',
 			again: 'Import another file'

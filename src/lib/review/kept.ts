@@ -49,7 +49,7 @@ export function wordsAhead(
 
 const address = (name: string) => `/kept/${name}`;
 
-async function readKept<T>(name: string): Promise<T | null> {
+export async function readKept<T>(name: string): Promise<T | null> {
 	try {
 		const found = await (await caches.open(KEPT_CACHE)).match(address(name));
 		return found ? ((await found.json()) as T) : null;
@@ -58,7 +58,7 @@ async function readKept<T>(name: string): Promise<T | null> {
 	}
 }
 
-async function writeKept(name: string, value: unknown): Promise<void> {
+export async function writeKept(name: string, value: unknown): Promise<void> {
 	try {
 		await (await caches.open(KEPT_CACHE)).put(address(name), Response.json(value));
 	} catch {

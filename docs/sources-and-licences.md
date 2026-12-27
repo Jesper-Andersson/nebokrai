@@ -42,7 +42,7 @@ under the
 [Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/).
 The site plays its own copies of them, each cut down to the letter and cleaned
 of noise; the copies are available under the same licence.
-Ten of the folk tales, the modern texts, the dialogues, the sentences of "Listen and fill in" (`/listening`), and the
+The folk tales and the tales by Franko and Kotsiubynsky, the modern texts, the dialogues, the sentences of "Listen and fill in" (`/listening`), and the
 first phrases and numbers that have no recording, are read by a computer voice: [ukrainian_tts for Piper](https://huggingface.co/rhasspy/piper-voices),
 trained on recordings given to the public domain
 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).

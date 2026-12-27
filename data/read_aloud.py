@@ -6,11 +6,11 @@ Usage:
     python3 data/read_aloud.py nebokrai.db --check
 
 The stories from Storybooks are read by people. The tales of data/folk-tales/
-and the modern texts were read by nobody, and a learner had no way to hear them.
+and data/classics/ and the modern texts were read by nobody, and a learner had no way to hear them.
 This script
 
-1. takes each page of ten tales (READ) from the dictionary (and stops if it holds an older
-   text than data/folk-tales/, as the small one of the tests does) and each paragraph of a modern
+1. takes each page of the tales in READ from the dictionary (and stops if it holds an older
+   text than data/folk-tales/ or data/classics/, as the small one of the tests may) and each paragraph of a modern
    text from src/lib/modern-texts.ts,
 2. puts the stress on the words the page leaves bare, and writes out figures and
    Latin letters, as data/read-aloud.tsv says,
@@ -38,7 +38,7 @@ import unicodedata
 import wave
 from pathlib import Path
 
-from import_stories import load_tales
+from import_stories import load_classics, load_tales
 from spoken_lines import QUIET_CUT, RAW, ROOT, SLOWER, load_voice
 
 OUT = ROOT / "static" / "audio" / "read"
@@ -58,7 +58,9 @@ TALES = "mykyta"
 # The tales it reads. One added later stays silent until its bare words have their
 # stress in read-aloud.tsv and its slug is here
 READ = ("chervona-kurochka", "vid-zaichyka", "zavziatyi-zaiets", "kutsa-lysytsia", "rukavychka",
-        "pan-kotskyi", "koza-dereza", "solomianyi-bychok", "telesyk", "korzhyk")
+        "pan-kotskyi", "koza-dereza", "solomianyi-bychok", "telesyk", "korzhyk", "tsap-ta-baran", "bidnyi-vovk",
+        "pro-dvokh-tsapiv", "dvi-kizochky", "desiat-robitnykiv", "ivasyk-ta-tarasyk", "choho-zh-vony-zradily",
+        "lysychka-i-rak", "lysychka-i-zhuravel", "vovk-viitom", "vorona-i-hadiuka", "try-mishky-khytroshchiv")
 # Seconds of quiet after a sentence, and before another speaker: by judgement
 PAUSE, TURN = 0.45, 0.65
 
@@ -139,7 +141,7 @@ def parts(db: Path) -> dict[str, list[Part]]:
     rows = readings()
     out: dict[str, list[Part]] = {}
     connection = sqlite3.connect(db)
-    written = {plain(tale["title"]): [plain(re.sub(r" [/~] ", " ", page["uk"])) for page in tale["pages"][1:]] for tale in load_tales()}
+    written = {plain(tale["title"]): [plain(re.sub(r" [/~] ", " ", page["uk"])) for page in tale["pages"][1:]] for tale in [*load_tales(), *load_classics()]}
     for text_id, slug, title in connection.execute(
             "SELECT id, slug, title FROM texts ORDER BY id").fetchall():
         if slug not in READ:
@@ -150,7 +152,7 @@ def parts(db: Path) -> dict[str, list[Part]]:
                 "SELECT page, n, uk FROM text_sentences WHERE text_id = ? AND page > 1 ORDER BY page, n", (text_id,)):
             pages.setdefault(page, []).append((f"{slug}/{page}.{n}", uk))
         if [plain(" ".join(uk for _, uk in sentences)) for sentences in pages.values()] != written[plain(title)]:
-            raise SystemExit(f"{db} has another text of {slug} than data/folk-tales/: use a dictionary as it is on the site")
+            raise SystemExit(f"{db} has another text of {slug} than data/folk-tales/ and data/classics/: use a dictionary as it is on the site")
         out[slug] = [Part(slug, f"{slug}/{page}", TALES, sentences, rows, "tales") for page, sentences in pages.items()]
     if missing := [slug for slug in READ if slug not in out]:
         raise SystemExit(f"{db} has no {', '.join(missing)}")

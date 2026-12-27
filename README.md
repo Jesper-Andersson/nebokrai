@@ -49,7 +49,7 @@
   deck with its progress and take your cards back to Anki with theirs, or bring in a word list from a text or CSV
   file, and share a list as a link.
 - **Made for daily use.** English or Ukrainian interface, light, dark and sepia themes, installable on phone
-  and desktop, with flashcards, phrases, dialogues, numbers and Ukrainian for moving that work offline.
+  and desktop, with flashcards, saved words, phrases, dialogues, numbers and Ukrainian for moving that work offline.
   No ads and no third-party trackers.
 - **On other sites too.** A [browser extension](https://nebokrai.app/extension) for Chrome and Firefox shows
   what a Ukrainian word means on any page.

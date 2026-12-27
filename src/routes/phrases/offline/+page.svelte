@@ -20,7 +20,7 @@
 	import { keptSpoken } from '#lib/keep-phrases.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { takeSettings } from '#lib/offline-settings.ts';
-	import { OFFLINE_PHRASES, standIn, standsFor } from '#lib/offline.ts';
+	import { OFFLINE_PHRASES, OFFLINE_SAVED, standIn, standsFor } from '#lib/offline.ts';
 	import OfflineNote from '#lib/OfflineNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PhraseGroup from '#lib/PhraseGroup.svelte';
@@ -50,11 +50,14 @@
 	let online = $state(false);
 	/** The flashcards are kept as well. */
 	let flashcards = $state(false);
+	/** And the saved words. */
+	let savedWords = $state(false);
 
 	onMount(() => {
 		takeSettings(settings, OFFLINE_PHRASES);
 		void keptSpoken().then((kept) => (spoken = kept));
 		void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
+		void caches.match(OFFLINE_SAVED, { ignoreVary: true }).then((kept) => (savedWords = !!kept)).catch(() => {});
 	});
 	$effect(() => {
 		at = page.url.searchParams.get('at') ?? '';
@@ -72,12 +75,13 @@
 		navigation.cancel();
 		const kept = online ? null : standIn(barePath(url.pathname));
 		if (kept?.page === OFFLINE_PHRASES) void goto(linkTo(kept.address));
-		// The flashcards' own kept page, whose address the service worker waits less for
+		// The flashcards' or the saved words' own kept page, whose address the service worker waits less for
 		else location.href = kept ? linkTo(kept.address) : url.href;
 	});
 
 	const parts = $derived([
 		...(flashcards ? [{ title: m.review.open, links: [{ href: '/review', name: m.error.toFlashcards }] }] : []),
+		...(savedWords ? [{ title: m.pageTitle.saved, links: [{ href: '/saved', name: m.savedPage.offline.toWords }] }] : []),
 		{ title: m.pageTitle['moving-to-ukraine'], links: [{ href: MOVING_PATH, name: m.moving.all }] },
 		{ title: m.pageTitle.phrases, links: GROUP_IDS.map((group) => ({ href: groupPath(group), name: m.phrases.group[group] })) },
 		{ title: m.pageTitle.dialogues, links: DIALOGUE_IDS.map((each) => ({ href: dialoguePath(each), name: m.dialogues.name[each] })) },

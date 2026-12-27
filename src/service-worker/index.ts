@@ -4,10 +4,11 @@
 // it on every page.
 //
 // It does two things: a page that cannot be reached is answered with
-// static/offline.html, kept from the day the worker was installed, and two
+// static/offline.html, kept from the day the worker was installed, and three
 // parts of the site are answered with a page of their own, for someone who has
 // used them: the flashcards with /review/offline (src/lib/review/kept.ts keeps
-// their words), and the phrases, dialogues, words by topic, numbers and moving
+// their words), the saved words with /saved/offline (src/lib/saved-kept.ts keeps
+// their meanings), and the phrases, dialogues, words by topic, numbers and moving
 // to Ukraine with /phrases/offline (src/lib/keep-phrases.ts keeps their sound).
 //
 // It keeps nothing else, on purpose:
@@ -15,7 +16,7 @@
 // - Not pages or API answers. A page differs by cookie (theme, language, who
 //   is signed in), which is also why src/lib/server/cache.ts keeps pages out
 //   of Cloudflare's cache: a kept copy would show one visitor's settings, or
-//   their saved words, to whoever opens the app next. The two above are asked
+//   their saved words, to whoever opens the app next. The three above are asked
 //   for without cookies, so the copy kept is nobody's: it reads the settings
 //   and the cards from the browser once it is open.
 // - Not the build's scripts, styles and fonts, but for those of these pages.
@@ -98,7 +99,7 @@ let keeping: Promise<void> = Promise.resolve();
 
 /**
  * Keep a page with every script and style it names, unless this build's is kept
- * already. The other one, if it is kept, is fetched anew with it: its files are
+ * already. The others that are kept are fetched anew with it: their files are
  * then this build's too, and the last build's can all go.
  */
 async function keepPage(wanted: string): Promise<void> {

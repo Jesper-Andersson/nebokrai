@@ -1,5 +1,5 @@
 <!-- Over a page kept for use without a connection (/review/offline,
-     /phrases/offline): what works here, and the way back once there is one. -->
+     /saved/offline, /phrases/offline): what works here, and the way back once there is one. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -8,7 +8,7 @@
 	import { useSettings } from '#lib/settings.ts';
 
 	let { icon, works, back, link, busy, online = $bindable(false) }: {
-		icon: 'cards' | 'message';
+		icon: 'cards' | 'message' | 'bookmark';
 		/** What is said without a connection. */
 		works: string;
 		/** The page this one stands in for, and what its link says once there is a connection. */

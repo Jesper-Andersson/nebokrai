@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { DIALOGUE_IDS, dialoguePath } from '../src/lib/dialogues.ts';
-import { OFFLINE_PHRASES, partOf, standIn, standsFor } from '../src/lib/offline.ts';
+import { OFFLINE_PHRASES, isOfflinePage, partOf, standIn, standsFor } from '../src/lib/offline.ts';
 import { MOVING_IDS, MOVING_PATH, repliesPath } from '../src/lib/moving.ts';
 import { NUMBER_SET_IDS, numberPath } from '../src/lib/numbers/sets.ts';
 import { GROUP_IDS, groupPath, isGroup } from '../src/lib/phrases.ts';
@@ -26,10 +26,13 @@ test('every phrase group, dialogue, topic, page of numbers and situation of movi
 	assert.ok(!isGroup('offline'));
 });
 
-test('the flashcards keep their deck, and other pages have nothing kept', () => {
+test('the flashcards keep their deck, the saved words their list, and other pages have nothing kept', () => {
 	assert.deepEqual(standIn('/review', '?list=a'), { page: '/review/offline', address: '/review/offline?list=a' });
 	assert.equal(standsFor(new URL('https://nebokrai.app/review/offline?list=a'), '/review/offline'), '/review?list=a');
-	for (const path of ['/', '/word/kava', '/phrases/offline', '/dialogues/cafe/x', '/dialoguesx', '/learn']) assert.equal(standIn(path), null, path);
+	assert.deepEqual(standIn('/saved', '?list=a'), { page: '/saved/offline', address: '/saved/offline?list=a' });
+	assert.equal(standsFor(new URL('https://nebokrai.app/saved/offline?list=a'), '/saved/offline'), '/saved?list=a');
+	assert.ok(isOfflinePage('/saved/offline') && !isOfflinePage('/saved') && !isOfflinePage(null));
+	for (const path of ['/', '/saved/offline', '/word/kava', '/phrases/offline', '/dialogues/cafe/x', '/dialoguesx', '/learn']) assert.equal(standIn(path), null, path);
 	// An address made up by someone else leads nowhere but to the phrases
 	for (const at of ['//evil.com', 'https://evil.com', '/review', '']) {
 		assert.equal(standsFor(new URL(`https://nebokrai.app/phrases/offline?at=${encodeURIComponent(at)}`), OFFLINE_PHRASES), '/phrases', at);

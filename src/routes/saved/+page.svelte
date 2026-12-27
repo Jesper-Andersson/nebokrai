@@ -11,7 +11,9 @@
      On top is the way into practice, with how far the words have got: it stood
      under the rows until 2026-12-21, and with 200 words saved that was 25
      screens down on a phone. Its three counts are also a filter, and a box
-     finds a word by its letters or its meaning (src/lib/saved-view.ts). -->
+     finds a word by its letters or its meaning (src/lib/saved-view.ts).
+     /saved/offline shows this page without a connection, to read and not to
+     change (`offline` below). -->
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import { DropdownMenu } from 'bits-ui';
@@ -38,6 +40,11 @@
 	import MeaningPicker from '#lib/MeaningPicker.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import ShareList from '#lib/ShareList.svelte';
+	import { askToKeep } from '#lib/keep-page.ts';
+	import { KEEP_SAVED, OFFLINE_SAVED, standsFor } from '#lib/offline.ts';
+	import OfflineNote from '#lib/OfflineNote.svelte';
+	import { OFFLINE_REVIEW } from '#lib/review/offline.ts';
+	import { keepMeanings, keptMeanings } from '#lib/saved-kept.ts';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
 	import { plan } from '#lib/review/cards.ts';
@@ -58,9 +65,20 @@
 	const toaster = useToasts();
 	let m = $derived(messagesFor(settings.lang));
 	let uk = $derived(settings.lang === 'uk');
+	/** Without a connection (/saved/offline): nothing here can be changed, exported or looked up. */
+	const { offline } = review;
+	/** The flashcards are kept as well, so these words can be practised. */
+	let flashcards = $state(!offline);
+	onMount(() => {
+		if (offline) void caches.match(OFFLINE_REVIEW, { ignoreVary: true }).then((kept) => (flashcards = !!kept)).catch(() => {});
+	});
+	// Kept from the first word on: before that there is nothing to read on a train
+	$effect(() => {
+		if (!offline && saved.items.length) untrack(() => void askToKeep(KEEP_SAVED).catch(() => {}));
+	});
 	let atRisk = $state(false);
 	onMount(() => {
-		atRisk = !!page.data.providers?.length && mayForget(thisBrowser());
+		atRisk = !offline && !!page.data.providers?.length && mayForget(thisBrowser());
 	});
 	let warn = $derived(atRisk && saved.items.length >= WORTH_KEEPING);
 	// The sign-in callback sends the visitor to /saved with ?login=failed.
@@ -76,17 +94,26 @@
 		const missing = saved.items.map((i) => i.word).filter((w) => !asked.has(keyOf(w)));
 		if (!missing.length) return;
 		for (const w of missing) asked.add(keyOf(w));
+		/** What was kept, for words that nothing better is known of. */
+		const fromKept = async () => {
+			const kept = await keptMeanings(missing, (word) => saved.meaningOf(word));
+			summaries = new Map([...kept, ...summaries]);
+		};
+		if (offline) return void fromKept();
 		void (async () => {
 			for (let i = 0; i < missing.length; i += SUMMARY_MAX) {
+				const words = missing.slice(i, i + SUMMARY_MAX);
+				const asking = new Map(words.map((word) => [word, saved.meaningOf(word)]));
 				const res = await fetch('/api/words/summary', {
 					method: 'POST',
 					headers: { 'content-type': 'application/json' },
-					body: JSON.stringify({ words: missing.slice(i, i + SUMMARY_MAX), meanings: saved.meaningsOf(missing.slice(i, i + SUMMARY_MAX)) })
+					body: JSON.stringify({ words, meanings: saved.meaningsOf(words) })
 				}).catch(() => null);
-				// On failure the plain words are shown; they are asked again on the next visit.
-				if (!res?.ok) return;
+				// On failure what was kept is shown, or the plain words; they are asked again on the next visit.
+				if (!res?.ok) return fromKept();
 				const found: WordSummary[] = (await res.json()).words;
 				summaries = new Map([...summaries, ...found.map((s) => [s.word, s] as const)]);
+				void keepMeanings(asking, found, () => saved.ownWords());
 			}
 		})();
 	});
@@ -261,7 +288,8 @@
 	let nameTaken = $state(false);
 
 	function view(id: string | null) {
-		void goto(linkTo(id === null ? '/saved' : listPath(id)), { reset: false });
+		const path = id === null ? '/saved' : listPath(id);
+		void goto(linkTo(offline ? path.replace('/saved', OFFLINE_SAVED) : path), { reset: false });
 	}
 
 	// Whichever way the list in view changes (a chip, a link, Back): a tick on
@@ -509,7 +537,7 @@
 		</h1>
 		{#if saved.ready && saved.items.length}<span class="ui-badge no-print">{saved.items.length}</span>{/if}
 		<!-- Files and Anki: needed now and then, so out of the way of the words -->
-		{#if saved.ready && saved.items.length}
+		{#if saved.ready && saved.items.length && !offline}
 			<DropdownMenu.Root onOpenChange={onMenuOpen}>
 				<DropdownMenu.Trigger class="ui-btn transfer" disabled={exporting} aria-label={m.savedPage.transfer} title={m.savedPage.transfer}>
 					<Icon name="download" size={16} />
@@ -568,6 +596,16 @@
 		{/if}
 	</header>
 
+	{#if offline}
+		<!-- `busy`: a list being read is not to jump back to its top when the line returns; the link is there -->
+		<div class="offline no-print">
+			<OfflineNote
+				icon="bookmark" busy back={linkTo(standsFor(page.url, OFFLINE_SAVED))}
+				works={m.savedPage.offline.works} link={m.savedPage.offline.open}
+			/>
+		</div>
+	{/if}
+
 	{#if loginFailed}
 		<p class="notice" role="alert">
 			{uk ? 'Не вдалося увійти. Спробуйте ще раз.' : 'Logging in didn’t work. Try again.'}
@@ -578,11 +616,11 @@
 		<div class="empty">
 			<Icon name="bookmark" size={28} />
 			<p>
-				{review.away ? m.account.away : uk
+				{review.away ? m.account.away : offline ? m.savedPage.offline.none : uk
 					? 'Поки нічого не збережено. Натисніть закладку біля слова, щоб зберегти його.'
 					: 'Nothing is saved yet. Press the bookmark on a word to save it.'}
 			</p>
-			{#if review.away}<LoginButton />{:else}<a class="ui-btn" href={linkTo('/')}>{m.nav.dictionary}</a>{/if}
+			{#if offline}{:else if review.away}<LoginButton />{:else}<a class="ui-btn" href={linkTo('/')}>{m.nav.dictionary}</a>{/if}
 		</div>
 	{:else if saved.ready}
 		<!-- Mounted from the start: a status region that appears along with its text is often not read out -->
@@ -664,7 +702,7 @@
 					sharing = false;
 				}}
 			/>
-		{:else if current}
+		{:else if current && !offline}
 			<div class="list-tools">
 				{#if inView.length}
 					<button type="button" class="ui-btn" onclick={() => (sharing = true)} {@attach takeBack}>
@@ -690,9 +728,11 @@
 					{/if}
 				</p>
 				<!-- These words alone: /review with no address goes through the common words too -->
-				<a class="ui-btn ui-btn-primary" href={linkTo(`/review?${current ? `list=${current.id}` : 'deck=saved'}&start=today`)}>
-					{m.review.practise}
-				</a>
+				{#if flashcards}
+					<a class="ui-btn ui-btn-primary" href={linkTo(`/review?${current ? `list=${current.id}` : 'deck=saved'}&start=today`)}>
+						{m.review.practise}
+					</a>
+				{/if}
 				<div class="bar" aria-hidden="true">
 					<i class="known" style:width="{share(counts.known)}%"></i>
 					<i class="learning" style:width="{share(counts.learning)}%"></i>
@@ -736,43 +776,47 @@
 			{#if narrowed}<button type="button" class="all no-print" onclick={showAll}>{m.savedPage.showAll}</button>{/if}
 		{/if}
 		{#if shown.length}
-			<div class="toolbar no-print" class:active={selected.length > 0} {@attach underHeader(selected.length > 0)}>
-				<label class="select-all">
-					<input
-						type="checkbox"
-						checked={selected.length === shown.length}
-						indeterminate={selected.length > 0 && selected.length < shown.length}
-						onchange={(event) => tickAll(event.currentTarget.checked)}
-					/>
-					{m.export.selectAll}
-					{#if selected.length}<span>· {m.export.selectedCount(selected.length)}</span>{/if}
-				</label>
-				{#if selected.length}
-					<span class="chosen">
-						<ListPicker variant="button" words={selected.map((item) => item.word)} />
-						<button type="button" class="ui-btn" onclick={removeSelected}>{m.savedPage.remove}</button>
-					</span>
-				{/if}
-			</div>
-			<!-- A ticked box says only "checked"; this says how many are now chosen -->
-			<p class="ui-sr-only" role="status">{everTicked ? m.export.selectedCount(selected.length) : ''}</p>
-			<ul class="ui-card list">
+			{#if !offline}
+				<div class="toolbar no-print" class:active={selected.length > 0} {@attach underHeader(selected.length > 0)}>
+					<label class="select-all">
+						<input
+							type="checkbox"
+							checked={selected.length === shown.length}
+							indeterminate={selected.length > 0 && selected.length < shown.length}
+							onchange={(event) => tickAll(event.currentTarget.checked)}
+						/>
+						{m.export.selectAll}
+						{#if selected.length}<span>· {m.export.selectedCount(selected.length)}</span>{/if}
+					</label>
+					{#if selected.length}
+						<span class="chosen">
+							<ListPicker variant="button" words={selected.map((item) => item.word)} />
+							<button type="button" class="ui-btn" onclick={removeSelected}>{m.savedPage.remove}</button>
+						</span>
+					{/if}
+				</div>
+				<!-- A ticked box says only "checked"; this says how many are now chosen -->
+				<p class="ui-sr-only" role="status">{everTicked ? m.export.selectedCount(selected.length) : ''}</p>
+			{/if}
+			<ul class={['ui-card list', { read: offline }]}>
 				{#each rows as item (item.word)}
 					{@const summary = summaries.get(item.word)}
 					{@const exportedAt = saved.exportedAt(item.word)}
 					<li>
-						<input
-							class="no-print"
-							type="checkbox"
-							aria-label={m.export.select(item.word)}
-							checked={ticked.has(item.word)}
-							onchange={(event) => (event.currentTarget.checked ? ticked.add(item.word) : ticked.delete(item.word))}
-						/>
-						<Headword text={summary?.headword ?? item.word} size="sm" href={wordPath(item.word)} />
+						{#if !offline}
+							<input
+								class="no-print"
+								type="checkbox"
+								aria-label={m.export.select(item.word)}
+								checked={ticked.has(item.word)}
+								onchange={(event) => (event.currentTarget.checked ? ticked.add(item.word) : ticked.delete(item.word))}
+							/>
+						{/if}
+						<Headword text={summary?.headword ?? item.word} size="sm" href={offline ? undefined : wordPath(item.word)} />
 						<!-- As a dictionary runs an entry on: the word, what it is, what it means -->
 						<span class="glosses">
 							{#if summary}<Grammar pos={summary.pos} inline /> <span lang="en">{summary.glosses.join('; ')}</span>
-								{#if summary.entries}<span class="no-print"><MeaningPicker shown={summary} entries={summary.entries} /></span>{/if}{/if}
+								{#if summary.entries && !offline}<span class="no-print"><MeaningPicker shown={summary} entries={summary.entries} /></span>{/if}{/if}
 							<!-- Its lists, other than the one in view; on a handout they are nobody's business -->
 							{#each saved.listsOf(item.word) as list (list.id)}
 								{#if list.id !== current?.id}<span class="ui-badge no-print">{list.name}</span>{/if}
@@ -792,7 +836,7 @@
 									<span class="ui-sr-only">{m.export.exported}</span>
 								</span>
 							{/if}
-							<SaveButton word={item.word} headword={summary?.headword ?? item.word} />
+							{#if !offline}<SaveButton word={item.word} headword={summary?.headword ?? item.word} />{/if}
 						</span>
 					</li>
 				{/each}
@@ -807,7 +851,7 @@
 	<AnkiSettingsDialog bind:open={settingsOpen} settings={ankiSettings} onsave={saveAnkiSettings} />
 
 	<!-- Just logged out, with nothing saved since: the empty page above has said it all, and the button -->
-	{#if !review.away || saved.items.length}
+	{#if !offline && (!review.away || saved.items.length)}
 		<section class="account no-print">
 			{#if !saved.signedIn}
 				<p>
@@ -1005,6 +1049,21 @@
 	.exported {
 		display: inline-flex;
 		color: var(--muted);
+	}
+
+	/* Without a connection there is no box to tick before the word */
+	.list.read {
+		margin-top: 0.75rem;
+	}
+
+	.list.read li {
+		grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr) auto;
+		padding-right: 1.1rem;
+	}
+
+	.offline {
+		max-width: var(--prose);
+		margin-bottom: 1rem;
 	}
 
 	.list li + li {
@@ -1226,6 +1285,14 @@
 			padding-left: 0.9rem;
 		}
 
+		.list.read li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.list.read .glosses {
+			grid-column: 1 / -1;
+		}
+
 		.select-all {
 			gap: 0.75rem;
 			margin-left: calc(0.9rem + 1px);
@@ -1254,14 +1321,16 @@
 			box-shadow: none;
 		}
 
-		.list li {
+		.list li,
+		.list.read li {
 			grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr);
 			align-items: baseline;
 			column-gap: 1rem;
 			padding: 0.25rem 0;
 		}
 
-		.glosses {
+		.glosses,
+		.list.read .glosses {
 			grid-row: auto;
 			grid-column: auto;
 			padding-bottom: 0;

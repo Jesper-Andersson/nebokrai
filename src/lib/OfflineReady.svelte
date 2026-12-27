@@ -7,6 +7,7 @@
 	import { version } from '$app/env';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
+	import RouteSound from '#lib/RouteSound.svelte';
 	import { askToKeep } from '#lib/keep-page.ts';
 	import { phrasesKept } from '#lib/keep-phrases.ts';
 	import { KEEP_PHRASES } from '#lib/offline.ts';
@@ -41,6 +42,7 @@
 <p class={{ 'ui-sr-only': !kept }} role="status">
 	{#if kept}<Icon name="check" size={16} /> <span>{m.offlinePhrases.kept}</span>{/if}
 </p>
+{#if kept}<RouteSound />{/if}
 
 <style>
 	p:not(:global(.ui-sr-only)) {

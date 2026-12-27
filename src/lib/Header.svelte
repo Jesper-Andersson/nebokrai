@@ -43,6 +43,7 @@
 	const current = (href: string) =>
 		pagePath() === href ||
 		(href === '/' && pagePath().startsWith('/word/')) ||
+		(href === '/saved' && within('/saved')) ||
 		(href === '/learn' && LEARN_PAGES.some(within));
 
 	// The ribbon under the bar is drawn by the current page's tab. A page that is

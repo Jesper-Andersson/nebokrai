@@ -24,7 +24,7 @@ const BASE = `http://localhost:${PORT}`;
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
 	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/poems/seamstress', '/poems/groves', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text', '/vocabulary', '/sound-and-spelling', '/reading', '/look-up',
-	'/placement', '/review', '/review/offline', '/review/hard', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/typing', '/is-ukrainian-hard', '/russian-or-ukrainian', '/sources', '/privacy', '/report',
+	'/placement', '/review', '/review/offline', '/review/hard', '/saved', '/saved/offline', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/typing', '/is-ukrainian-hard', '/russian-or-ukrainian', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates',
 	'/moving-to-ukraine', '/moving-to-ukraine/taxi', '/dialogues/taxi',
 	'/phrases/offline', '/phrases/offline?at=/dialogues/cafe'
@@ -282,7 +282,12 @@ await page.send('Network.setCacheDisabled', { cacheDisabled: false });
 await page.send('Network.setBypassServiceWorker', { bypass: false });
 await open('/dialogues/cafe');
 const isKept = `Promise.all([caches.open('flashcards-page').then((cache) => cache.match('/uk/phrases/offline')), caches.open('spoken').then((cache) => cache.keys())]).then(([page, sounds]) => !!page && sounds.length >= 10)`;
-if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) {
+const phrasesKept = await until(isKept, 'the phrases or the dialogue’s sound were not kept');
+// A saved word, and what it means
+await evaluate(`localStorage.setItem('saved', JSON.stringify([{ word: 'кава', saved_at: Date.now() }]))`);
+await open('/saved');
+const savedKept = `Promise.all([caches.open('flashcards-page').then((cache) => cache.match('/uk/saved/offline')), caches.open('flashcards').then((cache) => cache.match('/kept/saved'))]).then((kept) => kept.every(Boolean))`;
+if (phrasesKept && await until(savedKept, 'the saved words were not kept')) {
 	// That nothing answers, until the browser is closed
 	expected = /net::ERR_|Failed to load resource/;
 	const stopped = new Promise((done) => site.on('exit', done));
@@ -297,6 +302,8 @@ if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) 
 	await until(`location.search === '?at=/numbers/prices' && document.querySelectorAll('main li .headword').length > 10`, 'the kept prices did not open');
 	await page.send('Page.navigate', { url: `${BASE}/topics/cafe` });
 	await until(`location.search === '?at=/topics/cafe' && document.querySelectorAll('main li .headword').length === 10`, 'the kept topic did not open');
+	await page.send('Page.navigate', { url: `${BASE}/saved` });
+	await until(`location.pathname === '/saved/offline' && document.querySelector('main .list')?.textContent.includes('coffee')`, 'the kept saved words did not open');
 }
 
 await page.close();

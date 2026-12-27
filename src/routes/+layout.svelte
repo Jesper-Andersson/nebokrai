@@ -9,6 +9,8 @@
 	import { backShutsPanels } from '#lib/back.ts';
 	import { onMount, tick, untrack, type Component } from 'svelte';
 	import Appeal from '#lib/Appeal.svelte';
+	import { askJson, posting } from '#lib/ask.ts';
+	import type { WordSummary } from '#lib/search/word.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Tooltip } from 'bits-ui';
@@ -24,7 +26,7 @@
 	import { messagesFor } from '#lib/i18n.ts';
 	import { provideRevealHint } from '#lib/reveal-hint.svelte.ts';
 	import { askToKeep } from '#lib/keep-page.ts';
-	import { KEEP_PHRASES, isOfflinePage } from '#lib/offline.ts';
+	import { KEEP_PHRASES, KEEP_SAVED, isOfflinePage } from '#lib/offline.ts';
 	import { provideReview } from '#lib/review.svelte.ts';
 	import { provideSaved } from '#lib/saved.svelte.ts';
 	import { catchUp, provideSettings, type Lang } from '#lib/settings.ts';
@@ -85,6 +87,24 @@
 	// svelte-ignore state_referenced_locally
 	provideReview(data.user?.id ?? null, offline, offline || data.unsure);
 	onMount(() => void saved.load());
+
+	// What a newly saved word means is kept too, for whoever has the Saved page
+	// in this browser (saved-kept.ts). /saved does so itself, and the installed
+	// app has the page from the first saved word on. A moment later, as several
+	// words are often saved in a row.
+	const MEANINGS_AFTER_MS = 3000;
+	$effect(() => {
+		if (offline || !saved.ready || page.route.id === '/saved') return;
+		const words = saved.items.map((item) => item.word);
+		const timer = setTimeout(() => {
+			if (words.length && matchMedia('(display-mode: standalone)').matches) void askToKeep(KEEP_SAVED).catch(() => {});
+			void import('#lib/saved-kept.ts').then(({ catchUpMeanings }) => catchUpMeanings(
+				words, (word) => saved.meaningOf(word),
+				async (part) => (await askJson<{ words: WordSummary[] }>('/api/words/summary', posting({ words: part, meanings: saved.meaningsOf(part) }))).words
+			)).catch(() => {});
+		}, MEANINGS_AFTER_MS);
+		return () => clearTimeout(timer);
+	});
 
 	// A button pressed before the scripts had come (src/app.html). The page inside
 	// this frame is mounted before the frame is, so it can answer by now. After a

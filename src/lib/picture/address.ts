@@ -10,7 +10,7 @@ import { localPath, type Lang } from '../address.ts';
 export const SITE_PICTURE = '/og.png';
 
 /** The pages nobody is sent a link to. */
-const NOT_SENT = /^\/(stats|suggestions|phrases\/offline|review\/offline|dev\/.*)$/;
+const NOT_SENT = /^\/(stats|suggestions|phrases\/offline|review\/offline|saved\/offline|dev\/.*)$/;
 
 /** For a page's path without its language, as a browser writes it (%D0%BA for к). */
 export const picturePath = (path: string, lang: Lang): string =>

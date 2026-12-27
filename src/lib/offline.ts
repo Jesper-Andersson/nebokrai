@@ -1,6 +1,6 @@
 // The pages kept in the browser for a day without a connection, and what each
-// stands in for. There are two: the flashcards (/review/offline), and the
-// phrases, dialogues, words by topic, numbers and the way through moving to
+// stands in for. There are three: the flashcards (/review/offline), the
+// saved words (/saved/offline), and the phrases, dialogues, words by topic, numbers and the way through moving to
 // Ukraine (/phrases/offline), which are one page because their text is small
 // and would be five copies of the same scripts as five. The service worker (src/service-worker/index.ts) keeps
 // them and answers with them.
@@ -14,13 +14,20 @@ export const OFFLINE_PHRASES = '/phrases/offline';
 /** What a page sends the service worker to have that one kept. */
 export const KEEP_PHRASES = 'keep-phrases-page';
 
+/** The saved words without a connection (saved-kept.ts keeps their meanings). */
+export const OFFLINE_SAVED = '/saved/offline';
+/** What the Saved page sends the service worker to have that one kept. */
+export const KEEP_SAVED = 'keep-saved-page';
+
 /** The kept pages by the message that asks for each. */
-export const KEPT_PAGES: Readonly<Record<string, string>> = { [KEEP_PAGE]: OFFLINE_REVIEW, [KEEP_PHRASES]: OFFLINE_PHRASES };
+export const KEPT_PAGES: Readonly<Record<string, string>> = {
+	[KEEP_PAGE]: OFFLINE_REVIEW, [KEEP_PHRASES]: OFFLINE_PHRASES, [KEEP_SAVED]: OFFLINE_SAVED
+};
 
 /** The header that says which build a kept page is from. */
 export const KEPT_BUILD = 'x-kept-build';
 
-export const isOfflinePage = (path: string | null): boolean => path === OFFLINE_REVIEW || path === OFFLINE_PHRASES;
+export const isOfflinePage = (path: string | null): boolean => path !== null && Object.values(KEPT_PAGES).includes(path);
 
 /** /phrases, /phrases/thanks, /dialogues, /dialogues/cafe, /topics/cafe, /numbers/time, /moving-to-ukraine/taxi */
 const PHRASES = /^\/(?:phrases|dialogues|topics|numbers|moving-to-ukraine)(?:\/[^/]+)?$/;
@@ -28,6 +35,7 @@ const PHRASES = /^\/(?:phrases|dialogues|topics|numbers|moving-to-ukraine)(?:\/[
 /** The bare address of the kept page that stands in for this one, or null: /dialogues/cafe is /phrases/offline?at=/dialogues/cafe. */
 export function standIn(path: string, search = ''): { page: string; address: string } | null {
 	if (path === '/review') return { page: OFFLINE_REVIEW, address: OFFLINE_REVIEW + search };
+	if (path === '/saved') return { page: OFFLINE_SAVED, address: OFFLINE_SAVED + search };
 	if (path !== OFFLINE_PHRASES && PHRASES.test(path)) return { page: OFFLINE_PHRASES, address: `${OFFLINE_PHRASES}?at=${path}` };
 	return null;
 }
@@ -35,6 +43,7 @@ export function standIn(path: string, search = ''): { page: string; address: str
 /** The page a kept one stands in for, to go to with a connection: the other way round. */
 export function standsFor(url: { search: string; searchParams: Pick<URLSearchParams, 'get'> }, page: string): string {
 	if (page === OFFLINE_REVIEW) return `/review${url.search}`;
+	if (page === OFFLINE_SAVED) return `/saved${url.search}`;
 	const at = url.searchParams.get('at') ?? '';
 	return standIn(at)?.page === OFFLINE_PHRASES ? at : '/phrases';
 }

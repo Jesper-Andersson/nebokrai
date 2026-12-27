@@ -95,7 +95,15 @@ export const en = {
 		remove: 'Remove from saved',
 		removed: (n: number) => (n === 1 ? '1 word removed from saved' : `${n.toLocaleString('en-GB')} words removed from saved`),
 		notRestored: 'Couldn’t bring the words back. Try again later.',
-		transfer: 'Export or import'
+		transfer: 'Export or import',
+		/** On /saved/offline */
+		offline: {
+			works: 'You are offline, but you can still read your saved words. To change the list or look a word up, you need a connection.',
+			none: 'There are no saved words in this browser yet. Open them once while you are online, and they will open offline too.',
+			open: 'Open your saved words online',
+			/** The way here from other pages kept for offline use */
+			toWords: 'Read your saved words'
+		}
 	},
 	/** Downloading the saved words as a file (the Saved page). */
 	export: {
@@ -1321,7 +1329,14 @@ export const en = {
 		/** Under a dialogue or replies whose lines were not kept, on a device with no voice of its own */
 		silent: 'The sound of this page is not kept in this browser.',
 		/** On /moving-to-ukraine, once they are kept */
-		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online. Their sound is not kept if your browser is set to save data.'
+		kept: 'These situations now also open without a connection in this browser, and so do the phrases, dialogues, numbers and words by topic. To hear a conversation or its replies offline, open them once while you are online, or download the sound of them all.',
+		/** The button under that, and what it says while it works and after */
+		sound: {
+			download: (mb: string) => `Download all the sound (${mb} MB)`,
+			working: (done: number, total: number) => `Downloading: ${done} of ${total}`,
+			done: 'The sound of these conversations and replies is in this browser.',
+			failed: 'Not all of the sound could be downloaded. Press again for the rest.'
+		}
 	},
 	/** Everyday dialogues (/dialogues): the list, a dialogue, and the round where the learner says their part. The lines are in dialogues.ts. */
 	dialogues: {

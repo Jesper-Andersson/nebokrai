@@ -92,6 +92,16 @@ function recallStability(d: number, s: number, r: number, rating: Rating): numbe
 	return round8(clamp(s * (1 + growth), MIN_STABILITY, MAX_INTERVAL));
 }
 
+/**
+ * The ease that says the same to Anki's older scheduler, SM-2: how many times
+ * longer the next interval is after a "Good" on the day the card is due. Anki
+ * works a difficulty out of the ease with this same formula when a card has no
+ * log of answers, so the number holds in both directions.
+ */
+export function easeOf({ stability: s, difficulty: d }: Memory): number {
+	return clamp(recallStability(d, s, RETENTION, GOOD) / s, 1.3, 4);
+}
+
 function forgetStability(d: number, s: number, r: number): number {
 	const after = W[11] * Math.pow(d, -W[12]) * (Math.pow(s + 1, W[13]) - 1) * Math.exp((1 - r) * W[14]);
 	return round8(clamp(after, MIN_STABILITY, MAX_INTERVAL));

@@ -1,0 +1,13 @@
+{
+	"time": "04:10",
+	"kind": "new",
+	"title": {
+		"en": "Take your flashcards to Anki with their progress",
+		"uk": "Перенесіть картки в Anki разом із поступом"
+	},
+	"body": {
+		"en": "Press “Take your cards to Anki” on the flashcards page, or export saved words as an Anki deck: each card keeps its next review.",
+		"uk": "Натисніть «Перенести картки в Anki» на сторінці карток або експортуйте збережене як колоду Anki: кожна картка матиме ту саму дату наступного повторення."
+	},
+	"href": "/review"
+}

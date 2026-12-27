@@ -1,0 +1,9 @@
+{
+	"time": "04:11",
+	"kind": "fixes",
+	"body": {
+		"en": "Importing a deck says how many words did not fit in Saved, and mentions progress only when the deck has some.",
+		"uk": "Після імпорту колоди видно, скільки слів не вмістилося до збереженого, а про поступ сказано лише тоді, коли він є."
+	},
+	"href": "/import"
+}

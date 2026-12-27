@@ -1710,7 +1710,11 @@ export const en = {
 		check: 'Check',
 		giveUp: 'Show me',
 		latin: 'Use Ukrainian letters here. The keyboard button opens them.',
-		noSound: 'This word can’t be played right now.',
+		/** No recording, and no voice in the browser to read it */
+		noSound: 'This word can’t be played in your browser, so it won’t count.',
+		lost: 'This word can’t be played right now. Check your connection.',
+		/** When none of the round's other words could be played either */
+		noneLost: 'None of the words left can be played right now. Your round is kept while this page is open, so check your connection and try again.',
 		skip: 'Next word',
 		you: 'You wrote',
 		related: 'Compare:'

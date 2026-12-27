@@ -7,6 +7,7 @@
 // students of English). No good trial of this very exercise was found, so the
 // page promises nothing.
 import type { Random } from '../practice/round.ts';
+import type { HeardRound } from '../put-off.ts';
 import { tokens } from '../sentence.ts';
 import { LISTENING_SENTENCES, type ListeningSentence } from './sentences.ts';
 
@@ -66,16 +67,8 @@ export function readHeard(kept: string | null): number[] {
 	}
 }
 
-/** A round as it goes. */
-export interface ListeningRound {
-	/** Still to be asked; the first is the one on show. */
-	queue: readonly ListeningSentence[];
-	total: number;
-	/** Got wrong the first time, in the order they came. */
-	missed: readonly ListeningSentence[];
-	/** How many were put off, one after another, since the last answer: they could not be played. */
-	putOff: number;
-}
+/** A round as it goes; what cannot be played is put off (put-off.ts). */
+export type ListeningRound = HeardRound<ListeningSentence>;
 
 export const begin = (sentences: readonly ListeningSentence[]): ListeningRound => ({ queue: sentences, total: sentences.length, missed: [], putOff: 0 });
 
@@ -88,18 +81,3 @@ export function answered(round: ListeningRound, right: boolean): ListeningRound 
 	if (right || isAgain(round)) return { ...round, queue: rest, putOff: 0 };
 	return { ...round, queue: [...rest, now], missed: [...round.missed, now], putOff: 0 };
 }
-
-/**
- * Could not be played: it comes again after the others. It was left out of the
- * round until 2026-12-27, and with the connection lost each press on "Next
- * sentence" took one away, until the page stood at its start without a word.
- */
-export const putOff = (round: ListeningRound): ListeningRound =>
-	({ ...round, queue: [...round.queue.slice(1), round.queue[0]], putOff: round.putOff + 1 });
-
-/** When the one on show cannot be played either: none of those left can, so there is no next one to offer. */
-export const isStuck = ({ queue, putOff }: ListeningRound): boolean => putOff >= queue.length - 1;
-
-/** Ended with sentences left that could not be played: those never answered are not counted. */
-export const cutShort = (round: ListeningRound): ListeningRound =>
-	({ ...round, queue: [], total: round.total - round.queue.filter((each) => !round.missed.includes(each)).length });

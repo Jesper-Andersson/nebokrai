@@ -2,7 +2,7 @@
 	"time": "03:27",
 	"kind": "fixes",
 	"body": {
-		"en": "Losing the connection in “Listen and fill in” no longer uses up the round: a sentence that can’t be played waits for later.",
-		"uk": "Якщо у вправі «Послухайте й доповніть» зникне з’єднання, раунд тепер не пропаде: речення, яке не вдалося відтворити, прозвучить пізніше."
+		"en": "Losing the connection in “Listen and fill in” or “Hear it, write it” no longer uses up the round: what can’t be played waits for later.",
+		"uk": "Якщо у вправах «Послухайте й доповніть» чи «Почуйте й напишіть» зникне з’єднання, раунд тепер не пропаде: те, що не вдалося відтворити, прозвучить пізніше."
 	}
 }

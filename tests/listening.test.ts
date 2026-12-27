@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-	LEVELS, ROUND, answered, begin, choicesOf, cutShort, gapOf, isAgain, isStuck, planRound, putOff, readHeard, withHeard
+	LEVELS, ROUND, answered, begin, choicesOf, gapOf, isAgain, planRound, readHeard, withHeard
 } from '../src/lib/listen/round.ts';
 import { LISTENING_SENTENCES } from '../src/lib/listen/sentences.ts';
+import { cutShort, isStuck, putOff } from '../src/lib/put-off.ts';
 import { tokens } from '../src/lib/sentence.ts';
 import { syllables } from '../src/lib/stress.ts';
 

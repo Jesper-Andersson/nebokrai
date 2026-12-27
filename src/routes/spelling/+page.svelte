@@ -6,7 +6,8 @@
      Before a round: what to practise (all, or one of the seven things that make
      a word hard to spell), Start, and the rules. A round is ten words
      (spelling/round.ts), asked by SpellingQuestion.svelte; a missed one comes
-     back at the end until it is right.
+     back at the end until it is right, and one that cannot be played for want of
+     a connection is put off until the others are done (put-off.ts).
 
      The words missed are remembered in this browser, and come first next time.
      A finished round counts its day as practised, as the look-alikes' does. -->
@@ -21,6 +22,7 @@
 	import SpellingQuestion from '#lib/SpellingQuestion.svelte';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { cutShort, isStuck, putOff } from '#lib/put-off.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { wordPlayer } from '#lib/review/sound.ts';
@@ -73,8 +75,15 @@
 
 	/** Each word's recording, by its plain spelling. */
 	let sounds = $state.raw<Record<string, string>>({});
-	/** The word on show could not be heard: neither its recording nor a Ukrainian voice. */
-	let silent = $state(false);
+	/** The recordings could not be asked for: a word without one may have one after all. */
+	let unasked = false;
+	/**
+	 * Why the word on show could not be heard, with no Ukrainian voice to read it: its recording did
+	 * not come, which may pass, or it has none.
+	 */
+	let silent = $state<'lost' | 'never' | null>(null);
+	/** It has sounded once, and can be written. */
+	let heard = $state(false);
 	let stopVoice = () => {};
 
 	function hush() {
@@ -86,16 +95,27 @@
 		const word = queue[0];
 		if (!word) return;
 		hush();
-		silent = false;
+		silent = null;
+		const mine = shown;
+		if (unasked && !sounds[keyOf(word)]) {
+			await fetchSounds(queue);
+			if (mine !== shown || stage !== 'round') return;
+		}
 		const url = sounds[keyOf(word)];
 		const played = url ? await player.play(url) : 'failed';
+		if (mine !== shown || stage !== 'round') return;
+		if (played === 'playing') heard = true;
 		// Blocked: the browser wants a press, and "Play again" is one
-		if (played !== 'failed' || word !== queue[0]) return;
-		if (lacksUkrainian()) silent = true;
-		else stopVoice = speak(word.word, radio.duck());
+		if (played !== 'failed') return;
+		if (lacksUkrainian()) silent = url || unasked ? 'lost' : 'never';
+		else {
+			heard = true;
+			stopVoice = speak(word.word, radio.duck());
+		}
 	}
 
 	async function fetchSounds(words: SpellingWord[]) {
+		unasked = true;
 		try {
 			const res = await fetch('/api/words/cards', {
 				method: 'POST',
@@ -105,6 +125,7 @@
 			});
 			if (!res.ok) return;
 			const cards: WordCard[] = (await res.json()).words;
+			unasked = false;
 			sounds = { ...sounds, ...Object.fromEntries(cards.flatMap((card) => (card.audio_url ? [[card.word, card.audio_url]] : []))) };
 		} catch {
 			// The browser's own voice reads them, where it has a Ukrainian one
@@ -119,6 +140,8 @@
 	let queue = $state.raw<SpellingWord[]>([]);
 	let total = $state(0);
 	let missed = $state.raw<SpellingWord[]>([]);
+	/** Words put off one after another (put-off.ts). */
+	let waiting = $state(0);
 	/** Counts the questions shown, so that each has a component of its own, also the same word twice running. */
 	let shown = $state(0);
 	/** Sounds that arrive after the round was left, or another begun, start nothing. */
@@ -139,6 +162,9 @@
 		queue = words;
 		total = words.length;
 		missed = [];
+		waiting = 0;
+		heard = false;
+		silent = null;
 		shown += 1;
 		stage = 'round';
 		// While a round runs, a phone's header slims down (Header.svelte)
@@ -158,12 +184,18 @@
 		keepMissed();
 	}
 
-	/** On to the next word; `again` puts this one at the end. A word that could not be heard is left out. */
+	/** On to the next word; `again` puts this one at the end. */
 	function goOn(again: boolean) {
-		hush();
+		waiting = 0;
 		const [word, ...rest] = queue;
-		queue = again ? [...rest, word] : rest;
-		silent = false;
+		moveTo(again ? [...rest, word] : rest);
+	}
+
+	function moveTo(next: SpellingWord[]) {
+		hush();
+		queue = next;
+		silent = null;
+		heard = false;
 		shown += 1;
 		if (queue.length) return void hear();
 		leave('summary');
@@ -171,11 +203,25 @@
 		review.finishRound(Date.now());
 	}
 
+	/** A word that has no recording is left out. One missed before was counted then. */
 	function skip() {
-		total -= 1;
-		const rest = queue.slice(1);
-		if (!rest.length && total === 0) return void toSetup();
-		goOn(false);
+		if (!missed.includes(queue[0])) total -= 1;
+		if (total === 0) return void toSetup();
+		moveTo(queue.slice(1));
+	}
+
+	const asRound = () => ({ queue, total, missed, putOff: waiting });
+
+	function later() {
+		const next = putOff(asRound());
+		waiting = next.putOff;
+		moveTo([...next.queue]);
+	}
+
+	function end() {
+		total = cutShort(asRound()).total;
+		if (total === 0) return void toSetup();
+		moveTo([]);
 	}
 
 	function leave(to: 'setup' | 'summary') {
@@ -235,7 +281,10 @@
 			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
-			<SpellingQuestion word={queue[0]} {silent} onhear={hear} onanswer={answer} onnext={goOn} onskip={skip} />
+			<SpellingQuestion
+				word={queue[0]} {silent} {heard} onhear={hear} onanswer={answer} onnext={goOn} onskip={skip}
+				onputoff={isStuck(asRound()) ? undefined : later} onend={end}
+			/>
 		{/key}
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->

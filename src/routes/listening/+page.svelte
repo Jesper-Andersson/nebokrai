@@ -21,12 +21,13 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import ListeningQuestion from '#lib/listen/ListeningQuestion.svelte';
 	import {
-		HEARD_KEY, LEVELS, WORDS_OF_LEVEL, answered, begin, cutShort, isStuck, planRound, putOff, readHeard, soundOf, withHeard,
+		HEARD_KEY, LEVELS, WORDS_OF_LEVEL, answered, begin, planRound, readHeard, soundOf, withHeard,
 		type Level, type ListeningRound
 	} from '#lib/listen/round.ts';
 	import { LISTENING_SENTENCES, type ListeningSentence } from '#lib/listen/sentences.ts';
 	import { Listening } from '#lib/listening.svelte.ts';
 	import type { Phrase } from '#lib/phrases.ts';
+	import { cutShort, isStuck, putOff } from '#lib/put-off.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { wordPlayer } from '#lib/review/sound.ts';

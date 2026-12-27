@@ -24,15 +24,22 @@
 	import type { SpellingWord } from '#lib/spelling/words.ts';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
-	let { word, silent, onhear, onanswer, onnext, onskip }: {
+	let { word, silent, heard, onhear, onanswer, onnext, onskip, onputoff, onend }: {
 		word: SpellingWord;
-		/** It cannot be heard in this browser. */
-		silent: boolean;
+		/** Why it cannot be heard: its recording did not come, or there is none and no voice to read it. */
+		silent: 'lost' | 'never' | null;
+		/** It has sounded once. */
+		heard: boolean;
 		onhear: () => void;
 		onanswer: (right: boolean) => void;
 		/** `again`: the word was missed and is to be asked once more. */
 		onnext: (again: boolean) => void;
+		/** On from a word that has no recording, which is left out. */
 		onskip: () => void;
+		/** The recording did not come, and another may: this one comes again later. Left out when none of the others came either. */
+		onputoff?: () => void;
+		/** Ends the round with what was answered. */
+		onend: () => void;
 	} = $props();
 
 	const settings = useSettings();
@@ -68,6 +75,14 @@
 		field?.focus({ preventScroll: true });
 	}
 
+	let hearButton: HTMLButtonElement | undefined = $state();
+
+	/** "Try again" goes as it is pressed: the button that plays takes the focus. */
+	function retry() {
+		hearButton?.focus({ preventScroll: true });
+		onhear();
+	}
+
 	const focus = (node: HTMLElement) => node.focus({ preventScroll: true });
 
 	// The on-screen keyboard's keys, and a real keyboard's through it, type where the caret stands
@@ -90,16 +105,30 @@
 
 <article class="ui-card card">
 	<p class="ask" id="{uid}-ask">{m.spelling.ask}</p>
-	<button type="button" class="ui-btn hear" onclick={onhear}>
+	<button type="button" class="ui-btn hear" bind:this={hearButton} onclick={onhear}>
 		<Icon name="speaker" size={22} />
 		{m.spelling.again}
 	</button>
 	<p class="meaning" lang="en" id="{uid}-means">{word.means}</p>
 
-	{#if silent && !result}
+	<!-- Heard once, it can be written: what was typed stays where it was -->
+	{#if silent && heard && !result}<p role="status">{m.spelling.lost}</p>{/if}
+	{#if silent && !heard && !result}
 		<div class="told" role="status">
-			<p>{m.spelling.noSound}</p>
-			<button type="button" class="ui-btn" onclick={onskip} {@attach focus}>{m.spelling.skip}</button>
+			{#if silent === 'never'}
+				<p>{m.spelling.noSound}</p>
+				<button type="button" class="ui-btn" onclick={onskip} {@attach focus}>{m.spelling.skip}</button>
+			{:else}
+				<p>{onputoff ? m.spelling.lost : m.spelling.noneLost}</p>
+				<div class="ways">
+					<button type="button" class="ui-btn" onclick={retry} {@attach focus}>{m.listening.retry}</button>
+					{#if onputoff}
+						<button type="button" class="ui-btn" onclick={onputoff}>{m.listening.putOff}</button>
+					{:else}
+						<button type="button" class="ui-btn" onclick={onend}>{m.listening.end}</button>
+					{/if}
+				</div>
+			{/if}
 		</div>
 	{:else if !result}
 		<form onsubmit={submit}>
@@ -166,6 +195,13 @@
 </article>
 
 <style>
+	.ways {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem;
+	}
+
 	p {
 		margin: 0;
 	}

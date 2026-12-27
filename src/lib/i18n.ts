@@ -53,3 +53,8 @@ export function homeSaid(m: Messages, note: { word: string; means: string; say: 
 export function alikeSaid(m: Messages, note: { lang: 'ru' | 'pl'; word: string; means: string; say: string; also: boolean }): string {
 	return `${m.alike.inLang[note.lang]} ${note.word} ${note.also ? m.alike.alsoMeans : m.alike.means} ${m.alike.quoted(note.means)}. ${m.alike.say} ${note.say}.`;
 }
+
+/** The line about a first name as a screen reader is told it: As a first name, Jesper is Є́спер in Ukrainian. */
+export function nameSaid(m: Messages, note: { name: string; uk: string[] }): string {
+	return `${m.nameNote.before} ${note.name} ${m.nameNote.is} ${note.uk.join(m.nameNote.or)}${m.nameNote.after}`;
+}

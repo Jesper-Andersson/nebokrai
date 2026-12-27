@@ -1,0 +1,8 @@
+{
+	"time": "03:42",
+	"kind": "fixes",
+	"body": {
+		"en": "The bar that plays a story no longer covers the word you reach with the keyboard, nor the middle of the screen when your text is set very large.",
+		"uk": "Панель відтворення більше не закриває слово, до якого ви перейшли за допомогою клавіатури, а якщо текст дуже збільшено, не затуляє й середину екрана."
+	}
+}

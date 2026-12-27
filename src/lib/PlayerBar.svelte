@@ -6,11 +6,12 @@
      The switches are given to it. Without a sound to play they are all there is,
      and it is no bar. -->
 <script lang="ts">
-	import { onMount, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { PartPlayer } from '#lib/part-player.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { underHeader } from '#lib/under-header.ts';
 
 	let { player, where, by = '', children }: {
 		player: PartPlayer;
@@ -25,20 +26,9 @@
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 	let label = $derived(player.playing ? m.read.pause : m.read.play);
-
-	/** The site header's height, which the bar stands under. */
-	let header = $state(0);
-	onMount(() => {
-		const bar = document.querySelector('header');
-		const measure = () => (header = bar?.getBoundingClientRect().height ?? 0);
-		measure();
-		const watch = new ResizeObserver(measure);
-		if (bar) watch.observe(bar);
-		return () => watch.disconnect();
-	});
 </script>
 
-<div class="player no-print" class:bare={!player.ready} style:top="{header}px">
+<div class="player no-print" class:bare={!player.ready} {@attach underHeader(player.ready)}>
 	{#if player.ready}
 		<button type="button" class="round" onclick={() => player.toggle()} aria-label={label} title={label}>
 			<Icon name={player.playing ? 'stop' : 'play'} size={18} filled />
@@ -158,6 +148,15 @@
 
 		.divider {
 			display: none;
+		}
+	}
+
+	/* Where the text is so large that the header scrolls away (Header.svelte),
+	   the bar does too: at 200% on a phone it takes 294 of the 800px, and each
+	   page has a button of its own. */
+	@media (max-width: 17rem), (max-height: 20rem) {
+		.player {
+			position: static;
 		}
 	}
 </style>

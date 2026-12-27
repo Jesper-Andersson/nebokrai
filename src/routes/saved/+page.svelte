@@ -3,7 +3,8 @@
      headwords and meanings are then asked from /api/words/summary. The Export
      menu (Bits UI DropdownMenu) downloads all of the list, the ticked words or
      the words not exported before, as a file built in src/lib/export.ts from
-     /api/words/cards. The same menu sends them straight into Anki through
+     /api/words/cards, or as an Anki deck that keeps the progress
+     (src/lib/anki-package.ts). The same menu sends them straight into Anki through
      AnkiConnect (src/lib/anki-connect.ts). With lists (src/lib/lists.ts), a
      row of chips above the words shows one list at a time, and the export
      then takes its words from the list in view.
@@ -26,6 +27,7 @@
 		ANKI_CONNECT_PAGE, AnkiError, DEFAULT_SETTINGS, browserInvoke, readSettings, sendToAnki, type AnkiSettings,
 		type SendResult
 	} from '#lib/anki-connect.ts';
+	import { download } from '#lib/download.ts';
 	import { READLANG_MAX, exportFile, type ExportFormat } from '#lib/export.ts';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
@@ -36,7 +38,6 @@
 	import MeaningPicker from '#lib/MeaningPicker.svelte';
 	import SaveButton from '#lib/SaveButton.svelte';
 	import ShareList from '#lib/ShareList.svelte';
-	import { SEND_WAIT_MS } from '#lib/ask.ts';
 	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { MAX_LIST_NAME, SUMMARY_MAX, type SavedWord } from '#lib/saved.ts';
 	import { plan } from '#lib/review/cards.ts';
@@ -45,9 +46,11 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { PROGRESS, finds, progressOf, type Progress } from '#lib/saved-view.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
-	import type { WordCard, WordSummary } from '#lib/search/word.ts';
+	import type { WordSummary } from '#lib/search/word.ts';
+	import { fetchWordCards } from '#lib/word-cards.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
+	import { underHeader } from '#lib/under-header.ts';
 
 	const settings = useSettings();
 	const saved = useSaved();
@@ -139,17 +142,6 @@
 		only = null;
 		query = '';
 	}
-
-	// The bar for the ticked words stays in sight under the site's own header,
-	// whose height differs with the width.
-	let header = $state(0);
-	onMount(() => {
-		const bar = document.querySelector('header');
-		if (!bar) return;
-		const measure = new ResizeObserver(() => (header = bar.offsetHeight));
-		measure.observe(bar);
-		return () => measure.disconnect();
-	});
 
 	// The rows are put on the page a few at a time. Each has a tooltip and a
 	// list picker of its own, and 1,500 of them built in one go froze the tab
@@ -320,6 +312,7 @@
 	// more step from the visitor, and a send has a result or a reason it failed.
 	type AnkiNote =
 		| { kind: 'file' }
+		| { kind: 'deck' }
 		// A Readlang file. `words` is everything the export was asked for, kept
 		// as it was then, and the file just downloaded held words[from..to).
 		// Readlang takes 200 words per file, so a longer list goes out in parts,
@@ -346,6 +339,7 @@
 	let notice = $derived.by((): Notice | null => {
 		if (!ankiNote) return null;
 		if (ankiNote.kind === 'file') return { tone: 'info', title: m.export.ankiFile, body: m.export.ankiHint };
+		if (ankiNote.kind === 'deck') return { tone: 'info', title: m.export.ankiFile, body: m.export.ankiDeckHint };
 		if (ankiNote.kind === 'readlang') {
 			const { words, from, to } = ankiNote;
 			const total = words.length;
@@ -373,18 +367,7 @@
 	// that could not be fetched whole throws: half a deck would look like a
 	// finished one.
 	async function cardsInScope(items: SavedWord[] = inScope(scope)) {
-		const cards = new Map<string, WordCard>();
-		for (let i = 0; i < items.length; i += SUMMARY_MAX) {
-			const words = items.slice(i, i + SUMMARY_MAX).map((item) => item.word);
-			const res = await fetch('/api/words/cards', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ words, meanings: saved.meaningsOf(words) }),
-				signal: AbortSignal.timeout(SEND_WAIT_MS)
-			});
-			if (!res.ok) throw new Error(String(res.status));
-			for (const card of (await res.json()).words as WordCard[]) cards.set(card.word, card);
-		}
+		const cards = await fetchWordCards(items.map((item) => item.word), (words) => saved.meaningsOf(words));
 		// Saved order, newest first. A word with no entry any more is left out.
 		const rows = items.flatMap((item) => {
 			const card = cards.get(item.word);
@@ -446,16 +429,6 @@
 		}
 	}
 
-	function download(name: string, type: string, text: string) {
-		const url = URL.createObjectURL(new Blob([text], { type }));
-		const link = document.createElement('a');
-		link.href = url;
-		link.download = name;
-		link.click();
-		// Not at once: the browser may not have started reading the file yet.
-		setTimeout(() => URL.revokeObjectURL(url), 10_000);
-	}
-
 	// Build the file here and hand it to the browser as a download.
 	async function exportAs(format: ExportFormat) {
 		if (format === 'readlang') return readlangPart(inScope(scope), 0);
@@ -466,6 +439,29 @@
 			const file = exportFile(format, rows, (pos) => posLabel(m, pos), new Date());
 			download(file.name, file.type, file.text);
 			ankiNote = format === 'anki' ? { kind: 'file' } : null;
+			afterExport(rows.map((row) => row.word));
+		} catch {
+			toaster.addToast({ data: { title: m.export.failed } });
+		} finally {
+			exporting = false;
+		}
+	}
+
+	// The deck that opens in Anki with each word's progress on it
+	async function exportDeck() {
+		if (exporting) return;
+		exporting = true;
+		try {
+			// Both before the first word is written: the cards may still be on
+			// their way from the account, and every word would go out as new
+			const [rows, { downloadAnkiDeck }] = await Promise.all([
+				cardsInScope(), import('#lib/anki-download.ts'), review.load()
+			]);
+			// The first exchange with the account failed: asked once more
+			if (!review.hasCopy) await review.sync();
+			if (!review.hasCopy) throw new Error('no progress yet');
+			await downloadAnkiDeck('nebokrai-saved', rows, review.cards, (pos) => posLabel(m, pos));
+			ankiNote = { kind: 'deck' };
 			afterExport(rows.map((row) => row.word));
 		} catch {
 			toaster.addToast({ data: { title: m.export.failed } });
@@ -541,6 +537,7 @@
 						<DropdownMenu.Separator class="ui-menu-separator" />
 						<DropdownMenu.Group>
 							<DropdownMenu.GroupHeading class="ui-menu-heading">{m.export.as}</DropdownMenu.GroupHeading>
+							<DropdownMenu.Item class="ui-menu-item" onSelect={exportDeck}>{m.export.ankiDeck}</DropdownMenu.Item>
 							{#each formats as format (format)}
 								<DropdownMenu.Item class="ui-menu-item" onSelect={() => exportAs(format)}>
 									{m.export[format]}
@@ -739,7 +736,7 @@
 			{#if narrowed}<button type="button" class="all no-print" onclick={showAll}>{m.savedPage.showAll}</button>{/if}
 		{/if}
 		{#if shown.length}
-			<div class="toolbar no-print" class:active={selected.length > 0} style:top="{header}px">
+			<div class="toolbar no-print" class:active={selected.length > 0} {@attach underHeader(selected.length > 0)}>
 				<label class="select-all">
 					<input
 						type="checkbox"

@@ -72,8 +72,8 @@ export function progressOf(card: AnkiCard, created: number, now: number): Progre
 
 	if (card.memory) {
 		const due = dueOf(card, created);
-		// Without a log (an export that left it out), a review card was last seen one interval before it is due.
-		const last_review = Math.min(last ?? due - Math.max(card.interval, 1) * DAY, now);
+		// Without a log (an export that left it out) or a date of its own, a review card was last seen one interval before it is due.
+		const last_review = Math.min(last ?? card.answered ?? due - Math.max(card.interval, 1) * DAY, now);
 		const reps = Math.max(card.reps, 1);
 		return {
 			due,

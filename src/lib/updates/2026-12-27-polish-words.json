@@ -1,0 +1,13 @@
+{
+	"time": "03:40",
+	"kind": "changed",
+	"title": {
+		"en": "Search with a Polish word",
+		"uk": "Шукайте за польським словом"
+	},
+	"body": {
+		"en": "Over 300 everyday Polish words, such as dziękuję and gdzie, now lead to the Ukrainian word, with or without the Polish letters.",
+		"uk": "Понад 300 повсякденних польських слів, як-от dziękuję і gdzie, тепер ведуть до українського слова, навіть якщо набрати їх без польських літер."
+	},
+	"href": "/look-up"
+}

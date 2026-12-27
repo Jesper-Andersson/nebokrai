@@ -1116,7 +1116,7 @@ script's own comment says why this voice, and how to have a line read again.
     python3 data/read_aloud.py nebokrai.db --check
     voice/bin/python data/read_aloud.py nebokrai.db
 
-Reads each page of ten tales (`READ` in the script) and each paragraph of `/modern-texts` into
+Reads each page of the 22 tales (`READ` in the script; one added later stays silent until it is there) and each paragraph of `/modern-texts` into
 `static/audio/read/`, and writes `src/lib/read-aloud.ts`. Run it again after one
 of these texts is changed (`tests/read-aloud.test.ts` fails until then); only what
 is new is read. It needs a dictionary that holds the tales as the site has them,
@@ -1135,6 +1135,9 @@ Then speech recognition (faster-whisper's `small`) heard every file, about an ho
 3.4% of the letters came out otherwise, spaces and stress left out of account and
 figures counted against it. The 19 least clear pages were read up to twice more
 and the better take kept. No Ukrainian speaker has listened to them.
+
+The twelve tales of `data/classics/` and the end of `data/folk-tales/` were read on
+2026-12-27 and checked the same way: 2.6% of the letters came out otherwise.
 
 ## The sentences of "Listen and fill in"
 

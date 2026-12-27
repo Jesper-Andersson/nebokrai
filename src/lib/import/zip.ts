@@ -1,4 +1,5 @@
-// Reading single files out of a zip, such as an Anki package, without loading
+// Reading single files out of a zip, such as an Anki package, and writing a
+// small one (writeZip, at the end). Reading is done without loading
 // the whole archive. A deck of 1,400 cards is a 141 MB .apkg, and all but 1 MB
 // of it is pictures and sound the import leaves behind. So the directory at the
 // end of the file is read first, and then only the entries asked for.
@@ -89,4 +90,61 @@ export async function readFirst(blob: Blob, names: string[]): Promise<{ name: st
 		if (entry) return { name, data: await read(blob, entry) };
 	}
 	return null;
+}
+
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
+	let c = n;
+	for (let bit = 0; bit < 8; bit++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+	return c;
+});
+
+function crc32(data: Uint8Array): number {
+	let c = 0xffffffff;
+	for (const byte of data) c = CRC[(c ^ byte) & 0xff] ^ (c >>> 8);
+	return (c ^ 0xffffffff) >>> 0;
+}
+
+async function deflate(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+	const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+	return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/** A zip of these files, for the deck a visitor takes to Anki (anki-package.ts). Names in plain ASCII. */
+export async function writeZip(files: { name: string; data: Uint8Array<ArrayBuffer> }[]): Promise<Blob> {
+	const parts: Uint8Array<ArrayBuffer>[] = [];
+	const directory: Uint8Array<ArrayBuffer>[] = [];
+	let offset = 0;
+	for (const { name, data } of files) {
+		const label = new TextEncoder().encode(name);
+		const packed = await deflate(data);
+		// What the header before a file and its line in the directory have in common
+		const common = new DataView(new ArrayBuffer(26));
+		common.setUint16(0, 20, true); // the version of zip needed: 2.0
+		common.setUint16(4, DEFLATED, true);
+		common.setUint16(8, 0x21, true); // 1 January 1980, the earliest a zip can say: 0 is no date
+		common.setUint32(10, crc32(data), true);
+		common.setUint32(14, packed.length, true);
+		common.setUint32(18, data.length, true);
+		common.setUint16(22, label.length, true);
+
+		const head = new DataView(new ArrayBuffer(30));
+		head.setUint32(0, LOCAL, true);
+		new Uint8Array(head.buffer).set(new Uint8Array(common.buffer), 4);
+		parts.push(new Uint8Array(head.buffer), label, packed);
+
+		const line = new DataView(new ArrayBuffer(46));
+		line.setUint32(0, CENTRAL, true);
+		line.setUint16(4, 20, true);
+		new Uint8Array(line.buffer).set(new Uint8Array(common.buffer), 6);
+		line.setUint32(42, offset, true);
+		directory.push(new Uint8Array(line.buffer), label);
+		offset += 30 + label.length + packed.length;
+	}
+	const end = new DataView(new ArrayBuffer(22));
+	end.setUint32(0, EOCD, true);
+	end.setUint16(8, files.length, true);
+	end.setUint16(10, files.length, true);
+	end.setUint32(12, directory.reduce((sum, part) => sum + part.length, 0), true);
+	end.setUint32(16, offset, true);
+	return new Blob([...parts, ...directory, new Uint8Array(end.buffer)]);
 }

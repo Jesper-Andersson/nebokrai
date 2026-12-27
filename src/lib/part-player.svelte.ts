@@ -6,6 +6,7 @@ import { messagesFor } from '#lib/i18n.ts';
 import { useRadio } from '#lib/radio.svelte.ts';
 import { useSettings } from '#lib/settings.ts';
 import { useToasts } from '#lib/toasts.ts';
+import { takeTurn } from '#lib/turn.ts';
 
 const SPEEDS = [1, 0.75];
 
@@ -25,6 +26,8 @@ export class PartPlayer {
 	#settings = useSettings();
 	#toaster = useToasts();
 	#radio = useRadio();
+	/** What the next sound of the page calls (turn.ts): one and the same for every part. */
+	readonly #hush = () => this.#audio?.pause();
 
 	/** To be made while a component is: `sounds` are its files, and `heard` is told of each played to its end. */
 	constructor(sounds: () => readonly string[], heard: (index: number) => void = () => {}) {
@@ -34,6 +37,11 @@ export class PartPlayer {
 		$effect(() => {
 			const [first] = this.#sounds();
 			return untrack(() => this.#start(first));
+		});
+		// The radio switched on over the text: it stopped for the text, and the
+		// text stops for it. Both sounded at full strength until 2026-12-27.
+		$effect(() => {
+			if (this.#radio.on) untrack(this.#hush);
 		});
 	}
 
@@ -94,6 +102,7 @@ export class PartPlayer {
 		if (index !== this.current || !audio.src) this.#load(index);
 		// Stopped, not turned down as under a single word: a text lasts for minutes
 		if (this.#radio.on) this.#radio.stop();
+		takeTurn(this.#hush);
 		try {
 			await audio.play();
 		} catch (error) {

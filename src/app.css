@@ -660,6 +660,12 @@ html {
 	scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
+/* A bar held under the header adds its own height to that, but not for the
+   buttons in it (src/lib/under-header.ts) */
+[data-under-header] :is(a, button, input) {
+	scroll-margin-top: var(--covered);
+}
+
 /* The same at the foot, while the radio's button floats there: at large text it
    lay over the middle of the word or the bookmark that Tab had just reached. */
 html:has(.ui-radio-btn) {
@@ -1940,8 +1946,9 @@ button[aria-busy='true']:not(:disabled) {
 		break-after: avoid;
 	}
 
-	/* Nothing scrolls on paper */
-	main * {
+	/* Nothing scrolls on paper. Not a picture: one cut to a square (a story's
+	   cover) was let out of it and lay over the title. */
+	main :not(img) {
 		overflow: visible !important;
 	}
 }

@@ -17,10 +17,10 @@
 
      The player (PlayerBar.svelte) holds under the header while the story
      scrolls. It plays one file per page: a person's recording
-     (data/fetch_story_audio.py), or for ten tales of data/folk-tales/, which
+     (data/fetch_story_audio.py), or for the tales of data/folk-tales/ and data/classics/, which
      nobody has recorded, the computer voice's (data/read_aloud.py), and then the
-     line under it says so. Never the browser's voice; a story with no file (the
-     later tales and Nebokrai's own of data/neighbours/) shows no player. The
+     line under it says so. Never the browser's voice; a story with no file
+     (Nebokrai's own of data/neighbours/) shows no player. The
      English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
      more and none of the entries it may be is on a flashcard (hasCard): before that,
@@ -578,6 +578,17 @@
 	@media print {
 		.story-page {
 			margin-left: 0;
+		}
+
+		/* With "Listen first" on, a story came out as sheets of empty boxes */
+		.text.hidden {
+			display: block;
+			min-height: 0;
+			background: none;
+		}
+
+		.text.hidden :is(.uk, .en) {
+			visibility: visible;
 		}
 	}
 </style>

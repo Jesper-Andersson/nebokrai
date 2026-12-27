@@ -73,10 +73,13 @@ export function ankiText(cards: ExportCard[], posName: (pos: string) => string):
 	const lines = ['#separator:tab', '#html:true', '#guid column:1', '#tags column:5', '#deck:Nebokrai'];
 	for (const card of cards) {
 		const { word, meaning, details, tags } = ankiFields(card, posName);
-		lines.push([`nebokrai:${card.word}`, word, meaning, details, tags.join(' ')].map(oneLine).join('\t'));
+		lines.push([ankiGuid(card.word), word, meaning, details, tags.join(' ')].map(oneLine).join('\t'));
 	}
 	return lines.join('\n') + '\n';
 }
+
+/** The id Anki knows a word's note by, the same in the text file and in the deck with progress (anki-package.ts). */
+export const ankiGuid = (word: string) => `nebokrai:${word}`;
 
 /** What one Anki note holds: three fields of HTML, and its tags. */
 export interface AnkiFields {

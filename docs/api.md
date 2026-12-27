@@ -371,6 +371,21 @@ a Ukrainian word with another meaning: `{ "lang", "word", "means", "say",
 магази́н. `also` is `true` when the word has the Ukrainian meaning too. The
 words are in `src/lib/alike/words.ts`.
 
+It is there too for an everyday Polish word that looks like nothing here, typed
+with its Polish letters or without: `dziękuję`, `dziekuje` → "thank you", say
+дя́кую. `word` is then the dictionary form (`chcę` → `chcieć`). Where the word
+was typed with its Polish letters, or the search found it only by ear (`morze` →
+морж), by its first letters or not at all, `results` begin with what `say` finds. These words are in `src/lib/alike/polish.ts`.
+
+### First names
+
+`named` is there when the query is a first name in Latin letters that
+`/your-name` has and the first result is not that name: `{ "name", "uk" }`.
+`jesper` → "Jesper", `["Є́спер"]`; two in `uk` where one spelling is two names
+(`jean`). A name that is also an English word (`rose`), or a Ukrainian one
+spelled exactly, needs its capital letter. The names are in
+`src/lib/name/names.ts`.
+
 ### Words from home
 
 `home` is there when the word typed, or the first result's own word, is one that
@@ -941,7 +956,7 @@ One story. The fields of `/api/texts` (inside `text`), and:
 | `bare` | The share of words of two or more syllables left without a stress mark. |
 | `contents` | The pages in order. Page 1 is the title page, and its one sentence is the title. |
 | `en` | The English of the whole page; it is not split into sentences. |
-| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. Ten tales have no reader: a computer voice reads them (`/audio/read/….mp3`), and their title page has `""`. The later tales and Nebokrai's own stories have `""` on every page. |
+| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. The tales have no reader: a computer voice reads them (`/audio/read/….mp3`), and their title page has `""`. Nebokrai's own stories have `""` on every page. |
 | `uk` | The sentence with stress marks (U+0301) added where the dictionary gives one stressed spelling only: `його` stays bare because it may be його́ or йо́го. Nothing else is changed. In a tale a sentence that begins a new line (a speaker, or the telling after one) has a `\n` before it, here and in `uk_source`. |
 | `uk_source` | The sentence as the story has it. |
 | `lemmas` | For each word of the sentence, in order (the words `tokens()` in `src/lib/sentence.ts` finds in `uk`), the entry `word`s it may be, most frequent first; `[]` for a word the dictionary does not know. |
@@ -1282,8 +1297,9 @@ Errors: `400 invalid_words` when `words` is not a list of at most 200;
 ### `POST /api/words/cards`
 
 What the Saved page's Export menu puts on a flashcard (`src/lib/export.ts`
-builds the Anki text file, the two CSVs and the JSON from it in the browser). Like
-the summary, it changes nothing.
+builds the Anki text file, the two CSVs and the JSON from it in the browser, and
+`src/lib/anki-package.ts` the Anki deck with progress). Like the summary, it
+changes nothing.
 
 Body: `{ "words": ["калина", "небокрай"] }`, at most 500 words.
 

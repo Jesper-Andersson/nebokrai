@@ -249,9 +249,10 @@ const MAX_WAITING = 20;
 type Answer = { query: string; results: number; suggested: number };
 
 // Misspelled English put right and sentences close to a whole one are guesses
-// too: a search that showed them did not find nothing
-const suggestedIn = (a: { suggestions: unknown[]; corrected?: { results: unknown[] }; sentences?: unknown[] }) =>
-	a.suggestions.length + (a.corrected?.results.length ?? 0) + (a.sentences?.length ?? 0);
+// too, and so is the line about a Polish word or a first name: a search that
+// showed them did not find nothing
+const suggestedIn = (a: { suggestions: unknown[]; corrected?: { results: unknown[] }; sentences?: unknown[]; alike?: unknown; named?: unknown }) =>
+	a.suggestions.length + (a.corrected?.results.length ?? 0) + (a.sentences?.length ?? 0) + (a.alike ? 1 : 0) + (a.named ? 1 : 0);
 
 /** What searchReporter needs of the page, so a test can stand in for it. */
 export interface SearchScope {
@@ -324,7 +325,7 @@ export function searchReporter(scope: SearchScope = { send: sendHit, visit, onGo
 	return {
 		shown(answer: {
 			query: string; results: unknown[]; suggestions: unknown[];
-			corrected?: { results: unknown[] }; sentences?: unknown[];
+			corrected?: { results: unknown[] }; sentences?: unknown[]; alike?: unknown; named?: unknown;
 		} | null) {
 			clearTimeout(timer);
 			pending = answer && answer.query.trim()

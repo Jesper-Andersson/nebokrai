@@ -193,11 +193,13 @@
 		root?.querySelector<HTMLElement>(`[data-key="${to}"]`)?.focus();
 	}
 
-	// Shift capitalises the next letter only, like a phone keyboard, and like
-	// one it is on when the keyboard comes up: the keys show capitals, as the
-	// caps of a real keyboard do, and the first letter typed is one. Search
-	// takes no notice of capitals, so Київ and київ find the same.
-	let shift = $state(true);
+	// Shift capitalises the next letter only, like a phone keyboard. It is off
+	// when the keyboard comes up, as a phone's is in a field that asks for no
+	// capital, which each of ours does (autocapitalize="off"). Until 2026-12-27
+	// it was on: /typing asked for the д of дім on a key that said Д, and someone
+	// learning the letters had to know both shapes to find it. Search and the
+	// exercises take no notice of capitals.
+	let shift = $state(false);
 	const cased = (letter: string) => (shift ? letter.toUpperCase() : letter);
 
 	function type(letter: string) {

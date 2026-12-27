@@ -1642,6 +1642,8 @@ export const en = {
 		more: 'More look-alike words',
 		saveHint: 'Save a word with its bookmark, and your flashcards will bring it back.'
 	},
+	/** The line about a first name in a search (name/note.ts): As a first name, Jesper is Є́спер in Ukrainian. */
+	nameNote: { before: 'As a first name,', is: 'is', or: ' or ', after: ' in Ukrainian.', greet: 'How to greet someone by name' },
 	/** Words from home (/from-home, home/words.ts), and the line about one in a search and on a word's page. */
 	fromHome: {
 		lead: 'You grew up hearing Ukrainian, so you know more than you think. What is missing is mostly letters and spelling, not the language.',

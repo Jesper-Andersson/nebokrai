@@ -87,6 +87,8 @@ export interface AnkiCard {
 	lapses: number;
 	/** The FSRS memory Anki kept, when FSRS was switched on. */
 	memory: { stability: number; difficulty: number } | null;
+	/** When it was last answered, ms, as the card itself says: newer versions of Anki do, and so does our own deck. */
+	answered?: number;
 	/** Answers in time order, without manual reschedules. */
 	reviews: AnkiReview[];
 }
@@ -135,6 +137,11 @@ function json(text: unknown): Record<string, any> {
 function memoryOf(data: unknown): AnkiCard['memory'] {
 	const { s, d } = json(data);
 	return typeof s === 'number' && typeof d === 'number' && s > 0 ? { stability: s, difficulty: d } : null;
+}
+
+function answeredOf(data: unknown): number | undefined {
+	const { lrt } = json(data);
+	return typeof lrt === 'number' && lrt > 0 ? lrt * 1000 : undefined;
 }
 
 function hasTable(db: SqlDb, name: string): boolean {
@@ -223,6 +230,7 @@ export function collectionOf(db: SqlDb): AnkiCollection {
 		reps: num(c.reps),
 		lapses: num(c.lapses),
 		memory: memoryOf(c.data),
+		answered: answeredOf(c.data),
 		reviews: reviews.get(num(c.id)) ?? []
 	}));
 

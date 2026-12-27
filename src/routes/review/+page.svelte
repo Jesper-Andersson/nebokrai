@@ -64,7 +64,7 @@
 	import { keepCards, keptCards, wordsAhead } from '#lib/review/kept.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { askJson, posting } from '#lib/ask.ts';
-	import { messagesFor } from '#lib/i18n.ts';
+	import { messagesFor, posLabel } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { stateOf } from '#lib/practice/round.ts';
 	import { ROUND_KEY, roundPlace, type RoundPlace } from '#lib/review/resume.ts';
@@ -89,6 +89,8 @@
 	import { dueByDay, spread } from '#lib/review/spread.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { SUMMARY_MAX } from '#lib/saved.ts';
+	import { isPointKey } from '#lib/practice/points.ts';
+	import { fetchWordCards } from '#lib/word-cards.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -563,6 +565,37 @@
 		for (const word of missing) asked.add(askKey(word));
 		void fetchContent(missing);
 	});
+
+	// Every word begun, wherever it came from, as an Anki deck with its
+	// schedule: the Saved page can only give the words saved there, and most
+	// learners' cards are of the common words.
+	let begunWords = $derived([...review.cards.keys()].filter((word) => !isPointKey(word)));
+	let takingOut = $state(false);
+	/** How many cards were in the deck just downloaded. */
+	let tookOut = $state<number | null>(null);
+
+	async function takeToAnki() {
+		if (takingOut) return;
+		takingOut = true;
+		tookOut = null;
+		try {
+			const [{ downloadAnkiDeck }] = await Promise.all([import('#lib/anki-download.ts'), review.load()]);
+			// The first exchange with the account failed: asked once more
+			if (!review.hasCopy) await review.sync();
+			if (!review.hasCopy) throw new Error('no progress yet');
+			// The order they were begun in
+			const words = [...begunWords].sort((a, b) => review.cards.get(a)!.added_at - review.cards.get(b)!.added_at);
+			const cards = await fetchWordCards(words, (part) => cardMeanings(part, saved));
+			const found = words.flatMap((word) => cards.get(word) ?? []);
+			if (!found.length) throw new Error('nothing to export');
+			await downloadAnkiDeck('nebokrai-flashcards', found, review.cards, (pos) => posLabel(m, pos));
+			tookOut = found.length;
+		} catch {
+			toaster.addToast({ data: { title: m.export.failed } });
+		} finally {
+			takingOut = false;
+		}
+	}
 
 	async function askCards(words: string[]): Promise<WordCard[]> {
 		// With a limit: on a line that brings nothing, the kept cards take over
@@ -1239,7 +1272,20 @@
 						<span><i class="key learning"></i>{m.review.keyLearning}</span>
 						<span>{m.review.newFromNote}</span>
 					</p>
-					<a class="ui-btn import" href={linkTo('/import?to=review')}>{m.review.imports.deck}</a>
+					<div>
+						<div class="transfer">
+							<a class="ui-btn" href={linkTo('/import?to=review')}>{m.review.imports.deck}</a>
+							{#if begunWords.length && !review.offline}
+								<button type="button" class="ui-btn" disabled={takingOut} onclick={takeToAnki}>
+									{takingOut ? m.export.working : m.review.imports.takeOut}
+								</button>
+							{/if}
+						</div>
+						<!-- Here from the start: a status that comes along with its text is often not read out -->
+						<div role="status">
+							{#if tookOut}<p class="placement-note took-out">{m.review.imports.tookOut(tookOut)} {m.export.ankiDeckHint}</p>{/if}
+						</div>
+					</div>
 					<!-- Last, and not a button: in five of six experiments students learned more
 					     from cards they had made than from ready-made ones (Pan and others,
 					     Journal of Applied Research in Memory and Cognition), so the words
@@ -2250,8 +2296,14 @@
 		text-decoration: none;
 	}
 
-	.import {
-		justify-self: start;
+	.took-out {
+		margin-top: 0.75rem;
+	}
+
+	.transfer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
 	}
 
 	.options :global(.ui-segmented) {

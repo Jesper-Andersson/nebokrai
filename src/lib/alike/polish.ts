@@ -1,9 +1,9 @@
 // Everyday Polish words, for a search. A Pole who learns Ukrainian types the
 // word they have, and on 2026-12-27, of 369 everyday ones tried here, 268 gave
 // no result (dziękuję, gdzie, kobieta), 79 gave another word first and 22 the
-// right one. Only the look-alikes (words.ts) were
-// answered. A word goes here when its own search does not find the Ukrainian
-// one: kawa, woda and stary are read as Latin letters and do.
+// right one. Only the look-alikes (words.ts) were answered. A word goes here
+// when its own search does not find the Ukrainian one: kawa, woda and stary are
+// read as Latin letters and do.
 //
 // Chosen by hand from the commonest words of Polish film subtitles
 // (FrequencyWords). Written by an AI and read by another; no native speaker has
@@ -13,7 +13,7 @@
 // `npm test` runs this file.
 import type { Db } from '../search/db.ts';
 import { plain } from '../search/normalize.ts';
-import { search, type SearchOptions } from '../search/search.ts';
+import { englishWords, search, type SearchOptions } from '../search/search.ts';
 import type { LookupResult } from '../search/suggest.ts';
 import { unmarked, type AlikeNote } from './notes.ts';
 
@@ -36,9 +36,9 @@ const LINES = `
 	na razie = bye, see you = бува́й
 	nie ma za co = you're welcome = нема́ за́ що
 	na zdrowie = cheers = бу́дьмо
-	kocham cię = I love you = я тебе́ коха́ю
+	kocham cię = I love you (to a partner) = я тебе́ коха́ю
 	jak się masz = how are you = як спра́ви
-	wszystkiego najlepszego = happy birthday = з днем наро́дження
+	wszystkiego najlepszego = all the best; happy birthday = з днем наро́дження
 	wesołych świąt = happy holidays = зі свя́том
 	co = what = що
 	kto = who = хто
@@ -114,8 +114,7 @@ const LINES = `
 	podczas = during = під ча́с
 	zamiast = instead of = за́мість
 	wokół = around = навко́ло
-	jestem, jesteś, jesteśmy = I am = бу́ти
-	być, będzie, będę = to be = бу́ти
+	być, jestem, jesteś, jesteśmy, będzie, będę = to be = бу́ти
 	mieć, masz = to have = ма́ти
 	chcieć, chcę, chcesz = to want = хоті́ти
 	móc, mogę, możesz = can, to be able to = могти́
@@ -128,7 +127,7 @@ const LINES = `
 	zrobić = to do, to make = зроби́ти
 	iść, idę, idziesz, idź = to go = йти
 	chodzić = to walk, to go = ходи́ти
-	chodź = come here = йти
+	chodź = come here = ходи́ сюди́
 	jechać, jadę, jedziemy = to go (by car, train) = ї́хати
 	jeść = to eat = ї́сти
 	pić = to drink = пи́ти
@@ -148,7 +147,7 @@ const LINES = `
 	pracować, pracuję, pracuje = to work = працюва́ти
 	mieszkać, mieszkam = to live (somewhere) = жи́ти
 	żyć = to live = жи́ти
-	kochać, kocham = to love = коха́ти
+	kochać, kocham = to love = люби́ти
 	lubić, lubię = to like = люби́ти
 	czekać, czekaj = to wait = чека́ти
 	pomóc = to help = допомогти́
@@ -158,8 +157,8 @@ const LINES = `
 	znaleźć = to find = знайти́
 	zacząć = to begin = поча́ти
 	skończyć = to finish = закі́нчити
-	otworzyć = to open = відчини́ти
-	zamknąć = to close = зачини́ти
+	otworzyć = to open (a door) = відчини́ти
+	zamknąć = to close (a door) = зачини́ти
 	wziąć, weź = to take = взя́ти
 	dać = to give = да́ти
 	dostać = to get = отри́мати
@@ -210,7 +209,7 @@ const LINES = `
 	mieszkanie = flat, apartment = кварти́ра
 	pokój = room = кімна́та
 	kuchnia = kitchen = ку́хня
-	łazienka = bathroom = ва́нна
+	łazienka = bathroom = ва́нна кімна́та
 	drzwi = door = две́рі
 	stół = table = стіл
 	szafa = wardrobe = ша́фа
@@ -318,7 +317,7 @@ const LINES = `
 	herbata = tea = чай
 	cukier = sugar = цу́кор
 	sól = salt = сіль
-	pierogi = filled dumpling = варе́ник
+	pierogi = filled dumplings = варе́ник
 	zupa = soup = суп
 	głowa = head = голова́
 	ręka = hand, arm = рука́
@@ -346,7 +345,7 @@ const LINES = `
 	młody = young = молоди́й
 	piękny = beautiful = прекра́сний
 	ładny = pretty, nice = га́рний
-	zły = angry; bad = злий
+	zły = bad = пога́ний
 	łatwy = easy = легки́й
 	trudny = difficult = важки́й
 	szczęśliwy = happy = щасли́вий
@@ -378,14 +377,14 @@ const noted = (key: (spelling: string) => string) => new Map(POLISH_WORDS.toReve
 	spellings.map((spelling): [string, AlikeNote] => [key(spelling), { lang: 'pl', word: spellings[0], means, say, also: false }])));
 /** As Poles write them: pomoc is the noun "help". */
 const WRITTEN = noted((spelling) => spelling.toLowerCase());
-/** And without the Polish keys, where that is not another word: pomóc typed plainly is pomoc. */
+/** And without the Polish keys, or with some of them (dziekuję), where that is not another word: pomóc typed plainly is pomoc. */
 const PLAINLY = noted(unmarked);
 
 const keyOf = (query: string) => query.normalize('NFC').toLowerCase().replace(/[\s.,…!?]+$/, '').trim();
 
 /** The Polish word typed, as a note. */
 export const polishTyped = (query: string): AlikeNote | null =>
-	WRITTEN.get(keyOf(query)) ?? PLAINLY.get(keyOf(query)) ?? null;
+	WRITTEN.get(keyOf(query)) ?? PLAINLY.get(unmarked(keyOf(query))) ?? null;
 
 const LOOSE = new Set(['prefix', 'english_mention']);
 
@@ -394,8 +393,11 @@ const LOOSE = new Set(['prefix', 'english_mention']);
  * The card takes the place of what was found only by its first letters or a
  * guess (miasto gave "meat" among its guesses), and of anything found for a
  * word typed with its Polish letters, which nobody writes Ukrainian with: mąż
- * showed ointment. A plain spelling that is an English word (pies) or how a
- * Ukrainian one is typed (zona, for żona) is left as it is.
+ * showed ointment. The words that only begin with a plain spelling stay under
+ * the card: dom is also the start of до́ма. Where a plain spelling finds
+ * something for certain, that stays first and the note is under it (pies is
+ * English too), and without its Polish letters (zona, for żona) it is taken for
+ * the English or Ukrainian word alone.
  */
 export async function withPolish(db: Db, answer: LookupResult, options: SearchOptions = {}): Promise<LookupResult> {
 	const alike = answer.alike ?? (answer.home ? null : polishTyped(answer.query));
@@ -403,15 +405,21 @@ export async function withPolish(db: Db, answer: LookupResult, options: SearchOp
 	const typed = keyOf(answer.query);
 	const [first] = answer.results;
 	const sure = first && !LOOSE.has(first.match);
-	// A look-alike typed as Poles write it (miło) keeps the word it looks like, with its note under it
+	// A look-alike (sklep) keeps the word it looks like, with its note under it
 	if (sure && answer.alike) return answer;
 	if (sure && unmarked(typed) === typed) {
-		const answered = plain(first.word) === plain(alike.say) || first.match === 'english' ||
-			(first.match === 'latin' && !WRITTEN.has(typed));
+		const answered = plain(first.word) === plain(alike.say) ||
+			(['english', 'latin'].includes(first.match) && !WRITTEN.has(typed));
 		return answered ? answer : { ...answer, alike };
 	}
-	const results = (await search(db, plain(alike.say), options)).filter((r) => r.match === 'word');
-	if (!results.length) return { ...answer, alike };
+	// The entry with the meaning first: luty is лю́тий "February" and not "fierce"
+	const meant = new Set(englishWords(alike.means.toLowerCase()).filter((word) => word !== 'to' && word !== 'a'));
+	const other = (glosses: string[]) => Number(!glosses.some((gloss) => englishWords(gloss.toLowerCase()).some((word) => meant.has(word))));
+	const cards = (await search(db, plain(alike.say), options)).filter((r) => r.match === 'word')
+		.sort((a, b) => other(a.glosses) - other(b.glosses));
+	if (!cards.length) return { ...answer, alike };
+	const begun = unmarked(typed) === typed ? answer.results.filter((r) => r.match === 'prefix' && !cards.some(({ id }) => id === r.id)) : [];
+	const results = [...cards, ...begun].slice(0, options.limit ?? 20);
 	const { corrected: _, sentences: __, taught: ___, ...rest } = answer;
 	return { ...rest, results, suggestions: [], alike };
 }

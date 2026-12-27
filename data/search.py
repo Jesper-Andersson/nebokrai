@@ -289,8 +289,8 @@ HEAD_KINDS = ["alternative", "adverb", "adjective", "abstract-noun", "perfective
 
 
 def is_surname(glosses):
-    """Whether a word is a surname and nothing else."""
-    return bool(glosses) and all(g.startswith("a surname") for g in glosses)
+    """Whether a word is a surname and nothing else: "a surname", "a Ukrainian masculine surname"."""
+    return bool(glosses) and all(re.match(r"(?:an? )?(?:[A-Za-z-]+ ){0,3}surname\b", g) for g in glosses)
 
 
 def head_through(head_forms, key):

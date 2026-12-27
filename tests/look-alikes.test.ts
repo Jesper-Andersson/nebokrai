@@ -58,7 +58,9 @@ test('every word to press has an entry', { skip: !existsSync(DB) && 'needs nebok
 	const find = db.prepare("SELECT 1 FROM search_keys WHERE key = ? AND kind = 'word'");
 	const all = [
 		...LOOK_ALIKES.flatMap((each) => [each.word, ...KNOWN.flatMap((lang) => each[lang]?.say ?? [])]),
-		...RUSSIAN_SPELLINGS.map(([, , say]) => say)
+		...RUSSIAN_SPELLINGS.map(([, , say]) => say),
+		// The live dictionary has this one from Ukrainian Wiktionary, which a dictionary built at home lacks
+		...POLISH_WORDS.map(({ say }) => say).filter((say) => plain(say) !== 'я тебе кохаю')
 	];
 	const missing = all.filter((word) => !find.get(plain(word)));
 	db.close();
@@ -190,6 +192,7 @@ test('a Polish word is known with its letters, without them, and in a form', () 
 	assert.equal(polishTyped('chcę')?.word, 'chcieć');
 	assert.equal(polishTyped('pomoc')?.means, 'help');
 	assert.equal(polishTyped('pomóc')?.means, 'to help');
+	assert.equal(polishTyped('dziekuję')?.word, 'dziękuję');
 	for (const query of ['kawa', 'shop', 'місто', '']) assert.equal(polishTyped(query), null, query);
 });
 
@@ -204,7 +207,15 @@ test('a search for a Polish word shows the Ukrainian one', { skip: !existsSync(D
 		assert.ok(alikeLeads(answer), query);
 	}
 	// An English word, and a Ukrainian one as many type it, stay what they are
-	for (const query of ['pies', 'zona', 'kawa', 'good']) assert.equal((await ask(query)).alike, undefined, query);
+	for (const query of ['zona', 'kawa', 'good']) assert.equal((await ask(query)).alike, undefined, query);
+	// Polish and English both: the English answer first, the note under it
+	const pies = await ask('pies');
+	assert.ok(pies.alike?.means === 'dog' && !alikeLeads(pies));
+	// Typed on the way to дома or домовитися, whose cards stay under дім
+	const dom = await ask('dom');
+	assert.equal(dom.results[0].word, 'дім');
+	assert.ok(dom.results.some((r) => r.match === 'prefix'));
+	assert.ok((await ask('luty')).results[0].glosses.some((gloss) => gloss.startsWith('February')));
 	// A look-alike keeps the word it looks like
 	const sklep = await ask('sklep');
 	assert.ok(sklep.alike && !alikeLeads(sklep));

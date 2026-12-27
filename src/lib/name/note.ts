@@ -4,8 +4,10 @@
 // "exam". Worked out on the server, as the look-alikes' note is
 // (../alike/notes.ts); the link to /your-name carries no name, as that page's
 // promise is that the name typed there is not sent.
-import { plain } from '../search/normalize.ts';
+import { isCyrillic, plain } from '../search/normalize.ts';
+import { englishWords } from '../search/search.ts';
 import type { LookupResult } from '../search/suggest.ts';
+import { nameFollows } from './follows.ts';
 import { findNames } from './names.ts';
 
 export interface NameNote {
@@ -15,27 +17,29 @@ export interface NameNote {
 	uk: string[];
 }
 
-const LOOSE = new Set(['prefix', 'english_mention']);
 /** Found as an English word or a Ukrainian one spelled exactly. */
 const EXACT = new Set<string | undefined>(['word', 'form', 'head', 'latin', 'english']);
-const capital = (name: string) => name.toLowerCase().replace(/(?<!\p{L})\p{L}/gu, (first) => first.toUpperCase());
+const capital = (name: string) => name.toLowerCase().replace(/(?<![\p{L}'’])\p{L}/gu, (first) => first.toUpperCase());
 
 /** A search's answer with the note, where the word typed is a first name and most likely meant as one. */
 export function withName(answer: LookupResult): LookupResult {
 	if (answer.alike || answer.home || answer.taught) return answer;
-	const typed = answer.query.trim();
-	const names = findNames(typed);
+	const typed = answer.query.replace(/[\s.,…!?]+$/, '').trim();
+	// Typed in Ukrainian it is written already, and Давид is not Де́від
+	const names = isCyrillic(typed) ? [] : findNames(typed);
 	if (!names.length) return answer;
 	const uk = [...new Set(names.map((name) => name.uk[0]))];
 	const [first] = answer.results;
-	// Марія for Maria, or typed in Ukrainian: the card is the answer
+	// Марія for Maria: the card is the answer
 	if (first && uk.some((each) => plain(each) === plain(first.word))) return answer;
-	const sure = first && !LOOSE.has(first.match);
-	// "rose" is the flower, and "Rose" may be somebody; "kate" only sounds like a form of кат
-	if (EXACT.has(first?.match) && first.pos !== 'name' && !/^\p{Lu}/u.test(typed)) return answer;
+	// "rose" is the flower, and "Rose" may be somebody. "kate" only sounds like a form
+	// of кат, and "james" found jam, whose meaning does not have the word
+	const isWord = EXACT.has(first?.match) && first.pos !== 'name' &&
+		(first.match !== 'english' || first.glosses.some((gloss) => englishWords(gloss.toLowerCase()).includes(typed)));
+	if (isWord && !/^\p{Lu}/u.test(typed)) return answer;
 	const named = { name: capital(typed), uk };
-	if (sure || first?.pos === 'name') return { ...answer, named };
-	// A name spelled right is no misspelled word
+	if (nameFollows(answer)) return { ...answer, named };
+	// A name spelled right is no misspelled word, but Сергі́й is a good guess for Sergey
 	const { corrected: _, ...rest } = answer;
-	return { ...rest, suggestions: [], named };
+	return { ...rest, suggestions: answer.suggestions.filter(({ pos }) => pos === 'name'), named };
 }

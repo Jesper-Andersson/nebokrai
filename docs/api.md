@@ -375,14 +375,14 @@ It is there too for an everyday Polish word that looks like nothing here, typed
 with its Polish letters or without: `dziękuję`, `dziekuje` → "thank you", say
 дя́кую. `word` is then the dictionary form (`chcę` → `chcieć`). Where the search
 had no sure result, or the word was typed with its Polish letters, `results`
-are what `say` finds. These words are in `src/lib/alike/polish.ts`.
+begin with what `say` finds. These words are in `src/lib/alike/polish.ts`.
 
 ### First names
 
-`named` is there when the query is a first name that `/your-name` has and no
-result is that name: `{ "name", "uk" }`. `jesper` → "Jesper", `["Є́спер"]`; two
+`named` is there when the query is a first name in Latin letters that
+`/your-name` has and the first result is not that name: `{ "name", "uk" }`. `jesper` → "Jesper", `["Є́спер"]`; two
 in `uk` where one spelling is two names (`jean`). A name that is also an English
-or Ukrainian word (`rose`) needs its capital letter. The names are in
+word (`rose`), or a Ukrainian one spelled exactly, needs its capital letter. The names are in
 `src/lib/name/names.ts`.
 
 ### Words from home

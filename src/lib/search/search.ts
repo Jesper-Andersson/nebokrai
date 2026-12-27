@@ -392,7 +392,7 @@ export async function vesumNote(
 }
 
 /** Whether a word is a surname and nothing else: is_surname() in search.py. */
-const isSurname = (glosses: string[]) => glosses.length > 0 && glosses.every((g) => g.startsWith('a surname'));
+const isSurname = (glosses: string[]) => glosses.length > 0 && glosses.every((g) => /^(?:an? )?(?:[A-Za-z-]+ ){0,3}surname\b/.test(g));
 
 /** What may end a sentence or a sign, and is no part of its last word. */
 const ENDING = /[\s.,…!?]+$/;

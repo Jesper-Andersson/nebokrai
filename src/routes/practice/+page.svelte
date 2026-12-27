@@ -11,6 +11,9 @@
      and kept with the flashcards (review.svelte.ts), so an account holds it
      and a sentence answered counts towards the day's reviews and the streak.
 
+     For one who cannot read the letters yet, and has met no rule, a line on top
+     leads to the alphabet first, in the words /learn has for it.
+
      Before a round: a toolbar (how to answer, Weak spots, Start), the lesson
      to practise next as /learn names it, a box to find a lesson by a word, and
      the lessons in eight groups, each a row that opens. With all 44 in sight
@@ -27,12 +30,16 @@
 	import { onMount, tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { Alphabet } from '#lib/alphabet.svelte.ts';
+	import { knownAmong, metAmong } from '#lib/alphabet/drill.ts';
+	import { ALPHABET_LETTERS } from '#lib/alphabet/letters.ts';
 	import HomeworkLink from '#lib/HomeworkLink.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import PracticeRound from '#lib/PracticeRound.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { lettersFirst, readChoice, readsLetters, type PathChoice } from '#lib/learn/start.ts';
 	import {
 		LESSONS, isChosen, lessonRows, newPicks, openLesson, readOpenLesson, rememberOpenLesson
 	} from '#lib/practice/lessons.ts';
@@ -40,7 +47,7 @@
 	import { homeworkName } from '#lib/practice/homework-name.ts';
 	import { parseSet, type Homework } from '#lib/practice/homework.ts';
 	import { POINTS_PATH, introPath, lessonHref, lessonName } from '#lib/practice/intros.ts';
-	import { POINTS, cardKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
+	import { POINTS, cardKey, isPointKey, meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { parseAnswer, stateOf, type Answer, type PointState } from '#lib/practice/round.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -58,6 +65,28 @@
 	let met = $derived(offered.filter((id) => review.cards.has(cardKey(id))).length);
 	/** What a round may start as new: not the rules of lessons the placement test placed out, unless asked for by name. */
 	let picks = $derived(newPicks(offered, review.placedLessons, (id) => review.cards.has(cardKey(id))));
+	// --- The letters, for one who cannot read them yet ---
+
+	const LETTERS = ALPHABET_LETTERS.map(({ letter }) => letter);
+	const alphabet = new Alphabet(review);
+	let choice = $state<PathChoice>(null);
+	let words = $derived([...review.cards.keys()].filter((key) => !isPointKey(key)).length);
+	// On a browser's first visit the server says it already, so that nothing
+	// moves; for anyone else only the browser knows
+	let toLetters = $derived(review.ready
+		? lettersFirst({
+			reads: readsLetters({ known: knownAmong(alphabet.progress, LETTERS), total: LETTERS.length, skipped: alphabet.skipped }, review.start),
+			words, rules: met, choice
+		})
+		: !data.settings.seen && !data.user);
+
+	/** The line goes with the button that was pressed, so Start takes the focus. */
+	async function readsAlready() {
+		alphabet.skip();
+		await tick();
+		startButton?.focus();
+	}
+
 	/** When the lessons were last drawn: how well a rule is held depends on the day. */
 	let now = $state(Date.now());
 
@@ -78,6 +107,8 @@
 
 	onMount(() => {
 		void review.load();
+		alphabet.load();
+		choice = readChoice();
 		last = readOpenLesson();
 		try {
 			answers = parseAnswer(localStorage.getItem(ANSWER_KEY));
@@ -218,6 +249,21 @@
 			<PracticeRound offered={round.only ? offered : picks} {...round} answers={round.homework ? (round.homework.typing ? 'type' : 'choice') : answers} bind:over onstop={stop} />
 		{/key}
 	{:else}
+		{#if toLetters}
+			<section class="ui-card next letters" aria-labelledby="practice-letters">
+				<div class="next-text">
+					<p class="muted">{m.learn.today.grammarNote}</p>
+					<h2 id="practice-letters">{m.home.start.letters}</h2>
+					<p class="muted">{m.learn.today.met(metAmong(alphabet.progress, LETTERS), LETTERS.length)}</p>
+				</div>
+				<div class="letters-ways">
+					<a class="ui-btn" href={linkTo('/alphabet')} aria-label="{m.home.start.lettersGo}: {m.home.start.letters}">
+						{m.home.start.lettersGo} <Icon name="arrow-right" size={16} />
+					</a>
+					<button type="button" class="reads" aria-busy={whenReady.waiting === 'reads'} onclick={() => whenReady.press('reads', readsAlready)}>{m.learn.start.reads.name}</button>
+				</div>
+			</section>
+		{/if}
 		<section class="ui-card toolbar" aria-busy={!review.ready}>
 			<div class="answer">
 				<span class="label" id="practice-answer">{m.practice.answerLabel}</span>
@@ -554,6 +600,27 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.8rem 1rem;
+	}
+
+	/* The letters first: the way there, and under it the word of one who reads them */
+	.letters-ways {
+		display: grid;
+		flex: none;
+		justify-items: end;
+		gap: 0.35rem;
+	}
+
+	.reads {
+		min-height: 24px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--accent);
+		font: inherit;
+		font-size: var(--text-sm);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
 	}
 
 	.next-text {

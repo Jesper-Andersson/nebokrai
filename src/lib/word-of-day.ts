@@ -58,6 +58,33 @@ const NOT_FOR_THE_FRONT_PAGE = ['vulgar', 'offensive', 'highly-offensive', 'dero
 const NOT_IN_USE_NOW = ['archaic', 'obsolete', 'dated', 'rare', 'dialectal']
 	.map((tag) => `tags LIKE '%"${tag}"%'`).join(' OR ');
 
+// Nor are these: killing and dying, war and its weapons, torture, and what is
+// sexual. They are words to know, and search, the lists and the flashcards have
+// them all the same. But nobody asked for the word of the day, a newcomer may see
+// it before anything else, and some who open the page have fled the war. By hand,
+// as the English cannot tell: "to kill" is also a meaning of вали́ти, to topple,
+// and "execute" of викона́ти, to carry out. A soldier, blood, a hospital or a
+// prison stay: the line is what the word itself is about. (2026-12-27)
+export const GRIM: readonly string[] = [
+	// Killing and dying
+	'мертвий', 'мрець', 'труп', 'труна', 'гріб', 'могила', 'похорон', 'цвинтар', 'смертельний', 'смертний',
+	'убити', 'вбити', 'убивати', 'вбивати', 'вбивство', 'убивство', 'вбивця', 'убивця', 'задушити', 'душити', 'страта',
+	'умерти', 'вмерти', 'умирати', 'вмирати', 'помирати', 'гинути', 'загинути', 'загиблий', 'отрута', 'отруїти',
+	// War and weapons
+	'війна', 'воювати', 'ворог', 'ворожий', 'вторгнення', 'зброя', 'озброєний', 'бомба', 'ракета', 'танк', 'куля', 'набій', 'патрон',
+	'пістолет', 'рушниця', 'гвинтівка', 'курок', 'стріляти', 'постріл', 'вибух', 'вибухнути', 'вибухати', 'вибухівка',
+	'поранити', 'поранений', 'полон', 'терорист', 'заручник', 'нацист',
+	// Cruelty
+	'насильство', 'катувати', 'раб', 'рабство',
+	// Sex and the body
+	'сексуальний', 'статевий', 'пеніс', 'грудь', 'коханка', 'аборт'
+];
+const NOT_GRIM = `word NOT IN (${GRIM.map((word) => `'${word}'`).join(', ')})`;
+
+// яйце́ is an egg, and in the next meaning "balls, testicles": the word stays,
+// and that meaning is left to its page.
+const UNFIT_MEANING = /\b(?:testicles|buttocks)\b/i;
+
 // однаково was the word of the day as an "adjective": Wiktionary files the
 // word said of a state (однаково, чудово, шкода: "it is all the same") as a
 // predicative adjective, and the sentences went to that entry, not to the
@@ -69,8 +96,9 @@ const PREDICATIVE = `tags LIKE '%"predicative"%'`;
 // first: ordinary колишній showed Твій колишній наречений кретин, "Your
 // ex-fiancé is an idiot", on 25 December 2026. Read in the English, for
 // insults and curses, killing and sex: about one in fifty of the words that
-// qualify opened with such a sentence. The word's page shows them all the same.
-const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death|shot dead|hang(?:ed)? (?:him|her|my|your)self|shut up)\b/i;
+// qualify opened with such a sentence. War, weapons and death since 2026-12-27:
+// уника́ти, to avoid, had "Nobody can escape death". The word's page shows them all the same.
+const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death|shot dead|hang(?:ed)? (?:him|her|my|your)self|shut up|wars?|weapons?|guns?|rifles?|bomb\w*|hostages?|terroris\w*|tortur\w*|execution|massacre\w*|slaughter\w*|violen\w*|dead|deaths?|breasts?)\b/i;
 /** Whether an example may stand on the front page, by its English. */
 export const isFitForHome = (en: string): boolean => !UNFIT.test(en);
 
@@ -80,7 +108,7 @@ const TRIED = 8;
 /**
  * The entry for `day`: the first noun, verb, adjective or adverb at or after
  * the day's rank that has a meaning (переходити has none) and a Tatoeba
- * sentence to show, is fit for the front page and is in use now. The sentence
+ * sentence to show, is fit for the front page, is not grim and is in use now. The sentence
  * is its first that is fit too, and an entry with none is passed over. About
  * 4,400 entries qualify. Null if none
  * of the TRIED entries from there on has one.
@@ -88,7 +116,7 @@ const TRIED = 8;
 export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> {
 	const found = await db.all<{ id: number; word: string }>(
 		`SELECT id, word FROM entries
-		 WHERE freq_rank >= ? AND pos IN ('noun', 'verb', 'adj', 'adv')
+		 WHERE freq_rank >= ? AND pos IN ('noun', 'verb', 'adj', 'adv') AND ${NOT_GRIM}
 		   AND EXISTS (SELECT 1 FROM examples WHERE entry_id = entries.id)
 		   AND EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id)
 		   AND NOT EXISTS (SELECT 1 FROM senses WHERE entry_id = entries.id AND (${NOT_FOR_THE_FRONT_PAGE}))
@@ -108,7 +136,7 @@ function shown(entry: WordEntry, example: TatoebaSentence): WordOfDay {
 	return {
 		word: entry.word, headword: entry.headword, pos: entry.pos, tags: entry.tags,
 		head_forms: entry.head_forms, roman: entry.roman, ipa: entry.ipa, freq_rank: entry.freq_rank,
-		senses: entry.senses.slice(0, 3).map(({ gloss, tags }) => ({ gloss, tags })),
+		senses: entry.senses.filter(({ gloss }) => !UNFIT_MEANING.test(gloss)).slice(0, 3).map(({ gloss, tags }) => ({ gloss, tags })),
 		example,
 		own: ownWords(example.uk, [entry.word, ...entry.forms.map((f) => f.form)])
 	};

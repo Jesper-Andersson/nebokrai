@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isNewcomer, parseChoice, readsLetters, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
+import { isNewcomer, lettersFirst, parseChoice, readsLetters, showsPath, showsToday, type Begun } from '../src/lib/learn/start.ts';
 import { atStart, pathOf, type PathInput } from '../src/lib/path.ts';
 
 const NOTHING: Begun = { words: false, rules: false, placed: false, saved: false, phrases: false, reviewDays: {}, practisedDays: [] };
@@ -52,6 +52,14 @@ test('the path is shown when asked for, hidden for good once hidden, and unasked
 	assert.equal(showsPath('off', false), false);
 	assert.equal(showsPath(null, true), true);
 	assert.equal(showsPath(null, false), false);
+});
+
+test('/practice says the letters come first, until they are read or something else is well begun', () => {
+	const at = { reads: false, words: 0, rules: 0, choice: null } as const;
+	assert.equal(lettersFirst(at), true);
+	assert.equal(lettersFirst({ ...at, words: 5, choice: 'on' }), true, 'a few first words do not teach the letters');
+	for (const change of [{ reads: true }, { words: 30 }, { rules: 1 }, { choice: 'off' as const }])
+		assert.equal(lettersFirst({ ...at, ...change }), false, JSON.stringify(change));
 });
 
 test('only "on" and "off" are a choice; anything else stored is none', () => {

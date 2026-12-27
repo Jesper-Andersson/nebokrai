@@ -1,0 +1,13 @@
+{
+	"time": "03:27",
+	"kind": "new",
+	"title": {
+		"en": "Hear the other person when you practise a dialogue",
+		"uk": "Слухайте співрозмовника, коли тренуєте діалог"
+	},
+	"body": {
+		"en": "Their line now plays by itself before you answer, and a new “Slower” button slows every line down. You can turn the sound off.",
+		"uk": "Його репліка тепер звучить сама, перш ніж ви відповісте, а нова кнопка «Повільніше» сповільнює всі репліки. Звук можна вимкнути."
+	},
+	"href": "/dialogues"
+}

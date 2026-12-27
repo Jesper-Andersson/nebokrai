@@ -1374,6 +1374,10 @@ export const en = {
 		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
+		/** A button that stays pressed: every line is then played at a slower pace */
+		slower: 'Slower',
+		/** A switch: in practice, each line said to the learner plays when it is their turn to answer */
+		playCues: 'Play the other person’s lines as you practise',
 		voice: 'The lines are read by a computer voice.',
 		practise: 'Practise your part',
 		practised: 'practised',
@@ -1725,8 +1729,13 @@ export const en = {
 		play: 'Play the sentence',
 		again: 'Play again',
 		slower: 'Slower',
-		noSound: 'This sentence can’t be played right now.',
-		skip: 'Next sentence',
+		noSound: 'This sentence can’t be played right now. Check your connection.',
+		/** When none of the round's other sentences could be played either */
+		noneSound: 'None of the sentences left can be played right now. Your round is kept while this page is open, so check your connection and try again.',
+		retry: 'Try again',
+		/** This one then comes again after the others */
+		putOff: 'Leave it for later',
+		end: 'End the round',
 		keys: 'Keys 1 to 4 choose an answer, R plays the sentence again, Enter goes on.',
 		/** At the end of a round: to the page's start */
 		back: 'All levels'

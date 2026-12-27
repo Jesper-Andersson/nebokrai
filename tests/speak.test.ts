@@ -14,6 +14,8 @@ let trouble: string | null = null;
 
 class FakeAudio {
 	src: string;
+	playbackRate = 1;
+	defaultPlaybackRate = 1;
 	#told = new Map<string, () => void>();
 	constructor(src = '') {
 		this.src = src;
@@ -74,6 +76,19 @@ test('a recording ends as heard, once', async () => {
 	playing!.end();
 	stop();
 	assert.deepEqual(ends, ['heard']);
+});
+
+test('a slower pace goes to the recording, and to the voice that stands in for it', async () => {
+	play('кава', 'kava.mp3', () => {}, 0.75);
+	await settled();
+	assert.deepEqual([playing!.playbackRate, playing!.defaultPlaybackRate], [0.75, 0.75]);
+	trouble = 'NotSupportedError';
+	playWithin(1000, 'кава', 'kava.mp3', () => {}, 0.75);
+	await settled();
+	assert.equal(reading.rate, 0.75);
+	speak('чай');
+	assert.equal(reading.rate, 1);
+	silence();
 });
 
 test('the next sound cuts the last one short', async () => {

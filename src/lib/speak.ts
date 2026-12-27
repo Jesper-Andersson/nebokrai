@@ -3,6 +3,9 @@
 
 import { takeTurn } from './turn.ts';
 
+/** The slower playing, as a share of the usual pace, which is itself a little slow (data/spoken_lines.py). A guess, not measured. */
+export const SLOWER = 0.75;
+
 // Chrome's list of voices is empty until it has been asked for once: the first
 // word pressed was given to a voice that could not read it, and nothing said so
 if (typeof speechSynthesis !== 'undefined') speechSynthesis.getVoices();
@@ -25,7 +28,7 @@ function once(done: (how: Ended) => void): (how: Ended) => void {
 }
 
 /** The voice alone, without taking the turn: `play` falls back to it within its own. */
-function read(word: string, done: (how: Ended) => void, voice: SpeechSynthesisVoice | null): () => void {
+function read(word: string, done: (how: Ended) => void, voice: SpeechSynthesisVoice | null, pace = 1): () => void {
 	let over = false;
 	const ended = once((how) => {
 		over = true;
@@ -38,6 +41,7 @@ function read(word: string, done: (how: Ended) => void, voice: SpeechSynthesisVo
 	const utterance = new SpeechSynthesisUtterance(word);
 	utterance.lang = 'uk-UA';
 	if (voice) utterance.voice = voice;
+	utterance.rate = pace;
 	utterance.onend = () => ended('heard');
 	utterance.onerror = ({ error }) => ended(error === 'canceled' || error === 'interrupted' ? 'stopped' : 'failed');
 	speechSynthesis.speak(utterance);
@@ -56,11 +60,11 @@ function read(word: string, done: (how: Ended) => void, voice: SpeechSynthesisVo
  * here. Returns what stops the voice, which also counts as done. `voice` picks
  * one, where any Ukrainian one will not do.
  */
-export function speak(word: string, done: (how: Ended) => void = () => {}, voice: SpeechSynthesisVoice | null = null): () => void {
+export function speak(word: string, done: (how: Ended) => void = () => {}, voice: SpeechSynthesisVoice | null = null, pace = 1): () => void {
 	let stop = () => {};
 	// Before it is read: `done` can run at once, and what it plays has the turn then
 	takeTurn(() => stop());
-	stop = read(word, done, voice);
+	stop = read(word, done, voice, pace);
 	return stop;
 }
 
@@ -68,9 +72,10 @@ export function speak(word: string, done: (how: Ended) => void = () => {}, voice
  * Play the recording; if it cannot be loaded or played (a dead link, a blocked
  * file), read the word instead. `done` runs once, when whichever of the two
  * sounded has finished. Returns what stops it, which also counts as done.
+ * `pace` is a share of the usual one; the pitch stays as it is.
  */
-export function play(word: string, audioUrl: string | null | undefined, done: (how: Ended) => void = () => {}): () => void {
-	if (!audioUrl) return speak(word, done);
+export function play(word: string, audioUrl: string | null | undefined, done: (how: Ended) => void = () => {}, pace = 1): () => void {
+	if (!audioUrl) return speak(word, done, null, pace);
 	const ended = once(done);
 	// A failed file both fires `error` and rejects play(): fall back only once,
 	// and not when it was stopped, which rejects play() as well.
@@ -82,9 +87,11 @@ export function play(word: string, audioUrl: string | null | undefined, done: (h
 		// Refused for want of a press: the button is there for one, and nothing is wrong
 		const refused = why instanceof Error && why.name === 'NotAllowedError';
 		// Otherwise it is the file that is missing, more than a voice to stand in for it
-		stopVoice = read(word, (how) => ended(how !== 'voiceless' ? how : refused ? 'stopped' : 'failed'), null);
+		stopVoice = read(word, (how) => ended(how !== 'voiceless' ? how : refused ? 'stopped' : 'failed'), null, pace);
 	};
 	const audio = new Audio(audioUrl);
+	// Both: loading sets the pace back to the default one
+	audio.defaultPlaybackRate = audio.playbackRate = pace;
 	const stop = () => {
 		over = true;
 		audio.pause();
@@ -102,7 +109,9 @@ export function play(word: string, audioUrl: string | null | undefined, done: (h
  * As `play`, for one of a list. Some browsers never say that a voice has ended:
  * after `longest` ms it is stopped and counts as heard, so that the list goes on.
  */
-export function playWithin(longest: number, word: string, audioUrl: string | null | undefined, done: (how: Ended) => void): () => void {
+export function playWithin(
+	longest: number, word: string, audioUrl: string | null | undefined, done: (how: Ended) => void, pace = 1
+): () => void {
 	let over = false;
 	let late = false;
 	let guard: ReturnType<typeof setTimeout> | undefined;
@@ -110,7 +119,7 @@ export function playWithin(longest: number, word: string, audioUrl: string | nul
 		over = true;
 		clearTimeout(guard);
 		done(late ? 'heard' : how);
-	});
+	}, pace);
 	if (!over) {
 		guard = setTimeout(() => {
 			late = true;

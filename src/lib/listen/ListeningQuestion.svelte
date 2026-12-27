@@ -24,7 +24,7 @@
 	import { choicesOf, gapOf } from './round.ts';
 	import type { ListeningSentence } from './sentences.ts';
 
-	let { sentence, heard, sounding, silent, onhear, onanswer, onnext, onskip }: {
+	let { sentence, heard, sounding, silent, onhear, onanswer, onnext, onputoff, onend }: {
 		sentence: ListeningSentence;
 		/** It has been played to its end once. */
 		heard: boolean;
@@ -34,7 +34,10 @@
 		onhear: (slowly: boolean) => void;
 		onanswer: (right: boolean) => void;
 		onnext: () => void;
-		onskip: () => void;
+		/** It could not be played, and another may: this one comes again later. Left out when none of the others could be played either. */
+		onputoff?: () => void;
+		/** Ends the round with what was answered. */
+		onend: () => void;
 	} = $props();
 
 	const settings = useSettings();
@@ -55,6 +58,14 @@
 	$effect(() => {
 		if (heard) shownAt = performance.now();
 	});
+
+	let hearButton: HTMLButtonElement | undefined = $state();
+
+	/** "Try again" goes as it is pressed: the button that plays takes the focus. */
+	function retry() {
+		hearButton?.focus({ preventScroll: true });
+		onhear(false);
+	}
 
 	function choose(choice: string | undefined) {
 		if (!choice || !heard || given !== null || performance.now() - shownAt < TOO_SOON_MS) return;
@@ -99,6 +110,7 @@
 			aria-label={heard ? m.listening.again : m.listening.play}
 			aria-describedby="{uid}-ask"
 			onclick={() => onhear(false)}
+			bind:this={hearButton}
 			{@attach focus}
 		>
 			<Icon name={heard ? 'speaker' : 'play'} size={32} filled={!heard} />
@@ -110,8 +122,18 @@
 
 	{#if silent}
 		<div class="told" role="status">
-			<p>{m.listening.noSound}</p>
-			<button type="button" class="ui-btn" onclick={onskip}>{m.listening.skip}</button>
+			<p>{onputoff || heard ? m.listening.noSound : m.listening.noneSound}</p>
+			<!-- Once it was heard it can be answered, and the way on is under it -->
+			{#if !heard}
+				<div class="ways">
+					<button type="button" class="ui-btn" onclick={retry}>{m.listening.retry}</button>
+					{#if onputoff}
+						<button type="button" class="ui-btn" onclick={onputoff}>{m.listening.putOff}</button>
+					{:else}
+						<button type="button" class="ui-btn" onclick={onend}>{m.listening.end}</button>
+					{/if}
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -220,6 +242,13 @@
 		justify-items: center;
 		gap: 0.9rem;
 		width: 100%;
+	}
+
+	.ways {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem;
 	}
 
 	.unheard {

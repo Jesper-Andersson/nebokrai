@@ -17,9 +17,6 @@ export type Level = (typeof LEVELS)[number];
 /** How many words, counted from the most common, a level's sentences are made of. */
 export const WORDS_OF_LEVEL: Record<Level, number> = { 1: 500, 2: 1000, 3: 2000 };
 
-/** The slower playing, as a share of the usual pace, which is itself a little slow (data/spoken_lines.py). A guess, not measured. */
-export const SLOWER = 0.75;
-
 /** Where this browser keeps which sentences were heard. */
 export const HEARD_KEY = 'nebokrai-listening-heard';
 
@@ -76,9 +73,11 @@ export interface ListeningRound {
 	total: number;
 	/** Got wrong the first time, in the order they came. */
 	missed: readonly ListeningSentence[];
+	/** How many were put off, one after another, since the last answer: they could not be played. */
+	putOff: number;
 }
 
-export const begin = (sentences: readonly ListeningSentence[]): ListeningRound => ({ queue: sentences, total: sentences.length, missed: [] });
+export const begin = (sentences: readonly ListeningSentence[]): ListeningRound => ({ queue: sentences, total: sentences.length, missed: [], putOff: 0 });
 
 /** Asked for the second time, after a miss. */
 export const isAgain = ({ queue, missed }: ListeningRound): boolean => missed.includes(queue[0]);
@@ -86,10 +85,21 @@ export const isAgain = ({ queue, missed }: ListeningRound): boolean => missed.in
 /** Answered: a miss is asked once more at the end, and only once. The first answer is the one that counts. */
 export function answered(round: ListeningRound, right: boolean): ListeningRound {
 	const [now, ...rest] = round.queue;
-	if (right || isAgain(round)) return { ...round, queue: rest };
-	return { ...round, queue: [...rest, now], missed: [...round.missed, now] };
+	if (right || isAgain(round)) return { ...round, queue: rest, putOff: 0 };
+	return { ...round, queue: [...rest, now], missed: [...round.missed, now], putOff: 0 };
 }
 
-/** Could not be played, and so not counted. */
-export const skipped = (round: ListeningRound): ListeningRound =>
-	({ ...round, queue: round.queue.slice(1), total: isAgain(round) ? round.total : round.total - 1 });
+/**
+ * Could not be played: it comes again after the others. It was left out of the
+ * round until 2026-12-27, and with the connection lost each press on "Next
+ * sentence" took one away, until the page stood at its start without a word.
+ */
+export const putOff = (round: ListeningRound): ListeningRound =>
+	({ ...round, queue: [...round.queue.slice(1), round.queue[0]], putOff: round.putOff + 1 });
+
+/** When the one on show cannot be played either: none of those left can, so there is no next one to offer. */
+export const isStuck = ({ queue, putOff }: ListeningRound): boolean => putOff >= queue.length - 1;
+
+/** Ended with sentences left that could not be played: those never answered are not counted. */
+export const cutShort = (round: ListeningRound): ListeningRound =>
+	({ ...round, queue: [], total: round.total - round.queue.filter((each) => !round.missed.includes(each)).length });

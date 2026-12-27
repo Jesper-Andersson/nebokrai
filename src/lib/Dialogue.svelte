@@ -7,9 +7,19 @@
        BARISTA  (play)  До́брий день! Що бажа́єте?
                         Hello! What would you like?
        YOU      (play)  …                              (tinted)
-       [Play the dialogue]  [Practise your part]
+       [Play the dialogue]  [Slower]  [Practise your part]
+       (o) Play the other person's lines as you practise
 
-     The practice (SayRound.svelte) stands in place of the dialogue. As
+     The practice (SayRound.svelte) stands in place of the dialogue. In it the
+     other speaker's line plays by itself, so that the learner answers what
+     they heard and not only what they read. Among systems to practise talking
+     with, those with both voice and text had the largest effect on speaking
+     (https://www.cambridge.org/core/product/31847710516602398819C5E594038E7B,
+     16 studies; they answer back, so it speaks for this only indirectly). It can be turned off, and pressing a line that sounds stops it.
+
+     "Slower" is there because learners like it: in the one trial read, those
+     who set the pace themselves chose a slower one and understood no more
+     (https://www.evl.uic.edu/pubs/2451). So the usual pace comes first. As
      with the first phrases, a practised one comes back on later days
      (returns.ts), and on such a day its practice is offered above the text.
 
@@ -19,6 +29,7 @@
 <script lang="ts">
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
+	import { Switch } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import LinkColumns from '#lib/LinkColumns.svelte';
@@ -40,7 +51,7 @@
 	import { plain } from '#lib/search/normalize.ts';
 	import { keepPhrases } from '#lib/keep-phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, playWithin, type Ended } from '#lib/speak.ts';
+	import { SLOWER, lacksUkrainian, playWithin, type Ended } from '#lib/speak.ts';
 	import { SPOKEN } from '#lib/spoken.ts';
 	import { useTellSilent } from '#lib/tell-silent.ts';
 
@@ -68,7 +79,16 @@
 	/** One of the situations of moving to Ukraine: its replies are the next step there. */
 	let replies = $derived(isMoving(id) ? repliesPath(id) : null);
 
+	const CUES_KEY = 'dialogue-cues';
+	/** In practice, the other speaker's lines play by themselves. */
+	let cues = $state(true);
+
 	onMount(() => {
+		try {
+			cues = localStorage.getItem(CUES_KEY) !== '0';
+		} catch {
+			// Storage blocked: they play
+		}
 		today = dayNumber(Date.now());
 		// The account may know dialogues practised on another device
 		void review.load();
@@ -92,6 +112,8 @@
 	let heard = $derived(!mute || lines.every(({ text }) => spoken[text]));
 	/** The line sounding now, by its place. */
 	let sounding = $state<number | null>(null);
+	/** Every line is played at a slower pace, until the button is pressed again or the page is left. */
+	let slow = $state(false);
 	/** The whole dialogue is being played. */
 	let running = $state(false);
 	let stopSound = () => {};
@@ -101,7 +123,7 @@
 
 	/** Between two speakers, as long as a person takes to answer. */
 	const BETWEEN_MS = 700;
-	/** Some browsers never say that a voice has ended: the longest line takes about six seconds. */
+	/** Some browsers never say that a voice has ended: the longest line takes about six seconds, and eight when slower. */
 	const LONGEST_MS = 12_000;
 
 	function ranOut() {
@@ -117,34 +139,64 @@
 		stopSound = () => {};
 	}
 
-	function sound(i: number, then: (how: Ended) => void = () => {}) {
+	/** `then` hears how it ended, and tells the learner if that is anything to tell. */
+	function sound(i: number, then: (how: Ended) => void = tellSilent) {
 		const unduck = radio.duck();
 		sounding = i;
 		stopSound = playWithin(LONGEST_MS, plain(lines[i].text), spoken[lines[i].text], (how) => {
 			unduck();
 			if (sounding === i) sounding = null;
-			tellSilent(how);
 			then(how);
-		});
+		}, slow ? SLOWER : 1);
 	}
 
+	/** Pressed again while it sounds, it stops: a line that began by itself must be easy to silence. */
 	function hear(i: number) {
+		const stops = sounding === i;
 		hush();
-		sound(i);
+		if (!stops) sound(i);
 	}
 
-	function playAll() {
+	function playAll(first = 0) {
 		hush();
 		running = true;
 		unduckAll = radio.duck(true);
 		const from = (i: number) =>
 			sound(i, (how) => {
+				tellSilent(how);
 				if (!running) return;
 				// Not to be had: mostly the connection, and the rest would run past in silence. Or cut short by another sound of the page
 				if (how !== 'heard' || i + 1 === lines.length) ranOut();
 				else timer = setTimeout(() => from(i + 1), BETWEEN_MS);
 			});
-		from(0);
+		from(first);
+	}
+
+	/** What sounds now begins again at the new pace; a browser's own voice cannot change it on the way. */
+	function changePace() {
+		slow = !slow;
+		const now = sounding;
+		if (now === null) return;
+		if (running) return playAll(now);
+		hush();
+		sound(now);
+	}
+
+	function setCues(on: boolean) {
+		cues = on;
+		if (!on) hush();
+		try {
+			localStorage.setItem(CUES_KEY, on ? '1' : '0');
+		} catch {
+			// The choice lasts until the page is closed
+		}
+	}
+
+	/** The line said to the learner, in the press that brought the question: Safari plays nothing without one. */
+	function playCue() {
+		const asked = round?.queue[0];
+		// Nobody pressed for the sound itself: one that does not come is not told, and the line stands there to be read
+		if (cues && heard && asked) sound(asked - 1, () => {});
 	}
 
 	// --- The round ---
@@ -157,6 +209,7 @@
 	async function practise() {
 		hush();
 		round = newDialogueRound(id);
+		playCue();
 		// The button stands under the dialogue: on a phone the page stayed scrolled down
 		await tick();
 		scrollTo({ top: 0, behavior: 'instant' });
@@ -166,7 +219,7 @@
 		if (!round) return;
 		hush();
 		round = said(round, knew);
-		if (round.queue.length) return;
+		if (round.queue.length) return playCue();
 		// The page may have been open since yesterday
 		today = dayNumber(Date.now());
 		const after = dialogueReturns.practised(progress, id, today);
@@ -193,12 +246,25 @@
 	<button
 		type="button"
 		class={['ui-icon-btn', { sounding: sounding === i }]}
-		aria-label={m.word.playVoice}
+		aria-label={sounding === i ? m.dialogues.stopAll : m.word.playVoice}
 		aria-describedby={label}
 		onclick={() => hear(i)}
 	>
-		<Icon name="speaker" size={18} />
+		<Icon name={sounding === i ? 'stop' : 'speaker'} size={18} />
 	</button>
+{/snippet}
+
+{#snippet pace()}
+	<button type="button" class="ui-btn" aria-pressed={slow} onclick={changePace}>{m.dialogues.slower}</button>
+{/snippet}
+
+{#snippet cueSwitch()}
+	<label class="switch">
+		<Switch.Root class="ui-switch" aria-labelledby="dialogue-cues" checked={cues} onCheckedChange={setCues}>
+			<Switch.Thumb class="ui-switch-thumb" />
+		</Switch.Root>
+		<span id="dialogue-cues">{m.dialogues.playCues}</span>
+	</label>
 {/snippet}
 
 {#snippet line(i: number, label: string)}
@@ -240,11 +306,13 @@
 					<Icon name={running ? 'stop' : 'play'} size={16} />
 					{running ? m.dialogues.stopAll : m.dialogues.playAll}
 				</button>
+				{@render pace()}
 			{/if}
 			<button type="button" class={['ui-btn', { 'ui-btn-primary': !isDue }]} onclick={practise} {@attach takeBack}>
 				{m.dialogues.practise}
 			</button>
 		</div>
+		{#if heard}{@render cueSwitch()}{/if}
 		<p class="note">{heard ? m.dialogues.voice : m.offlinePhrases.silent}</p>
 
 		<aside class="ui-card tip"><p><Mixed text={m.dialogues.tip[id]} /></p></aside>
@@ -275,6 +343,7 @@
 			{round} meaning={lines[asked].meaning} show={m.dialogues.show} cue={asked > 0 ? cue : undefined} line={own}
 			onanswer={answer} onstop={backToText}
 		/>
+		{#if heard}<div class="sound">{@render pace()}{@render cueSwitch()}</div>{/if}
 	{:else}
 		<!-- The question that had the focus is gone: the heading takes it, and the score is read with it -->
 		<section class="ui-card end">
@@ -438,6 +507,26 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;
+	}
+
+	.switch {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--on-page);
+		font-size: var(--text-sm);
+	}
+
+	/* Under the card of a round: how its lines are played */
+	.sound {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+	}
+
+	.sound .switch {
+		flex: 1 1 14rem;
 	}
 
 	/* A link counts its padding beside its height where a button does not: 60px beside 44 */

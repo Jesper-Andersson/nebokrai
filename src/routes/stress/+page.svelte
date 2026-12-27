@@ -17,14 +17,18 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { Switch } from 'bits-ui';
 	import { onMount, tick } from 'svelte';
+	import HearButton from '#lib/HearButton.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import KeptNote from '#lib/KeptNote.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
+	import PlayAll from '#lib/PlayAll.svelte';
 	import StressQuestion from '#lib/StressQuestion.svelte';
 	import Stressed from '#lib/Stressed.svelte';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { Listening } from '#lib/listening.svelte.ts';
+	import type { Phrase } from '#lib/phrases.ts';
 	import { isPointKey } from '#lib/practice/points.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
@@ -68,6 +72,7 @@
 		return () => {
 			started += 1;
 			player.stop();
+			listening.hush();
 			delete document.documentElement.dataset.practising;
 		};
 	});
@@ -137,6 +142,7 @@
 		if (loading) return;
 		// In the press on Start: Safari then lets the words play by themselves
 		player.ready();
+		listening.hush();
 		loading = true;
 		const mine = ++started;
 		const words = await fetchWords();
@@ -186,10 +192,25 @@
 	function leave(to: 'setup' | 'summary') {
 		started += 1;
 		player.stop();
+		listening.hush();
 		stage = to;
 		loading = false;
 		delete document.documentElement.dataset.practising;
 	}
+
+	// --- The end ---
+
+	/**
+	 * The missed ones as a list to listen to. In a trial with 30 learners, who
+	 * heard each Spanish word again after answering, stress was told better after
+	 * the training (https://www.isca-archive.org/speechprosody_2022/schwab22_speechprosody.pdf);
+	 * it had no group without that.
+	 */
+	const heardAs = ({ text, word, meaning }: Question): Phrase => ({ word, text, meaning });
+	let missedWords = $derived(missed.map(heardAs));
+	const listening = new Listening(radio, () => missedWords, () => Object.fromEntries(missed.map(({ word, audio }) => [word, audio])), tellSilent);
+	// Recordings only: a browser's voice may stress a word wrongly, and the stress is what is learnt here
+	listening.mute = true;
 
 	let startButton: HTMLButtonElement | undefined = $state();
 
@@ -256,9 +277,11 @@
 			{#if missed.length}
 				<h3 class="ui-label">{m.alphabet.missed}</h3>
 				<ul class="missed">
-					{#each missed as each (each.id)}
+					{#each missed as each, i (each.id)}
 						<li>
 							<span class="pair">
+								<HearButton {listening} phrase={missedWords[i]} label="missed-{i}" />
+								<span class="pair" id="missed-{i}">
 								{#if each.base}
 									<Headword text={each.base} size="sm" href={wordPath(each.word)} />
 									<Icon name="arrow-right" size={16} />
@@ -266,11 +289,13 @@
 								{:else}
 									<Headword text={each.text} size="sm" href={wordPath(each.word)} />
 								{/if}
+								</span>
 							</span>
 							<span class="muted" lang="en">{each.meaning}</span>
 						</li>
 					{/each}
 				</ul>
+				{#if listening.heard.length > 1}<PlayAll {listening} play={m.phrases.playAll} stop={m.phrases.stopAll} />{/if}
 			{:else}
 				<p class="muted">{m.alphabet.allRight}</p>
 			{/if}

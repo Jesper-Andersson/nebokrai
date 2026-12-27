@@ -141,8 +141,11 @@
 		color: var(--muted);
 	}
 
+	/* A long word breaks at large text, instead of the card growing past a phone */
 	.steps {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: anywhere;
 		gap: 0.6rem;
 		margin-top: 0.75rem;
 		padding: 0;

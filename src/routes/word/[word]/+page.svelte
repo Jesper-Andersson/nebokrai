@@ -13,7 +13,7 @@
 	import { barePath } from '#lib/address.ts';
 	import { linkTo } from '#lib/link.ts';
 	import { withoutTree } from '#lib/etymology.ts';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mergeProps } from 'bits-ui';
 	import AlikeNote from '#lib/AlikeNote.svelte';
@@ -42,32 +42,32 @@
 	import { commonsPage } from '#lib/commons.ts';
 	import { formTables } from '#lib/forms.ts';
 	import {
-		RELATED_HEAD_FORMS, RELATED_ROW_TERMS, headFormLabel, headFormPlace, otherFormLabel, remarkTags, termOf, type TermId
+		RELATED_HEAD_FORMS, RELATED_ROW_TERMS, casePath, headFormLabel, headFormPlace, otherFormLabel, remarkTags, termOf,
+		type CaseId, type TermId
 	} from '#lib/grammar.ts';
 	import { formName, messagesFor, posLabel, tagLabel } from '#lib/i18n.ts';
 	import { UNCHECKED } from '#lib/labels.ts';
 	import { answerPath, termOf as englishOf } from '#lib/in-ukrainian/list.ts';
 	import { headwordLatin } from '#lib/latin.ts';
 	import { lastSearch } from '#lib/last-search.ts';
-	import { askOf, governmentOf } from '#lib/practice/government.ts';
+	import { CASE_NAMES, askOf, governmentOf } from '#lib/practice/government.ts';
 	import { PRESENT_TENSE, introPath, prepositionCases } from '#lib/practice/intros.ts';
-	import { useRadio } from '#lib/radio.svelte.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import { phrasesOf, type Relation, type Sense, type WordEntry } from '#lib/search/word.ts';
 	import { FROM_TRANSLATIONS, FROM_UK_WIKTIONARY, isThin } from '#lib/search/word.ts';
 	import type { VesumWord } from '#lib/search/vesum-word.ts';
-	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/seo.ts';
+	import { trailData, vesumDescription, vesumTitle, wordDescription, wordTitle, wordTrail } from '#lib/word-seo.ts';
 	import { canAddWord } from '#lib/suggest.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { play as playWord } from '#lib/speak.ts';
+	import { useHear } from '#lib/hear.ts';
+	import { silence } from '#lib/turn.ts';
 	import { differOnlyByStress, stressMoved, stressShift } from '#lib/stress.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const settings = useSettings();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 
 	// "Back to search" returns to the results the reader came from (/?q=voda),
@@ -81,19 +81,24 @@
 	});
 
 	// Which case a verb asks of its noun (practice/government.ts), under the
-	// grammar line: takes · кому? · за що?, each leading to the page that
-	// explains it, which leads on to its practice. A preposition's line names
-	// its cases the same way: у takes · locative · accusative.
+	// grammar line: takes · кому? (dative) · за що? (accusative). The question
+	// is how Ukrainian schools name a case, the word in brackets how an English
+	// speaker looks it up. Each leads to the page that explains it: the lesson
+	// where the verb is practised, else the page of the case. A preposition's
+	// line names its cases alone: у takes · locative · accusative.
+	const caseName = (id: CaseId) => m.grammar.terms[id].name.toLocaleLowerCase(settings.lang);
 	const takesOf = (entry: WordEntry) => {
 		if (entry.pos === 'verb' || entry.pos === 'adj') {
-			return governmentOf(entry.word).map((pattern) => ({
+			return governmentOf(entry.word, entry.senses[0]?.gloss).map((pattern) => ({
 				ask: askOf(pattern),
-				href: pattern.lesson ? introPath(pattern.lesson) : undefined
+				// "знахідний" is enough in brackets, without "відмінок" after each
+				name: caseName(CASE_NAMES[pattern.case]).replace(' відмінок', ''),
+				href: pattern.lesson ? introPath(pattern.lesson) : casePath(CASE_NAMES[pattern.case])
 			}));
 		}
 		if (entry.pos === 'prep') {
 			return prepositionCases(entry.word).map((each) => ({
-				ask: m.grammar.terms[each.case].name.toLocaleLowerCase(settings.lang),
+				ask: caseName(each.case),
 				href: introPath(each.lesson),
 				lang: settings.lang
 			}));
@@ -112,9 +117,9 @@
 
 	// The radio (RadioPlayer.svelte) may be playing: it is turned down for as
 	// long as the word sounds, so the word can be heard over it.
-	function play(entry: WordEntry) {
-		playWord(entry.word, entry.audio_url, radio.duck());
-	}
+	const hear = useHear();
+	const play = (entry: WordEntry) => hear(entry.word, entry.audio_url);
+	beforeNavigate(silence);
 
 	// The synonyms or antonyms of one meaning of an entry, or (n null) of the
 	// entry as a whole.
@@ -217,7 +222,7 @@
 				<span class="trail">
 					{#each trail as step, i (step.path)}
 						{#if i}<span class="step"><Icon name="chevron-right" size={14} /></span>{/if}
-						<a href={linkTo(step.path)}>{step.name}</a>
+						<a href={linkTo(step.path)}><Mixed text={step.name} /></a>
 					{/each}
 				</span>
 				{#if data.common}<a href={linkTo(data.common)}>{m.word.common}</a>{/if}

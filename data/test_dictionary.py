@@ -8,7 +8,7 @@ Usage:
 
 nebokrai.db is 240 MB and not in the repository, so until 2026-12-22 GitHub
 skipped the 87 of 635 tests that read it. tests/dictionary.sql.xz is a part of
-that database, 6 MB, with every row as the whole one has it, ids and ranks
+that database, 7 MB, with every row as the whole one has it, ids and ranks
 included, so search answers the same for the words it holds:
 
 - the COMMON most common entries and every phrase (будь ласка), so that a new
@@ -17,7 +17,8 @@ included, so search answers the same for the words it holds:
 - the answers in tests/search-cases.json, the entries its queries begin, and those
   with the words its misspelled English can be meant as;
 - every entry with a practice sentence, and all the practice sentences;
-- every entry with a sentence written for Nebokrai (data/own-examples.tsv);
+- every entry with a sentence written for Nebokrai (data/own-examples.tsv), and
+  the words data/chosen-examples.tsv picks sentences for;
 - every entry spelled like a Ukrainian word in tests/ or src/, or with such
   a form.
 
@@ -82,12 +83,17 @@ def cut(source):
     db.create_function("known", 1, lambda word: plain(word).rstrip(".") in words)
     db.execute("CREATE TEMP TABLE wanted (word TEXT PRIMARY KEY)")
     db.executemany("INSERT INTO wanted VALUES (?)", [(w,) for w in sorted(words)])
+    with open(os.path.join(ROOT, "data", "chosen-examples.tsv"), encoding="utf-8") as f:
+        chosen = {(line.split("\t")[0],) for line in f if not line.startswith("#")}
+    db.execute("CREATE TEMP TABLE chosen (word TEXT PRIMARY KEY)")
+    db.executemany("INSERT INTO chosen VALUES (?)", sorted(chosen))
     db.execute("CREATE TEMP TABLE kept (id INTEGER PRIMARY KEY)")
     for ids in (
         f"SELECT id FROM whole.entries WHERE freq_rank <= {COMMON}",
         "SELECT id FROM whole.entries WHERE freq_rank BETWEEN {} AND {}".format(*LAST_RANKS),
         "SELECT entry_id FROM whole.cloze",
         "SELECT entry_id FROM whole.examples WHERE tatoeba_id = 0",
+        "SELECT id FROM whole.entries WHERE word IN (SELECT word FROM chosen)",
         "SELECT id FROM whole.entries WHERE word LIKE '% %'",
         "SELECT id FROM whole.entries WHERE known(word)",
         "SELECT entry_id FROM whole.forms WHERE plain IN (SELECT word FROM wanted)",

@@ -7,7 +7,7 @@
 	import { ASK_AGAIN_MS, reached } from '#lib/reached.ts';
 	import { useSettings } from '#lib/settings.ts';
 
-	let { icon, works, back, link, busy }: {
+	let { icon, works, back, link, busy, online = $bindable(false) }: {
 		icon: 'cards' | 'message';
 		/** What is said without a connection. */
 		works: string;
@@ -16,18 +16,18 @@
 		link: string;
 		/** Something is under way here that is not to be cut short; otherwise the page goes back by itself. */
 		busy: boolean;
+		/**
+		 * The site has answered. The browser's own word for it is not enough: on a
+		 * network without internet the note said "You are online again", and its link
+		 * led back to this page. So the site is asked, and asked again while it does not
+		 * answer, as no event tells of someone logging in to a café's wifi.
+		 */
+		online?: boolean;
 	} = $props();
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 
-	/**
-	 * The site has answered. The browser's own word for it is not enough: on a
-	 * network without internet the note said "You are online again", and its link
-	 * led back to this page. So the site is asked, and asked again while it does not
-	 * answer, as no event tells of someone logging in to a café's wifi.
-	 */
-	let online = $state(false);
 	/** A link was followed: a connection that came back in that moment took the visitor here again instead. */
 	let leaving = false;
 	/** Each look begun ends the one before it. */

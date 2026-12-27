@@ -46,10 +46,10 @@ export function formName(m: Messages, lang: Lang, name: string | null, extra: st
 
 /** The line about a word from home as a screen reader is told it: кобіта “woman” is heard mostly in some regions. Across Ukraine: жі́нка. */
 export function homeSaid(m: Messages, note: { word: string; means: string; say: string; kind: 'region' | 'older' | 'russian' | 'english' }): string {
-	return `${note.word} “${note.means}”${m.fromHome.is[note.kind]} ${m.fromHome.instead[note.kind]} ${note.say}.`;
+	return `${note.word} ${m.alike.quoted(note.means)}${m.fromHome.is[note.kind]} ${m.fromHome.instead[note.kind]} ${note.say}.`;
 }
 
 /** The line about a look-alike as a screen reader is told it: In Russian, город means “city”. In Ukrainian that is місто. */
 export function alikeSaid(m: Messages, note: { lang: 'ru' | 'pl'; word: string; means: string; say: string; also: boolean }): string {
-	return `${m.alike.inLang[note.lang]} ${note.word} ${note.also ? m.alike.alsoMeans : m.alike.means} “${note.means}”. ${m.alike.say} ${note.say}.`;
+	return `${m.alike.inLang[note.lang]} ${note.word} ${note.also ? m.alike.alsoMeans : m.alike.means} ${m.alike.quoted(note.means)}. ${m.alike.say} ${note.say}.`;
 }

@@ -25,10 +25,13 @@ export interface ToastData {
  */
 export const UNDO_DELAY = 15_000;
 
+/** How long the other messages stay. */
+export const CLOSE_DELAY = 4000;
+
 const KEY = Symbol('toasts');
 
 export function provideToasts(): Toaster<ToastData> {
-	return setContext(KEY, new Toaster<ToastData>({ closeDelay: 4000 }));
+	return setContext(KEY, new Toaster<ToastData>({ closeDelay: CLOSE_DELAY }));
 }
 
 export function useToasts(): Toaster<ToastData> {

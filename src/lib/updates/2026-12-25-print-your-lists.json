@@ -1,0 +1,13 @@
+{
+	"time": "01:45",
+	"kind": "new",
+	"title": {
+		"en": "Print a word list for your class",
+		"uk": "Друкуйте списки слів для групи"
+	},
+	"body": {
+		"en": "Your own lists and lists shared by link now print whole, as two tidy columns of words and meanings, without buttons and boxes.",
+		"uk": "Ваші списки й списки за посиланням тепер друкуються повністю, двома охайними колонками: слово і значення, без кнопок і рамок."
+	},
+	"href": "/teachers"
+}

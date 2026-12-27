@@ -11,6 +11,7 @@
      The words missed are remembered in this browser, and come first next time.
      A finished round counts its day as practised, as the look-alikes' does. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -231,7 +232,7 @@
 	{:else if stage === 'round' && queue[0]}
 		<div class="bar">
 			<span class="ui-badge">{m.alphabet.count(finished + 1, total)}</span>
-			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
 			<SpellingQuestion word={queue[0]} {silent} onhear={hear} onanswer={answer} onnext={goOn} onskip={skip} />
@@ -311,16 +312,24 @@
 		font-size: var(--text-sm);
 	}
 
-	select {
-		width: 100%;
+	/* As tall as the button beside it */
+	select,
+	.start {
 		min-height: 2.75rem;
 	}
 
+	select {
+		width: 100%;
+	}
+
 	.start {
-		flex: 1 1 14rem;
 		justify-content: center;
-		padding: 0.7rem 1.5rem;
-		font-size: var(--text-lg);
+	}
+
+	@media (max-width: 30rem) {
+		.start {
+			flex: 1 1 100%;
+		}
 	}
 
 	.rules,

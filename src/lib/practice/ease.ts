@@ -97,11 +97,17 @@ export async function easeOf(db: Db, sentences: readonly Sentence[]): Promise<Ma
 	const keys = [...new Set(read.flatMap(({ words }) => words.map((word) => word.key)))];
 	const rows = keys.length
 		? await db.all<WordRow>(
-				// The forms (чита́в, past) and the headwords themselves (мало, the adverb), which have no form of their own
-				`SELECT f.plain AS word, f.entry_id, f.tags, e.freq_rank FROM forms f JOIN entries e ON e.id = f.entry_id
-				 WHERE f.plain IN (SELECT value FROM json_each(?))
+				// The forms (чита́в, past) and the headwords themselves (мало, the adverb), which have no form of their own.
+				// The forms are reached through search_keys: the live database has no index on forms.plain
+				// (data/export_sql.py), so asking by it read all 570,000 forms for every lesson and every
+				// beginner's round, up to three seconds when Cloudflare had to fetch them (2026-12-24).
+				`SELECT f.plain AS word, f.entry_id, f.tags, e.freq_rank, 0 AS headword, f.id AS at
+				 FROM (SELECT DISTINCT key, entry_id FROM search_keys
+				       WHERE key IN (SELECT value FROM json_each(?)) AND kind IN ('word', 'form')) k
+				 CROSS JOIN forms f ON f.entry_id = k.entry_id AND f.plain = k.key JOIN entries e ON e.id = f.entry_id
 				 UNION ALL
-				 SELECT word, id AS entry_id, '[]' AS tags, freq_rank FROM entries WHERE word IN (SELECT value FROM json_each(?))`,
+				 SELECT word, id, '[]', freq_rank, 1, id FROM entries WHERE word IN (SELECT value FROM json_each(?))
+				 ORDER BY headword, at`,
 				[JSON.stringify(keys), JSON.stringify(keys)]
 			)
 		: [];

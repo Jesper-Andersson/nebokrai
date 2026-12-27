@@ -13,13 +13,13 @@
 	import { useSettings } from '#lib/settings.ts';
 	import Sentence from './Sentence.svelte';
 
-	let { sentences }: { sentences: FoundSentence[] } = $props();
+	let { sentences, taught = false }: { sentences: FoundSentence[]; taught?: boolean } = $props();
 
 	const settings = useSettings();
 	let m = $derived(messagesFor(settings.lang));
 </script>
 
-<h2>{m.home.sentences}</h2>
+<h2>{taught ? m.home.taught : m.home.sentences}</h2>
 <ul>
 	{#each sentences as s (s.uk)}
 		<li>

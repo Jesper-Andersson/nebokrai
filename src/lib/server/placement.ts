@@ -2,8 +2,8 @@
 // the grammar sentences. The rules are in ../placement.ts; this file only
 // reads the databases. No SvelteKit imports, so tests/placement.test.ts runs
 // it on the local files.
-import { commonRange } from '../browse.ts';
-import { MAX_GAPS, drawGaps, pointCounts } from '../practice/gaps.ts';
+import { commonRange, withoutCoarse } from '../browse.ts';
+import { drawAll, pointCounts } from '../practice/gaps.ts';
 import type { Gap, Random } from '../practice/round.ts';
 import {
 	PSEUDO_COUNT, TEST_WORDS, drawWords, grammarAsks, scoreWords, type WordAnswer, type WordScore
@@ -44,17 +44,23 @@ export interface PlacementTest {
 
 /** A new test, or null when there are not enough made-up words to tell a guess from a word known. */
 export async function drawTest(db: Db, vesum: Db | undefined, random: Random): Promise<PlacementTest | null> {
-	const pseudo = await unknownToVesum(await pseudoWords(db), vesum);
+	// Asked together: one after another they and the sentences took two seconds from America (2026-12-24)
+	const [pseudo, common, counts] = await Promise.all([
+		pseudoWords(db).then((made) => unknownToVesum(made, vesum)),
+		commonRange(db, 1, TEST_WORDS),
+		pointCounts(db)
+	]);
 	if (pseudo.length < PSEUDO_COUNT) return null;
-	const words = drawWords(await commonRange(db, 1, TEST_WORDS), pseudo, random);
-
-	const counts = await pointCounts(db);
 	const asks = grammarAsks(Object.keys(counts).filter((point) => counts[point] > 0), random);
-	// More than one /api/practice call holds (MAX_GAPS), so drawn in turns of it,
-	// never two sentences alike within a turn
-	const points = asks.flatMap((ask) => ask.points);
-	const gaps: Gap[] = [];
-	for (let i = 0; i < points.length; i += MAX_GAPS) gaps.push(...await drawGaps(db, points.slice(i, i + MAX_GAPS), random));
+	const [polite, gaps] = await Promise.all([
+		// The common words come from film subtitles, curses and slurs among them
+		// (34 of the 5,000), and one test in three asked a learner about at least
+		// one. The flashcard decks leave the same words out.
+		withoutCoarse(db, common).then((kept) => new Set(kept)),
+		// More than one /api/practice call holds, and no two sentences alike
+		drawAll(db, asks.flatMap((ask) => ask.points), random)
+	]);
+	const words = drawWords(common, pseudo, random, (word) => polite.has(word));
 	// Gaps come back in the order asked, one for each rule that had a sentence
 	let at = 0;
 	const grammar = asks.map(({ lesson, points }) => {

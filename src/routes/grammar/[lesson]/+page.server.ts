@@ -28,25 +28,31 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const intro = introOf(params.lesson);
 	if (!intro) error(404, 'No such grammar point.');
-	const lesson = LESSONS.find((each) => each.id === intro.id);
-	let examples: Example[] = [];
-	// The present tense has its examples written on the page (PRESENT_EXAMPLES)
-	if (lesson && isChosen(lesson.group)) {
-		// Written by hand: one for each side of its rules, and no dictionary to ask
-		examples = choiceExamples(lesson.points);
-	} else if (lesson?.points.every(isAgreementPoint)) {
-		// Written by hand too: two of each rule
-		examples = agreementExamples(lesson.points.map((id) => [id, agreementRule(id)!]));
-	} else if (lesson && lesson.id !== PRESENT_TENSE) {
-		examples = await cachedJson(`${url.origin}/cache/grammar/${intro.id}`, __ANSWER_CODE__, async () => {
-			const { db } = await getDatabases();
-			return drawExamples(db, lesson.points, seededRandom(intro.id));
-		});
-	}
 	const keeper = Boolean(locals.user && ownerIds(STATS_USER_IDS).includes(locals.user.id));
-	const users = await getUserDb();
-	// null: no accounts database here, so no comments either
-	const comments: Comment[] | null = users ? await listComments(users, intro.id, keeper) : null;
+	// Together: each is a trip or more to a database of its own
+	const [examples, comments] = await Promise.all([examplesFor(intro.id, url.origin), commentsOn(intro.id, keeper)]);
 	const turnstile = TURNSTILE_SECRET ? (OTHER_SITE_KEY ?? TURNSTILE_SITE_KEY) : null;
 	return { id: intro.id, examples, comments, keeper, turnstile };
 };
+
+async function examplesFor(id: string, origin: string): Promise<Example[]> {
+	const lesson = LESSONS.find((each) => each.id === id);
+	// The present tense has its examples written on the page (PRESENT_EXAMPLES)
+	if (!lesson || lesson.id === PRESENT_TENSE) return [];
+	// Written by hand: one for each side of its rules, and no dictionary to ask
+	if (isChosen(lesson.group)) return choiceExamples(lesson.points);
+	// Written by hand too: two of each rule
+	if (lesson.points.every(isAgreementPoint)) {
+		return agreementExamples(lesson.points.map((point) => [point, agreementRule(point)!]));
+	}
+	return cachedJson(`${origin}/cache/grammar/${id}`, __ANSWER_CODE__, async () => {
+		const { db } = await getDatabases();
+		return drawExamples(db, lesson.points, seededRandom(id));
+	});
+}
+
+/** null: no accounts database here, so no comments either */
+async function commentsOn(id: string, keeper: boolean): Promise<Comment[] | null> {
+	const users = await getUserDb();
+	return users ? listComments(users, id, keeper) : null;
+}

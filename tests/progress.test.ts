@@ -8,7 +8,7 @@ import { GROUP_IDS } from '../src/lib/phrases.ts';
 import { MAX_START } from '../src/lib/placement.ts';
 import {
 	MAX_ASKED, PLACEMENT_KEPT, addResult, isRead, mergeAlphabet, mergePractice, mergeReading, mergeRecords, mergeSets, mergeStress, oldLetters, oldPractice, parseAlphabet, parsePlacement, parsePractice,
-	parseReading, parseRecords, parseSets, parseStress, placedOf, startOf, textsRead, undoResult, withAnswer, withDay, withHand, withLetters, withPastDays, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
+	parseReading, parseRecords, parseSets, parseStress, placedOf, readsCyrillic, startOf, textsRead, undoResult, withAnswer, withDay, withHand, withLetters, withPastDays, withSets, withSkipped, withText, withoutLetters, type AlphabetRecord, type PlacementResult
 } from '../src/lib/review/progress.ts';
 import { dayKey, dayOfKey, keyOfDay } from '../src/lib/review/days.ts';
 import { FORM_QUESTIONS, MEANING_QUESTIONS } from '../src/lib/stress/round.ts';
@@ -270,4 +270,16 @@ test('a topic practised is kept and joined as a dialogue is', () => {
 	const both = mergeRecords({ topics: phone }, { topics: laptop });
 	assert.deepEqual(both.topics?.sets, { ...phone.sets, ...laptop.sets });
 	assert.deepEqual(parseRecords(both, Infinity), both);
+});
+
+test('the letters are read by one who says so, or who knew words in the placement test', () => {
+	const placement = (size: number, reliable = true) => ({ results: [{ at: T0, size, start: 1, reliable, placed: [] }], updated_at: T0 });
+	assert.equal(readsCyrillic({}), false);
+	assert.equal(readsCyrillic({ alphabet: withSkipped(undefined, T0) }), true);
+	// "You probably know 500–1,000 words", and every one of them was read in Cyrillic
+	assert.equal(readsCyrillic({ placement: placement(700) }), true);
+	assert.equal(readsCyrillic({ placement: placement(0) }), false);
+	assert.equal(readsCyrillic({ placement: placement(700, false) }), false);
+	// Taken back
+	assert.equal(readsCyrillic({ placement: undoResult(placement(700), T0 + 1) }), false);
 });

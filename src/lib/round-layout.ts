@@ -8,11 +8,25 @@
 // "I said it" at 705–819px, and at 360 × 640 the alphabet's Next took the
 // focus and pulled the page 361px up, away from the letter that was asked.
 
-/** For the bar over a round (`{@attach practising}`): slims a phone's header while the round is on the page (Header.svelte). */
+/**
+ * Enter held down on a button presses it over and over, and in a round the next
+ * button takes the focus each time: half a second in a stage check answered
+ * four questions that nobody had read (2026-12-24). Only the first press counts.
+ */
+export function pressOnce(event: KeyboardEvent): void {
+	if (event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('button')) event.preventDefault();
+}
+
+/**
+ * For the bar over a round (`{@attach practising}`): slims a phone's header
+ * while the round is on the page (Header.svelte), and holds Enter to one press.
+ */
 export function practising(): () => void {
 	document.documentElement.dataset.practising = '';
+	window.addEventListener('keydown', pressOnce);
 	return () => {
 		delete document.documentElement.dataset.practising;
+		window.removeEventListener('keydown', pressOnce);
 	};
 }
 
@@ -25,6 +39,17 @@ export function scrollToShow(top: number, bottom: number, from: number, to: numb
 	if (top < from) return top - from;
 	if (bottom > to) return Math.min(bottom - to, top - from);
 	return 0;
+}
+
+/**
+ * Where the header ends: 0 once it is out of the window. With the text set
+ * large it scrolls away with the page (Header.svelte), and its foot is then
+ * above the window: measured from there, a round that had scrolled out of
+ * sight counted as in view, and at 200% on a phone grammar practice began with
+ * nothing but the site's footer on the screen (2026-12-25).
+ */
+export function headerFoot(): number {
+	return Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0);
 }
 
 const GAP = 8;
@@ -44,7 +69,7 @@ export function focusNext(node: HTMLElement): void {
 export function bringIntoView(node: Element | null | undefined): void {
 	if (!node) return;
 	const { top, bottom } = node.getBoundingClientRect();
-	const from = (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + GAP;
+	const from = headerFoot() + GAP;
 	const dock = document.querySelector('.ui-dock, [data-practice-dock]');
 	// On a wide screen the button is not fixed: it stands under what it follows
 	const foot = dock && getComputedStyle(dock).position === 'sticky' ? dock.getBoundingClientRect().top : innerHeight;

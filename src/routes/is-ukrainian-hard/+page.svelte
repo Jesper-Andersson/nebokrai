@@ -153,7 +153,7 @@
 
 		<h2 id="slavic">What if you already know another Slavic language?</h2>
 		<p>
-			Then it is easier. In <a href={ESTONIANS} rel="noopener">a study</a>, 30 Estonians who knew Russian at level B1 to B2 but had not learned Ukrainian got about 70% right when tested on Ukrainian texts. But some words look alike and mean something else: here is
+			Then it is easier. In <a href={ESTONIANS} rel="noopener">a study</a>, 30 Estonians who knew Russian at level B1 to B2 but had not learnt Ukrainian got about 70% right when tested on Ukrainian texts. But some words look alike and mean something else: here is
 			<a href={linkTo('/look-alikes')}>a list of them for Russian and Polish</a>.
 		</p>
 
@@ -208,5 +208,13 @@
 	.note {
 		margin-top: 1.75rem;
 		font-size: var(--text-sm);
+	}
+
+	/* Large text on a phone: in Ukrainian the table was 7px wider than the screen */
+	@media (max-width: 21rem) {
+		th,
+		td {
+			padding-inline: 0;
+		}
 	}
 </style>

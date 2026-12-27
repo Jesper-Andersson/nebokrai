@@ -26,10 +26,13 @@ test('each group of letters, once met, spells five words, most with a letter jus
 	}
 });
 
-test('a letter answered wrongly last stays out while there are words enough, and nothing met spells nothing', () => {
+test('a word with a letter answered wrongly last is not one that can be read', () => {
 	const progress = { ...after(['same', 'false-friends']), к: { box: 0, seen: 2, right: 0 } };
 	for (const { word } of wordsToRead(progress, ['к'], () => 0.5)) assert.ok(!word.includes('к'), word);
-	assert.equal(wordsToRead(after(['same'], 0), lettersOf(['same']), () => 0.5).length, 5);
+	// Three letters right leave the words of those three, and none right none
+	const three = { ...after(['same'], 0), ...Object.fromEntries(['т', 'а', 'м'].map((letter) => [letter, { box: 1, seen: 3, right: 1 }])) };
+	assert.deepEqual(wordsToRead(three, lettersOf(['same']), () => 0.5).map(({ word }) => word).sort(), ['мама', 'там']);
+	assert.deepEqual(wordsToRead(after(['same'], 0), lettersOf(['same']), () => 0.5), []);
 	assert.deepEqual(wordsToRead({}, [], () => 0.5), []);
 });
 

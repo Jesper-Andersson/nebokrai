@@ -59,7 +59,7 @@ test("a lessons step not yet begun opens the lesson's page", () => {
 	assert.equal(step({ ...NOBODY, lessons: lessons('first-words', [], ['where-to']) }, 'first-words')?.href, '/grammar/where-to');
 	// The present tense had, a verbs' pattern opens its own page
 	const around = step({ ...NOBODY, lessons: lessons('getting-around', [], ['gov-na-acc']) }, 'getting-around');
-	assert.deepEqual([around?.href, around?.have, around?.need], ['/grammar/gov-na-acc', 21, 22]);
+	assert.deepEqual([around?.href, around?.have, around?.need], ['/grammar/gov-na-acc', 22, 23]);
 });
 
 test('the letters are reached by knowing them, by skipping them, or by a placement of 500 words or more', () => {
@@ -293,7 +293,7 @@ test('who had reached a stage by the lessons asked for before keeps it, with no 
 	assert.equal(kept.current, 'everyday');
 	// What the stages ask for now comes at the one being worked towards: its own first, and what was done counts
 	const lessonsStep = workingStage(kept).criteria.find((c) => c.kind === 'lessons')!;
-	assert.deepEqual([lessonsStep.lesson, lessonsStep.have, lessonsStep.need], ['numbers', 5, 22]);
+	assert.deepEqual([lessonsStep.lesson, lessonsStep.have, lessonsStep.need], ['numbers', 5, 23]);
 	// One who begins after it is asked for all of them
 	const later = at(GRAMMAR_FROM, GRAMMAR_FROM + 31 * DAY);
 	assert.equal(later.current, 'letters');

@@ -39,7 +39,7 @@ export interface CasePage {
 	endings: readonly string[];
 	/** What is easy to mix up. */
 	notes: readonly Note[];
-	/** The lesson the page's button starts; the vocative has none. */
+	/** The lesson the page's button starts. */
 	practise?: string;
 	/** Public pages that state the rules; each was opened and read on 2026-12-22. */
 	sources: readonly Source[];
@@ -73,7 +73,7 @@ export const CASE_PAGES: readonly CasePage[] = [
 				'What something is',
 				'Ukrainian usually has no word for “is” here. Between two nouns it writes a dash. After {це} (this is) or a word such as {він} (he) it does not.',
 				['Це [кава].', 'This is coffee.'],
-				['Мій брат – [лікар].', 'My brother is a doctor.']
+				['Мій брат — [лікар].', 'My brother is a doctor.']
 			),
 			use(
 				'What there is, and what you have',
@@ -244,7 +244,7 @@ export const CASE_PAGES: readonly CasePage[] = [
 			),
 			use(
 				'After про, за and через',
-				'{про} (about), {за} (for, when you thank or pay) and {через} (across, or in so much time).',
+				'{про} (about), {за} (for, when you thank or pay) and {через} (across, or after a length of time).',
 				['Це книга про Україн[у].', 'This is a book about Ukraine.'],
 				['Дякую за допомог[у].', 'Thank you for your help.']
 			)
@@ -377,6 +377,7 @@ export const CASE_PAGES: readonly CasePage[] = [
 	},
 	{
 		id: 'vocative',
+		practise: 'calling-people',
 		sources: [dobra('3.2', 'Vocative case, masculine nouns'), dobra('3.1', 'Vocative case, feminine nouns')],
 		lead: 'The vocative is the form for calling someone or speaking to them: {Мам[о]!}, Mum! Ukrainians use it every day, with names, family words and titles.',
 		uses: [
@@ -401,7 +402,7 @@ export const CASE_PAGES: readonly CasePage[] = [
 			use(
 				'Beginning a letter',
 				'After {дорогий}, {дорога} (dear) or the more formal {шановний}, {шановна}.',
-				['Дорога Марі[є]!', 'Dear Maria,']
+				['Дорога Марі[є]!', 'Dear Mariia,']
 			)
 		],
 		endings: [

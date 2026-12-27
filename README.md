@@ -42,13 +42,14 @@
   topic, numbers and the time, and the 1,000 most common words, with flashcards that bring a word back just
   before you would forget it.
 - **Grammar in plain English.** Short lessons, from the seven cases to verbs of motion, practised in real
-  sentences, with level checks along the way.
+  sentences, with stage checks along the way.
 - **Something to read.** Children's stories read aloud, classic poems and modern texts, or a text of your own.
   Press a word to see what it means.
 - **Keep your words.** Save words into lists, in the browser or with a Google or GitHub account; import an Anki
   deck with its progress, or a word list from a text or CSV file, and share a list as a link.
 - **Made for daily use.** English or Ukrainian interface, light, dark and sepia themes, installable on phone
-  and desktop, with flashcards and phrases that work offline. No ads and no third-party trackers.
+  and desktop, with flashcards, phrases, dialogues, numbers and Ukrainian for moving that work offline.
+  No ads and no third-party trackers.
 - **On other sites too.** A [browser extension](https://nebokrai.app/extension) for Chrome and Firefox shows
   what a Ukrainian word means on any page.
 
@@ -64,7 +65,7 @@
 ## Run it locally
 
 Needs Node.js 22.18 or later and Python 3. The dictionary is not in the repository, but a small one of about
-14,000 entries is, packed for the tests. It is enough for the pages and nearly all tests:
+16,000 entries is, packed for the tests. It is enough for the pages and nearly all tests:
 
 ```sh
 npm ci
@@ -99,7 +100,7 @@ Optional sign-in, the in-page text editor and the installable app are in
 ## Data and licences
 
 The whole dictionary is not in this repository; the scripts in `data/` build it from these sources. The
-texts to read come from the last three.
+texts to read come from the last four.
 
 | Source | Gives | Licence |
 |---|---|---|
@@ -109,7 +110,8 @@ texts to read come from the last three.
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | how common a word is | CC BY-SA 4.0 |
 | [VESUM](https://github.com/brown-uk/dict_uk) | inflected forms | CC BY-NC-SA 4.0 |
 | [Global Storybooks](https://globalstorybooks.net) | 29 children's stories with pictures and recordings | CC BY 3.0 or 4.0, per story |
-| [Ukrainian Wikisource](https://uk.wikisource.org) | ten tales and ten poems from old books | public domain |
+| [Ukrainian Wikisource](https://uk.wikisource.org) | twenty-two tales and eleven poems from old books | public domain |
+| [Posestry](https://posestry.eu) | one poem, by Pavlo Tychyna, unchanged | CC BY-NC-ND 3.0 PL |
 | [UA-GEC](https://github.com/grammarly/ua-gec) | eight modern texts | CC BY 4.0 |
 
 VESUM's licence is non-commercial, so it is kept in a database of its own and a site that serves it must be
@@ -143,7 +145,9 @@ visitors its source.
 | `static/audio/texts/` | Recordings of the Global Storybooks stories, CC BY 3.0 or 4.0 as each story says. |
 | `static/audio/letters/` | The letters read by Tabrus (Wikimedia Commons), CC BY-SA 4.0, cut down to the letter and cleaned of noise. |
 | `static/audio/spoken/`, `listening/`, `read/` | A computer voice, Piper's `ukrainian_tts`, CC0. |
+| `data/neighbours/` | Stories about Olia and her neighbours, written for Nebokrai, CC BY-SA 4.0. |
 | `data/folk-tales/` | Texts of «Баю-баю» (Kyiv, 1918), public domain, in today's spelling; the English is Nebokrai's own. |
+| `data/classics/` | Tales by Mykhailo Kotsiubynsky and Ivan Franko, public domain, in today's spelling; the English is Nebokrai's own. |
 | `src/lib/modern-texts.ts` | The Ukrainian texts are from UA-GEC, CC BY 4.0, shortened and corrected in places. |
 | `data/own-meanings.tsv`, `data/own-examples.tsv`, `data/abbreviations.tsv`, `data/nonstandard.tsv` | Written for Nebokrai, CC BY-SA 4.0 like the dictionary they become part of. |
 | The Tatoeba sentences in `data/sentence-fixes.tsv` and `data/tatoeba-corrections.tsv` | CC BY 2.0 FR, corrected. |

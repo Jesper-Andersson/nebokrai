@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-	KEEPALIVE_MAX, UNSENT_BODY_MAX, UNSENT_KEY, UNSENT_MAX, UNSENT_MS, dropChange, keepChange, markChange, mayOutlive, settles, waitingFor, type Change
+	KEEPALIVE_MAX, UNSENT_BODY_MAX, UNSENT_KEY, UNSENT_MAX, UNSENT_MS, dropChange, dropOwner, keepChange, markChange, mayOutlive, settles, waitingFor, type Change
 } from '../src/lib/unsent.ts';
 
 const NOW = Date.UTC(2026, 11, 22);
@@ -71,10 +71,14 @@ test('a change does not wait for ever', () => {
 	assert.equal(waitingFor(store, 'ann', NOW + UNSENT_MS + 1).length, 0);
 });
 
-test('nothing is sent to another account', () => {
+test('nothing is sent to another account, and it waits for its own', () => {
 	const { kept, store } = browser();
 	keepChange(store, change('a'));
 	assert.deepEqual(waitingFor(store, 'bob', NOW), []);
+	assert.deepEqual(ids(waitingFor(store, 'ann', NOW)), ['a']);
+	dropOwner(store, 'bob');
+	assert.deepEqual(ids(waitingFor(store, 'ann', NOW)), ['a']);
+	dropOwner(store, 'ann');
 	assert.equal(kept.size, 0);
 });
 

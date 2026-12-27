@@ -42,6 +42,7 @@
 	import { KEEP_PHRASES } from '#lib/offline.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import { TOPIC_DIALOGUE, WORD_TOPICS, WORD_TOPIC_IDS, topicAfter, topicPath, topicReturns, type WordTopicId } from '#lib/word-topics.ts';
 
@@ -63,7 +64,7 @@
 	let words = $derived(items.map(({ word }) => word));
 	let name = $derived(m.topics.name[id]);
 	let dialogue = $derived(TOPIC_DIALOGUE[id]);
-	const listening = new Listening(useRadio(), () => items, () => sounds);
+	const listening = new Listening(useRadio(), () => items, () => sounds, useTellSilent());
 
 	onMount(() => {
 		if (!offline) void askToKeep(KEEP_PHRASES).catch(() => {});
@@ -193,11 +194,11 @@
 	<header class={{ 'ui-sr-only': round && !over }}>
 		<p class="place"><a href={linkTo('/topics')}>{m.pageTitle.topics}</a> · {m.topics.place(WORD_TOPIC_IDS.indexOf(id) + 1, WORD_TOPIC_IDS.length)}</p>
 		<h1 class="ui-title">{name}</h1>
-		{#if !round}<p class="lead">{m.topics.listLead}</p>{/if}
+		{#if !round}<p class="lead no-print">{m.topics.listLead}</p>{/if}
 	</header>
 
 	{#if !round}
-		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
+		{#snippet bookmark(item: Phrase)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} columns />{/snippet}
 		<HearList {items} {listening} href={(item) => (offline ? undefined : wordPath(item.word))} action={offline ? undefined : bookmark} />
 
 		<div class="buttons">
@@ -207,7 +208,7 @@
 		</div>
 		{#if listening.voiced}
 			{@const say = offline ? m.offlinePhrases : m.topics}
-			<p class="place">{listening.mute ? say.noVoice : say.voice}</p>
+			<p class="place no-print">{listening.mute ? say.noVoice : say.voice}</p>
 		{/if}
 
 		<div class="buttons onward">

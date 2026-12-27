@@ -24,7 +24,7 @@
 // agrees with one noun only, so that a second noun near by is never as good.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows, type Row } from './pick-rows.ts';
 
 /** The other forms are written out only where the rule asks a case; in the first rule they are always the other three. */
@@ -128,25 +128,5 @@ export const RELATIVE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['Сукня, {за} [яку́] {вона заплатила} стільки грошей, висить у шафі.', 'яка́ / які́й / яко́ю', 'The dress she paid so much money for is hanging in the wardrobe.'],
 			['Поїзд, {на} [яки́й] {вони запізнилися}, був останнім того дня.', 'яко́му / яко́го / яки́м', 'The train they missed was the last one that day.']
 		])
-	]
-};
-
-export const RELATIVE_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'yakyi-gender': [
-		{ when: 'yakyi-masculine', clues: 'лікар, поїзд', example: 'лікар, [яки́й] живе тут' },
-		{ when: 'yakyi-feminine', clues: 'жінка, річка', example: 'жінка, [яка́] живе тут' },
-		{ when: 'yakyi-neuter', clues: 'місто, дерево', example: 'місто, [яке́] росте' },
-		{ when: 'yakyi-plural', clues: 'люди, квитки', example: 'люди, [які́] живуть тут' }
-	],
-	'yakyi-case': [
-		{ when: 'yakyi-subject', clues: 'хто? що?', example: 'жінка, [яка́] живе тут' },
-		{ when: 'yakyi-object', clues: 'кого? що?', example: 'жінка, [яку́] я бачу' },
-		{ when: 'yakyi-other', clues: 'кому? ким? чим?', example: 'жінка, [які́й] я допомагаю' }
-	],
-	'yakyi-prep': [
-		{ when: 'yakyi-locative', clues: 'у, на', example: 'дім, у [яко́му] я живу' },
-		{ when: 'yakyi-instrumental', clues: 'разом з, під, над', example: 'друг, з [яки́м] я працюю' },
-		{ when: 'yakyi-genitive', clues: 'до, від, без', example: 'друг, до [яко́го] я їду' },
-		{ when: 'yakyi-accusative', clues: 'про, за, на', example: 'книжка, про [яку́] говорять' }
 	]
 };

@@ -23,7 +23,7 @@
 // could as well go on while reading.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 export const VERBAL_ADVERB_PICKS: Readonly<Record<string, readonly Pick[]>> = {
@@ -35,7 +35,7 @@ export const VERBAL_ADVERB_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['[Чита́ючи] цей роман, я {весь час сміялася} вголос.', 'прочита́вши', 'While reading this novel, I kept laughing out loud.', 'чита́ти / прочита́ти'],
 			['[Перехо́дячи] вулицю, {дивіться в обидва боки}.', 'перейшо́вши', 'When crossing the street, look both ways.', 'перехо́дити / перейти́'],
 			['Він вів машину, {одночасно} [розмовля́ючи] телефоном.', 'поговори́вши', 'He was driving while talking on the phone.', 'розмовля́ти / поговори́ти'],
-			['Я слухаю подкасти, [ї́дучи] {в автобусі} на роботу.', 'приї́хавши', 'I listen to podcasts while riding the bus to work.', 'ї́хати / приї́хати'],
+			['Я слухаю подкасти, [ї́дучи] {в автобусі} на роботу.', 'приї́хавши', 'I listen to podcasts while going to work by bus.', 'ї́хати / приї́хати'],
 			['[Вибира́ючи] подарунок, вона {довго не могла зупинитися} на чомусь одному.', 'ви́бравши', 'Choosing a present, she couldn’t settle on one thing for a long time.', 'вибира́ти / ви́брати'],
 			['[Спуска́ючись] сходами, він послизнувся {на третій сходинці}.', 'спусти́вшись', 'Going down the stairs, he slipped on the third step.', 'спуска́тися / спусти́тися'],
 			['[Піднима́ючись] на гору, ми {кілька разів зупинялися} відпочити.', 'підня́вшись', 'Climbing the mountain, we stopped to rest several times.', 'підніма́тися / підня́тися']
@@ -61,7 +61,7 @@ export const VERBAL_ADVERB_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['{Готуючи} вечерю, [він порі́зав па́лець].', 'у ньо́го задзвони́в телефо́н', 'While making dinner, he cut his finger.', 'порі́зати / задзвони́ти'],
 			['{Гуляючи} в горах, [ми мо́кли під доще́м].', 'нас намочи́в дощ', 'Walking in the mountains, we were getting wet in the rain.', 'мо́кнути / намочи́ти'],
 			['{Закінчивши} школу, [вона́ ста́ла актри́сою].', 'її́ запроси́ли в теа́тр', 'After finishing school, she became an actress.', 'ста́ти / запроси́ти'],
-			['{Їдучи} в поїзді, [я чита́ла кни́жку].', 'мені́ сни́вся сон', 'Riding on the train, I was reading a book.', 'чита́ти / сни́тися'],
+			['{Їдучи} в поїзді, [я чита́ла кни́жку].', 'мені́ сни́вся сон', 'Travelling by train, I was reading a book.', 'чита́ти / сни́тися'],
 			['{Побачивши} великого собаку, [дити́на зляка́лася].', 'дити́ні ста́ло стра́шно', 'Seeing a big dog, the child got frightened.', 'зляка́тися / ста́ти'],
 			['{Відчинивши} двері, [я поба́чив листоно́шу].', 'там стоя́в листоно́ша', 'When I opened the door, I saw the postman.', 'поба́чити / стоя́ти'],
 			['{Дивлячись} у вікно, [він ду́мав про мо́ре].', 'йому́ сни́лося мо́ре', 'Looking out of the window, he was thinking about the sea.', 'ду́мати / сни́тися']
@@ -78,16 +78,5 @@ export const VERBAL_ADVERB_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['[Коли́ я слу́хав] цю пісню, {мені згадалося} дитинство.', 'слу́хаючи', 'When I was listening to this song, my childhood came back to me.', 'слу́хати'],
 			['[Коли́ вони́ перехо́дили] вулицю, {загорілося червоне світло}.', 'перехо́дячи', 'When they were crossing the street, the light turned red.', 'перехо́дити']
 		])
-	]
-};
-
-export const VERBAL_ADVERB_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'adverb-time': [
-		{ when: 'adverb-while', clues: '-чи', example: '[чита́ючи], сміялася' },
-		{ when: 'adverb-after', clues: '-вши', example: '[прочита́вши], заплакала' }
-	],
-	'adverb-who': [
-		{ when: 'adverb-same', clues: 'я … і я …', example: 'повертаючись, [я зустрі́в] його' },
-		{ when: 'adverb-other', clues: 'я …, а дощ …', example: '[коли́ я поверта́вся], почався дощ' }
 	]
 };

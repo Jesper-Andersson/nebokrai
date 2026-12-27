@@ -10,7 +10,11 @@
      In a row that begins at the left (a word's page), the buttons after the
      bookmark are given as its children: the list button then comes after them,
      in room kept for it. Coming in before the bookmark it moved the row, and
-     on a laptop stood where the bookmark had been, under a second press. -->
+     on a laptop stood where the bookmark had been, under a second press.
+     In a list whose rows have columns, `columns` keeps the list button's room
+     on every row, saved or not: without it the second column of a saved word
+     began about 20px left of the others (/look-alikes and /topics, seen by the
+     owner on 2026-12-24). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { mergeProps } from 'bits-ui';
@@ -25,7 +29,7 @@
 	import Tip from './Tip.svelte';
 	import { UNDO_DELAY, useToasts } from './toasts.ts';
 
-	let { word, headword, meaning, place, others, size = 18, children }: {
+	let { word, headword, meaning, place, others, size = 18, columns = false, children }: {
 		word: string;
 		headword: string;
 		/** What the word means where this button stands (meaningKey); without it the card shows the commonest meaning. */
@@ -35,6 +39,8 @@
 		/** The meanings that stand on the same page for the same spelling, each with a button of its own. */
 		others?: readonly string[];
 		size?: number;
+		/** It ends a row with columns, which must stay where they are when the word is saved. */
+		columns?: boolean;
 		/** The buttons that stand after the bookmark, in a row that begins at the left. */
 		children?: Snippet;
 	} = $props();
@@ -135,7 +141,7 @@
      them together. The list button is there only for a saved word, and before
      the bookmark: these sit at the right-hand end of their row, so the
      bookmark stays where the finger is. -->
-<span class="save" class:spread={children}>
+<span class="save" class:spread={children} class:columns>
 	{#if !children}{@render lists()}{/if}
 	<Tip {label}>
 		{#snippet trigger(props)}
@@ -169,5 +175,20 @@
 
 	.room {
 		visibility: hidden;
+	}
+
+	/* The width of two .ui-icon-btn. On a phone such rows are stacked, with no
+	   column to keep, and the words need the room */
+	@media (min-width: 601px) {
+		.columns {
+			justify-content: flex-end;
+			min-width: 4.5rem;
+		}
+	}
+
+	@media (min-width: 601px) and (pointer: coarse) {
+		.columns {
+			min-width: 5.5rem;
+		}
 	}
 </style>

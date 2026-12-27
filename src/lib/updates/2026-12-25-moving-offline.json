@@ -1,0 +1,13 @@
+{
+	"time": "01:50",
+	"kind": "new",
+	"title": {
+		"en": "Ukrainian for your move, and the numbers, offline",
+		"uk": "Українська для переїзду й числа без інтернету"
+	},
+	"body": {
+		"en": "Open Moving to Ukraine once, and its conversations and replies open offline too, along with numbers, times and prices.",
+		"uk": "Відкрийте один раз сторінку про переїзд до України, і її розмови та відповіді, а також числа, час і ціни будуть доступні без інтернету."
+	},
+	"href": "/moving-to-ukraine"
+}

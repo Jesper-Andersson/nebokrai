@@ -17,9 +17,11 @@
 	import { onMount, tick } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { casePath } from '#lib/grammar.ts';
+	import { introPath } from '#lib/practice/intros.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { latin } from '#lib/latin.ts';
 	import { linkTo } from '#lib/link.ts';
@@ -27,11 +29,13 @@
 	import { NAMES } from '#lib/name/names.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { deviceVoice, speak } from '#lib/speak.ts';
+	import { deviceVoice, speak, type Ended } from '#lib/speak.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { unstressed } from '#lib/stress.ts';
 
 	const settings = useSettings();
 	const radio = useRadio();
+	const tellSilent = useTellSilent();
 	let m = $derived(messagesFor(settings.lang));
 
 	let typed = $state('');
@@ -74,7 +78,12 @@
 
 	function hear(text: string) {
 		hush();
-		hush = speak(unstressed(text), radio.duck(), voice);
+		const unduck = radio.duck();
+		const ended = (how: Ended) => {
+			unduck();
+			tellSilent(how);
+		};
+		hush = speak(unstressed(text), ended, voice);
 	}
 
 	const greeting = (form: string) => `Приві́т, ${form}!`;
@@ -183,7 +192,7 @@
 		</section>
 	{/if}
 
-	<p class="small">{m.yourName.why} <a href={linkTo(casePath('vocative'))}>{m.yourName.vocative}</a></p>
+	<p class="small"><Mixed text={m.yourName.why} /> <a href={linkTo(casePath('vocative'))}>{m.yourName.vocative}</a> · <a href={linkTo(introPath('calling-people'))}>{m.yourName.practise}</a></p>
 
 	<details class="ui-card all">
 		<summary>{m.yourName.all(all.length)}</summary>

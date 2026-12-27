@@ -1,15 +1,15 @@
 // The pages kept in the browser for a day without a connection, and what each
 // stands in for. There are two: the flashcards (/review/offline), and the
-// phrases, dialogues and words by topic (/phrases/offline), which are one page
-// because all of their text is about 10 KB and would be three copies of the
-// same scripts as three. The service worker (src/service-worker/index.ts) keeps
+// phrases, dialogues, words by topic, numbers and the way through moving to
+// Ukraine (/phrases/offline), which are one page because their text is small
+// and would be five copies of the same scripts as five. The service worker (src/service-worker/index.ts) keeps
 // them and answers with them.
 //
 // Nothing here speaks of a page's window, so the service worker can import it,
 // and nothing of SvelteKit, so `npm test` can run it.
 import { KEEP_PAGE, OFFLINE_REVIEW } from './review/offline.ts';
 
-/** The phrases, dialogues and topics without a connection, the same page for everyone. */
+/** The phrases, dialogues, topics, numbers and moving to Ukraine without a connection, the same page for everyone. */
 export const OFFLINE_PHRASES = '/phrases/offline';
 /** What a page sends the service worker to have that one kept. */
 export const KEEP_PHRASES = 'keep-phrases-page';
@@ -17,10 +17,13 @@ export const KEEP_PHRASES = 'keep-phrases-page';
 /** The kept pages by the message that asks for each. */
 export const KEPT_PAGES: Readonly<Record<string, string>> = { [KEEP_PAGE]: OFFLINE_REVIEW, [KEEP_PHRASES]: OFFLINE_PHRASES };
 
+/** The header that says which build a kept page is from. */
+export const KEPT_BUILD = 'x-kept-build';
+
 export const isOfflinePage = (path: string | null): boolean => path === OFFLINE_REVIEW || path === OFFLINE_PHRASES;
 
-/** /phrases, /phrases/thanks, /dialogues, /dialogues/cafe, /topics, /topics/cafe */
-const PHRASES = /^\/(?:phrases|dialogues|topics)(?:\/[^/]+)?$/;
+/** /phrases, /phrases/thanks, /dialogues, /dialogues/cafe, /topics/cafe, /numbers/time, /moving-to-ukraine/taxi */
+const PHRASES = /^\/(?:phrases|dialogues|topics|numbers|moving-to-ukraine)(?:\/[^/]+)?$/;
 
 /** The bare address of the kept page that stands in for this one, or null: /dialogues/cafe is /phrases/offline?at=/dialogues/cafe. */
 export function standIn(path: string, search = ''): { page: string; address: string } | null {

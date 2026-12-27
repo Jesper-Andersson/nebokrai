@@ -226,7 +226,27 @@
 		font-size: var(--text-sm);
 	}
 
+	/* On a phone the word can stand at the right edge, and its list went out over
+	   it: there the list begins where the row of words does */
+	@media (max-width: 600px) {
+		.words {
+			position: relative;
+		}
+
+		.word-choice {
+			position: static;
+		}
+
+		.menu {
+			top: auto;
+			box-sizing: border-box;
+			max-width: 100%;
+			margin-top: 0.3rem;
+		}
+	}
+
 	.menu a {
+		min-height: 24px;
 		color: var(--accent);
 	}
 
@@ -295,14 +315,19 @@
 	}
 
 	tbody th a {
+		display: block;
+		padding-right: 1rem;
 		color: var(--ink);
 		text-decoration: none;
 	}
 
-	/* What says that it opens something, now that it is neither blue nor underlined */
+	/* What says that it opens something, now that it is neither blue nor underlined.
+	   It takes no width, and its room is the link's padding: where a name filled
+	   its line, the arrow stood alone on the next (eight of 45 on a laptop) */
 	.go {
 		display: inline-flex;
-		margin-left: 0.15rem;
+		width: 0;
+		margin-inline: 0.15rem -0.15rem;
 		color: var(--accent);
 		vertical-align: -0.1em;
 	}
@@ -359,7 +384,8 @@
 		}
 
 		thead th.lv {
-			width: 4.1rem;
+			/* «Рівень» in one piece: at 4.1rem its last letter stood on a line of its own */
+			width: 4.5rem;
 		}
 
 		.example {
@@ -368,6 +394,41 @@
 
 		.chip .name {
 			display: none;
+		}
+	}
+
+	/* Large text on a phone: the example had 39px, a letter or two a line. It goes
+	   under the lesson and its level, and the headings above the columns go */
+	@media (max-width: 21rem) {
+		.wrap {
+			position: relative;
+		}
+
+		thead {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+
+		tbody tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			border-top: 1px solid var(--border);
+		}
+
+		tbody :is(th, td) {
+			border-top: 0;
+		}
+
+		tbody th {
+			flex: 1;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.example {
+			flex-basis: 100%;
+			padding: 0 0.75rem 0.55rem;
 		}
 	}
 </style>

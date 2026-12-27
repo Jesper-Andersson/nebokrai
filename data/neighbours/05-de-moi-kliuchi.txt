@@ -1,0 +1,27 @@
+title: Де мої ключі?
+title_en: Where are my keys?
+level: 1
+---
+Восьма година. Оля йде на робо́ту. Але де ключі?
+= It is eight o’clock. Olia is off to work. But where are the keys?
+
+Вона шука́є на столі. Там чашка й телефон. Ключів немає.
+= She looks on the table. There is a cup and a phone. There are no keys.
+
+Вона шука́є в сумці. Там книжка, вода і риба. Риба?! Але ключів немає.
+= She looks in her bag. There is a book, some water and a fish. A fish?! But there are no keys.
+
+Вона шука́є під ліжком. Там сидить кіт. Він ди́виться на сумку. Ключів немає.
+= She looks under the bed. The cat is sitting there. He is looking at the bag. There are no keys.
+
+Оля дзво́нить Тарасові. — Тарасе, я не знаю, де мої ключі!
+= Olia phones Taras. “Taras, I don’t know where my keys are!”
+
+— Вони на столі? — питає Тарас. — Ні. — У сумці? — Ні, там риба. — Під ліжком? — Ні, там кіт.
+= “Are they on the table?” asks Taras. “No.” “In your bag?” “No, there’s a fish there.” “Under the bed?” “No, the cat is there.”
+
+— А в дверях? / Оля відчиняє двері. Ключі там.
+= “What about in the door?” Olia opens the door. The keys are there.
+
+— Дякую, Тарасе! А звідки ти знаєш? — Я твій сусід, — каже Тарас. ~ — Вони там щодня.
+= “Thank you, Taras! But how did you know?” “I’m your neighbour,” says Taras. “They’re there every day.”

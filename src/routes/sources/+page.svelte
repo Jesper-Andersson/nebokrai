@@ -56,7 +56,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>); сайт
 				відтворює копії, обрізані до самої літери й очищені від шуму, за тією ж ліцензією.
-				Казки, сучасні тексти, діалоги, речення вправи «Послухайте й доповніть», відповіді з розділу про переїзд до України, а також перші фрази й числа, запису яких немає, читає комп’ютерний голос: модель
+				Десять казок, сучасні тексти, діалоги, речення вправи «Послухайте й доповніть», відповіді з розділу про переїзд до України, а також перші фрази й числа, запису яких немає, читає комп’ютерний голос: модель
 				<a href="https://huggingface.co/rhasspy/piper-voices" lang="en">ukrainian_tts для Piper</a>, навчена на записах,
 				переданих у суспільне надбання (<a href="https://creativecommons.org/publicdomain/zero/1.0/" lang="en">CC0</a>).
 			</dd>
@@ -67,7 +67,7 @@
 				<a href="https://creativecommons.org/licenses/by/2.0/fr/" lang="en">Creative Commons Attribution 2.0 France</a>.
 				На сторінці кожного речення в Tatoeba названо його автора. Речення дібрано за автоматичною оцінкою
 				того, наскільки природно вони звучать. Де всі речення до слова мали помилки, кілька з них
-				показано виправленими: такі позначено «відредаговано», і ця позначка показує оригінал із Tatoeba.
+				показано виправленими: такі позначено «виправлено», і ця позначка показує оригінал із Tatoeba.
 				Для поширених слів, до яких у Tatoeba немає вдалого речення, приклади написано для Небокраю: під ними
 				стоїть «Джерело: Небокрай», а ліцензія в них та сама, що й у словника:
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
@@ -80,20 +80,28 @@
 				<a href="https://creativecommons.org/licenses/by/3.0/" lang="en">CC BY 3.0</a> або
 				<a href="https://creativecommons.org/licenses/by/4.0/" lang="en">CC BY 4.0</a>; ті, що мають
 				некомерційну ліцензію, не взято. На сторінці кожного оповідання названо автора,
-				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси й
-				поділив сторінки на речення. Ще десять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
+				перекладача й читця, а також подано посилання на джерело й ліцензію. Небокрай додав наголоси,
+				поділив сторінки на речення й виправив кілька описок. Ще дванадцять текстів узято з «Баю-баю», читанки для маленьких дітей, яку
 				уклав О. Білоусенко (Олександр Лотоцький) і яку видано в Києві 1918 року; вона є суспільним надбанням, а
 				її текст подають
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">українські Вікіджерела</a>.
-				Небокрай подав їх сучасним правописом, місцями скоротив і переклав англійською.
+				Десять казок написали Михайло Коцюбинський (<a href="https://uk.wikisource.org/wiki/%D0%9F%27%D1%8F%D1%82%D1%8C_%D0%BA%D0%B0%D0%B7%D0%BE%D1%87%D0%BE%D0%BA">п’ять казочок</a>) та Іван Франко
+				(п’ять казок зі збірки <a href="https://uk.wikisource.org/wiki/%D0%A2%D0%B2%D0%BE%D1%80%D0%B8_%28%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D0%BE%2C_1956%E2%80%931962%29/7">«Коли ще звірі говорили»</a>); їхні твори теж є суспільним
+				надбанням, а тексти взято з Вікіджерел. Небокрай подав усі ці казки сучасним правописом, місцями
+				скоротив, замінив слова, яких уже не вживають, і переклав англійською.
+				Двадцять два оповідання про Олю та її сусідів Небокрай написав сам. Їхня ліцензія —
+				<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>.
 			</dd>
 
 			<dt>Вірші</dt>
 			<dd>
-				<a href={linkTo('/poems')}>Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Олександра Олеся й Богдана
-				Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
+				<a href={linkTo('/poems')}>Вірші</a> Тараса Шевченка, Лесі Українки, Івана Франка, Павла Грабовського, Олександра
+				Олеся й Богдана Лепкого є суспільним надбанням. Їхні тексти взято з книжок 1876–1922 років, скани яких подають українські
 				Вікіджерела; на сторінці кожного вірша названо книжку й подано посилання на неї. Небокрай подав вірші
 				сучасним правописом, додав наголоси, англійський переклад і пояснення слів.
+				Вірш Павла Тичини <a href={linkTo('/poems/groves')}>«Гаї шумлять...»</a> досі захищений авторським правом. Його
+				взято без змін із порталу <a href="https://posestry.eu/chitalniy-zal/statya/gai-shumlyat">posestry.eu</a>, який поширює свої тексти на умовах ліцензії
+				<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/pl/" rel="license">CC BY-NC-ND 3.0 PL</a>.
 			</dd>
 
 			<dt>Сучасні тексти</dt>
@@ -107,7 +115,7 @@
 
 			<dt>Частотність слів</dt>
 			<dd>
-				<a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> Гермита Дейва
+				<a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> Герміта Дейва
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/" lang="en">CC BY-SA 4.0</a>), на
 				основі субтитрів до фільмів і телепередач з <a href="https://www.opensubtitles.org/">OpenSubtitles</a>,
 				зібраних у корпусі <a href="https://opus.nlpl.eu/">OPUS</a>.
@@ -125,9 +133,9 @@
 				<a href="https://github.com/brown-uk/dict_uk">brown-uk/dict_uk</a> за ліцензією
 				<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" lang="en">Creative Commons Attribution-NonCommercial-ShareAlike 4.0</a>.
 				Небокрай читає список слів, опублікований з випуском 6.8.6. Українські слова, які пропонуються
-				замість російського слова чи суржику (митниця замість таможня), узято зі списку
+				замість російського слова чи суржику («митниця» замість «таможня»), узято зі списку
 				спотворених слів того самого проєкту станом на листопад 2026 року; ті кілька, що додав сам
-				Небокрай (дах замість криша), мають ліцензію словника. Слово, яке знає ВЕСУМ, але не
+				Небокрай («дах» замість «криша»), мають ліцензію словника. Слово, яке знає ВЕСУМ, але не
 				знає словник (книжечка), має сторінку з таблицею форм із ВЕСУМ і без значення, а стаття,
 				написана для Небокраю без власних форм, позичає таблицю у ВЕСУМ; на обох сторінках це зазначено
 				під таблицею.
@@ -267,7 +275,7 @@
 				no entry there yet are shown with the meanings Wiktionary gives them in the translation tables
 				of English words (<span lang="uk">шериф</span> under “sheriff”); their pages say so and link to
 				a search that lists those English pages.
-				About 700 more, which neither has, take their meanings from the English in the translation
+				About 700 more, which are in neither place, take their meanings from the English in the translation
 				tables of <a href="https://uk.wiktionary.org/">Ukrainian Wiktionary</a>
 				(<span lang="uk">мурал</span>, “mural”), under the same licence; their pages say so and link
 				to the Ukrainian Wiktionary page, whose history lists its authors. Nothing else is taken from
@@ -282,7 +290,7 @@
 				<a href="https://commons.wikimedia.org/wiki/Category:Ukrainian_pronunciation_of_letters_by_a_young_male_uploaded_by_Tabrus">Tabrus</a>
 				(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); the site plays
 				copies cut down to the letter and cleaned of noise, under the same licence.
-				The folk tales, the modern texts, the dialogues, the sentences of “Listen and fill in”, the replies to understand on the move to Ukraine, and the first phrases and numbers that have no
+				Ten of the folk tales, the modern texts, the dialogues, the sentences of “Listen and fill in”, the replies in “Moving to Ukraine”, and the first phrases and numbers that have no
 				recording, are read by a computer voice:
 				<a href="https://huggingface.co/rhasspy/piper-voices">ukrainian_tts for Piper</a>, trained on recordings
 				given to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).
@@ -292,11 +300,11 @@
 			<dd>
 				<a href="https://tatoeba.org/">Tatoeba</a>, available under the
 				<a href="https://creativecommons.org/licenses/by/2.0/fr/">Creative Commons Attribution 2.0 France</a>
-				licence. Each sentence's Tatoeba page names its author. Sentences are chosen by an automated rating
+				licence. Each sentence’s Tatoeba page names its author. Sentences are chosen by an automated rating
 				of how natural they sound. Where a word's only sentences had mistakes, a few are shown corrected:
-				those are marked "edited", and the mark shows Tatoeba's original. For common words that Tatoeba has no
-				fitting sentence for, the examples were written for Nebokrai: they are marked "Written by Nebokrai" and
-				have the dictionary's own licence,
+				those are marked “edited”, and the mark shows Tatoeba’s original. For common words that Tatoeba has no
+				fitting sentence for, the examples were written for Nebokrai: they are marked “Written by Nebokrai” and
+				have the dictionary’s own licence,
 				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>
 
@@ -306,21 +314,30 @@
 				<a href="https://storybookscanada.ca/">Storybooks Canada</a> (Global Storybooks) that are under
 				<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> or
 				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; those under a non-commercial
-				licence are left out. Each story's page names its writer, translator and reader and links
-				its source and licence. Nebokrai added the stress marks and split the pages into sentences. The other ten
+				licence are left out. Each story’s page names its writer, translator and reader and links
+				its source and licence. Nebokrai added the stress marks, split the pages into sentences and corrected a few slips. Twelve more
 				are from «<span lang="uk">Баю-баю</span>», a reader for small children compiled by
 				<span lang="uk">О. Білоусенко</span> (Oleksandr Lototsky) and
 				published in Kyiv in 1918, which is in the public domain, as
 				<a href="https://uk.wikisource.org/wiki/%D0%86%D0%BD%D0%B4%D0%B5%D0%BA%D1%81:%D0%91%D0%B0%D1%8E-%D0%B1%D0%B0%D1%8E_(1918).djvu">Ukrainian Wikisource</a>
-				has it. Nebokrai put them into today’s spelling, shortened them in places, and made their English.
+				has it. Ten tales are by two classic writers, also in the public domain and from Wikisource:
+				<a href="https://uk.wikisource.org/wiki/%D0%9F%27%D1%8F%D1%82%D1%8C_%D0%BA%D0%B0%D0%B7%D0%BE%D1%87%D0%BE%D0%BA">five very short ones</a> by Mykhailo Kotsiubynsky and five by Ivan Franko from
+				<a href="https://uk.wikisource.org/wiki/%D0%A2%D0%B2%D0%BE%D1%80%D0%B8_%28%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D0%BE%2C_1956%E2%80%931962%29/7">«<span lang="uk">Коли ще звірі говорили</span>»</a> (When the Animals Still Talked).
+				Nebokrai put all these tales into today’s spelling, shortened them in places, replaced words no longer in
+				use, and translated them into English.
+				The twenty-two stories about Olia and her neighbours are Nebokrai’s own, under
+				<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 			</dd>
 
 			<dt>Poems</dt>
 			<dd>
-				The <a href={linkTo('/poems')}>poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Oleksandr Oles and Bohdan
-				Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
+				The <a href={linkTo('/poems')}>poems</a> by Taras Shevchenko, Lesya Ukrainka, Ivan Franko, Pavlo
+				Hrabovskyi, Oleksandr Oles and Bohdan Lepky are in the public domain. Their texts are from books printed between 1876 and 1922 whose scans are on
 				Ukrainian Wikisource; each poem’s page names its book and links to it. Nebokrai put the poems into today’s
 				spelling and added the stress marks, the English and the notes on the words.
+				<a href={linkTo('/poems/groves')} lang="uk">«Гаї шумлять...»</a> by Pavlo Tychyna is still in copyright. It is
+				from <a href="https://posestry.eu/chitalniy-zal/statya/gai-shumlyat">posestry.eu</a>, unchanged: that portal publishes its texts under the
+				<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/pl/" rel="license">CC BY-NC-ND 3.0 PL licence</a>.
 			</dd>
 
 			<dt>Modern texts</dt>

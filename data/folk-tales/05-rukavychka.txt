@@ -51,7 +51,7 @@ source: Баю-баю/Рукавичка
 Коли це дід оглянувся — нема рукавички. Він тоді назад — шукати її, а собачка попереду побігла.
 = Just then the old man looked round, and his mitten was gone. He turned back to look for it, and his little dog ran ahead.
 
-Бігла, бігла, бачить — лежить рукавичка та й ворушиться. Собачка тоді: — Гав-гав-гав!
+Бігла, бігла, бачить — лежить рукавичка та й вору́шиться. Собачка тоді: — Гав-гав-гав!
 = It ran and ran, and saw the mitten lying there and moving. And the dog went, “Woof, woof, woof!”
 
 Вони як злякаються, як вирвуться з рукавички, та усі й порозбігалися лісом. Прийшов дід та й забрав рукавичку.

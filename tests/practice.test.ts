@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { MAX_GAPS, drawGaps, pointCounts } from '../src/lib/practice/gaps.ts';
+import { ownersEnglish } from '../src/lib/practice/government.ts';
 import { introOf } from '../src/lib/practice/intros.ts';
 import { LESSONS, lessonRows, newPicks, openLesson } from '../src/lib/practice/lessons.ts';
 import { COUNTED, drawNumber, isNumberPoint, numberCount, stressLike } from '../src/lib/practice/numbers.ts';
 import { POINTS, cardKey, isNumber, isPointKey, pointOf } from '../src/lib/practice/points.ts';
 import { plan } from '../src/lib/review/cards.ts';
 import {
-	ROUND, asInGap, askWhere, byChoosing, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, planRound, planWeak, ratingOf,
+	ROUND, asInGap, askWhere, byChoosing, checkAnswer, climb, cut, endingOf, comesBack, gradePoint, hintStep, noteKey, otherRight, planRound, planWeak, ratingOf,
 	parseAnswer, replacement, split,
 	stateOf, struckEnding, type Gap
 } from '../src/lib/practice/round.ts';
@@ -59,7 +60,7 @@ test('every point is named once, by a preposition, a number or a verb, and a cas
 		assert.equal(pointOf(point.id), point);
 		assert.equal(Boolean(point.case), !point.endings && !point.verbs, point.id);
 		if (!point.case) {
-			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj|poss|comp|stem|gender|plural|object|pronoun)-[a-z]+(-yty)?$/);
+			assert.match(point.id, point.verbs ? /^[a-z]+-[a-z]+$/ : /^(present|past|future|command|adj|poss|comp|stem|gender|plural|object|pronoun|call)-[a-z]+(-yty)?$/);
 			continue;
 		}
 		// A verb's pattern names its verb and its preposition too: dyvytysia-na-acc
@@ -185,7 +186,7 @@ test("a round of a lesson is that lesson's points, dealt evenly and apart", () =
 });
 
 test('every point has a short example phrase in Ukrainian letters', () => {
-	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[а-щьюяєіїґʼ', ]+$/u, point.id);
+	for (const point of POINTS) assert.match(point.example, /^[0-9]* ?[А-ЩЄІЇҐа-щьюяєіїґʼ', ]+$/u, point.id);
 	assert.equal(new Set(POINTS.map((point) => point.example)).size, POINTS.length);
 });
 
@@ -536,6 +537,55 @@ test("every sentence's answer parts into a stem and an ending that the sentence'
 	}
 });
 
+test('after a verb of hiding, sitting or hanging up either case is right, and neither is offered as wrong', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const gapIn = async (point: string, uk: string) => {
+		const [row] = await db.all<{ n: number }>('SELECT n FROM cloze WHERE point = ? AND uk = ?', [point, uk]);
+		assert.ok(row, uk);
+		return (await drawGaps(db, [point], seeded(3), new Map([[point, [row.n]]])))[0];
+	};
+	for (const [point, uk, other] of [
+		['za-ins', 'Він сховався за деревом.', 'дерево'],
+		['pid-ins', 'Я заховався під ліжком.', 'ліжко'],
+		['na-acc', 'Я повісив картину на стіну.', 'стіні'],
+		['na-acc', "Том не з'явився на гру.", 'грі'],
+		['za-acc', 'Можна нам сісти за столик на вулиці?', 'столиком'],
+		['za-ins', 'Том сховався за кущами.', 'кущі'],
+		['za-ins', 'Заховаймося за шторою.', 'штору'],
+		['na-loc', "Він не з'явився на вечірці.", 'вечірку']
+	]) {
+		const gap = await gapIn(point, uk);
+		assert.equal(checkAnswer(gap, other), 'right', uk);
+		assert.ok(!gap.choices.map(plain).includes(other), uk);
+		assert.equal(otherRight(gap, `${other}.`), other);
+		assert.equal(otherRight(gap, plain(gap.answer)), undefined);
+	}
+	// Idioms, a verb of putting, and a place that is only a place: the other case stays wrong
+	for (const [point, uk, other] of [
+		['na-acc', 'Тобі варто сісти на дієту.', 'дієті'],
+		['na-acc', 'Поклади книжку на парту.', 'парті'],
+		['na-acc', 'Том сів у автобус на Бостон.', 'бостоні'],
+		['na-acc', 'Я сіла на корабель.', 'кораблі'],
+		['na-loc', "Сонце з'явилося на горизонті.", 'горизонт']
+	]) assert.equal(checkAnswer(await gapIn(point, uk), other), 'form', uk);
+});
+
+test('the English of a made-up sentence says whose by who does it', () => {
+	assert.equal(ownersEnglish('Вони сваряться з татом.', 'They quarrel with my father.'), 'They quarrel with their father.');
+	assert.equal(ownersEnglish('Ви зосереджуєтеся на роботі.', 'You concentrate on my work.'), 'You concentrate on your work.');
+	assert.equal(ownersEnglish('Ми сердимося на тата.', 'We are angry with my father.'), 'We are angry with our father.');
+	assert.equal(ownersEnglish('Я дякую мамі.', 'I thank my mother.'), 'I thank my mother.');
+	assert.equal(ownersEnglish('Вони чекають на мого брата.', 'They wait for my brother.'), 'They wait for my brother.');
+	assert.equal(ownersEnglish('Це подобається мамі.', 'My mother likes it.'), 'My mother likes it.');
+});
+
+test('no made-up sentence gives someone else my mother', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	const rows = await db.all<{ uk: string; en: string }>("SELECT uk, en FROM cloze WHERE tatoeba_id = 0 AND en LIKE '% my %'");
+	assert.ok(rows.length > 50);
+	for (const { uk, en } of rows) assert.ok(/^(I|This|It)\b/.test(en) || !/\bmy\b/.test(ownersEnglish(uk, en)), `${uk} ${en}`);
+});
+
 // --- Numbers with nouns ---
 
 test('after two, three and four a noun is stressed as its genitive singular is', () => {
@@ -711,14 +761,28 @@ test('every being is in the dictionary with an accusative that is not its dictio
 	assert.equal(quiet.queries, 2);
 });
 
+/** Every sentence of a point, each drawn once: a random draw leaves some out, now one and now another. */
+async function allGaps(db: ReturnType<typeof openLocal>, point: string, random: () => number, where = '1'): Promise<Gap[]> {
+	const places = (await db.all<{ n: number }>(`SELECT n FROM cloze WHERE point = ? AND ${where} ORDER BY n`, [point])).map(({ n }) => n);
+	const gaps: Gap[] = [];
+	for (let at = 0; at < places.length; at += MAX_GAPS) {
+		const some = places.slice(at, at + MAX_GAPS);
+		gaps.push(...(await drawGaps(db, Array(some.length).fill(point), random, new Map([[point, some]]))));
+	}
+	assert.equal(gaps.length, places.length, point);
+	return gaps;
+}
+
 test('no form that would be right in good Ukrainian is offered as wrong', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const cases: Record<string, string> = { gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative' };
 	const forms = new Map<string, { id: number; form: string; tags: string }[]>();
+	const random = seeded();
 	for (const point of ['cherez-acc', 'za-acc', 'na-acc', 'na-loc', 'po-loc', 'do-gen', 'z-ins']) {
 		const wanted = cases[point.slice(-3)];
+		// Five times over, as a noun can have more wrong forms than the three offered
 		for (let round = 0; round < 5; round++) {
-			for (const gap of await drawGaps(db, Array(20).fill(point), Math.random)) {
+			for (const gap of await allGaps(db, point, random)) {
 				if (!forms.has(gap.word)) {
 					forms.set(gap.word, await db.all<{ id: number; form: string; tags: string }>(
 						"SELECT e.id, f.form, f.tags FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.word = ? AND e.pos IN ('noun', 'name')",
@@ -742,11 +806,10 @@ test('no form that would be right in good Ukrainian is offered as wrong', { skip
 
 test('дахові is taken for на даху, and "Що це за торт?" is not asked', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
-	const gaps = [];
-	for (let round = 0; round < 30; round++) gaps.push(...(await drawGaps(db, Array(20).fill('na-loc'), Math.random)));
-	const roof = gaps.find((gap) => gap.word === 'дах' && gap.number === 'singular');
-	assert.ok(roof, 'no sentence with на даху was drawn');
-	assert.equal(checkAnswer(roof, 'дахові'), 'right');
+	// All of them: among 600 drawn at random from the point's 589, one time in 160 there was none
+	const roofs = (await allGaps(db, 'na-loc', seeded(), "uk LIKE '%даху%'")).filter((gap) => gap.word === 'дах' && gap.number === 'singular');
+	assert.ok(roofs.length, 'no sentence has на даху');
+	for (const roof of roofs) assert.equal(checkAnswer(roof, 'дахові'), 'right', roof.uk);
 	const [{ n }] = await db.all<{ n: number }>("SELECT COUNT(*) AS n FROM cloze WHERE point = 'za-acc' AND uk LIKE '%о це за %'");
 	assert.equal(n, 0);
 });

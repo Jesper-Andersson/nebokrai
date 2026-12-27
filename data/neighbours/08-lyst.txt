@@ -1,0 +1,27 @@
+title: Лист для Івана
+title_en: A letter for Ivan
+level: 1
+---
+Оля бачить лист. Адре́са її, але ім'я не її. Це лист для Івана.
+= Olia sees a letter. The address is hers, but the name isn’t hers. It is a letter for Ivan.
+
+— Хто такий Іван? — питає Оля. — Наш колишній сусід, — каже пані Марія. ~ — Він живе біля парку. Там жовтий дім.
+= “Who is Ivan?” asks Olia. “Our former neighbour,” says Mrs Mariia. “He lives by the park. There’s a yellow house there.”
+
+Ось парк, а ось жовтий дім. Двері відчиняє старий чоловік.
+= Here is the park, and here is the yellow house. An old man opens the door.
+
+— Добрий день! Ви пан Іван? Це вам. — Дякую! Сідайте. Чай уже готовий.
+= “Hello! Are you Mr Ivan? This is for you.” “Thank you! Sit down. The tea is ready.”
+
+На столі дві ча́шки. — Ви кого́сь чека́єте? — питає Оля. — Вас, — каже Іван.
+= There are two cups on the table. “Are you waiting for someone?” asks Olia. “For you,” says Ivan.
+
+— Це лист від друга, — каже він. ~ — Мій друг завжди пише на стару́ адре́су. — Дайте йому нову́! — каже Оля.
+= “It’s a letter from a friend,” he says. “My friend always writes to the old address.” “Give him the new one!” says Olia.
+
+— Навіщо? — питає Іван. ~ — Тоді ніхто не принесе мені́ листа́.
+= “What for?” asks Ivan. “Then no one will bring me a letter.”
+
+— А що пише ваш друг? — питає Оля. / Іван ди́виться на лист. — Він питає: «Нова сусідка вже прихо́дила?»
+= “And what does your friend write?” asks Olia. Ivan looks at the letter. “He asks: ‘Has the new neighbour come yet?’”

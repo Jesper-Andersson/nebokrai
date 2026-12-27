@@ -1,0 +1,8 @@
+{
+	"time": "01:44",
+	"kind": "fixes",
+	"body": {
+		"en": "Playing a word stops the one before it, and its sound no longer gets into the recording of your own voice.",
+		"uk": "Коли ви вмикаєте інше слово, попереднє замовкає, і його звук більше не потрапляє в запис вашого голосу."
+	}
+}

@@ -3,36 +3,36 @@
 // "than". A word saved from there is saved with this meaning (meaning.ts).
 //
 // Chosen by hand from the sentences, 2026-12-22: every word of the topics, the
-// poems, the modern texts, the /in-ukrainian pages and the stories that the dictionary has more
-// than one entry for was looked at. A story's prepositions, conjunctions and
-// particles are left as they are, and so are words whose right entry says less
-// than the wrong one ("synonym of знадоби́тися"). A new text is looked at the
-// same way. tests/meaning.test.ts holds each line to the dictionary.
+// poems, the modern texts and the /in-ukrainian pages that the dictionary has more
+// than one entry for was looked at, and again with every word pressed,
+// 2026-12-25. Words whose right entry says less than the wrong one ("synonym of
+// знадоби́тися") are left as they are. A new text is looked at the same way.
+// The stories have a file of their own, story-meanings.ts. tests/meaning.test.ts holds each line to the dictionary.
 import type { AnswerId } from './in-ukrainian/list.ts';
 import { meaningKey } from './meaning.ts';
 
-/** By the word: ніж → noun|ніж|knife (meaningKey) */
+/**
+ * By the word: ніж → noun|ніж|knife (meaningKey). For the card over a word, also
+ * by the form a text has, where another form is another word: ту is той, "that",
+ * and та is "and" (gloss.ts). "Add the new words" saves words and not forms, so
+ * a meaning chosen for a form alone is not saved by it.
+ */
 export type Chosen = Readonly<Record<string, string>>;
 
 const MOTHER = 'noun|ма́ти|mother';
 const IT_IS_COLD = 'adj|хо́лодно|it is cold';
-// Four words of the tales that opened on another word spelled the same: a
-// mushroom, a sunbeam on the wall, a pond, sowing
-const LITTLE_FOX = 'noun|лиси́чка|diminutive of лиси́ця (“fox”): little fox, foxie';
-const LITTLE_HARE = 'noun|за́йчик|endearing diminutive of за́єць';
-const TO_BECOME = 'verb|ста́ти|to become';
-const SAT_DOWN = 'verb|сі́сти|to sit down';
-const TO_COOK = 'verb|звари́ти|to boil, to cook (by boiling)';
 const TO_SPEND = 'verb|прово́дити|to spend, to pass (:time)';
-const ONCE = 'adv|яко́сь|once (at some point in the past)';
-const RUN_OUT = 'verb|вибіга́ти|to run out (outside)';
 // Longer than what is kept of a meaning, so cut as a saved one is
 const DRESS_UP = meaningKey({ pos: 'verb', headword: 'вбира́ти' },
 	'alternative form of убира́ти impf (“to attire, to dress; to adorn, to dress; to don, to put on”)')!;
-const BEAT_IN = meaningKey({ pos: 'verb', headword: 'вби́ти' },
-	'to beat in, to drive in, to hammer in, to stick in (insert something into a surface or object with force)')!;
+const TO_LOOM = meaningKey({ pos: 'verb', headword: 'мрі́ти' },
+	'to loom (to appear indistinctly, e.g. when seen on the horizon or through the murk)')!;
 const INTERESTING = 'adj|ціка́во|it is interesting';
-const INDIFFERENT = 'adj|ба́йдуже|does not matter, is all the same, is a matter of indifference';
+
+const YES = 'intj|так|yes';
+const OF_COURSE = 'intj|звича́йно|of course, certainly';
+const TO_GO = 'verb|пої́хати|to go (by vehicle), to drive, to ride';
+const ALL_RIGHT = 'intj|до́бре|OK, all right';
 
 export const TOPIC_MEANINGS: Chosen = {
 	ніж: 'noun|ніж|knife',
@@ -47,7 +47,26 @@ export const POEM_MEANINGS: Chosen = {
 	провідний: 'adj|провідни́й|guiding, leading (providing guidance or direction)',
 	геть: 'intj|геть|get out!, get lost!, go away!',
 	заки: 'conj|за́ки|until, before',
-	вбирати: DRESS_UP
+	вбирати: DRESS_UP,
+	ген: 'adv|ген|far away, over yonder',
+	край: 'noun|край|edge',
+	мріти: TO_LOOM,
+	ясний: 'adj|ясни́й|clear, distinct, lucid',
+	шовковий: 'adj|шовко́вий|silken',
+	одягнути: 'verb|одягну́ти|to put on, to don (:garment, accessory)',
+	золотий: 'adj|золоти́й|golden, gold',
+	крутий: 'adj|крути́й|steep, precipitous',
+	ту: 'det|той|that',
+	літо: 'noun|лі́то|year',
+	слід: 'noun|слід|track, trail',
+	трава: 'noun|трава́|grass',
+	шуміти: 'verb|шумі́ти|to make noise, to be noisy; to rustle',
+	востаннє: 'adv|воста́ннє|for the last time',
+	дзвінкий: 'adj|дзвінки́й|sonorous, resonant (of loud and clear sound)',
+	давно: 'adv|давно́|long, for a long time',
+	дивний: 'adj|ди́вний|amazing, wonderful, wondrous',
+	ревіти: 'verb|реві́ти|to roar (to make a loud deep noise)',
+	злий: 'adj|злий|bad, evil'
 };
 
 /**
@@ -56,57 +75,40 @@ export const POEM_MEANINGS: Chosen = {
  * here because тане, став and поїхали opened on Таня, a pond and "Let's go!".
  */
 export const MODERN_MEANINGS: Chosen = {
-	звичайно: 'intj|звича́йно|of course, certainly',
+	звичайно: OF_COURSE,
 	захід: 'noun|за́хід|sunset',
-	капець: 'noun|капе́ць|the end, game over (bad, crazy or unmanageable situation)',
 	керівництво: 'noun|керівни́цтво|authorities, government',
 	лікарняний: 'noun|лікарня́ний|sick day',
 	любов: 'noun|любо́в|love (strong affection)',
-	поїхати: 'verb|пої́хати|to go (by vehicle), to drive, to ride',
+	поїхати: TO_GO,
 	прекрасно: 'adj|прекра́сно|great, wonderful',
-	проводити: TO_SPEND,
 	стати: 'verb|ста́ти|to become',
 	танути: 'verb|та́нути|to thaw, to melt',
 	термін: 'noun|те́рмін|term, date, time',
-	цікаво: INTERESTING
+	цікаво: INTERESTING,
+	другий: 'adj|дру́гий|second',
+	прямо: 'adv|пря́мо|directly',
+	час: 'noun|час|time',
+	особливий: 'adj|особли́вий|special, particular',
+	передати: 'verb|переда́ти|to render (express in words or visually)',
+	'віддавати перевагу': 'verb|віддава́ти перева́гу|to prefer (to favor)',
+	легший: 'adj|ле́гший|comparative degree of легки́й (lehkýy):; easier',
+	підтримувати: 'verb|підтри́мувати|to sustain, to maintain, to keep up',
+	роздутий: 'adj|розду́тий|bloated, distended, inflated, swollen',
+	підводити: 'verb|підво́дити|to raise (to cause (something) to rise)',
+	минуле: 'noun|мину́ле|past (period of time that has already happened)',
+	Женя: 'name|Же́ня|a diminutive, Zhenya, of the male given name Євге́н (Yevhén), equivalent to Engl',
+	джерело: 'noun|джерело́|spring (place where water emerges from the ground)',
+	гарний: 'adj|га́рний|good, nice, pleasant',
+	слизько: 'adv|сли́зько|(impersonal) it is slippery (на дорозі слизько “the road is slippery”)'
 };
 
 export const ANSWER_MEANINGS: Partial<Record<AnswerId, Chosen>> = {
-	yes: { так: 'intj|так|yes', добре: 'intj|до́бре|OK, all right' },
+	yes: { так: YES, добре: ALL_RIGHT },
 	mother: { мати: MOTHER },
 	darling: {
 		коханий: 'noun|коха́ний|beloved, love',
 		сонечко: 'noun|со́нечко|darling, sweetheart, baby (form of address)'
 	},
 	cold: { холодно: IT_IS_COLD }
-};
-
-/** By the story's slug. */
-export const STORY_MEANINGS: Readonly<Record<string, Chosen>> = {
-	'anansi-i-mudrist': { стати: TO_BECOME, сіяти: 'verb|сі́яти|to sow', цікаво: INTERESTING },
-	'babusyni-banany': { стати: TO_BECOME, цікаво: INTERESTING, якось: ONCE },
-	'duzhe-vysokyi-cholovik': { сісти: SAT_DOWN },
-	'dytyna-visliuk': { мати: MOTHER },
-	'kanikuly-z-babuseiu': { якось: ONCE },
-	'korzhyk': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вбити: BEAT_IN, зварити: TO_COOK },
-	'koza-dereza': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, коса: 'noun|коса́|scythe' },
-	'koza-sobaka-ta-korova': { байдуже: INDIFFERENT },
-	'kurka-i-bahatonizhka': { копати: 'verb|ко́пати|to kick', копнути: 'verb|ко́пнути|to kick', рахунок: 'noun|раху́нок|score' },
-	'kurka-i-orel': { плата: 'noun|пла́та|pay, payment', якось: ONCE },
-	'kutsa-lysytsia': { лисичка: LITTLE_FOX, стати: TO_BECOME },
-	'mahozve': {
-		стати: TO_BECOME, сісти: SAT_DOWN, страшно: 'adj|стра́шно|frightful, terrifying, dreadful, (one is) frightened, scared', холодно: IT_IS_COLD, якось: ONCE
-	},
-	'malenka-nasinynka-istoriia-vanhari-maatai': { стати: TO_BECOME, захід: 'noun|за́хід|sunset', проводити: TO_SPEND },
-	'moia-persha-podorozh-do-velykoho-mista': { захід: 'noun|за́хід|west (compass point)', цікаво: INTERESTING },
-	'nozibele-i-try-volosyny': { зварити: TO_COOK },
-	'pan-kotskyi': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, вибігати: RUN_OUT, зварити: TO_COOK, лист: 'noun|лист|leaves' },
-	'pisnia-sakimy': { стати: TO_BECOME, якось: ONCE },
-	'pokarannia': { байдуже: INDIFFERENT },
-	'rukavychka': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE },
-	'solomianyi-bychok': { лисичка: LITTLE_FOX, зайчик: LITTLE_HARE, стати: TO_BECOME, сісти: SAT_DOWN, вибігати: RUN_OUT, птиця: 'noun|пти́ця|poultry', світ: 'noun|світ|light' },
-	'telesyk': { стати: TO_BECOME, мати: MOTHER },
-	'vid-zaichyka': { зайчик: LITTLE_HARE },
-	'zavziatyi-zaiets': { зайчик: LITTLE_HARE, стати: TO_BECOME },
-	'zimbehvire': { проводити: TO_SPEND, якось: ONCE }
 };

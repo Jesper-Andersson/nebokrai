@@ -4,8 +4,8 @@
 // The other tests run the site's code without a page, so a page that failed to
 // draw, or a script its own Content-Security-Policy refused, passed all of them.
 // This opens each kind of page, asks for the picture its link shows in a chat, and does the four things most visits are made of:
-// search, read a word's page, save the word, tap a word in a story. Then it holds
-// back a script, as happens in the seconds of a release, and last it stops the
+// search, read a word's page, save the word, tap a word in a story. It goes back as a phone does. Then it holds
+// back the scripts, as a slow connection does, and one, as happens in the seconds of a release, and last it stops the
 // site and opens a dialogue without it. It fails on
 // an answer that is not 200, on an error in the page's console and on a step
 // that does not get where it should.
@@ -23,8 +23,8 @@ const BASE = `http://localhost:${PORT}`;
 // One of each kind of page. Not /stats, /suggestions and /dev, which answer 404 to a visitor.
 const PAGES = [
 	'/', '/?q=кава', '/word/kava', '/words', '/words/%D0%BA', '/common-words', '/learn', '/alphabet', '/phrases',
-	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text', '/vocabulary', '/sound-and-spelling', '/reading', '/look-up',
-	'/placement', '/review', '/review/offline', '/review/hard', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/is-ukrainian-hard', '/russian-or-ukrainian', '/sources', '/privacy', '/report',
+	'/dialogues', '/dialogues/cafe', '/poems', '/poems/hope', '/poems/seamstress', '/poems/groves', '/modern-texts', '/modern-texts/two-summits', '/topics', '/topics/cafe', '/numbers', '/numbers/time', '/in-ukrainian', '/in-ukrainian/friend', '/grammar', '/grammar/points', '/grammar/cases', '/grammar/cases/genitive', '/practice', '/stress', '/look-alikes', '/from-home', '/spelling', '/listening', '/build', '/check', '/check/everyday', '/your-name', '/read', '/read/your-text', '/vocabulary', '/sound-and-spelling', '/reading', '/look-up',
+	'/placement', '/review', '/review/offline', '/review/hard', '/saved', '/list', '/list#n=Lesson+1&c=2&w=kava.vodaX', '/import', '/resources', '/about', '/teachers', '/typing', '/is-ukrainian-hard', '/russian-or-ukrainian', '/sources', '/privacy', '/report',
 	'/support', '/extension', '/updates',
 	'/moving-to-ukraine', '/moving-to-ukraine/taxi', '/dialogues/taxi',
 	'/phrases/offline', '/phrases/offline?at=/dialogues/cafe'
@@ -38,7 +38,13 @@ const { site } = await startSite('.output/smoke', PORT);
 const page = await openBrowser(browser);
 const problems: { at: string; what: string }[] = [];
 let at = '';
-const problem = (what: string) => problems.push({ at, what });
+// What a step brings about itself and the console rightly tells of. Asked as each
+// message comes and not at the end of the step: the browser asks for the site's
+// icon when it likes, and a release was held up when it was refused just after.
+let expected: RegExp | null = null;
+const problem = (what: string) => {
+	if (!expected?.test(what)) problems.push({ at, what });
+};
 
 // Pictures of other sites (Wikimedia, GitHub) may not load; that says nothing about this one
 const ours = (url: string | undefined) => !url || url.startsWith(BASE);
@@ -154,6 +160,17 @@ await until(`location.pathname === '/word/kava' && document.documentElement.lang
 await open('/word/kava');
 if ((await evaluate('location.pathname')) !== '/word/kava') problem('English was not remembered');
 
+// The link switches a deck on as it is pressed; its address alone led a beginner to a page of settings
+at = 'First words, by the address alone';
+await open('/review?start');
+await until(`document.querySelector('main .answers .ui-btn-primary')`, 'no first card came up');
+at = 'Flashcards, for one who has none';
+await evaluate('sessionStorage.clear(); localStorage.clear()');
+await open('/review');
+await press('main .begin .ui-btn-primary', 'the button that starts the first words');
+await until(`document.querySelector('main .answers .ui-btn-primary')`, 'the first words did not start');
+await evaluate('sessionStorage.clear(); localStorage.clear()');
+
 at = 'Search for кава, open the word and save it';
 await open('/');
 await press('.searchbox input', 'the search box');
@@ -171,6 +188,64 @@ await press('main a[href^="/read/"]:not([href="/read/your-text"])', 'a story');
 await press('main .ui-gloss-word', 'a word in the story');
 await until(`document.querySelector('.ui-gloss .ui-gloss-meaning')`, 'the card has no meaning');
 
+// Android's Back (src/lib/back.ts). A browser without a window has no such button,
+// so the newest CloseWatcher is asked to close, which is what the button does.
+at = 'Back on a phone, with the settings open and in a round';
+await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `{
+	const watchers = [];
+	window.CloseWatcher = class extends CloseWatcher {
+		constructor() { super(); watchers.push(this); }
+		destroy() { watchers.splice(watchers.indexOf(this), 1); super.destroy(); }
+	};
+	window.goBack = () => watchers.length ? watchers.pop().requestClose() : history.back();
+}` });
+await open('/learn');
+await press('header nav a[href="/resources"]', 'the link to Resources');
+await until(`location.pathname === '/resources'`, 'Resources did not open');
+await press('header [aria-label="Settings"]', 'the settings button');
+await until(`document.querySelector('.ui-settings')`, 'the settings did not open');
+await evaluate('goBack()');
+await until(`!document.querySelector('.ui-settings') && location.pathname === '/resources'`, 'Back did not shut the settings and stay');
+await evaluate('goBack()');
+await until(`location.pathname === '/learn'`, 'the next Back did not leave the page');
+await open('/numbers/time');
+await press('main .ui-btn-primary', 'the button that starts the practice');
+await until(`document.querySelector('.ui-round-bar')`, 'the round did not start');
+await evaluate('goBack()');
+await until(`!document.querySelector('.ui-round-bar') && location.pathname === '/numbers/time'`, 'Back did not end the round and stay');
+await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+// On a slow phone the buttons are there seconds before the scripts are (src/app.html)
+at = 'Pressed before the scripts have come';
+await page.send('Network.setBypassServiceWorker', { bypass: true });
+let held: string[] | null = [];
+page.on('Fetch.requestPaused', ({ requestId }) => {
+	if (held) held.push(requestId);
+	else void page.send('Fetch.continueRequest', { requestId });
+});
+/** Open the page with its scripts held back, press, and let them come. */
+async function pressEarly(path: string, selector: string, what: string) {
+	held = [];
+	await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/_app/*.js' }] });
+	await page.send('Page.navigate', { url: BASE + path });
+	await until(`location.pathname === '${path}' && document.readyState !== 'loading'`, `${path} was not drawn`);
+	await press(selector, what);
+	const waiting = held;
+	held = null;
+	for (const requestId of waiting) void page.send('Fetch.continueRequest', { requestId });
+}
+await pressEarly('/practice', 'main .go .ui-btn-primary', 'the button that starts a round');
+await until(`document.querySelector('main .bar .ui-badge')`, 'the round did not start by itself');
+await page.send('Fetch.disable');
+// кава was saved above, which the page drawn by the server does not know
+await pressEarly('/word/kava', 'main .save button[aria-pressed]', 'the button that saves the word');
+await until(`document.querySelector('main .save button[aria-pressed="true"]')`, 'the word saved was not shown as saved');
+await new Promise((done) => setTimeout(done, 300));
+if (!(await evaluate(`localStorage.getItem('saved')?.includes('кава')`))) problem('a press on Save took the word out');
+await page.send('Fetch.disable');
+
 // Right after a release Cloudflare can have a page and not yet its script
 // (src/app.html). The page has to come back by itself.
 for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first script', 'entry/start.']] as const) {
@@ -187,7 +262,8 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 		else void page.send('Fetch.continueRequest', { requestId });
 	});
 	await page.send('Fetch.enable', { patterns: [{ urlPattern: `*${file}` }] });
-	const before = problems.length;
+	// The missing file itself
+	expected = /404|dynamically imported module/;
 	await evaluate('sessionStorage.clear()');
 	let loads = 0;
 	page.on('Page.loadEventFired', () => void loads++);
@@ -197,29 +273,30 @@ for (const [what, missing] of [['A page’s own script', 'nodes/'], ['The first 
 	await until('window.pageRuns && document.readyState === "complete"', 'the script did not start');
 	await until(`document.querySelector('main h1')?.textContent.trim() !== 'Something went wrong' && document.querySelector('main h1')?.textContent.trim() !== 'Щось пішло не так'`, 'the error page is shown');
 	await page.send('Fetch.disable');
-	// The missing file itself is told of in the console, as it should be
-	const seen = problems.splice(before).filter(({ what }) => !/404|dynamically imported module/.test(what));
-	problems.push(...seen);
+	expected = null;
 }
 
 // Last, as the site is stopped for it: cutting the browser's connection leaves the service worker its own
-at = 'A dialogue without a connection';
+at = 'The kept pages without a connection';
 await page.send('Network.setCacheDisabled', { cacheDisabled: false });
 await page.send('Network.setBypassServiceWorker', { bypass: false });
 await open('/dialogues/cafe');
 const isKept = `Promise.all([caches.open('flashcards-page').then((cache) => cache.match('/uk/phrases/offline')), caches.open('spoken').then((cache) => cache.keys())]).then(([page, sounds]) => !!page && sounds.length >= 10)`;
 if (await until(isKept, 'the phrases or the dialogue’s sound were not kept')) {
-	const before = problems.length;
+	// That nothing answers, until the browser is closed
+	expected = /net::ERR_|Failed to load resource/;
 	const stopped = new Promise((done) => site.on('exit', done));
 	site.kill();
 	await stopped;
 	await page.send('Page.navigate', { url: `${BASE}/dialogues/cafe` });
 	await until(`location.pathname === '/phrases/offline' && document.querySelectorAll('main .line').length === 10`, 'the kept dialogue did not open');
 	await until(`fetch('/audio/spoken/' + ${JSON.stringify(SPOKEN[DIALOGUES.cafe[0].text].split('/').pop())}, { headers: { range: 'bytes=0-99' } }).then((answer) => answer.status === 206)`, 'the kept sound did not play');
+	await page.send('Page.navigate', { url: `${BASE}/moving-to-ukraine/taxi` });
+	await until(`location.search === '?at=/moving-to-ukraine/taxi' && document.querySelector('main h1')?.textContent.includes('taxi')`, 'the kept replies did not open');
+	await page.send('Page.navigate', { url: `${BASE}/numbers/prices` });
+	await until(`location.search === '?at=/numbers/prices' && document.querySelectorAll('main li .headword').length > 10`, 'the kept prices did not open');
 	await page.send('Page.navigate', { url: `${BASE}/topics/cafe` });
 	await until(`location.search === '?at=/topics/cafe' && document.querySelectorAll('main li .headword').length === 10`, 'the kept topic did not open');
-	// That nothing answers is told of in the console, as it should be
-	problems.push(...problems.splice(before).filter(({ what }) => !/net::ERR_|Failed to load resource/.test(what)));
 }
 
 await page.close();
@@ -230,5 +307,5 @@ const kinds = Map.groupBy(problems, (p) => p.what);
 if (problems.length) {
 	stop(`${problems.length} problems:\n${[...kinds].map(([what, seen]) => `- ${seen[0].at}${seen.length > 1 ? ` and ${seen.length - 1} more` : ''}: ${what}`).join('\n')}`);
 }
-console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and a dialogue opened without a connection. Nothing went wrong.`);
+console.log(`${PAGES.length} pages opened twice, and a word found, saved and read about in a story, a page come back from a missing script, and the kept pages opened without a connection. Nothing went wrong.`);
 process.exit(0);

@@ -40,12 +40,15 @@
 	const ROUND = 2 * Math.PI * R;
 	let filled = $derived(ready && goal ? (Math.min(progress.week, goal) / goal) * ROUND : 0);
 
+	// A day still to come is only named: a screen reader said "No reviews on Sunday" on the Thursday before
 	const said = (day: { n: number; count: number; practised: boolean }) =>
-		day.count
-			? m.review.heatmap.reviewed(day.count, dayName(locale, day.n))
-			: day.practised
-				? m.review.heatmap.practised(dayName(locale, day.n))
-				: m.review.heatmap.none(dayName(locale, day.n));
+		day.n > today
+			? dayName(locale, day.n)
+			: day.count
+				? m.review.heatmap.reviewed(day.count, dayName(locale, day.n))
+				: day.practised
+					? m.review.heatmap.practised(dayName(locale, day.n))
+					: m.review.heatmap.none(dayName(locale, day.n));
 </script>
 
 <section class="ui-card card" aria-labelledby="learn-goal">

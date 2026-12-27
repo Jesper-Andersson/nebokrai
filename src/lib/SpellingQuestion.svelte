@@ -82,7 +82,7 @@
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		if (result || !typed.trim()) return;
+		if (result || !written(typed)) return;
 		latin = inLatin(typed);
 		if (!latin) finish(typed);
 	}
@@ -119,7 +119,7 @@
 				inputmode={keyboard ? 'none' : undefined}
 				{@attach (!touch || keyboard) && focus}
 			/>
-			<button type="submit" class="ui-btn ui-btn-primary" disabled={!typed.trim()}>{m.spelling.check}</button>
+			<button type="submit" class="ui-btn ui-btn-primary" disabled={!written(typed)}>{m.spelling.check}</button>
 		</form>
 		<p class="hint" role="status">{latin ? m.spelling.latin : ''}</p>
 		<div class="tools">
@@ -200,12 +200,15 @@
 
 	form {
 		display: flex;
+		/* With the text set large the button goes under the box, which was left three letters wide */
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.5rem;
 		width: min(100%, 26rem);
 	}
 
 	form input {
-		flex: 1;
+		flex: 1 1 9rem;
 		min-width: 0;
 		min-height: 2.75rem;
 		font-size: var(--text-lg);

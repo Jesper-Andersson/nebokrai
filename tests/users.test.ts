@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { MAX_REVIEW } from '../src/lib/review/cards.ts';
+import { IMPORT_DEVICE } from '../src/lib/review/days.ts';
 import { AGAIN, GOOD, answer, newCard } from '../src/lib/review/fsrs.ts';
 import { MAX_LISTS, MAX_SAVED } from '../src/lib/saved.ts';
 import {
 	SESSION_MS, accountStats, addToLists, createSession, deleteList, deleteSession, deleteUser, findOrCreateUser, getProgress,
 	getReviewSettings,
-	hasList, learnerActivity, listExported, listLists, listReviewCards, listReviewDays, listSaved, markExported, mergeLists, mergeSaved,
+	hasList, learnerActivity, listExported, listLists, SINCE_OVERLAP_MS, listReviewCards, listReviewDays, listSaved, markExported, mergeLists, mergeSaved,
 	parseExportedMarks, parseExportedWords, parseSavedWords, parseWords, putList, removeFromList, removeWord, removeWords,
 	saveProgress, saveReviewCards, saveReviewDays, saveReviewSettings, saveWord, setMeaning, validateSession
 } from '../src/lib/server/users.ts';
@@ -176,14 +177,15 @@ test('review cards: the copy reviewed later is kept', async () => {
 	// An older copy arriving late, from a browser that was offline, changes nothing.
 	await saveReviewCards(db, user, [once], T0 + 2000);
 	assert.deepEqual(await listReviewCards(db, user), [twice, bread]);
-	assert.deepEqual(await listReviewCards(db, user, T0 + 2000), []);
+	assert.deepEqual(await listReviewCards(db, user, T0 + 2000 + SINCE_OVERLAP_MS), []);
 
 	// A later review replaces the card, and only that card is new to another browser.
 	const thrice = answer(twice, GOOD, twice.due);
-	await saveReviewCards(db, user, [thrice], T0 + 3000);
-	assert.deepEqual(await listReviewCards(db, user, T0 + 2000), [thrice]);
-	assert.deepEqual(await listReviewCards(db, user, T0 + 3000), [thrice]); // "at or after"
-	assert.deepEqual(await listReviewCards(db, user, T0 + 3001), []);
+	await saveReviewCards(db, user, [thrice], T0 + 60_000);
+	assert.deepEqual(await listReviewCards(db, user, T0 + 50_000), [thrice]);
+	// One stored just after another device asked bears a time from just before
+	assert.deepEqual(await listReviewCards(db, user, T0 + 60_000 + SINCE_OVERLAP_MS), [thrice]);
+	assert.deepEqual(await listReviewCards(db, user, T0 + 60_001 + SINCE_OVERLAP_MS), []);
 });
 
 test('review cards stop at the limit, but cards already there can still change', async () => {
@@ -194,8 +196,8 @@ test('review cards stop at the limit, but cards already there can still change',
 	await saveReviewCards(db, user, many, T0);
 	assert.equal((await listReviewCards(db, user)).length, MAX_REVIEW);
 
-	await saveReviewCards(db, user, [card, answer(many[0], GOOD, card.due)], T0 + 1000);
-	assert.deepEqual((await listReviewCards(db, user, T0 + 1000)).map((c) => [c.word, c.reps]), [['слово0', 2]]);
+	await saveReviewCards(db, user, [card, answer(many[0], GOOD, card.due)], T0 + 60_000);
+	assert.deepEqual((await listReviewCards(db, user, T0 + 60_000)).map((c) => [c.word, c.reps]), [['слово0', 2]]);
 });
 
 test('review days: each browser replaces its own count, and is told the others', async () => {
@@ -218,6 +220,15 @@ test('review days: each browser replaces its own count, and is told the others',
 
 	await deleteUser(db, user);
 	assert.deepEqual(await db.all('SELECT 1 FROM review_days'), []);
+});
+
+test('review days from another app: a second, smaller deck takes no reviews away', async () => {
+	const db = openMemoryUsers();
+	const user = await findOrCreateUser(db, 'github', '42', 'Олена');
+	await saveReviewDays(db, user, IMPORT_DEVICE, { '2026-11-11': 40, '2026-11-12': 5 });
+	await saveReviewDays(db, user, IMPORT_DEVICE, { '2026-11-11': 12, '2026-11-12': 9 });
+	await saveReviewDays(db, user, IMPORT_DEVICE, { '2026-11-11': 12, '2026-11-12': 9 });
+	assert.deepEqual(await listReviewDays(db, user), { '2026-11-11': 40, '2026-11-12': 9 });
 });
 
 test('review settings: the later change is kept', async () => {

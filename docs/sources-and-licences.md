@@ -42,7 +42,7 @@ under the
 [Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/).
 The site plays its own copies of them, each cut down to the letter and cleaned
 of noise; the copies are available under the same licence.
-The folk tales, the modern texts, the dialogues, the sentences of "Listen and fill in" (`/listening`), and the
+Ten of the folk tales, the modern texts, the dialogues, the sentences of "Listen and fill in" (`/listening`), and the
 first phrases and numbers that have no recording, are read by a computer voice: [ukrainian_tts for Piper](https://huggingface.co/rhasspy/piper-voices),
 trained on recordings given to the public domain
 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
@@ -177,21 +177,42 @@ available under the
 version 3.0 or 4.0 as the story says, and each story names its writer,
 translator and reader and links to the original. Nebokrai adds
 stress marks to the words whose stress the dictionary knows for certain and
-splits the pages into sentences; it changes nothing else. The books' pictures
+splits the pages into sentences. It also puts right a few slips listed in
+`data/storybooks-corrections.tsv`: a comma or a capital in the Ukrainian, and an
+English sentence that says something else than the Ukrainian beside it. The books' pictures
 are not shown, so their illustrators are named only in the data (`/api/texts`). Each page is read
 aloud by the person the story names. The 11 Ukrainian stories there under a
 non-commercial licence are not used.
 
+Twenty-two stories about Olia and her neighbours (`data/neighbours/`) are
+Nebokrai's own, written and checked by AI and under CC BY-SA 4.0.
+
+Twenty-two tales are in the public domain and come from Ukrainian Wikisource:
+twelve from the reader «Баю-баю» (`data/folk-tales/`), five by Mykhailo
+Kotsiubynsky and five by Ivan Franko (`data/classics/`). Both folders' READMEs
+say what was changed.
+
 ### Poems
 
-**The poems** (`/poems`, in `src/lib/poems.ts`) are ten classics by Shevchenko,
-Lesya Ukrainka, Franko, Oles and Lepky, all dead for more than 70 years, from
-books printed between 1876 and 1922 whose scans are on
+**The poems** (`/poems`, in `src/lib/poems.ts`) are eleven classics by
+Shevchenko, Lesya Ukrainka, Franko, Hrabovskyi, Oles and Lepky, all dead for
+more than 70 years, from books printed between 1876 and 1922 whose scans are on
 [Ukrainian Wikisource](https://uk.wikisource.org/); each poem's page names its
 book and links to it. Nebokrai put them into today's spelling and added the
-stress marks, the English and the notes. The rules for adding one are at the
-top of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
+stress marks, the English and the notes. The rules for adding one are at the top
+of `src/lib/poems.ts`: authors the Soviets punished and later cleared are
 protected in Ukraine for 70 years from the day they were cleared.
+
+**«Гаї шумлять...» by Pavlo Tychyna** (`/poems/groves`) is an exception. Tychyna
+died in 1967, so the poem is in copyright until 2038. It is copied unchanged from
+[posestry.eu](https://posestry.eu/chitalniy-zal/statya/gai-shumlyat), a portal of
+Poland's Book Institute, which states that its texts are under
+[CC BY-NC-ND 3.0 PL](https://creativecommons.org/licenses/by-nc-nd/3.0/pl/) and
+asks for the credit «Матеріал походить із порталу posestry.eu». The licence
+covers neither changes nor commercial use, so the poem has no stress marks and
+no English, and anyone who copies this repository must keep to it too: it is not
+under the code's licence. The portal does not say how it came by the rights. If
+a rights holder objects, the poem is taken down.
 
 ### Modern texts
 
@@ -276,9 +297,11 @@ nothing from VESUM is put in the form or stored with the suggestion.
 | The computer voice of the tales, modern texts, dialogues, phrases, numbers and listening sentences (Piper's `ukrainian_tts`, 2023) | CC0, by its model card; the collection it is published in is MIT | None; we name it anyway | Sources page; the line under a dialogue or a list of phrases says that a computer voice reads it. Files: `static/audio/listening/*.mp3`, and `static/audio/spoken/*.mp3`, made with their lists (`src/lib/spoken.ts`, `src/lib/numbers/spoken.ts`) by `data/spoken_lines.py`; `static/audio/read/*.mp3`, made with `src/lib/read-aloud.ts` by `data/read_aloud.py`. Only the sound is served, not the model |
 | Tatoeba | CC BY 2.0 FR | Credit the author of each sentence; say if changed | Link each sentence to `tatoeba.org/sentences/show/<id>` (`tatoeba_id` is stored); a sentence corrected by `data/tatoeba-corrections.tsv` is credited "Tatoeba #id, adapted" |
 | FrequencyWords | CC BY-SA 4.0 | Credit; share-alike | Sources page |
-| Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, translator and reader (and the illustrator wherever a picture is shown); link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
-| Tales (ten texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English is Nebokrai's own |
-| The symbols on the covers of the stories (37 from Game-icons.net, by Delapouite, Lorc, Skoll, Caro Asercion and Quoting) | CC BY 3.0 | Name the maker, link the licence, say what was changed | The end of each story's page (`src/lib/cover-makers.ts`), the comment in each file and the Sources page. Files: `src/lib/assets/covers/*.svg` |
+| Stories (29 from Global Storybooks, via Storybooks Canada; `data/import_stories.py`) | CC BY 3.0 or 4.0, per story | Credit the writer, translator and reader (and the illustrator wherever a picture is shown); link to the licence and the original; say what was changed | Each row of `texts` keeps its `licence`, `licence_url`, `url`, `credits` and `origin`, returned by `/api/texts`; to be shown on each story at `/read/<slug>` (one line under the title, the full credits at the end, "stress marks added, split into sentences, a few slips corrected") and on the Sources page. CC BY-NC stories are skipped by the import. The recordings (`static/audio/texts/`, made by `data/fetch_story_audio.py`, not yet fetched) are taken to share each story's licence: the site does not say so outright, and Global Storybooks is to be asked before they are published |
+| Tales (twelve texts of «Баю-баю», compiled by О. Білоусенко (Oleksandr Lototsky, d. 1939), Kyiv, 1918, from Ukrainian Wikisource; `data/folk-tales/`) | Public domain | None; we name the book, its compiler and the scan anyway, and say what was changed | On each tale's page and the Sources page. The English is Nebokrai's own |
+| Tales by Mykhailo Kotsiubynsky (1864–1913) and Ivan Franko (1856–1916), five each, from Ukrainian Wikisource; `data/classics/` | Public domain: both died more than 70 years ago | None; we name the writer, the book or first printing and the page the text is from anyway, and say what was changed | On each tale's page and the Sources page. The English is Nebokrai's own |
+| Own stories (twenty-two about Olia and her neighbours; `data/neighbours/`) | CC BY-SA 4.0 | Ours to license, under the dictionary's licence | On each story's page and the Sources page |
+| The symbols on the covers of the stories (71 from Game-icons.net, by Delapouite, Lorc, Skoll, Caro Asercion and Quoting) | CC BY 3.0 | Name the maker, link the licence, say what was changed | The end of each story's page (`src/lib/cover-makers.ts`), the comment in each file and the Sources page. Files: `src/lib/assets/covers/*.svg` |
 | The crocodile and the hippo on two covers (Fluent Emoji, Microsoft) | MIT | Keep the copyright line and the licence's name with the copy | The same places |
 | Modern texts (eight pieces from UA-GEC 2.1.3; `src/lib/modern-texts.ts`) | CC BY 4.0, by the corpus's paper and README. Its package on PyPI also carries a CC0 label; we follow the stricter one | Credit, link to the licence, say if changed | "About this text" on each page (UA-GEC, the text's number, the licence, what was changed) and the Sources page. The corpus does not name the authors |
 | VESUM, and dict_uk's `twisters.lst` (suggestions for non-standard words) | CC BY-NC-SA 4.0 | Credit; no commercial use; share-alike | Sources page; under every table of VESUM's forms on a word page; kept in its own database |

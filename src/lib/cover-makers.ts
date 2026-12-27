@@ -3,42 +3,74 @@
 
 const MAKERS: Record<string, string[]> = {
 	Delapouite: [
+		'avtobus-nomer-shist',
 		'babusyni-banany',
+		'borshch',
 		'chervona-kurochka',
+		'choho-zh-vony-zradily',
+		'chuzhyi-pidzhak',
+		'chyi-tse-harbuz',
+		'de-moi-kliuchi',
+		'de-rudyi-kit',
 		'duzhe-vysokyi-cholovik',
+		'dva-stiltsi',
 		'kanikuly-z-babuseiu',
+		'kava-bez-tsukru',
 		'koza-sobaka-ta-korova',
 		'kurka-i-orel',
+		'lift-ne-pratsiuie',
+		'lysychka-i-rak',
+		'mistse-nomer-simnadtsiat',
 		'moia-persha-podorozh-do-velykoho-mista',
+		'novyi-dim',
 		'nozibele-i-try-volosyny',
 		'pisnia-sakimy',
+		'pro-dvokh-tsapiv',
 		'rakhuiemo-tvaryn',
 		'rishennia',
 		'rukavychka',
 		'shcho-skazala-sestra-vuzi',
 		'solomianyi-bychok',
+		'stara-fotohrafiia',
+		'synii-velosyped',
 		'telesyk',
 		'tinhi-ta-korovy',
 		'tom-prodavets-bananiv',
+		'tsap-ta-baran',
 		'vid-zaichyka',
+		'vovk-viitom',
 		'yak-kalai-rozmovliaie-z-kvitamy',
 		'zavziatyi-zaiets',
 		'zimbehvire'
 	],
 	Lorc: [
 		'anansi-i-mudrist',
+		'bidnyi-vovk',
 		'chudova-zama',
+		'chyi-tse-kit',
+		'desiat-robitnykiv',
+		'dva-torty',
+		'ivasyk-ta-tarasyk',
+		'khto-na-kukhni',
 		'korzhyk',
 		'kurka-i-bahatonizhka',
+		'lyst-dlia-ivana',
 		'malenka-nasinynka-istoriia-vanhari-maatai',
 		'meni-podobaietsia-chytaty',
 		'pan-kotskyi',
+		'parasolka',
 		'pomsta-voskoida',
 		'shcho-ty-robysh',
+		'shist-salativ',
+		'simeinyi-retsept',
+		'taras-znaie-dorohu',
 		'vohon',
-		'voskovi-dity'
+		'vorona-i-hadiuka',
+		'voskovi-dity',
+		'zapyska-na-dveriakh'
 	],
 	Skoll: [
+		'dvi-kizochky',
 		'dytyna-visliuk',
 		'koza-dereza',
 		'pokarannia'
@@ -51,7 +83,9 @@ const MAKERS: Record<string, string[]> = {
 		'mahozve'
 	],
 	'Caro Asercion': [
-		'kutsa-lysytsia'
+		'kutsa-lysytsia',
+		'lysychka-i-zhuravel',
+		'try-mishky-khytroshchiv'
 	]
 };
 

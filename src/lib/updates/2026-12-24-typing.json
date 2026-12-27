@@ -1,0 +1,13 @@
+{
+	"time": "01:23",
+	"kind": "new",
+	"title": {
+		"en": "Learn to type in Ukrainian",
+		"uk": "Навчіться набирати текст українською"
+	},
+	"body": {
+		"en": "A guide to adding the keyboard on a phone or computer and finding і, ї, є, ґ and the apostrophe, with ten words to try.",
+		"uk": "Як додати клавіатуру на телефоні чи комп’ютері, де шукати і, ї, є, ґ та апостроф, і десять слів, щоб потренуватися."
+	},
+	"href": "/typing"
+}

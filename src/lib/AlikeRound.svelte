@@ -10,6 +10,7 @@
      Keys 1 to 4 answer, Enter goes on. The rules are in alike/round.ts; the
      page keeps the round. Built as PhraseRound.svelte is. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { tick } from 'svelte';
 	import AlikeNote from '#lib/AlikeNote.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -90,7 +91,7 @@
 
 <div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(round.total - round.queue.length + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 </div>
 
 {#key round}

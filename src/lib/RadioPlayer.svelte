@@ -549,16 +549,11 @@
 		animation: bar-4 2s linear infinite;
 	}
 
-	/* The panel never grows past the window: the stations scroll instead.
-	   Bits UI measures the room above the button. */
+	/* The panel never grows past the window (.ui-popover): the stations scroll */
 	:global(.ui-radio) {
 		display: flex;
 		flex-direction: column;
 		gap: 0.8rem;
-		max-height: var(--bits-floating-available-height, 80dvh);
-		/* A list scrolled to its end does not hand the rest of the swipe to
-		   the page behind */
-		overscroll-behavior: contain;
 	}
 
 	/* The panel's top line is its handle: dragged, it takes the button and

@@ -1,0 +1,9 @@
+{
+	"time": "03:11",
+	"kind": "fixes",
+	"body": {
+		"en": "The last flashcard of a round can be undone when you are logged in, too.",
+		"uk": "Відповідь на останню картку раунду тепер можна скасувати й тоді, коли ви ввійшли в обліковий запис."
+	},
+	"href": "/review"
+}

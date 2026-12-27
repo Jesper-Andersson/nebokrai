@@ -1,9 +1,10 @@
-// Which pages Bing is told of after a release (scripts/page-texts.ts, scripts/tell-bing.ts).
+// Which pages changed in a release, for the sitemap's dates and for Bing
+// (scripts/page-texts.ts, scripts/note-pages.ts, scripts/tell-bing.ts).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { changedPages, indexNowMessage, pageText } from '../scripts/page-texts.ts';
+import { changedPages, datedPages, indexNowMessage, pageText, readTexts, textHash } from '../scripts/page-texts.ts';
 
 const page = (main: string, { title = 'Learn', header = 'Menu' } = {}) =>
 	`<html><head><title>${title}</title><meta name="description" content="A path"></head><body><header>${header}</header><main class="a">${main}</main><script>1</script></body></html>`;
@@ -23,9 +24,39 @@ test('what changes by itself is not part of the page', () => {
 	assert.equal(withWord('кава'), 'Learn\nA path\nSearch After');
 });
 
+test('a list that ends most pages is not part of each', () => {
+	const withList = (name: string) => pageText(page(`<h1>Poems</h1><nav class="c" aria-labelledby="x" data-on-every-page=""><h2 id="x">Ways to practise</h2><ul><li>${name}</li></ul></nav>`));
+	assert.equal(withList('Grammar lessons'), withList('Grammar practice'));
+	assert.equal(withList('Grammar lessons'), 'Learn\nA path\nPoems');
+	assert.match(readFileSync(join(import.meta.dirname, '../src/lib/learn/FeatureList.svelte'), 'utf8'), /<nav [^>]*data-on-every-page=/);
+});
+
+test('a new rule for reading a page is no news of the page', () => {
+	const old = readTexts('{ "/": { "text": "0123456789abcdef", "changed": "2026-12-24T18:37:35Z" }, "/old": "fedcba9876543210" }');
+	const now = datedPages(old, { '/': textHash('a'), '/new': textHash('b') }, '2026-12-25T10:00:00Z');
+	assert.deepEqual(Object.values(now).map((entry) => entry.changed), ['2026-12-24T18:37:35Z', '2026-12-25T10:00:00Z']);
+	assert.deepEqual(changedPages(old, now), ['/new', '/old']);
+	const next = datedPages(now, { '/': textHash('c'), '/new': textHash('b') }, '2026-12-26T10:00:00Z');
+	assert.deepEqual(changedPages(now, next), ['/'], 'compared again from the next release');
+});
+
 test('new, changed and removed pages are told of, and no others', () => {
-	assert.deepEqual(changedPages({ '/': 'a', '/learn': 'b', '/old': 'c' }, { '/': 'a', '/learn': 'x', '/new': 'd' }), ['/learn', '/new', '/old']);
-	assert.deepEqual(changedPages({ '/': 'a' }, { '/': 'a' }), []);
+	const list = (hashes: Record<string, string>, changed: string) => datedPages({}, hashes, changed);
+	assert.deepEqual(changedPages(list({ '/': 'a', '/learn': 'b', '/old': 'c' }, '1'), list({ '/': 'a', '/learn': 'x', '/new': 'd' }, '2')), ['/learn', '/new', '/old']);
+	assert.deepEqual(changedPages(list({ '/': 'a' }, '1'), list({ '/': 'a' }, '2')), [], 'a date alone is no change');
+});
+
+test('a page keeps its date until it says something else', () => {
+	// The first list was written before there were dates
+	const first = readTexts('{ "/": "a", "/learn": "b", "/old": "c" }');
+	const second = datedPages(first, { '/': 'a', '/learn': 'x', '/new': 'd' }, '2026-12-25T10:00:00Z');
+	assert.deepEqual(second, {
+		'/': { text: 'a', changed: '2026-12-21' },
+		'/learn': { text: 'x', changed: '2026-12-25T10:00:00Z' },
+		'/new': { text: 'd', changed: '2026-12-25T10:00:00Z' }
+	});
+	const third = datedPages(readTexts(JSON.stringify(second)), { '/': 'z', '/learn': 'x' }, '2026-12-26T10:00:00Z');
+	assert.deepEqual(Object.values(third).map((page) => page.changed), ['2026-12-26T10:00:00Z', '2026-12-25T10:00:00Z']);
 });
 
 test('the message names the site, and the key that lies at its root', () => {

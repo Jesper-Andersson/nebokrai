@@ -6,11 +6,15 @@ import { test } from 'node:test';
 
 import { DIALOGUE_IDS, dialoguePath } from '../src/lib/dialogues.ts';
 import { OFFLINE_PHRASES, partOf, standIn, standsFor } from '../src/lib/offline.ts';
+import { MOVING_IDS, MOVING_PATH, repliesPath } from '../src/lib/moving.ts';
+import { NUMBER_SET_IDS, numberPath } from '../src/lib/numbers/sets.ts';
 import { GROUP_IDS, groupPath, isGroup } from '../src/lib/phrases.ts';
 import { WORD_TOPIC_IDS, topicPath } from '../src/lib/word-topics.ts';
 
-test('every phrase group, dialogue and topic is found again behind the kept page', () => {
-	const paths = ['/dialogues', '/topics', ...GROUP_IDS.map(groupPath), ...DIALOGUE_IDS.map(dialoguePath), ...WORD_TOPIC_IDS.map(topicPath)];
+test('every phrase group, dialogue, topic, page of numbers and situation of moving is found again behind the kept page', () => {
+	const paths = [
+		'/dialogues', '/topics', ...GROUP_IDS.map(groupPath), ...DIALOGUE_IDS.map(dialoguePath), ...WORD_TOPIC_IDS.map(topicPath),
+		'/numbers', ...NUMBER_SET_IDS.map(numberPath), MOVING_PATH, ...MOVING_IDS.map(repliesPath)];
 	for (const path of paths) {
 		const kept = standIn(path);
 		assert.equal(kept?.page, OFFLINE_PHRASES, path);

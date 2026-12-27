@@ -117,7 +117,7 @@
 				<a lang="uk" href={linkTo(wordPath(unstressed(foreign.say)))}>{foreign.say}</a>
 			</p>
 		</div>
-		<SaveButton word={unstressed(each.word)} headword={each.word} size={20} />
+		<SaveButton word={unstressed(each.word)} headword={each.word} size={20} columns />
 	</li>
 {/snippet}
 
@@ -254,17 +254,13 @@
 	}
 
 	.start {
-		flex: 1 1 14rem;
 		justify-content: center;
-		max-width: 20rem;
-		padding: 0.7rem 1.5rem;
-		font-size: var(--text-lg);
+		min-height: 2.75rem;
 	}
 
 	@media (max-width: 30rem) {
 		.start {
-			flex-basis: 100%;
-			max-width: none;
+			flex: 1 1 100%;
 		}
 	}
 
@@ -364,7 +360,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		/* The buttons have room of their own around their icons */
+		gap: 0.25rem;
 		padding-block: 0.6rem;
 	}
 
@@ -376,9 +373,10 @@
 	.pair {
 		display: grid;
 		flex: 1;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		/* The second holds three words. With these widths every pair keeps to one line on a laptop */
+		grid-template-columns: minmax(0, 14fr) minmax(0, 15fr);
 		align-items: baseline;
-		gap: 0.15rem 1rem;
+		gap: 0.15rem 0.5rem;
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}

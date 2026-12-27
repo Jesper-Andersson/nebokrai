@@ -25,7 +25,7 @@
 // begin alike.
 //
 // Nothing here imports from Svelte, so `npm test` runs it.
-import type { ChoiceRule, Pick } from './choice.ts';
+import type { Pick } from './choice.ts';
 import { pickRows } from './pick-rows.ts';
 
 export const PARTICIPLE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
@@ -106,20 +106,5 @@ export const PARTICIPLE_PICKS: Readonly<Record<string, readonly Pick[]>> = {
 			['{Пошта} сьогодні [зачи́нена], бо свято.', 'зачи́нено / зачи́нений', 'The post office is closed today because it’s a holiday.', 'зачини́ти'],
 			['{Ця сукня} [поши́та] вручну з натурального льону.', 'поши́то / поши́тий', 'This dress is sewn by hand from natural linen.', 'поши́ти']
 		])
-	]
-};
-
-export const PARTICIPLE_RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	'participle-ending': [
-		{ when: 'participle-subject', clues: 'вікно, двері', example: 'вікно [відчи́нене]' },
-		{ when: 'participle-case', clues: 'у будинку, книжкою', example: 'у домі, [збудо́ваному] давно' }
-	],
-	'participle-who': [
-		{ when: 'participle-done-to', clues: 'цим лікарем', example: 'книжка, [напи́сана] ним' },
-		{ when: 'participle-doer', clues: 'цю книжку', example: 'лікар, [яки́й написа́в] її' }
-	],
-	'participle-no': [
-		{ when: 'no-accusative', clues: 'книжку, роботу', example: 'книжку [напи́сано]' },
-		{ when: 'no-agree', clues: 'книжка, робота', example: 'книжка [напи́сана]' }
 	]
 };

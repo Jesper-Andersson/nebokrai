@@ -13,6 +13,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import DeleteAccount from '#lib/DeleteAccount.svelte';
+	import LogOut from '#lib/LogOut.svelte';
 	import LoginButton from '#lib/LoginButton.svelte';
 	import Mixed from '#lib/Mixed.svelte';
 	import type { Provider, User } from '#lib/server/users.ts';
@@ -104,9 +105,7 @@
 				{#if user}
 					<section class="account-row">
 						<p>{user.name ? m.account.signedInAs(user.name) : m.account.signedIn}</p>
-						<form method="POST" action="/logout">
-							<button type="submit" class="ui-btn">{m.account.signOut}</button>
-						</form>
+						<LogOut />
 					</section>
 				{:else if providers.length && !offline}
 					<section class="account-row">
@@ -120,7 +119,8 @@
 						<Tabs.Trigger class="ui-segment" value="reading">{m.settings.tabs.reading}</Tabs.Trigger>
 						<Tabs.Trigger class="ui-segment" value="more">{m.settings.tabs.more}</Tabs.Trigger>
 					</Tabs.List>
-					<Tabs.Content value="look" class="ui-tab">
+					<!-- Not a stop of its own for Tab: each has settings in it, which are -->
+					<Tabs.Content value="look" class="ui-tab" tabindex={-1}>
 						<section>
 							<h2 id="ui-set-theme">{m.settings.appearance}</h2>
 							<RadioGroup.Root
@@ -185,7 +185,7 @@
 							<p class="hint" id="ui-set-font-hint">{m.settings.fontHint}</p>
 						</section>
 					</Tabs.Content>
-					<Tabs.Content value="reading" class="ui-tab">
+					<Tabs.Content value="reading" class="ui-tab" tabindex={-1}>
 						<section>
 							<h2 id="ui-set-lang">{m.settings.language}</h2>
 							<RadioGroup.Root
@@ -250,7 +250,7 @@
 							<p class="hint" id="ui-set-blur-hint">{m.settings.blurHint}</p>
 						</section>
 					</Tabs.Content>
-					<Tabs.Content value="more" class="ui-tab">
+					<Tabs.Content value="more" class="ui-tab" tabindex={-1}>
 						<section>
 							<h2 id="ui-set-layout">{m.settings.layout}</h2>
 							<RadioGroup.Root
@@ -313,15 +313,6 @@
 </Popover.Root>
 
 <style>
-	/* The menu never grows past the window: it scrolls instead, and a swipe
-	   that reaches its end is not handed to the page behind. Bits UI measures
-	   the room under the header. */
-	:global(.ui-settings) {
-		max-height: var(--bits-floating-available-height, 80dvh);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-	}
-
 	.groups {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -618,7 +609,7 @@
 		font-size: var(--text-xs);
 	}
 
-	.account-row form {
+	.account-row :global(form) {
 		flex: none;
 	}
 

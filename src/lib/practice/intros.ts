@@ -95,7 +95,7 @@ const note = (title: string, body: string): Note => ({ title, body });
 
 const PRESENT_NOTE = note(
 	'The verb changes too',
-	'The verb comes in the я form, as {дивл[ю]ся} or {чека[ю]}. The page on the present tense shows how it changes for each person.'
+	'The rules here give the verb in the я form, as {дивл[ю]ся} or {чека[ю]}. In the sentences its ending depends on who does it: {ти дивишся}, {вони чекають}. The page on the present tense shows how.'
 );
 
 /**
@@ -139,6 +139,8 @@ const SOURCES = {
 	'dobra-21-3': { title: 'Dobra Forma 21.3: Other first conjugation verbs', url: 'https://opentext.ku.edu/dobraforma/chapter/21-3/' },
 	'dobra-1-1': { title: 'Dobra Forma 1.1: Gender of nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/1-1/' },
 	'dobra-2': { title: 'Dobra Forma 2.1: Regular plural nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/2-1/' },
+	'dobra-3-1': { title: 'Dobra Forma 3.1: Vocative case, feminine nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/3-1/' },
+	'dobra-3-2': { title: 'Dobra Forma 3.2: Vocative case, masculine nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/3-2/' },
 	'dobra-5-1': { title: 'Dobra Forma 5.1: Inanimate nouns as direct objects', url: 'https://opentext.ku.edu/dobraforma/chapter/5-1/' },
 	'dobra-8-1': { title: 'Dobra Forma 8.1: Accusative case of animate nouns', url: 'https://opentext.ku.edu/dobraforma/chapter/8-1/' },
 	'dobra-13-3': { title: 'Dobra Forma 13.3: Personal pronouns after prepositions', url: 'https://opentext.ku.edu/dobraforma/chapter/13-3/' },
@@ -211,6 +213,10 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'Many words do not change',
 				'Masculine and neuter things keep their dictionary form in the accusative: {у місто}, {на стіл}. Feminine words in -а or -я change: {на робот[у]}.'
+			),
+			note(
+				'After sitting down and hanging up',
+				'With на both cases are said, and both count as right in practice: {сісти на лавк[у]} and {на лавц[і]}, {повісити на стін[у]} and {на стін[і]}.'
 			)
 		]
 	},
@@ -253,7 +259,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'йти or іти',
-				'It is one verb with two spellings. {я йду} is usual after a vowel and {він іде} after a consonant.'
+				'It is one verb with two spellings: usually {йти} after a vowel, {я йду}, and {іти} after a consonant, {він іде}.'
 			),
 			note(
 				'A short form of ми',
@@ -437,6 +443,44 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'In other cases',
 				'{мій}, {твій}, {наш}, {ваш} and {їхній} change like adjectives: {я бачу мо[ю] сестру}, {я бачу мо[го] брата}. {його} and {її} stay as they are: {я бачу його сестру}.'
+			)
+		]
+	},
+	{
+		id: 'calling-people',
+		level: 'A1',
+		levelNote: 'With a changed consonant ({друже}): B1.',
+		sources: [SOURCES['dobra-3-1'], SOURCES['dobra-3-2']],
+		title: 'Calling someone by name: Олено, Андрію, пане Іване',
+		searchTitle: 'Ukrainian vocative: names, мамо, пане Іване',
+		titleUk: 'Звертання: Олено, Андрію, пане Іване',
+		pattern: '-а → -о; -я → -ю, -є; a man’s name takes -е, -у, -ю',
+		example: '{Привіт, Олен[о]}!, {пан[е] Іван[е]}',
+		lead: 'When you greet someone, thank them or call them, their name changes: {Олена}, but {Привіт, Олен[о]}! This is the vocative case. Family words and polite titles change too: {мам[о]}, {тат[у]}, {пан[е] Іван[е]}. A comma sets the name off from the rest.',
+		notes: [
+			note(
+				'To them, or about them',
+				'Only the name of the person you speak to changes. {Олен[о], ти де?} is said to Olena. {Олен[а] вдома} is said about her, so her name stays as it is.'
+			),
+			note(
+				'Names in -а and -я',
+				'{-а} becomes {[-о]}: {Оксан[о]}, and a man’s name does the same, {Микол[о]}. {-я} becomes {[-ю]} after a consonant in short and fond names, {Ол[ю]}, {бабус[ю]}, and usually {[-є]} after a vowel, {Марі[є]}, {Зо[є]}. {Ілля} goes its own way: {Ілл[е]}.'
+			),
+			note(
+				'Men’s names',
+				'Most take {[-е]}: {Тарас[е]}, {Іван[е]}. {-й} and {-ь} become {[-ю]}: {Андрі[ю]}, {Васил[ю]}, and also {Ігор → Ігор[ю]}. Names in {-о} take {[-е]}, {Петро → Петр[е]}, but those in {-ко} take {[-у]}, {Марко → Марк[у]}. So do {тат[у]}, {син[у]} and {синок → синк[у]}. A doctor is {пан[е] лікар[ю]}.'
+			),
+			note(
+				'пане, пані',
+				'With a stranger, a teacher or a client, put {пан[е]} before a man’s first name or job and {пані} before a woman’s. {пані} never changes, but the word after it does: {пані Олен[о]}, {пан[е] доктор[е]}. English has no real match for this. Mr Ivan is only the nearest. A schoolteacher is often called by first name and patronymic, and both change: {Олен[о] Петрівн[о]}.'
+			),
+			note(
+				'Friends',
+				'In a few common words the consonant changes: {друг → дру[же]} (friend), {хлопець → хлоп[че]} (boy). Several people are called by the plain plural: {Друз[і]}!'
+			),
+			note(
+				'Names from other languages',
+				'Most men’s names that end in a consonant change like {Іван}: {Том → Том[е]}. After {-к}, {-г} or {-х} the ending is {[-у]}: {Джек → Джек[у]}. A woman’s name that ends in a consonant usually stays as it is: {Привіт, Кармен!} The page on your name in Ukrainian shows how to greet you.'
 			)
 		]
 	},
@@ -659,7 +703,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Перед, після й через',
 		pattern: 'після + genitive; перед + instrumental; через + accusative',
 		example: '{після робот[и]}',
-		lead: 'після (after) takes the genitive: {після робот[и]}. перед (before, in front of) takes the instrumental: {перед дом[ом]}. через takes the accusative and means across, or in so much time: {через міст}, {через годин[у]}.',
+		lead: 'після (after) takes the genitive: {після робот[и]}. перед (before, in front of) takes the instrumental: {перед дом[ом]}. через takes the accusative and means across, or after a length of time: {через міст} (across the bridge), {через годин[у]} (in an hour).',
 		notes: []
 	},
 	{
@@ -673,7 +717,16 @@ export const INTROS: readonly Intro[] = [
 		pattern: 'біля, серед + genitive; за, між + instrumental; по + locative',
 		example: '{біля дом[у]}',
 		lead: 'біля (by) and серед (among) take the genitive: {біля дом[у]}, {серед друз[ів]}. за (behind, beyond) and між (between) take the instrumental: {за міст[ом]} (out of town), {між нам[и]}. по (around, along) takes the locative: {по вулиц[і]}.',
-		notes: []
+		notes: [
+			note(
+				'за in set phrases',
+				'за with the instrumental also says what something goes by: {за план[ом]} (according to plan), {за розклад[ом]} (by the timetable). And it says what you go to fetch: {іти за хліб[ом]} (to go for bread).'
+			),
+			note(
+				'After hiding and sitting down',
+				'Both cases are said, and both count as right in practice: {Він сховався за дерев[ом]} and {за дерев[о]}, he hid behind the tree. So are {сісти за столик} and {сісти за столиком}. For someone who was already hiding, only the instrumental fits: {Він ховався за дерев[ом]}.'
+			)
+		]
 	},
 	{
 		id: 'above-below',
@@ -690,6 +743,14 @@ export const INTROS: readonly Intro[] = [
 			note(
 				'під for where something goes',
 				'Asked куди? (where to?), під takes the accusative, as у and на do: {Кіт заліз під стіл}, the cat crawled under the table.'
+			),
+			note(
+				'After hiding and sitting down',
+				'Both cases are said, and both count as right in practice: {Я сховався під ліжк[ом]} and {під ліжк[о]}, I hid under the bed. So are {сісти під дерев[о]} and {сісти під дерев[ом]}.'
+			),
+			note(
+				'під час is during',
+				'In {під час}, the two words together mean during, and the noun after them is in the genitive: {під час урок[у]} (during the lesson). Here {під} does not mean under.'
 			)
 		]
 	},
@@ -993,7 +1054,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Речення зі словом «який»: жінка, яка…, дім, у якому…',
 		pattern: 'gender from the noun before, case from its own part',
 		example: '{жінка, [яку] я бачу}',
-		lead: 'To say more about a person or thing, use {[який]}: who, which or that. It changes like an adjective, and two things decide its form. Its gender and number come from the noun before it. Its case comes from what it does in its own part of the sentence: {жінка, [яка] живе тут} (she lives here), but {жінка, [яку] я бачу} (I see her).',
+		lead: 'To say more about a person or thing, use {[який]}: who, which or that. It changes like an adjective, and two things decide its form. Its gender and number come from the noun before it. Its case comes from what it does in its own part of the sentence: {жінка, [яка] живе тут} (the woman who lives here), but {жінка, [яку] я бачу} (the woman I see).',
 		notes: [
 			note(
 				'Find the case',
@@ -1060,7 +1121,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: '«Що» і «щоб»: факт і бажання',
 		pattern: 'що + a fact; щоб + -ти, or past',
 		example: '{хочу, [щоб] ти прийшов}',
-		lead: 'Use {[що]} to tell a fact: {Я знаю, [що] він прийшов} (I know that he came). Use {[щоб]} for what someone wants, asks or aims at: {Я хочу, [щоб] він прийшов} (I want him to come). English says I want him to come, with no that at all, so this one takes practice.',
+		lead: 'Use {[що]} to tell a fact: {Я знаю, [що] він прийшов} (I know that he came). Use {[щоб]} for what someone wants, asks or aims at: {Я хочу, [щоб] він прийшов} (I want him to come). English has no that here, so this one takes practice.',
 		notes: [
 			note(
 				'Which verb follows щоб',
@@ -1088,7 +1149,7 @@ export const INTROS: readonly Intro[] = [
 		notesFirst: 1,
 		title: 'Written, opened, sold: написаний and написано',
 		searchTitle: 'Ukrainian participles: написаний, and -но, -то forms',
-		titleUk: 'Дієприкметники: написаний і написано',
+		titleUk: 'Дієприкметники та форми на -но, -то',
 		pattern: '-ний, -тий, like an adjective; -но, -то, with no subject',
 		example: '{книжка напис[ана]}, {книжку напис[ано]}',
 		lead: 'A word such as {написа[ний]} (written), {відчине[ний]} (open) or {розби[тий]} (broken) is made from a verb and changes like an adjective: {лист напис[аний]}, {книжка напис[ана]}, {у листі, напис[аному] вчора}. News and notices use another form, in {-но} or {-то}, which never changes: {Книжку напис[ано]} (the book has been written).',
@@ -1129,7 +1190,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Дієприслівники: читаючи, прочитавши',
 		pattern: 'imperfective + -чи; perfective + -вши',
 		example: '{чита[ючи]}, {прочита[вши]}',
-		lead: 'When one person does two things, the smaller one can be a verbal adverb, a form that never changes. For something going on at the same time, take the imperfective: {Чита[ючи] лист, вона сміялася} (while reading the letter, she laughed). For something done first, take the perfective: {Прочита[вши] лист, вона заплакала} (having read the letter, she started to cry).',
+		lead: 'When one person does two things, the less important one can be a verbal adverb, a form that never changes. For something going on at the same time, take the imperfective: {Чита[ючи] лист, вона сміялася} (while reading the letter, she laughed). For something done first, take the perfective: {Прочита[вши] лист, вона заплакала} (having read the letter, she started to cry).',
 		notes: [
 			note(
 				'How it is made',
@@ -1228,7 +1289,7 @@ export const INTROS: readonly Intro[] = [
 		titleUk: 'Свій чи його: чиє це?',
 		pattern: 'свій = the subject’s own; його, її = someone else’s',
 		example: '{вона любить [свою] роботу}',
-		lead: 'When a thing belongs to the one who does the action, Ukrainian says {[свій]}, whoever that is: {Марія любить [свою] роботу} (Maria loves her job). {Марія любить [її] роботу} is about some other woman’s work. English says her for both.',
+		lead: 'When a thing belongs to the one who does the action, Ukrainian says {[свій]}, whoever that is: {Марія любить [свою] роботу} (Mariia loves her job). {Марія любить [її] роботу} is about some other woman’s work. English says her for both.',
 		notes: [
 			note(
 				'For every person',
@@ -1303,7 +1364,7 @@ export const INTROS: readonly Intro[] = [
 			),
 			note(
 				'Longer forms',
-				'For the same numbers you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Seven and eight change inside: {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
+				'From five up you will also meet {п’ять[ох]}, {п’ять[ом]} and {п’ять[ома]}. They are just as right. Six, seven and eight change inside: {ш[е]сти}, {шістьма}; {с[е]ми}, {сьома}; {в[о]сьми}, {вісьма}.'
 			)
 		]
 	}
@@ -1389,7 +1450,7 @@ export type TopicId = 'verbs' | 'verb-cases' | 'nouns' | 'adjectives' | 'preposi
 const RAW_TOPICS: readonly { id: TopicId; points: readonly string[] }[] = [
 	{ id: 'verbs', points: [PRESENT_TENSE, 'verb-stems', 'past-tense', 'future-tense', 'commands', 'aspect', 'motion', 'motion-prefixes', 'participles', 'verbal-adverbs'] },
 	{ id: 'verb-cases', points: LESSONS.filter((lesson) => lesson.group === 'government').map((lesson) => lesson.id) },
-	{ id: 'nouns', points: ['noun-gender', 'plurals', 'objects', 'pronouns', 'ones-own', 'nobody-somebody'] },
+	{ id: 'nouns', points: ['noun-gender', 'calling-people', 'plurals', 'objects', 'pronouns', 'ones-own', 'nobody-somebody'] },
 	{ id: 'adjectives', points: ['possessives', 'adjectives', 'comparisons'] },
 	{
 		id: 'prepositions',

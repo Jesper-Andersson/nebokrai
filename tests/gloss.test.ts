@@ -24,6 +24,16 @@ test('glosses for words in a sentence', { skip }, async () => {
 	assert.deepEqual(glass.readings[0].forms, [{ form: 'скля́нку', labels: ['accusative singular'] }]);
 	assert.equal(glass.readings[0].meaning, 'glass (drinking vessel)');
 
+	// A capital inside a sentence is a name's; at the start of one, or in a
+	// headline all in capitals, it may be any word's
+	const first = async (word: string, before?: string) => (await glossFor(db, vesum, word, before)).readings[0].word;
+	assert.equal(await first('Києві', 'у'), 'Київ');
+	assert.equal(await first('Рівному', 'у'), 'Рівне');
+	assert.equal(await first('рівному', 'у'), 'рівний');
+	assert.equal(await first('Рівному'), 'рівний');
+	assert.equal(await first('РІВНОМУ', 'У'), 'рівний');
+	assert.equal(await first('Того', 'від'), 'той');
+
 	// After будь, ласка is the phrase first, and the word's own readings after it
 	const please = await glossFor(db, vesum, 'ласка', 'будь', 'склянку');
 	assert.equal(please.phrase?.headword, 'будь ла́ска');

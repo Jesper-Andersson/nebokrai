@@ -13,6 +13,8 @@ import sys
 from search import lookup
 
 QUERIES = [
+    # a slang word typed itself comes before a rarer plain twin; an old name of a city; a short form with an apostrophe
+    "чувак", "капець", "Kiev", "didn't", "can’t", "приймати участь",
     # exact words and inflected forms
     "калина", "книги", "читаю", "КАЛИНА", "кали́на", "стан", "за", "читано", "м'яти", "м’яти", "мʼяти", "м`яти", "м´яти", "м‘яти", "п`ять", "об`єднання",
     # Latin input

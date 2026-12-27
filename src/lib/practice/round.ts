@@ -6,9 +6,9 @@
 import {
 	AGAIN, GOOD, HARD, RELEARNING, REVIEW, answer, dayNumber, newCard, retrievability, type Rating, type ReviewCard
 } from '../review/fsrs.ts';
-import { checkTyped, typable, type Typed } from '../review/recall.ts';
+import { bareWord, checkTyped, typable, typedWord, type Typed } from '../review/recall.ts';
 import { isCyrillic, plain } from '../search/normalize.ts';
-import { cardKey, type Point } from './points.ts';
+import { cardKey, pointOf, type Point } from './points.ts';
 import type { Readings } from './readings.ts';
 import { WHERE_MARK, isWherePoint } from './where.ts';
 
@@ -233,6 +233,32 @@ export function askWhere(plan: readonly string[], cards: ReadonlyMap<string, Rev
 	);
 }
 
+/** Put after a point's id in what /api/practice is asked for: one of its longer sentences (gaps.ts). */
+export const LONG_MARK = ':long';
+
+/** About one sentence in this many of a rule already known is a longer one. */
+const LONG_EVERY = 2;
+
+/**
+ * A round's points as /api/practice is asked for them: about half the
+ * sentences of a rule that is known (`stateOf`) named `diakuvaty-dat:long`,
+ * to be asked in eight words or more. Until 2026-12-24 a rule held for months
+ * was still asked as on its first day: Я дякую мамі. A known rule is typed by
+ * then (`byChoosing`), so the two do not get harder on the same day; one that
+ * has slipped is shaky and not known, and is asked in short sentences again.
+ * Only rules with sentences in the dictionary's table have longer ones. When
+ * they begin, and that they are half, are guesses.
+ */
+export function askLong(
+	points: readonly string[], cards: ReadonlyMap<string, ReviewCard>, now: number, random: Random
+): string[] {
+	return points.map((id) =>
+		pointOf(id)?.source === 'cloze' && stateOf(cards.get(cardKey(id)), now) === 'known' && random() < 1 / LONG_EVERY
+			? id + LONG_MARK
+			: id
+	);
+}
+
 /** The same points with as few as can be asked twice running; `before` is what was asked last. */
 function apart(points: string[], before: string | undefined): string[] {
 	const out: string[] = [];
@@ -261,8 +287,12 @@ export function checkAnswer(gap: Gap, given: string): Typed {
 	return checkTyped(gap.answer, gap.also, gap.forms, given);
 }
 
+/** The right form that was typed where the sentence has another: ліжко, for the ліжком of Я сховався під ліжком. */
+export const otherRight = (gap: Gap, given: string): string | undefined =>
+	checkTyped(gap.answer, [], [], given) === 'right' ? undefined : gap.also.find((form) => checkTyped(form, [], [], given) === 'right');
+
 /** Whether a typed answer is the verb with an ending its rule does not have: читаиш, працюваєш. */
-export const isMistaken = (gap: Gap, given: string): boolean => gap.mistaken?.includes(plain(given.trim())) ?? false;
+export const isMistaken = (gap: Gap, given: string): boolean => gap.mistaken?.includes(typedWord(given)) ?? false;
 
 /**
  * How one sentence went: answered rightly unaided, rightly with help (a hint
@@ -348,7 +378,7 @@ export function endingOf(gap: Gap): Ending {
  * ом. A try in Latin letters is not shown against Cyrillic: null.
  */
 export function struckEnding(given: string, ending: Ending): { kept: string; struck: string } | null {
-	const typed = given.trim();
+	const typed = bareWord(given);
 	if (!typed || !isCyrillic(plain(typed))) return null;
 	const kept = shared(plain(typed), plain(ending.stem));
 	return { kept: cut(typed, kept).stem, struck: cut(typed, kept).ending };

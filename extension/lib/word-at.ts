@@ -21,8 +21,28 @@ export interface WordAt {
 	end: number;
 }
 
+/**
+ * The word as the site is asked for it. With its capital, which tells Ки́їв
+ * from the genitive plural of кий, "stick": until 0.1.6 it was sent in small
+ * letters, and the capital of Ukraine opened as a stick.
+ */
+export const asWritten = (word: string): string => word.normalize('NFC').replaceAll('\u0301', '');
+
+/** Where a word may be broken at the end of a line; it is not drawn, and is no part of the word. */
+const SOFT_HYPHEN = '\u00AD';
+
 /** The Ukrainian word at `offset` in `text`; null on a space, a number or a Latin word. */
 export function wordAt(text: string, offset: number): WordAt | null {
+	if (!text.includes(SOFT_HYPHEN)) return find(text, offset);
+	// Some pages mark every syllable so, and not one of their long words was
+	// found. Read without the marks, then placed back among them.
+	const at: number[] = [];
+	for (let i = 0; i < text.length; i++) if (text[i] !== SOFT_HYPHEN) at.push(i);
+	const found = find(at.map((i) => text[i]).join(''), at.filter((i) => i < offset).length);
+	return found && { ...found, start: at[found.start], end: at[found.end - 1] + 1 };
+}
+
+function find(text: string, offset: number): WordAt | null {
 	const parts = tokens(text);
 	let start = 0;
 	for (let i = 0; i < parts.length; i++) {

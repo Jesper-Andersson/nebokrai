@@ -66,3 +66,18 @@ test('the hash changes with the code, a file it imports or the dictionary, and w
 		rmSync(root, { recursive: true });
 	}
 });
+
+test('a word\'s page brings no poems, texts or dialogues with it', () => {
+	// word-seo.ts is all of it that the page asks of what search engines are told
+	const files = builtFrom(ROOT, 'src/lib/word-seo.ts').map((file) => file.replace('src/lib/', ''));
+	for (const heavy of ['poems.ts', 'modern-texts.ts', 'dialogues.ts', 'practice/intros.ts', 'seo.ts']) assert.ok(!files.includes(heavy), heavy);
+	const page = readFileSync(join(ROOT, 'src/routes/word/[word]/+page.svelte'), 'utf8');
+	assert.doesNotMatch(page, /from '#lib\/(seo|poems|modern-texts)\.ts'/);
+});
+
+test('a page that shows what a rule of choosing says does not bring the sentences written for it', () => {
+	assert.deepEqual(builtFrom(ROOT, 'src/lib/practice/choice-rules.ts'), ['src/lib/practice/choice-rules.ts']);
+	for (const page of ['src/lib/RuleCard.svelte', 'src/routes/grammar/[lesson]/+page.svelte']) {
+		assert.doesNotMatch(readFileSync(join(ROOT, page), 'utf8'), /practice\/choice\.ts'/, page);
+	}
+});

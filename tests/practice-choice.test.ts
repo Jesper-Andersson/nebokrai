@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { ASPECT_PICKS } from '../src/lib/practice/aspect.ts';
 import {
-	choiceExamples, choiceGap, choiceRules, drawChoice, isChoicePoint, picksOf, readPick, type ChoiceAsked
+	choiceExamples, choiceGap, drawChoice, isChoicePoint, picksOf, readPick, type ChoiceAsked
 } from '../src/lib/practice/choice.ts';
+import { choiceRules } from '../src/lib/practice/choice-rules.ts';
 import { drawGaps, pointCounts } from '../src/lib/practice/gaps.ts';
 import { seededRandom } from '../src/lib/practice/intros.ts';
 import { LESSONS, isChosen } from '../src/lib/practice/lessons.ts';

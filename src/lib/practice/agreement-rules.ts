@@ -1,8 +1,9 @@
 // The rules whose words agree with another word (agreement.ts), by the id of
 // their point: the past tense's, the future's, the commands', the
-// possessives', the adjectives' and the comparisons'.
+// possessives', the adjectives', the comparisons' and those of calling someone.
 import { ADJECTIVES } from './adjectives.ts';
 import type { AgreementRule } from './agreement.ts';
+import { CALLING } from './calling.ts';
 import { COMMANDS } from './commands.ts';
 import { COMPARISONS } from './comparisons.ts';
 import { FUTURE } from './future.ts';
@@ -14,7 +15,7 @@ import { POSSESSIVES } from './possessives.ts';
 import { PRONOUNS } from './pronouns.ts';
 import { STEMS } from './stems.ts';
 
-const RULES: Readonly<Record<string, AgreementRule>> = { ...PAST, ...FUTURE, ...COMMANDS, ...POSSESSIVES, ...ADJECTIVES, ...COMPARISONS, ...STEMS, ...GENDER, ...PLURALS, ...OBJECTS, ...PRONOUNS };
+const RULES: Readonly<Record<string, AgreementRule>> = { ...PAST, ...FUTURE, ...COMMANDS, ...POSSESSIVES, ...ADJECTIVES, ...COMPARISONS, ...STEMS, ...GENDER, ...PLURALS, ...OBJECTS, ...PRONOUNS, ...CALLING };
 
 export const agreementRule = (point: string): AgreementRule | undefined => RULES[point];
 

@@ -1,7 +1,8 @@
 // Stories to read (/read): the texts, their pages and sentences, and how much
 // of a text a learner already knows. The rows are made by
 // data/import_stories.py from the CC BY stories of Global Storybooks and the
-// public-domain tales of data/folk-tales/; each keeps its own licence, link
+// public-domain tales of data/folk-tales/, and
+// from Nebokrai's own of data/neighbours/; each keeps its own licence, link
 // and credits. Runs on D1 and on a local SQLite
 // file alike (search/db.ts), so `npm test` checks it against the real rows.
 //
@@ -27,7 +28,7 @@ const SLUG = /^[a-z0-9-]{1,100}$/;
 export type Vocab = [lemmas: string[], count: number][];
 
 export interface Credit {
-	/** As the story's colophon has it: "Written by", "Illustrated by", "Translated by", "Read by"; a tale's are "From the book", "Compiled by", "English by". */
+	/** As the story's colophon has it: "Written by", "Illustrated by", "Translated by", "Read by"; a tale's are "From the book", "First printed by", "Compiled by", "English by". */
 	role: string;
 	name: string;
 }
@@ -43,7 +44,7 @@ export interface TextSummary {
 	tokens: number;
 	unknown: number;
 	pages: number;
-	/** The story on Storybooks or Wikisource (siteOf), its licence, and who made it: to be shown with it. */
+	/** The story on Storybooks or Wikisource (siteOf), or here for Nebokrai's own (isOwn), its licence, and who made it: to be shown with it. */
 	url: string;
 	licence: string;
 	licence_url: string;
@@ -111,7 +112,28 @@ export function siteOf(url: string): string {
 	return new URL(url).hostname === 'uk.wikisource.org' ? 'Ukrainian Wikisource' : 'Storybooks Canada';
 }
 
-/** Whether a person reads the story aloud: a computer voice reads the tales. */
+/** Where the stories are from, in the order /read names them; `wikisource` is for a book not named here yet. */
+export const SOURCES = ['storybooks', 'bayu', 'franko', 'kotsiubynsky', 'wikisource', 'own'] as const;
+export type Source = (typeof SOURCES)[number];
+
+/** How the address of a page on Wikisource begins, by its book. */
+const BOOKS: readonly (readonly [string, Source])[] = [
+	['Баю-баю/', 'bayu'], ['Твори_(Франко,', 'franko'], ["П'ять_казочок", 'kotsiubynsky']
+];
+
+/** The book, writer or site a story is from, to be named beside it. */
+export function sourceOf(text: Pick<TextSummary, 'url'>): Source {
+	if (isOwn(text)) return 'own';
+	const { hostname, pathname } = new URL(text.url);
+	if (hostname !== 'uk.wikisource.org') return 'storybooks';
+	const page = decodeURIComponent(pathname).replace('/wiki/', '');
+	return BOOKS.find(([start]) => page.startsWith(start))?.[1] ?? 'wikisource';
+}
+
+/** Whether Nebokrai wrote the story: one of the easy ones of data/neighbours/, which follow each other. */
+export const isOwn = (text: Pick<TextSummary, 'url'>): boolean => new URL(text.url).hostname === 'nebokrai.app';
+
+/** Whether a person reads the story aloud: a computer voice reads some of the tales, and Nebokrai's own have no sound. */
 export function isReadAloud(text: Pick<TextSummary, 'credits'>): boolean {
 	return text.credits.some((c) => c.role === 'Read by');
 }
@@ -199,7 +221,7 @@ export async function countTexts(db: Db): Promise<number> {
 	}
 }
 
-/** Every text, easiest first: by level (none last), then length, then title. */
+/** Every text, those people wrote before Nebokrai's own, and each of the two easiest first (easiestFirst). */
 export async function listTexts(db: Db): Promise<TextSummary[]> {
 	const [rows, lemmas] = await Promise.all([
 		db.all<TextRow>(`SELECT ${COLUMNS} FROM texts`),
@@ -212,22 +234,58 @@ export async function listTexts(db: Db): Promise<TextSummary[]> {
 		byText.set(text_id, list);
 	}
 	return rows
-		.map((row) => summary(row, vocabOf(byText.get(row.id) ?? [])))
-		.sort(easiestFirst);
+		.sort(easiestFirst)
+		.map((row) => summary(row, vocabOf(byText.get(row.id) ?? [])));
 }
 
-type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens'>;
+type Place = Pick<TextSummary, 'slug' | 'title' | 'level' | 'tokens' | 'url'> & { id: number };
 
-/** By level (none last), then length, then title. */
+/**
+ * What people wrote comes first, then Nebokrai's own: the owner wants those to
+ * fill in, not to lead (2026-12-24). Until then they stood first at level 3 and
+ * ran on from the fifth story of level 1. The others go by level (none last),
+ * then length, then title; the own ones in the order they were written to be
+ * read, which goes up through the levels.
+ */
 const easiestFirst = (a: Place, b: Place): number =>
-	(a.level ?? Infinity) - (b.level ?? Infinity) || a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk');
+	Number(isOwn(a)) - Number(isOwn(b)) ||
+	(isOwn(a) ? a.id - b.id
+		: (a.level ?? Infinity) - (b.level ?? Infinity) || a.tokens - b.tokens || a.title.localeCompare(b.title, 'uk'));
 
-/** The story after this one in the order of /read, to go on to at its end; null after the last. */
-export async function textAfter(db: Db, slug: string): Promise<{ slug: string; title: string } | null> {
-	const rows = (await db.all<Place>('SELECT slug, title, level, tokens FROM texts')).sort(easiestFirst);
+/** Where a story stands in a series: its number, how many there are, and the first of them to begin with. */
+export interface Series {
+	n: number;
+	total: number;
+	first: { slug: string; title: string };
+}
+
+/**
+ * What stands around a story. `next` is the one to go on to at its end: the next
+ * in the order of /read, among those people wrote or among Nebokrai's own,
+ * whichever this is, and null after the last of either: the hardest tale does not
+ * lead to the easiest story. `series` is its place in one (seriesOf).
+ */
+export async function aroundText(db: Db, slug: string): Promise<{ next: { slug: string; title: string } | null; series: Series | null }> {
+	const rows = (await db.all<Place>('SELECT id, slug, title, level, tokens, url FROM texts')).sort(easiestFirst);
 	const at = rows.findIndex((row) => row.slug === slug);
-	const next = at < 0 ? undefined : rows[at + 1];
-	return next ? { slug: next.slug, title: next.title } : null;
+	if (at < 0) return { next: null, series: null };
+	const next = rows[at + 1];
+	return {
+		next: next && isOwn(next) === isOwn(rows[at]) ? { slug: next.slug, title: next.title } : null,
+		series: seriesOf(rows, slug)
+	};
+}
+
+/**
+ * The place of a story in its series, from all the stories in the order of /read;
+ * null for one that stands alone. Only Olia's are a series. The others share a book
+ * or a site and no more: compared by their people, beginnings and ends on
+ * 2026-12-25, no two have the same people or go on from each other.
+ */
+export function seriesOf(texts: readonly Pick<TextSummary, 'slug' | 'title' | 'url'>[], slug: string): Series | null {
+	const own = texts.filter(isOwn);
+	const at = own.findIndex((text) => text.slug === slug);
+	return at < 0 ? null : { n: at + 1, total: own.length, first: { slug: own[0].slug, title: own[0].title } };
 }
 
 /** One text with its pages and sentences, or null when no text has this slug. */

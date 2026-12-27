@@ -274,6 +274,8 @@ export interface LookupResult {
 	corrected?: Corrected;
 	/** Sentences close to a whole sentence that found nothing sure (sentences.ts). */
 	sentences?: FoundSentence[];
+	/** `sentences` say just what was asked for, so they go first. */
+	taught?: true;
 	/** The word typed is Russian or Polish and looks like a Ukrainian one (alike/notes.ts). */
 	alike?: AlikeNote;
 	/** The word is one people know from home: regional, an older spelling, or from Russian or English (home/notes.ts). */

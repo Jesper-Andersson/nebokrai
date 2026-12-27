@@ -32,7 +32,7 @@
 //
 // Nothing here imports from Svelte, so `npm test` can run it.
 
-import { GOVERNMENT_LESSONS, askOf, meaningOf, patternOf, type GovernmentCase } from './government.ts';
+import { CASE_NAMES, GOVERNMENT_LESSONS, askOf, meaningOf, patternOf } from './government.ts';
 
 export type PointCase = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'instrumental' | 'locative';
 
@@ -86,10 +86,6 @@ const joining = (id: string, cue: string, words: string, example: string): Point
 const absence = (id: string, cue: string, kase: PointCase, example: string): Point =>
 	({ id, kind: 'absence', cue, case: kase, source: 'frames', example });
 
-const CASE_NAMES: Record<GovernmentCase, PointCase> = {
-	gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative'
-};
-
 /** The practised patterns of government.ts as points, in the order of their lessons. */
 const government = (): Point[] =>
 	GOVERNMENT_LESSONS.flatMap((lesson) => lesson.points).map((id) => {
@@ -138,6 +134,10 @@ export const POINTS: readonly Point[] = [
 	endings('poss-our', 'наш / ваш', '-ш, -ша, -ше, -ші', 'наше місто'),
 	endings('poss-his', 'його / її', 'його, її', 'його сестра'),
 	endings('poss-their', 'їхній', '-ій, -я, -є, -і', 'їхні діти'),
+	endings('call-a', '-а', '-о', 'привіт, Олено'),
+	endings('call-ia', '-я', '-ю, -є', 'привіт, Маріє'),
+	endings('call-man', 'Тарас / Марко', '-е, -у, -ю', 'привіт, Тарасе'),
+	endings('call-title', 'пан / пані', '-е, -ю, -о, -є', 'пане Іване'),
 	roles('who-acc', 'хто кого', 'accusative', 'собаку бачить кіт'),
 	endings('plural-ending', 'книга / ключ', '-и, -і, -ї, -а, -я', 'ці книги'),
 	endings('plural-change', 'стіл / день', '-и, -і', 'нові столи'),

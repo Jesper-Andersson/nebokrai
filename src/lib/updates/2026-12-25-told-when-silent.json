@@ -1,0 +1,8 @@
+{
+	"time": "01:44",
+	"kind": "fixes",
+	"body": {
+		"en": "Words in the search now play their recording, if there is one, on computers without a Ukrainian voice, and a play button whose sound cannot be played says why.",
+		"uk": "Слова в пошуку тепер звучать і на комп’ютерах без українського голосу, якщо мають запис, а коли після натискання звук не вдається відтворити, сайт пояснює чому."
+	}
+}

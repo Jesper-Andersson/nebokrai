@@ -29,10 +29,16 @@ Things to know:
   an update signed with another key is refused. `bubblewrap build` asks for
   its password, or reads `BUBBLEWRAP_KEYSTORE_PASSWORD` and
   `BUBBLEWRAP_KEY_PASSWORD`.
-- **Google Play signs the published app with a key of its own.** Its
-  fingerprint (Play Console, "App signing") goes into `assetlinks.json` and
-  into `fingerprints` in `twa-manifest.json` beside the upload key's, and the
-  site is deployed again.
+- **Google Play signs the published app with keys of its own, three of them.**
+  Phones with Android 16 or older see one key; Android 17 and newer see a pair,
+  one classical and one post-quantum, and
+  [Google asks for all three](https://support.google.com/googleplay/android-developer/answer/9842756)
+  in `assetlinks.json`. They come from Play Console, "App signing", as
+  `deployment_cert.der`, `hybrid_classical_cert.der` and `hybrid_pqc_cert.der`;
+  `openssl x509 -inform der -in <file> -noout -fingerprint -sha256` prints a
+  fingerprint. Each goes into `assetlinks.json` and into `fingerprints` in
+  `twa-manifest.json` beside the upload key's, and the site is deployed again.
+  Asking Google for a new key there gives new fingerprints to add.
 - **Every upload to Play needs a higher `appVersionCode`.** `bubblewrap
   update` without `--skipVersionUpgrade` raises it.
 - **On Windows, `bubblewrap build` fails with "'gradlew.bat' is not
@@ -40,6 +46,12 @@ Things to know:
   environment. Remove it for that command.
 - **Android 7 is the oldest version the app runs on** (`minSdkVersion` 24,
   which the library that opens Chrome requires).
+- **Back closes what is open before it leaves a page**: `src/lib/back.ts` does
+  it, for every panel and menu by itself. A new kind of round puts
+  `{@attach pressedByBack}` on its Stop button.
+- **The strip with the clock follows the theme chosen on the site**, through
+  the two `theme-color` lines the page carries (`BAR` in `src/lib/settings.ts`).
+  `themeColorDark` in `twa-manifest.json` is only for the moment the app starts.
 - **The microphone needs nothing in the app.** Recording oneself on a word's
   page asks through Chrome, whose own permission it is; `RECORD_AUDIO` does not
   go into the app's manifest. For Play's data safety form: the recording stays

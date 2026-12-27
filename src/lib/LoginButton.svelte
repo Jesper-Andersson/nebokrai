@@ -22,6 +22,13 @@
 	// From the root layout's load (src/routes/+layout.server.ts)
 	let providers = $derived((page.data.providers ?? []) as Provider[]);
 
+	// Signed in, Back past the provider's page showed the page the visitor had
+	// left, kept whole by the browser: it still said Log in (2026-12-24). In the
+	// Android app Back is the only way there is, and nothing there reloads a page.
+	function leave() {
+		addEventListener('pageshow', ({ persisted }) => persisted && location.reload(), { once: true });
+	}
+
 	const names = { google: 'Google', github: 'GitHub' };
 </script>
 
@@ -47,6 +54,7 @@
 		href="/login/{providers[0]}"
 		title={m.account.signInWith(names[providers[0]])}
 		data-sveltekit-reload
+		onclick={leave}
 	>
 		{m.account.logIn}
 	</a>
@@ -61,7 +69,7 @@
 				{#each providers as provider (provider)}
 					<DropdownMenu.Item class="ui-menu-item">
 						{#snippet child({ props })}
-							<a {...props} href="/login/{provider}" data-sveltekit-reload>
+							<a {...props} href="/login/{provider}" data-sveltekit-reload onclickcapture={leave}>
 								{@render mark(provider)}
 								{m.account.signInWith(names[provider])}
 							</a>

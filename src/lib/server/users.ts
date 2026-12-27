@@ -21,7 +21,7 @@ import { planListMerge } from '../lists.ts';
 import { checkedPlace } from '../met.ts';
 import { parseMeaning } from '../meaning.ts';
 import { MAX_REVIEW } from '../review/cards.ts';
-import type { DayCounts } from '../review/days.ts';
+import { IMPORT_DEVICE, type DayCounts } from '../review/days.ts';
 import { parseSettings, type ReviewSettings } from '../review/decks.ts';
 import type { ReviewCard } from '../review/fsrs.ts';
 import {
@@ -476,14 +476,19 @@ export async function saveReviewCards(
 }
 
 /**
- * The account's cards that changed at or after `since` on this server's clock;
- * all of them from 0. "At", so that a card stored in the same millisecond as
- * the last answer is not missed: receiving a card twice costs nothing.
+ * How far before `since` cards are looked for, too. A card is dated when its
+ * request comes in and stored after the words are looked up: one that another
+ * device sent just before this one asked could be stored just after, with the
+ * earlier time, and this device never heard of it. Receiving a card twice
+ * costs nothing.
  */
+export const SINCE_OVERLAP_MS = 10_000;
+
+/** The account's cards that changed since `since` on this server's clock, or shortly before; all of them from 0. */
 export async function listReviewCards(db: UserDb, userId: string, since = 0): Promise<ReviewCard[]> {
 	return db.all<ReviewCard>(
 		`SELECT word, ${CARD_COLUMNS.join(', ')} FROM review_cards WHERE user_id = ? AND updated_at >= ? ORDER BY word`,
-		[userId, since]);
+		[userId, since - SINCE_OVERLAP_MS]);
 }
 
 /** Keep the settings, unless the account already has ones changed later. */
@@ -547,7 +552,9 @@ const MAX_DAY_ROWS = 11000;
 
 /**
  * Keep a browser's own review counts for some days, replacing what it sent
- * before for those days. New rows beyond MAX_DAY_ROWS are left out.
+ * before for those days. New rows beyond MAX_DAY_ROWS are left out. Of days
+ * imported from another app the larger count stays: a second deck with fewer
+ * reviews on a day took away those of the first.
  */
 export async function saveReviewDays(db: UserDb, userId: string, device: string, days: DayCounts): Promise<void> {
 	const rows = Object.entries(days).map(([day, count]) => ({ day, count }));
@@ -558,8 +565,9 @@ export async function saveReviewDays(db: UserDb, userId: string, device: string,
 		 SELECT ?, json_extract(value, '$.day'), ?, json_extract(value, '$.count') FROM json_each(?)
 		 WHERE (SELECT count(*) FROM review_days WHERE user_id = ?) < ?
 		    OR json_extract(value, '$.day') IN (SELECT day FROM review_days WHERE user_id = ? AND device = ?)
-		 ON CONFLICT (user_id, day, device) DO UPDATE SET count = excluded.count`,
-		[userId, device, JSON.stringify(rows), userId, MAX_DAY_ROWS, userId, device]);
+		 ON CONFLICT (user_id, day, device) DO UPDATE SET
+		   count = CASE WHEN excluded.device = ? THEN max(count, excluded.count) ELSE excluded.count END`,
+		[userId, device, JSON.stringify(rows), userId, MAX_DAY_ROWS, userId, device, IMPORT_DEVICE]);
 }
 
 /** The account's reviews by day, summed over every browser but `exceptDevice`, which knows its own. */

@@ -9,12 +9,28 @@ import { groupPath } from '../phrases.ts';
 import { lessonName } from '../practice/intros.ts';
 import { ROUND } from '../review/cards.ts';
 import { topicPath } from '../word-topics.ts';
+import { MARKS, type Mark } from './features.ts';
 import { FEW, type Task } from './today.ts';
 
 /** A round of letters, a lesson or a group of phrases: each takes about this long. */
 const MINUTES = 3;
 
 const TURN_HREF = { listening: '/listening', build: '/build', stress: '/stress', reading: '/reading' } as const;
+
+/** The sign before a task's name: that of its exercise in the list below it (features.ts). */
+export function taskMark(task: Task): Mark {
+	switch (task.kind) {
+		// As the answer that leads to the test has it, where a newcomer starts (/learn)
+		case 'placement': return 'list';
+		case 'letters': return MARKS.alphabet;
+		case 'words': return MARKS.cards;
+		case 'grammar': return MARKS.practice;
+		case 'replies': return MARKS.dialogues;
+		case 'story': return MARKS.stories;
+		case 'turn': return MARKS[task.turn.id];
+		default: return MARKS[task.kind];
+	}
+}
 
 export interface TaskText {
 	name: string;

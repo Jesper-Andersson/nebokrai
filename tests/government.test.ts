@@ -58,7 +58,7 @@ test('every practised pattern is a point in a lesson of verbs, which has a page 
 });
 
 test('a pattern is practised only where its preposition takes two cases', () => {
-	for (const pattern of GOVERNMENT) assert.equal(Boolean(pattern.lesson), isPractisable(pattern), pattern.id);
+	for (const pattern of PRACTISED) assert.ok(isPractisable(pattern), pattern.id);
 	// до and про ask for one case each: shown on the word page, never asked
 	assert.equal(patternOf('dumaty-pro-acc')?.lesson, '');
 	assert.equal(pointOf('dumaty-pro-acc'), undefined);
@@ -78,6 +78,29 @@ test('a word finds its patterns by either aspect', () => {
 	assert.deepEqual(governmentOf('подякувати').map((pattern) => pattern.id), ['diakuvaty-dat', 'diakuvaty-za-acc']);
 	assert.deepEqual(governmentOf('дякувати').map((pattern) => pattern.id), ['diakuvaty-dat', 'diakuvaty-za-acc']);
 	assert.deepEqual(governmentOf('стіл'), []);
+});
+
+test('a verb asks each of its questions once, and its line on the word page has no two alike', () => {
+	for (const word of new Set(GOVERNMENT.flatMap((pattern) => pattern.lemmas))) {
+		const asks = governmentOf(word).map(askOf);
+		assert.equal(new Set(asks).size, asks.length, `${word}: ${asks}`);
+	}
+});
+
+test('the formal verbs a reader of the news meets say their case', () => {
+	const asks = (word: string) => governmentOf(word).map(askOf).join(' ');
+	assert.equal(asks('керувати'), 'ким? чим?');
+	assert.equal(asks('нехтувати'), 'ким? чим?');
+	assert.equal(asks('запобігти'), 'чому?');
+	assert.equal(asks('зазнати'), 'чого?');
+	assert.equal(asks('впливати'), 'на кого? на що?');
+	assert.equal(asks('полягати'), 'у чому?');
+});
+
+test('another verb of the same spelling says no case', () => {
+	assert.equal(governmentOf('тікати', 'to run away, to flee').length, 1);
+	assert.deepEqual(governmentOf('тікати', 'to tick (of a clock)'), []);
+	assert.deepEqual(governmentOf('займатися', 'to catch fire (begin burning)'), []);
 });
 
 test('у and в, з, із and зі are chosen by the sounds around them', () => {
@@ -106,12 +129,17 @@ const skip = existsSync('nebokrai.db') ? false : 'nebokrai.db is missing';
 
 test('every lemma is a verb or an adjective, and every partner is on its head line', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
+	// The small dictionary CI reads (data/test_dictionary.py) lacks some of the
+	// verbs shown only on the word page; a whole one has to have them all
+	const [{ n }] = await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM entries');
+	const whole = n > 40_000;
 	for (const pattern of GOVERNMENT) {
 		for (const lemma of pattern.lemmas) {
 			const rows = await db.all<{ head_forms: string }>(
 				"SELECT head_forms FROM entries WHERE word = ? AND pos IN ('verb', 'adj')",
 				[lemma]
 			);
+			if (!rows.length && !pattern.lesson && !whole) continue;
 			assert.ok(rows.length, `${pattern.id}: ${lemma}`);
 		}
 		const [first, partner] = pattern.lemmas;
@@ -120,8 +148,25 @@ test('every lemma is a verb or an adjective, and every partner is on its head li
 			"SELECT head_forms FROM entries WHERE word = ? AND pos IN ('verb', 'adj')",
 			[first]
 		);
+		if (!heads.length && !pattern.lesson && !whole) continue;
 		const named = heads.flatMap((row) => (JSON.parse(row.head_forms) as { form: string }[]).map((f) => plain(f.form)));
 		assert.ok(named.includes(partner), `${pattern.id}: ${partner} beside ${first}`);
+	}
+});
+
+test('where a spelling is two verbs, the one the pattern is not said of is named', { skip }, async () => {
+	const db = openLocal('nebokrai.db');
+	// Two entries that both mean what the pattern says, stressed two ways
+	const SAME = new Set(['послухати']);
+	for (const word of new Set(GOVERNMENT.flatMap((pattern) => pattern.lemmas))) {
+		const rows = await db.all<{ gloss: string }>(
+			`SELECT s.gloss FROM entries e JOIN senses s ON s.entry_id = e.id
+			 WHERE e.word = ? AND e.pos IN ('verb', 'adj') AND s.n = (SELECT MIN(n) FROM senses WHERE entry_id = e.id)`,
+			[word]
+		);
+		const shown = rows.filter((row) => governmentOf(word, row.gloss).length);
+		if (rows.length) assert.ok(shown.length, `${word} has lost its own entry`);
+		if (!SAME.has(word)) assert.ok(shown.length < 2, `${word}: ${shown.map((row) => row.gloss).join(' / ')}`);
 	}
 });
 
@@ -135,7 +180,11 @@ test("a pattern agrees with the case its Wiktionary meanings note, where they no
 			[pattern.lemmas[0]]
 		);
 		const notes = glosses.map((row) => row.gloss).filter((gloss) => gloss.includes('+') && NAMES.some((n) => gloss.includes(n)));
-		if (notes.length) assert.ok(notes.some((note) => note.includes(full[pattern.case])), `${pattern.id}: ${notes.join(' / ')}`);
+		// A verb shown only on the word page may have a meaning Wiktionary notes no
+		// case for (ділитися + чим?, share) beside one where it does (ділитися на
+		// частини): one of its patterns has to agree
+		const cases = pattern.lesson ? [pattern.case] : governmentOf(pattern.lemmas[0]).map((each) => each.case);
+		if (notes.length) assert.ok(notes.some((note) => cases.some((id) => note.includes(full[id]))), `${pattern.id}: ${notes.join(' / ')}`);
 	}
 });
 

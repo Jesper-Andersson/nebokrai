@@ -1,4 +1,4 @@
-// What search engines are told (src/lib/seo.ts): titles, descriptions, the sitemap.
+// What search engines are told (src/lib/seo.ts, src/lib/word-seo.ts): titles, descriptions, the sitemap.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { messagesFor } from '../src/lib/i18n.ts';
 import { wordPath, wordSlug } from '../src/lib/search/slug.ts';
 import { formAtSlug, wordDetails, wordDetailsBySlug, wordsSpelledLike } from '../src/lib/search/word.ts';
-import { SITEMAP_COMMON, SITEMAP_PART, answerTitle, sitemapIndex, sitemapPart, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/seo.ts';
+import { SITEMAP_COMMON, SITEMAP_PART, sitemapIndex, sitemapPart } from '../src/lib/seo.ts';
+import { answerTitle, trailData, wordDescription, wordTitle, wordTrail } from '../src/lib/word-seo.ts';
 import type { WordEntry } from '../src/lib/search/word.ts';
 import { openLocal, wholeDictionary } from './local-db.ts';
 
@@ -157,6 +158,12 @@ test('a word is in the sitemap for an example sentence or for being common', { s
 		.map((row) => wordPath(row.word)));
 	assert.deepEqual([...words].filter((path) => path.startsWith('/word/')).sort(), [...earned].sort());
 	assert.ok(rows.some((row) => !earned.has(wordPath(row.word))), 'some words are left out');
+});
+
+test('the sitemap says when a page last changed, where that is known', { skip: !hasDb }, async () => {
+	const text = await sitemapPart(openLocal('nebokrai.db'), 'https://nebokrai.app', 1, { '/learn': '2026-12-24T13:15:00Z' });
+	assert.ok(text!.includes('<url><loc>https://nebokrai.app/learn</loc><lastmod>2026-12-24T13:15:00Z</lastmod></url>'));
+	assert.equal(text!.match(/<lastmod>/g)!.length, 1, 'no date is made up for the others');
 });
 
 test('robots.txt points at the sitemap and keeps crawlers off the API', () => {

@@ -35,7 +35,7 @@
 	} from '#lib/practice/intros.ts';
 	import { agreementTables } from '#lib/practice/agreement.ts';
 	import { agreementRule } from '#lib/practice/agreement-rules.ts';
-	import { choiceRules } from '#lib/practice/choice.ts';
+	import { choiceRules } from '#lib/practice/choice-rules.ts';
 	import { LESSONS, isChosen } from '#lib/practice/lessons.ts';
 	import { meaningOfPoint, pointOf, ruleOf, type Point } from '#lib/practice/points.ts';
 	import { endingsOf, type EndingRow } from '#lib/practice/rules.ts';
@@ -117,6 +117,11 @@
 			links.push({ href: '/grammar#imperative', text: m.intro.glossary(m.grammar.terms.imperative.name) });
 			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
 		}
+		if (data.id === 'commands') links.push({ href: introPath('calling-people'), text: introTitle(introOf('calling-people')!, settings.lang) });
+		if (data.id === 'calling-people') {
+			links.push({ href: casePath('vocative'), text: m.intro.caseTitle(m.grammar.terms.vocative.name) });
+			links.push({ href: '/your-name', text: m.pageTitle['your-name'] });
+		}
 		if (data.id === 'motion-prefixes') links.push({ href: introPath('motion'), text: introTitle(introOf('motion')!, settings.lang) });
 		if (data.id === 'conditions') links.push({ href: introPath('past-tense'), text: introTitle(introOf('past-tense')!, settings.lang) });
 		if (data.id === 'participles') links.push({ href: introPath('adjectives'), text: introTitle(introOf('adjectives')!, settings.lang) });
@@ -169,7 +174,7 @@
 	     listed, its level (linked to where the level comes from) and a later
 	     part's own level -->
 	<p class="meta">
-		<a href={linkTo(POINTS_PATH)}>{m.intro.points}</a> · {topic ? m.intro.topics[topic] : ''} ·
+		<span><a href={linkTo(POINTS_PATH)}>{m.intro.points}</a>{#if topic}{' · '}{m.intro.topics[topic]}{/if}</span>
 		<a
 			class="level-link"
 			href={LEVEL_SOURCE.url}
@@ -207,7 +212,7 @@
 			</table>
 		{:else if isChosen(group)}
 			<!-- A choice of verb: what is meant, the words that say so, and the verb -->
-			<table class="stack">
+			<table class="stack clues">
 				<caption class="ui-sr-only">{m.practice.verb.clues}</caption>
 				<tbody>
 					{#each choices as rule (rule.when)}
@@ -220,24 +225,28 @@
 				</tbody>
 			</table>
 		{:else if agreement.length}
-			{#each agreement as table (table.columns[0].word + table.who.join())}
-				<table>
-					<caption class="ui-sr-only">{m.practice.rule.endings}</caption>
-					<thead>
-						<tr><td></td>{#each table.columns as column (column.word)}<th scope="col" lang="uk">{column.word}</th>{/each}</tr>
-					</thead>
+			<!-- One table with a part to each set of rows, so that the columns line up all the way down -->
+			{@const across = Math.max(...agreement.map((table) => table.columns.length))}
+			<table class={["parts", { wide: across > 2 }]}>
+				<caption class="ui-sr-only">{m.practice.rule.endings}</caption>
+				{#each agreement as table (table.columns[0].word + table.who.join())}
+					{@const span = (i: number) => (i === table.columns.length - 1 ? across - i : 1)}
 					<tbody>
+						<tr class="over">
+							{#if table.plainAs}<th scope="col" lang="uk">{table.plainAs}</th>{:else}<td></td>{/if}
+							{#each table.columns as column, c (column.word)}<th scope="col" lang="uk" colspan={span(c)}>{column.word}</th>{/each}
+						</tr>
 						{#each table.who as who, i (who)}
 							<tr>
 								<th scope="row" lang="uk">{who}</th>
-								{#each table.columns as column (column.word)}
-									<td class="uk" lang="uk">{column.cells[i].stem}<b class="e">{column.cells[i].ending}</b></td>
+								{#each table.columns as column, c (column.word)}
+									<td class="uk" lang="uk" colspan={span(c)}>{column.cells[i].stem}<b class="e">{column.cells[i].ending}</b></td>
 								{/each}
 							</tr>
 						{/each}
 					</tbody>
-				</table>
-			{/each}
+				{/each}
+			</table>
 		{:else}
 			<!-- One row a rule, with its own short example (user's pick, 2026-11-18) -->
 			<table class={['stack rules', { patterns: group === 'government' }]}>
@@ -293,9 +302,7 @@
 					<li>
 						<span class="sentence">{@render rich(sentence(example))}</span>
 						<span class="en" lang="en">
-							{example.en}
-							{#if example.tatoeba_id}
-								<a class="credit" href="https://tatoeba.org/sentences/show/{example.tatoeba_id}">Tatoeba #{example.tatoeba_id}{#if example.adapted}, {m.word.adapted}{/if}</a>
+							{example.en}{#if example.tatoeba_id}&ensp;<a class="credit" href="https://tatoeba.org/sentences/show/{example.tatoeba_id}">Tatoeba #{example.tatoeba_id}{#if example.adapted}, {m.word.adapted}{/if}</a>
 							{/if}
 						</span>
 					</li>
@@ -393,6 +400,10 @@
 	.neighbours .next {
 		grid-column: 2;
 		text-align: right;
+	}
+
+	.neighbours span {
+		text-wrap: balance;
 	}
 
 	.neighbours small {
@@ -567,6 +578,25 @@
 		white-space: nowrap;
 	}
 
+	/* What heads a part of the table, and room above it where a part ends */
+	.parts .over > * {
+		width: auto;
+		color: var(--muted);
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.parts tbody + tbody .over > * {
+		padding-top: 1.1rem;
+	}
+
+	/* «я, ти (чоловік)» beside three verbs ran 34px off a phone in one line */
+	@media (max-width: 40rem) {
+		.wide tbody th {
+			white-space: normal;
+		}
+	}
+
 	/* A lesson's tables of endings, one under the other, keep their columns in line */
 	caption + tbody th {
 		width: 7.5rem;
@@ -608,7 +638,6 @@
 	/* Each Tatoeba sentence names its source, as its licence asks: quietly */
 	.en .credit {
 		display: inline-block;
-		margin-left: 0.4rem;
 		padding-block: 0.25rem;
 		color: var(--muted);
 		font-size: var(--text-xs);
@@ -708,7 +737,18 @@
 			white-space: normal;
 		}
 
+		/* The cases under each other at the row's end. Straight after the rule each
+		   began where that rule happened to stop: біля, за, серед */
 		.stack .case {
+			margin-left: auto;
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
+
+		/* The words that say so, on a line of their own in every row: some fitted
+		   beside what is meant and some did not */
+		.clues td:nth-child(2) {
+			flex-basis: 100%;
 			color: var(--muted);
 			font-size: var(--text-sm);
 		}

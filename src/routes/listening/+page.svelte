@@ -10,6 +10,7 @@
      Which sentences were heard is kept in this browser alone, so that others
      come first next time. A finished round counts its day as practised. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
@@ -31,6 +32,7 @@
 	import { practising } from '#lib/round-layout.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -164,7 +166,7 @@
 	/** The missed ones as RoundEnd.svelte shows and plays them: with the stress marks, by the file each has. */
 	let missed = $derived<Phrase[]>((round?.missed ?? []).map(({ uk, en }) => ({ word: plain(uk), text: uk, meaning: en })));
 	const listening = new Listening(
-		radio, () => missed, () => ({}), Object.fromEntries(LISTENING_SENTENCES.map((sentence) => [sentence.uk, soundOf(sentence)]))
+		radio, () => missed, () => ({}), useTellSilent(), Object.fromEntries(LISTENING_SENTENCES.map((sentence) => [sentence.uk, soundOf(sentence)]))
 	);
 </script>
 
@@ -195,7 +197,7 @@
 		{@const now = round}
 		<div class="ui-round-bar" {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(now.total - now.queue.length + 1, now.total)}</span>
-			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
 			<ListeningQuestion
@@ -216,6 +218,8 @@
 				<button type="button" class="ui-btn" onclick={toSetup}>{m.listening.back}</button>
 				<button type="button" class="ui-btn ui-btn-primary" onclick={() => start(level)}>{m.alphabet.again}</button>
 			</div>
+			<!-- Its file comes when it is needed: the lessons' names are in it -->
+			{#await import('#lib/learn/NextToday.svelte') then { default: NextToday }}<NextToday />{:catch}{/await}
 		</RoundEnd>
 	{/if}
 </div>
@@ -260,10 +264,16 @@
 
 	.level {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.9rem 1.25rem;
+	}
+
+	/* With large text Start goes under the words, not out of the screen */
+	.level > div {
+		flex: 1 1 9rem;
 	}
 
 	.level h2 {

@@ -96,7 +96,8 @@ gives хло́пець before хуй); typed in full, such a word is found first
 
 A one-word English query that is no meaning of its own but a past or `-ing`
 form is looked up as its verb: `went` and `walked` give йти, while `thought`
-stays ду́мка. `I` gives я.
+stays ду́мка. A comparative or superlative with no meaning of its own is its
+adjective: `happier` gives щасли́вий. `I` gives я.
 
 Among results of equal standing a result with `old` comes last (`україна`
 gives the country Украї́на before the dated укра́їна), and one whose `match` is
@@ -353,7 +354,14 @@ page of the site teaches it, or `tatoeba_id` (and `adapted`) for an example from
 Tatoeba. They come from `sayings.ts`, the first phrases, the dialogues and the
 example sentences (`sentences.ts`); `where is the toilet` → Де туале́т? When one
 of the site's own lines is just what was typed, as the sign `ДО СЕБЕ` is,
-`suggestions` is empty.
+`taught` is `true`, `suggestions` is empty, and the lines are the answer before
+any `results`: `at school` → у шко́лі, before ла́ва "desk (at school)". That holds
+for one word too, where the dictionary lacks it (`goldfish`). A sentence that
+says no is never offered for one that does not, nor the other way round.
+
+A phrase the dictionary writes another way is looked up that way first: `i am
+cold` and `im cold` are answered as `I'm cold`, `sister in law` as
+`sister-in-law`, `в мене є` as `у мене є`.
 
 ### Russian and Polish look-alikes
 
@@ -546,8 +554,11 @@ form: `має рацію` is мати рацію, "to be right". For `w=ласк
 ```
 
 In a poem or story of the site, the meaning chosen for it by hand
-(`src/lib/chosen-meanings.ts`) goes first: коло in «Садок вишневий коло хати»
-is "around" and not "circle". Without `in`, a word of a poem is known
+(`src/lib/chosen-meanings.ts`, `src/lib/story-meanings.ts`) goes first: коло in
+«Садок вишневий коло хати» is "around" and not "circle", and two neighbours that
+are an entry elsewhere and not in that story are read apart. A story's page also
+has notes on the words the dictionary lacks (`src/lib/story-notes.ts`), which
+this address does not give. Without `in`, a word of a poem is known
 by `before` and `after` together (`src/lib/text-meanings.ts`), which is how the
 browser extension gets the same answer.
 
@@ -851,8 +862,8 @@ it again. Body: `{ "hidden": true }` or `{ "hidden": false }`. Response `200`:
 
 ## `GET /api/texts`
 
-Every story to read, easiest first: by `level` (none last), then length
-(`tokens`), then title. Made by `listTexts()` in `src/lib/texts.ts` from the `texts` and
+Every story to read: those people wrote first, by `level` (none last), then length
+(`tokens`), then title; then Nebokrai's own, in the order to read them. Made by `listTexts()` in `src/lib/texts.ts` from the `texts` and
 `text_sentences` tables (`data/import_stories.py`). For the coming list page
 at `/read`.
 
@@ -891,7 +902,7 @@ at `/read`.
 | `level` | The story's level on Storybooks, 1 (easiest) to 5; a tale's is set by hand on the same scale. It follows length and sentences, not vocabulary: there is no frequency band, since the stories of every level needed the same one. How hard a story is for one reader is the share of its words they know, `knownShare(vocab, cards)` in `texts.ts`, summed in the browser. |
 | `tokens`, `unknown` | Words in the story, and how many of them the dictionary does not know (mostly names: Калай). |
 | `pages` | Pages, the title page included. |
-| `url`, `licence`, `licence_url`, `credits`, `origin` | Who made the story and under what licence: to be shown with it. `origin` is where Storybooks took it from, or `null`. Only CC BY and public-domain stories are included (`licence` is then `Public domain`). |
+| `url`, `licence`, `licence_url`, `credits`, `origin` | Who made the story and under what licence: to be shown with it. `origin` is where Storybooks took it from, or `null`. CC BY and public-domain stories are included (`licence` is then `Public domain`), and Nebokrai's own under CC BY-SA 4.0, whose `url` is their page on this site. |
 | `vocab` | The story's known words, counted by what they may be: `[lemmas, count]`, where `lemmas` are the `word`s of the entries a word is or is a form of (води: `["вода", "водити"]`). `knownShare(vocab, cards, now)` in `texts.ts` gives the share the visitor knows. |
 
 ## `GET /api/texts/<slug>`
@@ -930,7 +941,7 @@ One story. The fields of `/api/texts` (inside `text`), and:
 | `bare` | The share of words of two or more syllables left without a stress mark. |
 | `contents` | The pages in order. Page 1 is the title page, and its one sentence is the title. |
 | `en` | The English of the whole page; it is not split into sentences. |
-| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. A tale has no reader: a computer voice reads it (`/audio/read/….mp3`), and its title page has `""`. |
+| `audio` | The page read aloud by the person `credits` names ("Read by"), served by this site. Until `data/fetch_story_audio.py` has been run the file is not there. Ten tales have no reader: a computer voice reads them (`/audio/read/….mp3`), and their title page has `""`. The later tales and Nebokrai's own stories have `""` on every page. |
 | `uk` | The sentence with stress marks (U+0301) added where the dictionary gives one stressed spelling only: `його` stays bare because it may be його́ or йо́го. Nothing else is changed. In a tale a sentence that begins a new line (a speaker, or the telling after one) has a `\n` before it, here and in `uk_source`. |
 | `uk_source` | The sentence as the story has it. |
 | `lemmas` | For each word of the sentence, in order (the words `tokens()` in `src/lib/sentence.ts` finds in `uk`), the entry `word`s it may be, most frequent first; `[]` for a word the dictionary does not know. |
@@ -949,7 +960,7 @@ The answers carry dictionary data, and each source keeps its own licence
 | Results with `vesum_only: true`, their `kind`, `use` past Nebokrai's own suggestions, and `through` on a result with `match: "form"` | VESUM and dict_uk, CC BY-NC-SA 4.0: no commercial use |
 | `through` on a result with `match: "head"` | Wiktionary, CC BY-SA 4.0: it is read from the entry's head line |
 | `freq_rank` | FrequencyWords, CC BY-SA 4.0 |
-| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added and the pages split into sentences. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
+| `/api/texts…`: a story's text, English, pictures and recordings | The story's own `licence` (CC BY 3.0 or 4.0, CC BY-SA 4.0 for Nebokrai's own, or public domain): credit `credits` and link `url` and `licence_url`; say that stress marks were added, the pages split into sentences and a few slips corrected. `lemmas` and `vocab` are worked out from the dictionary, CC BY-SA 4.0 |
 
 A result with `match: "form"` and an empty `matched_forms` was found with
 VESUM's help, but everything in it apart from `through` is the Wiktionary entry.
@@ -1374,8 +1385,10 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
   point's card (below, `grammar:bez-gen`) is kept as a word's is. A
   `last_review` later than the server's clock is taken as now. An account
   holds at most 10,000 cards; new ones beyond that are skipped.
-- `cards` returned are the account's cards stored at or after `since`, which
-  is the `now` of an earlier answer; `0` asks for all of them. Without
+- `cards` returned are the account's cards stored since `since`, which is the
+  `now` of an earlier answer, or up to ten seconds before it, so that one
+  another device was sending at that moment is not missed; `0` asks for all of
+  them. A card can thus come twice. Without
   `since` the list is empty: a browser with more than 500 cards to send
   leaves it out of every request but the last.
 - `settings` is `{ "new_per_day": 10, "decks": ["saved", "common-500"], "paused": ["common-1000"],
@@ -1398,7 +1411,8 @@ Response `200`: `{ "cards": [...], "settings": {...}, "days": {...}, "progress":
   under `device`, a name it makes up for itself once (a UUID; 8 to 64 letters,
   digits, `-` or `_`). What it sends replaces what it sent before for those
   days, so a count sent twice is counted once, and a smaller count (an answer
-  undone) is taken as it is. Days sent without a valid `device` are ignored.
+  undone) is taken as it is. Under `anki-import`, the days of a deck brought
+  in from another app, the larger count is kept instead. Days sent without a valid `device` are ignored.
 - `days` returned are the sums for the account's other browsers, without the
   rows of `device`: the browser adds its own. Empty without `since`.
 - `progress` holds the learner's progress outside the cards, a record per kind
@@ -1497,7 +1511,8 @@ Response `200`:
   of the commonest spellings (places 1–500, 501–1,000, 1,001–2,000,
   2,001–3,000 and 3,001–5,000, as `/common-words` counts them) and 20 made-up
   words that look Ukrainian. Which is which is not said; the learner answers
-  each "I know it" or "Not sure".
+  each "I know it" or "Not sure". Curse words and slurs are left out, as in
+  the flashcard decks (`withoutCoarse` in `src/lib/browse.ts`).
 - `grammar`: part 2, the lessons of `/practice` in order, all but the verbs' endings and the choice of verb: the ten about
   cases after prepositions and немає (`where` … `above-below`), then the ten of verbs'
   patterns (`gov-na-acc` … `gov-za-ins`). A preposition lesson has two
@@ -1606,6 +1621,11 @@ compare: `comp-ish` (новіший), `comp-own` (більший, кращий) 
 (найкращий), where `word` is the plain adjective. They come in the same shape,
 from `possessives.ts` and `comparisons.ts` in `src/lib/practice/`.
 
+Four call someone (the vocative): `call-a` (Олено, мамо; also the plain form,
+where the person is spoken about), `call-ia` (Олю, Маріє), `call-man` (Тарасе,
+Марку, Андрію) and `call-title` (пане Іване, пані Олено). They come in the same
+shape, from `src/lib/practice/calling.ts`, and `word` keeps a name's capital.
+
 Fourteen more come in the same shape. Two are verbs with a stem of their own:
 `stem-pysaty` (пишу, можу) and `stem-zhyty` (живу, йду). Three are the gender
 of nouns: `gender-who` (він, вона, воно or вони for a thing), `gender-this`
@@ -1662,6 +1682,12 @@ singular whose ending changes. Named more than once, the easiest comes first.
 The page asks this of a rule the learner has not met, where it has a tip
 (`src/lib/practice/tips.ts`). At most 6 points of a request are drawn so; the
 rest are drawn as usual.
+
+A point named with `:long` (`diakuvaty-dat:long`) gets a sentence of eight
+words or more: one from the dictionary's table, or one written for the verb's
+pattern (`src/lib/practice/long.ts`, `tatoeba_id` `0`). The page asks this of
+about half the sentences of a rule the learner knows. A point with no longer
+sentence, or none left in this request, is drawn as usual.
 
 With `&set=<letters and digits, 4 to 12>` the sentences and the order of their
 choices are the same for every request that names the same points and the same
@@ -1903,7 +1929,7 @@ These are pages the browser visits, not JSON endpoints.
 | `400` | `{ "error": "invalid_json" }` | The body is not JSON. |
 | `400` | `{ "error": "invalid_words" }` | `/api/words/summary` and `/api/words/cards`: `words` is not a list, or has more than 500 items. `POST /api/lists/<id>/words`: `add` or `remove` is not a list, or has more than 5,000 items. |
 | `400` | `{ "error": "invalid_list" }` | `PUT /api/lists/<id>`: the id does not have the shape above, or the name is empty or longer than 40 characters. |
-| `401` | `{ "error": "signed_out" }` | No session, or it has ended. |
+| `401` | `{ "error": "signed_out" }` | No session, or it has ended, or the request says with an `X-Account: <id>` header that it is for another account than the session's. The site's own pages send that header, so that one left open after a change of account does not write to the new one. |
 | `503` | `{ "error": "unavailable" }` | There is a session, but the account database could not be asked whose. Try again later. |
 | `403` | `{ "error": "cross_site" }` | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header names another site, or that has no `Origin` header and either no `Content-Type` or a form's (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`). Applies to every address on the site (`mayWrite` in `src/lib/server/request.ts`), but for `PUT` and `DELETE /api/saved/<word>` from a browser extension. |
 | `400` | `{ "error": "invalid_cards" }` | `/api/review/sync`: `cards` is not a list, or has more than 500 items. |

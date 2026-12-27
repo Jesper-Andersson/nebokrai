@@ -14,6 +14,7 @@
      practised is kept in the learner's progress, and a finished round counts
      its day as practised. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import BuildQuestion from '#lib/BuildQuestion.svelte';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
@@ -28,6 +29,7 @@
 	import { useReview } from '#lib/review.svelte.ts';
 	import { dayNumber } from '#lib/review/fsrs.ts';
 	import { withSets } from '#lib/review/progress.ts';
+	import { bringIntoView, practising } from '#lib/round-layout.ts';
 	import { useSettings } from '#lib/settings.ts';
 
 	const settings = useSettings();
@@ -67,9 +69,12 @@
 		missed = [];
 		shown += 1;
 		stage = 'round';
-		// While a round runs, a phone's header slims down (Header.svelte)
-		document.documentElement.dataset.practising = '';
+		toTop();
 	}
+
+	let bar: HTMLElement | undefined = $state();
+	/** The sets are a long list on a phone: from the lower ones, a round began with its sentence above the screen. */
+	const toTop = () => void tick().then(() => bringIntoView(bar));
 
 	function answer(right: boolean) {
 		again = !right;
@@ -80,7 +85,7 @@
 		const [sentence, ...rest] = queue;
 		queue = again ? [...rest, sentence] : rest;
 		shown += 1;
-		if (queue.length) return;
+		if (queue.length) return toTop();
 		leave('summary');
 		const now = Date.now();
 		const after = sets.practised(progress, set, dayNumber(now));
@@ -91,7 +96,6 @@
 
 	function leave(to: 'setup' | 'summary') {
 		stage = to;
-		delete document.documentElement.dataset.practising;
 	}
 
 	let heading: HTMLElement | undefined = $state();
@@ -128,9 +132,9 @@
 		</ul>
 		<p class="kept">{m.build.order}</p>
 	{:else if stage === 'round' && queue[0]}
-		<div class="bar">
+		<div class="ui-round-bar" bind:this={bar} {@attach practising}>
 			<span class="ui-badge">{m.alphabet.count(total - queue.length + 1, total)}</span>
-			<button type="button" class="ui-btn" onclick={toSetup}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={toSetup} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 		{#key shown}
 			<BuildQuestion sentence={queue[0]} {typed} onanswer={answer} onnext={goOn} />
@@ -247,14 +251,6 @@
 		min-height: 2.75rem;
 	}
 
-	/* How far the round has come, and the way out of it */
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-	}
-
 	.end {
 		display: grid;
 		gap: 1rem;
@@ -287,8 +283,10 @@
 		}
 
 		.set .ways .ui-btn {
-			flex: 1;
+			/* Each as wide as its words ask: in two equal halves the longer label broke into two lines */
+			flex: 1 1 auto;
 			justify-content: center;
+			padding-inline: 0.75rem;
 		}
 	}
 </style>

@@ -39,6 +39,10 @@ test('what is typed finds its page', () => {
 	assert.equal(answerFor('What’s your name?'), 'what-is-your-name');
 	assert.equal(answerFor("you're welcome"), 'welcome');
 	assert.equal(answerFor('happy Christmas'), 'merry-christmas');
+	assert.equal(answerFor('terms of endearment'), 'pet-names');
+	assert.equal(answerFor('I am'), 'i-am');
+	assert.equal(answerFor("I'm"), 'i-am');
+	assert.equal(answerFor('cabbage rolls'), 'cabbage');
 	assert.equal(answerFor('friends of mine'), undefined);
 	assert.equal(answerFor('друг'), undefined);
 	assert.equal(answerFor(''), undefined);
@@ -48,7 +52,9 @@ test('what is typed finds its page', () => {
 
 /** Everyday words the dictionary has no entry for, or stresses in two ways at once (про́шу́). */
 const OWN = new Set(['як ти', 'ви́бач', 'проба́чте', 'за здоро́в’я', 'про́шу',
-	'моє́ ім’я́', 'як вас зва́ти', 'як тебе́ зва́ти', 'як ва́ше ім’я́', 'щасли́вого Ново́го ро́ку', 'я скуча́ю за тобо́ю', 'я ску́чив за тобо́ю', 'чорно́биль']);
+	'моє́ ім’я́', 'як вас зва́ти', 'як тебе́ зва́ти', 'як ва́ше ім’я́', 'щасли́вого Ново́го ро́ку', 'я скуча́ю за тобо́ю', 'я ску́чив за тобо́ю', 'чорно́биль',
+	'до́брого ве́чора', 'га́рного ве́чора', 'ра́дий знайо́мству', 'у́спіхів', 'бу́дьте здоро́ві', 'будь здоро́вий', 'хай Бог благослови́ть', 'співчува́ю',
+	'сла́ва Украї́ні', 'іди́ сюди́', 'підійді́ть', 'се́рденько', 'те́та', 'варе́ники', 'пельме́ні', 'галу́шки']);
 
 const skip = existsSync('nebokrai.db') ? false : 'nebokrai.db is missing';
 

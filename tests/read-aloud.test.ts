@@ -18,7 +18,7 @@ const marksOf = (id: string) => readAloud(id).map((src) => src.split('/').pop()!
 /** The Ukrainian of a tale's pages; its README has the format. */
 const pagesOf = (file: string) =>
 	readFileSync(`data/folk-tales/${file}`, 'utf8').split('\n---\n')[1].trim().split('\n\n')
-		.map((block) => block.split('\n= ')[0].replaceAll(' / ', ' '));
+		.map((block) => block.split('\n= ')[0].replaceAll(/ [/~] /g, ' '));
 
 const tales = readdirSync('data/folk-tales').filter((name) => name.endsWith('.txt'));
 const slugOf = (file: string) => file.replace(/^\d+-|\.txt$/g, '');

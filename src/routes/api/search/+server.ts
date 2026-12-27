@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const key = `${url.origin}/api/search?${new URLSearchParams({ q: query, limit: String(limit) })}`;
 	return cached(key, __ANSWER_CODE__, async () => {
 		const { db, vesum } = await getDatabases();
-		const answer = withHome(withAlike(await withSentences(db, await lookup(db, tidy(query), { limit, vesum }))));
+		const answer = withHome(withAlike(await withSentences(db, await lookup(db, tidy(query), { limit, vesum }), { limit, vesum })));
 		// The query as it was asked: the page knows its answers by it
 		return Response.json({ ...answer, query });
 	});

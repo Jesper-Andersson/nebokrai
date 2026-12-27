@@ -38,6 +38,7 @@
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
 	import { readSharedList, type SharedList } from '#lib/shared-list.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 
@@ -56,7 +57,7 @@
 	let words = $derived(items.map(({ word }) => word));
 	let sounds = $derived(Object.fromEntries((cards ?? []).map(({ word, audio_url }) => [word, audio_url])));
 	let unknown = $derived(list && cards ? list.words.length - cards.length : 0);
-	const listening = new Listening(useRadio(), () => items, () => sounds);
+	const listening = new Listening(useRadio(), () => items, () => sounds, useTellSilent());
 
 	onMount(() => {
 		read();
@@ -221,8 +222,8 @@
 	<header class={{ 'ui-sr-only': round && !over }}>
 		<h1 class="ui-title">{list?.name ?? m.pageTitle.list}</h1>
 		{#if list && !round}
-			<p class="lead">{m.sharedList.lead(cards ? items.length : list.words.length)}</p>
-			<p class="lead">{m.sharedList.how}</p>
+			<p class="lead no-print">{m.sharedList.lead(cards ? items.length : list.words.length)}</p>
+			<p class="lead no-print">{m.sharedList.how}</p>
 		{/if}
 	</header>
 
@@ -243,7 +244,7 @@
 		{#if unknown}<p class="notice">{m.sharedList.unknown(unknown)}</p>{/if}
 		{#if items.length}
 			<HearList {items} {listening} href={(item) => wordPath(item.word)}>
-				{#snippet action(item)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} />{/snippet}
+				{#snippet action(item)}<SaveButton word={item.word} headword={item.text} meaning={TOPIC_MEANINGS[item.word]} columns />{/snippet}
 			</HearList>
 
 			<div class="buttons">
@@ -251,7 +252,7 @@
 				<PlayAll {listening} play={m.phrases.playAll} stop={m.phrases.stopAll} />
 				{@render flashcards(false)}
 			</div>
-			{#if listening.voiced}<p class="small">{listening.mute ? m.topics.noVoice : m.topics.voice}</p>{/if}
+			{#if listening.voiced}<p class="small no-print">{listening.mute ? m.topics.noVoice : m.topics.voice}</p>{/if}
 		{/if}
 	{:else if !over && aloud}
 		{@const item = round.queue[0]}

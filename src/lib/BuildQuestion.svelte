@@ -9,7 +9,7 @@
      A first miss says which kind it was, the words or their order, and the
      sentence can be changed; a second shows it. An order that is Ukrainian but
      not the usual one is right, and the usual one is shown beside it
-     (build/order.ts says which). In a check there is one try.
+     (build/order.ts says which), and so are other words that say the same. In a check there is one try.
 
      With `typed`, the sentence is written in a field with no words given.
 
@@ -23,9 +23,9 @@
 	import { isRight, judge, shown, strangers, tilesOf, typedWords, wordsOf, type Verdict } from '#lib/build/order.ts';
 	import type { BuildSentence } from '#lib/build/sentences.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { useRadio } from '#lib/radio.svelte.ts';
+	import { useHear } from '#lib/hear.ts';
 	import { useSettings } from '#lib/settings.ts';
-	import { lacksUkrainian, speak } from '#lib/speak.ts';
+	import { lacksUkrainian } from '#lib/speak.ts';
 	import { changeAtCaret, erased, typedOver } from '#lib/type-at-caret.ts';
 
 	let { sentence, typed = false, tries = 2, onanswer, onnext }: {
@@ -39,7 +39,6 @@
 	} = $props();
 
 	const settings = useSettings();
-	const radio = useRadio();
 	let m = $derived(messagesFor(settings.lang));
 
 	// A question is made anew for each sentence, so its words are mixed once
@@ -55,10 +54,11 @@
 	let hint = $state<Verdict | null>(null);
 	let result = $state.raw<{ verdict: Verdict; given: string[] } | null>(null);
 	let right = $derived(result !== null && isRight(result.verdict));
-	let odd = $derived(result ? strangers(sentence, result.given) : []);
+	let odd = $derived(result && !right ? strangers(sentence, result.given) : []);
 
 	const uid = $props.id();
 	let field: HTMLInputElement | undefined = $state();
+	let answer: HTMLElement | undefined = $state();
 	let bank: HTMLElement | undefined = $state();
 
 	/** A touch screen: its own keyboard may have no Ukrainian, and opening it unasked hides the page. */
@@ -94,7 +94,8 @@
 
 	function check(event?: SubmitEvent) {
 		event?.preventDefault();
-		if (result || !given.length) return;
+		// Pressed again with nothing changed, the last try would be spent unawares
+		if (result || hint || !given.length) return;
 		const verdict = judge(sentence, given);
 		if (isRight(verdict)) return settle(verdict);
 		misses += 1;
@@ -113,14 +114,18 @@
 		const target = event.target instanceof Element ? event.target : null;
 		if (target?.closest('input, textarea, [role="dialog"], [role="menu"]') || !picked.length) return;
 		event.preventDefault();
+		const last = target?.closest('.answer button') === answer?.querySelector('li:last-child button');
+		// The button in focus is the one that goes: its word in the bank takes the focus
+		if (last) return takeBack(picked.length - 1);
 		picked.pop();
 		hint = null;
 	}
 
+	const play = useHear();
 	let stopVoice = () => {};
 	function hear() {
 		stopVoice();
-		stopVoice = speak(shown(sentence).replaceAll('\u0301', ''), radio.duck());
+		stopVoice = play(shown(sentence).replaceAll('\u0301', ''));
 	}
 	$effect(() => () => stopVoice());
 </script>
@@ -158,13 +163,13 @@
 			</form>
 			<p class="small" id="{uid}-count">{m.build.count(wordsOf(sentence).length)}</p>
 		{:else}
-			<ol class="answer" aria-label={m.build.answer} lang="uk">
+			<ol class="answer" aria-label={m.build.answer} bind:this={answer}>
 				{#each picked as i, at (i)}
-					<li><button type="button" class="ui-btn tile" aria-label="{tiles[i]}, {m.build.takeBack}" onclick={() => takeBack(at)}><span><Stressed text={tiles[i]} /></span></button></li>
+					<li><button type="button" class="ui-btn tile" onclick={() => takeBack(at)}><span><span lang="uk"><Stressed text={tiles[i]} /></span><span class="ui-sr-only">, {m.build.takeBack}</span></span></button></li>
 				{/each}
 			</ol>
 			<p class="ui-sr-only" role="status" lang="uk">{given.join(' ')}</p>
-			<div class="bank" role="group" aria-label={m.build.words} lang="uk" bind:this={bank}>
+			<div class="bank" role="group" aria-label={m.build.words} bind:this={bank}>
 				<!-- A span round each word: the button spaces its parts, and a stressed vowel is one -->
 				{#each tiles as tile, i (i)}
 					<!-- aria-disabled and not disabled: a button that is disabled loses the focus -->
@@ -174,7 +179,7 @@
 						aria-disabled={picked.includes(i)}
 						onclick={() => press(i)}
 						{@attach i === 0 && !touch && focus}
-					><span><Stressed text={tile} /></span></button>
+					><span lang="uk"><Stressed text={tile} /></span></button>
 				{/each}
 			</div>
 		{/if}
@@ -202,7 +207,7 @@
 				<Icon name={right ? 'check' : 'x'} size={18} />
 				{right ? m.alphabet.correct : m.alphabet.incorrect}
 			</p>
-			{#if result.verdict === 'also'}<p class="small">{m.build.also}</p>{/if}
+			{#if result.verdict === 'also'}<p class="small">{m.build.also}</p>{:else if result.verdict === 'way'}<p class="small">{m.build.way}</p>{/if}
 			<p class="sentence" lang="uk"><Stressed text={shown(sentence)} /></p>
 			{#if result.verdict !== 'usual' && result.given.length}
 				<p class="small">
@@ -293,12 +298,15 @@
 
 	form {
 		display: flex;
+		/* With the text set large the button goes under the box, which was left three letters wide */
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.5rem;
 		width: 100%;
 	}
 
 	form input {
-		flex: 1;
+		flex: 1 1 9rem;
 		min-width: 0;
 		min-height: 2.75rem;
 		font-size: var(--text-lg);

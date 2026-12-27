@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import DeleteAccount from '#lib/DeleteAccount.svelte';
+	import LogOut from '#lib/LogOut.svelte';
 	import LoginButton from '#lib/LoginButton.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
 	import type { Provider, User } from '#lib/server/users.ts';
@@ -21,9 +22,7 @@
 	<div class="account">
 		<p>{user.name ? m.account.signedInAs(user.name) : m.account.signedIn}</p>
 		<div class="buttons">
-			<form method="POST" action="/logout">
-				<button type="submit" class="ui-btn">{m.account.signOut}</button>
-			</form>
+			<LogOut />
 			<DeleteAccount />
 		</div>
 	</div>

@@ -17,10 +17,11 @@
 
      The player (PlayerBar.svelte) holds under the header while the story
      scrolls. It plays one file per page: a person's recording
-     (data/fetch_story_audio.py), or for the tales of data/folk-tales/, which
+     (data/fetch_story_audio.py), or for ten tales of data/folk-tales/, which
      nobody has recorded, the computer voice's (data/read_aloud.py), and then the
-     line under it says so. Never the browser's voice; a story with no file
-     shows no player. The English title and the English of each page show only with
+     line under it says so. Never the browser's voice; a story with no file (the
+     later tales and Nebokrai's own of data/neighbours/) shows no player. The
+     English title and the English of each page show only with
      English switched on. A word is underlined when the reader has 20 cards or
      more and none of the entries it may be is on a flashcard (hasCard): before that,
      every word would be.
@@ -42,9 +43,8 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { onMount, tick } from 'svelte';
 	import { coverMaker } from '#lib/cover-makers.ts';
-	import { coverOf } from '#lib/covers.ts';
+	import { coverAtOnce } from '#lib/covers.ts';
 	import { percent } from '#lib/coverage.ts';
-	import { STORY_MEANINGS } from '#lib/chosen-meanings.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import Icon from '#lib/Icon.svelte';
 	import Mixed from '#lib/Mixed.svelte';
@@ -59,14 +59,15 @@
 	import { MAX_SAVED } from '#lib/saved.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import Sentence from '#lib/Sentence.svelte';
+	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
 	import Stressed from '#lib/Stressed.svelte';
 	import Switch from '#lib/Switch.svelte';
-	import { hasCard, isReadAloud, knownShare, learningShare, siteOf } from '#lib/texts.ts';
+	import { hasCard, isOwn, isReadAloud, knownShare, learningShare, siteOf, sourceOf } from '#lib/texts.ts';
 	import { UNDO_DELAY, useToasts } from '#lib/toasts.ts';
 	import type { PageData } from '../routes/read/[slug]/$types';
 
-	let { text, next }: Pick<PageData, 'text' | 'next'> = $props();
+	let { text, next, series, notes, meanings }: Pick<PageData, 'text' | 'next' | 'series' | 'notes' | 'meanings'> = $props();
 
 	const settings = useSettings();
 	const review = useReview();
@@ -82,7 +83,7 @@
 	/** By a person or by the computer voice (read-aloud.ts) */
 	let spoken = $derived(pages.some((page) => page.audio));
 	let title = $derived(text.title.replaceAll('́', ''));
-	let cover = $derived(coverOf(text.slug));
+	let cover = $derived(coverAtOnce(text.slug));
 	let symbol = $derived(coverMaker(text.slug));
 	// The book's illustrator is not named: none of the book's pictures is shown here
 	let shownCredits = $derived(text.credits.filter((c) => c.role !== 'Illustrated by'));
@@ -91,6 +92,8 @@
 	const credit = (c: { role: string; name: string }) => `${m.read.role[c.role] ?? c.role.toLowerCase()} ${c.name}`;
 	const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 	let licence = $derived(text.licence === 'Public domain' ? m.read.publicDomain : text.licence);
+	let own = $derived(isOwn(text));
+	let source = $derived(sourceOf(text));
 	let credits = $derived(capital(shownCredits.map(credit).join(', ')));
 
 	let english = $state(false);
@@ -103,6 +106,13 @@
 	let marking = $derived(wordCards >= MARK_FROM);
 	let share = $derived(wordCards ? percent(knownShare(text.vocab, review.cards, now)) : null);
 	let learning = $derived(wordCards ? percent(learningShare(text.vocab, review.cards, now)) : 0);
+
+	/** What a word means here, for its card, where the dictionary lacks it or would say something else (story-notes.ts). */
+	const note = (word: string) => {
+		const key = plain(word);
+		const found = Object.hasOwn(notes, key) ? notes[key] : undefined;
+		return found && { text: found[settings.lang], entry: found.entry, meaning: found.entry && (meanings?.[key] ?? meanings?.[found.entry]) };
+	};
 
 	/** The words to offer at the end: the commonest entry of each word with no card, not yet saved. */
 	let newWords = $derived.by(() => {
@@ -160,7 +170,7 @@
 		const before = new Set(saved.lists.map((each) => each.id));
 		adding = true;
 		taken = true;
-		const added = await saved.importWords(words, name, STORY_MEANINGS[text.slug], placesIn(words));
+		const added = await saved.importWords(words, name, meanings, placesIn(words));
 		adding = false;
 		if (added === null) {
 			taken = false;
@@ -239,10 +249,17 @@
 					.filter(Boolean)
 					.join(' · ')}
 			</p>
+			<!-- Is it one of a series? The credit under it names the site, which does not say -->
+			<p class="facts from">
+				{#if series}{m.read.series}{' '}{/if}<a href={linkTo(`/read?from=${source}`)}><Mixed text={m.read.source[source]} /></a>{' · '}{series ? m.read.nth(series.n, series.total) : m.read.alone}
+			</p>
+			{#if series && series.n > 1}
+				<p class="facts from no-print">{m.read.first} <a href={linkTo(`/read/${series.first.slug}`)} lang="uk">{series.first.title.replaceAll('\u0301', '')}</a></p>
+			{/if}
 		</div>
 	</header>
 	<p class="credit">
-		{credits} · <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
+		{credits}{#if !own}{' '}· <a href={text.url} rel="noopener">{siteOf(text.url)}</a>{/if},
 		<a href={text.licence_url} rel="license noopener">{licence}</a>
 	</p>
 
@@ -272,6 +289,7 @@
 								text={sentence.uk.trimStart()}
 								unknown={marks(sentence.lemmas)}
 								within={text.slug}
+								{note}
 								line="story/{text.slug}/{page.page}.{sentence.n}"
 							/>{/each}
 					</p>
@@ -281,8 +299,10 @@
 		{/each}
 	</div>
 
-	{#if live}
-		<p class="end">
+	<!-- What to do next, side by side where there is room: three buttons each on
+	     a line of its own were a long way down on a laptop -->
+	<div class="end">
+		{#if live}
 			{#if newWords.length}
 				<button type="button" class="ui-btn" onclick={addWords} aria-disabled={adding}>
 					<span><Mixed text={m.read.addWords(newWords.length, title)} /></span>
@@ -294,26 +314,23 @@
 			{:else}
 				<span class="muted">{m.read.allSaved}</span>
 			{/if}
-		</p>
-		<!-- One button either way, so the focus stays on it when it is pressed -->
-		<p class="end mark">
-			<button type="button" class={['ui-btn', { 'ui-btn-primary': !read }]} onclick={toggleRead}>
-				{read ? m.read.unmark : m.read.mark}
-			</button>
-			<span class="done" role="status">
-				{#if read}<Icon name="check" size={16} /> {m.read.marked}{/if}
+			<!-- One button either way, so the focus stays on it when it is pressed -->
+			<span class="mark">
+				<button type="button" class={['ui-btn', { 'ui-btn-primary': !read }]} onclick={toggleRead}>
+					{read ? m.read.unmark : m.read.mark}
+				</button>
+				<span class="done" role="status">
+					{#if read}<Icon name="check" size={16} /> {m.read.marked}{/if}
+				</span>
 			</span>
-		</p>
-	{/if}
-
-	{#if next}
-		<p class="end">
+		{/if}
+		{#if next}
 			<a class="ui-btn" href={linkTo(`/read/${next.slug}`)}>
-				<span>{m.read.next} <span lang="uk">{next.title.replaceAll('\u0301', '')}</span></span>
+				<span>{series ? m.read.nextInSeries : m.read.next} <span lang="uk">{next.title.replaceAll('\u0301', '')}</span></span>
 				<Icon name="arrow-right" size={16} />
 			</a>
-		</p>
-	{/if}
+		{/if}
+	</div>
 
 	<footer class="colophon">
 		<h2>{m.read.colophon}</h2>
@@ -328,8 +345,12 @@
 			</p>
 		{/if}
 		<p>
-			{m.read.from}: <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
-			<a href={text.licence_url} rel="license noopener">{licence}</a>. {isReadAloud(text) ? m.read.changes : m.read.changesTale}
+			{#if own}
+				{m.read.own} <a href={text.licence_url} rel="license noopener">{licence}</a>.
+			{:else}
+				{m.read.from}: <a href={text.url} rel="noopener">{siteOf(text.url)}</a>,
+				<a href={text.licence_url} rel="license noopener">{licence}</a>. {isReadAloud(text) ? m.read.changes : spoken ? m.read.changesSpokenTale : m.read.changesTale}
+			{/if}
 		</p>
 		{#if symbol}
 			<p>
@@ -392,6 +413,11 @@
 		margin: var(--gap-tight) 0 0;
 		font-size: var(--text-sm);
 		color: var(--ink-2);
+	}
+
+	.from a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.credit {
@@ -474,6 +500,10 @@
 	}
 
 	.end {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--gap-stack);
 		margin: var(--gap-block) 0;
 	}
 
@@ -482,10 +512,13 @@
 	}
 
 	.mark {
-		display: flex;
+		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--gap-inline) var(--gap-stack);
+	}
+
+	.done:not(:empty) {
+		margin-left: var(--gap-inline);
 	}
 
 	.done {

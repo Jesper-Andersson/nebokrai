@@ -1,0 +1,9 @@
+{
+	"time": "18:50",
+	"kind": "fixes",
+	"body": {
+		"en": "Grammar lessons that took up to three seconds to open the first time now open sooner.",
+		"uk": "Уроки граматики, які вперше відкривалися до трьох секунд, тепер відкриваються швидше."
+	},
+	"href": "/grammar"
+}

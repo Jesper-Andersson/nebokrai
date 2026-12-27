@@ -1,5 +1,5 @@
-// Poems for adults (/poems): ten classic Ukrainian poems, from four lines to
-// 28, each line with its English. The stories of /read are for children, and a
+// Poems for adults (/poems): twelve classic Ukrainian poems, from four lines to
+// 28, each line of eleven of them with its English. The stories of /read are for children, and a
 // learner who has outgrown them had only texts of their own to bring.
 //
 // Why poems: 160 learners of French aged 13 and 14 read either poems or factual
@@ -12,17 +12,26 @@
 // reader's own language
 // (https://cambridge.org/core/journals/studies-in-second-language-acquisition/article/how-do-different-forms-of-glossing-contribute-to-l2-vocabulary-learning-from-reading/38124150D59DF3039EE1FF5AE88FE922).
 //
-// Only a poem that is in the public domain goes in here, by both rules:
+// Eleven are in the public domain, by both rules:
 // - Ukraine and the EU: its author died more than 70 years ago. For an author
 //   the Soviets punished and later cleared, Ukraine counts the 70 years from
 //   the day they were cleared, so Pluzhnyk, Zerov, Voronyi and others of the
 //   Executed Renaissance are not free yet, though they died in the 1930s.
 // - The USA: the text was printed before 1931.
-// The text is that of a dated book whose scan is on Ukrainian Wikisource
+// Their text is that of a dated book whose scan is on Ukrainian Wikisource
 // (`source`), never a page without one. The English is the site's own: a
 // translation has an author too.
 //
-// What is changed: the spelling is today's (кровю → кров’ю, менї → мені), where
+// One is still in copyright and is here under an open licence that its source
+// gives (`Portal`): Tychyna died in 1967, so Ukraine protects him until 2038.
+// The licence, CC BY-NC-ND, lets a site that earns nothing show the poem whole
+// and unchanged, with credit. A translation counts as a change, and we take a
+// stress mark for one too, so such a poem has neither, and its text stays as
+// its source has it, letter for letter: never correct it, not even a dash. The
+// notes explain single words and must not add up to a translation of a line.
+// The owner decided on this on 2026-12-24.
+//
+// What is changed in the eleven: the spelling is today's (кровю → кров’ю, менї → мені), where
 // the sound of the line stays. An old form that holds the metre is kept and
 // explained in the notes (вечеря for вечеряє). A stress mark is the verse's;
 // where everyday speech has another, a note says so.
@@ -34,8 +43,8 @@
 // No Svelte and no SvelteKit, so `npm test` runs this file.
 
 export const POEM_IDS = [
-	'day-and-night', 'i-stood-and-listened', 'at-your-window', 'joy-and-sorrow', 'hope', 'cranes', 'cherry-orchard', 'asters',
-	'testament', 'contra-spem-spero'
+	'day-and-night', 'i-stood-and-listened', 'at-your-window', 'joy-and-sorrow', 'hope', 'cranes', 'seamstress', 'cherry-orchard', 'asters',
+	'testament', 'groves', 'contra-spem-spero'
 ] as const;
 export type PoemId = (typeof POEM_IDS)[number];
 
@@ -44,13 +53,34 @@ export const AUTHORS = {
 	ukrainka: { uk: 'Леся Українка', en: 'Lesya Ukrainka', life: '1871–1913', died: 1913 },
 	franko: { uk: 'Іван Франко', en: 'Ivan Franko', life: '1856–1916', died: 1916 },
 	oles: { uk: 'Олександр Олесь', en: 'Oleksandr Oles', life: '1878–1944', died: 1944 },
-	lepky: { uk: 'Богдан Лепкий', en: 'Bohdan Lepky', life: '1872–1941', died: 1941 }
+	lepky: { uk: 'Богдан Лепкий', en: 'Bohdan Lepky', life: '1872–1941', died: 1941 },
+	hrabovskyi: { uk: 'Павло Грабовський', en: 'Pavlo Hrabovskyi', life: '1864–1902', died: 1902 },
+	tychyna: { uk: 'Павло Тичина', en: 'Pavlo Tychyna', life: '1891–1967', died: 1967 }
 } as const;
 export type AuthorId = keyof typeof AUTHORS;
 
 export interface PoemLine {
 	text: string;
-	meaning: string;
+	/** Left out where the licence allows no translation. */
+	meaning?: string;
+}
+
+/** The book a text is from, its year of printing, and its page on Ukrainian Wikisource. */
+export interface Book {
+	book: string;
+	printed: number;
+	page: string;
+}
+
+/** A site that publishes a poem still in copyright under an open licence. */
+export interface Portal {
+	portal: string;
+	url: string;
+	/** The words the portal asks to be credited with, as it wrote them. */
+	credit: string;
+	licence: { name: string; url: string };
+	/** The museum that looks after what the author left. It wrote to the owner on 2026-12-24 and would like a link. */
+	museum: string;
 }
 
 export interface PoemNote {
@@ -64,13 +94,13 @@ export interface PoemNote {
 
 export interface Poem {
 	author: AuthorId;
-	/** With stress marks. A poem without a title of its own goes by its first line. */
+	/** With stress marks, but for a poem from a `Portal`. A poem without a title of its own goes by its first line. */
 	title: string;
-	titleEn: string;
+	/** Left out with the rest of the English. */
+	titleEn?: string;
 	/** When it was written, as its book or the author's biographers have it. */
 	year: string;
-	/** The book the text is from, its year of printing, and its page on Ukrainian Wikisource. */
-	source: { book: string; printed: number; page: string };
+	source: Book | Portal;
 	stanzas: readonly (readonly PoemLine[])[];
 	notes: readonly PoemNote[];
 	/**
@@ -91,16 +121,16 @@ export interface Poem {
  * met them. They can still be saved one at a time, by pressing them.
  */
 export const LITTLE_WORDS: ReadonlySet<string> = new Set((
-	'і й а та але чи то що як так ж щоб не ні в у на з за про до по від над без для де там тут ще іще все весь може могти ' +
+	'і й а та але чи то що як так ж щоб не ні в у на з за про до по від над під без для де там тут ще іще все весь може могти ' +
 	'я ти ми ви він вона воно вони хто мій твій свій наш їх себе це цей той'
 ).split(' '));
 
-/** Each line " = " its English; an empty line parts two stanzas. */
+/** Each line " = " its English, where it has one; an empty line parts two stanzas. */
 const verse = (text: string): PoemLine[][] =>
 	text.trim().split(/\n\s*\n/).map((stanza) =>
 		stanza.trim().split('\n').map((line) => {
 			const [uk, meaning] = line.trim().split(' = ');
-			return { text: uk, meaning };
+			return meaning ? { text: uk, meaning } : { text: uk };
 		}));
 
 /** word | the dictionary's entry, or nothing | English | Ukrainian */
@@ -126,6 +156,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		notes: notes(`
 			схопивши|схопити|having seized: what is done first, before the main verb|схопити: дія, що відбулася раніше за головну
 			дивуєшся|дивуватися|you wonder; “you” here is anyone, the poet too|тут: питаєш себе; «ти» тут — будь-хто, і сам поет
+			науки|наука|learning, knowledge; today mostly science|тут: знання
 		`),
 		words: `
 			день йти ніч голова схопити рука дивуватися чому апостол правда наука
@@ -186,6 +217,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			сна|сон|sleep; an old form of сну, from сон|сну
 			дивися|дивитися|look; today also дивись|дивись
 			як|як|here: if, when|тут: якщо, коли
+			та|той|here: that one, the (не та сирота, що…: not the orphan who…)|тут: ота, саме та
 			жебрак|жебрак|a beggar|той, хто просить милостиню
 			розпука|розпука|despair|відчай
 			се|це|this, it; an old form of це|це
@@ -223,6 +255,8 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			злилась||merged, flowed together; short for злилася|злилася: з’єдналася
 			жемчугах||pearls; an old word, today перли|перлах
 			розняти||to pull apart those who hold each other|роз’єднати
+			їх|вони|them: joy and sorrow|радість і журбу
+			радістю|радість|joy; з радістю is here “with Joy”, not “gladly”|радість: тут вона жива, як людина
 			друга|другий|the other; the verse stresses the end, but everyday speech says дру́га|наголос тут віршовий; звичайно — дру́га
 			спиня|спиняти|holds back, stops; short for спиняє|спиняє
 			дужчий|дужий|stronger, from дужий, strong|сильніший
@@ -253,6 +287,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		notes: notes(`
 			волі|воля|freedom; the word also means “will”|свободи
 			долі|доля|fate; here a good fate, happiness|доля; тут: щаслива доля
+			одна|один|only, alone: nothing but hope|лише вона, більше нічого
 			вернутись|вернутися|to return; also written вернутися|повернутися
 			вкраїну|Україна|Ukraine; Вкраїна is the poets’ short form of Україна|Україну
 			поглянуть|поглянути|to look; short for поглянути|поглянути
@@ -291,6 +326,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			видиш|видіти|you see; a western Ukrainian word, elsewhere бачиш|бачиш
 			шнурком|шнурок|here a line of birds, one after another; usually a shoelace|тут: вервечкою, одне за одним
 			вирій|вирій|the warm land where birds spend the winter, in old belief|теплий край, куди птахи відлітають на зиму
+			чути|чути|one can hear|можна почути
 			кру||the call of the cranes; it sounds like the end of умру, “I shall die”|крик журавлів
 			заки|заки|before, by the time that; a western Ukrainian word, elsewhere поки|поки
 			перелечу|перелетіти|I shall fly across|перелетіти: я перелечу
@@ -303,6 +339,58 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		words: `
 			видіти брат товариш відлітати сірий шнурок журавель вирій чути чужина заки умерти море перелетіти крило стерти
 			мерехтіти око безконечний шлях гинути синій хмара слід
+		`.trim().split(/\s+/)
+	},
+	seamstress: {
+		author: 'hrabovskyi',
+		title: 'Шва́чка',
+		titleEn: 'The seamstress',
+		year: '1894',
+		source: { book: '«Пролїсок» (Львів, 1894)', printed: 1894, page: 'Пролїсок/Швачка' },
+		stanzas: verse(`
+			Ру́ченьки те́рпнуть, злипа́ються ві́ченьки… = My poor hands go numb, my eyes are closing…
+			Бо́же, чи до́вго тягти́? = God, must I drag on much longer?
+			З ра́ннього ра́нку до пі́зньої ні́ченьки = From early morning until late at night
+			Го́лкою де́нно верти́. = Keep turning the needle, day after day.
+
+			Кров висиса́є оте́ остоги́джене, = It sucks out my blood, that loathsome sewing,
+			Про́кляте ни́шком шиття́, = Cursed under my breath,
+			Що паненя́, вередли́ве, змані́жене, = Which a rich man’s child, fussy and pampered,
+			Ви́шверне геть на сміття́. = Will fling away onto the rubbish heap.
+
+			Де воно́ зна́тиме, що то за до́ленька — = How would that child know what kind of life it is,
+			Ві́дшук черство́го шматка́, = The search for a stale crust,
+			Як за робо́тою ві́льна нево́ленька = How at work this free bondage
+			Гру́ди ура́з дотика́. = All at once wounds the breast.
+		`),
+		notes: notes(`
+			рученьки|рука|hands; a tender form of руки|руки, пестливо
+			терпнуть||go numb|німіють, втрачають чутливість
+			злипаються||here, of eyes: are closing with tiredness|тут: заплющуються від утоми
+			віченьки|око|eyes; a tender form of вічі, an old word for очі|очі, пестливо
+			тягти|тягти|to pull; here, to drag on a hard life|тут: терпіти, ледве жити
+			ніченьки|ніч|night; a tender form of ніч|ніч, пестливо
+			денно||every day|щодня
+			остогиджене||that one is sick and tired of|яке набридло до відрази
+			прокляте|проклятий|cursed: someone has cursed it. The adjective прокля́тий, “damned”, has another stress|яке прокляли; прикметник «прокля́тий» має інший наголос
+			нишком|нишком|in secret, quietly; here: under one’s breath|потай, тихцем
+			паненя|паненя|the child of a master, of rich people|панська дитина
+			вередливе|вередливий|fussy, hard to please|примхливе
+			зманіжене||pampered, spoilt|розпещене
+			вишверне||will fling out; an expressive word|викине, пожбурить
+			геть||away, right out|тут: зовсім, далеко від себе
+			сміття|сміття|rubbish|непотріб, який викидають
+			де|де|here: how could (it know)?; usually where|тут: хіба, як
+			доленька|доленька|fate, lot; a tender form of доля|доля, пестливо
+			відшук||a search|пошук
+			шматка|шматок|a piece; here, of bread|тут: шматка хліба
+			неволенька|неволя|bondage; a tender form of неволя. “Free bondage”: no one owns her, but she has no choice|неволя, пестливо. «Вільна неволенька»: жінка нікому не належить, але вибору в неї немає
+			ураз||suddenly, all at once; the same as враз|раптом, відразу; те саме, що враз
+			дотика||short for дотикає, “touches”; here: hurts|тут: дошкуляє, ранить; коротка форма від «дотикає»
+		`),
+		words: `
+			швачка рука око бог довго тягти ранній ранок пізній ніч голка вертіти кров висисати отой проклятий нишком шиття
+			паненя вередливий геть сміття знати доленька черствий шматок робота вільний неволя груди
 		`.trim().split(/\s+/)
 	},
 	'cherry-orchard': {
@@ -343,6 +431,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			подає|подавати|serves, brings to the table|ставить на стіл
 			научати|навчати|to teach (how things are done); today навчати|навчати
 			так|так|here: but, only|тут: та, але
+			дає|давати|не дає: won’t let her; first of all gives|не дає: не дозволяє, заважає
 			діточок|дитина|little children, said with tenderness|діти, пестливо
 			їх|вони|them; after a word such as коло today’s form is них|них
 			затихло|затихнути|has gone quiet|стихло
@@ -385,6 +474,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 		`),
 		notes: notes(`
 			умились|вмитися|washed their faces; short for умилися|умилися
+			стали|стати|began (стали чекать: began to wait); usually became|тут: почали
 			чекать|чекати|to wait; short for чекати|чекати
 			барвів|барва|of colours; today барв|барв
 			убирать|вбирати|to dress up, adorn; short for убирати|прикрашати, наряджати
@@ -392,13 +482,15 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			розкішнім|розкішний|luxurious; the short ending of розкішному|розкішному
 			півсні||half-sleep, from півсон|напівсні
 			ввижалась|ввижатися|appeared, as in a dream; short for ввижалася|ввижалася, уявлялася
+			ясна|ясний|bright, clear|світла, гарна
 			стрівав||was meeting; a poetic word, usually зустрічав|зустрічав
+			їх|вони|them (стрівав їх); in the last line, after its noun: their|їх (стрівав їх); в останньому рядку: їхніми
 			вгледіли||caught sight of, saw|побачили
 			вколо|навколо|all around; today навколо|навколо
 			дарма|дарма|in vain, no use|марно
 			схилились|схилитися|bowed down; short for схилилися|схилилися
+			сміх|сміх|як на сміх: as if in mockery; сміх is laughter|як на сміх: ніби хтось глузує
 			засяяло|засяяти|began to shine|почало сяяти
-			їх|їх|their: here it stands after its noun|тут: їхніми
 			трупами|труп|corpses: a hard word, chosen on purpose|мертвими тілами
 		`),
 		words: `
@@ -446,9 +538,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			як|як|here: when|тут: коли
 			могилі|могила|here one of the ancient burial mounds of the steppe; today mostly “grave”|тут: степовий курган
 			вкраїні|Україна|Ukraine; Вкраїна is the poets’ short form of Україна|Україні
+			милій|милий|dear, beloved|дорогій, любій
 			лани|лан|wide fields of grain|великі поля
 			широкополі||broad, reaching far|широкі, просторі
 			кручі|круча|cliffs, the steep high banks of the river|стрімкі високі береги
+			чути|чути|було чути: one could hear|було чути: можна було почути
 			ревучий|ревіти|the roaring one: the Dnipro|той, що реве, — Дніпро
 			синєє|синій|blue; the long, songlike form of синє|синє
 			отоді|отоді|only then, at that very time|саме тоді
@@ -466,6 +560,78 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			умерти поховати могила серед степ широкий Україна милий лан Дніпро круча бути видно чути ревіти понести
 			синій море кров ворожий отоді гора покинути самий бог молитися знати вставати кайдани порвати вражий злий
 			воля окропити сім'я великий вольний новий забути тихий слово
+		`.trim().split(/\s+/)
+	},
+	groves: {
+		author: 'tychyna',
+		title: 'Гаї шумлять...',
+		year: '1914',
+		source: {
+			portal: 'Посестри',
+			url: 'https://posestry.eu/chitalniy-zal/statya/gai-shumlyat',
+			credit: 'Матеріал походить із порталу posestry.eu',
+			licence: { name: 'CC BY-NC-ND 3.0 PL', url: 'https://creativecommons.org/licenses/by-nc-nd/3.0/pl/' },
+			museum: 'https://kyivcity.gov.ua/kultura_sport__dozvillia/muzei/memorialnyi_muzei_pavla_tychyny/'
+		},
+		stanzas: verse(`
+			Гаї шумлять —
+			Я слухаю.
+			Хмарки біжать —
+			Милуюся.
+			Милуюся-дивуюся,
+			Чого душі моїй
+			так весело.
+
+			Гей, дзвін гуде —
+			Іздалеку.
+			Думки пряде —
+			Над нивами.
+			Над нивами — приливами.
+			Купаючи мене,
+			мов ластівку.
+
+			Я йду, іду —
+			Зворушений.
+			Когось все жду —
+			Співаючи.
+			Співаючи — кохаючи
+			Під тихий шепіт трав
+			голублячий.
+
+			Щось мріє гай —
+			Над річкою.
+			Ген неба край —
+			Як золото.
+			Мов золото — поколото,
+			Горить-тремтить ріка,
+			як музика.
+		`),
+		notes: notes(`
+			милуюся-дивуюся||two verbs joined into one, as in folk songs: милуватися, to enjoy looking at something, and дивуватися, to wonder|два дієслова, поєднані в одне, як у народних піснях: милуватися й дивуватися
+			чого||here: why|тут: чому
+			гуде|гудіти|of a bell: makes a long, deep sound|тут: протяжно дзвонить
+			іздалеку|здалеку|from far away; the same as здалеку|здалеку
+			гей|гей|a call, as in songs: hey!, oh!|вигук, як у піснях
+			пряде|прясти|spins, as wool is spun into thread; here a figure of speech|тут: снує, ніби тягне нитку
+			нивами|нива|нива: a field of grain|нива: поле, засіяне збіжжям
+			приливами|прилив|in waves, now stronger, now weaker; прилив is a rare word for приплив, a surge or a tide|хвилями, то сильніше, то слабше; прилив — рідкісне слово, звичайне — приплив
+			ластівку|ластівка|a swallow, the bird|невеликий птах із роздвоєним хвостом
+			зворушений|зворушити|moved, touched by a feeling|схвильований, розчулений
+			все||here: all the time|тут: весь час
+			жду|ждати|the same as чекаю, which is more common|чекаю
+			голублячий||tender, caressing; a rare word, from голубити, to caress|ніжний, пестливий; рідкісне слово, від «голубити»
+			щось||here: somehow, for some reason|тут: чомусь, якось
+			мріє|мріти|can be read two ways: from мріти, to be seen dimly, far off, or from мріяти, to dream|можна зрозуміти двояко: від «мріти», ледь видніти вдалині, або від «мріяти»
+			ген|ген|far away, over there|далеко, он там
+			край|край|here: the edge. The word is also in небокрай, horizon, which gave this site its name|тут: межа. Це слово є і в назві цього сайту: небокрай
+			як|як|here: like|тут: мов, наче
+			поколото||split into pieces|розколото на шматки
+			горить-тремтить||two verbs joined into one: горіти, to burn, and тремтіти, to tremble|два дієслова, поєднані в одне: горіти й тремтіти
+		`),
+		words: `
+			гай шуміти слухати хмарка бігти милуватися дивуватися душа весело гей дзвін гудіти здалеку думка прясти
+			нива прилив купати мов ластівка йти зворушити хтось ждати співати кохати тихий шепіт трава мріти річка
+			ген небо край золото горіти тремтіти ріка музика
 		`.trim().split(/\s+/)
 	},
 	'contra-spem-spero': {
@@ -536,6 +702,7 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 			стулю|стулити|I shall close (my eyes)|заплющу
 			хвильку|хвилька|a moment|мить
 			провідну|провідний|guiding; the verse stresses the middle, but everyday speech says провідну́|наголос тут віршовий; звичайно — провідну́
+			ясну|ясний|bright|світлу, яка сяє
 			владарку|володарка|ruler, queen|володарку
 		`),
 		words: `
@@ -549,9 +716,11 @@ export const POEMS: Readonly<Record<PoemId, Poem>> = {
 
 export const poemPath = (id: PoemId): string => `/poems/${id}`;
 export const isPoem = (id: string): id is PoemId => (POEM_IDS as readonly string[]).includes(id);
+/** A poem still in copyright, shown under its source's licence: unchanged, and without English. */
+export const isLicensed = (poem: Poem): boolean => 'portal' in poem.source;
 export const lineCount = (poem: Poem): number => poem.stanzas.flat().length;
 export const nextPoem = (id: PoemId): PoemId | null => POEM_IDS[POEM_IDS.indexOf(id) + 1] ?? null;
-export const sourceUrl = (poem: Poem): string => `https://uk.wikisource.org/wiki/${encodeURIComponent(poem.source.page).replaceAll('%2F', '/').replaceAll('%3A', ':')}`;
+export const sourceUrl = ({ page }: Book): string => `https://uk.wikisource.org/wiki/${encodeURIComponent(page).replaceAll('%2F', '/').replaceAll('%3A', ':')}`;
 
 const key = (word: string): string => word.normalize('NFC').replaceAll('\u0301', '').replaceAll("'", '’').toLowerCase();
 

@@ -14,6 +14,7 @@
 import { env, waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { ACCOUNT_HEADER, isForAccount } from '#lib/ask.ts';
 import { barePath, isPagePath, langOf, leavesUkrainian, localPath, requestLang } from '#lib/address.ts';
 import { isCounted, limitKey, tooMany } from '#lib/server/crawler.ts';
 import { clearSessionCookie, setSessionCookie } from '#lib/server/oauth.ts';
@@ -22,7 +23,7 @@ import { getStatsDb } from '#lib/server/stats-db.ts';
 import { recordServerError, serverErrorKey } from '#lib/server/stats.ts';
 import { getUserDb } from '#lib/server/user-db.ts';
 import { SESSION_COOKIE, SESSION_TOKEN, validateSession } from '#lib/server/users.ts';
-import { readSettings, type Lang } from '#lib/settings.ts';
+import { barColours, readSettings, type Lang } from '#lib/settings.ts';
 
 /** The built file with each language's interface text (scripts/text-files.ts); there is none in `npm run dev`. */
 const TEXT_FILES: Partial<Record<Lang, string>> = typeof __TEXT_FILES__ === 'undefined' ? {} : __TEXT_FILES__;
@@ -185,7 +186,8 @@ const answer: Handle = async ({ event, resolve }) => {
 			]);
 			if (!session) clearSessionCookie(event.cookies);
 			else {
-				event.locals.user = session.user;
+				// A page still open for another account: what it sends is not this one's (ask.ts accountHeader)
+				if (isForAccount(event.request.headers.get(ACCOUNT_HEADER), session.user.id)) event.locals.user = session.user;
 				if (session.renewed) setSessionCookie(event.cookies, token, session.expiresAt);
 			}
 		} catch (err) {
@@ -206,6 +208,8 @@ const answer: Handle = async ({ event, resolve }) => {
 			html
 				.replace('%app.lang%', settings.lang)
 				.replace('%app.texts%', TEXT_FILES[settings.lang] ? `<link rel="modulepreload" href="${TEXT_FILES[settings.lang]}" />` : '')
+				.replace('%app.bar.light%', barColours(settings.theme).light)
+				.replace('%app.bar.dark%', barColours(settings.theme).dark)
 				.replace('%app.theme%', settings.theme === 'system' ? '' : `data-theme="${settings.theme}"`)
 				.replace('%app.bg%', settings.background === 'plain' ? '' : `data-bg="${settings.background}"`)
 				.replace('%app.font%', settings.font === 'serif' ? '' : `data-font="${settings.font}"`)

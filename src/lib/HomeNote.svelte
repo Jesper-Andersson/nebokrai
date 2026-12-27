@@ -17,7 +17,7 @@
 	let m = $derived(messagesFor(settings.lang));
 </script>
 
-<span><b lang="uk">{note.word}</b> <span lang="en">“{note.means}”</span>{m.fromHome.is[note.kind]}
+<span><b lang="uk">{note.word}</b> <span lang="en">{m.alike.quoted(note.means)}</span>{m.fromHome.is[note.kind]}
 	{m.fromHome.instead[note.kind]} <a lang="uk" href={linkTo(wordPath(unstressed(note.entry ?? note.say)))}><Stressed text={note.say} /></a>.</span>
 
 <style>

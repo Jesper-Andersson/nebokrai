@@ -1,5 +1,5 @@
 // The built site, run on this computer as Cloudflare runs it (`wrangler dev`),
-// for the scripts that ask it for pages (smoke.ts, tell-bing.ts). Its
+// for the scripts that ask it for pages (smoke.ts, note-pages.ts). Its
 // dictionary is a copy of the nebokrai.db in the repo root, with empty
 // databases beside it, all in a folder of its own under .output, so nobody's
 // local accounts are touched. On GitHub the dictionary is the small one

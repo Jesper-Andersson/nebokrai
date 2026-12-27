@@ -16,6 +16,7 @@
 	import { linkTo } from '#lib/link.ts';
 	import { COMMON_DECKS, commonDecksFor, reviewWords } from '#lib/review/decks.ts';
 	import { answered, hardRound, hardWords, type HardRound } from '#lib/review/hard.ts';
+	import { cardMeanings } from '#lib/review/first-meanings.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { useSaved } from '#lib/saved.svelte.ts';
 	import { wordPath } from '#lib/search/slug.ts';
@@ -72,7 +73,7 @@
 		const words = hardRound(hard, asked).queue;
 		try {
 			const { words: found } = await askJson<{ words: WordCard[] }>(
-				'/api/words/cards', posting({ words, recall: true, meanings: saved.meaningsOf([...words]), places: saved.placesOf([...words]) }));
+				'/api/words/cards', posting({ words, recall: true, meanings: cardMeanings(words, saved), places: saved.placesOf([...words]) }));
 			// Come back to with Back, the round left was put back meanwhile
 			if (round?.queue.length) return;
 			const has = new Set(found.map((card) => card.word));

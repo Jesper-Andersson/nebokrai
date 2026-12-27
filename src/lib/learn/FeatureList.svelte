@@ -20,7 +20,9 @@
 	import Icon from '#lib/Icon.svelte';
 	import { finds, isAsked } from '#lib/find.ts';
 	import { messagesFor } from '#lib/i18n.ts';
-	import { ALL_WAYS, FEATURES, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Way } from '#lib/learn/features.ts';
+	import Mixed from '#lib/Mixed.svelte';
+	import { ALL_WAYS, FEATURES, MARKS, NAMED_ALONE, WAYS, isHub, wayHref, wayTo, type Mark as Sign, type Way } from '#lib/learn/features.ts';
+	import Mark from '#lib/learn/Mark.svelte';
 	import type { Pick } from '#lib/learn/picks.ts';
 	import { useSettings } from '#lib/settings.ts';
 
@@ -56,24 +58,22 @@
 	const setName = (pick: Extract<Pick, { why: 'next' }>): string => (m[pick.id].name as Record<string, string>)[pick.set];
 </script>
 
-{#snippet way(id: Way, mark: (typeof WAYS)[number]['mark'] | undefined, alone: boolean)}
+{#snippet way(id: Way, mark: Sign | undefined, alone: boolean)}
 	{@const here = pagePath() === wayHref(id)}
 	<li class={{ alone }}>
-		{#if mark !== undefined}
-			<span class="mark" aria-hidden="true">
-				{#if mark}<Icon name={mark} size={20} />{:else}<span class="letters" lang="uk">АБВ</span>{/if}
-			</span>
-		{/if}
+		{#if mark}<Mark {mark} />{/if}
 		<span class="text">
 			<a href={linkTo(wayHref(id))} aria-current={here ? 'page' : undefined}>{t.name[id]}</a>
 			{#if notes[id]}<span class="note">{notes[id]}</span>{/if}
-			{#if known}<span class="about">{t.about[id]}</span>{/if}
+			{#if known}<span class="about"><Mixed text={t.about[id]} /></span>{/if}
 		</span>
 		{#if !here}<span class="go"><Icon name="chevron-right" size={16} /></span>{/if}
 	</li>
 {/snippet}
 
-<nav class={['features', end && 'ui-page end', end, { bare: !known }]} aria-labelledby="all-features">
+<!-- data-on-every-page: a new name in this list is no news of the 500 pages it ends (scripts/page-texts.ts).
+     On Learn, which has the long list, it is what the page is about. -->
+<nav class={['features', end && 'ui-page end', end, { bare: !known }]} aria-labelledby="all-features" data-on-every-page={known ? undefined : ''}>
 	<div class="head">
 		<h2 id="all-features">{t.title}</h2>
 		{#if known}
@@ -95,6 +95,7 @@
 			<ul class="picks">
 				{#each known.picks as pick (pick.id)}
 					<li class="ui-card">
+						<Mark mark={MARKS[pick.id]} />
 						<span class="text">
 							<span class="why">{pick.why === 'next' ? t.pick.next(t.name[pick.id]) : t.pick.untried}</span>
 							<a href={linkTo(pick.why === 'next' ? `${FEATURES[pick.id]}/${pick.set}` : FEATURES[pick.id])}>{pick.why === 'next' ? setName(pick) : t.name[pick.id]}</a>
@@ -105,7 +106,7 @@
 			</ul>
 		{/if}
 		<ul class="ui-card ways">
-			{#each WAYS as { id, mark }, i (id)}{@render way(id, mark, i < NAMED_ALONE)}{/each}
+			{#each WAYS as id, i (id)}{@render way(id, MARKS[id], i < NAMED_ALONE)}{/each}
 		</ul>
 	{/if}
 </nav>
@@ -180,24 +181,12 @@
 		min-height: 3.6rem;
 	}
 
-	/* The last of eleven has the row to itself */
-	.ways li:last-child:nth-child(odd) {
+	/* The last of eleven keeps to its column, with an empty place beside it:
+	   across the whole row its arrow stood far from its name and out of line
+	   with the others, which "looks awkward" (the owner, 2026-12-24). Only a
+	   page the filter finds alone has the row, as there is nothing to line up with. */
+	.ways li:only-child {
 		grid-column: 1 / -1;
-	}
-
-	.mark {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 1.75rem;
-		color: var(--ink-2);
-	}
-
-	.letters {
-		font-family: var(--font-headword);
-		font-size: 0.65rem;
-		font-weight: 800;
-		letter-spacing: 0.02em;
 	}
 
 	.text {
@@ -316,10 +305,6 @@
 		/* A note too long for its half goes under the name, in line with it */
 		.alone .note {
 			margin-left: 0;
-		}
-
-		.mark {
-			width: 1.5rem;
 		}
 
 		/* Two to a row, the arrow stays: without it a name and an icon do not read as a link */

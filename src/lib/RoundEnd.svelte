@@ -1,10 +1,12 @@
 <!-- The end of a round of phrases or words: how many were right at once, the
-     ones missed to look at and hear again, and the page's own ways on. -->
+     ones missed to look at and hear again, in Latin letters too as the list and
+     the questions had them, and the page's own ways on. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import HearButton from '#lib/HearButton.svelte';
 	import Headword from '#lib/Headword.svelte';
 	import { messagesFor } from '#lib/i18n.ts';
+	import { latin } from '#lib/latin.ts';
 	import type { Listening } from '#lib/listening.svelte.ts';
 	import type { Round } from '#lib/phrases.ts';
 	import { useSettings } from '#lib/settings.ts';
@@ -32,6 +34,7 @@
 				<li>
 					<HearButton {listening} {phrase} label="missed-{i}" />
 					<span class="word" id="missed-{i}"><Headword text={phrase.text} size="sm" /></span>
+					{#if settings.roman === 'on'}<span class="roman">{latin(phrase.text)}</span>{/if}
 					<span class="meaning" lang="en">{phrase.meaning}</span>
 				</li>
 			{/each}
@@ -86,8 +89,14 @@
 	}
 
 	.word,
+	.roman,
 	.meaning {
 		grid-column: 2;
+	}
+
+	.roman {
+		color: var(--muted);
+		font-size: var(--text-sm);
 	}
 
 	.meaning {

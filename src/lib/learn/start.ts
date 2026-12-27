@@ -70,6 +70,15 @@ export function readReached(): string[] {
 	}
 }
 
+/** A placement result taken back: the stages it had opened are not kept as reached, and the next visit to /learn counts them anew. */
+export function forgetReached() {
+	try {
+		localStorage.removeItem(REACHED_KEY);
+	} catch {
+		// storage blocked: none were kept
+	}
+}
+
 /**
  * Whether /learn shows the path card. A learner who said shows or hides it
  * as they said; one who never said sees it while at the first two stages
@@ -100,8 +109,10 @@ export const showsToday = (at: {
 export const LETTERS_BY_PLACEMENT = 500;
 
 /**
- * Whether the letters are behind the learner: every one known, or they said
- * they read Cyrillic, or the placement test starts them past the first 500 words.
+ * Whether the letters are behind the learner: every one known, or `skipped`,
+ * which they are by the learner's own word or by a placement test that found
+ * words enough (review/progress.ts readsCyrillic). A path that starts past the
+ * first 500 words is such a test's too.
  */
 export const readsLetters = (letters: { known: number; total: number; skipped: boolean }, start: number): boolean =>
 	letters.skipped || start - 1 >= LETTERS_BY_PLACEMENT || letters.known >= letters.total;

@@ -8,9 +8,10 @@
 	import { linkTo } from '#lib/link.ts';
 	import Icon from '#lib/Icon.svelte';
 	import LinkRow from '#lib/LinkRow.svelte';
+	import Mixed from '#lib/Mixed.svelte';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import Stressed from '#lib/Stressed.svelte';
-	import { coverOf } from '#lib/covers.ts';
+	import { coverAtOnce } from '#lib/covers.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { FEATURES } from '#lib/learn/features.ts';
@@ -68,12 +69,13 @@
 			{@render head('stories', data.stories.length)}
 			<ul class="covers">
 				{#each stories as story (story.slug)}
-					{@const cover = coverOf(story.slug)}
+					{@const cover = coverAtOnce(story.slug)}
 					<li>
 						<a href={linkTo(`/read/${story.slug}`)}>
 							{#if cover}<img src={cover} alt="" width="400" height="300" />{:else}<span class="blank" aria-hidden="true"></span>{/if}
 							<b lang="uk"><Stressed text={story.title} /></b>
 							<small lang="en">{story.title_en}</small>
+							<small class="source"><Mixed text={story.series ? m.read.partOf(m.read.source[story.source], story.series.n, story.series.total) : m.read.source[story.source]} /></small>
 						</a>
 					</li>
 				{/each}
@@ -230,6 +232,14 @@
 		.two {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 1.5rem;
+		}
+	}
+
+	/* Large text on a phone: beside its heading, "All 51" ran off the screen */
+	@media (max-width: 21rem) {
+		.head {
+			flex-wrap: wrap;
+			gap: 0 1rem;
 		}
 	}
 </style>

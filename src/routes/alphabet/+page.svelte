@@ -12,6 +12,7 @@
      (/api/review/deck); a word's stress, meaning and recording come from
      /api/words/cards when it is asked. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { linkTo } from '#lib/link.ts';
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import { RadioGroup, Switch } from 'bits-ui';
@@ -31,16 +32,20 @@
 	} from '#lib/alphabet/drill.ts';
 	import { wordsToRead, type FirstWord } from '#lib/alphabet/first-words.ts';
 	import { countLetters, letterInfo, lettersOf, pair, written } from '#lib/alphabet/letters.ts';
+	import { ANKI_DECKS } from '#lib/anki-decks.ts';
 	import { RECORDINGS, RECORDINGS_CREDIT } from '#lib/alphabet/recordings.ts';
 	import { sendFinished } from '#lib/hit.ts';
 	import { messagesFor } from '#lib/i18n.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
+	import { useTellSilent } from '#lib/tell-silent.ts';
+	import { silence, takeTurn } from '#lib/turn.ts';
 	import { COMMON_DECKS } from '#lib/review/decks.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { bringIntoView, practising } from '#lib/round-layout.ts';
 	import { wordPath } from '#lib/search/slug.ts';
 	import type { WordCard } from '#lib/search/word.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { WhenReady } from '#lib/when-ready.svelte.ts';
 
 	const settings = useSettings();
 	const review = useReview();
@@ -54,6 +59,8 @@
 
 	/** How long ?next waits for the account before it starts with what this browser knows. */
 	const ACCOUNT_WAIT_MS = 1500;
+	/** And how long Start waits for the words, where a round is to have some. */
+	const WORDS_WAIT_MS = 4000;
 	let here = true;
 
 	onMount(() => {
@@ -146,6 +153,10 @@
 		void tick().then(() => bringIntoView(bar));
 	}
 
+	// A round with words waits for the decks they come from, or it would be of
+	// letters alone; but not for long, as they may not come at all.
+	const whenReady = new WhenReady(() => alphabet.ready && (options.content === 'letters' || words !== null), WORDS_WAIT_MS);
+
 	function start() {
 		pool = poolFor(options, words ?? []);
 		round = newRound();
@@ -186,18 +197,31 @@
 
 	// The radio (RadioPlayer.svelte) may be playing: it is turned down while the recording sounds.
 	// Nothing is played while muted, so the radio is left as it is too.
-	function play(url: string, ended?: () => void) {
+	const tellSilent = useTellSilent();
+	function play(url: string, ended?: () => void, pressed = false) {
 		if (options.muted) return ended?.();
 		const unduck = radio.duck();
+		let over = false;
 		const done = () => {
+			if (over) return;
+			over = true;
 			unduck();
 			ended?.();
 		};
 		const audio = new Audio(url);
+		takeTurn(() => {
+			audio.pause();
+			done();
+		});
+		const failed = (why?: unknown) => {
+			// Its own playing says nothing: a round without a connection would say it at every letter
+			if (!over && pressed && !(why instanceof Error && why.name === 'NotAllowedError')) tellSilent('failed');
+			done();
+		};
 		audio.volume = options.volume;
 		audio.addEventListener('ended', done);
-		audio.addEventListener('error', done);
-		audio.play().catch(done);
+		audio.addEventListener('error', () => failed());
+		audio.play().catch(failed);
 	}
 
 	function answer(given: string) {
@@ -243,7 +267,10 @@
 	/** The bar over the round: the next letter is brought back under it. */
 	let bar: HTMLElement | undefined = $state();
 
-	onMount(() => () => clearTimeout(timer));
+	onMount(() => () => {
+		silence();
+		clearTimeout(timer);
+	});
 
 	function forget() {
 		if (confirm(m.alphabet.forgetConfirm)) alphabet.forget();
@@ -316,7 +343,7 @@
 				<span style:width="{(round.asked / ROUND) * 100}%"></span>
 			</div>
 			{@render volume()}
-			<button type="button" class="ui-btn" onclick={stop}>{m.practice.stop}</button>
+			<button type="button" class="ui-btn" onclick={stop} {@attach pressedByBack}>{m.practice.stop}</button>
 		</div>
 	{:else}
 		<h1 class="ui-title">{m.pageTitle.alphabet}</h1>
@@ -334,7 +361,7 @@
 		     they are set suit a first round, so beside it they are folded away
 		     under a button that says how they stand. -->
 		<div class="begin no-print">
-			<button type="button" class="ui-btn ui-btn-primary start" disabled={!alphabet.ready || !letters.length} onclick={start}>
+			<button type="button" class="ui-btn ui-btn-primary start" disabled={!letters.length} aria-busy={whenReady.waiting !== null} onclick={() => whenReady.press('start', () => stage === 'setup' && start())}>
 				{m.alphabet.start(countLetters(letters))}
 			</button>
 			<button
@@ -427,10 +454,15 @@
 			chosen={options.groups}
 			onhand={(hand) => alphabet.change({ hand })}
 			onchoose={(groups) => alphabet.change({ groups })}
-			onplay={play}
+			onplay={(url) => play(url, undefined, true)}
 		/>
 
-		<p class="muted kept">
+		<p class="muted kept no-print">
+			{m.alphabet.anki.use}
+			<a href={ANKI_DECKS.alphabet}>{m.alphabet.anki.letters}</a>
+			{m.alphabet.anki.and} <a href={ANKI_DECKS.handwriting}>{m.alphabet.anki.handwriting}</a>.
+		</p>
+		<p class="muted kept no-print">
 			{m.alphabet.recordings}
 			<a href={RECORDINGS_CREDIT.category}>{RECORDINGS_CREDIT.author}</a>,
 			<a href={RECORDINGS_CREDIT.licenceUrl}>{RECORDINGS_CREDIT.licence}</a>, {m.alphabet.commons}.
@@ -458,7 +490,7 @@
 				onplay={(url) => {
 					held = true;
 					clearTimeout(timer);
-					play(url);
+					play(url, undefined, true);
 				}}
 			/>
 		{/key}
@@ -505,6 +537,8 @@
 					</button>
 				{/if}
 			</div>
+			<!-- Its file comes when it is needed: the lessons' names are in it -->
+			{#await import('#lib/learn/NextToday.svelte') then { default: NextToday }}<NextToday />{:catch}{/await}
 		</section>
 	{/if}
 </div>

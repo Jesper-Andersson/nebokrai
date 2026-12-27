@@ -41,7 +41,8 @@ BATCH_BYTES = 50_000
 # left out of D1. D1 bills every index entry as a row written, so an index on
 # a big table is paid for again with every load.
 # - forms_plain (573,000 entries): import_wiktionary.py and import_stories.py
-#   look up forms by plain spelling; the site looks them up by entry_id.
+#   look up forms by plain spelling; the site looks them up by entry_id, and
+#   finds the entries of a spelling in search_keys (practice/ease.ts).
 LOCAL_ONLY = {"forms_plain"}
 
 

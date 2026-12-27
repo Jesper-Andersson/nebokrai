@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-	LIST_ID, cleanListName, fitListName, nameTaken, newListId, parseLists, planListMerge, pruneLists, renamed, withList,
+	LIST_ID, cleanListName, fitListName, nameTaken, newListId, parseLists, planListMerge, pruneLists, rebased, renamed, withList,
 	withWords, withoutList, withoutWords
 } from '../src/lib/lists.ts';
 import { MAX_LISTS, MAX_LIST_NAME, type WordList } from '../src/lib/saved.ts';
@@ -116,4 +116,17 @@ test('a name from a file is made to fit', () => {
 	assert.equal(fitListName(' \n '), '');
 	const long = fitListName('й'.repeat(MAX_LIST_NAME + 20));
 	assert.equal(cleanListName(long), long);
+});
+
+test('what was done to the lists while the account’s were on their way stays done', () => {
+	const before = [list('food', 'Їжа', ['хліб', 'сир']), list('home', 'Дім', ['стіл']), list('old', 'Старе')];
+	const now = [list('food', 'Страви', ['сир', 'кава']), list('home', 'Дім', ['стіл']), list('new', 'Нове', ['ніч'])];
+	// Meanwhile another device put вода in Їжа and made a list
+	const answer = [list('food', 'Їжа', ['хліб', 'сир', 'вода']), list('home', 'Дім', ['стіл']), list('old', 'Старе'), list('far', 'Далеке', ['день'])];
+	const saved = new Set(['хліб', 'сир', 'кава', 'вода', 'ніч', 'день']); // стіл was removed
+	assert.deepEqual(
+		Object.fromEntries(rebased(answer, before, now, saved).map((l) => [l.name, l.words])),
+		{ Страви: ['сир', 'вода', 'кава'], Дім: [], Далеке: ['день'], Нове: ['ніч'] });
+	// Nothing done here: the account's lists as they are, also where one was deleted elsewhere
+	assert.deepEqual(rebased([list('home', 'Дім')], before, before, saved), [list('home', 'Дім')]);
 });

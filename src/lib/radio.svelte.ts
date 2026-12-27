@@ -117,9 +117,10 @@ export class Radio {
 	/**
 	 * Turn the radio down while something short plays over it (a word's
 	 * recording). Returns the function that turns it back up; calling that
-	 * more than once is harmless.
+	 * more than once is harmless. `long`: a whole list is played, with pauses
+	 * to say each line in, and whoever asks turns it up again for certain.
 	 */
-	duck(): () => void {
+	duck(long = false): () => void {
 		let ducked = true;
 		const release = () => {
 			if (!ducked) return;
@@ -128,7 +129,7 @@ export class Radio {
 			this.#ducks--;
 			this.#applyVolume();
 		};
-		const limit = setTimeout(release, DUCK_LIMIT_MS);
+		const limit = long ? undefined : setTimeout(release, DUCK_LIMIT_MS);
 		this.#ducks++;
 		this.#applyVolume();
 		return release;

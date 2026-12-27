@@ -66,10 +66,21 @@ function slipOf(typed: string, form: string): boolean {
 	return (x.length <= 1 && y.length <= 1) || (x.length === 2 && y.length === 2 && x[0] === y[1] && x[1] === y[0]);
 }
 
+/** Spaces and marks before and after a word. Not the apostrophe or the hyphen, which belong to words. */
+const AROUND = /^[\s.,!?;:…«»„“”"()]+|[\s.,!?;:…«»„“”"()]+$/g;
+
+/** What was typed, without those. */
+export const bareWord = (given: string): string => given.replace(AROUND, '');
+
+/** The same as it is compared: with with look-alike Latin letters read as Cyrillic. */
+export const typedWord = (given: string): string => plain(cyrillicTwins(bareWord(given)));
+
 /**
  * Marks `given` against `answer`, its other right spellings `also` (as
  * `plain()` writes them: столу beside столі) and every form of the word.
- * Stress marks, capitals and the kind of apostrophe do not count.
+ * Stress marks, capitals and the kind of apostrophe do not count, nor does a
+ * stop, comma or quotation mark round the word: a phone's keyboard adds a full
+ * stop after two spaces, and "лісі." was told to check its spelling.
  *
  * An answer in Latin letters counts when it is the form as the site shows it
  * (latin.ts) or its national transliteration: dyakuyu or diakuiu for дякую,
@@ -82,7 +93,7 @@ function slipOf(typed: string, form: string): boolean {
  * could not see what was wrong.
  */
 export function checkTyped(answer: string, also: readonly string[], forms: readonly string[], given: string): Typed {
-	const typed = plain(cyrillicTwins(given.trim()));
+	const typed = typedWord(given);
 	if (!typed) return 'wrong';
 	if (isCyrillic(typed)) {
 		if (typed === plain(answer) || also.includes(typed)) return 'right';

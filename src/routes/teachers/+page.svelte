@@ -58,7 +58,7 @@
 
 		<h2 id="print">Друк</h2>
 		<p>
-			Пояснення, оповідання, діалоги, теми, абетку й сторінки слів можна друкувати просто з браузера. Меню й
+			Пояснення, оповідання, діалоги, теми, абетку, сторінки слів і ваші власні списки слів можна друкувати просто з браузера. Меню й
 			кнопки на папір не потрапляють, а текст завжди темний на білому. Прихований переклад не друкується: якщо він
 			потрібен, спершу відкрийте його.
 		</p>
@@ -78,7 +78,7 @@
 		</p>
 	{:else}
 		<p class="lead">
-			Nebokrai is free and has no adverts, and your students need no account. Here is what you can use
+			Nebokrai is free and has no ads, and your students need no account. Here is what you can use
 			in a lesson and at home.
 		</p>
 
@@ -120,8 +120,8 @@
 
 		<h2 id="print">Printing</h2>
 		<p>
-			You can print the explanations, stories, dialogues, topics, the alphabet and the word pages straight from
-			your browser. Menus and buttons stay off the paper, and the text is always dark on white. Hidden English is not
+			You can print the explanations, stories, dialogues, topics, the alphabet, the word pages and your own word
+			lists straight from your browser. Menus and buttons stay off the paper, and the text is always dark on white. Hidden English is not
 			printed, so show it first if you want it on the page.
 		</p>
 

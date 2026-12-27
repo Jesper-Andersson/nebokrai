@@ -18,7 +18,7 @@
 </script>
 
 <span class="alike">{m.alike.inLang[note.lang]} <b lang={note.lang}>{note.word}</b>
-	{note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">“{note.means}”</span>.
+	{note.also ? m.alike.alsoMeans : m.alike.means} <span lang="en">{m.alike.quoted(note.means)}</span>.
 	{m.alike.say} <a lang="uk" href={linkTo(wordPath(unstressed(note.say)))}><Stressed text={note.say} /></a>.</span>
 
 <style>

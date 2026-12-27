@@ -24,3 +24,12 @@ export function runs(text: string): Run[] {
 	if (end < text.length) out.push({ text: text.slice(end), uk: false });
 	return out;
 }
+
+/**
+ * A Ukrainian text cut around the endings it names (-ій, -ого), every second
+ * piece one of them: they are not to be broken at their hyphen. по-перше is a
+ * word and not an ending.
+ */
+export function endings(text: string): string[] {
+	return text.split(/((?<![\p{L}\u0301])-[\p{Script=Cyrillic}\u0301]+-?)/u);
+}

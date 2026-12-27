@@ -1,0 +1,13 @@
+{
+	"time": "13:30",
+	"kind": "changed",
+	"title": {
+		"en": "Back closes what is open first",
+		"uk": "«Назад» спершу закриває те, що відкрито"
+	},
+	"body": {
+		"en": "On an Android phone, Back now closes the search, the settings or a word’s card, or stops the exercise, and only then leaves the page.",
+		"uk": "На телефоні з Android «Назад» тепер спочатку закриває пошук, налаштування чи картку слова або зупиняє вправу, і лише потім виходить зі сторінки."
+	},
+	"href": "/learn"
+}

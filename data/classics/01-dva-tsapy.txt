@@ -1,0 +1,21 @@
+title: Про двох цапів
+title_en: The two billy goats
+level: 2
+author: Михайло Коцюбинський
+printed: «Друкар», Київ, 1919
+source: П'ять казочок
+---
+З одного берега йде до рі́чки білий цап, а з другого берега підходить чорний цап. І той хоче через річку перейти, і другий.
+= From one bank a white billy goat comes to the river, and from the other bank comes a black one. Both of them want to cross.
+
+А через річку місток. Такий вузький, що тільки один може перейти, а двом тісно.
+= There is a little bridge over the river. It is so narrow that only one can cross at a time; there is no room for two.
+
+Не хотів білий цап зачекати, поки перейде чорний, а чорний не хотів чека́ти, поки перейде білий.
+= The white goat would not wait for the black one to cross, and the black goat would not wait for the white one.
+
+Ступили обидва на місток, зійшлися посередині та й ну один о́дного лобами й рога́ми бити!
+= They both stepped onto the bridge, met in the middle and set about butting each other with their heads and horns!
+
+Билися, билися, та й скінчилося на то́му, що обидва впали у воду і втопи́лися.
+= They fought and fought, and in the end they both fell into the water and drowned.

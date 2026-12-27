@@ -1,18 +1,21 @@
-<!-- "Pick up where you left off", under the word of the day on the search
-     page: a line each for what there is to do today, and the saved words.
+<!-- "Pick up where you left off", between the search box and the word of the day
+     on the search page: the next thing to do today, and a way to the rest.
 
        Next letters            7 of 33 letters started     Start →
-       12 cards to review      Flashcards                  Review →
-       Lesson: Where to        Grammar                     Start →
-       Saved words             34 words                    Open →
+       All of today            2 more things to do         See all →
 
-     For someone who has been here before: what is left of today's list, the
-     same as /learn has, in its words and its order (learn/today.ts), and the
-     saved words. Until 2026-12-22 this page counted for itself, and after a
-     first flashcard it said "No cards to review today" and nothing more, while
-     /learn went on to the letters. With the list done, one line says so. The
-     list comes in a file of its own, which a newcomer never fetches: the
-     lessons' names are in it.
+     For someone who has been here before: the first of today's list that is not
+     done, the same as /learn has, in its words and its order (learn/today.ts).
+     Until 2026-12-24 the whole list stood under the word of the day, with its
+     first line at 591 of a phone's 664 pixels, under a hard word (the owner's
+     pick, "C": only the next thing, so that the word is still on the first
+     screen). With one thing left or none, the second line is the saved words.
+     With the list done, one line says so. The list comes in a file of its own,
+     which a newcomer never fetches: the lessons' names are in it.
+
+     Only the browser knows what was begun, so the two lines arrive after the
+     page. Room is kept for them, or the word of the day would jump down: a
+     script in app.html marks the page before it is drawn (data-begun).
 
      A newcomer, as /learn counts one (isNewcomer), gets the ways in (user,
      2026-12-21): the first phrases, which ask nothing, then the three that
@@ -103,6 +106,8 @@
 	let day = $state.raw<LearnDay | null>(null);
 	let textOf = $state.raw<typeof taskText | null>(null);
 	let asked = false;
+	/** The list's file could not be fetched. */
+	let missing = $state(false);
 	$effect(() => {
 		if (!now || newcomer || asked) return;
 		asked = true;
@@ -112,7 +117,8 @@
 			day = made;
 			textOf = text.taskText;
 		}).catch(() => {
-			// No connection: the saved words' line, and /learn is in the header
+			// No connection: a line to /learn, which may be kept here
+			missing = true;
 		});
 	});
 	// Kept to the hour: a page left open, or come back to with the Back button,
@@ -129,7 +135,8 @@
 		};
 	});
 	let left = $derived(day?.tasks.filter((task) => !task.done) ?? []);
-	let shown = $derived(!newcomer && (day !== null || savedCount > 0));
+	/** Not before the list has something to say: it waits for the cards to be counted. */
+	let shown = $derived(!newcomer && (missing || !!day?.tasks.length));
 
 	/** As /learn's follow(true): the levelled path is wanted, so /learn leads with it from now on. */
 	function follow() {
@@ -195,42 +202,70 @@
 {/snippet}
 
 {#if first && newcomer && !quiet}{@render waysIn()}{/if}
-{@render daily()}
 {#if quiet}
 	<!-- Only the word of the day -->
 {:else if shown}
-	<section class="ui-page" aria-labelledby="pick-up">
+	<section class="ui-page next" aria-labelledby="pick-up">
 		<h2 class="ui-label" id="pick-up">{m.home.pickUp}</h2>
 		<ul>
-			{#if day && textOf}
-				{#each left as task (task.kind)}
-					{@const text = textOf(m, task, day.about)}
-					{@render line(text.href, text.name, text.about, text.go,
-						task.kind === 'words' && !task.due ? (event) => toWords(event, text.href) : undefined)}
-				{:else}
-					{#if day.tasks.length}{@render line('/learn', m.learn.today.title, m.learn.today.allDone, m.learn.today.see)}{/if}
-				{/each}
+			{#if day && textOf && left[0]}
+				{@const task = left[0]}
+				{@const text = textOf(m, task, day.about)}
+				{@render line(text.href, text.name, text.about, text.go,
+					task.kind === 'words' && !task.due ? (event) => toWords(event, text.href) : undefined)}
+			{:else}
+				{@render line('/learn', m.learn.today.title, missing ? '' : m.learn.today.allDone, m.learn.today.see)}
 			{/if}
-			{#if savedCount}
+			{#if left.length > 1}
+				{@render line('/learn', m.home.allToday, m.home.moreToday(left.length - 1), m.home.allTodayGo)}
+			{:else if savedCount}
 				{@render line('/saved', m.pageTitle.saved, m.home.savedCount(savedCount), m.home.savedGo)}
 			{/if}
 		</ul>
 	</section>
-{:else if newcomer && !first}
-	{@render waysIn()}
+{:else if !newcomer}
+	<!-- As tall as the lines to come. `now`: from here on the browser has read what it holds, and it is known that they come -->
+	<div class={['ui-page next room', { sure: now }]} aria-hidden="true">
+		<p class="ui-label">&nbsp;</p>
+		<ul>
+			{#each [0, 1] as i (i)}<li><span class="row"><b>&nbsp;</b><span class="waits">&nbsp;</span><span class="go">&nbsp;</span></span></li>{/each}
+		</ul>
+	</div>
 {/if}
+{@render daily()}
+{#if newcomer && !first && !quiet}{@render waysIn()}{/if}
 
 <style>
 	/* As wide as the search box and the word of the day above it */
-	section {
+	section,
+	.room {
 		max-width: var(--search);
 		margin-top: 1.5rem;
+	}
+
+	/* Between the box and the word of the day, near the box */
+	.next {
+		margin-block: 0.5rem 1rem;
+	}
+
+	/* Nobody is told of the room, and it is not there for one who has begun nothing here */
+	.room {
+		visibility: hidden;
+	}
+
+	.room p {
+		margin: 0;
+	}
+
+	:global(:root:not([data-begun])) .room:not(.sure) {
+		display: none;
 	}
 
 	/* No rule after the heading here: a rule in this list stands between two
 	   entries and nowhere else. With the heading's and the first entry's, one
 	   entry alone had two lines over it and nothing to part (user, 2026-11-16). */
-	h2::after {
+	h2::after,
+	.room p::after {
 		content: none;
 	}
 
@@ -250,7 +285,8 @@
 		border-top: 1px solid var(--border);
 	}
 
-	a {
+	a,
+	.row {
 		display: flex;
 		align-items: baseline;
 		gap: 0.25rem 0.75rem;
@@ -291,7 +327,8 @@
 
 	/* On a phone: the name and the way in on one line, what waits under them */
 	@media (max-width: 600px) {
-		a {
+		a,
+		.row {
 			flex-wrap: wrap;
 		}
 

@@ -12,6 +12,7 @@
      asked in writing. The rules are in numbers/sets.ts; the page
      (NumberSet.svelte) keeps the round. Built as PhraseRound.svelte is. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { onMount, tick } from 'svelte';
 	import HearButton from '#lib/HearButton.svelte';
 	import Headword from '#lib/Headword.svelte';
@@ -136,7 +137,7 @@
 
 <div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(round.total - round.queue.length + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 </div>
 
 {#key round}

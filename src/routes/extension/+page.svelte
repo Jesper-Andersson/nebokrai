@@ -16,9 +16,15 @@
 	let m = $derived(messagesFor(settings.lang));
 	let uk = $derived(settings.lang === 'uk');
 
+	// Edge takes extensions from Chrome's store as well. Until its own store has
+	// this one, Chrome's button is the one for a visitor in Edge, who was shown
+	// "Chrome" and "Firefox" and nothing for the browser in front of them.
+	let borrowed = $derived(data.browser === 'edge' && !offered().some((store) => store.browser === 'edge'));
+	let ownStore = $derived(borrowed ? 'chrome' : data.browser);
+
 	// The visitor's own browser first, and its button the filled one
 	let stores = $derived(
-		[...offered()].sort((a, b) => Number(b.browser === data.browser) - Number(a.browser === data.browser))
+		[...offered()].sort((a, b) => Number(b.browser === ownStore) - Number(a.browser === ownStore))
 	);
 </script>
 
@@ -35,8 +41,9 @@
 
 	<div class="stores">
 		{#each stores as store (store.browser)}
-			{@const own = store.browser === data.browser}
-			{@const label = own ? (uk ? `Додати до ${store.name}` : `Add to ${store.name}`) : store.name}
+			{@const own = store.browser === ownStore}
+			{@const name = own && borrowed ? 'Edge' : store.name}
+			{@const label = own ? (uk ? `Додати до ${name}` : `Add to ${name}`) : name}
 			{#if store.url}
 				<a class="ui-btn" class:ui-btn-primary={own} href={store.url} rel="noopener">{label}</a>
 			{:else}
@@ -47,13 +54,22 @@
 	</div>
 	<p class="small">
 		{#if uk}
-			Безплатно, без реклами й відстеження.{#if !data.browser}{' '}Розширення працює в браузерах на
+			Безкоштовно, без реклами й відстеження.{#if !data.browser}{' '}Розширення працює в браузерах на
 				комп’ютері: Chrome, Firefox та Edge.{/if}
 		{:else}
 			Free, with no ads and no tracking.{#if !data.browser}{' '}The extension is for browsers on a
 				computer: Chrome, Firefox and Edge.{/if}
 		{/if}
 	</p>
+	{#if borrowed}
+		<p class="small">
+			{#if uk}
+				Edge встановлює розширення з Chrome Web Store. Якщо Edge попросить, дозвольте розширення з інших магазинів.
+			{:else}
+				Edge installs the extension from the Chrome Web Store. If Edge asks, allow extensions from other stores.
+			{/if}
+		</p>
+	{/if}
 
 	<figure>
 		<img
@@ -109,7 +125,7 @@
 
 		<h2>Save as you read</h2>
 		<p>
-			Logged in here, a bookmark on the card saves the word to your lists, ready for
+			If you are logged in here, the bookmark on the card saves the word to your lists, ready for
 			<a href={linkTo('/review')}>flashcards</a> or an Anki export.
 		</p>
 

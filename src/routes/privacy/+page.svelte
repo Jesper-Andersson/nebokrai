@@ -196,8 +196,9 @@
 			Дещо завантажується з інших сайтів, які бачать ваш запит так само, як будь-який сайт: записи
 			вимови — з Вікісховища, коли ви натискаєте кнопку відтворення або коли слово
 			автоматично озвучує картка чи вправа на наголос (і там, і там звук можна вимкнути) або вправа на правопис, фото профілю на сторінці
-			<a href={linkTo('/about')}>Про проєкт</a> — з GitHub, а перевірка на сторінці повідомлення про помилку,
-			яка відрізняє людину від програми, — з Cloudflare (Turnstile).
+			<a href={linkTo('/about')}>Про проєкт</a> — з GitHub, а перевірка,
+			яка відрізняє людину від програми, — з Cloudflare (Turnstile). Вона є на сторінці повідомлення про
+			помилку, а якщо ви не ввійшли, то й у формах для коментаря, виправлення та нового слова.
 		</p>
 		<p>
 			Сайт працює на Cloudflare, через який проходить кожен запит. Ми не зберігаємо вашу IP-адресу:
@@ -248,7 +249,7 @@
 			Google or GitHub, we store that service’s id for you, your name, your saved words and
 			which of their meanings you are learning, which line of our own stories, poems and texts you saved a word from, the names you give your lists, which words you have exported, your flashcard reviews, your placement
 			test result, how well you know each letter of the alphabet, which stories you have marked as
-			read, which first phrases, dialogues, topics, numbers and sets of sentences you have practised and when, your best result in each level check, your last answer to
+			read, which first phrases, dialogues, topics, numbers and sets of sentences you have practised and when, your best result in each stage check, your last answer to
 			each question of the stress practice, and the days you practised on, so that they follow
 			you to every device. We do not ask for your email address and never see your password. “Delete account” in the settings removes all of it at once. To know how many people keep learning, we count how
 			many accounts reviewed flashcards, saved words or made progress such as the placement test in
@@ -388,7 +389,7 @@
 		</p>
 		<p>
 			We also count, as totals for each day with nothing about you: rounds of the alphabet trainer,
-			of grammar, stress, spelling and sentence practice finished, level checks finished, flashcard sessions finished, and how often each word page
+			of grammar, stress, spelling and sentence practice finished, stage checks finished, flashcard sessions finished, and how often each word page
 			that has no meaning yet is opened by someone who is there.
 		</p>
 		<p>
@@ -404,13 +405,14 @@
 			Three things are loaded from other sites, which see the request as any site would: recordings
 			come from Wikimedia Commons when you press play, or when a flashcard or the stress practice
 			plays a word by itself (both can be turned off), or in the spelling practice, the profile picture on the
-			<a href={linkTo('/about')}>About</a> page comes from GitHub, and the check on the report page that
-			tells a person from a program comes from Cloudflare (Turnstile).
+			<a href={linkTo('/about')}>About</a> page comes from GitHub, and the check that
+			tells a person from a program comes from Cloudflare (Turnstile). That check is on the report page, and on
+			the forms for a comment, a correction or a new word when you are not logged in.
 		</p>
 		<p>
 			The site runs on Cloudflare, which every request passes through. We do not store your IP
 			address: it is used only for a few minutes, to limit how many reports can be sent in a row, and
-			for the day's visit count.
+			for the day’s visit count.
 		</p>
 		<p>
 			To tell people from bots, Cloudflare runs a short check in your browser when you open a page.
@@ -430,7 +432,7 @@
 			of it, so that a pair such as <span lang="uk">будь ласка</span> is read as one. It does not send the page, its
 			address or anything else you read; these requests carry no cookie, and we neither count nor
 			store them. When you press the bookmark to save a word, that request is made with your
-			sign-in on this site, just as when you save a word here. The extension’s settings are kept by
+			login on this site, just as when you save a word here. The extension’s settings are kept by
 			your browser.
 		</p>
 		<p>

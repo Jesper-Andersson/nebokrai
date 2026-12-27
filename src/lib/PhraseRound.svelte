@@ -5,6 +5,7 @@
      Keys 1 to 4 answer, R plays the phrase, Enter goes on. The rules are in
      phrases.ts; the page (PhraseGroup.svelte, WordTopic.svelte) keeps the round. -->
 <script lang="ts">
+	import { pressedByBack } from '#lib/back.ts';
 	import { tick, type Snippet } from 'svelte';
 	import Headword from '#lib/Headword.svelte';
 	import Icon from '#lib/Icon.svelte';
@@ -92,7 +93,7 @@
 
 <div class="ui-round-bar" bind:this={bar} {@attach practising}>
 	<span class="ui-badge">{m.alphabet.count(finished + 1, round.total)}</span>
-	<button type="button" class="ui-btn" onclick={onstop}>{m.practice.stop}</button>
+	<button type="button" class="ui-btn" onclick={onstop} {@attach pressedByBack}>{m.practice.stop}</button>
 </div>
 
 {#key round}

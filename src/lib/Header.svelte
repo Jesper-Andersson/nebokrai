@@ -239,8 +239,11 @@
 		   draws it only on a page that has no tab. */
 		border-bottom: var(--ribbon-height) solid transparent;
 		background: var(--frame);
+		/* Written once, without -webkit-: the build adds that for older Safari.
+		   With both written here it kept only the -webkit- one, which Chrome and
+		   Firefox do not know, and the page showed through the bar unblurred
+		   until 2026-12-24 (tests/css-prefixes.test.ts). */
 		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
 		/* The ribbon runs a window's width each way from the tab; cut it at the
 		   window's edges. `clip` only: `hidden` would cut the tab's foot too. */
 		overflow-x: clip;

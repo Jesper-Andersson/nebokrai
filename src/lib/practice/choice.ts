@@ -16,20 +16,22 @@
 // each has to have a clue that leaves one. A verb is always chosen, never
 // typed: to type it a learner would have to be told which verb.
 //
+// What each rule says is in choice-rules.ts, for the pages that show it.
+//
 // Nothing here imports from Svelte or reads the database, so `npm test` runs
 // it.
 import { plain } from '../search/normalize.ts';
-import { ASPECT_PICKS, ASPECT_RULES } from './aspect.ts';
-import { BECAUSE_PICKS, BECAUSE_RULES } from './because.ts';
-import { CONDITION_PICKS, CONDITION_RULES } from './conditions.ts';
-import { MOTION_PICKS, MOTION_RULES } from './motion.ts';
-import { NOBODY_PICKS, NOBODY_RULES } from './nobody.ts';
-import { NUMBER_CASE_PICKS, NUMBER_CASE_RULES } from './number-cases.ts';
-import { OWN_PICKS, OWN_RULES } from './own.ts';
-import { PARTICIPLE_PICKS, PARTICIPLE_RULES } from './participles.ts';
-import { PREFIX_PICKS, PREFIX_RULES } from './prefixes.ts';
-import { RELATIVE_PICKS, RELATIVE_RULES } from './relative.ts';
-import { VERBAL_ADVERB_PICKS, VERBAL_ADVERB_RULES } from './verbal-adverbs.ts';
+import { ASPECT_PICKS } from './aspect.ts';
+import { BECAUSE_PICKS } from './because.ts';
+import { CONDITION_PICKS } from './conditions.ts';
+import { MOTION_PICKS } from './motion.ts';
+import { NOBODY_PICKS } from './nobody.ts';
+import { NUMBER_CASE_PICKS } from './number-cases.ts';
+import { OWN_PICKS } from './own.ts';
+import { PARTICIPLE_PICKS } from './participles.ts';
+import { PREFIX_PICKS } from './prefixes.ts';
+import { RELATIVE_PICKS } from './relative.ts';
+import { VERBAL_ADVERB_PICKS } from './verbal-adverbs.ts';
 import type { Example } from './intros.ts';
 import type { Gap, Random } from './round.ts';
 
@@ -46,27 +48,13 @@ export interface Pick {
 	why: string;
 }
 
-/** A row of what a rule says, for its card and the lesson's page: the clues, a verb with one, and what it means. */
-export interface ChoiceRule {
-	/** A key of `practice.verb.when` in i18n.ts. */
-	when: string;
-	clues: string;
-	/** The verb in [ ], as intros.ts marks it. */
-	example: string;
-}
-
 const PICKS: Readonly<Record<string, readonly Pick[]>> = {
 	...ASPECT_PICKS, ...MOTION_PICKS, ...PREFIX_PICKS, ...RELATIVE_PICKS, ...CONDITION_PICKS, ...PARTICIPLE_PICKS, ...VERBAL_ADVERB_PICKS,
 	...BECAUSE_PICKS, ...OWN_PICKS, ...NOBODY_PICKS, ...NUMBER_CASE_PICKS
 };
-const RULES: Readonly<Record<string, readonly ChoiceRule[]>> = {
-	...ASPECT_RULES, ...MOTION_RULES, ...PREFIX_RULES, ...RELATIVE_RULES, ...CONDITION_RULES, ...PARTICIPLE_RULES, ...VERBAL_ADVERB_RULES,
-	...BECAUSE_RULES, ...OWN_RULES, ...NOBODY_RULES, ...NUMBER_CASE_RULES
-};
 
 export const isChoicePoint = (point: string): boolean => point in PICKS;
 export const picksOf = (point: string): readonly Pick[] => PICKS[point] ?? [];
-export const choiceRules = (point: string): readonly ChoiceRule[] => RULES[point] ?? [];
 export const choiceCount = (point: string): number => picksOf(point).length;
 
 /** What a round has asked so far: how often each reason, verb and sentence. */

@@ -141,3 +141,27 @@ export function pruneLists(lists: WordList[], saved: Set<string>): WordList[] {
 	return lists.map((l) =>
 		l.words.every((w) => saved.has(w)) ? l : { ...l, words: l.words.filter((w) => saved.has(w)) });
 }
+
+/**
+ * The account's lists (`answer`), with what was done here since `before`, while
+ * they were on their way: lists made, renamed and deleted, words put in and
+ * taken out. Words that are not `saved` are in none.
+ */
+export function rebased(answer: WordList[], before: WordList[], now: WordList[], saved: Set<string>): WordList[] {
+	const had = new Map(before.map((l) => [l.id, l]));
+	const here = new Map(now.map((l) => [l.id, l]));
+	let lists = answer.filter((l) => here.has(l.id) || !had.has(l.id));
+	for (const list of now) {
+		const old = had.get(list.id);
+		if (!lists.some((l) => l.id === list.id)) {
+			if (!old && !nameTaken(lists, list.name)) lists = withList(lists, list);
+			continue;
+		}
+		if (old && old.name !== list.name && !nameTaken(lists, list.name, list.id)) lists = renamed(lists, list.id, list.name);
+		const words = new Set(list.words);
+		lists = withoutWords(lists, list.id, old?.words.filter((w) => !words.has(w)) ?? []);
+		const were = new Set(old?.words);
+		lists = withWords(lists, list.id, list.words.filter((w) => !were.has(w)));
+	}
+	return pruneLists(lists, saved);
+}

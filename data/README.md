@@ -45,9 +45,9 @@ down to lines with `"lang_code": "uk"`; the format is the same.
 | `cloze` | Sentence with one noun to fill in after a preposition (Tatoeba) or a verb (Tatoeba, or made from a frame) | 8,599 |
 | `search_keys` | normalised lookup key pointing at an entry | 1,831,356 |
 | `nonstandard` | Ukrainian word to say instead of a non-standard one (`data/nonstandard.tsv`) | 471 words |
-| `texts` | story to read, with its licence and credits (`import_stories.py`) | 39 |
-| `text_pages` | page of a story: its English and its recording | 574 |
-| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 1,496 |
+| `texts` | story to read, with its licence and credits (`import_stories.py`) | 51 |
+| `text_pages` | page of a story: its English and its recording | 825 |
+| `text_sentences` | sentence of a story, with stress marks and the entry words of each word | 2,232 |
 
 Pages that only say "genitive singular of X" are skipped (26,760), because the
 same forms are already in X's own table.
@@ -290,6 +290,17 @@ The importer puts right four kinds of slip in the extract:
   Cyrillic ones (`cтрива́ти`) are made Cyrillic. The rest is by hand in
   `data/headword-corrections.tsv`: силою was shown as си́лоб, a proverb only as
   far as its comma. A hyphen there leaves a page out.
+- **The stress on the wrong syllable.** побажання was shown as поба́жання.
+  `data/stress-corrections.tsv` has the words, found by comparing each headword
+  with a stress dictionary, and `correct_stress` moves the mark in the headword,
+  the forms, the Latin spelling and where other pages name the word. A headword
+  with no mark takes the one its own IPA has (`marked_by_ipa`).
+- **The sounds of another word.** A page with two words of one spelling lists
+  the IPA and the recording of both for each, so горо́д ("garden") was read
+  aloud as го́род ("town"). `own_sound` takes the IPA with the headword's
+  stress, and `share_recordings` leaves a recording that two stresses share with
+  the commoner word: the other is read by the visitor's own device. No one has
+  listened to the recordings to tell which of the two they say.
 - **No meaning at all.** Some pages only ask for a translation, and Росія and
   Україна each had an empty second page. `data/extra-meanings.tsv` gives the
   real words a meaning; `drop_meaningless` leaves the others out (7 in December 2026).
@@ -442,7 +453,8 @@ word page shows behind the mark. `add_examples.py` and `add_cloze.py` apply
 them to a built database without new entry ids.
 
 Two files name sentences by hand for one entry each, for common words the
-matching leaves without any (in December 2026, 451 of the 5,000 commonest).
+matching leaves without any (in December 2026, 451 of the 5,000 commonest and
+1,466 of the next 5,000).
 `chosen-examples.tsv` holds Tatoeba ids: зуб has two entries that mean "tooth",
 so none of Tatoeba's 104 sentences could be matched to either.
 `own-examples.tsv` holds sentences written for Nebokrai, where Tatoeba has none
@@ -629,7 +641,10 @@ pattern is a point named by its verb, preposition and case
 (`diakuvaty-dat`, `chekaty-na-acc`), and its rows in `cloze` carry
 `cue_start` and `cue_length`: where the verb stands, for the page to set in
 bold. A pattern whose preposition takes one case only (`думати про`) is shown
-on the word page and not practised.
+on the word page and not practised. So are the rest under `[page]`, 200 or so
+verbs added in December 2026 from what Rada_Trees (parliament transcripts,
+CC BY 4.0), Wiktionary and Tatoeba show: the page needs no sentences, practice
+does.
 
 A Tatoeba sentence is kept for a pattern when a form of its verb that no other
 word has is followed, within three words and with only words that describe a
@@ -692,14 +707,28 @@ credits.
 
     python3 data/import_stories.py nebokrai.db --fetch   # first time: 40 pages, about 1 MB, into data/raw/storybooks/
     python3 data/import_stories.py nebokrai.db           # again, offline
+    python3 data/import_stories.py nebokrai.db --new     # only add stories of data/ the database lacks; the rest keep their rows
     python3 data/import_stories.py nebokrai.db --check
 
-Ten more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
+Slips in these stories are put right as they are read in, from
+`data/storybooks-corrections.tsv`: a wrong comma or capital in the Ukrainian,
+never a word the reader of the recording says, and an English sentence that says
+something else than the Ukrainian beside it. A line that no longer fits the page
+stops the script.
+
+Twelve more are Ukrainian tales in the public domain, from a Kyiv reader of 1918:
 `data/folk-tales/`, whose README says what was changed. They are read from the
 repository, and have no recordings. They
 are there because the Storybooks stories come from Africa and none is one a
 Ukrainian grew up with, and because a tale repeats its words: Рукавичка names
 the mouse six times.
+
+Ten are tales by Mykhailo Kotsiubynsky and Ivan Franko, `data/classics/`, also
+in the public domain and treated the same way. Kotsiubynsky's five are the
+shortest texts by a known writer that were found: 64 to 145 words.
+
+Twenty-two more are stories written for Nebokrai, `data/neighbours/`, for
+learners in their first year: its README has the rules they follow.
 
 **Covers:** a new story needs `src/lib/assets/covers/<slug>.svg`, 480 by 360: one
 symbol from the story, 270 high, in the middle, on the colour of its level
@@ -709,8 +738,8 @@ symbol from the story, 270 high, in the middle, on the colour of its level
 
 The script makes the three tables again on every run and prints, per story,
 its level, word count, unknown words, and the share left without a stress mark. `--check` stops with an error if a lemma has no entry, a stress mark is
-not the dictionary's only stressed spelling, a sentence differs from the
-original by more than stress, or a page has no recording.
+not the dictionary's only stressed spelling, a sentence differs from its
+unstressed copy by more than stress, or a page has no recording.
 
 - **Sentences:** each page is split after `.`, `!`, `?` or `…` (and any closing
   quote) when a capital follows; in a tale also where a speaker begins. Page 1 is the title page; its one sentence is
@@ -732,7 +761,9 @@ original by more than stress, or a page has no recording.
   reader is shown the share of a story's words they know instead.
 - **Totals (November 2026):** 7,266 words, 454 of them unknown to the
   dictionary (mostly names), in 915 sentences on 368 pages.
-  The ten tales (December 2026) add 3,974 words in 581 sentences on 206 pages.
+  The twelve tales of `data/folk-tales/` (December 2026) add 4,919 words in 719 sentences on 279 pages,
+  the ten of `data/classics/` 2,277 words in 270 sentences on 141 pages, and the 22 stories of
+  `data/neighbours/` 3,805 words in 756 sentences on 249 pages.
 
 `import_wiktionary.py` leaves these tables alone, but a rebuild gives the
 entries new forms and ranks: run `import_stories.py` again after one.
@@ -766,7 +797,8 @@ are under each story's licence; Global Storybooks is to be asked first.
    meaning counts as rarer (`LATER_SENSE`, `LATER_ITEM`): `very` gives ду́же
    before же, "the same, very". A one-word query that is no meaning of its
    own but a past or `-ing` form is its verb (`went`, `walked`: йти;
-   `IRREGULAR_VERBS`, `verb_bases`), and `I` is я
+   `IRREGULAR_VERBS`, `verb_bases`), a comparative or superlative its
+   adjective (`happier`: щасливий; `degree_bases`), and `I` is я
 4. Inflected form in Latin letters (`knyhy`) and Latin letters loosely spelled
    (`kalina`), as one step, with a form counting as `FORM_COST` and a loose
    spelling as `LOOSE_COST` times rarer: `dyakuyu` gives дя́кую before
@@ -1067,7 +1099,7 @@ script's own comment says why this voice, and how to have a line read again.
     python3 data/read_aloud.py nebokrai.db --check
     voice/bin/python data/read_aloud.py nebokrai.db
 
-Reads each page of the ten tales and each paragraph of `/modern-texts` into
+Reads each page of ten tales (`READ` in the script) and each paragraph of `/modern-texts` into
 `static/audio/read/`, and writes `src/lib/read-aloud.ts`. Run it again after one
 of these texts is changed (`tests/read-aloud.test.ts` fails until then); only what
 is new is read. It needs a dictionary that holds the tales as the site has them,
@@ -1080,7 +1112,7 @@ and says how a figure is read out. The first line above stops at a word that is 
 settled. On 2026-12-24 every word was compared with the stress list of
 [ukrainian-word-stress](https://github.com/lang-uk/ukrainian-word-stress), an AI
 read the whole for words that fit their sentence wrongly, and the doubtful ones
-were looked up at goroh.pp.ua. That also put right six marks shown in the modern texts.
+were looked up at goroh.pp.ua. That also put right marks shown in the modern texts.
 
 Then speech recognition (faster-whisper's `small`) heard every file, about an hour:
 3.4% of the letters came out otherwise, spaces and stress left out of account and

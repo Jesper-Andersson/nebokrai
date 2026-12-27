@@ -10,7 +10,6 @@
 //
 // Pure, so `npm test` runs it (tests/learn-picks.test.ts).
 import type { ProgressRecords } from '../review/progress.ts';
-import type { Feature } from './features.ts';
 import type { Task } from './today.ts';
 
 /** Practised in sets, each with a page of its own. */
@@ -19,7 +18,7 @@ export type SetKind = 'topics' | 'dialogues' | 'numbers';
 export type Pick =
 	/** The next `set` of something begun. */
 	| { why: 'next'; id: SetKind; set: string }
-	| { why: 'untried'; id: Feature };
+	| { why: 'untried'; id: (typeof UNTRIED)[number] };
 
 /** What is offered to one who has not tried it, in this order. */
 const UNTRIED = ['phrases', 'topics', 'dialogues', 'stories', 'numbers', 'stress', 'build', 'check'] as const;

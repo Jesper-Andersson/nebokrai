@@ -5,11 +5,11 @@ Usage:
     voice/bin/python data/read_aloud.py nebokrai.db [--again PLACE ...]
     python3 data/read_aloud.py nebokrai.db --check
 
-The stories from Storybooks are read by people. The ten tales of data/folk-tales/
+The stories from Storybooks are read by people. The tales of data/folk-tales/
 and the modern texts were read by nobody, and a learner had no way to hear them.
 This script
 
-1. takes each page of a tale from the dictionary (and stops if it holds an older
+1. takes each page of ten tales (READ) from the dictionary (and stops if it holds an older
    text than data/folk-tales/, as the small one of the tests does) and each paragraph of a modern
    text from src/lib/modern-texts.ts,
 2. puts the stress on the words the page leaves bare, and writes out figures and
@@ -55,6 +55,10 @@ VOICES = {
 # Speech recognition misheard this one least: 21 of 239 words in nine pages, against
 # 31 for the woman's voice above and 44 for the voice's third speaker (2026-12-24)
 TALES = "mykyta"
+# The tales it reads. One added later stays silent until its bare words have their
+# stress in read-aloud.tsv and its slug is here
+READ = ("chervona-kurochka", "vid-zaichyka", "zavziatyi-zaiets", "kutsa-lysytsia", "rukavychka",
+        "pan-kotskyi", "koza-dereza", "solomianyi-bychok", "telesyk", "korzhyk")
 # Seconds of quiet after a sentence, and before another speaker: by judgement
 PAUSE, TURN = 0.45, 0.65
 
@@ -135,9 +139,11 @@ def parts(db: Path) -> dict[str, list[Part]]:
     rows = readings()
     out: dict[str, list[Part]] = {}
     connection = sqlite3.connect(db)
-    written = {plain(tale["title"]): [plain(page["uk"].replace(" / ", " ")) for page in tale["pages"][1:]] for tale in load_tales()}
+    written = {plain(tale["title"]): [plain(re.sub(r" [/~] ", " ", page["uk"])) for page in tale["pages"][1:]] for tale in load_tales()}
     for text_id, slug, title in connection.execute(
-            "SELECT id, slug, title FROM texts WHERE licence = 'Public domain' ORDER BY id").fetchall():
+            "SELECT id, slug, title FROM texts ORDER BY id").fetchall():
+        if slug not in READ:
+            continue
         pages: dict[int, list[tuple[str, str]]] = {}
         # Page 1 is the title, which the page shows as its heading
         for page, n, uk in connection.execute(
@@ -146,6 +152,8 @@ def parts(db: Path) -> dict[str, list[Part]]:
         if [plain(" ".join(uk for _, uk in sentences)) for sentences in pages.values()] != written[plain(title)]:
             raise SystemExit(f"{db} has another text of {slug} than data/folk-tales/: use a dictionary as it is on the site")
         out[slug] = [Part(slug, f"{slug}/{page}", TALES, sentences, rows, "tales") for page, sentences in pages.items()]
+    if missing := [slug for slug in READ if slug not in out]:
+        raise SystemExit(f"{db} has no {', '.join(missing)}")
     for text, paragraphs in modern_texts().items():
         out[text] = [Part(text, f"{text}/{i}", VOICES[text],
                           [("", sentence) for sentence in SENTENCE_END.split(paragraph)],

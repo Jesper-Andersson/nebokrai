@@ -1941,6 +1941,8 @@ export const en = {
 		answer: { auto: 'Automatic', choice: 'Choosing', type: 'Typing' },
 		/** Under the three, while Automatic is on. */
 		autoNote: 'You choose the answer at first, and type it once you have known a rule for a week.',
+		/** Over the way to the alphabet, for one who cannot read the letters yet. */
+		lettersFirst: 'Grammar is easier once you know the letters',
 		/** Homework: a link to the same ten sentences for everyone, and the result a student sends back. */
 		homework: {
 			make: 'Set as homework',

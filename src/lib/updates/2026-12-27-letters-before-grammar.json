@@ -2,7 +2,7 @@
 	"time": "03:26",
 	"kind": "fixes",
 	"body": {
-		"en": "Grammar practice points you to the alphabet first if you can’t read the letters yet.",
-		"uk": "Якщо ви ще не вмієте читати літери, сторінка вправ із граматики порадить почати з абетки."
+		"en": "Grammar practice points you to the alphabet first if you don’t know the letters yet.",
+		"uk": "Якщо ви ще не знаєте літер, сторінка вправ із граматики тепер радить почати з абетки."
 	}
 }

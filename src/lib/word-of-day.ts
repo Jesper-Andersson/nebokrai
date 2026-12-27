@@ -67,17 +67,18 @@ const NOT_IN_USE_NOW = ['archaic', 'obsolete', 'dated', 'rare', 'dialectal']
 // prison stay: the line is what the word itself is about. (2026-12-27)
 export const GRIM: readonly string[] = [
 	// Killing and dying
-	'мертвий', 'мрець', 'труп', 'труна', 'гріб', 'могила', 'похорон', 'цвинтар', 'смертельний', 'смертний',
+	'мертвий', 'мрець', 'труп', 'труна', 'гріб', 'могила', 'похорон', 'поховати', 'цвинтар', 'померлий', 'самогубство', 'смертельний', 'смертний',
 	'убити', 'вбити', 'убивати', 'вбивати', 'вбивство', 'убивство', 'вбивця', 'убивця', 'задушити', 'душити', 'страта',
 	'умерти', 'вмерти', 'умирати', 'вмирати', 'помирати', 'гинути', 'загинути', 'загиблий', 'отрута', 'отруїти',
 	// War and weapons
 	'війна', 'воювати', 'ворог', 'ворожий', 'вторгнення', 'зброя', 'озброєний', 'бомба', 'ракета', 'танк', 'куля', 'набій', 'патрон',
 	'пістолет', 'рушниця', 'гвинтівка', 'курок', 'стріляти', 'постріл', 'вибух', 'вибухнути', 'вибухати', 'вибухівка',
-	'поранити', 'поранений', 'полон', 'терорист', 'заручник', 'нацист',
+	'револьвер', 'ствол', 'снаряд', 'порох', 'підірвати', 'БЛА', 'битва', 'бій', 'облога', 'засідка', 'атакувати',
+	'поранити', 'поранений', 'поранення', 'полон', 'терорист', 'заручник', 'нацист',
 	// Cruelty
-	'насильство', 'катувати', 'раб', 'рабство',
+	'насильство', 'катувати', 'мучити', 'раб', 'рабство',
 	// Sex and the body
-	'сексуальний', 'статевий', 'пеніс', 'грудь', 'коханка', 'аборт'
+	'сексуальний', 'статевий', 'пеніс', 'грудь', 'коханка', 'коханець', 'презерватив', 'збоченець', 'сідниця', 'аборт'
 ];
 const NOT_GRIM = `word NOT IN (${GRIM.map((word) => `'${word}'`).join(', ')})`;
 
@@ -98,7 +99,7 @@ const PREDICATIVE = `tags LIKE '%"predicative"%'`;
 // insults and curses, killing and sex: about one in fifty of the words that
 // qualify opened with such a sentence. War, weapons and death since 2026-12-27:
 // уника́ти, to avoid, had "Nobody can escape death". The word's page shows them all the same.
-const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death|shot dead|hang(?:ed)? (?:him|her|my|your)self|shut up|wars?|weapons?|guns?|rifles?|bomb\w*|hostages?|terroris\w*|tortur\w*|execution|massacre\w*|slaughter\w*|violen\w*|dead|deaths?|breasts?)\b/i;
+const UNFIT = /\b(?:idiot\w*|stupid\w*|dumb|fools?|morons?|losers?|jerks?|bastards?|bitch\w*|damn\w*|bloody|hell|crap|shit\w*|fuck\w*|ass(?:hole\w*)?|piss\w*|poop\w*|whores?|prostitut\w*|penis|sex\w*|naked|rap(?:e[ds]?|ing|ist\w*)|kill\w*|murder\w*|suicid\w*|corpses?|to death|shot dead|hang(?:ed)? (?:him|her|my|your)self|shut up|wars?|weapons?|guns?|rifles?|bomb\w*|hostages?|terroris\w*|tortur\w*|execution|massacre\w*|slaughter\w*|violen\w*|dead|deaths?|die[sd]?|dying|funerals?|buried|bullets?|pistols?|revolvers?|shot (?:him|her|my|your)self|assassin\w*|poison\w*|enem(?:y|ies)|battles?|invaded|attackers|explosi(?:ons?|ves?)|chok(?:ed|ing)|condoms?|breasts?)\b/i;
 /** Whether an example may stand on the front page, by its English. */
 export const isFitForHome = (en: string): boolean => !UNFIT.test(en);
 
@@ -110,7 +111,7 @@ const TRIED = 8;
  * the day's rank that has a meaning (переходити has none) and a Tatoeba
  * sentence to show, is fit for the front page, is not grim and is in use now. The sentence
  * is its first that is fit too, and an entry with none is passed over. About
- * 4,400 entries qualify. Null if none
+ * 4,300 entries qualify. Null if none
  * of the TRIED entries from there on has one.
  */
 export async function wordOfDay(db: Db, day: number): Promise<WordOfDay | null> {

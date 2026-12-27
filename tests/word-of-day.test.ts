@@ -69,9 +69,9 @@ test('the entry for a day', { skip }, async () => {
 });
 
 test('the sentence is one to meet on the front page', { skip }, async () => {
-	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.', 'He was shot dead.', 'Tom hanged himself.', 'Shut up!', 'Nobody can escape death.', 'Tom has a large gun collection.']) assert.ok(!isFitForHome(en), en);
+	for (const en of ['Your ex-fiancé is an idiot.', "Please, don't kill me.", 'Tom is a pain in the ass.', 'She beat him to death.', 'He was shot dead.', 'Tom hanged himself.', 'Shut up!', 'Nobody can escape death.', 'Tom has a large gun collection.', 'The hero died at the end of the book.']) assert.ok(!isFitForHome(en), en);
 	// Whole words: a skill, a class, a shell, a grape
-	for (const en of ['He has the skill.', 'The class is over.', 'She found a shell.', 'I ate a grape.', 'He died in 1861.', 'He won an award.', 'The show has begun.']) assert.ok(isFitForHome(en), en);
+	for (const en of ['He has the skill.', 'The class is over.', 'She found a shell.', 'I ate a grape.', 'He is on a diet.', 'He won an award.', 'The show has begun.']) assert.ok(isFitForHome(en), en);
 
 	// 25 December 2026 landed on колишній and "Your ex-fiancé is an idiot"
 	const db = openLocal('nebokrai.db');
@@ -90,7 +90,8 @@ test('the word is not about killing, war or sex', { skip }, async () => {
 	const db = openLocal('nebokrai.db');
 	const rows = await db.all<{ word: string; freq_rank: number }>(
 		`SELECT word, min(freq_rank) AS freq_rank FROM entries WHERE word IN (${GRIM.map(() => '?').join(', ')}) GROUP BY word`, [...GRIM]);
-	assert.deepEqual(GRIM.filter((word) => !rows.some((row) => row.word === word)), [], 'a word written wrong keeps nothing off');
+	const missing = GRIM.filter((word) => !rows.some((row) => row.word === word));
+	assert.deepEqual(missing, [], 'a word written wrong keeps nothing off');
 
 	// The search from each one's own rank finds another word, and there is always one to find
 	const first = today(Date.UTC(2026, 11, 27));

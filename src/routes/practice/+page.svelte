@@ -71,14 +71,17 @@
 	const alphabet = new Alphabet(review);
 	let choice = $state<PathChoice>(null);
 	let words = $derived([...review.cards.keys()].filter((key) => !isPointKey(key)).length);
-	// On a browser's first visit the server says it already, so that nothing
-	// moves; for anyone else only the browser knows
+	// Only the browser knows what was begun, so the server draws the line for
+	// everyone without an account, and nothing moves for a newcomer. Where
+	// something was begun it is not shown until the cards are read (data-begun,
+	// app.html). With an account, not before its first answer: on a new device
+	// one who had learnt the letters was sent to them for a second.
 	let toLetters = $derived(review.ready
-		? lettersFirst({
+		? review.hasCopy && lettersFirst({
 			reads: readsLetters({ known: knownAmong(alphabet.progress, LETTERS), total: LETTERS.length, skipped: alphabet.skipped }, review.start),
 			words, rules: met, choice
 		})
-		: !data.settings.seen && !data.user);
+		: !data.user);
 
 	/** The line goes with the button that was pressed, so Start takes the focus. */
 	async function readsAlready() {
@@ -250,9 +253,9 @@
 		{/key}
 	{:else}
 		{#if toLetters}
-			<section class="ui-card next letters" aria-labelledby="practice-letters">
+			<section class={['ui-card next letters', { unsure: !review.ready }]} aria-labelledby="practice-letters">
 				<div class="next-text">
-					<p class="muted">{m.learn.today.grammarNote}</p>
+					<p class="muted">{m.practice.lettersFirst}</p>
 					<h2 id="practice-letters">{m.home.start.letters}</h2>
 					<p class="muted">{m.learn.today.met(metAmong(alphabet.progress, LETTERS), LETTERS.length)}</p>
 				</div>
@@ -602,12 +605,27 @@
 		padding: 0.8rem 1rem;
 	}
 
-	/* The letters first: the way there, and under it the word of one who reads them */
+	/* The letters first: the way there, and under it the word of one who reads
+	   them. On a phone they go under the text, which they left a few letters'
+	   width at 320 pixels in Ukrainian. */
+	.letters {
+		flex-wrap: wrap;
+		gap: 0.6rem 1rem;
+	}
+
+	.letters .next-text {
+		flex: 1 1 18rem;
+	}
+
+	:global(:root[data-begun]) .letters.unsure {
+		display: none;
+	}
+
 	.letters-ways {
-		display: grid;
-		flex: none;
-		justify-items: end;
-		gap: 0.35rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 1rem;
 	}
 
 	.reads {

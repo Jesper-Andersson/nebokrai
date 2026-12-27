@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-	LEVELS, ROUND, answered, begin, choicesOf, gapOf, isAgain, planRound, readHeard, skipped, withHeard
+	LEVELS, ROUND, answered, begin, choicesOf, gapOf, isAgain, planRound, readHeard, withHeard
 } from '../src/lib/listen/round.ts';
 import { LISTENING_SENTENCES } from '../src/lib/listen/sentences.ts';
+import { cutShort, isStuck, putOff } from '../src/lib/put-off.ts';
 import { tokens } from '../src/lib/sentence.ts';
 import { syllables } from '../src/lib/stress.ts';
 
@@ -88,10 +89,25 @@ test('a missed sentence comes once more at the end, and the first answer is the 
 	assert.deepEqual([round.queue.length, round.total, round.missed], [0, 2, [a]]);
 });
 
-test('a sentence that cannot be played is not counted', () => {
-	const [a, b] = LISTENING_SENTENCES;
-	const round = skipped(begin([a, b]));
-	assert.deepEqual([round.queue, round.total], [[b], 1]);
-	const missed = answered(begin([a]), false);
-	assert.equal(skipped(missed).total, 1);
+test('a sentence that cannot be played comes again after the others, and takes nothing from the round', () => {
+	const [a, b, c] = LISTENING_SENTENCES;
+	let round = begin([a, b, c]);
+	assert.equal(isStuck(round), false);
+	round = putOff(putOff(round));
+	assert.deepEqual([round.queue, round.total, round.missed], [[c, a, b], 3, []]);
+	// a and b could not be played: if c cannot either, there is no other to go to
+	assert.equal(isStuck(round), true);
+	// It could: the others are worth another try
+	round = answered(round, true);
+	assert.deepEqual([round.queue, isStuck(round)], [[a, b], false]);
+	assert.equal(isStuck(begin([a])), true);
+});
+
+test('a round ended early counts what was answered, and not what was never heard', () => {
+	const [a, b, c] = LISTENING_SENTENCES;
+	const round = answered(answered(begin([a, b, c]), false), true);
+	assert.deepEqual(round.queue, [c, a]);
+	const end = cutShort(round);
+	assert.deepEqual([end.queue, end.total, end.missed], [[], 2, [a]]);
+	assert.equal(cutShort(begin([a, b])).total, 0);
 });

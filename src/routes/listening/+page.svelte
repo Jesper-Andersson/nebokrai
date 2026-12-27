@@ -5,7 +5,8 @@
 
      Before a round: three levels, by how common a sentence's hardest word is.
      A round is ten sentences (listen/round.ts), asked by ListeningQuestion.svelte;
-     a missed one is asked once more at the end.
+     a missed one is asked once more at the end, and one that cannot be played,
+     as when the connection is lost, is put off until the others are done.
 
      Which sentences were heard is kept in this browser alone, so that others
      come first next time. A finished round counts its day as practised. -->
@@ -20,18 +21,20 @@
 	import FeatureList from '#lib/learn/FeatureList.svelte';
 	import ListeningQuestion from '#lib/listen/ListeningQuestion.svelte';
 	import {
-		HEARD_KEY, LEVELS, SLOWER, WORDS_OF_LEVEL, answered, begin, planRound, readHeard, skipped, soundOf, withHeard, type Level,
-		type ListeningRound
+		HEARD_KEY, LEVELS, WORDS_OF_LEVEL, answered, begin, planRound, readHeard, soundOf, withHeard,
+		type Level, type ListeningRound
 	} from '#lib/listen/round.ts';
 	import { LISTENING_SENTENCES, type ListeningSentence } from '#lib/listen/sentences.ts';
 	import { Listening } from '#lib/listening.svelte.ts';
 	import type { Phrase } from '#lib/phrases.ts';
+	import { cutShort, isStuck, putOff } from '#lib/put-off.ts';
 	import { useRadio } from '#lib/radio.svelte.ts';
 	import { useReview } from '#lib/review.svelte.ts';
 	import { wordPlayer } from '#lib/review/sound.ts';
 	import { practising } from '#lib/round-layout.ts';
 	import { plain } from '#lib/search/normalize.ts';
 	import { useSettings } from '#lib/settings.ts';
+	import { SLOWER } from '#lib/speak.ts';
 	import { useTellSilent } from '#lib/tell-silent.ts';
 
 	const settings = useSettings();
@@ -208,7 +211,8 @@
 				onhear={hear}
 				onanswer={(right) => (wasRight = right)}
 				onnext={() => goOn(answered(now, wasRight))}
-				onskip={() => goOn(skipped(now))}
+				onputoff={isStuck(now) ? undefined : () => goOn(putOff(now))}
+				onend={() => goOn(cutShort(now))}
 			/>
 		{/key}
 	{:else if round}

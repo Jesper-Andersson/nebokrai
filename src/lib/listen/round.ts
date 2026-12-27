@@ -7,6 +7,7 @@
 // students of English). No good trial of this very exercise was found, so the
 // page promises nothing.
 import type { Random } from '../practice/round.ts';
+import type { HeardRound } from '../put-off.ts';
 import { tokens } from '../sentence.ts';
 import { LISTENING_SENTENCES, type ListeningSentence } from './sentences.ts';
 
@@ -16,9 +17,6 @@ export type Level = (typeof LEVELS)[number];
 
 /** How many words, counted from the most common, a level's sentences are made of. */
 export const WORDS_OF_LEVEL: Record<Level, number> = { 1: 500, 2: 1000, 3: 2000 };
-
-/** The slower playing, as a share of the usual pace, which is itself a little slow (data/spoken_lines.py). A guess, not measured. */
-export const SLOWER = 0.75;
 
 /** Where this browser keeps which sentences were heard. */
 export const HEARD_KEY = 'nebokrai-listening-heard';
@@ -69,16 +67,10 @@ export function readHeard(kept: string | null): number[] {
 	}
 }
 
-/** A round as it goes. */
-export interface ListeningRound {
-	/** Still to be asked; the first is the one on show. */
-	queue: readonly ListeningSentence[];
-	total: number;
-	/** Got wrong the first time, in the order they came. */
-	missed: readonly ListeningSentence[];
-}
+/** A round as it goes; what cannot be played is put off (put-off.ts). */
+export type ListeningRound = HeardRound<ListeningSentence>;
 
-export const begin = (sentences: readonly ListeningSentence[]): ListeningRound => ({ queue: sentences, total: sentences.length, missed: [] });
+export const begin = (sentences: readonly ListeningSentence[]): ListeningRound => ({ queue: sentences, total: sentences.length, missed: [], putOff: 0 });
 
 /** Asked for the second time, after a miss. */
 export const isAgain = ({ queue, missed }: ListeningRound): boolean => missed.includes(queue[0]);
@@ -86,10 +78,6 @@ export const isAgain = ({ queue, missed }: ListeningRound): boolean => missed.in
 /** Answered: a miss is asked once more at the end, and only once. The first answer is the one that counts. */
 export function answered(round: ListeningRound, right: boolean): ListeningRound {
 	const [now, ...rest] = round.queue;
-	if (right || isAgain(round)) return { ...round, queue: rest };
-	return { ...round, queue: [...rest, now], missed: [...round.missed, now] };
+	if (right || isAgain(round)) return { ...round, queue: rest, putOff: 0 };
+	return { ...round, queue: [...rest, now], missed: [...round.missed, now], putOff: 0 };
 }
-
-/** Could not be played, and so not counted. */
-export const skipped = (round: ListeningRound): ListeningRound =>
-	({ ...round, queue: round.queue.slice(1), total: isAgain(round) ? round.total : round.total - 1 });

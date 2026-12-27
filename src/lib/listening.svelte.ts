@@ -22,6 +22,8 @@ export class Listening {
 	running = $state(false);
 	/** The browser has voices, and none of them reads Ukrainian: only what has a sound file can be heard. */
 	mute = $state(false);
+	/** Set by a page where a browser's voice will not do, not even for a file that fails: it may stress a word wrongly. */
+	recordingsOnly = $state(false);
 
 	readonly #radio: Pick<Radio, 'duck'>;
 	readonly #items: () => readonly Phrase[];
@@ -50,7 +52,7 @@ export class Listening {
 	}
 
 	/** Those that can be heard here. */
-	heard = $derived.by(() => this.#items().filter((item) => this.#file(item) || !this.mute));
+	heard = $derived.by(() => this.#items().filter((item) => this.#file(item) || !(this.mute || this.recordingsOnly)));
 	/** Some have no sound file and are left to the browser's voice. */
 	voiced = $derived.by(() => this.#items().some((item) => !this.#file(item)));
 	/** Some have no recording by a person, but a file made with a computer voice. */
@@ -95,7 +97,7 @@ export class Listening {
 	#sound(phrase: Phrase, then: (how: Ended) => void = () => {}): void {
 		const unduck = this.#radio.duck();
 		this.sounding = phrase.word;
-		this.#stop = playWithin(LONGEST_MS, phrase.word, this.#file(phrase), (how) => {
+		this.#stop = playWithin(LONGEST_MS, this.recordingsOnly ? null : phrase.word, this.#file(phrase), (how) => {
 			unduck();
 			if (this.sounding === phrase.word) this.sounding = null;
 			this.#tell(how);

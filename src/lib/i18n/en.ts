@@ -1399,6 +1399,10 @@ export const en = {
 		report: 'Report a problem',
 		playAll: 'Play the dialogue',
 		stopAll: 'Stop',
+		/** A button that stays pressed: every line is then played at a slower pace */
+		slower: 'Slower',
+		/** A switch: in practice, each line said to the learner plays when it is their turn to answer */
+		playCues: 'Play the other person’s lines as you practise',
 		voice: 'The lines are read by a computer voice.',
 		practise: 'Practise your part',
 		practised: 'practised',
@@ -1733,7 +1737,9 @@ export const en = {
 		check: 'Check',
 		giveUp: 'Show me',
 		latin: 'Use Ukrainian letters here. The keyboard button opens them.',
-		noSound: 'This word can’t be played right now.',
+		/** No recording, and no voice in the browser to read it */
+		noSound: 'This word can’t be played in your browser, so it won’t count.',
+		lost: 'This word can’t be played right now. Check your connection.',
 		skip: 'Next word',
 		you: 'You wrote',
 		related: 'Compare:'
@@ -1752,8 +1758,13 @@ export const en = {
 		play: 'Play the sentence',
 		again: 'Play again',
 		slower: 'Slower',
-		noSound: 'This sentence can’t be played right now.',
-		skip: 'Next sentence',
+		noSound: 'This sentence can’t be played right now. Check your connection.',
+		/** When none of the round's others could be played either; at /spelling too, as are the three under it */
+		noneSound: 'Nothing that’s left can be played right now. Your round is kept while this page is open, so check your connection and try again.',
+		retry: 'Try again',
+		/** This one then comes again after the others */
+		putOff: 'Leave it for later',
+		end: 'End the round',
 		keys: 'Keys 1 to 4 choose an answer, R plays the sentence again, Enter goes on.',
 		/** At the end of a round: to the page's start */
 		back: 'All levels'

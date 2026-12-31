@@ -34,18 +34,18 @@
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-cloudflare": "^9.1.0",
-		"@sveltejs/kit": "^3.5.2",
-		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/node": "^22.0.0",
 		"@types/sql.js": "^1.16.1",
-		"bits-ui": "^2.24.0",
+		"bits-ui": "^2.24.3",
 		"fzstd": "^0.1.1",
 		"melt": "^0.44.0",
 		"sql.js": "^1.17.0",
-		"svelte": "^5.60.2",
-		"svelte-check": "^4.7.9",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.2",
-		"wrangler": "^4.172.1"
+		"vite": "^8.4.6",
+		"wrangler": "^4.177.0"
 	}
 }
